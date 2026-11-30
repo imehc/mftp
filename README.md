@@ -1,86 +1,69 @@
 # mftp
 
-一个集成 SSH/SFTP、文件传输、下载和日常工具的跨平台应用，基于 **Tauri v2 + React 19 + TypeScript + Rust**。
+English · [简体中文](README.zh-CN.md)
 
-支持桌面、Android 和 iOS，各端使用自身的原生后端独立运行。界面提供中文、英文和明暗主题，按平台开放对应能力。
+mftp is an SSH terminal, SFTP file manager, and everyday toolkit for macOS, Windows, Linux, Android, and iOS. Each platform runs its own native backend. The interface supports English and Simplified Chinese, with light and dark themes.
 
-[发布版本](https://github.com/imehc/mftp/releases)
+## Download
 
-## 功能
+Get the macOS disk image, Windows installer, Linux AppImage or DEB package, or Android APK from [GitHub Releases](https://github.com/imehc/mftp/releases/latest). The published Android APK targets ARM64 and requires Android 9 or later. To build for iOS, see the [iOS build guide](docs/ios.md).
 
-| 模块          | 功能                                                                   |
-| ------------- | ---------------------------------------------------------------------- |
-| SSH 终端      | 主机与密钥管理、多标签交互式终端、远程系统监控                         |
-| SFTP 文件管理 | 浏览、上传下载、文件夹传输、重命名、移动、解压、冲突处理和文件预览     |
-| 局域网传输    | 本机接收服务、二维码和浏览器访问、共享目录、信任设备、确认码及权限控制 |
-| 媒体处理      | 图片压缩、视频压缩和图片尺寸调整                                       |
-| JSON 格式化   | 语法校验、格式化、压缩、键排序、转义与反转义                           |
-| 编码工具      | 标准及 URL-safe Base64 编码、解码                                      |
-| 密码本        | 账号、密码、网址、分类和备注管理，支持搜索与筛选                       |
-| 待办事项      | 分类、备注、计划日期与时间、完成状态和逾期筛选                         |
-| 古诗词        | 下载合集后离线阅读、搜索、收藏，以及通过自配 AI 服务翻译和修订译文     |
-| 小游戏        | 台球、五子棋、围棋和中国象棋，提供练习、人机及房间对局等模式           |
+On macOS, Gatekeeper may report an unsigned download as damaged. If you trust the source and have moved the app to Applications, you can remove its quarantine attribute.
 
-应用还提供 AI 服务配置、活动日志，以及主机、密码本、待办、局域网配置和诗词译文的分区导入导出。
-
-### 平台差异
-
-| 能力                                       | 桌面 | Android | iOS    |
-| ------------------------------------------ | ---- | ------- | ------ |
-| SSH/SFTP、媒体处理、日常工具、诗词与小游戏 | 支持 | 支持    | 支持   |
-| 局域网传输模块                             | 支持 | 不开放  | 不开放 |
-| 应用内自动更新、开机自启                   | 支持 | 不开放  | 不开放 |
-
-平台入口以 [`src/lib/module-metadata.ts`](src/lib/module-metadata.ts) 为准；原生插件也按平台分别注册。局域网传输模块的限制与小游戏房间功能分别管理。
-
-## 技术栈
-
-| 层级             | 技术                                                 |
-| ---------------- | ---------------------------------------------------- |
-| 应用与原生后端   | Tauri v2、Rust、ssh2/libssh2、SQLite                 |
-| 前端             | React 19、TypeScript、Vite、TanStack Router、Zustand |
-| UI 与交互        | shadcn/ui、Tailwind CSS v4、GSAP、TanStack Virtual   |
-| 终端与编辑器     | xterm.js、CodeMirror                                 |
-| 图形与媒体       | Three.js、PixiJS、Rapier、Mediabunny                 |
-| 类型契约         | Specta / tauri-specta                                |
-| 国际化与工程工具 | Lingui、pnpm、Vitest、ESLint、Prettier               |
-
-React Compiler 已启用。前后端 IPC 契约在 Rust 侧定义，由 Specta 生成 TypeScript 类型。
-
-## 项目结构
-
-```text
-src/
-├── routes/          # 路由、守卫和参数转交
-├── features/        # 按功能划分的页面、组件、状态和业务逻辑
-├── components/      # 跨功能组件，ui/ 为 shadcn 基础组件
-├── lib/             # 公共 IPC、事件、错误、平台和文件工具
-├── store/           # 全局状态与偏好
-├── locales/         # Lingui 翻译源
-├── themes/          # 主题样式
-└── bindings.ts      # Rust/Specta 生成的 IPC 类型
-
-src-tauri/src/
-├── app/             # 命令注册、服务装配和生命周期
-├── modules/         # 按功能划分的后端模块
-├── core/            # 共用执行与资源管理
-├── adapters/        # 平台与事件适配
-├── error/           # 统一错误协议
-└── storage/         # 数据库与迁移
-
-patches/               # 第三方依赖补丁
-scripts/               # 构建、版本与维护脚本
-docs/                  # 平台构建及开发说明
+```bash
+xattr -dr com.apple.quarantine /Applications/mftp.app
 ```
 
-## 注意事项
+## Features
 
-- Android 证书验证使用系统信任和吊销校验；应用网络策略默认禁止明文，只为上游 CRL 域名及回环地址保留例外。升级 `rustls-platform-verifier` 后，须同步 `scripts/android-network-security.mjs` 中的上游版本和 SHA-256，再运行 `pnpm android:network-security` 重新生成策略。该维护命令需要 curl；普通构建使用仓库内已生成资源，Gradle 自动按 Cargo 解析结果选取匹配的 Android 构件。
-- 系统图标与应用内外观独立：macOS 26+ 的 Finder/Dock 使用原生明暗图标资源，遵循系统的图标外观选择；旧版 macOS 保留静态 ICNS。构建 macOS 安装包需要 Xcode 26+，签名前自动从 `public/app-light-icon.png` 和 `public/app-dark-icon.png` 编译资源，编译产物不入 Git。
-- Windows 当前 MSI/NSIS 的 EXE、快捷方式和任务栏沿用固定 ICO，不通过运行时换图模拟系统主题资源；Microsoft 的包资源限定符方案未接入当前安装方式，不代表 Windows 本身完全不支持。Linux 按项目约定保留固定系统图标。应用内导航、关于页与 favicon 仍遵循应用设置。
+| Feature                        | What you can do                                                                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| SSH terminal                   | Manage hosts and keys, open multiple interactive SSH tabs, and monitor remote systems.                                                                                                     |
+| SFTP file manager              | Browse, preview, upload, download, and move files and folders. Extract archives and resolve transfer conflicts.                                                                            |
+| LAN file sharing               | Send and receive files over a local network with browser access, QR codes, shared folders, and device permissions.                                                                         |
+| Media and data tools           | Compress images and videos, resize images, validate and format JSON, and encode or decode Base64.                                                                                          |
+| Password vault and to-dos      | Organize account records and schedule tasks with categories, priorities, and rich notes that support images.                                                                               |
+| Translation and Chinese poetry | Translate text offline after downloading a model. Download poetry collections for offline reading, search, and favorites, or use your own AI service to translate and revise poems.        |
+| Agent sessions                 | Browse local session history from Claude Code, Codex, OpenCode, and other supported tools on macOS.                                                                                        |
+| Local MCP server               | Give trusted local MCP clients read, write, or delete access to to-dos. Clients connect over Streamable HTTP with bearer authentication.                                                   |
+| Games                          | Play billiards, Gomoku, Reversi, Go, Chinese chess, chess, or Junqi, or solve a Rubik’s Cube or sliding puzzle. Practice, computer opponents, and room play are available where supported. |
 
-- macOS 未签名包可能提示“mftp 已损坏，无法打开”。确认安装包来源可信后，可移除隔离属性：
+The app also has an activity log and supports import and export by data category, including SSH hosts, vault entries, to-dos, LAN settings, and poetry translations.
 
-  ```bash
-  xattr -dr com.apple.quarantine /Applications/mftp.app
-  ```
+### Platform availability
+
+| Feature                                                 | macOS | Windows | Linux | Android | iOS |
+| ------------------------------------------------------- | ----- | ------- | ----- | ------- | --- |
+| SSH/SFTP, everyday tools, poetry, and games             | ✓     | ✓       | ✓     | ✓       | ✓   |
+| LAN file sharing, local MCP server, and launch at login | ✓     | ✓       | ✓     | —       | —   |
+| In-app updates                                          | ✓     | ✓       | ✓     | ✓       | —   |
+| rsync integration                                       | ✓     | —       | ✓     | —       | —   |
+| Local agent session viewer                              | ✓     | —       | —     | —       | —   |
+
+The [platform capability manifest](config/platform-capabilities.json) defines which modules ship on each platform. Game rooms are separate from LAN file sharing.
+
+## Build from source
+
+Use Node.js 22, the pnpm version pinned in [package.json](package.json), stable Rust, CMake, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your target.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm tauri dev
+pnpm tauri build
+```
+
+The Tauri wrapper prepares the pinned native translation engine source before running or building the app. Run `pnpm translation:prepare` before invoking Cargo directly and `pnpm build` to build just the frontend. See the [Android](docs/android.md) and [iOS](docs/ios.md) guides for mobile toolchains, signing, and build commands.
+
+### Platform notes
+
+- macOS 26 and later use native light and dark Finder and Dock icons. Older macOS versions use a static ICNS. Building a macOS installer requires Xcode 26 or later. The packaging step compiles the two source icons in `public/` before signing.
+- Windows MSI and NSIS packages use a static ICO. Linux also uses a static system icon. The in-app icon follows the app’s theme.
+- Android uses the system trust store and certificate revocation checks. Cleartext traffic is limited to upstream CRL hosts and loopback. When upgrading `rustls-platform-verifier`, update the version and SHA-256 in `scripts/android-network-security.mjs` and regenerate the policy with `pnpm android:network-security`. Standard builds use the checked-in policy, and Gradle selects the Android artifact that matches Cargo’s resolved version.
+
+## Codebase
+
+mftp uses Tauri v2, Rust, ssh2/libssh2, and SQLite for its native backend. The frontend uses React 19 with React Compiler, TypeScript, Vite, TanStack Router and Query, Zustand, shadcn/ui, Tailwind CSS v4, and Lingui.
+
+- [`src/routes/`](src/routes/) defines routes and guards. [`src/features/`](src/features/) contains feature code. Shared UI and utilities live in [`src/components/`](src/components/) and [`src/lib/`](src/lib/).
+- [`src-tauri/src/`](src-tauri/src/) contains command registration, native modules, platform adapters, and database migrations. Specta generates [`src/bindings.ts`](src/bindings.ts) from the Rust IPC contract.
+- [`scripts/`](scripts/) contains build and maintenance commands. [`docs/`](docs/) contains platform setup guides.
