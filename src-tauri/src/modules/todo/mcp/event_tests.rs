@@ -28,8 +28,8 @@ impl ActivitySink for NoLog {
     }
 }
 
-async fn call(registry: &Registry, name: &str, input: Value) -> Value {
-    let caller = Caller::new(
+fn caller() -> Caller {
+    Caller::new(
         "event-test".into(),
         BTreeMap::from([(
             "*".into(),
@@ -39,8 +39,11 @@ async fn call(registry: &Registry, name: &str, input: Value) -> Value {
                 delete: true,
             },
         )]),
-    );
-    let result = registry.call(caller, name, input).await.unwrap();
+    )
+}
+
+async fn call(registry: &Registry, name: &str, input: Value) -> Value {
+    let result = registry.call(caller(), name, input).await.unwrap();
     assert_eq!(result.is_error, Some(false), "{result:?}");
     result.structured_content.unwrap()
 }
@@ -76,8 +79,7 @@ async fn mcp_commits_notify_observers_after_commit_and_rejected_writes_do_not_no
             call(&registry, "todo_update", json!({"id":id,"revision":revision,"title":"updated"})).await;
             assert_eq!(observed.lock().len(), 2);
             assert_eq!(observed.lock()[1].1.as_ref().unwrap().0, "updated");
-            let caller = Caller::new("event-test".into(), BTreeMap::from([("*".into(), ModuleGrant { read: true, write: true, delete: true })]));
-            let rejected = registry.call(caller, "todo_update", json!({"id":id,"revision":revision,"title":"stale"})).await.unwrap();
+            let rejected = registry.call(caller(), "todo_update", json!({"id":id,"revision":revision,"title":"stale"})).await.unwrap();
             assert_eq!(rejected.is_error, Some(true));
             assert_eq!(observed.lock().len(), 2);
             let revision = call(&registry, "todo_get", json!({"id":id})).await["revision"].as_i64().unwrap();
@@ -90,7 +92,12 @@ async fn mcp_commits_notify_observers_after_commit_and_rejected_writes_do_not_no
             call(&registry, "todo_note_save", json!({"draftId":draft["draft"]["id"],"metadata":{"title":"rich updated","completed":false},"document":{"version":2,"blocks":[{"type":"paragraph","content":[{"type":"text","text":"新的图文内容"}]}]}})).await;
             assert_eq!(observed.lock()[4].1.as_ref().unwrap().0, "rich updated");
             let revision = call(&registry, "todo_get", json!({"id":id})).await["revision"].as_i64().unwrap();
-            call(&registry, "todo_delete", json!({"id":id,"revision":revision})).await;
+            let deleted = registry
+                .call(caller(), "todo_delete", json!({"id":id,"revision":revision}))
+                .await
+                .unwrap();
+            assert_eq!(deleted.is_error, Some(false), "{deleted:?}");
+            assert!(deleted.structured_content.is_none(), "{deleted:?}");
             assert_eq!(observed.lock().len(), 6);
             assert!(observed.lock()[5].1.is_none());
             assert!(observed.lock().iter().all(|(item_id, _)| item_id == id));

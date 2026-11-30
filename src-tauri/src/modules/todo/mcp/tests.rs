@@ -334,12 +334,17 @@ async fn replacing_removing_copying_and_discarding_images_preserves_ownership() 
         .await;
     let copied_id = copied["id"].as_str().unwrap();
     assert_ne!(source_image, copied_id);
-    fixture
+    let discarded = fixture
+        .registry
         .call(
+            caller("one"),
             "todo_note_image_discard",
             json!({"draftId":draft,"assetId":copied_id}),
         )
-        .await;
+        .await
+        .unwrap();
+    assert_eq!(discarded.is_error, Some(false), "{discarded:?}");
+    assert!(discarded.structured_content.is_none(), "{discarded:?}");
     assert_eq!(
         fixture
             .notes
