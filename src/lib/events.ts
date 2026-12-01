@@ -92,3 +92,18 @@ export async function listenNativeFileDrop(
     if (event.payload.type === "drop") onDrop(event.payload.paths);
   });
 }
+
+/** 翻译通知只携带失效信号，正文由当前窗口向后端读取。 */
+export const TRANSLATION_HISTORY_CHANGED = "translation://history";
+export const SELECTION_CHANGED = "selection://changed";
+export const SELECTION_STATUS = "selection://status";
+export const SELECTION_MODEL = "selection://model";
+export const SELECTION_TOOL = "selection://tool";
+
+export async function listenTranslationEvent(
+  name: string,
+  receive: () => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen(name, receive);
+}

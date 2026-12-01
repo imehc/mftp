@@ -1,0 +1,816 @@
+// AppKit callbacks and panel geometry are confined to the main thread.
+#import <AppKit/AppKit.h>
+#import <ApplicationServices/ApplicationServices.h>
+#include <stdatomic.h>
+#include <unistd.h>
+
+typedef void (*SelectionCallback)(int action, const char *text);
+enum { Dismiss, Selected, Service, OpenMain, Quit, StatusChanged,
+       Oversized, KeyboardSelected, KeyboardOversized, DismissPending };
+static const NSUInteger selectionLimit = 32 * 1024;
+static SelectionCallback callback;
+static NSPoint anchor, mouseDown, fixedPosition, dragPosition;
+static NSPoint positionedOrigin, pendingAnchor, pinnedPosition;
+static BOOL externalMouseDown;
+static id moveObserver, screenObserver;
+static BOOL dragged, measuringPanel, expandedPanel;
+static unsigned panelHeight, moveRevision;
+static id globalMonitor, globalKeyMonitor, localMonitor, activationObserver;
+static NSStatusItem *statusItem;
+static NSImage *menuBarIcon;
+static NSWindow *__weak resultPanel;
+static NSWindow *__weak pendingPanel;
+static BOOL enabled, paused, fixedPositionMode, fixedPositionValid;
+static BOOL handedOff, panelPinned, pinnedPositionValid;
+static _Atomic unsigned long generation;
+static dispatch_queue_t reader;
+static dispatch_block_t pendingRead;
+static NSArray<NSString *> *menuLabels;
+static NSString *const enableKey = @"MFTPSelectionTranslationEnabled";
+static NSString *const fixedXKey = @"MFTPSelectionTranslationFixedX";
+static NSString *const fixedYKey = @"MFTPSelectionTranslationFixedY";
+
+bool mftp_selection_enabled(void) { return enabled; }
+bool mftp_selection_paused(void) { return paused; }
+
+static id attribute(AXUIElementRef element, CFStringRef key) {
+  CFTypeRef value = NULL;
+  if (!element ||
+      AXUIElementCopyAttributeValue(element, key, &value) != kAXErrorSuccess)
+    return nil;
+  return CFBridgingRelease(value);
+}
+
+static id parameterized(AXUIElementRef element, CFStringRef key, id argument) {
+  CFTypeRef value = NULL;
+  if (!argument || AXUIElementCopyParameterizedAttributeValue(
+                       element, key, (__bridge CFTypeRef)argument, &value) !=
+                       kAXErrorSuccess)
+    return nil;
+  return CFBridgingRelease(value);
+}
+
+static BOOL oversizedText(id text) {
+  return [text isKindOfClass:NSString.class] &&
+         [text lengthOfBytesUsingEncoding:NSUTF8StringEncoding] > selectionLimit;
+}
+
+static BOOL usableText(id text) {
+  return [text isKindOfClass:NSString.class] && [text length] > 0 &&
+         !oversizedText(text);
+}
+
+static BOOL secure(AXUIElementRef element) {
+  return [attribute(element, kAXSubroleAttribute)
+      isEqual:(__bridge NSString *)kAXSecureTextFieldSubrole];
+}
+
+static BOOL selectedRange(id value, CFRange *bounds) {
+  return value && CFGetTypeID((__bridge CFTypeRef)value) == AXValueGetTypeID() &&
+         AXValueGetValue((__bridge AXValueRef)value, kAXValueCFRangeType, bounds) &&
+         bounds->location >= 0 && bounds->length >= 0 &&
+         bounds->location <= LONG_MAX - bounds->length;
+}
+
+// Read only the selected range. Never request the control's full value.
+static NSString *selectedText(AXUIElementRef element, BOOL *oversized) {
+  if (!element || secure(element))
+    return nil;
+  id range = attribute(element, kAXSelectedTextRangeAttribute);
+  CFRange bounds = CFRangeMake(0, 0);
+  if (selectedRange(range, &bounds) && (NSUInteger)bounds.length > selectionLimit) {
+    *oversized = YES;
+    return nil;
+  }
+  id text = attribute(element, kAXSelectedTextAttribute);
+  if (![text isKindOfClass:NSString.class] || [text length] == 0) {
+    if (bounds.length > 0)
+      text = parameterized(element, kAXStringForRangeParameterizedAttribute, range);
+    // A collapsed control range and a non-empty document marker can coexist.
+    if (![text isKindOfClass:NSString.class] || [text length] == 0) {
+      id marker = attribute(element, CFSTR("AXSelectedTextMarkerRange"));
+      text = parameterized(element, CFSTR("AXStringForTextMarkerRange"), marker);
+    }
+  }
+  *oversized = oversizedText(text);
+  return usableText(text) ? text : nil;
+}
+
+// Chromium builds its renderer AX tree asynchronously. Balance the request
+// once per foreground session on the serial AX reader.
+static AXUIElementRef chromiumApp;
+static pid_t chromiumPid;
+static BOOL chromiumRequested;
+
+static void prepareChromium(pid_t pid) {
+  if (pid == chromiumPid)
+    return;
+  CFStringRef key = CFSTR("AXEnhancedUserInterface");
+  if (chromiumApp) {
+    if (chromiumRequested)
+      AXUIElementSetAttributeValue(chromiumApp, key, kCFBooleanFalse);
+    CFRelease(chromiumApp);
+    chromiumApp = NULL;
+  }
+  chromiumPid = pid;
+  chromiumRequested = NO;
+  if (pid > 0) {
+    chromiumApp = AXUIElementCreateApplication(pid);
+    AXUIElementSetMessagingTimeout(chromiumApp, 0.25);
+    if (![attribute(chromiumApp, key) isEqual:@YES])
+      chromiumRequested = AXUIElementSetAttributeValue(
+                            chromiumApp, key, kCFBooleanTrue) == kAXErrorSuccess;
+  }
+}
+
+typedef enum { SelectionAXDefault, SelectionAXChrome, SelectionAXCode } SelectionAXMode;
+
+static SelectionAXMode selectionAXMode(NSRunningApplication *app) {
+  NSString *identifier = app.bundleIdentifier;
+  if ([identifier isEqualToString:@"com.google.Chrome"] ||
+      [identifier hasPrefix:@"com.google.Chrome."])
+    return SelectionAXChrome;
+  if ([identifier isEqualToString:@"com.microsoft.VSCode"] ||
+      [identifier isEqualToString:@"com.microsoft.VSCodeInsiders"])
+    return SelectionAXCode;
+  return SelectionAXDefault;
+}
+
+static void updateBrowser(void) {
+  NSRunningApplication *app = NSWorkspace.sharedWorkspace.frontmostApplication;
+  pid_t pid = enabled && !paused && selectionAXMode(app) != SelectionAXDefault
+                  ? app.processIdentifier
+                  : 0;
+  dispatch_async(reader, ^{
+    prepareChromium(pid);
+  });
+}
+
+static NSString *readSelection(pid_t pid, CGPoint point, BOOL keyboard,
+                               BOOL *blocked, BOOL *oversized) {
+  *blocked = NO;
+  *oversized = NO;
+  AXUIElementRef app = AXUIElementCreateApplication(pid);
+  AXUIElementSetMessagingTimeout(app, 0.15);
+  AXUIElementRef hit = NULL;
+  if (!keyboard)
+    AXUIElementCopyElementAtPosition(app, point.x, point.y, &hit);
+  id focused = attribute(app, kAXFocusedUIElementAttribute);
+  CFRelease(app);
+  id node = keyboard ? focused : CFBridgingRelease(hit);
+  if (focused)
+    AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)focused, 0.15);
+  if (secure((__bridge AXUIElementRef)focused)) {
+    *blocked = YES;
+    return nil;
+  }
+  NSMutableArray *ancestry = [NSMutableArray array];
+  while (node && ancestry.count < 12) {
+    AXUIElementRef element = (__bridge AXUIElementRef)node;
+    AXUIElementSetMessagingTimeout(element, 0.15);
+    if (secure(element)) {
+      *blocked = YES;
+      return nil;
+    }
+    [ancestry addObject:node];
+    node = attribute(element, kAXParentAttribute);
+  }
+  if (keyboard)
+    return selectedText((__bridge AXUIElementRef)focused, oversized);
+  for (id item in ancestry) {
+    NSString *text = selectedText((__bridge AXUIElementRef)item, oversized);
+    if (text || *oversized)
+      return text;
+  }
+  return selectedText((__bridge AXUIElementRef)focused, oversized);
+}
+
+static void postCopy(pid_t pid) {
+  CGEventRef down = CGEventCreateKeyboardEvent(NULL, (CGKeyCode)8, true);
+  CGEventRef up = CGEventCreateKeyboardEvent(NULL, (CGKeyCode)8, false);
+  if (!down || !up) {
+    if (down)
+      CFRelease(down);
+    if (up)
+      CFRelease(up);
+    return;
+  }
+  CGEventSetFlags(down, kCGEventFlagMaskCommand);
+  CGEventSetFlags(up, kCGEventFlagMaskCommand);
+  CGEventPostToPid(pid, down);
+  CGEventPostToPid(pid, up);
+  CFRelease(down);
+  CFRelease(up);
+}
+
+// The fixture replaces this sender so the clipboard fallback can be tested
+// without sending a key event to another process.
+static void (*copySender)(pid_t) = postCopy;
+static NSPasteboard *selectionPasteboard(void) {
+  return NSPasteboard.generalPasteboard;
+}
+static NSPasteboard *(*pasteboardProvider)(void) = selectionPasteboard;
+static pid_t frontmostPid(void) {
+  return NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier;
+}
+static pid_t (*frontmostPidProvider)(void) = frontmostPid;
+
+static NSArray<NSDictionary<NSString *, NSData *> *> *snapshotPasteboard(
+    NSPasteboard *pasteboard) {
+  NSMutableArray *items = [NSMutableArray array];
+  for (NSPasteboardItem *item in pasteboard.pasteboardItems) {
+    NSMutableDictionary *data = [NSMutableDictionary dictionary];
+    for (NSString *type in item.types) {
+      NSData *value = [item dataForType:type];
+      if (value)
+        data[type] = value;
+    }
+    if (data.count)
+      [items addObject:data];
+  }
+  return items;
+}
+
+static void restorePasteboard(
+    NSPasteboard *pasteboard,
+    NSArray<NSDictionary<NSString *, NSData *> *> *items) {
+  [pasteboard clearContents];
+  NSMutableArray<NSPasteboardItem *> *restored = [NSMutableArray array];
+  for (NSDictionary<NSString *, NSData *> *data in items) {
+    NSPasteboardItem *item = [NSPasteboardItem new];
+    [data enumerateKeysAndObjectsUsingBlock:^(NSString *type, NSData *value,
+                                              BOOL *stop __unused) {
+      [item setData:value forType:type];
+    }];
+    [restored addObject:item];
+  }
+  if (restored.count)
+    [pasteboard writeObjects:restored];
+}
+
+static NSString *copySelection(pid_t pid, BOOL *oversized, unsigned long ticket) {
+  if (oversized)
+    *oversized = NO;
+  NSPasteboard *pasteboard = pasteboardProvider();
+  if (frontmostPidProvider() != pid)
+    return nil;
+  NSArray *saved = nil;
+  NSInteger before = 0;
+  for (unsigned attempt = 0; attempt < 3; attempt++) {
+    before = pasteboard.changeCount;
+    saved = snapshotPasteboard(pasteboard);
+    if (pasteboard.changeCount == before)
+      break;
+  }
+  if (pasteboard.changeCount != before || ticket != atomic_load(&generation) ||
+      frontmostPidProvider() != pid)
+    return nil;
+  copySender(pid);
+  // Electron and terminal text controls apply the copy command asynchronously.
+  NSInteger after = before;
+  for (unsigned attempt = 0; attempt < 4 && after == before; attempt++) {
+    usleep(50000);
+    after = pasteboard.changeCount;
+  }
+  BOOL sameApplication = frontmostPidProvider() == pid;
+  NSString *text = sameApplication && after != before
+                       ? [pasteboard stringForType:NSPasteboardTypeString]
+                       : nil;
+  if (oversizedText(text) && oversized)
+    *oversized = YES;
+  // Do not overwrite a clipboard change made by the user while the copy was
+  // in flight. The copied value is still usable for this one translation.
+  if (after != before && pasteboard.changeCount == after)
+    restorePasteboard(pasteboard, saved);
+  return usableText(text) ? text : nil;
+}
+
+static void cancelSelectionRead(void) {
+  atomic_fetch_add(&generation, 1);
+  if (pendingRead) {
+    dispatch_block_cancel(pendingRead);
+    pendingRead = nil;
+  }
+}
+
+static void dismiss(void) {
+  cancelSelectionRead();
+  handedOff = NO;
+  panelPinned = NO;
+  pinnedPositionValid = NO;
+  dragged = NO;
+  callback(Dismiss, NULL);
+}
+
+static void dismissTransient(void) {
+  if (!panelPinned) {
+    dismiss();
+    return;
+  }
+  cancelSelectionRead();
+  callback(DismissPending, NULL);
+}
+
+static void setSelectionAnchor(NSPoint location) {
+  if (panelPinned)
+    pendingAnchor = location;
+  else
+    anchor = location;
+}
+
+void mftp_selection_set_pinned(bool pinned) {
+  if (panelPinned == pinned)
+    return;
+  panelPinned = pinned;
+  pinnedPositionValid = pinned && expandedPanel && resultPanel.visible;
+  if (pinnedPositionValid) {
+    NSRect frame = resultPanel.frame;
+    pinnedPosition = NSMakePoint(NSMinX(frame), NSMaxY(frame));
+  }
+  externalMouseDown = NO;
+  cancelSelectionRead();
+}
+
+void mftp_selection_discard(void) { dismiss(); }
+
+void mftp_selection_handoff(void) {
+  // Keep the selected text available while the main translation page opens.
+  mftp_selection_set_pinned(false);
+  handedOff = YES;
+}
+
+static void scheduleRead(pid_t pid, CGPoint point, NSPoint location,
+                         unsigned long ticket, SelectionAXMode mode, BOOL keyboard,
+                         unsigned attempt) {
+  // Chrome can debounce accessibility for two seconds. VS Code only needs
+  // a short retry before using the existing copy fallback.
+  static const unsigned delaysMs[] = {50, 200, 550, 1500};
+  unsigned attempts = mode == SelectionAXChrome ? sizeof(delaysMs) / sizeof(*delaysMs)
+                      : mode == SelectionAXCode ? 2 : 1;
+  BOOL chromium = mode != SelectionAXDefault;
+  pendingRead = dispatch_block_create(0, ^{
+    if (ticket != atomic_load(&generation) || frontmostPidProvider() != pid)
+      return;
+    if (chromium)
+      prepareChromium(pid);
+    BOOL blocked = NO, oversized = NO;
+    NSString *text = readSelection(pid, point, keyboard, &blocked, &oversized);
+    BOOL retry = !text && !blocked && !oversized && attempt + 1 < attempts;
+    if (!text && !blocked && !oversized && !retry)
+      text = copySelection(pid, &oversized, ticket);
+    dispatch_async(dispatch_get_main_queue(), ^{
+      if (ticket != atomic_load(&generation) || paused ||
+          !mftp_selection_enabled() || !AXIsProcessTrusted() ||
+          pid != frontmostPidProvider())
+        return;
+      pendingRead = nil;
+      if (text.length) {
+        setSelectionAnchor(location);
+        callback(keyboard ? KeyboardSelected : Selected, text.UTF8String);
+      } else if (retry) {
+        scheduleRead(pid, point, location, ticket, mode, keyboard, attempt + 1);
+      } else if (oversized) {
+        setSelectionAnchor(location);
+        callback(keyboard ? KeyboardOversized : Oversized, NULL);
+      }
+    });
+  });
+  dispatch_after(
+      dispatch_time(DISPATCH_TIME_NOW, delaysMs[attempt] * NSEC_PER_MSEC),
+      reader, pendingRead);
+}
+
+static NSPoint screenPoint(CGPoint point) {
+  return NSMakePoint(point.x, NSMaxY(NSScreen.screens.firstObject.frame) - point.y);
+}
+
+static BOOL selectionGesture(CGPoint point, NSInteger clicks, BOOL extending) {
+  BOOL paired = externalMouseDown;
+  externalMouseDown = NO;
+  return paired && (clicks >= 2 || extending ||
+                    hypot(point.x - mouseDown.x, point.y - mouseDown.y) >= 3);
+}
+
+static BOOL belongsToPanel(NSWindow *window, NSWindow *panel) {
+  return panel && (window == panel || window.parentWindow == panel);
+}
+
+static BOOL panelContains(NSWindow *panel, NSPoint point) {
+  return panel.visible && NSPointInRect(point, panel.frame);
+}
+
+static void mouseEvent(NSEvent *event, BOOL local) {
+  if (local) {
+    // An AppKit drag can deliver its release through the global monitor.
+    externalMouseDown = NO;
+    NSWindow *window = event.window;
+    if (!window || window.level >= NSPopUpMenuWindowLevel ||
+        belongsToPanel(window, pendingPanel))
+      return;
+    if (event.type == NSEventTypeLeftMouseDown && !handedOff &&
+        (panelPinned || !belongsToPanel(window, resultPanel)))
+      dismissTransient();
+    return;
+  }
+
+  // AppKit can deliver a batched pair after the live pointer has moved.
+  CGEventRef cg = event.CGEvent;
+  if (!cg)
+    return;
+  CGPoint point = CGEventGetLocation(cg);
+  NSPoint location = screenPoint(point);
+  if (event.type == NSEventTypeLeftMouseDown) {
+    externalMouseDown = !panelContains(resultPanel, location) &&
+                        !panelContains(pendingPanel, location);
+    if (externalMouseDown) {
+      mouseDown = point;
+      dismissTransient();
+    }
+    return;
+  }
+  if (!selectionGesture(point, event.clickCount,
+                        (event.modifierFlags & NSEventModifierFlagShift) != 0) ||
+      paused || !AXIsProcessTrusted())
+    return;
+  NSRunningApplication *app = NSWorkspace.sharedWorkspace.frontmostApplication;
+  pid_t pid = app.processIdentifier;
+  if (pid <= 0 || pid == NSProcessInfo.processInfo.processIdentifier)
+    return;
+  scheduleRead(pid, point, location, atomic_load(&generation),
+               selectionAXMode(app), NO, 0);
+}
+
+static void keyboardEvent(NSEvent *event) {
+  if (event.type != NSEventTypeKeyDown || event.isARepeat ||
+      (event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl |
+                              NSEventModifierFlagOption | NSEventModifierFlagShift)) !=
+          NSEventModifierFlagCommand ||
+      ![event.charactersIgnoringModifiers.lowercaseString isEqualToString:@"a"] ||
+      !enabled || paused || !AXIsProcessTrusted())
+    return;
+  NSRunningApplication *app = NSWorkspace.sharedWorkspace.frontmostApplication;
+  pid_t pid = app.processIdentifier;
+  if (pid <= 0 || pid == NSProcessInfo.processInfo.processIdentifier)
+    return;
+  externalMouseDown = NO;
+  dismissTransient();
+  scheduleRead(pid, CGPointZero, NSEvent.mouseLocation, atomic_load(&generation),
+               selectionAXMode(app), YES, 0);
+}
+
+@interface MFTPTranslationServices : NSObject
+@end
+static MFTPTranslationServices *provider;
+static bool refresh(BOOL force);
+
+@implementation MFTPTranslationServices
+- (void)translateSelection:(NSPasteboard *)pasteboard
+                  userData:(NSString *)data
+                     error:(NSString **)error {
+  NSString *text = [pasteboard stringForType:NSPasteboardTypeString];
+  if (!text.length)
+    return;
+  dismissTransient();
+  setSelectionAnchor(NSEvent.mouseLocation);
+  if (oversizedText(text))
+    callback(Oversized, NULL);
+  else
+    callback(Service, text.UTF8String);
+}
+- (void)showMain:(id)sender {
+  callback(OpenMain, NULL);
+}
+- (void)togglePause:(id)sender {
+  paused = !paused;
+  dismiss();
+  refresh(YES);
+  callback(StatusChanged, NULL);
+}
+- (void)quit:(id)sender {
+  callback(Quit, NULL);
+}
+@end
+
+static void addMenuAction(NSMenu *menu, NSString *title, SEL action,
+                          NSString *key, NSString *symbol,
+                          NSImageName fallback) {
+  NSMenuItem *item = [menu addItemWithTitle:title
+                                     action:action
+                              keyEquivalent:key];
+  NSImage *image = nil;
+  if (@available(macOS 11.0, *))
+    image = [NSImage imageWithSystemSymbolName:symbol
+                      accessibilityDescription:nil];
+  image = [image ?: [NSImage imageNamed:fallback] copy];
+  image.template = YES;
+  image.size = NSMakeSize(16, 16);
+  item.image = image;
+  item.target = provider;
+}
+
+static void syncGlobalMonitor(BOOL active) {
+  if (active && !globalMonitor) {
+    globalMonitor =
+        [NSEvent addGlobalMonitorForEventsMatchingMask:NSEventMaskLeftMouseUp |
+                                                       NSEventMaskLeftMouseDown
+                                               handler:^(NSEvent *e) {
+                                                 mouseEvent(e, NO);
+                                               }];
+  } else if (!active && globalMonitor) {
+    [NSEvent removeMonitor:globalMonitor];
+    globalMonitor = nil;
+    externalMouseDown = NO;
+    dismiss();
+  }
+  if (active && !globalKeyMonitor) {
+    globalKeyMonitor = [NSEvent
+        addGlobalMonitorForEventsMatchingMask:NSEventMaskKeyDown
+                                      handler:^(NSEvent *e) { keyboardEvent(e); }];
+  } else if (!active && globalKeyMonitor) {
+    [NSEvent removeMonitor:globalKeyMonitor];
+    globalKeyMonitor = nil;
+  }
+}
+
+static void refreshControls(void) {
+  if (enabled && !paused) {
+    NSEventMask mask = NSEventMaskLeftMouseUp | NSEventMaskLeftMouseDown;
+    if (!localMonitor)
+      localMonitor =
+          [NSEvent addLocalMonitorForEventsMatchingMask:mask
+                                                handler:^NSEvent *(NSEvent *e) {
+                                                  mouseEvent(e, YES);
+                                                  return e;
+                                                }];
+  } else {
+    if (localMonitor)
+      [NSEvent removeMonitor:localMonitor];
+    localMonitor = nil;
+  }
+  if (!enabled) {
+    if (statusItem)
+      [NSStatusBar.systemStatusBar removeStatusItem:statusItem];
+    statusItem = nil;
+    return;
+  }
+  if (!statusItem) {
+    statusItem = [NSStatusBar.systemStatusBar
+        statusItemWithLength:NSSquareStatusItemLength];
+    statusItem.button.image = menuBarIcon;
+    statusItem.button.toolTip = @"MFTP";
+    statusItem.button.accessibilityLabel = @"MFTP";
+  }
+  if (menuLabels.count != 4)
+    return;
+  NSMenu *menu = [NSMenu new];
+  addMenuAction(menu, menuLabels[0], @selector(showMain:), @"", @"macwindow",
+                NSImageNameTouchBarOpenInBrowserTemplate);
+  [menu addItem:NSMenuItem.separatorItem];
+  addMenuAction(menu, menuLabels[paused ? 2 : 1], @selector(togglePause:), @"",
+                paused ? @"play.circle" : @"pause.circle",
+                paused ? NSImageNameTouchBarPlayTemplate
+                       : NSImageNameTouchBarPauseTemplate);
+  [menu addItem:NSMenuItem.separatorItem];
+  addMenuAction(menu, menuLabels[3], @selector(quit:), @"q", @"xmark",
+                NSImageNameStopProgressTemplate);
+  statusItem.menu = menu;
+}
+
+// Defaults store the user's choice across a grant or relaunch. Publish an
+// enabled state only once this process can actually observe external selections.
+static BOOL syncEnabled(BOOL requested, BOOL trusted) {
+  syncGlobalMonitor(requested && trusted && !paused);
+  BOOL next = requested && trusted && (paused || globalMonitor != nil);
+  BOOL changed = enabled != next;
+  enabled = next;
+  return changed;
+}
+
+static void selectionDidActivate(pid_t pid) {
+  if (!(handedOff && pid == NSProcessInfo.processInfo.processIdentifier))
+    dismissTransient();
+}
+
+static bool refresh(BOOL force) {
+  BOOL trusted = AXIsProcessTrusted();
+  BOOL changed = syncEnabled(
+      [NSUserDefaults.standardUserDefaults boolForKey:enableKey], trusted);
+  if (force || changed) {
+    refreshControls();
+    updateBrowser();
+  }
+  if (changed)
+    callback(StatusChanged, NULL);
+  return trusted;
+}
+
+bool mftp_selection_trusted(void) { return refresh(NO); }
+
+void mftp_selection_install(SelectionCallback handler, const uint8_t *iconPNG,
+                            size_t iconLength) {
+  callback = handler;
+  menuBarIcon = [[NSImage alloc]
+      initWithData:[NSData dataWithBytes:iconPNG length:iconLength]];
+  menuBarIcon.size = NSMakeSize(18, 18);
+  menuBarIcon.template = NO;
+  reader = dispatch_queue_create("com.imehc.mftp.translation-selection",
+                                 DISPATCH_QUEUE_SERIAL);
+  if ([NSUserDefaults.standardUserDefaults objectForKey:fixedXKey] &&
+      [NSUserDefaults.standardUserDefaults objectForKey:fixedYKey]) {
+    fixedPosition = NSMakePoint(
+        [NSUserDefaults.standardUserDefaults doubleForKey:fixedXKey],
+        [NSUserDefaults.standardUserDefaults doubleForKey:fixedYKey]);
+    fixedPositionValid = YES;
+  }
+  provider = [MFTPTranslationServices new];
+  NSApp.servicesProvider = provider;
+  activationObserver = [NSWorkspace.sharedWorkspace.notificationCenter
+      addObserverForName:NSWorkspaceDidActivateApplicationNotification
+                  object:nil
+                   queue:NSOperationQueue.mainQueue
+              usingBlock:^(NSNotification *note) {
+                NSRunningApplication *app = note.userInfo[NSWorkspaceApplicationKey];
+                selectionDidActivate(app.processIdentifier);
+                mftp_selection_trusted();
+                updateBrowser();
+              }];
+  refresh(YES);
+}
+
+void mftp_selection_labels(const char *open, const char *pause,
+                           const char *resume, const char *quit) {
+  menuLabels = @[ @(open), @(pause), @(resume), @(quit) ];
+  refresh(YES);
+}
+
+void mftp_selection_enable(bool enabled, bool prompt) {
+  [NSUserDefaults.standardUserDefaults setBool:enabled forKey:enableKey];
+  paused = NO;
+  dismiss();
+  if (enabled && prompt && !AXIsProcessTrusted())
+    AXIsProcessTrustedWithOptions(
+        (__bridge CFDictionaryRef)
+            @{(__bridge NSString *)kAXTrustedCheckOptionPrompt : @YES});
+  refresh(YES);
+}
+
+void mftp_selection_anchor(void) { setSelectionAnchor(NSEvent.mouseLocation); }
+
+static NSScreen *screenForPoint(NSPoint point) {
+  for (NSScreen *screen in NSScreen.screens)
+    if (NSPointInRect(point, screen.frame))
+      return screen;
+  return NSScreen.mainScreen;
+}
+
+static NSPoint panelAnchor(BOOL expanded, BOOL *positioned) {
+  *positioned = expanded && (dragged || pinnedPositionValid ||
+                              (fixedPositionMode && fixedPositionValid));
+  if (!*positioned)
+    return anchor;
+  if (dragged)
+    return dragPosition;
+  return pinnedPositionValid ? pinnedPosition : fixedPosition;
+}
+
+static NSRect panelFrame(NSPoint point, BOOL positioned, BOOL expanded,
+                         unsigned height) {
+  NSRect area = NSInsetRect(screenForPoint(point).visibleFrame, 6, 6);
+  if (NSIsEmptyRect(area))
+    return NSZeroRect;
+  CGFloat width = MIN(expanded ? 360 : 46, NSWidth(area));
+  CGFloat panelSize = MIN(expanded ? MAX(72, MIN(height, 360)) : 46,
+                          NSHeight(area));
+  // A fixed point is the top-left corner, independent of content height.
+  CGFloat x = positioned ? point.x : point.x + 8;
+  CGFloat y = point.y - panelSize - (positioned ? 0 : 8);
+  if (!positioned && x + width > NSMaxX(area))
+    x = point.x - width - 8;
+  if (!positioned && y < NSMinY(area))
+    y = point.y + 8;
+  return NSMakeRect(MAX(NSMinX(area), MIN(x, NSMaxX(area) - width)),
+                    MAX(NSMinY(area), MIN(y, NSMaxY(area) - panelSize)),
+                    width, panelSize);
+}
+
+static void layoutPanel(NSWindow *panel, BOOL expanded, unsigned height) {
+  BOOL positioned;
+  NSPoint point = panelAnchor(expanded, &positioned);
+  NSRect frame = panelFrame(point, positioned, expanded, height);
+  if (NSIsEmptyRect(frame))
+    return;
+  positionedOrigin = frame.origin;
+  [panel setFrame:frame display:YES];
+}
+
+static void layoutPending(void) {
+  NSRect frame = panelFrame(pendingAnchor, NO, NO, 0);
+  if (!NSIsEmptyRect(frame))
+    [pendingPanel setFrame:frame display:YES];
+}
+
+void mftp_selection_present_pending(void *window) {
+  NSWindow *panel = (__bridge NSWindow *)window;
+  pendingPanel = panel;
+  layoutPending();
+  [panel orderFrontRegardless];
+}
+
+static void trackPanel(NSWindow *panel) {
+  resultPanel = panel;
+  moveObserver = [NSNotificationCenter.defaultCenter
+      addObserverForName:NSWindowDidMoveNotification object:panel
+      queue:NSOperationQueue.mainQueue
+      usingBlock:^(NSNotification *note) {
+        NSWindow *moved = note.object;
+        NSRect frame = moved.frame;
+        if (!moved.visible || !expandedPanel || measuringPanel ||
+            NSEqualPoints(frame.origin, positionedOrigin))
+          return;
+        dragged = YES;
+        dragPosition = NSMakePoint(NSMinX(frame), NSMaxY(frame));
+        fixedPosition = dragPosition;
+        fixedPositionValid = YES;
+        NSPoint position = fixedPosition;
+        unsigned revision = ++moveRevision;
+        // Coalesce moves while AppKit tracks the mouse.
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 180 * NSEC_PER_MSEC),
+                       dispatch_get_main_queue(), ^{
+          if (revision != moveRevision)
+            return;
+          [NSUserDefaults.standardUserDefaults setDouble:position.x forKey:fixedXKey];
+          [NSUserDefaults.standardUserDefaults setDouble:position.y forKey:fixedYKey];
+        });
+      }];
+  screenObserver = [NSNotificationCenter.defaultCenter
+      addObserverForName:NSApplicationDidChangeScreenParametersNotification
+      object:nil queue:NSOperationQueue.mainQueue
+      usingBlock:^(NSNotification *__unused note) {
+        NSWindow *current = resultPanel;
+        if (current.visible)
+          layoutPanel(current, expandedPanel, panelHeight);
+        if (pendingPanel.visible)
+          layoutPending();
+      }];
+}
+
+void mftp_selection_position(void *window, bool expanded, unsigned height) {
+  NSWindow *panel = (__bridge NSWindow *)window;
+  if (!resultPanel)
+    trackPanel(panel);
+  expandedPanel = expanded;
+  panelHeight = height;
+  measuringPanel = expanded && height == 0;
+  if (measuringPanel)
+    [panel orderOut:nil];
+  layoutPanel(panel, expanded, height);
+  if (!measuringPanel)
+    [panel orderFrontRegardless];
+}
+
+void mftp_selection_set_position_mode(bool fixed) {
+  if (fixed == fixedPositionMode)
+    return;
+  fixedPositionMode = fixed;
+  NSWindow *panel = resultPanel;
+  if (fixed && !fixedPositionValid) {
+    NSRect area = screenForPoint(anchor).visibleFrame;
+    fixedPosition = panel.visible && expandedPanel
+        ? NSMakePoint(NSMinX(panel.frame), NSMaxY(panel.frame))
+        : NSMakePoint(NSMinX(area) + 24, NSMaxY(area) - 24);
+    fixedPositionValid = !NSIsEmptyRect(area);
+  }
+  // Keep a manual drag until this selection is dismissed.
+  if (!dragged && !panelPinned && panel.visible && expandedPanel)
+    layoutPanel(panel, YES, panelHeight);
+}
+
+void mftp_selection_stop(void) {
+  dismiss();
+  if (globalMonitor)
+    [NSEvent removeMonitor:globalMonitor];
+  if (localMonitor)
+    [NSEvent removeMonitor:localMonitor];
+  if (globalKeyMonitor)
+    [NSEvent removeMonitor:globalKeyMonitor];
+  globalMonitor = nil;
+  globalKeyMonitor = nil;
+  localMonitor = nil;
+  if (activationObserver)
+    [NSWorkspace.sharedWorkspace.notificationCenter
+        removeObserver:activationObserver];
+  activationObserver = nil;
+  if (moveObserver)
+    [NSNotificationCenter.defaultCenter removeObserver:moveObserver];
+  if (screenObserver)
+    [NSNotificationCenter.defaultCenter removeObserver:screenObserver];
+  moveObserver = nil;
+  screenObserver = nil;
+  if (statusItem)
+    [NSStatusBar.systemStatusBar removeStatusItem:statusItem];
+  statusItem = nil;
+  NSApp.servicesProvider = nil;
+  dispatch_sync(reader, ^{
+    prepareChromium(0);
+  });
+}

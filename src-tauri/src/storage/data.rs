@@ -89,7 +89,8 @@ impl Storage {
             "todo_items",
             "app_meta",
         ];
-        let mut changed = 0;
+        let mut changed = tx.execute("DELETE FROM translation_history", [])?;
+        tx.execute("UPDATE translation_preferences SET chinese='en',english='zh-CN',save=1,generation=generation+1 WHERE id=1", [])?;
         #[cfg(desktop)]
         {
             changed += tx.execute("DELETE FROM mcp_credentials", [])?;
@@ -117,7 +118,7 @@ impl Storage {
                     "DELETE FROM app_meta WHERE key NOT IN (
                         'legacy_json_migrated', 'ai_schema_version', 'todo_schema_version',
                         'activity_diagnostics_schema_version',
-                        'activity_file_schema_version', 'mcp_schema_version'
+                        'activity_file_schema_version', 'mcp_schema_version', 'translation_schema_version'
                     )",
                     [],
                 )?,

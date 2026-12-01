@@ -14,16 +14,12 @@ import { useDockOffsetStore } from "~/features/transfers/dock-offset";
 import TransferDock from "~/features/transfers/TransferDock";
 import { UpdaterDialog } from "~/features/updater/integration";
 import { AppI18nProvider } from "~/i18n/I18nProvider";
-import { applyStoredThemeAndFonts } from "~/lib/color-theme";
-import { applyStoredDisplaySize } from "~/lib/display-size";
-import { applyStoredAppearance } from "~/lib/initial-appearance";
+import { restoreStoredAppearance } from "~/lib/initial-appearance";
 import { useMediaQuery } from "~/lib/use-media-query";
 
 import { router } from "./router";
 
-applyStoredThemeAndFonts();
-applyStoredDisplaySize();
-applyStoredAppearance();
+restoreStoredAppearance();
 
 // 生产构建：屏蔽 WebView 默认的右键菜单（Back / Reload 等会破坏 SPA 的
 // 单页体验）。但在可编辑元素和文本选中处保留，以便使用原生复制 /

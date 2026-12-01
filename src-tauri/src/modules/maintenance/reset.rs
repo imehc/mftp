@@ -80,6 +80,8 @@ pub(super) async fn run_owned(
                 let storage = state.storage.clone();
                 match step {
                     AppDataResetStep::Translation => {
+                        #[cfg(target_os = "macos")]
+                        crate::modules::translation::selection::native::reset().await?;
                         let translation = state.translation.clone();
                         run_blocking(move || translation.clear()).await?
                     }

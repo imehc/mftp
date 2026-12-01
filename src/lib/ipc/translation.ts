@@ -19,3 +19,15 @@ export const translationRun = (
   unwrapCommand(
     commands.translationRun(request, translationOutputChannel(output)),
   );
+
+export const translationPreferences = () =>
+  unwrapCommand(commands.translationPreferences());
+export const translationPreferencesSave = (
+  value: import("~/bindings").TranslationPreferences,
+) => voidCommand(commands.translationPreferencesSave(value));
+export const translationHistory = (search: string, offset: number) =>
+  unwrapCommand(commands.translationHistory(search, offset));
+export const translationHistoryDelete = (id: string) =>
+  voidCommand(commands.translationHistoryDelete(id));
+export const translationHistoryClear = () =>
+  voidCommand(commands.translationHistoryClear());

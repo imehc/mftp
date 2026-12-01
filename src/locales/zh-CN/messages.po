@@ -19,8 +19,8 @@ msgstr ""
 #. placeholder {0}: output.length
 #. placeholder {0}: value.length
 #: src/features/crypto/CryptoTextPanel.tsx:30
-#: src/features/translation/TranslationTool.tsx:213
-#: src/features/translation/TranslationTool.tsx:270
+#: src/features/translation/TranslationTool.tsx:209
+#: src/features/translation/TranslationTool.tsx:266
 msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# 个字符} other {# 个字符}}"
 
@@ -448,8 +448,8 @@ msgstr "AI 数据库版本高于当前应用版本，请升级应用"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:130
 #: src/features/logs/use-activity-logs.ts:35
-#: src/features/settings/SettingsOverview.tsx:26
-#: src/features/settings/SettingsPage.tsx:44
+#: src/features/settings/SettingsOverview.tsx:33
+#: src/features/settings/SettingsPage.tsx:51
 msgid "AI 服务"
 msgstr "AI 服务"
 
@@ -639,7 +639,7 @@ msgstr "MCP 授权已撤销或不可用，请检查连接凭据"
 
 #. 本地数据维护被 MCP 工具的编辑草稿或在途操作阻止时显示的任务名称。
 #: src/features/mcp/integration.tsx:17
-#: src/features/settings/SettingsPage.tsx:44
+#: src/features/settings/SettingsPage.tsx:49
 #: src/lib/errors/messages.ts:282
 msgid "MCP 服务"
 msgstr "MCP 服务"
@@ -781,6 +781,7 @@ msgid "上一手已停手：再停一手即终局，落子则重新计数"
 msgstr "上一手已停手：再停一手即终局，落子则重新计数"
 
 #: src/features/agent-sessions/SessionResults.tsx:197
+#: src/features/translation/TranslationHistory.tsx:120
 msgid "上一页"
 msgstr "上一页"
 
@@ -875,6 +876,7 @@ msgid "下一个"
 msgstr "下一个"
 
 #: src/features/agent-sessions/SessionResults.tsx:208
+#: src/features/translation/TranslationHistory.tsx:121
 msgid "下一页"
 msgstr "下一页"
 
@@ -1065,9 +1067,13 @@ msgstr "中国象棋棋盘"
 msgid "中式八球"
 msgstr "中式八球"
 
-#: src/features/translation/TranslationTool.tsx:34
+#: src/features/translation/languages.ts:11
 msgid "中文（简体）"
 msgstr "中文（简体）"
+
+#: src/features/translation/TranslationSettings.tsx:60
+msgid "中文译为"
+msgstr "中文译为"
 
 #. 日志操作未正常完成且 worker 已退出的终态
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:42
@@ -1140,8 +1146,8 @@ msgstr "九颗球紧排成菱形，9 号在脚点。开球需落袋球数与越�
 msgid "互换"
 msgstr "互换"
 
-#: src/features/translation/TranslationTool.tsx:166
-#: src/features/translation/TranslationTool.tsx:167
+#: src/features/translation/TranslationTool.tsx:162
+#: src/features/translation/TranslationTool.tsx:163
 msgid "互换语言"
 msgstr "互换语言"
 
@@ -1315,8 +1321,8 @@ msgstr "会话存储占用尚未计量"
 
 #. 来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位
 #. 来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位
-#: src/features/agent-sessions/SessionSources.tsx:57
-#: src/features/agent-sessions/SessionSources.tsx:102
+#: src/features/agent-sessions/SessionSources.tsx:60
+#: src/features/agent-sessions/SessionSources.tsx:108
 msgid "会话数量：{count}；会话存储占用：{storageSize}"
 msgstr "会话数量：{count}；会话存储占用：{storageSize}"
 
@@ -1528,6 +1534,10 @@ msgstr "保存权限"
 msgid "保存端口"
 msgstr "保存端口"
 
+#: src/features/translation/TranslationSettings.tsx:78
+msgid "保存翻译历史"
+msgstr "保存翻译历史"
+
 #: src/features/mcp/McpCredentialDialogs.tsx:155
 msgid "保存连接凭据"
 msgstr "保存连接凭据"
@@ -1574,7 +1584,7 @@ msgstr "停一手"
 msgid "停手与终局"
 msgstr "停手与终局"
 
-#: src/features/translation/TranslationTool.tsx:249
+#: src/features/translation/TranslationTool.tsx:245
 msgid "停止"
 msgstr "停止"
 
@@ -1797,7 +1807,7 @@ msgstr "共享目录不存在或无法访问，请检查共享设置"
 msgid "关于"
 msgstr "关于"
 
-#: src/features/settings/SettingsOverview.tsx:65
+#: src/features/settings/SettingsOverview.tsx:79
 msgid "关于与本地数据"
 msgstr "关于与本地数据"
 
@@ -1818,6 +1828,7 @@ msgstr "关联 ID"
 #: src/features/transfers/TransferDock.tsx:287
 #: src/features/transfers/TransferDock.tsx:299
 #: src/features/transfers/TransferDock.tsx:300
+#: src/features/translation/selection/SelectionPanel.tsx:356
 msgid "关闭"
 msgstr "关闭"
 
@@ -1951,6 +1962,11 @@ msgstr "最近 7 天"
 msgid "最近活动优先"
 msgstr "最近活动优先"
 
+#. 翻译历史默认列表的标题，记录按时间倒序
+#: src/features/translation/TranslationHistory.tsx:248
+msgid "最近记录"
+msgstr "最近记录"
+
 #. 斯诺克对局详情，球员本局最高连续得分
 #: src/features/games/billiards/BilliardsInfo.tsx:91
 msgid "最高单杆 {highestBreak}"
@@ -2067,6 +2083,13 @@ msgstr "切换 AI 模型"
 msgid "切换魔方阶数？"
 msgstr "切换魔方阶数？"
 
+#. 翻译历史来源标签，表示从系统划词入口发起
+#: src/features/translation/selection/integration.tsx:140
+#: src/features/translation/selection/SelectionPanel.tsx:268
+#: src/features/translation/TranslationHistory.tsx:449
+msgid "划词翻译"
+msgstr "划词翻译"
+
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:56
 msgid "列出目录"
@@ -2109,6 +2132,8 @@ msgstr "创建游戏房间"
 #. MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用
 #. MCP 工具所需的独立删除权限
 #. 增量同步删除策略：删除目标多余文件（--delete）
+#. 打开单条翻译历史的删除确认
+#. 确认永久删除翻译历史的按钮
 #: src/features/ai-configuration/RowActions.desktop.tsx:39
 #: src/features/ai-configuration/RowActions.desktop.tsx:40
 #: src/features/ai-configuration/RowActions.mobile.tsx:58
@@ -2129,6 +2154,8 @@ msgstr "创建游戏房间"
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:75
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:134
 #: src/features/todo/TodoTool.tsx:325
+#: src/features/translation/TranslationHistory.tsx:401
+#: src/features/translation/TranslationHistory.tsx:516
 #: src/features/vault/VaultEntryCard.tsx:101
 #: src/features/vault/VaultTool.tsx:212
 msgid "删除"
@@ -2183,6 +2210,7 @@ msgid "删除共享目录"
 msgstr "删除共享目录"
 
 #: src/features/todo/TodoTool.tsx:304
+#: src/features/translation/TranslationHistory.tsx:386
 msgid "删除后无法恢复。"
 msgstr "删除后无法恢复。"
 
@@ -2279,6 +2307,10 @@ msgstr "删除诗词集"
 msgid "删除该账号？"
 msgstr "删除该账号？"
 
+#: src/features/translation/TranslationHistory.tsx:383
+msgid "删除这条翻译？"
+msgstr "删除这条翻译？"
+
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:88
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:44
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:45
@@ -2345,13 +2377,13 @@ msgstr "剩余 {taskEtaValue}"
 msgid "力度"
 msgstr "力度"
 
-#: src/features/settings/SettingsOverview.tsx:23
+#: src/features/settings/SettingsOverview.tsx:30
 msgid "功能"
 msgstr "功能"
 
 #: src/features/settings/FeatureEntrySettings.tsx:154
-#: src/features/settings/SettingsOverview.tsx:32
-#: src/features/settings/SettingsPage.tsx:44
+#: src/features/settings/SettingsOverview.tsx:39
+#: src/features/settings/SettingsPage.tsx:53
 msgid "功能入口"
 msgstr "功能入口"
 
@@ -2401,6 +2433,8 @@ msgstr "加载中"
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:278
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:318
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:323
+#: src/features/translation/TranslationHistory.tsx:291
+#: src/features/translation/TranslationSettings.tsx:93
 msgid "加载中…"
 msgstr "加载中…"
 
@@ -2565,8 +2599,10 @@ msgstr "原始响应"
 msgid "原始字节（十六进制）"
 msgstr "原始字节（十六进制）"
 
+#. 翻译历史详情中的源文本标签
 #: src/features/poetry/components/PoemDetail.tsx:197
 #: src/features/poetry/components/ReadingModeTabs.tsx:19
+#: src/features/translation/TranslationHistory.tsx:486
 msgid "原文"
 msgstr "原文"
 
@@ -2574,7 +2610,8 @@ msgstr "原文"
 msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "原文超出模型上下文限制，请缩短文本后重试"
 
-#: src/features/translation/TranslationTool.tsx:335
+#: src/features/translation/selection/SelectionPanel.tsx:405
+#: src/features/translation/TranslationTool.tsx:331
 msgid "去下载"
 msgstr "去下载"
 
@@ -2709,6 +2746,7 @@ msgstr "发送请求"
 #: src/features/transfers/TransferItem.tsx:76
 #: src/features/transfers/TransferItem.tsx:77
 #: src/features/translation/ModelManager.tsx:323
+#: src/features/translation/TranslationHistory.tsx:391
 #: src/features/vault/VaultEntryDialog.tsx:242
 #: src/features/vault/VaultTool.tsx:203
 msgid "取消"
@@ -2739,6 +2777,11 @@ msgstr "取消同步"
 #: src/features/media-compress/MediaProcessingGuard.tsx:101
 msgid "取消后将丢弃本次处理进度，原文件会保留。"
 msgstr "取消后将丢弃本次处理进度，原文件会保留。"
+
+#. Tooltip for releasing the current translation popup so it can dismiss automatically.
+#: src/features/translation/selection/SelectionPanel.tsx:240
+msgid "取消固定显示"
+msgstr "取消固定显示"
 
 #: src/features/media-compress/MediaProcessingGuard.tsx:92
 msgid "取消处理"
@@ -3114,6 +3157,11 @@ msgstr "围住更多的地域即为优势，双方停手后按数子计分。"
 msgid "围棋"
 msgstr "围棋"
 
+#. macOS translation panel position mode, using the last dragged position.
+#: src/features/translation/selection/integration.tsx:175
+msgid "固定位置"
+msgstr "固定位置"
+
 #: src/features/media-compress/resize/ResizeControls.tsx:40
 msgid "固定最大边"
 msgstr "固定最大边"
@@ -3129,6 +3177,11 @@ msgstr "固定宽度"
 #: src/features/media-compress/resize/ResizeControls.tsx:34
 msgid "固定尺寸"
 msgstr "固定尺寸"
+
+#. Toggle that keeps the current translation popup above other apps.
+#: src/features/translation/selection/SelectionPanel.tsx:235
+msgid "固定显示"
+msgstr "固定显示"
 
 #: src/features/media-compress/resize/ResizeControls.tsx:38
 msgid "固定高度"
@@ -3213,6 +3266,10 @@ msgstr "在全台合法位置摆放母球，由 {player} 击球。"
 msgid "在数据管理页下载合集。"
 msgstr "在数据管理页下载合集。"
 
+#: src/features/translation/TranslationSettings.tsx:79
+msgid "在本机保存成功翻译的原文和译文。"
+msgstr "在本机保存成功翻译的原文和译文。"
+
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:87
 msgid "在本机和远端服务器上执行对应命令。"
 msgstr "在本机和远端服务器上执行对应命令。"
@@ -3232,6 +3289,15 @@ msgstr "在母球后方拖动可瞄准并蓄力，松手击球。在更多菜单
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:89
 msgid "在线"
 msgstr "在线"
+
+#. Open the full translation tool and bring the selected text into its input.
+#: src/features/translation/selection/SelectionPanel.tsx:230
+msgid "在翻译页打开"
+msgstr "在翻译页打开"
+
+#: src/features/translation/selection/integration.tsx:120
+msgid "在访达中显示当前应用"
+msgstr "在访达中显示当前应用"
 
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:90
 msgid "在远端服务器上执行对应命令。"
@@ -3371,7 +3437,7 @@ msgstr "备注编辑会话已关闭，请重新打开"
 msgid "备注首图"
 msgstr "备注首图"
 
-#: src/components/CopyButton.tsx:51
+#: src/components/CopyButton.tsx:54
 msgid "复制"
 msgstr "复制"
 
@@ -3434,9 +3500,14 @@ msgid "复制环境信息"
 msgstr "复制环境信息"
 
 #: src/features/crypto/CryptoTool.tsx:123
-#: src/features/translation/TranslationTool.tsx:296
+#: src/features/translation/TranslationTool.tsx:292
 msgid "复制结果"
 msgstr "复制结果"
+
+#. 复制当前历史记录的译文
+#: src/features/translation/TranslationHistory.tsx:509
+msgid "复制译文"
+msgstr "复制译文"
 
 #. 复制 MCP 工具协议调用名，name 是工具名
 #: src/features/mcp/McpToolsTable.tsx:157
@@ -4187,7 +4258,7 @@ msgstr "已取消排序"
 msgid "已取消生成"
 msgstr "已取消生成"
 
-#: src/components/CopyButton.tsx:52
+#: src/components/CopyButton.tsx:55
 #: src/features/todo/notes/TodoNoteImage.tsx:171
 msgid "已复制"
 msgstr "已复制"
@@ -4402,7 +4473,7 @@ msgstr "平局"
 msgid "年份"
 msgstr "年份"
 
-#: src/features/settings/SettingsOverview.tsx:52
+#: src/features/settings/SettingsOverview.tsx:66
 msgid "应用"
 msgstr "应用"
 
@@ -4784,7 +4855,7 @@ msgstr "得分"
 msgid "得分 {score}"
 msgstr "得分 {score}"
 
-#: src/features/translation/TranslationTool.tsx:39
+#: src/features/translation/languages.ts:16
 msgid "德语"
 msgstr "德语"
 
@@ -4805,6 +4876,10 @@ msgstr "恢复上一杆前的球位，由犯规方重打，罚分保留。"
 #: src/features/settings/StartupPageSettings.tsx:44
 msgid "恢复上次页面"
 msgstr "恢复上次页面"
+
+#: src/features/translation/selection/integration.tsx:46
+msgid "恢复划词翻译"
+msgstr "恢复划词翻译"
 
 #: src/features/todo/TodoRowActions.desktop.tsx:35
 #: src/features/todo/TodoRowActions.desktop.tsx:36
@@ -4944,6 +5019,10 @@ msgstr "打乱魔方并完成还原后，成绩会显示在这里。"
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:215
 msgid "打开"
 msgstr "打开"
+
+#: src/features/translation/selection/integration.tsx:44
+msgid "打开 MFTP"
+msgstr "打开 MFTP"
 
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:164
 #: src/features/ssh-sftp/SshSftpTool.tsx:71
@@ -5252,6 +5331,11 @@ msgstr "搜索主机"
 msgid "搜索历史"
 msgstr "搜索历史"
 
+#. 翻译历史的搜索框标签
+#: src/features/translation/TranslationHistory.tsx:112
+msgid "搜索原文或译文"
+msgstr "搜索原文或译文"
+
 #: src/features/mcp/McpToolsTable.tsx:57
 msgid "搜索名称或调用名称"
 msgstr "搜索名称或调用名称"
@@ -5283,6 +5367,11 @@ msgstr "搜索条件无效，请检查日期范围或缩短搜索内容"
 #: src/features/vault/VaultTool.tsx:90
 msgid "搜索标题、账号、网址"
 msgstr "搜索标题、账号、网址"
+
+#. 翻译历史搜索命中列表的标题
+#: src/features/translation/TranslationHistory.tsx:246
+msgid "搜索结果"
+msgstr "搜索结果"
 
 #: src/features/poetry/components/SearchBar.tsx:109
 msgid "搜索范围"
@@ -5458,12 +5547,12 @@ msgstr "数字华容道棋盘"
 msgid "数据"
 msgstr "数据"
 
-#: src/features/settings/SettingsOverview.tsx:41
+#: src/features/settings/SettingsOverview.tsx:55
 msgid "数据与运行"
 msgstr "数据与运行"
 
 #: src/features/export/BackupPage.tsx:49
-#: src/features/settings/SettingsOverview.tsx:44
+#: src/features/settings/SettingsOverview.tsx:58
 msgid "数据导入与导出"
 msgstr "数据导入与导出"
 
@@ -5748,7 +5837,7 @@ msgstr "无法转换该视频（{detail}）"
 
 #. 活动中心页签，统一展示历史操作摘要与当前执行详情
 #: src/features/activity/ActivityCenter.tsx:53
-#: src/features/settings/SettingsOverview.tsx:56
+#: src/features/settings/SettingsOverview.tsx:70
 msgid "日志"
 msgstr "日志"
 
@@ -5785,7 +5874,7 @@ msgstr "日志详情操作"
 msgid "日期"
 msgstr "日期"
 
-#: src/features/translation/TranslationTool.tsx:36
+#: src/features/translation/languages.ts:13
 msgid "日语"
 msgstr "日语"
 
@@ -5849,6 +5938,10 @@ msgstr "暂停"
 #: src/features/logs/log-labels.ts:67
 msgid "暂停传输"
 msgstr "暂停传输"
+
+#: src/features/translation/selection/integration.tsx:45
+msgid "暂停划词翻译"
+msgstr "暂停划词翻译"
 
 #. 暂停当前诗词朗读
 #: src/features/poetry/components/PoetrySpeech.tsx:90
@@ -5942,6 +6035,11 @@ msgstr "暂无注释"
 #: src/features/lan-transfer/LanTrustedDevices.tsx:146
 msgid "暂无白名单"
 msgstr "暂无白名单"
+
+#. 本机没有翻译历史时的标题
+#: src/features/translation/TranslationHistory.tsx:305
+msgid "暂无翻译记录"
+msgstr "暂无翻译记录"
 
 #: src/features/lan-transfer/LanConnectedDevices.tsx:45
 msgid "暂无设备"
@@ -6309,7 +6407,7 @@ msgstr "未选择"
 msgid "未选择页面时将进入首页。"
 msgstr "未选择页面时将进入首页。"
 
-#: src/features/translation/TranslationTool.tsx:327
+#: src/features/translation/TranslationTool.tsx:323
 msgid "未配置驱动模型，"
 msgstr "未配置驱动模型，"
 
@@ -6469,7 +6567,7 @@ msgstr "查看备注图片"
 msgid "查看完整发布说明"
 msgstr "查看完整发布说明"
 
-#: src/features/settings/SettingsOverview.tsx:57
+#: src/features/settings/SettingsOverview.tsx:71
 msgid "查看操作和失败原因"
 msgstr "查看操作和失败原因"
 
@@ -6742,7 +6840,7 @@ msgid "正在停止"
 msgstr "正在停止"
 
 #: src/features/translation/ModelManager.tsx:63
-#: src/features/translation/TranslationTool.tsx:249
+#: src/features/translation/TranslationTool.tsx:245
 msgid "正在停止…"
 msgstr "正在停止…"
 
@@ -6762,6 +6860,10 @@ msgstr "正在准备朗读"
 #: src/features/games/junqi/render/JunqiStage.tsx:236
 msgid "正在准备棋盘…"
 msgstr "正在准备棋盘…"
+
+#: src/features/translation/selection/SelectionPanel.tsx:387
+msgid "正在准备翻译…"
+msgstr "正在准备翻译…"
 
 #: src/features/games/magic-cube/MagicCubeGame.tsx:432
 msgid "正在准备魔方…"
@@ -7100,6 +7202,11 @@ msgstr "没有匹配的会话"
 msgid "没有匹配的工具"
 msgstr "没有匹配的工具"
 
+#. 原文和译文均无搜索命中时的标题
+#: src/features/translation/TranslationHistory.tsx:301
+msgid "没有匹配的翻译"
+msgstr "没有匹配的翻译"
+
 #: src/features/poetry/components/PoetrySpeech.tsx:226
 msgid "没有可用的中文音色"
 msgstr "没有可用的中文音色"
@@ -7123,7 +7230,7 @@ msgstr "没有找到作品"
 msgid "没有找到相关待办"
 msgstr "没有找到相关待办"
 
-#: src/features/translation/TranslationTool.tsx:38
+#: src/features/translation/languages.ts:15
 msgid "法语"
 msgstr "法语"
 
@@ -7333,9 +7440,18 @@ msgstr "清理范围"
 #: src/features/games/engine/GameHistory.tsx:76
 #: src/features/media-compress/components/CompressDropzone.tsx:122
 #: src/features/poetry/components/SearchBar.tsx:149
-#: src/features/translation/TranslationTool.tsx:239
+#: src/features/translation/TranslationTool.tsx:235
 msgid "清空"
 msgstr "清空"
+
+#: src/features/translation/TranslationHistory.tsx:383
+msgid "清空全部翻译历史？"
+msgstr "清空全部翻译历史？"
+
+#. 打开全部翻译历史的清空确认
+#: src/features/translation/TranslationHistory.tsx:342
+msgid "清空历史"
+msgstr "清空历史"
 
 #: src/features/games/engine/GameHistory.tsx:82
 msgid "清空历史记录？"
@@ -7372,6 +7488,11 @@ msgstr "清除已结束"
 #: src/features/activity/TransferActivityToolbar.tsx:143
 msgid "清除已结束的任务？"
 msgstr "清除已结束的任务？"
+
+#. 清除翻译历史的搜索条件
+#: src/features/translation/TranslationHistory.tsx:116
+msgid "清除搜索"
+msgstr "清除搜索"
 
 #. 清除面板中的来源、日期、归档条件与搜索词
 #: src/features/agent-sessions/SessionFilters.tsx:242
@@ -7444,7 +7565,7 @@ msgstr "源注释"
 msgid "源视频没有音轨"
 msgstr "源视频没有音轨"
 
-#: src/features/translation/TranslationTool.tsx:135
+#: src/features/translation/TranslationTool.tsx:131
 msgid "源语言"
 msgstr "源语言"
 
@@ -7677,7 +7798,7 @@ msgid "由 {player} 选择接打，或要求 {offender} 从留下位置重打。
 msgstr "由 {player} 选择接打，或要求 {offender} 从留下位置重打。"
 
 #. 翻译区域下方的模型来源说明；链接文字是当前所选模型名称
-#: src/features/translation/TranslationTool.tsx:303
+#: src/features/translation/TranslationTool.tsx:299
 msgid "由 <0>{modelName}<1/></0> 驱动"
 msgstr "由 <0>{modelName}<1/></0> 驱动"
 
@@ -7873,7 +7994,7 @@ msgstr "目标排列"
 msgid "目标文件正在上传，请稍后重试"
 msgstr "目标文件正在上传，请稍后重试"
 
-#: src/features/translation/TranslationTool.tsx:201
+#: src/features/translation/TranslationTool.tsx:197
 msgid "目标语言"
 msgstr "目标语言"
 
@@ -8167,6 +8288,11 @@ msgstr "端口必须是整数"
 #: src/features/games/magic-cube/MagicCubeControls.tsx:52
 msgid "第 {layer} 层"
 msgstr "第 {layer} 层"
+
+#. 翻译历史分页当前页，pageNumber 从 1 开始
+#: src/features/translation/TranslationHistory.tsx:357
+msgid "第 {pageNumber} 页"
+msgstr "第 {pageNumber} 页"
 
 #. 当前朗读段落与整首诗的总段数
 #: src/features/poetry/components/PoetrySpeech.tsx:332
@@ -8646,8 +8772,10 @@ msgid "翻棋"
 msgstr "翻棋"
 
 #: src/features/home/entries.tsx:131
-#: src/features/translation/TranslationTool.tsx:120
-#: src/features/translation/TranslationTool.tsx:258
+#: src/features/settings/SettingsOverview.tsx:47
+#: src/features/settings/SettingsPage.tsx:47
+#: src/features/translation/TranslationTool.tsx:113
+#: src/features/translation/TranslationTool.tsx:254
 msgid "翻译"
 msgstr "翻译"
 
@@ -8659,6 +8787,10 @@ msgstr "翻译中"
 msgid "翻译任务已取消"
 msgstr "翻译任务已取消"
 
+#: src/features/translation/TranslationSettings.tsx:54
+msgid "翻译偏好"
+msgstr "翻译偏好"
+
 #: src/lib/errors/messages.ts:219
 msgid "翻译内容不能为空"
 msgstr "翻译内容不能为空"
@@ -8667,22 +8799,37 @@ msgstr "翻译内容不能为空"
 msgid "翻译内容过长"
 msgstr "翻译内容过长"
 
+#. 翻译工具标题栏打开历史的按钮
+#: src/features/translation/TranslationHistory.tsx:70
+#: src/features/translation/TranslationHistory.tsx:211
+msgid "翻译历史"
+msgstr "翻译历史"
+
 #: src/features/about/AboutPage.tsx:145
 msgid "翻译引擎"
 msgstr "翻译引擎"
+
+#: src/features/translation/selection/SelectionPanel.tsx:410
+msgid "翻译引擎正在处理其他任务。"
+msgstr "翻译引擎正在处理其他任务。"
 
 #: src/features/about/use-about.ts:66
 #: src/features/about/use-about.ts:91
 msgid "翻译模型"
 msgstr "翻译模型"
 
-#: src/features/translation/TranslationTool.tsx:227
+#: src/features/translation/TranslationTool.tsx:223
 msgid "翻译输入"
 msgstr "翻译输入"
 
-#: src/features/translation/TranslationTool.tsx:282
+#: src/features/translation/TranslationTool.tsx:278
 msgid "翻译输出"
 msgstr "翻译输出"
+
+#: src/features/translation/selection/SelectionPanel.tsx:98
+#: src/features/translation/selection/SelectionPanel.tsx:99
+msgid "翻译选中文字"
+msgstr "翻译选中文字"
 
 #: src/features/games/chess/ChessMatch.tsx:339
 #: src/features/games/junqi/JunqiMatchView.tsx:177
@@ -8735,8 +8882,8 @@ msgstr "胜负"
 msgid "胜负与和棋"
 msgstr "胜负与和棋"
 
-#. 源语言不指定，由离线翻译模型理解原文
-#: src/features/translation/TranslationTool.tsx:29
+#. 翻译语言选择器，自动识别原文或自动决定译文语言
+#: src/features/translation/languages.ts:6
 msgid "自动"
 msgstr "自动"
 
@@ -8794,7 +8941,11 @@ msgstr "至少修改其中一个名称。"
 msgid "花色球"
 msgstr "花色球"
 
-#: src/features/translation/TranslationTool.tsx:35
+#: src/features/translation/TranslationSettings.tsx:69
+msgid "英文译为"
+msgstr "英文译为"
+
+#: src/features/translation/languages.ts:12
 msgid "英语"
 msgstr "英语"
 
@@ -8949,7 +9100,7 @@ msgid "设备名"
 msgstr "设备名"
 
 #: src/features/navigation/NavigationItems.tsx:46
-#: src/features/settings/SettingsPage.tsx:44
+#: src/features/settings/SettingsPage.tsx:54
 msgid "设置"
 msgstr "设置"
 
@@ -8997,8 +9148,10 @@ msgid "访问设备"
 msgstr "访问设备"
 
 #. 古诗词正文的现代汉语译文区域
+#. 翻译历史详情中的翻译结果标签
 #: src/features/poetry/components/PoetryTranslationSection.tsx:102
 #: src/features/poetry/components/ReadingModeTabs.tsx:30
+#: src/features/translation/TranslationHistory.tsx:497
 msgid "译文"
 msgstr "译文"
 
@@ -9022,6 +9175,11 @@ msgstr "译文包内容无效"
 #: src/features/poetry/components/TranslationPackManager.tsx:44
 msgid "译文包已导入"
 msgstr "译文包已导入"
+
+#. Setting for the expanded panel that displays the translation. The small selection icon always follows the selection.
+#: src/features/translation/selection/integration.tsx:186
+msgid "译文浮窗位置"
+msgstr "译文浮窗位置"
 
 #: src/lib/errors/messages.ts:232
 msgid "译文达到输出上限，当前结果不完整，请分段翻译"
@@ -9186,6 +9344,10 @@ msgstr "请先停止 MCP 服务并等待任务完成"
 #: src/lib/errors/messages.ts:34
 msgid "请先停止{participant}，稍后再清理数据"
 msgstr "请先停止{participant}，稍后再清理数据"
+
+#: src/features/translation/selection/SelectionPanel.tsx:392
+msgid "请先安装离线翻译模型。"
+msgstr "请先安装离线翻译模型。"
 
 #: src/features/poetry/hooks/use-poetry-collections-manage.ts:90
 #: src/features/poetry/hooks/use-poetry-local-data.ts:65
@@ -9433,6 +9595,10 @@ msgstr "调整尺寸"
 msgid "调整左侧面板宽度"
 msgstr "调整左侧面板宽度"
 
+#: src/features/translation/TranslationHistory.tsx:310
+msgid "调整搜索内容后重试"
+msgstr "调整搜索内容后重试"
+
 #: src/features/vault/VaultTool.tsx:172
 msgid "调整搜索内容或分类后重试"
 msgstr "调整搜索内容或分类后重试"
@@ -9448,7 +9614,7 @@ msgstr "调整母球"
 msgid "调整顺序"
 msgstr "调整顺序"
 
-#: src/features/settings/SettingsOverview.tsx:33
+#: src/features/settings/SettingsOverview.tsx:40
 msgid "调整首页功能的显示顺序"
 msgstr "调整首页功能的显示顺序"
 
@@ -9510,6 +9676,11 @@ msgstr "跟随最新"
 msgid "跟随系统"
 msgstr "跟随系统"
 
+#. macOS translation panel position mode, anchored to each new text selection.
+#: src/features/translation/selection/integration.tsx:167
+msgid "跟随选区"
+msgstr "跟随选区"
+
 #: src/features/formatter/use-formatter.ts:81
 msgid "跳转"
 msgstr "跳转"
@@ -9570,7 +9741,7 @@ msgid "较早记录"
 msgstr "较早记录"
 
 #: src/features/crypto/CryptoTool.tsx:80
-#: src/features/translation/TranslationTool.tsx:210
+#: src/features/translation/TranslationTool.tsx:206
 msgid "输入"
 msgstr "输入"
 
@@ -9578,7 +9749,7 @@ msgstr "输入"
 msgid "输入 API Key"
 msgstr "输入 API Key"
 
-#: src/features/translation/TranslationTool.tsx:287
+#: src/features/translation/TranslationTool.tsx:283
 msgid "输入、语言或模型已更改，请重新翻译。"
 msgstr "输入、语言或模型已更改，请重新翻译。"
 
@@ -9594,7 +9765,7 @@ msgstr "输入密钥口令"
 msgid "输入要编码的文本"
 msgstr "输入要编码的文本"
 
-#: src/features/translation/TranslationTool.tsx:226
+#: src/features/translation/TranslationTool.tsx:222
 msgid "输入要翻译的文本"
 msgstr "输入要翻译的文本"
 
@@ -9602,7 +9773,7 @@ msgstr "输入要翻译的文本"
 msgid "输入要解码的内容"
 msgstr "输入要解码的内容"
 
-#: src/features/translation/TranslationTool.tsx:267
+#: src/features/translation/TranslationTool.tsx:263
 msgid "输出"
 msgstr "输出"
 
@@ -9695,11 +9866,11 @@ msgstr "返回模式选择"
 
 #: src/features/about/AboutPage.tsx:46
 #: src/features/export/BackupPage.tsx:61
-#: src/features/settings/SettingsPage.tsx:49
+#: src/features/settings/SettingsPage.tsx:59
 msgid "返回设置"
 msgstr "返回设置"
 
-#: src/features/settings/SettingsPage.tsx:67
+#: src/features/settings/SettingsPage.tsx:77
 msgid "返回诗词"
 msgstr "返回诗词"
 
@@ -9787,7 +9958,7 @@ msgstr "连接"
 msgid "连接 AI 服务超时"
 msgstr "连接 AI 服务超时"
 
-#: src/features/settings/SettingsOverview.tsx:27
+#: src/features/settings/SettingsOverview.tsx:34
 msgid "连接与模型设置"
 msgstr "连接与模型设置"
 
@@ -9879,6 +10050,10 @@ msgstr "连长"
 msgid "退出"
 msgstr "退出"
 
+#: src/features/translation/selection/integration.tsx:47
+msgid "退出 MFTP"
+msgstr "退出 MFTP"
+
 #: src/features/todo/notes/TodoNoteEditor.tsx:359
 #: src/features/todo/notes/TodoNoteEditor.tsx:360
 msgid "退出代码块"
@@ -9915,6 +10090,10 @@ msgstr "适应窗口"
 #: src/features/games/magic-cube/MagicCubeControls.tsx:64
 msgid "逆时针转动"
 msgstr "逆时针转动"
+
+#: src/features/translation/selection/SelectionPanel.tsx:374
+msgid "选中文字过长，请缩小选区后重试。"
+msgstr "选中文字过长，请缩小选区后重试。"
 
 #. 斯诺克出杆前选择目标彩球
 #: src/features/games/billiards/SnookerTargetControl.tsx:77
@@ -10021,7 +10200,7 @@ msgstr "选择月份"
 msgid "选择服务地址"
 msgstr "选择服务地址"
 
-#: src/features/translation/TranslationTool.tsx:145
+#: src/features/translation/TranslationTool.tsx:141
 msgid "选择源语言"
 msgstr "选择源语言"
 
@@ -10030,7 +10209,8 @@ msgstr "选择源语言"
 msgid "选择目标球"
 msgstr "选择目标球"
 
-#: src/features/translation/TranslationTool.tsx:182
+#: src/features/translation/selection/SelectionPanel.tsx:279
+#: src/features/translation/TranslationTool.tsx:180
 msgid "选择目标语言"
 msgstr "选择目标语言"
 
@@ -10310,6 +10490,7 @@ msgid "重置魔方回到复原状态，不会自动求解或记为挑战成功�
 msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功。切换阶数、重置或重新打乱会替换当前进度。离开页面会保留进度，下次打开可以继续。"
 
 #. 待办列表读取失败后重新加载
+#. 翻译历史读取失败时重新加载列表
 #. 重新读取失败的诗词内容
 #. 重新读取桌面开机自启状态
 #. 重新读取诗词合集列表
@@ -10349,6 +10530,8 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/transfers/TransferItem.tsx:102
 #: src/features/translation/ModelManager.tsx:120
 #: src/features/translation/ModelManager.tsx:215
+#: src/features/translation/selection/SelectionPanel.tsx:427
+#: src/features/translation/TranslationHistory.tsx:279
 #: src/features/vault/VaultTool.tsx:150
 msgid "重试"
 msgstr "重试"
@@ -10478,6 +10661,10 @@ msgstr "需口令"
 msgid "需要房间码"
 msgstr "需要房间码"
 
+#: src/features/translation/selection/integration.tsx:118
+msgid "需要辅助功能权限"
+msgstr "需要辅助功能权限"
+
 #. 服务运行时删除共享目录的生效条件
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:115
 msgid "需重启服务生效。"
@@ -10504,7 +10691,7 @@ msgstr "非当前地址"
 msgid "面"
 msgstr "面"
 
-#: src/features/translation/TranslationTool.tsx:37
+#: src/features/translation/languages.ts:14
 msgid "韩语"
 msgstr "韩语"
 

@@ -56,9 +56,31 @@ pub struct TranslationOutput {
 #[derive(Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct TranslationRequest {
+    #[serde(default)]
+    pub selection_id: Option<String>,
     pub request_id: String,
     pub model_id: String,
     pub text: String,
     pub source_language: String,
     pub target_language: String,
+}
+
+#[derive(Clone, Deserialize, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct TranslationPreferences {
+    pub chinese_target: String,
+    pub english_target: String,
+    pub save_history: bool,
+}
+
+#[derive(Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct TranslationHistoryEntry {
+    pub id: String,
+    pub created_at: f64,
+    pub source_language: String,
+    pub target_language: String,
+    pub original: String,
+    pub translated: String,
+    pub from_selection: bool,
 }

@@ -14,7 +14,7 @@ function PasswordInput({ className, ...props }: React.ComponentProps<"input">) {
   const [visible, setVisible] = React.useState(false);
   const toggleLabel = visible ? t`隐藏密码` : t`显示密码`;
   return (
-    <InputGroup className={className}>
+    <InputGroup data-selection-private="" className={className}>
       <InputGroupInput {...props} type={visible ? "text" : "password"} />
       <InputGroupAddon align="inline-end">
         <Button

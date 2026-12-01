@@ -16,6 +16,12 @@ const slash = (value: string) => value.replaceAll("\\", "/");
 export function platformAliases(target: string | null) {
   const replacements: Record<string, string> = {};
   if (!target) return replacements;
+  if (!supports(target, "selectionTranslation")) {
+    replacements["~/lib/ipc/selection"] =
+      "src/app/platform/without-selection-ipc.ts";
+    replacements["~/features/translation/selection/integration"] =
+      "src/app/platform/without-selection.tsx";
+  }
   if (!supports(target, "agentSessions"))
     replacements["~/lib/ipc/agent-sessions"] =
       "src/app/platform/without-agent-sessions.ts";

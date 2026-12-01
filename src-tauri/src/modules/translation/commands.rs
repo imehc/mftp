@@ -106,12 +106,54 @@ pub async fn translation_run(
     on_output: Channel<TranslationOutput>,
 ) -> AppResult<String> {
     let service = state.translation.clone();
-    let worker = service.begin(
-        window.label().into(),
-        request.request_id.clone(),
-        &request.model_id,
-    )?;
-    run_blocking(move || service.generate(&worker, request, on_output)).await
+    if request.text.len() > 32768 || request.text.trim().is_empty() || request.text.contains('\0') {
+        return Err(AppError::custom(CustomErrorCode::TranslationInputInvalid));
+    }
+    let begin = || {
+        service.begin(
+            window.label().into(),
+            request.request_id.clone(),
+            &request.model_id,
+        )
+    };
+    #[cfg(target_os = "macos")]
+    let from_selection = window.label() == super::selection::native::LABEL;
+    #[cfg(not(target_os = "macos"))]
+    let from_selection = false;
+    #[cfg(target_os = "macos")]
+    let worker = if from_selection {
+        super::selection::native::with_current(
+            request.selection_id.as_deref(),
+            &request.text,
+            begin,
+        )?
+    } else {
+        begin()?
+    };
+    #[cfg(not(target_os = "macos"))]
+    let worker = begin()?;
+    let storage = state.storage.clone();
+    use tauri::Emitter;
+    run_blocking(move || {
+        let mut request = request;
+        let conn = storage.conn()?;
+        let (prefs, generation) = super::preferences::read(&conn)?;
+        super::direction::resolve(&mut request, &prefs);
+        let output = service.generate(&worker, &request, on_output)?;
+        files::cancelled(&worker.cancel)?;
+        if prefs.save_history {
+            match super::preferences::record(&conn, generation, &request, &output, from_selection) {
+                Ok(()) => {
+                    let _ = window.emit_to("main", "translation://history", ());
+                }
+                Err(error) => {
+                    crate::runtime_log!("translation history save failed: {}", error.code)
+                }
+            }
+        }
+        Ok(output)
+    })
+    .await
 }
 
 #[tauri::command]

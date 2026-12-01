@@ -142,8 +142,7 @@ export function applyCjkFont(font: CjkFont) {
 export function applyStoredThemeAndFonts() {
   try {
     const raw = localStorage.getItem("mftp-settings");
-    if (!raw) return;
-    const parsed = JSON.parse(raw) as {
+    const parsed = (raw ? JSON.parse(raw) : {}) as {
       state?: {
         colorTheme?: unknown;
         cjkFont?: unknown;

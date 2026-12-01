@@ -9,6 +9,7 @@ import { MobileBackNavigation } from "~/features/navigation/MobileBackNavigation
 import ModuleNavigationFrame from "~/features/navigation/ModuleNavigationFrame";
 import { navigationContext } from "~/features/navigation/navigation-context";
 import { useStartupNavigation } from "~/features/navigation/use-startup-navigation";
+import { SelectionRuntime } from "~/features/translation/selection/integration";
 import { useSettingsStore } from "~/store/settings";
 
 function RootLayout() {
@@ -21,6 +22,7 @@ function RootLayout() {
   const navigation = navigationContext(pathname, search, showGames);
   return (
     <ActivityProvider>
+      <SelectionRuntime />
       <MobileBackNavigation />
       <div className="app-shell">
         {navigation ? (

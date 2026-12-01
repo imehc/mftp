@@ -41,7 +41,7 @@ macro_rules! common_modules {
             "translation" => {
                 commands: [translation::commands::translation_snapshot, translation::commands::translation_select,
                     translation::commands::translation_download, translation::commands::translation_remove,
-                    translation::commands::translation_run, translation::commands::translation_cancel],
+                    translation::commands::translation_run, translation::commands::translation_cancel, translation::history_commands::translation_preferences, translation::history_commands::translation_preferences_save, translation::history_commands::translation_history, translation::history_commands::translation_history_delete, translation::history_commands::translation_history_clear],
                 types: [translation::model::TranslationOutput],
             },
             "speech" => {
@@ -368,6 +368,10 @@ macro_rules! add_mobile { ($($modules:tt)*) => { add_agent_sessions!($($modules)
 macro_rules! agent_sessions_module {
     ($next:ident, $($modules:tt)*) => {
         $next! { $($modules)*
+            "selection_translation" => {
+                commands: [translation::selection::selection_action,translation::selection::selection_status,translation::selection::selection_current],
+                types: [],
+            },
             "agent_sessions" => {
                 commands: [crate::modules::agent_sessions::commands::agent_sessions_snapshot,
                     crate::modules::agent_sessions::commands::agent_sessions_query,

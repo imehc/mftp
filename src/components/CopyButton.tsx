@@ -12,6 +12,7 @@ type CopyButtonProps = Omit<
   value: string;
   label?: string;
   copiedLabel?: string;
+  writeText?: (value: string) => Promise<void>;
   showLabel?: boolean;
   onError?: (error: unknown) => void;
 };
@@ -20,6 +21,7 @@ export function CopyButton({
   value,
   label,
   copiedLabel,
+  writeText,
   showLabel = false,
   onError,
   title,
@@ -39,7 +41,8 @@ export function CopyButton({
   async function handleCopy() {
     if (!value) return;
     try {
-      await navigator.clipboard.writeText(value);
+      if (writeText) await writeText(value);
+      else await navigator.clipboard.writeText(value);
       setCopied(true);
       if (resetTimer.current) clearTimeout(resetTimer.current);
       resetTimer.current = setTimeout(() => setCopied(false), 1600);

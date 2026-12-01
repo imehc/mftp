@@ -73,7 +73,7 @@ describe("启动偏好迁移与持久化", () => {
     store.getState().setManualPage("xiangqi");
     store.getState().setLastPage("go");
     const saved = localStorage.getItem("mftp-settings")!;
-    expect(JSON.parse(saved).version).toBe(10);
+    expect(JSON.parse(saved).version).toBe(11);
     store.setState({ startupMode: "home", manualPage: null, lastPage: null });
     localStorage.setItem("mftp-settings", saved);
     await store.persist.rehydrate();
@@ -165,7 +165,7 @@ describe("rsync 目录同步偏好迁移与持久化", () => {
     expect(store.getState().rsyncDeleteExtraneous).toBe(true);
     store.getState().setDirectoryTransferMode("rsync");
     const saved = localStorage.getItem("mftp-settings")!;
-    expect(JSON.parse(saved).version).toBe(10);
+    expect(JSON.parse(saved).version).toBe(11);
     store.setState({
       directoryTransferMode: "archive",
       rsyncDeleteExtraneous: false,
@@ -176,5 +176,23 @@ describe("rsync 目录同步偏好迁移与持久化", () => {
       directoryTransferMode: "rsync",
       rsyncDeleteExtraneous: true,
     });
+  });
+});
+
+describe("划词翻译浮窗位置偏好", () => {
+  it("旧版默认跟随选区，并在重读后恢复固定模式", async () => {
+    localStorage.setItem(
+      "mftp-settings",
+      JSON.stringify({ state: {}, version: 10 }),
+    );
+    await store.persist.rehydrate();
+    expect(store.getState().selectionPositionMode).toBe("follow");
+
+    store.getState().setSelectionPositionMode("fixed");
+    const saved = localStorage.getItem("mftp-settings")!;
+    store.getState().setSelectionPositionMode("follow");
+    localStorage.setItem("mftp-settings", saved);
+    await store.persist.rehydrate();
+    expect(store.getState().selectionPositionMode).toBe("fixed");
   });
 });
