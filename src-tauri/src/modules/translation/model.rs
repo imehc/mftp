@@ -56,6 +56,13 @@ pub struct TranslationOutput {
 #[derive(Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct TranslationRequest {
+    #[cfg_attr(
+        not(any(target_os = "macos", windows)),
+        expect(
+            dead_code,
+            reason = "Shared IPC field used by the native selection panel"
+        )
+    )]
     #[serde(default)]
     pub selection_id: Option<String>,
     pub request_id: String,
