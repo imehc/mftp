@@ -316,7 +316,6 @@ function ResultCard({
                 ref={trigger}
                 variant="ghost"
                 size="xs"
-                density="default"
                 disabled={busy}
                 aria-label={t`选择目标语言`}
               >
@@ -351,7 +350,6 @@ function ResultCard({
         {!candidate.tooLong && (
           <CopyButton
             size="icon-xs"
-            density="default"
             variant="ghost"
             value={output}
             disabled={!output || busy || running || menu !== null}
@@ -362,7 +360,6 @@ function ResultCard({
         {!candidate.tooLong && (
           <Button
             size="icon-xs"
-            density="default"
             variant="ghost"
             aria-label={openToolLabel}
             title={openToolLabel}
@@ -379,7 +376,6 @@ function ResultCard({
         {(!candidate.tooLong || candidate.pinned) && (
           <Button
             size="icon-xs"
-            density="default"
             variant="ghost"
             aria-label={pinLabel}
             aria-pressed={candidate.pinned}
@@ -392,7 +388,6 @@ function ResultCard({
           </Button>
         )}
         <Button
-          density="default"
           variant="ghost"
           size="icon-xs"
           aria-label={t`关闭`}
@@ -435,7 +430,6 @@ function ResultCard({
             </p>
             <Button
               size="sm"
-              density="default"
               variant="outline"
               onClick={() =>
                 void selectionAction({ kind: "model", id: candidate.id }).catch(
@@ -459,7 +453,6 @@ function ResultCard({
             <Button
               variant="outline"
               size="sm"
-              density="default"
               disabled={busy}
               onClick={() => {
                 if (!snapshot) void controller.refresh();
