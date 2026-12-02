@@ -154,6 +154,40 @@ jobs:
       - name: Check generated IPC bindings
         run: git diff --exit-code -- src/bindings.ts
 
+  windows-check:
+    name: Windows selection and QA application
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+      - run: pnpm install --frozen-lockfile
+      - run: cargo test --manifest-path src-tauri/native/windows-selection/Cargo.toml --locked
+      - name: Build isolated Windows QA application
+        run: pnpm tauri build --debug --no-bundle --config src-tauri/tauri.qa.conf.json -- --locked
+      - name: Build standalone desktop probe
+        run: cargo build --manifest-path src-tauri/native/windows-selection-probe/Cargo.toml --release --locked
+      - name: Collect Windows desktop QA executables
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist/selection-qa -Force | Out-Null
+          Copy-Item src-tauri/target/debug/mftp.exe dist/selection-qa/mftp-qa.exe
+          Copy-Item src-tauri/native/windows-selection-probe/target/release/mftp-windows-selection-probe.exe dist/selection-qa/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-selection-qa
+          path: dist/selection-qa/
+          retention-days: 7
+          if-no-files-found: error
+
   apple-check:
     name: macOS library and iOS plugins (compile only)
     runs-on: macos-26
