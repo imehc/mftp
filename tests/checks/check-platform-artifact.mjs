@@ -53,6 +53,15 @@ function files(directory) {
 }
 
 const artifactFiles = files(root);
+const hasSelection = supports(target, "selectionTranslation");
+assert.equal(
+  artifactFiles.includes(join(root, "selection.html")),
+  hasSelection,
+);
+assert.equal(
+  report.modules.includes("src/features/translation/selection/entry.tsx"),
+  hasSelection,
+);
 
 for (const file of files(join(projectRoot, "public"))) {
   const name = relative(join(projectRoot, "public"), file).replaceAll(

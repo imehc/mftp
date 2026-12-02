@@ -2861,6 +2861,7 @@ dependencies = [
  "local-ip-address",
  "mdns-sd",
  "mftp-translation-engine",
+ "mftp-windows-selection",
  "objc2",
  "objc2-avf-audio",
  "objc2-foundation",
@@ -2915,6 +2916,13 @@ dependencies = [
  "cmake",
  "serde_json",
  "sha2 0.11.0",
+]
+
+[[package]]
+name = "mftp-windows-selection"
+version = "0.1.0"
+dependencies = [
+ "windows",
 ]
 
 [[package]]

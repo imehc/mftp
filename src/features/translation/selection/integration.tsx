@@ -19,7 +19,10 @@ import {
   SELECTION_TOOL,
 } from "~/lib/events";
 import { selectionAction, selectionCurrent, selectionStatus } from "~/lib/ipc";
-import { isMacosPlatform } from "~/lib/platform";
+import {
+  isMacosPlatform,
+  selectionTranslationSupportedPlatform,
+} from "~/lib/platform";
 import { ipcQuery } from "~/lib/query-client";
 import { useSettingsStore } from "~/store/settings";
 
@@ -29,7 +32,7 @@ const statusQuery = ipcQuery(
   ["translation", "selection-status"],
   selectionStatus,
 );
-const supported = () => isTauri() && isMacosPlatform();
+const supported = () => isTauri() && selectionTranslationSupportedPlatform();
 
 export function SelectionRuntime() {
   const { t } = useLingui();
@@ -112,7 +115,7 @@ export function SelectionSetting() {
     try {
       await selectionAction({ kind: "enable", enabled });
       const { data } = await query.refetch({ throwOnError: true });
-      if (enabled && data && !data.trusted) {
+      if (enabled && data && !data.trusted && isMacosPlatform()) {
         await selectionAction({ kind: "openAccessibility" });
         if (data.permissionApp) {
           toast(t`需要辅助功能权限`, {

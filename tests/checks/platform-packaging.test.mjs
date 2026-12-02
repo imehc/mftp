@@ -48,6 +48,23 @@ test("五个目标的路由和源模块矩阵与原生配置一致", () => {
   }
 });
 
+test("划词页面、IPC 和浮窗权限仅随 macOS 与 Windows 提供", () => {
+  for (const target of platformManifest.targets) {
+    const expected = target === "macos" || target === "windows";
+    assert.equal(supports(target, "selectionTranslation"), expected);
+    assert.equal(sourceIncluded(target, "src/lib/ipc/selection.ts"), expected);
+    for (const file of ["selection.json", "selection-pending.json"]) {
+      const capability = JSON.parse(
+        readFileSync(join(projectRoot, "src-tauri/capabilities", file), "utf8"),
+      );
+      assert.equal(
+        capability.platforms.includes(target === "macos" ? "macOS" : target),
+        expected,
+      );
+    }
+  }
+});
+
 test("rsync 能力只随 macOS/Linux 产物提供", () => {
   for (const target of platformManifest.targets) {
     const expected = target === "macos" || target === "linux";

@@ -69,7 +69,7 @@ pub(crate) fn run() -> AppResult<()> {
             let services = services::install(app.handle())?;
             app.manage(services.lifecycle.clone());
             app.manage(services);
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", windows))]
             crate::modules::translation::selection::native::install(app.handle());
             #[cfg(target_os = "android")]
             crate::adapters::speech::install(app.handle());
@@ -86,7 +86,7 @@ fn guard_commands<R: tauri::Runtime>(
     commands: impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static,
 ) -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
     move |invoke| {
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", windows))]
         {
             use crate::modules::translation::selection::native::{LABEL, PENDING_LABEL};
             let command = invoke.message.command();
@@ -146,7 +146,7 @@ fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
     #[cfg(target_os = "android")]
     state.ai_credentials.on_run_event(&event);
     match event {
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", windows))]
         tauri::RunEvent::WindowEvent {
             label,
             event: tauri::WindowEvent::CloseRequested { api, .. },
@@ -179,7 +179,7 @@ fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
         } => {
             let _ = state.translation.cancel_owner(&label);
             if label == "main" {
-                #[cfg(target_os = "macos")]
+                #[cfg(any(target_os = "macos", windows))]
                 if !crate::modules::translation::selection::native::enabled()
                     && app
                         .get_webview_window(crate::modules::translation::selection::native::LABEL)

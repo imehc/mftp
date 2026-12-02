@@ -2,7 +2,7 @@
   "targets": ["macos", "windows", "linux", "android", "ios"],
   "capabilities": {
     "selectionTranslation": {
-      "platforms": ["macos"],
+      "platforms": ["macos", "windows"],
       "routes": [],
       "sources": [
         "src/features/translation/selection/",

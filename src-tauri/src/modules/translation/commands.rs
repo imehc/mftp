@@ -116,11 +116,11 @@ pub async fn translation_run(
             &request.model_id,
         )
     };
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     let from_selection = window.label() == super::selection::native::LABEL;
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     let from_selection = false;
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     let worker = if from_selection {
         super::selection::native::with_current(
             request.selection_id.as_deref(),
@@ -130,7 +130,7 @@ pub async fn translation_run(
     } else {
         begin()?
     };
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     let worker = begin()?;
     let storage = state.storage.clone();
     use tauri::Emitter;

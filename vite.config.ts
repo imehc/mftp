@@ -13,7 +13,7 @@ import {
   platformBuildPlugin,
   platformRouteOptions,
 } from "./scripts/platform-vite.ts";
-import { buildPlatform } from "./scripts/platforms.mjs";
+import { buildPlatform, supports } from "./scripts/platforms.mjs";
 
 const host = process.env.TAURI_DEV_HOST;
 const devHost = host || "127.0.0.1";
@@ -70,7 +70,7 @@ export default defineConfig(({ command, isPreview }) => {
       outDir: target ? `dist/${target}` : "dist",
       rolldownOptions: {
         input:
-          target === "macos"
+          target && supports(target, "selectionTranslation")
             ? {
                 main: resolve("index.html"),
                 selection: resolve("selection.html"),

@@ -2,8 +2,10 @@ use crate::error::AppResult;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 pub(crate) mod native;
+#[cfg(any(target_os = "macos", windows, test))]
+mod state;
 
 #[derive(Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -94,12 +96,16 @@ pub async fn selection_action(
     {
         native::on_main(&window.clone(), move || native::action(&window, action)).await
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "windows")]
+    {
+        native::platform::dispatch(window, action).await
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         let _ = (window, action);
         Err(crate::error::AppError::external(
             "selection:unsupported",
-            "macOS required",
+            "Desktop selection is unavailable on this platform",
         ))
     }
 }
@@ -107,16 +113,17 @@ pub async fn selection_action(
 #[tauri::command]
 #[specta::specta]
 pub async fn selection_status(window: tauri::WebviewWindow) -> AppResult<SelectionStatus> {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     {
         native::on_main(&window, || Ok(native::status())).await
     }
-    #[cfg(not(target_os = "macos"))]
+
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         let _ = window;
         Err(crate::error::AppError::external(
             "selection:unsupported",
-            "macOS required",
+            "Desktop selection is unavailable on this platform",
         ))
     }
 }
@@ -124,16 +131,17 @@ pub async fn selection_status(window: tauri::WebviewWindow) -> AppResult<Selecti
 #[tauri::command]
 #[specta::specta]
 pub fn selection_current(window: tauri::WebviewWindow) -> AppResult<Option<SelectionCandidate>> {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     {
         native::current(&window)
     }
-    #[cfg(not(target_os = "macos"))]
+
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
         let _ = window;
         Err(crate::error::AppError::external(
             "selection:unsupported",
-            "macOS required",
+            "Desktop selection is unavailable on this platform",
         ))
     }
 }

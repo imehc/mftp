@@ -3,6 +3,6 @@
   "identifier": "selection-pending",
   "description": "Receive selection updates in the compact translation button.",
   "windows": ["translation-selection-pending"],
-  "platforms": ["macOS"],
+  "platforms": ["macOS", "windows"],
   "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
 }

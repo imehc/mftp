@@ -132,7 +132,11 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
             ),
             operations.clone(),
         )),
-        crate::modules::translation::TranslationService::shutdown,
+        |service| {
+            service.shutdown();
+            #[cfg(windows)]
+            crate::modules::translation::selection::native::stop();
+        },
         |service: &crate::modules::translation::TranslationService| Ok(service.is_busy()),
     );
     let executor = Executor::new(
