@@ -25,7 +25,7 @@ pub enum SelectionSource {
     Mouse,
     Keyboard,
     #[cfg_attr(
-        not(target_os = "macos"),
+        all(windows, not(test)),
         expect(
             dead_code,
             reason = "SelectionSource::Service is constructed by macOS Services"
@@ -52,6 +52,13 @@ pub enum SelectionPositionMode {
 
 #[derive(Deserialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
+#[cfg_attr(
+    all(test, not(any(target_os = "macos", windows))),
+    expect(
+        dead_code,
+        reason = "Desktop tests export the complete IPC contract without native selection handlers"
+    )
+)]
 pub enum SelectionAction {
     OpenAccessibility,
     RevealApplication,
