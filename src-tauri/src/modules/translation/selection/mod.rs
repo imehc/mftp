@@ -24,6 +24,13 @@ pub struct SelectionCandidate {
 pub enum SelectionSource {
     Mouse,
     Keyboard,
+    #[cfg_attr(
+        not(target_os = "macos"),
+        expect(
+            dead_code,
+            reason = "SelectionSource::Service is constructed by macOS Services"
+        )
+    )]
     Service,
 }
 
