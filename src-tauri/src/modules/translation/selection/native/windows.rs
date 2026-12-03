@@ -1,6 +1,6 @@
 use super::*;
 use crate::core::execution::run_blocking;
-use mftp_windows_selection::{Capture, Event};
+use mftp_windows_selection::{Capture, Event, QaStage};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
@@ -12,6 +12,7 @@ static PAUSED: AtomicBool = AtomicBool::new(false);
 static INITIALIZED: AtomicBool = AtomicBool::new(false);
 static LABELS: Mutex<Option<[String; 4]>> = Mutex::new(None);
 const TRAY: &str = "translation-selection";
+const QA_IDENTIFIER: &str = "com.imehc.mftp.qa";
 
 pub(crate) fn install(app: &AppHandle) {
     // Tray icons can be recreated; application-wide menu listeners must only be registered once.
@@ -47,29 +48,46 @@ pub(crate) fn status() -> SelectionStatus {
     }
 }
 
+fn trace_selection_qa(generation: u64, stage: QaStage) {
+    crate::core::logging::runtime_event(
+        module_path!(),
+        "selection-qa",
+        "observed",
+        format!("generation={generation} stage={stage:?}"),
+        None,
+    );
+}
+
 fn capture_event(app: &AppHandle, event: Event) {
     let target = app.clone();
     let _ = app.run_on_main_thread(move || {
-        if !enabled() || PAUSED.load(Ordering::Acquire) {
-            return;
-        }
+        let active = enabled() && !PAUSED.load(Ordering::Acquire);
         match event {
             Event::Selection {
                 ticket,
                 text,
                 oversized,
-            } if ticket.current() => {
+            } => {
+                if !active || !ticket.current() {
+                    ticket.trace(QaStage::StaleBeforeOffer);
+                    return;
+                }
                 panels::set_anchor(ticket.point);
                 let source = if ticket.keyboard {
                     SelectionSource::Keyboard
                 } else {
                     SelectionSource::Mouse
                 };
-                if let Err(err) = offer(&target, &text, false, oversized, source) {
-                    crate::runtime_log!("selection offer failed: {}", err.code);
+                match offer(&target, &text, false, oversized, source) {
+                    Ok(true) => ticket.trace(QaStage::CandidateOffered),
+                    Ok(false) => ticket.trace(QaStage::CandidateFiltered),
+                    Err(err) => {
+                        ticket.trace(QaStage::CandidateFailed);
+                        crate::runtime_log!("selection offer failed: {}", err.code);
+                    }
                 }
             }
-            Event::Outside(ticket) if ticket.current() => {
+            Event::Outside(ticket) if active && ticket.current() => {
                 if SELECTION.lock().is_pinned() {
                     dismiss_pending(&target);
                 } else {
@@ -120,10 +138,13 @@ async fn configure(app: AppHandle, active: bool, paused: bool, persist: bool) ->
             panels::prepare(&target)?;
             let new_worker = if !paused && CAPTURE.lock().is_none() {
                 let app = target.clone();
+                let trace = (app.config().identifier == QA_IDENTIFIER)
+                    .then_some(trace_selection_qa as fn(u64, QaStage));
                 Some(Capture::start(
                     main.hwnd()?.0 as isize,
                     super::super::state::MAX_SELECTION_BYTES,
                     move |event| capture_event(&app, event),
+                    trace,
                 )?)
             } else {
                 None

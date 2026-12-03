@@ -117,9 +117,9 @@ fn offer(
     expanded: bool,
     too_long: bool,
     source: SelectionSource,
-) -> AppResult<()> {
+) -> AppResult<bool> {
     let Some(candidate) = new_candidate(text, expanded, too_long, source) else {
-        return Ok(());
+        return Ok(false);
     };
     app.state::<AppServices>().lifecycle.check_admission()?;
     let outcome = SELECTION.lock().offer(candidate, || {
@@ -143,7 +143,7 @@ fn offer(
             }
         }
     }
-    Ok(())
+    Ok(true)
 }
 
 fn promote_pending(app: &AppHandle, id: &str) -> AppResult<()> {
@@ -172,7 +172,7 @@ pub(super) fn action(window: &WebviewWindow, action: SelectionAction) -> AppResu
         ("main", SelectionAction::Offer { text }) => {
             if platform::can_offer() && window.is_focused()? && !SELECTION.lock().in_main() {
                 platform::anchor(app)?;
-                return offer(app, &text, false, false, SelectionSource::Mouse);
+                return offer(app, &text, false, false, SelectionSource::Mouse).map(|_| ());
             }
         }
         ("main", action) => return platform::main_action(window, action),

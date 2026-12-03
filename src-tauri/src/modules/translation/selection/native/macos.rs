@@ -100,6 +100,7 @@ extern "C" fn handle(kind: i32, raw: *const c_char) {
                             _ => SelectionSource::Mouse,
                         },
                     )
+                    .map(|_| ())
                 })
         }
         6 | 8 => offer(
@@ -112,7 +113,8 @@ extern "C" fn handle(kind: i32, raw: *const c_char) {
             } else {
                 SelectionSource::Mouse
             },
-        ),
+        )
+        .map(|_| ()),
         3 => show_main(app),
         4 => {
             app.exit(0);

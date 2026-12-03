@@ -10,6 +10,11 @@ mod reader;
 #[cfg(windows)]
 pub use capture::{Capture, Event, Ticket};
 
+#[cfg(windows)]
+mod qa_trace;
+#[cfg(windows)]
+pub use qa_trace::QaStage;
+
 #[cfg(any(test, windows))]
 mod gesture;
 

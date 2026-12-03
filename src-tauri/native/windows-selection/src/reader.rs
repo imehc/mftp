@@ -1,4 +1,4 @@
-use crate::{capture::Ticket, clipboard};
+use crate::{capture::Ticket, clipboard, QaStage};
 use windows::{
     core::{Error, Result},
     Win32::{
@@ -91,6 +91,7 @@ pub(crate) fn read(
 ) -> Result<Option<(Text, (i32, i32))>> {
     let mut point = ticket.point;
     let Some(element) = focused(client, ticket)? else {
+        ticket.trace(QaStage::FocusRejected);
         return Ok(None);
     };
     let still_focused = || -> bool {
@@ -104,6 +105,7 @@ pub(crate) fn read(
         Ok(pattern) => unsafe {
             let ranges = pattern.GetSelection()?;
             if ranges.Length()? != 1 {
+                ticket.trace(QaStage::RangeCountRejected);
                 return Ok(None);
             }
             let range = ranges.GetElement(0)?;
@@ -129,6 +131,7 @@ pub(crate) fn read(
                 || e.code() == windows::Win32::Foundation::E_POINTER
                 || e.code().0 as u32 == UIA_E_NOTSUPPORTED =>
         {
+            ticket.trace(QaStage::ClipboardFallback);
             let role = unsafe { element.CurrentControlType()? };
             let editable = matches!(
                 role,
@@ -142,6 +145,7 @@ pub(crate) fn read(
     Ok(if still_focused() {
         result.map(|text| (text, point))
     } else {
+        ticket.trace(QaStage::FocusChangedDuringRead);
         None
     })
 }

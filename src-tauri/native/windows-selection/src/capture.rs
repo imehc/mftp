@@ -1,5 +1,6 @@
 use super::{
     gesture::{Gesture, Gestures},
+    qa_trace::{QaStage, QaTrace, Sink},
     reader::{self, pid, Text},
 };
 use std::{
@@ -29,6 +30,7 @@ pub struct Ticket {
 struct Live {
     stopped: AtomicBool,
     generation: AtomicU64,
+    trace: QaTrace,
 }
 impl Ticket {
     pub(crate) fn window(&self) -> HWND {
@@ -40,6 +42,10 @@ impl Ticket {
             && self.generation == self.live.generation.load(Ordering::Acquire)
             && self.window() == unsafe { GetForegroundWindow() }
             && pid(self.window()) == self.pid
+    }
+
+    pub fn trace(&self, stage: QaStage) {
+        self.live.trace.record(self.generation, stage);
     }
 }
 pub enum Event {
@@ -56,11 +62,12 @@ pub struct Capture {
     reader: JoinHandle<()>,
 }
 impl Capture {
-    /// Initialize COM before reporting readiness. Only the navigation chord is sampled.
+    /// Initialize COM before reporting readiness. Optionally report status for isolated QA.
     pub fn start(
         owner: isize,
         limit: usize,
         emit: impl Fn(Event) + Send + Sync + 'static,
+        trace: Option<Sink>,
     ) -> io::Result<Self> {
         if limit == 0 || limit >= i32::MAX as usize {
             return Err(io::Error::new(
@@ -71,6 +78,7 @@ impl Capture {
         let live = Arc::new(Live {
             stopped: AtomicBool::new(false),
             generation: AtomicU64::new(0),
+            trace: QaTrace::new(trace),
         });
         let emit = Arc::new(emit);
         let (tx, rx) = mpsc::sync_channel::<()>(1);
@@ -96,21 +104,34 @@ impl Capture {
                         continue;
                     };
                     if !ticket.current() {
+                        ticket.trace(QaStage::StaleBeforeRead);
                         continue;
                     }
-                    if let Ok(Some((value, point))) = reader::read(&client, &ticket, owner, limit) {
-                        ticket.point = point;
-                        let (text, oversized) = match value {
-                            Text::Oversized => (String::new(), true),
-                            Text::Value(s) => (s, false),
-                        };
-                        if ticket.current() {
-                            emit(Event::Selection {
-                                ticket,
-                                text,
-                                oversized,
-                            });
+                    let (value, point) = match reader::read(&client, &ticket, owner, limit) {
+                        Ok(Some(value)) => value,
+                        Ok(None) => {
+                            ticket.trace(QaStage::ReadEmpty);
+                            continue;
                         }
+                        Err(error) => {
+                            ticket.trace(QaStage::ReadError(error.code().0));
+                            continue;
+                        }
+                    };
+                    ticket.point = point;
+                    let (text, oversized) = match value {
+                        Text::Oversized => (String::new(), true),
+                        Text::Value(s) => (s, false),
+                    };
+                    if ticket.current() {
+                        ticket.trace(QaStage::SelectionReady);
+                        emit(Event::Selection {
+                            ticket,
+                            text,
+                            oversized,
+                        });
+                    } else {
+                        ticket.trace(QaStage::StaleAfterRead);
                     }
                 }
             }
@@ -126,6 +147,7 @@ impl Capture {
                 move || {
                     let mut gestures = Gestures::default();
                     let mut prev = HWND::default();
+                    let mut sampled_left = false;
                     let double_click =
                         Duration::from_millis(u64::from(unsafe { GetDoubleClickTime() }));
                     while !live.stopped.load(Ordering::Acquire) {
@@ -134,7 +156,8 @@ impl Capture {
                         if changed {
                             prev = hwnd;
                             gestures = Gestures::default();
-                            live.generation.fetch_add(1, Ordering::AcqRel);
+                            let generation = live.generation.fetch_add(1, Ordering::AcqRel) + 1;
+                            live.trace.record(generation, QaStage::ForegroundChanged);
                         }
                         let pid = pid(hwnd);
                         let mut pt = POINT::default();
@@ -153,13 +176,20 @@ impl Capture {
                                 ]
                                 .into_iter()
                                 .any(held);
-                            let gesture = gestures.update(
-                                point,
-                                held(VK_LBUTTON),
-                                nav,
-                                Instant::now(),
-                                double_click,
-                            );
+                            let left = held(VK_LBUTTON);
+                            let gesture =
+                                gestures.update(point, left, nav, Instant::now(), double_click);
+                            if live.trace.enabled()
+                                && left != std::mem::replace(&mut sampled_left, left)
+                            {
+                                let stage = if left {
+                                    QaStage::MouseDownSampled
+                                } else {
+                                    QaStage::MouseUpSampled
+                                };
+                                live.trace
+                                    .record(live.generation.load(Ordering::Acquire), stage);
+                            }
                             if changed || gesture.is_some() {
                                 let hit = unsafe { GetAncestor(WindowFromPoint(pt), GA_ROOT) };
                                 let ticket = Ticket {
@@ -171,6 +201,15 @@ impl Capture {
                                     point,
                                     keyboard: gesture == Some(Gesture::Keyboard),
                                 };
+                                if ticket.keyboard {
+                                    ticket.trace(QaStage::KeyboardRecognized);
+                                } else if gesture == Some(Gesture::Mouse) {
+                                    ticket.trace(if hit == hwnd {
+                                        QaStage::MouseRecognized
+                                    } else {
+                                        QaStage::MouseWindowMismatch
+                                    });
+                                }
                                 if gesture == Some(Gesture::Keyboard)
                                     || (gesture == Some(Gesture::Mouse) && hit == hwnd)
                                 {
