@@ -17,6 +17,8 @@ pub use qa_trace::QaStage;
 
 #[cfg(any(test, windows))]
 mod gesture;
+#[cfg(any(test, windows))]
+mod select_all;
 
 #[cfg(any(test, windows))]
 mod copy_revision;

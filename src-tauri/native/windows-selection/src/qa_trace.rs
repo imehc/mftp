@@ -10,6 +10,7 @@ pub enum QaStage {
     MouseRecognized,
     MouseWindowMismatch,
     KeyboardRecognized,
+    SelectAllHookUnavailable(i32),
     StaleBeforeRead,
     FocusRejected,
     RangeCountRejected,

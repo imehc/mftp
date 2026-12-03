@@ -2,6 +2,7 @@ use super::{
     gesture::{Gesture, Gestures},
     qa_trace::{QaStage, QaTrace, Sink},
     reader::{self, pid, Text},
+    select_all::hook::Hook as SelectAllHook,
 };
 use std::{
     io,
@@ -145,13 +146,23 @@ impl Capture {
             .spawn({
                 let live = live.clone();
                 move || {
+                    let select_all = match SelectAllHook::install() {
+                        Ok(hook) => Some(hook),
+                        Err(error) => {
+                            live.trace
+                                .record(0, QaStage::SelectAllHookUnavailable(error.code().0));
+                            None
+                        }
+                    };
                     let mut gestures = Gestures::default();
                     let mut prev = HWND::default();
                     let mut sampled_left = false;
                     let double_click =
                         Duration::from_millis(u64::from(unsafe { GetDoubleClickTime() }));
+                    let sample_interval = Duration::from_millis(16);
                     while !live.stopped.load(Ordering::Acquire) {
                         let hwnd = unsafe { GetForegroundWindow() };
+                        let selected_all = select_all.as_ref().is_some_and(|hook| hook.take(hwnd));
                         let changed = hwnd != prev;
                         if changed {
                             prev = hwnd;
@@ -177,8 +188,9 @@ impl Capture {
                                 .into_iter()
                                 .any(held);
                             let left = held(VK_LBUTTON);
-                            let gesture =
-                                gestures.update(point, left, nav, Instant::now(), double_click);
+                            let gesture = gestures
+                                .update(point, left, nav, Instant::now(), double_click)
+                                .or_else(|| (selected_all && !left).then_some(Gesture::Keyboard));
                             if live.trace.enabled()
                                 && left != std::mem::replace(&mut sampled_left, left)
                             {
@@ -222,7 +234,11 @@ impl Capture {
                                 }
                             }
                         }
-                        thread::sleep(Duration::from_millis(16));
+                        if let Some(hook) = &select_all {
+                            hook.wait_until(Instant::now() + sample_interval);
+                        } else {
+                            thread::sleep(sample_interval);
+                        }
                     }
                 }
             });
