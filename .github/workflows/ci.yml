@@ -155,7 +155,7 @@ jobs:
         run: git diff --exit-code -- src/bindings.ts
 
   windows-check:
-    name: Windows selection and QA application
+    name: Windows checks and build
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
