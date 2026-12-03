@@ -49,7 +49,8 @@ export function useTranslation() {
   }
 
   async function perform(action: (id: string) => Promise<void>) {
-    if (active.current || snapshot?.task) return;
+    // 本窗口同步去重，跨窗口准入由后端裁定，避免旧快照静默丢掉用户的请求。
+    if (active.current) return;
     const id = crypto.randomUUID();
     active.current = id;
     setPending(true);

@@ -41,7 +41,7 @@ macro_rules! common_modules {
             "translation" => {
                 commands: [translation::commands::translation_snapshot, translation::commands::translation_select,
                     translation::commands::translation_download, translation::commands::translation_remove,
-                    translation::commands::translation_run, translation::commands::translation_cancel],
+                    translation::commands::translation_run, translation::commands::translation_cancel, translation::history_commands::translation_preferences, translation::history_commands::translation_preferences_save, translation::history_commands::translation_history, translation::history_commands::translation_history_delete, translation::history_commands::translation_history_clear],
                 types: [translation::model::TranslationOutput],
             },
             "speech" => {
@@ -364,6 +364,13 @@ macro_rules! add_mobile { ($($modules:tt)*) => { mobile_export_module!(define_re
 #[cfg(desktop)]
 macro_rules! add_mobile { ($($modules:tt)*) => { add_agent_sessions!($($modules)*); }; }
 
+#[cfg(any(target_os = "macos", windows, all(desktop, test)))]
+macro_rules! selection_module { ($next:ident, $($modules:tt)*) => { $next! { $($modules)*
+            "selection_translation" => {
+                commands: [translation::selection::selection_action,translation::selection::selection_status,translation::selection::selection_current],
+                types: [],
+            },
+ } }; }
 #[cfg(any(target_os = "macos", all(desktop, test)))]
 macro_rules! agent_sessions_module {
     ($next:ident, $($modules:tt)*) => {
@@ -381,8 +388,12 @@ macro_rules! agent_sessions_module {
     };
 }
 #[cfg(target_os = "macos")]
-macro_rules! add_agent_sessions { ($($modules:tt)*) => { agent_sessions_module!(define_registry, $($modules)*); }; }
-#[cfg(all(desktop, not(target_os = "macos")))]
+macro_rules! add_agent_sessions { ($($modules:tt)*) => { selection_module!(add_macos_sessions, $($modules)*); }; }
+#[cfg(target_os = "macos")]
+macro_rules! add_macos_sessions { ($($modules:tt)*) => { agent_sessions_module!(define_registry, $($modules)*); }; }
+#[cfg(windows)]
+macro_rules! add_agent_sessions { ($($modules:tt)*) => { selection_module!(define_registry, $($modules)*); }; }
+#[cfg(all(desktop, not(any(target_os = "macos", windows))))]
 macro_rules! add_agent_sessions { ($($modules:tt)*) => { define_registry!($($modules)*); }; }
 
 common_modules!(add_rsync,);

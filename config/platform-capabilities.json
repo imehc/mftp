@@ -1,6 +1,14 @@
 {
   "targets": ["macos", "windows", "linux", "android", "ios"],
   "capabilities": {
+    "selectionTranslation": {
+      "platforms": ["macos", "windows"],
+      "routes": [],
+      "sources": [
+        "src/features/translation/selection/",
+        "src/lib/ipc/selection.ts"
+      ]
+    },
     "agentSessions": {
       "platforms": ["macos"],
       "routes": ["tools/agent-sessions.tsx"],

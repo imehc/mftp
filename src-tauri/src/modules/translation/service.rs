@@ -139,11 +139,12 @@ impl TranslationService {
         }
     }
 
-    pub(crate) fn cancel_owner(&self, owner: &str) {
-        if let Some(active) = self.active.lock().as_mut().filter(|job| job.owner == owner) {
-            active.cancel.store(true, Ordering::Release);
-            active.task.phase = TranslationPhase::Stopping;
-        }
+    pub(crate) fn cancel_owner(&self, owner: &str) -> Option<String> {
+        let mut active = self.active.lock();
+        let job = active.as_mut().filter(|job| job.owner == owner)?;
+        job.cancel.store(true, Ordering::Release);
+        job.task.phase = TranslationPhase::Stopping;
+        Some(job.task.request_id.clone())
     }
 
     pub(crate) fn is_busy(&self) -> bool {
@@ -198,15 +199,9 @@ impl TranslationService {
     pub(super) fn generate(
         &self,
         worker: &Worker,
-        request: TranslationRequest,
+        request: &TranslationRequest,
         channel: tauri::ipc::Channel<TranslationOutput>,
     ) -> AppResult<String> {
-        if request.text.trim().is_empty()
-            || request.text.len() > 32_768
-            || request.text.contains('\0')
-        {
-            return Err(AppError::custom(CustomErrorCode::TranslationInputInvalid));
-        }
         let model = catalog::find(&request.model_id)?;
         let path = files::model_path(&self.root, model);
         if files::size(&path)?.is_none() {

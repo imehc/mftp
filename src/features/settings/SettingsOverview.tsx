@@ -1,6 +1,13 @@
 import { useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
-import { Database, FileClock, Info, LayoutGrid, Sparkles } from "lucide-react";
+import {
+  Database,
+  FileClock,
+  Info,
+  Languages,
+  LayoutGrid,
+  Sparkles,
+} from "lucide-react";
 
 import { McpSettingsEntry } from "~/features/mcp/integration";
 import {
@@ -33,6 +40,13 @@ export default function SettingsOverview({ onAi }: { onAi: () => void }) {
           description={t`调整首页功能的显示顺序`}
           onClick={() =>
             void navigate({ to: "/settings", search: { panel: "features" } })
+          }
+        />
+        <SettingsEntry
+          icon={Languages}
+          title={t`翻译`}
+          onClick={() =>
+            void navigate({ to: "/settings", search: { panel: "translation" } })
           }
         />
         <DesktopStartupSettings />

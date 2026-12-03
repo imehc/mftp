@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "selection",
+  "description": "Receive selection updates, drag the panel and copy the displayed translation.",
+  "windows": ["translation-selection"],
+  "platforms": ["macOS", "windows"],
+  "permissions": ["core:event:allow-listen","core:event:allow-unlisten","core:window:allow-start-dragging","clipboard-manager:allow-write-text"]
+}

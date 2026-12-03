@@ -13,7 +13,7 @@ import {
   platformBuildPlugin,
   platformRouteOptions,
 } from "./scripts/platform-vite.ts";
-import { buildPlatform } from "./scripts/platforms.mjs";
+import { buildPlatform, supports } from "./scripts/platforms.mjs";
 
 const host = process.env.TAURI_DEV_HOST;
 const devHost = host || "127.0.0.1";
@@ -69,6 +69,13 @@ export default defineConfig(({ command, isPreview }) => {
     build: {
       outDir: target ? `dist/${target}` : "dist",
       rolldownOptions: {
+        input:
+          target && supports(target, "selectionTranslation")
+            ? {
+                main: resolve("index.html"),
+                selection: resolve("selection.html"),
+              }
+            : undefined,
         output: {
           manualChunks(id) {
             // 把 Vite 的动态导入预加载辅助函数放进一个很小的共享 chunk。

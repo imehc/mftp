@@ -1,4 +1,3 @@
-import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { isTauri } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -18,37 +17,31 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Textarea } from "~/components/ui/textarea";
+import { useTranslationSelection } from "~/features/translation/selection/integration";
 import { describeError, toIpcError } from "~/lib/errors";
 
+import { type Language, languages } from "./languages";
 import { ModelManager } from "./ModelManager";
+import { TranslationHistory } from "./TranslationHistory";
 import { useTranslation } from "./use-translation";
 
-const languages = [
-  {
-    value: "auto",
-    label: msg({
-      message: "自动",
-      comment: "源语言不指定，由离线翻译模型理解原文",
-    }),
-  },
-  { value: "zh-CN", label: msg`中文（简体）` },
-  { value: "en", label: msg`英语` },
-  { value: "ja", label: msg`日语` },
-  { value: "ko", label: msg`韩语` },
-  { value: "fr", label: msg`法语` },
-  { value: "de", label: msg`德语` },
-] as const;
-
-type Language = (typeof languages)[number]["value"];
-
-export default function TranslationTool() {
+export default function TranslationTool({
+  modelManagerOpen = false,
+  setModelManagerOpen,
+}: {
+  modelManagerOpen?: boolean;
+  setModelManagerOpen: (open: boolean) => void;
+}) {
   const { i18n, t } = useLingui();
   const [sourceLanguage, setSourceLanguage] = useState<Language>("auto");
-  const [targetLanguage, setTargetLanguage] = useState<Language>("zh-CN");
+  const [targetLanguage, setTargetLanguage] = useState<Language>("auto");
   const [input, setInput] = useState("");
-  const [modelManagerOpen, setModelManagerOpen] = useState(false);
   const controller = useTranslation();
   const { output, snapshot, busy, running, stopping, error } = controller;
+  useTranslationSelection((text) => {
+    controller.clear();
+    setInput(text);
+  });
   const notifiedError = useRef("");
   const model = snapshot?.models.find(
     (item) => item.id === snapshot.selectedId,
@@ -122,11 +115,14 @@ export default function TranslationTool() {
       bottomInset="scroll"
       contentDensity="compact"
       actions={
-        <ModelManager
-          controller={controller}
-          open={modelManagerOpen}
-          onOpenChange={setModelManagerOpen}
-        />
+        <>
+          <TranslationHistory />
+          <ModelManager
+            controller={controller}
+            open={modelManagerOpen}
+            onOpenChange={setModelManagerOpen}
+          />
+        </>
       }
     >
       <div className="border-border bg-card grid grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] items-center gap-2 rounded-xl border p-2 md:grid-cols-[minmax(12rem,1fr)_2.5rem_minmax(12rem,1fr)] md:gap-3 md:px-4">
@@ -166,7 +162,9 @@ export default function TranslationTool() {
           aria-label={t`互换语言`}
           title={t`互换语言`}
           onClick={swapLanguages}
-          disabled={running || sourceLanguage === "auto"}
+          disabled={
+            running || sourceLanguage === "auto" || targetLanguage === "auto"
+          }
         >
           <ArrowLeftRight />
         </Button>
@@ -187,13 +185,11 @@ export default function TranslationTool() {
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {languages
-                  .filter((language) => language.value !== "auto")
-                  .map((language) => (
-                    <SelectItem key={language.value} value={language.value}>
-                      {i18n._(language.label)}
-                    </SelectItem>
-                  ))}
+                {languages.map((language) => (
+                  <SelectItem key={language.value} value={language.value}>
+                    {i18n._(language.label)}
+                  </SelectItem>
+                ))}
               </SelectGroup>
             </SelectContent>
           </Select>

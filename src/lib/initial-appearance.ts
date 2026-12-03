@@ -1,3 +1,12 @@
+import { applyStoredThemeAndFonts } from "./color-theme";
+import { applyStoredDisplaySize } from "./display-size";
+
+export function restoreStoredAppearance() {
+  applyStoredThemeAndFonts();
+  applyStoredDisplaySize();
+  applyStoredAppearance();
+}
+
 /** 与 next-themes 共用 theme 存储键，在 createRoot 前恢复明暗模式。 */
 export function applyStoredAppearance() {
   let saved: string | null = null;

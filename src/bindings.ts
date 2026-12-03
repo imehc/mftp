@@ -10,6 +10,11 @@ export const commands = {
 	translationRemove: (modelId: string) => typedError<null, AppError>(__TAURI_INVOKE("translation_remove", { modelId })),
 	translationRun: (request: TranslationRequest, onOutput: Channel<TranslationOutput>) => typedError<string, AppError>(__TAURI_INVOKE("translation_run", { request, onOutput })),
 	translationCancel: (requestId: string) => typedError<null, AppError>(__TAURI_INVOKE("translation_cancel", { requestId })),
+	translationPreferences: () => typedError<TranslationPreferences, AppError>(__TAURI_INVOKE("translation_preferences")),
+	translationPreferencesSave: (preferences: TranslationPreferences) => typedError<null, AppError>(__TAURI_INVOKE("translation_preferences_save", { preferences })),
+	translationHistory: (search: string, offset: number) => typedError<TranslationHistoryEntry[], AppError>(__TAURI_INVOKE("translation_history", { search, offset })),
+	translationHistoryDelete: (id: string) => typedError<null, AppError>(__TAURI_INVOKE("translation_history_delete", { id })),
+	translationHistoryClear: () => typedError<null, AppError>(__TAURI_INVOKE("translation_history_clear")),
 	speechCatalog: () => typedError<SpeechCatalog, AppError>(__TAURI_INVOKE("speech_catalog")),
 	speechSnapshot: () => __TAURI_INVOKE<SpeechSnapshot>("speech_snapshot"),
 	speechStart: (request: SpeechRequest) => typedError<SpeechSnapshot, AppError>(__TAURI_INVOKE("speech_start", { request })),
@@ -272,6 +277,17 @@ export const commands = {
 	lanTransferAddTrustedDevice: (input: LanTrustedDeviceInput) => typedError<LanTrustedDevice, AppError>(__TAURI_INVOKE("lan_transfer_add_trusted_device", { input })),
 	lanTransferDeleteTrustedDevice: (id: string) => typedError<null, AppError>(__TAURI_INVOKE("lan_transfer_delete_trusted_device", { id })),
 	mobileNavigationConfigure: (input: MobileNavigationConfig) => typedError<null, AppError>(__TAURI_INVOKE("mobile_navigation_configure", { input })),
+	selectionAction: (action: SelectionAction) => typedError<null, AppError>(__TAURI_INVOKE("selection_action", { action })),
+	selectionStatus: () => typedError<SelectionStatus, AppError>(__TAURI_INVOKE("selection_status")),
+	selectionCurrent: () => typedError<{
+	id: string,
+	text: string,
+	expanded: boolean,
+	pinned: boolean,
+	tooLong: boolean,
+	source: SelectionSource,
+	waitingForRequestId: string | null,
+} | null, AppError>(__TAURI_INVOKE("selection_current")),
 	agentSessionsSnapshot: (refresh: boolean, requestId: string) => typedError<AgentSessionsSnapshot, AppError>(__TAURI_INVOKE("agent_sessions_snapshot", { refresh, requestId })),
 	agentSessionsQuery: (input: AgentSessionQuery, requestId: string) => typedError<AgentSessionPage, AppError>(__TAURI_INVOKE("agent_sessions_query", { input, requestId })),
 	agentSessionDetail: (generation: string, key: string, offset: number, limit: number, requestId: string) => typedError<AgentSessionDetail, AppError>(__TAURI_INVOKE("agent_session_detail", { generation, key, offset, limit, requestId })),
@@ -1407,6 +1423,29 @@ export type RsyncTransferResult = {
 	changedItems: number,
 };
 
+export type SelectionAction = { kind: "openAccessibility" } | { kind: "revealApplication" } | { kind: "enable"; enabled: boolean } | { kind: "labels"; open: string; pause: string; resume: string; quit: string } | { kind: "offer"; text: string } | { kind: "positionMode"; mode: SelectionPositionMode } | { kind: "openTool"; id: string } | { kind: "presented"; id: string; expanded: boolean; height: number | null } | { kind: "expand"; id: string } | { kind: "close"; id: string } | { kind: "setPinned"; id: string; pinned: boolean } | { kind: "model"; id: string };
+
+export type SelectionCandidate = {
+	id: string,
+	text: string,
+	expanded: boolean,
+	pinned: boolean,
+	tooLong: boolean,
+	source: SelectionSource,
+	waitingForRequestId: string | null,
+};
+
+export type SelectionPositionMode = "follow" | "fixed";
+
+export type SelectionSource = "mouse" | "keyboard" | "service";
+
+export type SelectionStatus = {
+	enabled: boolean,
+	trusted: boolean,
+	paused: boolean,
+	permissionApp: string | null,
+};
+
 export type SessionAgent = "claude" | "codex" | "workbuddy" | "opencode" | "copilot" | "qoder" | "codebuddy";
 
 export type SessionContentAvailability = "full" | "encrypted";
@@ -1680,6 +1719,16 @@ export type TransferProgress = {
 	total: number | null,
 };
 
+export type TranslationHistoryEntry = {
+	id: string,
+	createdAt: number,
+	sourceLanguage: string,
+	targetLanguage: string,
+	original: string,
+	translated: string,
+	fromSelection: boolean,
+};
+
 export type TranslationModel = {
 	id: string,
 	name: string,
@@ -1701,7 +1750,14 @@ export type TranslationOutput = {
 
 export type TranslationPhase = "preparing" | "downloading" | "verifying" | "loading" | "generating" | "stopping";
 
+export type TranslationPreferences = {
+	chineseTarget: string,
+	englishTarget: string,
+	saveHistory: boolean,
+};
+
 export type TranslationRequest = {
+	selectionId?: string | null,
 	requestId: string,
 	modelId: string,
 	text: string,

@@ -1,4 +1,14 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    #[cfg(target_os = "macos")]
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+        let source = "src/modules/translation/selection/Selection.m";
+        println!("cargo:rerun-if-changed={source}");
+        cc::Build::new()
+            .file(source)
+            .flag("-fobjc-arc")
+            .compile("translation_selection");
+        println!("cargo:rustc-link-lib=framework=ApplicationServices");
+    }
     align_android_native_library();
     tauri_build::build();
     if !tauri_build::is_dev() {

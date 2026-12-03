@@ -40,6 +40,8 @@ export type HomeEntryVisibility = Record<string, boolean>;
 
 export type StartupMode = "home" | "manual" | "last";
 
+export type SelectionPositionMode = "follow" | "fixed";
+
 function resolveHomeEntryOrder(value: unknown): HomeEntryOrder {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const source = value as Record<string, unknown>;
@@ -71,6 +73,7 @@ interface SettingsState {
   showGames: boolean;
   /** 游戏音效主音量，取值范围 0..1。 */
   gamesVolume: number;
+  selectionPositionMode: SelectionPositionMode;
   homeEntryOrder: HomeEntryOrder;
   homeEntryVisibility: HomeEntryVisibility;
   hiddenHomeCategories: HomeCategoryId[];
@@ -89,6 +92,7 @@ interface SettingsState {
   setDisplaySize: (value: DisplaySize) => void;
   setShowGames: (show: boolean) => void;
   setGamesVolume: (volume: number) => void;
+  setSelectionPositionMode: (mode: SelectionPositionMode) => void;
   setHomeEntryOrder: (category: HomeCategoryId, order: string[]) => void;
   setHomeEntryVisible: (id: string, visible: boolean) => void;
   setHomeCategoryVisible: (category: HomeCategoryId, visible: boolean) => void;
@@ -112,6 +116,7 @@ export const useSettingsStore = create<SettingsState>()(
       displaySize: { mode: "system", scale: 1 },
       showGames: false,
       gamesVolume: 0.7,
+      selectionPositionMode: "follow",
       homeEntryOrder: {},
       homeEntryVisibility: {},
       hiddenHomeCategories: ["games"],
@@ -147,6 +152,8 @@ export const useSettingsStore = create<SettingsState>()(
             : [...new Set([...state.hiddenHomeCategories, "games" as const])],
         })),
       setGamesVolume: (gamesVolume) => set({ gamesVolume }),
+      setSelectionPositionMode: (selectionPositionMode) =>
+        set({ selectionPositionMode }),
       setHomeEntryOrder: (category, order) =>
         set((state) => ({
           homeEntryOrder: { ...state.homeEntryOrder, [category]: order },
@@ -165,8 +172,8 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "mftp-settings",
-      // v10：增加 rsync 目录同步方式与删除策略。
-      version: 10,
+      // v11：增加划词翻译浮窗位置模式。
+      version: 11,
       migrate: (persisted) => {
         const state = (persisted ?? {}) as Record<string, unknown>;
         delete state.webBrowserDefaultUrl;
@@ -194,6 +201,8 @@ export const useSettingsStore = create<SettingsState>()(
             typeof state.rsyncDeleteExtraneous === "boolean"
               ? state.rsyncDeleteExtraneous
               : false,
+          selectionPositionMode:
+            state.selectionPositionMode === "fixed" ? "fixed" : "follow",
           lastTool,
           lastPage:
             "lastPage" in state

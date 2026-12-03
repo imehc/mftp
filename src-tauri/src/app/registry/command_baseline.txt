@@ -5,6 +5,11 @@ common translation_download
 common translation_remove
 common translation_run
 common translation_cancel
+common translation_preferences
+common translation_preferences_save
+common translation_history
+common translation_history_delete
+common translation_history_clear
 common speech_catalog
 common speech_snapshot
 common speech_start
@@ -176,6 +181,9 @@ desktop lan_transfer_trusted_devices
 desktop lan_transfer_add_trusted_device
 desktop lan_transfer_delete_trusted_device
 mobile mobile_navigation_configure
+macos,windows selection_action
+macos,windows selection_status
+macos,windows selection_current
 macos agent_sessions_snapshot
 macos agent_sessions_query
 macos agent_session_detail

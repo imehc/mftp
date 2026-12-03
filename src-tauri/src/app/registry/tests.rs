@@ -229,7 +229,8 @@ fn grouped_catalog_preserves_the_handler_and_argument_extraction() {
 pub(crate) mod full_contract {
     use super::super::*;
     macro_rules! full_lan { ($($modules:tt)*) => { lan_module!(full_mobile, $($modules)*); }; }
-    macro_rules! full_mobile { ($($modules:tt)*) => { mobile_export_module!(full_agent_sessions, $($modules)*); }; }
+    macro_rules! full_mobile { ($($modules:tt)*) => { mobile_export_module!(full_selection, $($modules)*); }; }
+    macro_rules! full_selection { ($($modules:tt)*) => { selection_module!(full_agent_sessions, $($modules)*); }; }
     macro_rules! full_agent_sessions { ($($modules:tt)*) => { agent_sessions_module!(define_registry, $($modules)*); }; }
     macro_rules! full_mcp { ($($modules:tt)*) => { mcp_module!(full_lan, $($modules)*); }; }
     #[cfg(any(target_os = "macos", target_os = "linux"))]

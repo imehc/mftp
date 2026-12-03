@@ -12,6 +12,7 @@ import { McpSettingsPanel } from "~/features/mcp/integration";
 import { BackLink } from "~/features/navigation/BackLink";
 import { poetryReadingLink } from "~/features/poetry/reading-navigation";
 import type { PoetryReadingView } from "~/features/poetry/reading-view";
+import TranslationSettings from "~/features/translation/TranslationSettings";
 
 import FeatureEntrySettings from "./FeatureEntrySettings";
 import SettingsOverview from "./SettingsOverview";
@@ -20,7 +21,7 @@ export default function SettingsPage({
   returnContext,
 }: {
   returnContext?: {
-    panel?: "ai" | "data" | "features" | "mcp";
+    panel?: "ai" | "data" | "features" | "mcp" | "translation";
     returnUid?: string;
     returnQ?: string;
     returnView?: PoetryReadingView;
@@ -31,6 +32,7 @@ export default function SettingsPage({
   const navigate = useNavigate();
   const ai = returnContext?.panel === "ai" || !!returnContext?.returnUid;
   const features = returnContext?.panel === "features";
+  const translation = returnContext?.panel === "translation";
   const mcp = returnContext?.panel === "mcp";
   if (returnContext?.panel === "data") return <BackupPage />;
   return (
@@ -41,10 +43,18 @@ export default function SettingsPage({
       <ToolPageHeader
         showHome={false}
         title={
-          mcp ? t`MCP 服务` : ai ? t`AI 服务` : features ? t`功能入口` : t`设置`
+          translation
+            ? t`翻译`
+            : mcp
+              ? t`MCP 服务`
+              : ai
+                ? t`AI 服务`
+                : features
+                  ? t`功能入口`
+                  : t`设置`
         }
         leading={
-          ai || features || mcp ? (
+          ai || features || mcp || translation ? (
             <Button variant="ghost" size="icon-sm" asChild>
               <BackLink to="/settings" search={{}} aria-label={t`返回设置`}>
                 <ArrowLeft />
@@ -70,7 +80,11 @@ export default function SettingsPage({
           </div>
         }
       />
-      {mcp ? (
+      {translation ? (
+        <AppPageContent bottomInset="scroll">
+          <TranslationSettings />
+        </AppPageContent>
+      ) : mcp ? (
         <McpSettingsPanel />
       ) : ai ? (
         <AiConfigurationSettings />

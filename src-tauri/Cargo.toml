@@ -45,6 +45,7 @@ argon2 = "0.6"
 chacha20poly1305 = "0.11"
 dirs = "7"
 parking_lot = "0.12"
+whatlang = "0.18"
 walkdir = "2"
 tar = "0.4"
 flate2 = "1"
@@ -106,10 +107,19 @@ objc2 = "0.6"
 objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVSpeechSynthesis"] }
 objc2-foundation = "0.3"
 
+[target.'cfg(target_os = "macos")'.build-dependencies]
+cc = "1"
+
 [target.'cfg(target_os = "macos")'.dependencies]
+tauri-nspanel = "2.1"
+
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 rusqlite = { version = "0.40.1", features = ["limits"] }
 zstd = { version = "0.13", default-features = false }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+mftp-windows-selection = { path = "native/windows-selection" }
+tauri = { version = "2", features = ["tray-icon"] }
 
 # Smaller release binaries without slowing builds. LTO and codegen-units = 1
 # cut a little more but roughly tripled release compile time.

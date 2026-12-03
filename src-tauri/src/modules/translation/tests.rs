@@ -255,7 +255,8 @@ fn installed_models_switch_and_translate_without_network() {
         let result = service
             .generate(
                 &worker,
-                super::model::TranslationRequest {
+                &super::model::TranslationRequest {
+                    selection_id: None,
                     request_id: worker.id.clone(),
                     model_id: spec.id.into(),
                     source_language: "auto".into(),

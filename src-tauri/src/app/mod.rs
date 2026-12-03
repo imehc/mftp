@@ -25,9 +25,12 @@ pub(crate) fn run() -> AppResult<()> {
     // Full developer bindings are exported by the host test catalog.
 
     let app = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let app = app.plugin(tauri_nspanel::init());
     #[cfg(desktop)]
     let app = app.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
         if let Some(window) = app.get_webview_window("main") {
+            let _ = window.show();
             let _ = window.set_focus();
         }
     }));
@@ -66,6 +69,8 @@ pub(crate) fn run() -> AppResult<()> {
             let services = services::install(app.handle())?;
             app.manage(services.lifecycle.clone());
             app.manage(services);
+            #[cfg(any(target_os = "macos", windows))]
+            crate::modules::translation::selection::native::install(app.handle());
             #[cfg(target_os = "android")]
             crate::adapters::speech::install(app.handle());
             Ok(())
@@ -81,6 +86,29 @@ fn guard_commands<R: tauri::Runtime>(
     commands: impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static,
 ) -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
     move |invoke| {
+        #[cfg(any(target_os = "macos", windows))]
+        {
+            use crate::modules::translation::selection::native::{LABEL, PENDING_LABEL};
+            let command = invoke.message.command();
+            let allowed = match invoke.message.webview_ref().label() {
+                LABEL => matches!(
+                    command,
+                    "selection_current"
+                        | "selection_action"
+                        | "translation_snapshot"
+                        | "translation_run"
+                        | "translation_cancel"
+                ),
+                PENDING_LABEL => matches!(command, "selection_current" | "selection_action"),
+                _ => true,
+            };
+            if !allowed {
+                invoke.resolver.reject(crate::error::AppError::custom(
+                    crate::error::CustomErrorCode::TranslationInputInvalid,
+                ));
+                return true;
+            }
+        }
         // Keep cleanup and shell navigation policy available while maintenance
         // or shutdown is draining the native worker.
         if matches!(
@@ -118,6 +146,23 @@ fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
     #[cfg(target_os = "android")]
     state.ai_credentials.on_run_event(&event);
     match event {
+        #[cfg(any(target_os = "macos", windows))]
+        tauri::RunEvent::WindowEvent {
+            label,
+            event: tauri::WindowEvent::CloseRequested { api, .. },
+            ..
+        } if label == "main" && crate::modules::translation::selection::native::enabled() => {
+            if let Some(window) = app.get_webview_window("main") {
+                if window.hide().is_ok() {
+                    api.prevent_close();
+                }
+            }
+        }
+        #[cfg(target_os = "macos")]
+        tauri::RunEvent::Reopen { .. } => {
+            let _ = crate::modules::translation::selection::native::show_main(app);
+        }
+
         tauri::RunEvent::WindowEvent {
             label,
             event: tauri::WindowEvent::Focused(false),
@@ -125,15 +170,23 @@ fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
         } if label == "main" => {
             crate::adapters::speech::stop_all(app, &state.speech);
             #[cfg(mobile)]
-            state.translation.cancel_owner(&label);
+            let _ = state.translation.cancel_owner(&label);
         }
         tauri::RunEvent::WindowEvent {
             label,
             event: tauri::WindowEvent::Destroyed,
             ..
         } => {
-            state.translation.cancel_owner(&label);
+            let _ = state.translation.cancel_owner(&label);
             if label == "main" {
+                #[cfg(any(target_os = "macos", windows))]
+                if !crate::modules::translation::selection::native::enabled()
+                    && app
+                        .get_webview_window(crate::modules::translation::selection::native::LABEL)
+                        .is_some()
+                {
+                    app.exit(0);
+                }
                 state.diagnostics.clear();
             }
             crate::adapters::speech::stop_all(app, &state.speech);
@@ -151,6 +204,8 @@ fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
             shutdown(app, &state.lifecycle, resume_exit);
         }
         tauri::RunEvent::Exit => {
+            #[cfg(target_os = "macos")]
+            crate::modules::translation::selection::native::stop();
             state.diagnostics.clear();
             crate::adapters::speech::stop_all(app, &state.speech);
             shutdown(app, &state.lifecycle, None);

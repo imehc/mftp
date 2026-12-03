@@ -40,6 +40,13 @@ export function isMacosPlatform(): boolean {
   );
 }
 
+/** 生产端以编译目标为准，Tauri 开发服务器共用 web 入口。 */
+export function selectionTranslationSupportedPlatform(): boolean {
+  if (buildPlatform !== "web")
+    return buildPlatform === "macos" || buildPlatform === "windows";
+  return !isMobilePlatform() && /^(mac|win)/i.test(navigator.platform);
+}
+
 export function macosOnlyGuard(): void {
   if (!isMacosPlatform()) throw redirect({ to: "/" });
 }
