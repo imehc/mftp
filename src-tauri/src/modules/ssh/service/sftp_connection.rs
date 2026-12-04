@@ -5,6 +5,26 @@ use crate::error::{AppError, AppResult, CustomErrorCode};
 use parking_lot::Mutex;
 use std::sync::Arc;
 
+impl SftpConn {
+    pub(super) fn renew_sftp(&mut self) -> AppResult<()> {
+        // libssh2 can retain a pending read-ahead packet timer even after CLOSE.
+        // A new subsystem discards that timer after a long user pause while
+        // retaining the authenticated SSH transport. All file handles are closed.
+        self.sftp.shutdown()?;
+        let transport = self.session.transport();
+        let _deadline = transport.io();
+        let sftp = super::diagnostics::call(
+            "ssh.sftp",
+            serde_json::json!({"reason":"resume"}),
+            || self.session.sftp(),
+            super::diagnostics::unit,
+        )?;
+        transport.check()?;
+        self.sftp = super::logged_sftp::LoggedSftp::new(sftp, transport);
+        Ok(())
+    }
+}
+
 impl Manager {
     pub(super) fn sftp_conn(&self, session_id: &str) -> AppResult<Arc<Mutex<SftpConn>>> {
         self.slot_conn(session_id, |slot| &slot.connection)

@@ -214,7 +214,7 @@ fn zero_writes_stop_at_the_stall_deadline_with_partial_count() {
 }
 
 #[test]
-fn pause_or_cancel_between_partial_writes_stops_before_the_next_write() {
+fn pause_drains_the_submitted_batch_but_cancel_stops_before_the_next_write() {
     for cancel in [false, true] {
         let manager = Arc::new(Manager::new(
             std::env::temp_dir().join(format!("mftp-io-{}.json", uuid::Uuid::new_v4())),
@@ -250,9 +250,62 @@ fn pause_or_cancel_between_partial_writes_stops_before_the_next_write() {
             assert_eq!(result.unwrap(), TransferIoOutcome::Paused);
             assert_eq!(target.flushes, 1);
         }
-        assert_eq!(target.bytes, b"ab");
-        assert_eq!(count, 2);
+        assert_eq!(
+            target.bytes,
+            if cancel { &b"ab"[..] } else { &b"abcdef"[..] }
+        );
+        assert_eq!(count, if cancel { 2 } else { 6 });
     }
+}
+
+#[test]
+fn pause_waits_for_write_ahead_acknowledgements_without_reading_the_next_batch() {
+    struct WriteAhead {
+        controller: Arc<Manager>,
+        bytes: Vec<u8>,
+        acknowledged: usize,
+    }
+
+    impl Write for WriteAhead {
+        fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
+            if self.bytes.is_empty() {
+                self.bytes.extend_from_slice(buffer);
+                self.controller.pause_transfer("task").unwrap();
+            }
+            assert_eq!(buffer, &self.bytes[self.acknowledged..]);
+            let count = buffer.len().min(2);
+            self.acknowledged += count;
+            Ok(count)
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            assert_eq!(self.acknowledged, self.bytes.len());
+            Ok(())
+        }
+    }
+
+    let controller = Arc::new(Manager::new(
+        std::env::temp_dir().join(format!("mftp-io-{}.json", uuid::Uuid::new_v4())),
+    ));
+    let transfer = controller.transfer_guard(Some("task")).unwrap();
+    let mut source = reader(b"abcdef");
+    let mut target = WriteAhead {
+        controller,
+        bytes: Vec::new(),
+        acknowledged: 0,
+    };
+    let mut count = 0;
+    let result = copy_upload(
+        &mut source,
+        &mut target,
+        Some(&transfer),
+        |n| count += n,
+        || {},
+    );
+    assert_eq!(result.unwrap(), TransferIoOutcome::Paused);
+    assert_eq!(target.bytes, b"abc");
+    assert_eq!(count, 3);
+    assert_eq!(source.inner.position(), 3);
 }
 
 #[test]

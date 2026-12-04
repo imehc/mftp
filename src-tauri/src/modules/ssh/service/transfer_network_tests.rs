@@ -11,14 +11,17 @@ use std::{
     time::{Duration, Instant},
 };
 
-struct Network {
-    fixture: Fixture,
-    proxy: Proxy,
-    remote: String,
+#[path = "download_network_tests.rs"]
+mod download;
+
+pub(super) struct Network {
+    pub(super) fixture: Fixture,
+    pub(super) proxy: Proxy,
+    pub(super) remote: String,
 }
 
 impl Network {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let root = PathBuf::from(
             std::env::var("MFTP_TIMEOUT_TEST_FIXTURE").expect("isolated fixture required"),
         );
@@ -180,6 +183,47 @@ fn orbstack_pause_resume_checks_content_and_releases_all_workers() {
 
 #[test]
 #[ignore = "requires explicit isolated OrbStack sshd fixture"]
+fn orbstack_pause_during_pipelined_write_drains_the_batch_before_resume() {
+    let net = Network::new();
+    net.proxy.upload_chunk.store(1024, Ordering::SeqCst);
+    let (result, worker) = net.upload("pipeline", false);
+    let manager = &net.fixture.manager;
+    let size = || {
+        manager
+            .sftp_list("observer", &net.remote)
+            .unwrap()
+            .iter()
+            .map(|entry| entry.size)
+            .sum::<u64>()
+    };
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while size() == 0 {
+        assert!(Instant::now() < deadline);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    manager.pause_transfer_confirmed("pipeline").unwrap();
+    let paused_size = size();
+    assert_eq!(
+        paused_size % super::transfer_io::SFTP_TRANSFER_BUFFER_SIZE as u64,
+        0,
+        "pause left part of a pipelined write unacknowledged"
+    );
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(size(), paused_size);
+    net.proxy.upload_chunk.store(32 * 1024, Ordering::SeqCst);
+    manager.resume_transfer("pipeline").unwrap();
+    result
+        .recv_timeout(Duration::from_secs(20))
+        .unwrap()
+        .unwrap();
+    worker.join().unwrap();
+    net.compare("pipeline");
+    assert!(manager.transfers.lock().is_empty());
+    assert_eq!(net.proxy.connections.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+#[ignore = "requires explicit isolated OrbStack sshd fixture"]
 fn orbstack_changed_source_is_rejected_without_publishing_target() {
     let net = Network::new();
     let (result, worker) = net.upload("changed", true);
@@ -283,23 +327,28 @@ fn orbstack_direct_and_archive_directory_uploads_preserve_content() {
                 Some(name),
             )
             .unwrap();
-        let target = net.fixture.root.join(name);
-        net.fixture
-            .manager
-            .sftp_download_dir(
-                "observer",
-                &format!("{}/{name}", net.remote),
-                target.to_str().unwrap(),
-                DirectoryTransferMode::Direct,
-                None,
-                None,
-            )
-            .unwrap();
-        assert_eq!(
-            fs::read(target.join("file")).unwrap(),
-            b"directory upload\0bytes"
-        );
-        assert!(target.join("empty").is_dir());
+        for (download_name, download_mode) in [
+            ("direct", DirectoryTransferMode::Direct),
+            ("archive", DirectoryTransferMode::Archive),
+        ] {
+            let target = net.fixture.root.join(format!("{name}-{download_name}"));
+            net.fixture
+                .manager
+                .sftp_download_dir(
+                    "observer",
+                    &format!("{}/{name}", net.remote),
+                    target.to_str().unwrap(),
+                    download_mode,
+                    None,
+                    None,
+                )
+                .unwrap();
+            assert_eq!(
+                fs::read(target.join("file")).unwrap(),
+                b"directory upload\0bytes"
+            );
+            assert!(target.join("empty").is_dir());
+        }
     }
 }
 

@@ -12,6 +12,10 @@ impl LoggedSftp {
     pub(super) fn new(sftp: Sftp, transport: super::transport::Transport) -> Self {
         Self(sftp, transport)
     }
+    pub(super) fn shutdown(&mut self) -> Result<(), Error> {
+        let _deadline = self.1.io();
+        call("sftp.shutdown", json!({}), || self.0.shutdown(), unit)
+    }
     pub(super) fn realpath(&self, value: &Path) -> Result<PathBuf, Error> {
         let _deadline = self.1.io();
         call(

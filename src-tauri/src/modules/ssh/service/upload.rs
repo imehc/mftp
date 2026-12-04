@@ -39,6 +39,7 @@ impl Manager {
         let source = super::upload_source::UploadSource::capture(local, &local_file)?;
         let file_size = local_file.metadata()?.len();
         let transferred = Cell::new(0);
+        let resume_channel = Cell::new(false);
         let mut last_emit = Instant::now();
         run_transfer(
             transfer,
@@ -47,11 +48,14 @@ impl Manager {
                 source
                     .verify(local, &local_file)
                     .map_err(AttemptError::local)?;
-                let conn = super::operation_control::lock_connection(connection)
+                let mut conn = super::operation_control::lock_connection(connection)
                     .map_err(AttemptError::remote)?;
                 // Cached exec channels may have disabled the timeout. Restore
                 // the normal bound before transfer IO so reads cannot hang forever.
                 conn.session.set_timeout(SSH_OPERATION_TIMEOUT_MS);
+                if resume_channel.replace(false) {
+                    conn.renew_sftp().map_err(AttemptError::remote)?;
+                }
                 // A failed write may have reached the server. Resume from its
                 // acknowledged file size, never from our attempted byte count.
                 let size = remote_file_size(conn.sftp.stat(Path::new(remote)))
@@ -63,7 +67,7 @@ impl Manager {
                     })?;
                 verify_size(size, Some(transferred.get()), remote).map_err(AttemptError::local)?;
                 if size > 0
-                    && super::upload_source::verify_prefix(
+                    && super::transfer_io::verify_remote_prefix(
                         &mut local_file,
                         &conn.sftp,
                         Path::new(remote),
@@ -71,6 +75,7 @@ impl Manager {
                         transfer,
                     )? == TransferIoOutcome::Paused
                 {
+                    resume_channel.set(true);
                     return Ok(TransferIoOutcome::Paused);
                 }
                 if size > file_size {
@@ -113,6 +118,16 @@ impl Manager {
                 source
                     .verify(local, &local_file)
                     .map_err(AttemptError::local)?;
+                if outcome == TransferIoOutcome::Paused {
+                    resume_channel.set(true);
+                    emit_progress(
+                        events,
+                        transfer_id,
+                        phase,
+                        completed_before + transferred.get(),
+                        total,
+                    );
+                }
                 if outcome == TransferIoOutcome::Complete {
                     let actual = remote_file_size(conn.sftp.stat(Path::new(remote)))
                         .map_err(AttemptError::remote)?
