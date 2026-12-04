@@ -94,6 +94,24 @@ async function mount() {
 }
 
 describe("划词结果浮窗", () => {
+  it("标题栏按钮保持紧凑密度，避免触控热区挤掉标题", async () => {
+    candidate = {
+      id: "density",
+      text: "hello",
+      expanded: true,
+      pinned: false,
+      tooLong: false,
+      waitingForRequestId: null,
+      source: "mouse",
+    };
+    await mount();
+    const header = container.querySelector("header")!;
+    const buttons = Array.from(header.querySelectorAll("button"));
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons)
+      expect(button.dataset.density).toBe("default");
+  });
+
   it("仅显示图标时不启动引擎，展开只提交一次当前选区", async () => {
     await mount();
     expect(ipc.translationRun).not.toHaveBeenCalled();

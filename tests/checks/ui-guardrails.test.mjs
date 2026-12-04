@@ -139,7 +139,8 @@ test("不使用 min-h-11 md:min-h-8 放大可见表面", () => {
   assert.deepEqual(violations, [], violations.join("\n"));
 });
 
-test("只有整项导航和内容决定高度的按钮允许退出自动密度", () => {
+test("只有整项导航、内容决定高度和固定宽度浮窗允许退出自动密度", () => {
+  // 例外前提：可见表面由内容/网格决定，或容器宽度固定到放不下 44px 触控密度。
   const exceptions = new Set([
     "src/components/ui/calendar.tsx",
     "src/features/navigation/NavigationLinks.tsx",
@@ -147,6 +148,7 @@ test("只有整项导航和内容决定高度的按钮允许退出自动密度",
     "src/features/settings/SettingMenuTrigger.tsx",
     "src/features/ai-configuration/AiModelMenu.mobile.tsx",
     "src/features/updater/UpdaterReleaseNotes.tsx",
+    "src/features/translation/selection/SelectionPanel.tsx",
   ]);
   const violations = [];
   for (const path of walk(srcDir)) {

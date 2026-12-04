@@ -296,6 +296,8 @@ function ResultCard({
       }}
       className="selection-card-enter bg-popover text-popover-foreground border-border flex max-h-[min(20rem,360px)] flex-col overflow-hidden rounded-xl border text-sm"
     >
+      {/* 浮窗固定 360px 宽且只在桌面出现，恒落在 max-md 触控密度内；
+          按钮按 44px 布局会把标题挤成省略号，因此这里显式使用紧凑密度。 */}
       <header
         className="border-border flex shrink-0 cursor-grab items-center gap-2 border-b px-3 py-1.5 active:cursor-grabbing"
         onMouseDown={(event) => {
@@ -316,6 +318,7 @@ function ResultCard({
                 ref={trigger}
                 variant="ghost"
                 size="xs"
+                density="default"
                 disabled={busy}
                 aria-label={t`选择目标语言`}
               >
@@ -350,6 +353,7 @@ function ResultCard({
         {!candidate.tooLong && (
           <CopyButton
             size="icon-xs"
+            density="default"
             variant="ghost"
             value={output}
             disabled={!output || busy || running || menu !== null}
@@ -360,6 +364,7 @@ function ResultCard({
         {!candidate.tooLong && (
           <Button
             size="icon-xs"
+            density="default"
             variant="ghost"
             aria-label={openToolLabel}
             title={openToolLabel}
@@ -376,6 +381,7 @@ function ResultCard({
         {(!candidate.tooLong || candidate.pinned) && (
           <Button
             size="icon-xs"
+            density="default"
             variant="ghost"
             aria-label={pinLabel}
             aria-pressed={candidate.pinned}
@@ -390,6 +396,7 @@ function ResultCard({
         <Button
           variant="ghost"
           size="icon-xs"
+          density="default"
           aria-label={t`关闭`}
           onClick={() =>
             void selectionAction({ kind: "close", id: candidate.id }).catch(
@@ -430,6 +437,7 @@ function ResultCard({
             </p>
             <Button
               size="sm"
+              density="default"
               variant="outline"
               onClick={() =>
                 void selectionAction({ kind: "model", id: candidate.id }).catch(
@@ -453,6 +461,7 @@ function ResultCard({
             <Button
               variant="outline"
               size="sm"
+              density="default"
               disabled={busy}
               onClick={() => {
                 if (!snapshot) void controller.refresh();
