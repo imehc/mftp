@@ -66,7 +66,7 @@ eventsource-stream = "0.2.3"
 futures-util = "0.3"
 # Shared maintenance/AI use notifications, deadlines and select! on Tauri's runtime;
 # MCP networking remains desktop-scoped below.
-tokio = { version = "1", features = ["macros", "sync", "time"] }
+tokio = { version = "1", features = ["macros", "sync", "time", "net"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 tauri-plugin-clipboard-manager = "2.2.2"
 zeroize = "1.9"

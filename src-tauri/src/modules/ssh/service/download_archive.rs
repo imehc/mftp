@@ -70,7 +70,6 @@ impl Manager {
                 Ok(output.outcome)
             },
             |_| {}, // Dedicated sessions are dropped, not stored in the SFTP cache.
-            |_| emit_progress(events, transfer_id, "重连后重新下载压缩包", 0, None),
         )
     }
 
@@ -83,24 +82,29 @@ impl Manager {
         transfer_id: Option<&str>,
     ) -> AppResult<()> {
         let transfer = self.transfer_guard(transfer_id);
-        let local_archive = std::env::temp_dir().join(format!("mftp-dl-{}.tar.gz", uuid_v4()));
-        let _temp_cleanup = self.track_local_temp(local_archive.clone())?;
-        let result = self
-            .stream_remote_dir_tar_gz(
-                session_id,
-                remote_dir,
-                &local_archive,
-                events,
-                transfer_id,
-                transfer.as_ref(),
-            )
-            .and_then(|_| {
-                if let Some(transfer) = &transfer {
-                    transfer.check()?;
-                }
-                emit_progress(events, transfer_id, "本地解压中", 0, None);
-                self.extract_download(&local_archive, Path::new(local_dir), transfer.as_ref())
-            });
-        result
+        if let Some(transfer) = &transfer {
+            transfer.attach(events);
+        }
+        super::operation_control::run(transfer.as_ref(), || {
+            let local_archive = std::env::temp_dir().join(format!("mftp-dl-{}.tar.gz", uuid_v4()));
+            let _temp_cleanup = self.track_local_temp(local_archive.clone())?;
+            let result = self
+                .stream_remote_dir_tar_gz(
+                    session_id,
+                    remote_dir,
+                    &local_archive,
+                    events,
+                    transfer_id,
+                    transfer.as_ref(),
+                )
+                .and_then(|_| {
+                    if let Some(transfer) = &transfer {
+                        transfer.check()?;
+                    }
+                    emit_progress(events, transfer_id, "本地解压中", 0, None);
+                    self.extract_download(&local_archive, Path::new(local_dir), transfer.as_ref())
+                });
+            result
+        })
     }
 }

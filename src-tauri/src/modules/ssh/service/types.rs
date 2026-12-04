@@ -1,10 +1,10 @@
 use super::monitor::MonitorSample;
 use super::shell_lifecycle::ShellHandle;
+use super::transport::ManagedSession;
 use crate::core::diagnostics::Diagnostics;
 use crate::core::operations::Operations;
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use parking_lot::{Condvar, Mutex};
-use ssh2::Session;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -61,7 +61,7 @@ pub(super) enum ShellJob {
 /// commands like `tar` / `unzip`).
 pub(super) struct SftpConn {
     pub(super) sftp: super::logged_sftp::LoggedSftp,
-    pub(super) session: Session,
+    pub(super) session: ManagedSession,
 }
 
 pub(super) type CachedConn = Mutex<Option<Arc<Mutex<SftpConn>>>>;
@@ -79,12 +79,18 @@ pub(super) struct TransferFlag {
     pub(super) control: Mutex<TransferControlState>,
     pub(super) control_changed: Condvar,
     pub(super) refs: AtomicUsize,
+    pub(super) connection: CachedConn,
+    pub(super) events: Mutex<Option<(String, super::super::ports::EventSink)>>,
+    pub(super) revision: std::sync::atomic::AtomicU64,
 }
 
 pub(super) struct TransferControlState {
     pub(super) cancelled: bool,
     pub(super) paused: bool,
     pub(super) pausable: bool,
+    pub(super) pause_confirmed: bool,
+    pub(super) requested_at: Option<std::time::Instant>,
+    pub(super) failure: Option<AppError>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -100,9 +106,15 @@ impl TransferFlag {
                 cancelled,
                 paused,
                 pausable: true,
+                pause_confirmed: false,
+                requested_at: None,
+                failure: None,
             }),
             control_changed: Condvar::new(),
             refs: AtomicUsize::new(0),
+            connection: Mutex::new(None),
+            events: Mutex::new(None),
+            revision: std::sync::atomic::AtomicU64::new(0),
         }
     }
 }
@@ -115,40 +127,23 @@ pub(super) struct TransferGuard {
 
 impl TransferGuard {
     pub(super) fn check(&self) -> AppResult<()> {
-        let mut control = self.flag.control.lock();
-        while control.paused && !control.cancelled {
-            self.flag.control_changed.wait(&mut control);
-        }
-        if control.cancelled {
-            return Err(AppError::custom(CustomErrorCode::SftpTransferCancelled));
-        }
-        Ok(())
-    }
-
-    pub(super) fn wait_retry(&self, delay: std::time::Duration) -> AppResult<()> {
-        let deadline = std::time::Instant::now() + delay;
-        let mut control = self.flag.control.lock();
-        while !control.cancelled {
-            let remaining = deadline.saturating_duration_since(std::time::Instant::now());
-            if remaining.is_zero() {
-                return Ok(());
-            }
-            // Wake promptly on cancellation; the retry runner handles pause
-            // only after releasing all connection and stream resources.
-            self.flag.control_changed.wait_for(&mut control, remaining);
-        }
-        Err(AppError::custom(CustomErrorCode::SftpTransferCancelled))
+        self.flag.check()
     }
 
     pub(super) fn enter_unpausable(&self) -> AppResult<()> {
-        let mut control = self.flag.control.lock();
-        while control.paused && !control.cancelled {
-            self.flag.control_changed.wait(&mut control);
-        }
-        if control.cancelled {
-            return Err(AppError::custom(CustomErrorCode::SftpTransferCancelled));
-        }
+        // Recheck under the same lock as the capability change: a concurrent
+        // pause either reaches a safe point here or sees the new capability.
+        let mut control = loop {
+            self.check()?;
+            let control = self.flag.control.lock();
+            if !control.paused {
+                break control;
+            }
+        };
         control.pausable = false;
+        self.flag.control_changed.notify_all();
+        drop(control);
+        self.flag.publish();
         Ok(())
     }
 
@@ -157,6 +152,9 @@ impl TransferGuard {
     /// before waiting, so browsing and other transfers stay responsive.
     pub(super) fn io_paused(&self) -> AppResult<bool> {
         let control = self.flag.control.lock();
+        if let Some(error) = &control.failure {
+            return Err(error.clone());
+        }
         if control.cancelled {
             return Err(AppError::custom(CustomErrorCode::SftpTransferCancelled));
         }
@@ -169,6 +167,7 @@ impl Drop for TransferGuard {
         if self.flag.refs.fetch_sub(1, Ordering::SeqCst) != 1 {
             return;
         }
+        self.flag.control_changed.notify_all();
         let mut transfers = self.transfers.lock();
         if transfers
             .get(&self.id)
@@ -198,4 +197,10 @@ pub struct Manager {
     pub(super) monitor: Mutex<HashMap<String, MonitorSample>>,
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     pub(super) rsync: super::rsync::RsyncState,
+}
+
+impl Drop for SftpConn {
+    fn drop(&mut self) {
+        self.session.transport().close();
+    }
 }

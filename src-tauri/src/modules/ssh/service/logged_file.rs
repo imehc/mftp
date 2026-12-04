@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 pub(super) struct LoggedFile {
     inner: ssh2::File,
+    transport: super::transport::Transport,
     path: PathBuf,
     reads: u64,
     writes: u64,
@@ -16,13 +17,19 @@ pub(super) struct LoggedFile {
     write_requested: u64,
     offset: u64,
     dirty: bool,
+    closed: bool,
     published: Instant,
 }
 
 impl LoggedFile {
-    pub(super) fn new(inner: ssh2::File, path: PathBuf) -> Self {
+    pub(super) fn new(
+        inner: ssh2::File,
+        path: PathBuf,
+        transport: super::transport::Transport,
+    ) -> Self {
         Self {
             inner,
+            transport,
             path,
             reads: 0,
             writes: 0,
@@ -32,10 +39,12 @@ impl LoggedFile {
             write_requested: 0,
             offset: 0,
             dirty: false,
+            closed: false,
             published: Instant::now(),
         }
     }
     pub(super) fn stat(&mut self) -> Result<ssh2::FileStat, ssh2::Error> {
+        let _deadline = self.transport.io();
         call(
             "sftp.fstat",
             json!({"path":path(&self.path)}),
@@ -44,13 +53,21 @@ impl LoggedFile {
         )
     }
     pub(super) fn close(&mut self) -> Result<(), ssh2::Error> {
+        if self.closed {
+            return Ok(());
+        }
         self.report();
-        call(
+        let _deadline = self.transport.io();
+        let result = call(
             "sftp.close",
             json!({"path":path(&self.path)}),
             || self.inner.close(),
             unit,
-        )
+        );
+        // ssh2 consumes the handle for every outcome except EAGAIN.
+        self.closed =
+            !matches!(&result, Err(error) if error.code() == ssh2::ErrorCode::Session(-37));
+        result
     }
     fn report(&mut self) {
         if !self.dirty {
@@ -87,6 +104,7 @@ impl Read for LoggedFile {
     fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
         self.reads = self.reads.saturating_add(1);
         self.read_requested = self.read_requested.saturating_add(buffer.len() as u64);
+        let _deadline = self.transport.io();
         let result = self.inner.read(buffer);
         self.observe("read", &result);
         result
@@ -97,12 +115,14 @@ impl Write for LoggedFile {
     fn write(&mut self, buffer: &[u8]) -> io::Result<usize> {
         self.writes = self.writes.saturating_add(1);
         self.write_requested = self.write_requested.saturating_add(buffer.len() as u64);
+        let _deadline = self.transport.io();
         let result = self.inner.write(buffer);
         self.observe("write", &result);
         result
     }
     fn flush(&mut self) -> io::Result<()> {
         self.report();
+        let _deadline = self.transport.io();
         call(
             "sftp.flush",
             json!({"path":path(&self.path)}),
@@ -115,6 +135,7 @@ impl Write for LoggedFile {
 impl Seek for LoggedFile {
     fn seek(&mut self, position: SeekFrom) -> io::Result<u64> {
         self.report();
+        let _deadline = self.transport.io();
         let result = call(
             "sftp.seek",
             json!({"path":path(&self.path),"position":format!("{position:?}")}),
@@ -131,5 +152,10 @@ impl Seek for LoggedFile {
 impl Drop for LoggedFile {
     fn drop(&mut self) {
         self.report();
+        // File::drop performs blocking SFTP CLOSE. Close explicitly with the
+        // watchdog alive; on failure tear down transport before its destructor.
+        if self.close().is_err() {
+            self.transport.close();
+        }
     }
 }

@@ -32,6 +32,7 @@ export function listenMobileBack(onBack: () => boolean) {
  * 却没有任何功能收益。
  */
 export const TRANSFER_PROGRESS = "sftp-transfer-progress";
+export const TRANSFER_CONTROL = "sftp://transfer-control";
 
 /** 由 `src-tauri/src/adapters/room_events.rs` 发出，对应游戏房间的生命周期。 */
 export const GAME_ROOM_PEER = "game-room://peer";

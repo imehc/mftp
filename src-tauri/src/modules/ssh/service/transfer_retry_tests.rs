@@ -2,117 +2,68 @@ use super::super::{remote_ops::remote_file_size, types::Manager};
 use super::*;
 use crate::error::CustomErrorCode;
 use parking_lot::Mutex;
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::sync::{mpsc, Arc};
+use std::time::Duration;
 
 fn disconnected() -> AppError {
     AppError::external("ssh:disconnected", "test transport failure").with_arg("sourceCode", -7)
 }
 
 #[test]
-fn connection_and_early_attempt_errors_reach_the_same_bounded_retry_loop() {
+fn connection_failure_is_not_reauthenticated_or_replayed() {
     let connections = Cell::new(0);
-    let attempts = Cell::new(0);
-    let invalidations = Cell::new(0);
-    let waits = Cell::new(0);
-    let lock = Mutex::new(());
-    run_with_wait(
+    let result = run_transfer(
         None,
         || {
             connections.set(connections.get() + 1);
-            if connections.get() == 1 {
-                Err(disconnected())
-            } else {
-                Ok(&lock)
-            }
+            Err::<(), _>(disconnected())
         },
+        |_| panic!("must not write"),
+        |_| panic!("no connection to invalidate"),
+    );
+    assert_eq!(result.unwrap_err(), disconnected());
+    assert_eq!(connections.get(), 1);
+}
+
+#[test]
+fn remote_failure_invalidates_only_after_releasing_io_and_never_replays() {
+    let lock = Mutex::new(());
+    let attempts = Cell::new(0);
+    let invalidations = Cell::new(0);
+    let result = run_transfer(
+        None,
+        || Ok(&lock),
         |connection| {
             let _guard = connection.lock();
             attempts.set(attempts.get() + 1);
-            if attempts.get() < 3 {
-                Err(AttemptError::remote(disconnected()))?;
-            }
-            Ok(TransferIoOutcome::Complete)
+            Err(AttemptError::remote(disconnected()))
         },
         |connection| {
             assert!(connection.try_lock().is_some());
             invalidations.set(invalidations.get() + 1);
         },
-        |_| {},
-        |_| {
-            assert!(lock.try_lock().is_some());
-            waits.set(waits.get() + 1);
-            Ok(())
-        },
-    )
-    .unwrap();
-    assert_eq!(connections.get(), 4);
-    assert_eq!(attempts.get(), 3);
-    assert_eq!(invalidations.get(), 2);
-    assert_eq!(waits.get(), 3);
+    );
+    assert_eq!(result.unwrap_err(), disconnected());
+    assert_eq!(attempts.get(), 1);
+    assert_eq!(invalidations.get(), 1);
 }
 
 #[test]
-fn local_timeouts_permissions_and_cancellation_never_invalidate_or_retry() {
-    for (remote, payload) in [
-        (false, AppError::external("io:timed_out", "disk failure")),
-        (
-            true,
-            AppError::external("ssh:sftp", "permission denied").with_arg("sourceCode", 3),
-        ),
-        (true, AppError::ssh_remote_exit(1, "timeout in remote tool")),
-        (
-            true,
-            AppError::custom(CustomErrorCode::SftpTransferCancelled),
-        ),
-        (false, AppError::custom(CustomErrorCode::SftpSizeMismatch)),
-    ] {
-        let attempts = Cell::new(0);
-        let result = run_with_wait(
-            None,
-            || Ok(()),
-            |_| {
-                attempts.set(attempts.get() + 1);
-                Err(if remote {
-                    AttemptError::remote(payload.clone())
-                } else {
-                    AttemptError::local(payload.clone())
-                })
-            },
-            |_| panic!("must not invalidate"),
-            |_| panic!("must not retry"),
-            |_| panic!("must not wait"),
-        );
-        assert_eq!(result.unwrap_err(), payload);
-        assert_eq!(attempts.get(), 1);
-    }
-}
-
-#[test]
-fn progress_does_not_reset_retry_budget_and_final_broken_connection_is_removed() {
-    let progress = Cell::new(0);
-    let invalidations = Cell::new(0);
-    let delays = RefCell::new(Vec::new());
-    let result = run_with_wait(
+fn local_errors_do_not_invalidate_or_retry() {
+    let attempts = Cell::new(0);
+    let error = AppError::external("io:timed_out", "local disk failure");
+    let result = run_transfer(
         None,
         || Ok(()),
         |_| {
-            progress.set(progress.get() + 1);
-            Err(AttemptError::remote(disconnected()))
+            attempts.set(attempts.get() + 1);
+            Err(AttemptError::local(error.clone()))
         },
-        |_| invalidations.set(invalidations.get() + 1),
-        |_| {},
-        |delay| {
-            delays.borrow_mut().push(delay);
-            Ok(())
-        },
+        |_| panic!("must not invalidate"),
     );
-    assert_eq!(result.unwrap_err(), disconnected());
-    assert_eq!(progress.get(), SFTP_TRANSFER_RETRIES + 1);
-    assert_eq!(invalidations.get(), SFTP_TRANSFER_RETRIES + 1);
-    assert_eq!(delays.borrow().len(), SFTP_TRANSFER_RETRIES);
-    assert_eq!(delays.borrow()[0], Duration::from_millis(250));
-    assert_eq!(delays.borrow().last(), Some(&Duration::from_secs(4)));
+    assert_eq!(result.unwrap_err(), error);
+    assert_eq!(attempts.get(), 1);
 }
 
 struct Connection {
@@ -164,7 +115,6 @@ fn paused_attempt_releases_connection_before_waiting_and_resume_reopens_it() {
                     }
                 },
                 |_| panic!("pause must not invalidate"),
-                |_| panic!("pause must not consume retries"),
             );
             finished_tx.send((attempts, result)).unwrap();
         });
@@ -188,31 +138,6 @@ fn paused_attempt_releases_connection_before_waiting_and_resume_reopens_it() {
             result.unwrap();
         }
     }
-}
-
-#[test]
-fn cancellation_wakes_retry_backoff_without_waiting_for_the_deadline() {
-    let manager = Manager::new(
-        std::env::temp_dir().join(format!("mftp-backoff-{}.json", uuid::Uuid::new_v4())),
-    );
-    let transfer = manager.transfer_guard(Some("task")).unwrap();
-    let (started_tx, started_rx) = mpsc::channel();
-    let (tx, rx) = mpsc::channel();
-    let worker = std::thread::spawn(move || {
-        started_tx.send(()).unwrap();
-        tx.send(transfer.wait_retry(Duration::from_secs(30)))
-            .unwrap();
-    });
-    started_rx.recv_timeout(Duration::from_secs(2)).unwrap();
-    let blocked = rx.recv_timeout(Duration::from_millis(20));
-    manager.cancel_transfer("task");
-    assert!(matches!(blocked, Err(mpsc::RecvTimeoutError::Timeout)));
-    let result = rx.recv_timeout(Duration::from_secs(2)).unwrap();
-    worker.join().unwrap();
-    assert_eq!(
-        result.unwrap_err(),
-        AppError::custom(CustomErrorCode::SftpTransferCancelled)
-    );
 }
 
 #[test]

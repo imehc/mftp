@@ -54,11 +54,12 @@ fn shutdown_waits_for_real_cleanup_and_cancels_even_unlabelled_transfers() {
         stopper.shutdown_all();
         finished.send(()).unwrap();
     });
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while transfer.flag.error().is_none() && std::time::Instant::now() < deadline {
+        std::thread::sleep(Duration::from_millis(5));
+    }
     assert_eq!(
-        transfer
-            .wait_retry(Duration::from_secs(5))
-            .unwrap_err()
-            .code,
+        transfer.check().unwrap_err().code,
         "sftp:transfer_cancelled"
     );
     assert_eq!(manager.operation().err().unwrap().code, "app:shutting_down");

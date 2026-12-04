@@ -241,10 +241,12 @@ export const sftpDownloadDir = (
   );
 export const sftpCancelTransfer = (transferId: string) =>
   voidCommand(commands.sftpCancelTransfer(transferId));
+export const sftpTransferStates = (transferIds: string[]) =>
+  commands.sftpTransferStates(transferIds);
 export const sftpPauseTransfer = (transferId: string) =>
-  voidCommand(commands.sftpPauseTransfer(transferId));
+  unwrapCommand(commands.sftpPauseTransfer(transferId));
 export const sftpResumeTransfer = (transferId: string) =>
-  voidCommand(commands.sftpResumeTransfer(transferId));
+  unwrapCommand(commands.sftpResumeTransfer(transferId));
 export const sftpResetConnection = (sessionId: string) =>
   voidCommand(commands.sftpResetConnection(sessionId));
 export const sftpExtract = (

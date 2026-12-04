@@ -118,7 +118,7 @@ impl Manager {
             deadline,
         )
         .map_err(AttemptError::into_error)?;
-        let sftp = super::logged_sftp::LoggedSftp::new(sftp);
+        let sftp = super::logged_sftp::LoggedSftp::new(sftp, session.transport());
         loop {
             control()?;
             let stat = retry_until(|| sftp.lstat(Path::new(marker)), &mut control, deadline)

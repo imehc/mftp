@@ -14,6 +14,9 @@ pub(crate) fn event_sink<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> EventS
             SshEvent::Closed { session_id } => {
                 app.emit(&format!("ssh://closed/{session_id}"), session_id)
             }
+            SshEvent::Control(control) => {
+                app.emit(crate::transfer::TRANSFER_CONTROL_EVENT, control)
+            }
             SshEvent::Progress(progress) => {
                 app.emit(crate::transfer::TRANSFER_PROGRESS_EVENT, progress)
             }

@@ -10874,3 +10874,23 @@ msgstr "Default Directory"
 #: src/features/settings/font-options.ts:14
 msgid "龙藏体"
 msgstr "Long Cang"
+
+#: src/lib/errors.ts:131
+msgid "SSH 连接或传输超时，请检查网络后重试。"
+msgstr "The SSH connection or transfer timed out. Check your network and try again."
+
+#: src/lib/errors/messages.ts:137
+msgid "取消超时，请等待任务结束后重试。"
+msgstr "Cancellation timed out. Wait for the task to exit, then retry."
+
+#: src/lib/errors/messages.ts:139
+msgid "文件或远端临时内容已变化，无法继续。请重新上传。"
+msgstr "The source file or remote temporary content has changed. Start a new upload."
+
+#: src/lib/errors/messages.ts:138
+msgid "暂停超时，未能安全停止传输。任务退出后可重试。"
+msgstr "Pausing timed out before the transfer could stop safely. Retry after the task exits."
+
+#: src/lib/errors/messages.ts:140
+msgid "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
+msgstr "The remote result is unconfirmed. Check the destination before retrying."

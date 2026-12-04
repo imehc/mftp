@@ -10874,3 +10874,23 @@ msgstr "默认目录"
 #: src/features/settings/font-options.ts:14
 msgid "龙藏体"
 msgstr "龙藏体"
+
+#: src/lib/errors.ts:131
+msgid "SSH 连接或传输超时，请检查网络后重试。"
+msgstr "SSH 连接或传输超时，请检查网络后重试。"
+
+#: src/lib/errors/messages.ts:137
+msgid "取消超时，请等待任务结束后重试。"
+msgstr "取消超时，请等待任务结束后重试。"
+
+#: src/lib/errors/messages.ts:139
+msgid "文件或远端临时内容已变化，无法继续。请重新上传。"
+msgstr "文件或远端临时内容已变化，无法继续。请重新上传。"
+
+#: src/lib/errors/messages.ts:138
+msgid "暂停超时，未能安全停止传输。任务退出后可重试。"
+msgstr "暂停超时，未能安全停止传输。任务退出后可重试。"
+
+#: src/lib/errors/messages.ts:140
+msgid "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
+msgstr "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"

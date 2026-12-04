@@ -134,6 +134,10 @@ export const customErrorMessages = {
   "ssh:username_unavailable": msg`无法获取本地用户名，请手动填写 SSH 用户名`,
   "sftp:transfer_not_found": msg`传输任务尚未开始或已结束`,
   "sftp:transfer_not_pausable": msg`当前传输阶段无法暂停`,
+  "sftp:cancel_timed_out": msg`取消超时，请等待任务结束后重试。`,
+  "sftp:pause_timed_out": msg`暂停超时，未能安全停止传输。任务退出后可重试。`,
+  "sftp:source_changed": msg`文件或远端临时内容已变化，无法继续。请重新上传。`,
+  "sftp:commit_unconfirmed": msg`远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。`,
   "sftp:transfer_cancelled": msg`传输已取消`,
   "sftp:not_directory": msg`本地源路径不是文件夹`,
   "sftp:unsupported_file": msg({

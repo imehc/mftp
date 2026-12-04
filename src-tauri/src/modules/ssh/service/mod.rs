@@ -2,9 +2,12 @@
 //! helpers used by sibling modules; application callers use this facade.
 
 mod admission;
+#[cfg(unix)]
+mod agent_bridge;
 mod archive;
 mod archive_extract;
 mod auth;
+mod connect_network;
 mod connection_test;
 mod diagnostics;
 mod download_archive;
@@ -16,6 +19,7 @@ mod logged_file;
 mod logged_sftp;
 mod manager_session;
 mod monitor;
+mod operation_control;
 mod path_utils;
 mod remote_command;
 mod remote_command_io;
@@ -32,8 +36,10 @@ mod transfer_control;
 mod transfer_io;
 mod transfer_models;
 mod transfer_retry;
+mod transport;
 mod types;
 mod upload;
+mod upload_source;
 
 pub(crate) use auth::auth_method;
 pub use auth::resolve_auth_material;
@@ -45,3 +51,8 @@ pub(crate) use upload::UploadDirectoryTarget;
 
 #[cfg(test)]
 mod test_support;
+
+#[cfg(test)]
+mod fault_proxy_tests;
+#[cfg(test)]
+mod transfer_network_tests;

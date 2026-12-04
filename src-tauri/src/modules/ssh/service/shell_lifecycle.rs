@@ -19,6 +19,7 @@ struct ShellStatus {
 pub(super) struct ShellHandle {
     pub(super) tx: Sender<ShellJob>,
     closing: AtomicBool,
+    pub(super) control: Arc<super::types::TransferFlag>,
     status: Mutex<ShellStatus>,
     changed: Condvar,
 }
@@ -28,6 +29,7 @@ impl ShellHandle {
         Self {
             tx,
             closing: AtomicBool::new(false),
+            control: Arc::new(super::types::TransferFlag::new(false, false)),
             status: Mutex::new(ShellStatus {
                 started: false,
                 finished: false,
@@ -40,6 +42,14 @@ impl ShellHandle {
         let _status = self.status.lock();
         // Prioritize stop over a backlog of terminal writes.
         self.closing.store(true, Ordering::SeqCst);
+        {
+            let mut control = self.control.control.lock();
+            control.cancelled = true;
+            control
+                .requested_at
+                .get_or_insert_with(std::time::Instant::now);
+        }
+        self.control.control_changed.notify_all();
         let _ = self.tx.send(ShellJob::Close);
         self.changed.notify_all();
     }

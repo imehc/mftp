@@ -69,6 +69,7 @@ common sftp_upload
 common sftp_exists
 common sftp_upload_dir
 common sftp_download_dir
+common sftp_transfer_states
 common sftp_cancel_transfer
 common sftp_pause_transfer
 common sftp_resume_transfer

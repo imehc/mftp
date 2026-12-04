@@ -169,6 +169,7 @@ pub(super) fn build_upload_plan(local_dir: &str, remote_root: &str) -> AppResult
     let mut entries = Vec::new();
     let mut total_file_bytes = 0u64;
     for entry in WalkDir::new(root).follow_links(false).into_iter() {
+        super::operation_control::checkpoint()?;
         let entry = entry.map_err(|e| AppError::from(e).context("Scanning directory"))?;
         let local = entry.path().to_path_buf();
         let relative = local.strip_prefix(root).unwrap_or(Path::new(""));
@@ -230,6 +231,7 @@ pub(super) fn archive_total_file_bytes(local_dir: &str) -> AppResult<u64> {
     let mut total = 0u64;
     let mut iter = WalkDir::new(root).follow_links(false).into_iter();
     while let Some(entry) = iter.next() {
+        super::operation_control::checkpoint()?;
         let entry = entry.map_err(|e| AppError::from(e).context("Scanning directory"))?;
         let relative = entry.path().strip_prefix(root).unwrap_or(Path::new(""));
         if !relative.as_os_str().is_empty() && should_skip_archive_path(relative) {

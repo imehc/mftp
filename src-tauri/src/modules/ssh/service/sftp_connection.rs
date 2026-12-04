@@ -1,4 +1,5 @@
 use super::auth::connect;
+use super::operation_control::{checkpoint, current, lock_connection};
 use super::types::{AuthMaterial, CachedConn, Manager, SftpConn, SftpSlot};
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use parking_lot::Mutex;
@@ -20,6 +21,18 @@ impl Manager {
         session_id: &str,
         select: fn(&SftpSlot) -> &CachedConn,
     ) -> AppResult<Arc<Mutex<SftpConn>>> {
+        checkpoint()?;
+        if let Some(flag) = current() {
+            let mut cached = lock_connection(&flag.connection)?;
+            if let Some(connection) = cached.as_ref() {
+                return Ok(connection.clone());
+            }
+            let material = self.material(session_id)?;
+            let connection = Arc::new(Mutex::new(Self::open_sftp(&material)?));
+            self.ensure_material(&self.auth.lock(), session_id, &material)?;
+            *cached = Some(connection.clone());
+            return Ok(connection);
+        }
         let material = self.material(session_id)?;
         let slot = {
             let auth = self.auth.lock();
@@ -32,24 +45,36 @@ impl Manager {
         };
         // Serialize initialization only within this session. Disconnect/reset
         // detach the slot without waiting on a network call or connection lock.
-        let mut cached = select(&slot).lock();
+        let mut cached = lock_connection(select(&slot))?;
         self.with_current_slot(session_id, &material, &slot, || ())?;
         if let Some(connection) = cached.as_ref() {
             return Ok(connection.clone());
         }
-        let session = connect(&material)?;
-        let sftp = super::diagnostics::call(
-            "ssh.sftp",
-            serde_json::json!({}),
-            || session.sftp(),
-            super::diagnostics::unit,
-        )?;
-        let sftp = super::logged_sftp::LoggedSftp::new(sftp);
-        let connection = Arc::new(Mutex::new(SftpConn { sftp, session }));
+        let connection = Arc::new(Mutex::new(Self::open_sftp(&material)?));
         self.with_current_slot(session_id, &material, &slot, || {
             *cached = Some(connection.clone());
         })?;
         Ok(connection)
+    }
+
+    fn open_sftp(material: &AuthMaterial) -> AppResult<SftpConn> {
+        let session = connect(material)?;
+        let transport = session.transport();
+        let sftp = {
+            let _deadline = transport.setup();
+            let result = super::diagnostics::call(
+                "ssh.sftp",
+                serde_json::json!({}),
+                || session.sftp(),
+                super::diagnostics::unit,
+            );
+            transport.check()?;
+            result?
+        };
+        Ok(SftpConn {
+            sftp: super::logged_sftp::LoggedSftp::new(sftp, transport),
+            session,
+        })
     }
 
     fn with_current_slot<T>(
@@ -79,6 +104,21 @@ impl Manager {
         session_id: &str,
         conn: &Arc<Mutex<SftpConn>>,
     ) {
+        if let Some(flag) = current() {
+            let removed = {
+                let mut cached = flag.connection.lock();
+                if cached
+                    .as_ref()
+                    .is_some_and(|current| Arc::ptr_eq(current, conn))
+                {
+                    cached.take()
+                } else {
+                    None
+                }
+            };
+            drop(removed);
+            return;
+        }
         let slot = self.sftp.lock().get(session_id).cloned();
         if let Some(slot) = slot {
             for entry in [&slot.connection, &slot.transfer] {
@@ -94,7 +134,8 @@ impl Manager {
     }
 
     pub fn reset_sftp_conn(&self, session_id: &str) {
-        self.sftp.lock().remove(session_id);
+        let removed = self.sftp.lock().remove(session_id);
+        drop(removed);
     }
 }
 

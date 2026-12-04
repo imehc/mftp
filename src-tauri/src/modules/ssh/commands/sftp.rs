@@ -273,12 +273,18 @@ pub async fn sftp_cancel_transfer(
 pub async fn sftp_pause_transfer(
     state: State<'_, AppServices>,
     transfer_id: String,
-) -> AppResult<()> {
+) -> AppResult<crate::models::TransferControlSnapshot> {
     let manager = state.manager.clone();
     let log_transfer = transfer_id.clone();
     let context = OperationContext::new("sftp", "pause_transfer", log_transfer);
     super::blocking(&state, context, None, move || {
-        manager.pause_transfer(&transfer_id)
+        manager.pause_transfer_confirmed(&transfer_id)?;
+        manager
+            .transfer_states(&[transfer_id])
+            .pop()
+            .ok_or_else(|| {
+                crate::error::AppError::custom(crate::error::CustomErrorCode::SftpTransferNotFound)
+            })
     })
     .await
 }
@@ -288,12 +294,18 @@ pub async fn sftp_pause_transfer(
 pub async fn sftp_resume_transfer(
     state: State<'_, AppServices>,
     transfer_id: String,
-) -> AppResult<()> {
+) -> AppResult<crate::models::TransferControlSnapshot> {
     let manager = state.manager.clone();
     let log_transfer = transfer_id.clone();
     let context = OperationContext::new("sftp", "resume_transfer", log_transfer);
     super::blocking(&state, context, None, move || {
-        manager.resume_transfer(&transfer_id)
+        manager.resume_transfer(&transfer_id)?;
+        manager
+            .transfer_states(&[transfer_id])
+            .pop()
+            .ok_or_else(|| {
+                crate::error::AppError::custom(crate::error::CustomErrorCode::SftpTransferNotFound)
+            })
     })
     .await
 }
@@ -336,4 +348,13 @@ pub async fn sftp_extract(
         )
     })
     .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn sftp_transfer_states(
+    state: State<'_, AppServices>,
+    transfer_ids: Vec<String>,
+) -> Vec<crate::models::TransferControlSnapshot> {
+    state.manager.transfer_states(&transfer_ids)
 }

@@ -12,6 +12,17 @@ pub struct TransferProgress {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
+pub struct TransferControlSnapshot {
+    pub id: String,
+    pub revision: u64,
+    pub paused: bool,
+    pub pausable: bool,
+    pub cancelling: bool,
+    pub error: Option<crate::error::AppError>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub struct ActivityLog {
     pub id: String,
     pub created_at: i64,

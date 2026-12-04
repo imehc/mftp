@@ -9,3 +9,5 @@ pub const TRANSFER_PROGRESS_EVENT: &str = "sftp-transfer-progress";
 /// cursor. Frontend listens to this instead of polling; it re-reads the
 /// snapshot through `diagnostics_snapshot` (the event carries no record data).
 pub const ACTIVITY_PANEL_EVENT: &str = "diagnostics://activity";
+
+pub const TRANSFER_CONTROL_EVENT: &str = "sftp://transfer-control";

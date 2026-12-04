@@ -6,13 +6,14 @@ use std::path::{Path, PathBuf};
 
 // A thin SDK boundary: results/errors are returned unchanged. No retries,
 // credential lookup, lifecycle decisions or file-content capture happen here.
-pub(super) struct LoggedSftp(Sftp);
+pub(super) struct LoggedSftp(Sftp, super::transport::Transport);
 
 impl LoggedSftp {
-    pub(super) fn new(sftp: Sftp) -> Self {
-        Self(sftp)
+    pub(super) fn new(sftp: Sftp, transport: super::transport::Transport) -> Self {
+        Self(sftp, transport)
     }
     pub(super) fn realpath(&self, value: &Path) -> Result<PathBuf, Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.realpath",
             json!({"path":path(value)}),
@@ -21,6 +22,7 @@ impl LoggedSftp {
         )
     }
     pub(super) fn readlink(&self, value: &Path) -> Result<PathBuf, Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.readlink",
             json!({"path":path(value)}),
@@ -29,6 +31,7 @@ impl LoggedSftp {
         )
     }
     pub(super) fn stat(&self, value: &Path) -> Result<FileStat, Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.stat",
             json!({"path":path(value)}),
@@ -37,6 +40,7 @@ impl LoggedSftp {
         )
     }
     pub(super) fn lstat(&self, value: &Path) -> Result<FileStat, Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.lstat",
             json!({"path":path(value)}),
@@ -45,6 +49,7 @@ impl LoggedSftp {
         )
     }
     pub(super) fn readdir(&self, value: &Path) -> Result<Vec<(PathBuf, FileStat)>, Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.readdir",
             json!({"path":path(value)}),
@@ -53,6 +58,7 @@ impl LoggedSftp {
         )
     }
     pub(super) fn mkdir(&self, value: &Path, mode: i32) -> Result<(), Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.mkdir",
             json!({"path":path(value),"mode":mode}),
@@ -61,6 +67,7 @@ impl LoggedSftp {
         )
     }
     pub(super) fn rmdir(&self, value: &Path) -> Result<(), Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.rmdir",
             json!({"path":path(value)}),
@@ -69,6 +76,7 @@ impl LoggedSftp {
         )
     }
     pub(super) fn unlink(&self, value: &Path) -> Result<(), Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.unlink",
             json!({"path":path(value)}),
@@ -82,6 +90,7 @@ impl LoggedSftp {
         to: &Path,
         flags: Option<RenameFlags>,
     ) -> Result<(), Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.rename",
             json!({"from":path(from),"to":path(to),"flags":flags.map(|flags|flags.bits())}),
@@ -90,6 +99,7 @@ impl LoggedSftp {
         )
     }
     pub(super) fn symlink(&self, target: &Path, link: &Path) -> Result<(), Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.symlink",
             json!({"target":path(target),"link":path(link)}),
@@ -104,13 +114,14 @@ impl LoggedSftp {
         mode: i32,
         kind: OpenType,
     ) -> Result<LoggedFile, Error> {
+        let _deadline = self.1.io();
         call(
             "sftp.open",
             json!({"path":path(value),"flags":flags.bits(),"mode":mode,"type":match kind { OpenType::File => "file", OpenType::Dir => "directory" }}),
             || self.0.open_mode(value, flags, mode, kind),
             unit,
         )
-        .map(|file| LoggedFile::new(file, value.to_owned()))
+        .map(|file| LoggedFile::new(file, value.to_owned(), self.1.clone()))
     }
     pub(super) fn open(&self, value: &Path) -> Result<LoggedFile, Error> {
         self.open_mode(value, OpenFlags::READ, 0o644, OpenType::File)

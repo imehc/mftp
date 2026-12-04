@@ -1,11 +1,11 @@
 use super::super::ports::{EventSink, SshEvent};
 use super::diagnostics::ProtocolError;
 use super::shell_lifecycle::ShellHandle;
+use super::transport::ManagedSession;
 use super::types::ShellJob;
 use crate::core::diagnostics::context;
 use crate::error::AppResult;
 use serde_json::json;
-use ssh2::Session;
 use std::io::{Read, Write};
 use std::sync::mpsc::{Receiver, TryRecvError};
 
@@ -50,7 +50,7 @@ impl ShellIo for ssh2::Channel {
 pub(super) fn shell_worker(
     events: EventSink,
     session_id: String,
-    sess: Session,
+    sess: ManagedSession,
     channel: ssh2::Channel,
     rx: Receiver<ShellJob>,
     handle: &ShellHandle,

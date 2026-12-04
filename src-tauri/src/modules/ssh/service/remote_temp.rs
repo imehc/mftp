@@ -55,7 +55,7 @@ impl Manager {
         let connection = self.sftp_conn(session_id)?;
         self.ensure_material(&self.auth.lock(), session_id, &material)?;
         {
-            let conn = connection.lock();
+            let conn = super::operation_control::lock_connection(&connection)?;
             let _timeout = Timeout::set(&conn.session, SSH_OPERATION_TIMEOUT_MS);
             conn.sftp.mkdir(Path::new(path), 0o700)?;
         }
@@ -86,7 +86,7 @@ impl Manager {
             owned: false,
         };
         {
-            let conn = connection.lock();
+            let conn = super::operation_control::lock_connection(&connection)?;
             let _timeout = Timeout::set(&conn.session, SSH_OPERATION_TIMEOUT_MS);
             let mut file = conn.sftp.open_mode(
                 Path::new(path),
@@ -118,6 +118,11 @@ impl Manager {
                 None
             }
         };
+        let slot = if super::operation_control::current().is_some() {
+            None
+        } else {
+            slot
+        };
         let current = slot.and_then(|slot| {
             slot.connection
                 .try_lock_for(CLEANUP_LOCK_TIMEOUT)
@@ -130,6 +135,10 @@ impl Manager {
         let conn = connection
             .try_lock_for(CLEANUP_LOCK_TIMEOUT)
             .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::TimedOut))?;
+        let _budget = conn
+            .session
+            .transport()
+            .budget(Duration::from_millis(CLEANUP_IO_TIMEOUT_MS.into()));
         let _timeout = Timeout::set(&conn.session, CLEANUP_IO_TIMEOUT_MS);
         match conn.sftp.unlink(Path::new(path)) {
             Ok(()) => Ok(()),
@@ -153,6 +162,11 @@ impl Manager {
                 None
             }
         };
+        let slot = if super::operation_control::current().is_some() {
+            None
+        } else {
+            slot
+        };
         let current = slot.and_then(|slot| {
             slot.connection
                 .try_lock_for(CLEANUP_LOCK_TIMEOUT)
@@ -162,8 +176,16 @@ impl Manager {
         let conn = connection
             .try_lock_for(CLEANUP_LOCK_TIMEOUT)
             .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::TimedOut))?;
+        let _budget = conn
+            .session
+            .transport()
+            .budget(Duration::from_millis(CLEANUP_IO_TIMEOUT_MS.into()));
         let _timeout = Timeout::set(&conn.session, CLEANUP_IO_TIMEOUT_MS);
-        remove_remote_tree(&conn.sftp, Path::new(path))
+        remove_remote_tree(
+            &conn.sftp,
+            Path::new(path),
+            std::time::Instant::now() + Duration::from_millis(CLEANUP_IO_TIMEOUT_MS.into()),
+        )
     }
 }
 
@@ -197,7 +219,14 @@ impl Drop for RemoteTempDir<'_> {
     }
 }
 
-fn remove_remote_tree(sftp: &super::logged_sftp::LoggedSftp, path: &Path) -> AppResult<()> {
+fn remove_remote_tree(
+    sftp: &super::logged_sftp::LoggedSftp,
+    path: &Path,
+    deadline: std::time::Instant,
+) -> AppResult<()> {
+    if std::time::Instant::now() >= deadline {
+        return Err(std::io::Error::from(std::io::ErrorKind::TimedOut).into());
+    }
     let stat = match sftp.lstat(path) {
         Ok(stat) => stat,
         Err(error) if matches!(error.code(), ssh2::ErrorCode::SFTP(2 | 10)) => return Ok(()),
@@ -206,7 +235,7 @@ fn remove_remote_tree(sftp: &super::logged_sftp::LoggedSftp, path: &Path) -> App
     let mode = stat.perm.unwrap_or_default() & 0o170000;
     if mode == 0o040000 {
         for (child, _) in sftp.readdir(path)? {
-            remove_remote_tree(sftp, &child)?;
+            remove_remote_tree(sftp, &child, deadline)?;
         }
         match sftp.rmdir(path) {
             Ok(()) => Ok(()),

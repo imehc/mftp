@@ -1,4 +1,5 @@
 use super::diagnostics::{call, unit};
+use super::transport::{ManagedSession, Watchdog};
 use super::types::{AuthMaterial, AuthMethod};
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use crate::modules::hosts::model::AuthType;
@@ -6,12 +7,10 @@ use serde_json::json;
 use ssh2::{ErrorCode, Session};
 use std::env;
 use std::fs;
-use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
-use std::time::Duration;
 
 pub(super) const SSH_OPERATION_TIMEOUT_MS: u32 = 30_000;
-const SSH_CONNECT_TIMEOUT_SECS: u64 = 12;
+
 const SFTP_KEEPALIVE_INTERVAL_SECS: u32 = 15;
 
 /// Map stored host credentials to an auth method. The private key is resolved
@@ -42,12 +41,24 @@ pub(crate) fn auth_method(
 }
 
 /// Open + authenticate a blocking ssh2 session.
-pub(super) fn connect(mat: &AuthMaterial) -> AppResult<Session> {
-    let tcp = connect_tcp(&mat.host, mat.port)?;
+pub(super) fn connect(mat: &AuthMaterial) -> AppResult<ManagedSession> {
+    let watchdog = Watchdog::new()?;
+    let transport = watchdog.transport.clone();
+    let result = connect_session(mat, &transport);
+    transport.check()?;
+    result.map(|session| ManagedSession::new(session, watchdog))
+}
+
+fn connect_session(
+    mat: &AuthMaterial,
+    transport: &super::transport::Transport,
+) -> AppResult<Session> {
+    let tcp = super::connect_network::connect_tcp(&mat.host, mat.port, transport)?;
     let mut sess = Session::new()?;
     sess.set_timeout(SSH_OPERATION_TIMEOUT_MS);
     sess.set_tcp_stream(tcp);
     call("ssh.handshake", json!({}), || sess.handshake(), unit)?;
+    transport.check()?;
     match &mat.method {
         AuthMethod::Password(Some(pw)) => {
             call(
@@ -57,7 +68,7 @@ pub(super) fn connect(mat: &AuthMaterial) -> AppResult<Session> {
                 unit,
             )?;
         }
-        AuthMethod::Password(None) => authenticate_with_local_defaults(&sess, mat)?,
+        AuthMethod::Password(None) => authenticate_with_local_defaults(&sess, mat, transport)?,
         AuthMethod::Key {
             private_key,
             passphrase,
@@ -84,20 +95,31 @@ pub(super) fn connect(mat: &AuthMaterial) -> AppResult<Session> {
     Ok(sess)
 }
 
-fn authenticate_with_local_defaults(sess: &Session, mat: &AuthMaterial) -> AppResult<()> {
+fn authenticate_with_local_defaults(
+    sess: &Session,
+    mat: &AuthMaterial,
+    transport: &super::transport::Transport,
+) -> AppResult<()> {
     let mut last_error = None;
     let mut attempts = 1;
-    match call(
+    #[cfg(unix)]
+    let agent_result = super::agent_bridge::authenticate(sess, &mat.username, transport);
+    #[cfg(not(unix))]
+    let agent_result = call(
         "ssh.authenticate",
         json!({"method":"agent","username":mat.username}),
         || sess.userauth_agent(&mat.username),
         unit,
-    ) {
+    )
+    .map_err(AppError::from);
+    match agent_result {
         Ok(()) if sess.authenticated() => return Ok(()),
         Ok(()) => {}
-        Err(error) => last_error = Some(AppError::from(error)),
+        Err(error) => last_error = Some(error),
     }
+    transport.check()?;
     for path in local_identity_candidates(&mat.identity_files) {
+        transport.check()?;
         if !path.exists() {
             continue;
         }
@@ -119,48 +141,6 @@ fn authenticate_with_local_defaults(sess: &Session, mat: &AuthMaterial) -> AppRe
         .unwrap_or_else(|| AppError::custom(CustomErrorCode::SshNoAuthMethod))
         .context("Authenticating with local SSH credentials")
         .with_arg("attempts", attempts))
-}
-
-fn connect_tcp(host: &str, port: u16) -> AppResult<TcpStream> {
-    let host = host.trim();
-    let context = |error: std::io::Error| {
-        AppError::from(error)
-            .with_arg("host", host)
-            .with_arg("port", port)
-    };
-    let mut addrs: Vec<SocketAddr> = call(
-        "ssh.resolve",
-        json!({"host":host,"port":port}),
-        || (host, port).to_socket_addrs(),
-        |_| json!({"resolved":true}),
-    )
-    .map_err(|error| context(error).context("Resolving SSH host"))?
-    .collect();
-    if host.eq_ignore_ascii_case("localhost") {
-        addrs.sort_by_key(|addr| if addr.is_ipv4() { 0 } else { 1 });
-    }
-    let mut last_error = None;
-    for addr in addrs {
-        match call(
-            "ssh.tcpConnect",
-            json!({"address":addr.to_string(),"timeoutSeconds":SSH_CONNECT_TIMEOUT_SECS}),
-            || TcpStream::connect_timeout(&addr, Duration::from_secs(SSH_CONNECT_TIMEOUT_SECS)),
-            unit,
-        ) {
-            Ok(tcp) => {
-                let _ = tcp.set_nodelay(true);
-                return Ok(tcp);
-            }
-            Err(error) => last_error = Some(error),
-        }
-    }
-    let error = last_error.unwrap_or_else(|| {
-        std::io::Error::new(
-            std::io::ErrorKind::AddrNotAvailable,
-            "SSH host resolved to no addresses",
-        )
-    });
-    Err(context(error).context("Connecting to SSH host"))
 }
 
 #[derive(Default)]

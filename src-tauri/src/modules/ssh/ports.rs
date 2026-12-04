@@ -10,6 +10,7 @@ pub(crate) enum SshEvent<'a> {
         session_id: &'a str,
     },
     Progress(TransferProgress),
+    Control(crate::models::TransferControlSnapshot),
 }
 
 // The adapter consumes borrowed terminal bytes synchronously. Encoding stays

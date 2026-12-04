@@ -66,7 +66,9 @@ impl Manager {
                 _lease: lease,
             }
         };
+        let _scope = super::operation_control::Scope::enter(handle.control.clone());
         let sess = connect(&mat)?;
+        let setup = sess.transport().setup();
         let mut channel = call(
             "ssh.channelSession",
             json!({}),
@@ -88,6 +90,7 @@ impl Manager {
         if handle.is_closing() {
             return Err(AppError::custom(CustomErrorCode::SshShellClosed));
         }
+        drop(setup);
         let id = session_id.to_string();
         let (log, _) = self.diagnostic(
             &crate::core::activity::OperationContext::new("ssh", "shell_lifetime", session_id),
@@ -132,7 +135,7 @@ impl Manager {
         crate::core::diagnostics::context::event(
             &json!({"event":"disconnectRequested","sessionId":session_id}),
         );
-        let shell = {
+        let (shell, removed) = {
             // Publication and invalidation use auth -> cache/map lock order.
             let mut auth = self.auth.lock();
             auth.remove(session_id);
@@ -140,12 +143,13 @@ impl Manager {
                 .transfers
                 .lock()
                 .retain(|_, owner| owner != session_id);
-            self.sftp.lock().remove(session_id);
+            let removed = self.sftp.lock().remove(session_id);
             self.clear_monitor_cache(session_id);
             #[cfg(any(target_os = "macos", target_os = "linux"))]
             self.rsync.forget(session_id);
-            self.shells.lock().get(session_id).cloned()
+            (self.shells.lock().get(session_id).cloned(), removed)
         };
+        drop(removed);
         if let Some(shell) = shell {
             shell.close();
             shell.wait();

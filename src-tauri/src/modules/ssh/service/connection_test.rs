@@ -15,8 +15,9 @@ use std::time::Instant;
 pub(crate) fn test_connection(material: &AuthMaterial) -> AppResult<SshConnectionTest> {
     let started = Instant::now();
     let session = connect(material)?;
+    let _deadline = session.transport().setup();
     let sftp = call("ssh.sftp", json!({}), || session.sftp(), unit)?;
-    let sftp = LoggedSftp::new(sftp);
+    let sftp = LoggedSftp::new(sftp, session.transport());
     let home = sftp.realpath(Path::new("."))?;
     let elapsed = started.elapsed().as_millis();
     Ok(SshConnectionTest {

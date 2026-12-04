@@ -132,13 +132,14 @@ macro_rules! common_modules {
                     ssh::commands::sftp_exists,
                     ssh::commands::sftp_upload_dir,
                     ssh::commands::sftp_download_dir,
+                    ssh::commands::sftp_transfer_states,
                     ssh::commands::sftp_cancel_transfer,
                     ssh::commands::sftp_pause_transfer,
                     ssh::commands::sftp_resume_transfer,
                     ssh::commands::sftp_reset_connection,
                     ssh::commands::sftp_extract,
                 ],
-                types: [models::TransferProgress],
+                types: [models::TransferProgress, models::TransferControlSnapshot],
             },
 
             "game_room" => {

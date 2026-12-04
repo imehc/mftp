@@ -42,7 +42,8 @@ impl Manager {
             transfer,
             || self.transfer_conn(session_id),
             |connection| {
-                let conn = connection.lock();
+                let conn = super::operation_control::lock_connection(connection)
+                    .map_err(AttemptError::remote)?;
                 // Cached exec channels may have disabled the timeout. Restore
                 // the normal bound before transfer IO so reads cannot hang forever.
                 conn.session.set_timeout(SSH_OPERATION_TIMEOUT_MS);
@@ -89,15 +90,6 @@ impl Manager {
                 )
             },
             |conn| self.remove_sftp_conn_if_current(session_id, conn),
-            |_| {
-                emit_progress(
-                    events,
-                    transfer_id,
-                    "重连后继续下载",
-                    completed_before + transferred.get(),
-                    total.or(expected.get()),
-                )
-            },
         )?;
         verify_size(
             local_file.metadata()?.len(),

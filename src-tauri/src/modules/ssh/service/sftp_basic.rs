@@ -15,7 +15,7 @@ use std::path::Path;
 impl Manager {
     pub fn sftp_home(&self, session_id: &str) -> AppResult<String> {
         let conn = self.sftp_conn(session_id)?;
-        let conn = conn.lock();
+        let conn = super::operation_control::lock_connection(&conn)?;
         // realpath(".") resolves the login directory.
         let home = conn.sftp.realpath(Path::new("."))?;
         Ok(home.to_string_lossy().to_string())
@@ -25,7 +25,7 @@ impl Manager {
     /// exists, otherwise the login/home directory, otherwise "/".
     pub fn sftp_start_dir(&self, session_id: &str, preferred: Option<&str>) -> AppResult<String> {
         let conn = self.sftp_conn(session_id)?;
-        let conn = conn.lock();
+        let conn = super::operation_control::lock_connection(&conn)?;
         if let Some(p) = preferred {
             let p = p.trim();
             if !p.is_empty() {
@@ -51,16 +51,14 @@ impl Manager {
         let conn = self.sftp_conn(session_id)?;
         let base = Path::new(path);
         let read_dir = {
-            let conn_guard = conn.lock();
+            let conn_guard = super::operation_control::lock_connection(&conn)?;
             conn_guard.sftp.readdir(base)
         };
         let read_dir = match read_dir {
             Ok(read_dir) => read_dir,
             Err(e) if stale_session_error(&e) => {
                 self.remove_sftp_conn_if_current(session_id, &conn);
-                let retry = self.sftp_conn(session_id)?;
-                let retry = retry.lock();
-                retry.sftp.readdir(base)?
+                return Err(e.into());
             }
             Err(e) => return Err(e.into()),
         };
@@ -68,21 +66,21 @@ impl Manager {
     }
 
     pub fn sftp_info(&self, session_id: &str, path: &str) -> AppResult<SftpFileInfo> {
-        let stat = self.sftp_lstat_retry(session_id, path)?;
+        let stat = self.sftp_lstat_checked(session_id, path)?;
         let created_at = self.sftp_birth_time(session_id, path);
         Ok(sftp_file_info(path, stat, created_at))
     }
 
     pub fn sftp_mkdir(&self, session_id: &str, path: &str) -> AppResult<()> {
         let conn = self.sftp_conn(session_id)?;
-        let conn = conn.lock();
+        let conn = super::operation_control::lock_connection(&conn)?;
         conn.sftp.mkdir(Path::new(path), 0o755)?;
         Ok(())
     }
 
     pub fn sftp_rename(&self, session_id: &str, from: &str, to: &str) -> AppResult<()> {
         let conn = self.sftp_conn(session_id)?;
-        let conn = conn.lock();
+        let conn = super::operation_control::lock_connection(&conn)?;
         conn.sftp.rename(Path::new(from), Path::new(to), None)?;
         Ok(())
     }
@@ -103,19 +101,24 @@ impl Manager {
             emit_progress(events, transfer_id, "远端删除中", 0, None);
             let transfer = self.transfer_guard(transfer_id);
             if let Some(transfer) = &transfer {
+                transfer.attach(events);
+            }
+            if let Some(transfer) = &transfer {
                 transfer.enter_unpausable()?;
             }
-            self.exec_checked_transfer(
-                session_id,
-                &format!("rm -rf -- {}", shell_quote(path)),
-                transfer.as_ref(),
-            )?;
+            super::operation_control::run(transfer.as_ref(), || {
+                self.exec_checked_transfer(
+                    session_id,
+                    &format!("rm -rf -- {}", shell_quote(path)),
+                    transfer.as_ref(),
+                )
+            })?;
             emit_progress(events, transfer_id, "完成", 1, Some(1));
             return Ok(());
         }
 
         let conn = self.sftp_conn(session_id)?;
-        let conn = conn.lock();
+        let conn = super::operation_control::lock_connection(&conn)?;
         conn.sftp.unlink(Path::new(path))?;
         Ok(())
     }
@@ -130,27 +133,32 @@ impl Manager {
         transfer_id: Option<&str>,
     ) -> AppResult<()> {
         let transfer = self.transfer_guard(transfer_id);
-        let final_path = Path::new(local);
-        let temp_local = local_temp_sibling(final_path);
-        let _temp_cleanup = self.track_local_temp(temp_local.clone())?;
-        self.download_remote_file_to_local(
-            session_id,
-            remote,
-            &temp_local,
-            None,
-            TransferProgressContext {
-                events,
-                transfer_id,
-                phase: "下载中",
-                completed_before: 0,
-                total: None,
-            },
-            transfer.as_ref(),
-        )?;
-        let transferred = std::fs::metadata(&temp_local)?.len();
-        rename_local_file_overwrite(&temp_local, final_path)?;
-        emit_progress(events, transfer_id, "完成", transferred, Some(transferred));
-        Ok(())
+        if let Some(transfer) = &transfer {
+            transfer.attach(events);
+        }
+        super::operation_control::run(transfer.as_ref(), || {
+            let final_path = Path::new(local);
+            let temp_local = local_temp_sibling(final_path);
+            let _temp_cleanup = self.track_local_temp(temp_local.clone())?;
+            self.download_remote_file_to_local(
+                session_id,
+                remote,
+                &temp_local,
+                None,
+                TransferProgressContext {
+                    events,
+                    transfer_id,
+                    phase: "下载中",
+                    completed_before: 0,
+                    total: None,
+                },
+                transfer.as_ref(),
+            )?;
+            let transferred = std::fs::metadata(&temp_local)?.len();
+            rename_local_file_overwrite(&temp_local, final_path)?;
+            emit_progress(events, transfer_id, "完成", transferred, Some(transferred));
+            Ok(())
+        })
     }
 
     /// Upload a local file to a remote path.
@@ -163,31 +171,36 @@ impl Manager {
         transfer_id: Option<&str>,
     ) -> AppResult<()> {
         let transfer = self.transfer_guard(transfer_id);
-        let total = std::fs::metadata(local)?.len();
-        let temp_remote = remote_temp_sibling(remote);
-        emit_progress(events, transfer_id, "上传中", 0, Some(total));
         if let Some(transfer) = &transfer {
-            transfer.check()?;
+            transfer.attach(events);
         }
-        let _remote_temp = self.create_remote_temp_file(session_id, &temp_remote)?;
-        self.upload_local_file_to_remote(
-            session_id,
-            Path::new(local),
-            &temp_remote,
-            TransferProgressContext {
-                events,
-                transfer_id,
-                phase: "上传中",
-                completed_before: 0,
-                total: Some(total),
-            },
-            transfer.as_ref(),
-        )?;
-        if let Some(transfer) = &transfer {
-            transfer.check()?;
-        }
-        self.sftp_rename_overwrite(session_id, &temp_remote, remote)?;
-        emit_progress(events, transfer_id, "完成", total, Some(total));
-        Ok(())
+        super::operation_control::run(transfer.as_ref(), || {
+            let total = std::fs::metadata(local)?.len();
+            let temp_remote = remote_temp_sibling(remote);
+            emit_progress(events, transfer_id, "上传中", 0, Some(total));
+            if let Some(transfer) = &transfer {
+                transfer.check()?;
+            }
+            let _remote_temp = self.create_remote_temp_file(session_id, &temp_remote)?;
+            self.upload_local_file_to_remote(
+                session_id,
+                Path::new(local),
+                &temp_remote,
+                TransferProgressContext {
+                    events,
+                    transfer_id,
+                    phase: "上传中",
+                    completed_before: 0,
+                    total: Some(total),
+                },
+                transfer.as_ref(),
+            )?;
+            if let Some(transfer) = &transfer {
+                transfer.check()?;
+            }
+            self.sftp_rename_overwrite(session_id, &temp_remote, remote)?;
+            emit_progress(events, transfer_id, "完成", total, Some(total));
+            Ok(())
+        })
     }
 }

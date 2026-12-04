@@ -1,14 +1,11 @@
-use super::errors::stale_session_error;
 use super::path_utils::{join_remote, shell_quote};
 use super::transfer_models::{
     parse_remote_birth_time, DownloadEntry, DownloadEntryKind, DownloadPlan,
 };
-use super::transfer_retry::SFTP_TRANSFER_RETRIES;
 use super::types::Manager;
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use ssh2::{FileStat, RenameFlags};
 use std::path::{Path, PathBuf};
-use std::time::Duration;
 
 /// `stat` returns immediately; a stalled server must not hold the file-info request.
 const BIRTH_TIME_TIMEOUT_MS: u32 = 5_000;
@@ -40,46 +37,38 @@ impl Manager {
     /// Whether a remote path exists.
     pub fn sftp_exists(&self, session_id: &str, path: &str) -> AppResult<bool> {
         let conn = self.sftp_conn(session_id)?;
-        let conn = conn.lock();
-        Ok(conn.sftp.stat(Path::new(path)).is_ok())
+        let conn = super::operation_control::lock_connection(&conn)?;
+        match conn.sftp.stat(Path::new(path)) {
+            Ok(_) => Ok(true),
+            Err(error) if matches!(error.code(), ssh2::ErrorCode::SFTP(2 | 10)) => Ok(false),
+            Err(error) => Err(error.into()),
+        }
     }
 
     pub(super) fn sftp_mkdir_existing_ok(&self, session_id: &str, path: &str) -> AppResult<()> {
-        let mut attempts = 0usize;
-        loop {
-            let conn = self.sftp_conn(session_id)?;
-            let result: Result<(), ssh2::Error> = {
-                let conn_guard = conn.lock();
-                if conn_guard
+        let connection = self.sftp_conn(session_id)?;
+        let conn = super::operation_control::lock_connection(&connection)?;
+        match conn.sftp.stat(Path::new(path)) {
+            Ok(stat) if stat.is_dir() => return Ok(()),
+            Ok(_) => {}
+            Err(error) if matches!(error.code(), ssh2::ErrorCode::SFTP(2 | 10)) => {}
+            Err(error) => return Err(error.into()),
+        }
+        match conn.sftp.mkdir(Path::new(path), 0o755) {
+            Ok(()) => Ok(()),
+            // Only a server-side SFTP failure can be an existing-directory race.
+            Err(error) if matches!(error.code(), ssh2::ErrorCode::SFTP(_)) => {
+                if conn
                     .sftp
                     .stat(Path::new(path))
                     .is_ok_and(|stat| stat.is_dir())
                 {
-                    return Ok(());
-                }
-                conn_guard.sftp.mkdir(Path::new(path), 0o755)
-            };
-            match result {
-                Ok(()) => return Ok(()),
-                Err(e) if stale_session_error(&e) && attempts < SFTP_TRANSFER_RETRIES => {
-                    attempts += 1;
-                    self.remove_sftp_conn_if_current(session_id, &conn);
-                    std::thread::sleep(Duration::from_millis(250));
-                }
-                Err(e) if stale_session_error(&e) => return Err(e.into()),
-                Err(e) => {
-                    let conn = self.sftp_conn(session_id)?;
-                    let conn_guard = conn.lock();
-                    if conn_guard
-                        .sftp
-                        .stat(Path::new(path))
-                        .is_ok_and(|stat| stat.is_dir())
-                    {
-                        return Ok(());
-                    }
-                    return Err(e.into());
+                    Ok(())
+                } else {
+                    Err(error.into())
                 }
             }
+            Err(error) => Err(error.into()),
         }
     }
 
@@ -89,27 +78,25 @@ impl Manager {
         from: &str,
         to: &str,
     ) -> AppResult<()> {
-        let mut attempts = 0usize;
-        loop {
-            let conn = self.sftp_conn(session_id)?;
-            let result = {
-                let conn_guard = conn.lock();
-                conn_guard.sftp.rename(
-                    Path::new(from),
-                    Path::new(to),
-                    Some(RenameFlags::ATOMIC | RenameFlags::OVERWRITE | RenameFlags::NATIVE),
-                )
-            };
-            match result {
-                Ok(()) => return Ok(()),
-                Err(e) if stale_session_error(&e) && attempts < SFTP_TRANSFER_RETRIES => {
-                    attempts += 1;
-                    self.remove_sftp_conn_if_current(session_id, &conn);
-                    std::thread::sleep(Duration::from_millis(250));
+        let _pause = super::operation_control::block_pause()?;
+        let connection = self.sftp_conn(session_id)?;
+        let conn = super::operation_control::lock_connection(&connection)?;
+        conn.sftp
+            .rename(
+                Path::new(from),
+                Path::new(to),
+                Some(RenameFlags::ATOMIC | RenameFlags::OVERWRITE | RenameFlags::NATIVE),
+            )
+            .map_err(|error| {
+                let error = AppError::from(error);
+                if super::errors::stale_app_error(&error) {
+                    AppError::custom(CustomErrorCode::SftpCommitUnconfirmed)
+                        .with_arg("cause", error.code)
+                } else {
+                    error
                 }
-                Err(e) => return Err(e.into()),
-            }
-        }
+            })?;
+        Ok(())
     }
 
     pub(super) fn sftp_symlink_overwrite(
@@ -118,88 +105,41 @@ impl Manager {
         target: &str,
         link: &str,
     ) -> AppResult<()> {
-        let mut attempts = 0usize;
-        loop {
-            let conn = self.sftp_conn(session_id)?;
-            let result = {
-                let conn_guard = conn.lock();
-                let _ = conn_guard.sftp.unlink(Path::new(link));
-                conn_guard.sftp.symlink(Path::new(target), Path::new(link))
-            };
-            match result {
-                Ok(()) => return Ok(()),
-                Err(e) if stale_session_error(&e) && attempts < SFTP_TRANSFER_RETRIES => {
-                    attempts += 1;
-                    self.remove_sftp_conn_if_current(session_id, &conn);
-                    std::thread::sleep(Duration::from_millis(250));
-                }
-                Err(e) => return Err(e.into()),
-            }
+        let connection = self.sftp_conn(session_id)?;
+        let conn = super::operation_control::lock_connection(&connection)?;
+        match conn.sftp.unlink(Path::new(link)) {
+            Ok(()) => {}
+            Err(error) if matches!(error.code(), ssh2::ErrorCode::SFTP(2 | 10)) => {}
+            Err(error) => return Err(error.into()),
         }
+        conn.sftp.symlink(Path::new(target), Path::new(link))?;
+        Ok(())
     }
 
-    pub(super) fn sftp_lstat_retry(&self, session_id: &str, path: &str) -> AppResult<FileStat> {
-        let mut attempts = 0usize;
-        loop {
-            let conn = self.sftp_conn(session_id)?;
-            let result = {
-                let conn_guard = conn.lock();
-                conn_guard.sftp.lstat(Path::new(path))
-            };
-            match result {
-                Ok(stat) => return Ok(stat),
-                Err(e) if stale_session_error(&e) && attempts < SFTP_TRANSFER_RETRIES => {
-                    attempts += 1;
-                    self.remove_sftp_conn_if_current(session_id, &conn);
-                    std::thread::sleep(Duration::from_millis(250));
-                }
-                Err(e) => return Err(e.into()),
-            }
-        }
+    pub(super) fn sftp_lstat_checked(&self, session_id: &str, path: &str) -> AppResult<FileStat> {
+        let connection = self.sftp_conn(session_id)?;
+        let conn = super::operation_control::lock_connection(&connection)?;
+        Ok(conn.sftp.lstat(Path::new(path))?)
     }
 
-    fn sftp_readdir_retry(
+    fn sftp_readdir_checked(
         &self,
         session_id: &str,
         path: &str,
     ) -> AppResult<Vec<(PathBuf, FileStat)>> {
-        let mut attempts = 0usize;
-        loop {
-            let conn = self.sftp_conn(session_id)?;
-            let result = {
-                let conn_guard = conn.lock();
-                conn_guard.sftp.readdir(Path::new(path))
-            };
-            match result {
-                Ok(entries) => return Ok(entries),
-                Err(e) if stale_session_error(&e) && attempts < SFTP_TRANSFER_RETRIES => {
-                    attempts += 1;
-                    self.remove_sftp_conn_if_current(session_id, &conn);
-                    std::thread::sleep(Duration::from_millis(250));
-                }
-                Err(e) => return Err(e.into()),
-            }
-        }
+        let connection = self.sftp_conn(session_id)?;
+        let conn = super::operation_control::lock_connection(&connection)?;
+        Ok(conn.sftp.readdir(Path::new(path))?)
     }
 
-    fn sftp_readlink_retry(&self, session_id: &str, path: &str) -> AppResult<String> {
-        let mut attempts = 0usize;
-        loop {
-            let conn = self.sftp_conn(session_id)?;
-            let result = {
-                let conn_guard = conn.lock();
-                conn_guard.sftp.readlink(Path::new(path))
-            };
-            match result {
-                Ok(target) => return Ok(target.to_string_lossy().to_string()),
-                Err(e) if stale_session_error(&e) && attempts < SFTP_TRANSFER_RETRIES => {
-                    attempts += 1;
-                    self.remove_sftp_conn_if_current(session_id, &conn);
-                    std::thread::sleep(Duration::from_millis(250));
-                }
-                Err(e) => return Err(e.into()),
-            }
-        }
+    fn sftp_readlink_checked(&self, session_id: &str, path: &str) -> AppResult<String> {
+        let connection = self.sftp_conn(session_id)?;
+        let conn = super::operation_control::lock_connection(&connection)?;
+        Ok(conn
+            .sftp
+            .readlink(Path::new(path))?
+            .to_string_lossy()
+            .into_owned())
     }
 
     pub(super) fn build_download_plan(
@@ -228,7 +168,8 @@ impl Manager {
         local: PathBuf,
         plan: &mut DownloadPlan,
     ) -> AppResult<()> {
-        let stat = self.sftp_lstat_retry(session_id, remote)?;
+        super::operation_control::checkpoint()?;
+        let stat = self.sftp_lstat_checked(session_id, remote)?;
         self.collect_download_stat(session_id, remote, local, stat, plan)
     }
 
@@ -240,6 +181,7 @@ impl Manager {
         stat: FileStat,
         plan: &mut DownloadPlan,
     ) -> AppResult<()> {
+        super::operation_control::checkpoint()?;
         if stat.is_dir() {
             plan.entries.push(DownloadEntry {
                 remote: remote.to_string(),
@@ -248,7 +190,7 @@ impl Manager {
             });
             // READDIR attributes are lstat-like (OpenSSH), so reuse them instead
             // of one extra round trip per child.
-            for (path, child) in self.sftp_readdir_retry(session_id, remote)? {
+            for (path, child) in self.sftp_readdir_checked(session_id, remote)? {
                 let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
                     continue;
                 };
@@ -270,7 +212,7 @@ impl Manager {
                 }
             }
         } else if stat.file_type().is_symlink() {
-            let target = self.sftp_readlink_retry(session_id, remote)?;
+            let target = self.sftp_readlink_checked(session_id, remote)?;
             plan.entries.push(DownloadEntry {
                 remote: remote.to_string(),
                 local,

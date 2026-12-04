@@ -83,3 +83,24 @@ fn early_cancellation_survives_registration_and_io_wrapping() {
     drop(guard);
     assert!(manager.transfers.lock().is_empty());
 }
+
+#[test]
+fn commit_blocks_pause_and_restores_capability_for_next_file() {
+    let manager = manager();
+    let guard = manager.transfer_guard(Some("commit")).unwrap();
+    guard
+        .run(|| {
+            {
+                let _pause = super::super::operation_control::block_pause()?;
+                assert_eq!(
+                    manager.pause_transfer("commit").unwrap_err().code,
+                    "sftp:transfer_not_pausable"
+                );
+            }
+            manager.pause_transfer("commit")?;
+            assert!(guard.io_paused()?);
+            manager.resume_transfer("commit")?;
+            Ok(())
+        })
+        .unwrap();
+}
