@@ -125,7 +125,9 @@ describe("传输坞", () => {
     });
     render();
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
-    expect(container.textContent).toContain("重试");
+    const retry = container.querySelector('[aria-label="重试"]');
+    expect(retry).not.toBeNull();
+    expect(retry?.textContent).toBe("");
     expect(container.querySelector('[aria-label="关闭"]')).not.toBeNull();
   });
 
@@ -165,6 +167,9 @@ describe("传输坞", () => {
       expect(icons).toHaveLength(2);
       expect(bars).toHaveLength(2);
       expect(icons[0].outerHTML).toBe(icons[1].outerHTML);
+      if ("paused" in patch) {
+        expect(icons[0].classList.contains("lucide-arrow-up")).toBe(true);
+      }
       expect(bars[0].outerHTML).toBe(bars[1].outerHTML);
       const active = Object.keys(patch).length === 0;
       expect(

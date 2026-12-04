@@ -1,4 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 
 import type {
@@ -40,7 +39,6 @@ export function useRsyncIntegration({
   sessionId,
   onUploaded,
 }: UseRsyncIntegrationOptions): RsyncIntegration {
-  const { t } = useLingui();
   const active = useSettingsStore(
     (state) => state.directoryTransferMode === "rsync",
   );
@@ -140,12 +138,7 @@ export function useRsyncIntegration({
     generation.current += 1;
     setPreviewState(null);
     const transferId = nextTransferId();
-    const displayName = state.displayName;
-    const label =
-      state.direction === "upload"
-        ? t`上传 ${displayName}`
-        : t`下载 ${displayName}`;
-    startTransfer(transferId, label, {
+    startTransfer(transferId, state.displayName, {
       pausable: false,
       kind: state.direction === "upload" ? "upload" : "download",
     });

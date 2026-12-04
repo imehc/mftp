@@ -74,7 +74,7 @@ function TransferList({
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scroller.current,
-    estimateSize: () => 110,
+    estimateSize: () => 56,
     getItemKey: (index) => items[index].id,
     overscan: 4,
   });
@@ -97,7 +97,7 @@ function TransferList({
               data-index={row.index}
               ref={virtualizer.measureElement}
               role="listitem"
-              className="absolute top-0 left-0 w-full pb-2"
+              className="absolute top-0 left-0 w-full"
               style={{ transform: `translateY(${row.start}px)` }}
             >
               <TransferItem

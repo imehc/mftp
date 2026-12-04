@@ -21,26 +21,40 @@ export default function TransferItem({
 }) {
   const { t } = useLingui();
   return (
-    <div className="border-border bg-background flex flex-col gap-2 rounded-xl border p-3 text-sm">
-      <div className="flex items-center gap-2">
-        <TransferStatusIcon transfer={transfer} />
-        <span className="text-foreground min-w-0 flex-1 truncate font-medium">
+    <div className="border-border @container border-b text-sm">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-3 py-2 @lg:grid-cols-[auto_minmax(0,1fr)_10rem_auto]">
+        <div className="col-start-1 row-start-1">
+          <TransferStatusIcon transfer={transfer} />
+        </div>
+        <span
+          title={transfer.label}
+          className="text-foreground col-start-2 row-start-1 min-w-0 truncate font-medium"
+        >
           {transfer.label}
         </span>
-        <TransferControls
-          transfer={transfer}
-          onCancel={onCancel}
-          onTogglePause={() => onTogglePause(transfer)}
-          onRetry={() => onRetry(transfer)}
-        />
+        <div className="col-start-3 row-span-2 row-start-1 @lg:col-start-4">
+          <TransferControls
+            transfer={transfer}
+            onCancel={onCancel}
+            onTogglePause={() => onTogglePause(transfer)}
+            onRetry={() => onRetry(transfer)}
+          />
+        </div>
+        <div className="col-start-2 row-start-2 min-w-0 @lg:col-start-3 @lg:row-span-2 @lg:row-start-1">
+          <TransferProgress transfer={transfer} />
+        </div>
+        <div className="col-span-2 col-start-2 row-start-3 min-w-0 @lg:col-span-1 @lg:col-start-2 @lg:row-start-2">
+          <TransferMetadata transfer={transfer} />
+        </div>
+        {transfer.controlError || transfer.error ? (
+          <p
+            role="alert"
+            className="text-destructive col-span-2 col-start-2 text-xs wrap-break-word @lg:col-span-3"
+          >
+            {describeError(transfer.controlError ?? transfer.error, t)}
+          </p>
+        ) : null}
       </div>
-      <TransferProgress transfer={transfer} />
-      <TransferMetadata transfer={transfer} />
-      {transfer.controlError || transfer.error ? (
-        <p role="alert" className="text-destructive text-xs wrap-break-word">
-          {describeError(transfer.controlError ?? transfer.error, t)}
-        </p>
-      ) : null}
     </div>
   );
 }

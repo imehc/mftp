@@ -46,6 +46,10 @@ export function TransferControls({
     comment: "Dismiss a completed transfer notification",
     message: "关闭",
   });
+  const retryLabel = t({
+    comment: "Start a new attempt after a failed file transfer",
+    message: "重试",
+  });
   return (
     <div className="flex shrink-0 items-center gap-0.5">
       {running ? (
@@ -96,21 +100,18 @@ export function TransferControls({
           {transfer.status === "error" && transfer.retry ? (
             <Button
               variant="ghost"
-              size="xs"
+              size="icon-sm"
+              density="adaptive"
+              title={retryLabel}
+              aria-label={retryLabel}
               onClick={onRetry}
               disabled={transfer.retrying}
             >
               {transfer.retrying ? (
-                <LoaderCircle
-                  className="motion-safe:animate-spin"
-                  data-icon="inline-start"
-                />
+                <LoaderCircle className="motion-safe:animate-spin" />
               ) : (
-                <RefreshCw data-icon="inline-start" />
+                <RefreshCw />
               )}
-              <Trans comment="Start a new attempt after a failed file transfer">
-                重试
-              </Trans>
             </Button>
           ) : null}
           {onDismiss ? (

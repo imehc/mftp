@@ -18,9 +18,19 @@ export function TransferMetadata({ transfer }: { transfer: TransferState }) {
         ? t(transferPhases[transfer.phase])
         : transfer.phase;
   const eta = metrics.eta;
+  const etaLabel = eta
+    ? t({
+        comment: "文件传输的预计剩余时间；eta 为本地化时长",
+        message: `剩余 ${eta}`,
+      })
+    : undefined;
+  // 正常传输由方向图标和进度表达；准备、暂停等阶段仍需文字说明。
+  const showPhase =
+    !metrics.active ||
+    (transfer.phase !== "上传中" && transfer.phase !== "下载中");
   return (
-    <div className="text-muted-foreground flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs tabular-nums">
-      <div className="flex min-w-0 grow basis-auto flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+    <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums">
+      {showPhase ? (
         <span
           className={cn(
             "wrap-break-word",
@@ -31,26 +41,14 @@ export function TransferMetadata({ transfer }: { transfer: TransferState }) {
         >
           {phase}
         </span>
-        {metrics.size ? (
-          <span className="whitespace-nowrap">{metrics.size}</span>
-        ) : null}
-      </div>
-      {metrics.speed || eta ? (
-        <div className="flex grow basis-auto flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          {metrics.speed ? (
-            <span className="whitespace-nowrap">{metrics.speed}</span>
-          ) : null}
-          {eta ? (
-            <span className="whitespace-nowrap">
-              {t({
-                comment:
-                  "Estimated time remaining for a file transfer; eta is a localized duration",
-                message: `剩余 ${eta}`,
-              })}
-            </span>
-          ) : null}
-        </div>
       ) : null}
+      {metrics.size ? (
+        <span className="whitespace-nowrap">{metrics.size}</span>
+      ) : null}
+      {metrics.speed ? (
+        <span className="whitespace-nowrap">{metrics.speed}</span>
+      ) : null}
+      {etaLabel ? <span className="whitespace-nowrap">{etaLabel}</span> : null}
     </div>
   );
 }

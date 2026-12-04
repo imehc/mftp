@@ -103,7 +103,7 @@ export default function TransferDock() {
       ref={containerRef}
       role="status"
       aria-live="polite"
-      className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--safe-bottom,0px))] z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[max(0.75rem,var(--safe-bottom,0px))] md:w-80"
+      className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--safe-bottom,0px))] z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[max(0.75rem,var(--safe-bottom,0px))] md:w-88"
     >
       <div className="border-border bg-popover text-popover-foreground pointer-events-auto overflow-hidden rounded-xl border shadow-lg">
         {visible.length > 1 ? <DockSummary items={visible} /> : null}
@@ -198,10 +198,13 @@ function DockItem({
   const { t } = useLingui();
   const errorText = transfer.controlError ?? transfer.error;
   return (
-    <div className="flex flex-col gap-1.5 px-3 py-2">
+    <div className="flex flex-col gap-1 px-3 py-2">
       <div className="flex items-center gap-2">
         <TransferStatusIcon transfer={transfer} />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+        <span
+          title={transfer.label}
+          className="min-w-0 flex-1 truncate text-sm font-medium"
+        >
           {transfer.label}
         </span>
         <TransferControls

@@ -1,5 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
+import gsap from "gsap";
+import { useLayoutEffect, useRef } from "react";
 
 import type { TransferState } from "~/store/transfers";
 
@@ -10,9 +12,61 @@ export function TransferProgress({ transfer }: { transfer: TransferState }) {
   const { active, percent } = transferMetrics(transfer);
   const value = transfer.status === "success" ? 100 : percent;
   const indeterminate = value === null && transfer.status === "running";
+  // 数字保持整数便于扫描，条形使用真实比例，避免大文件每跳 1% 才更新。
+  const fill =
+    transfer.status === "success"
+      ? 100
+      : transfer.total && transfer.total > 0
+        ? Math.max(
+            0,
+            Math.min(100, (transfer.transferred / transfer.total) * 100),
+          )
+        : indeterminate
+          ? 100
+          : 0;
+  const indicator = useRef<HTMLDivElement>(null);
+  const previous = useRef<{ id: string; phase: string; fill: number } | null>(
+    null,
+  );
+
+  useLayoutEffect(() => {
+    const element = indicator.current;
+    if (!element) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const prior = previous.current;
+    const continuous =
+      prior?.id === transfer.id &&
+      prior.fill <= fill &&
+      (prior.phase === transfer.phase || transfer.status === "success");
+    const position = { x: 0, xPercent: fill - 100 };
+    const tween = gsap.to(element, {
+      ...position,
+      duration:
+        continuous &&
+        !motion.matches &&
+        (active || transfer.status === "success")
+          ? 0.24
+          : 0,
+      ease: "none",
+      overwrite: true,
+    });
+    previous.current = { id: transfer.id, phase: transfer.phase, fill };
+
+    const reduceMotion = () => {
+      if (!motion.matches) return;
+      tween.kill();
+      gsap.set(element, position);
+    };
+
+    motion.addEventListener("change", reduceMotion);
+    return () => {
+      tween.kill();
+      motion.removeEventListener("change", reduceMotion);
+    };
+  }, [active, fill, transfer.id, transfer.phase, transfer.status]);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-h-4 items-center gap-2">
       <div
         role="progressbar"
         aria-label={t`传输进度`}
@@ -22,20 +76,18 @@ export function TransferProgress({ transfer }: { transfer: TransferState }) {
         className="bg-muted relative h-1.5 min-w-0 flex-1 overflow-hidden rounded-full"
       >
         <div
+          ref={indicator}
           data-slot="transfer-progress-indicator"
           className={cn(
             "bg-primary relative size-full overflow-hidden rounded-full",
-            active &&
-              "transfer-progress-stripes motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[cubic-bezier(0.23,1,0.32,1)]",
+            active && "transfer-progress-stripes",
             indeterminate && "opacity-40",
           )}
-          style={{
-            transform: `translateX(-${100 - (value ?? (indeterminate ? 100 : 0))}%)`,
-          }}
+          style={{ transform: "translateX(-100%)" }}
         />
       </div>
       {value !== null ? (
-        <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+        <span className="text-muted-foreground min-w-8 shrink-0 text-right text-xs tabular-nums">
           {value}%
         </span>
       ) : null}

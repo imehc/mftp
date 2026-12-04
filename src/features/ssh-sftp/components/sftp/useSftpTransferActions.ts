@@ -71,7 +71,7 @@ export function useSftpTransferActions({
       sessionId,
       local: selected,
       remote,
-      label: t`上传 ${name}`,
+      label: name,
     });
   }
 
@@ -88,7 +88,7 @@ export function useSftpTransferActions({
       sessionId,
       local: dest,
       remote: entry.path,
-      label: t`下载 ${entryName}`,
+      label: entryName,
     });
   }
 
@@ -139,7 +139,7 @@ export function useSftpTransferActions({
       remote: entry.path,
       name: entry.name,
       mode: directoryTransferMode,
-      label: t`下载 ${entryName}`,
+      label: entryName,
     });
   }
 
@@ -297,7 +297,7 @@ export function useSftpTransferActions({
       remote: cwd,
       name: remoteName,
       mode: directoryTransferMode,
-      label: t`上传 ${name}`,
+      label: name,
       afterUpload: options?.afterUpload,
     });
   }

@@ -794,9 +794,11 @@ msgstr "Previous page"
 msgid "上个月"
 msgstr "Previous month"
 
+#. 传输图标的无障碍名称，表示上传方向
 #: src/features/lan-transfer/LanTransferActivity.tsx:29
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:296
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:140
+#: src/features/transfers/TransferStatusIcon.tsx:13
 msgid "上传"
 msgstr "Upload"
 
@@ -804,22 +806,13 @@ msgstr "Upload"
 msgid "上传 “{name}” 到远端"
 msgstr "Upload “{name}” to the remote"
 
-#: src/features/ssh-sftp/rsync/integration.tsx:146
-msgid "上传 {displayName}"
-msgstr "Upload {displayName}"
-
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:74
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:300
-msgid "上传 {name}"
-msgstr "Upload {name}"
-
 #. File transfer execution stage
 #: src/features/transfers/transfer-phase.ts:7
 msgid "上传中"
 msgstr "Uploading"
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:14
+#: src/features/transfers/transfer-phase.ts:23
 msgid "上传压缩包中"
 msgstr "Uploading archive"
 
@@ -839,7 +832,7 @@ msgid "上传文件夹"
 msgstr "Upload Folder"
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:12
+#: src/features/transfers/transfer-phase.ts:15
 msgid "上传文件夹中"
 msgstr "Uploading folder"
 
@@ -904,22 +897,15 @@ msgstr "Next page"
 msgid "下个月"
 msgstr "Next month"
 
+#. 传输图标的无障碍名称，表示下载方向
 #: src/features/lan-transfer/LanTransferActivity.tsx:30
 #: src/features/media-compress/components/CompressResultCard.tsx:81
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:290
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:75
+#: src/features/transfers/TransferStatusIcon.tsx:17
 #: src/features/translation/ModelManager.tsx:135
 msgid "下载"
 msgstr "Download"
-
-#: src/features/ssh-sftp/rsync/integration.tsx:147
-msgid "下载 {displayName}"
-msgstr "Download {displayName}"
-
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:91
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:142
-msgid "下载 {entryName}"
-msgstr "Download {entryName}"
 
 #. File transfer execution stage
 #: src/features/transfers/transfer-phase.ts:8
@@ -929,7 +915,7 @@ msgid "下载中"
 msgstr "Downloading"
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:15
+#: src/features/transfers/transfer-phase.ts:27
 msgid "下载压缩包中"
 msgstr "Downloading archive"
 
@@ -957,7 +943,7 @@ msgid "下载文件夹"
 msgstr "Download Folder"
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:13
+#: src/features/transfers/transfer-phase.ts:19
 msgid "下载文件夹中"
 msgstr "Downloading folder"
 
@@ -1371,6 +1357,11 @@ msgstr "A session read is still running. Try again shortly."
 msgid "会话读取已取消"
 msgstr "Session read cancelled"
 
+#. 传输图标的无障碍名称，表示其他传输任务
+#: src/features/transfers/TransferStatusIcon.tsx:26
+msgid "传输"
+msgstr "Transfer"
+
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:147
@@ -1401,7 +1392,7 @@ msgid "传输设置、共享目录和信任设备"
 msgstr "Transfer settings, shared folders, and trusted devices"
 
 #: src/features/lan-transfer/LanTransferActivity.tsx:145
-#: src/features/transfers/TransferProgress.tsx:18
+#: src/features/transfers/TransferProgress.tsx:72
 msgid "传输进度"
 msgstr "Transfer progress"
 
@@ -1578,7 +1569,7 @@ msgid "保留"
 msgstr "Keep"
 
 #. Close the cancellation confirmation and keep the transfer
-#: src/features/transfers/TransferControls.tsx:150
+#: src/features/transfers/TransferControls.tsx:151
 msgid "保留任务"
 msgstr "Keep task"
 
@@ -1636,7 +1627,7 @@ msgid "停止处理并离开？"
 msgstr "Stop processing and leave?"
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:23
+#: src/features/transfers/transfer-phase.ts:56
 #: src/store/transfer-control.ts:32
 msgid "停止失败，等待任务退出"
 msgstr "Stop failed; waiting for task to exit"
@@ -1863,7 +1854,7 @@ msgstr "Correlation ID"
 #: src/features/ssh-sftp/components/Sidebar.tsx:273
 #: src/features/todo/TodoDetailsDialog.tsx:121
 #: src/features/transfers/TransferControls.tsx:45
-#: src/features/translation/selection/SelectionPanel.tsx:393
+#: src/features/translation/selection/SelectionPanel.tsx:400
 msgid "关闭"
 msgstr "Close"
 
@@ -2122,7 +2113,7 @@ msgstr "Change cube size?"
 
 #. 翻译历史来源标签，表示从系统划词入口发起
 #: src/features/translation/selection/integration.tsx:143
-#: src/features/translation/selection/SelectionPanel.tsx:310
+#: src/features/translation/selection/SelectionPanel.tsx:312
 #: src/features/translation/TranslationHistory.tsx:449
 msgid "划词翻译"
 msgstr "Selection translation"
@@ -2173,6 +2164,7 @@ msgstr "Creating folders"
 #. MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用
 #. MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用
 #. MCP 工具所需的独立删除权限
+#. 传输图标的无障碍名称，表示删除任务
 #. 增量同步删除策略：删除目标多余文件（--delete）
 #. 打开单条翻译历史的删除确认
 #. 确认永久删除翻译历史的按钮
@@ -2196,6 +2188,7 @@ msgstr "Creating folders"
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:75
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:134
 #: src/features/todo/TodoTool.tsx:325
+#: src/features/transfers/TransferStatusIcon.tsx:22
 #: src/features/translation/TranslationHistory.tsx:401
 #: src/features/translation/TranslationHistory.tsx:516
 #: src/features/vault/VaultEntryCard.tsx:101
@@ -2404,8 +2397,8 @@ msgstr "Refresh voices"
 msgid "前面 F"
 msgstr "Front F"
 
-#. Estimated time remaining for a file transfer; eta is a localized duration
-#: src/features/transfers/TransferMetadata.tsx:45
+#. 文件传输的预计剩余时间；eta 为本地化时长
+#: src/features/transfers/TransferMetadata.tsx:22
 msgid "剩余 {eta}"
 msgstr "Remaining {eta}"
 
@@ -2657,7 +2650,7 @@ msgstr "Original"
 msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "The input exceeds the model context limit. Shorten the text and try again."
 
-#: src/features/translation/selection/SelectionPanel.tsx:441
+#: src/features/translation/selection/SelectionPanel.tsx:449
 #: src/features/translation/TranslationTool.tsx:331
 msgid "去下载"
 msgstr "Download it"
@@ -2808,7 +2801,7 @@ msgstr "Cancel the transfer of “{pendingName}”?"
 #: src/features/lan-transfer/LanTransferActivity.tsx:182
 #: src/features/lan-transfer/LanTransferActivity.tsx:191
 #: src/features/logs/log-labels.ts:66
-#: src/features/transfers/TransferControls.tsx:160
+#: src/features/transfers/TransferControls.tsx:161
 msgid "取消传输"
 msgstr "Cancel transfer"
 
@@ -2825,11 +2818,11 @@ msgstr "Cancel sync"
 msgid "取消后将丢弃本次处理进度，原文件会保留。"
 msgstr "Canceling discards the current progress. The original file will be kept."
 
-#: src/features/transfers/TransferControls.tsx:142
+#: src/features/transfers/TransferControls.tsx:143
 msgid "取消后无法继续本次任务；已完成的远端操作不会撤销。"
 msgstr "This task cannot be resumed after cancellation. Completed remote changes will remain."
 
-#: src/features/transfers/TransferControls.tsx:138
+#: src/features/transfers/TransferControls.tsx:139
 msgid "取消后无法继续本次传输。若要保留当前进度，请选择暂停。"
 msgstr "This transfer cannot be resumed after cancellation. Pause it to keep your progress."
 
@@ -2859,7 +2852,7 @@ msgstr "Cancel poetry sync"
 msgid "取消超时，请等待任务结束后重试。"
 msgstr "Cancellation timed out. Wait for the task to exit, then retry."
 
-#: src/features/transfers/TransferControls.tsx:134
+#: src/features/transfers/TransferControls.tsx:135
 msgid "取消这次传输？"
 msgstr "Cancel this transfer?"
 
@@ -3050,6 +3043,11 @@ msgstr "Concurrent transfer limit must be at least 1"
 #: src/features/lan-transfer/lanTransferForms.schema.ts:35
 msgid "同时传输数必须是整数"
 msgstr "Concurrent transfer limit must be an integer"
+
+#. 传输图标的无障碍名称，表示同步任务
+#: src/features/transfers/TransferStatusIcon.tsx:21
+msgid "同步"
+msgstr "Sync"
 
 #: src/features/poetry/components/PoetrySyncStatus.tsx:48
 #: src/features/poetry/hooks/use-poetry-collections-manage.ts:59
@@ -3609,7 +3607,7 @@ msgstr "HQ"
 #: src/features/lan-transfer/LanTransferActivity.tsx:23
 #: src/features/logs/use-activity-logs.ts:53
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:199
-#: src/features/transfers/transfer-phase.ts:25
+#: src/features/transfers/transfer-phase.ts:64
 #: src/store/transfers.ts:174
 msgid "失败"
 msgstr "Failed"
@@ -3698,7 +3696,7 @@ msgstr "Install annotation library"
 #: src/features/lan-transfer/LanTransferActivity.tsx:22
 #: src/features/media-compress/image/ImageCompressPanel.tsx:184
 #: src/features/media-compress/video/use-video-compress.ts:191
-#: src/features/transfers/transfer-phase.ts:24
+#: src/features/transfers/transfer-phase.ts:60
 #: src/features/updater/UpdaterDialog.tsx:124
 #: src/features/vault/VaultTool.tsx:63
 #: src/store/transfers.ts:171
@@ -4296,7 +4294,7 @@ msgstr "Trusted device removed"
 #. File transfer execution stage
 #: src/features/lan-transfer/LanTransferActivity.tsx:24
 #: src/features/logs/use-activity-logs.ts:54
-#: src/features/transfers/transfer-phase.ts:26
+#: src/features/transfers/transfer-phase.ts:65
 #: src/store/transfers.ts:173
 msgid "已取消"
 msgstr "Cancelled"
@@ -4441,7 +4439,7 @@ msgid "已显示命中的工具、思考或系统记录。"
 msgstr "Matching tool, reasoning, or system records are shown."
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:20
+#: src/features/transfers/transfer-phase.ts:47
 #: src/store/transfer-control.ts:36
 #: src/store/transfers.ts:243
 msgid "已暂停"
@@ -6531,7 +6529,7 @@ msgid "本地目标已是文件夹，无法覆盖"
 msgstr "The local destination is a folder and cannot be overwritten"
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:17
+#: src/features/transfers/transfer-phase.ts:35
 msgid "本地解压中"
 msgstr "Extracting locally"
 
@@ -6951,7 +6949,7 @@ msgstr "Preparing to read"
 msgid "正在准备棋盘…"
 msgstr "Preparing the board…"
 
-#: src/features/translation/selection/SelectionPanel.tsx:424
+#: src/features/translation/selection/SelectionPanel.tsx:431
 msgid "正在准备翻译…"
 msgstr "Preparing translation…"
 
@@ -6997,7 +6995,7 @@ msgid "正在加载账号…"
 msgstr "Loading accounts\\u2026"
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:21
+#: src/features/transfers/transfer-phase.ts:48
 #: src/store/transfer-control.ts:34
 #: src/store/transfers.ts:201
 msgid "正在取消"
@@ -8199,7 +8197,7 @@ msgid "确认警告"
 msgstr "Acknowledge warning"
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:18
+#: src/features/transfers/transfer-phase.ts:39
 msgid "确认远端解压结果"
 msgstr "Checking remote extraction"
 
@@ -8712,7 +8710,7 @@ msgid "继续传输"
 msgstr "Resume transfer"
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:22
+#: src/features/transfers/transfer-phase.ts:52
 #: src/store/transfers.ts:252
 msgid "继续传输中"
 msgstr "Resuming Transfer"
@@ -8917,7 +8915,7 @@ msgstr "Translation history"
 msgid "翻译引擎"
 msgstr "Translation engine"
 
-#: src/features/translation/selection/SelectionPanel.tsx:446
+#: src/features/translation/selection/SelectionPanel.tsx:454
 msgid "翻译引擎正在处理其他任务。"
 msgstr "The translation engine is busy with another task."
 
@@ -9453,7 +9451,7 @@ msgstr "Stop the MCP service and wait for its tasks to finish first."
 msgid "请先停止{participant}，稍后再清理数据"
 msgstr "Stop {participant} before clearing data"
 
-#: src/features/translation/selection/SelectionPanel.tsx:429
+#: src/features/translation/selection/SelectionPanel.tsx:436
 msgid "请先安装离线翻译模型。"
 msgstr "Install an offline translation model to get started."
 
@@ -10027,7 +10025,7 @@ msgid "远端 rsync 版本不受支持，需要 3.1 或更高版本"
 msgstr "The remote rsync version is not supported. Version 3.1 or later is required."
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:19
+#: src/features/transfers/transfer-phase.ts:43
 msgid "远端删除中"
 msgstr "Deleting remotely"
 
@@ -10062,7 +10060,7 @@ msgid "远端服务器未安装 rsync，请安装后重新检测"
 msgstr "rsync is not installed on the remote server. Install it and detect again."
 
 #. File transfer execution stage
-#: src/features/transfers/transfer-phase.ts:16
+#: src/features/transfers/transfer-phase.ts:31
 msgid "远端解压中"
 msgstr "Extracting remotely"
 
@@ -10213,7 +10211,7 @@ msgstr "Fit to window"
 msgid "逆时针转动"
 msgstr "Turn counterclockwise"
 
-#: src/features/translation/selection/SelectionPanel.tsx:411
+#: src/features/translation/selection/SelectionPanel.tsx:418
 msgid "选中文字过长，请缩小选区后重试。"
 msgstr "The selection is too long. Select less text and try again."
 
@@ -10331,7 +10329,7 @@ msgstr "Choose source language"
 msgid "选择目标球"
 msgstr "Choose target ball"
 
-#: src/features/translation/selection/SelectionPanel.tsx:320
+#: src/features/translation/selection/SelectionPanel.tsx:323
 #: src/features/translation/TranslationTool.tsx:180
 msgid "选择目标语言"
 msgstr "Choose target language"
@@ -10648,10 +10646,10 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/todo/TodoItemDialog.tsx:84
 #: src/features/todo/TodoTool.tsx:224
 #: src/features/todo/TodoTool.tsx:240
-#: src/features/transfers/TransferControls.tsx:111
+#: src/features/transfers/TransferControls.tsx:49
 #: src/features/translation/ModelManager.tsx:120
 #: src/features/translation/ModelManager.tsx:215
-#: src/features/translation/selection/SelectionPanel.tsx:462
+#: src/features/translation/selection/SelectionPanel.tsx:471
 #: src/features/translation/TranslationHistory.tsx:279
 #: src/features/vault/VaultTool.tsx:150
 msgid "重试"
