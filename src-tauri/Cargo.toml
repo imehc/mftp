@@ -119,7 +119,7 @@ zstd = { version = "0.13", default-features = false }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 mftp-windows-selection = { path = "native/windows-selection" }
-tauri = { version = "2", features = ["tray-icon"] }
+tauri = { version = "2", features = ["protocol-asset", "tray-icon"] }
 
 # Smaller release binaries without slowing builds. LTO and codegen-units = 1
 # cut a little more but roughly tripled release compile time.
