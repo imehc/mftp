@@ -6,6 +6,7 @@ import type { LightNoticeMessage } from "~/components/LightNotice";
 import { useSettingsStore } from "~/store/settings";
 
 import { boardPlayers } from "../engine/board-players";
+import { GameAnimatedNumber } from "../engine/GameAnimatedNumber";
 import { GameResultBar } from "../engine/GameResultBar";
 import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
 import { GameToolbar, GameToolbarAction } from "../engine/GameToolbar";
@@ -133,8 +134,24 @@ export function ReversiMatchView({
             localSeat,
             activeSeat: snapshot.activeSeat,
             stats: {
-              local: localSeat === 0 ? black : white,
-              opponent: localSeat === 0 ? white : black,
+              local: (
+                <Trans comment="黑白棋当前拥有的棋子数量">
+                  棋子{" "}
+                  <GameAnimatedNumber
+                    value={localSeat === 0 ? black : white}
+                    sequence={state.moveCount}
+                  />
+                </Trans>
+              ),
+              opponent: (
+                <Trans comment="黑白棋当前拥有的棋子数量">
+                  棋子{" "}
+                  <GameAnimatedNumber
+                    value={localSeat === 0 ? white : black}
+                    sequence={state.moveCount}
+                  />
+                </Trans>
+              ),
             },
             activity: !state.finished ? (
               online?.undoWaiting ? (

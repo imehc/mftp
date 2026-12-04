@@ -16,8 +16,7 @@ import {
 } from "pixi.js";
 import { useEffect, useRef } from "react";
 
-import { prefersReducedMotion } from "~/lib/motion";
-
+import { createSceneMotion } from "../engine/scene-motion";
 import type { SeatIndex } from "../engine/types";
 import {
   getBoardTexture,
@@ -36,6 +35,7 @@ const CELL = 40;
 export interface GoStageProps {
   boardSize: BoardSize;
   board: Stone[];
+  moveCount: number;
   lastMove: GoMove | null;
   /** 悬停虚影预览的棋子所属座位。 */
   ghostSeat: SeatIndex;
@@ -48,6 +48,7 @@ export interface GoStageProps {
 
 interface SceneState {
   board: Stone[];
+  moveCount: number;
   lastMove: GoMove | null;
   ghostSeat: SeatIndex;
   interactive: boolean;
@@ -148,8 +149,10 @@ function createScene(
   root.addChild(stoneLayer, markerLayer, ghost);
 
   const stones = new Map<number, Sprite>();
+  const motion = createSceneMotion();
   let state: SceneState = {
     board: [],
+    moveCount: 0,
     lastMove: null,
     ghostSeat: 0,
     interactive: false,
@@ -168,32 +171,36 @@ function createScene(
     sprite.position.set(lineAt(index % n), lineAt(Math.floor(index / n)));
     stoneLayer.addChild(sprite);
     stones.set(index, sprite);
-    if (animate && !prefersReducedMotion()) {
+    if (animate && motion.allowed()) {
       const target = sprite.scale.x;
-      sprite.scale.set(target * 0.55);
-      gsap.to(sprite.scale, {
-        x: target,
-        y: target,
-        duration: 0.18,
-        ease: "back.out(2)",
-      });
+      sprite.scale.set(target * 0.9);
+      motion.track(
+        gsap.to(sprite.scale, {
+          x: target,
+          y: target,
+          duration: 0.18,
+          ease: "power2.out",
+        }),
+      );
     }
   }
 
   function removeStone(index: number, sprite: Sprite, animate: boolean): void {
     stones.delete(index);
-    if (!animate || prefersReducedMotion()) {
-      gsap.killTweensOf(sprite.scale);
+    gsap.killTweensOf(sprite.scale);
+    if (!animate || !motion.allowed()) {
       sprite.destroy();
       return;
     }
-    gsap.to(sprite.scale, {
-      x: 0,
-      y: 0,
-      duration: 0.22,
-      ease: "power2.in",
-      onComplete: () => sprite.destroy(),
-    });
+    motion.track(
+      gsap.to(sprite.scale, {
+        x: 0,
+        y: 0,
+        duration: 0.18,
+        ease: "power2.out",
+        onComplete: () => sprite.destroy(),
+      }),
+    );
   }
 
   function redrawMarkers(): void {
@@ -279,6 +286,8 @@ function createScene(
 
   return {
     setState(next) {
+      const animate = synced && next.moveCount === state.moveCount + 1;
+      if (next.moveCount !== state.moveCount && !animate) motion.finish();
       state = next;
       const lastIndex =
         next.lastMove?.kind === "play"
@@ -287,18 +296,21 @@ function createScene(
       for (const [index, sprite] of stones) {
         if (next.board[index] === null) {
           // 被提的棋子缩小消失；悔掉的棋子立即消失。
-          removeStone(index, sprite, synced);
+          removeStone(index, sprite, animate);
         }
       }
       next.board.forEach((seat, index) => {
         if (seat === null || stones.has(index)) return;
-        addStone(index, seat, synced && index === lastIndex);
+        addStone(index, seat, animate && index === lastIndex);
       });
       synced = true;
       redrawMarkers();
       redrawGhost();
     },
     destroy() {
+      // 提子已从 stones 移除，仍需先完成它的销毁回调，再释放整个场景。
+      motion.finish();
+      motion.dispose();
       for (const sprite of stones.values()) gsap.killTweensOf(sprite.scale);
       app.renderer.off("resize", relayout);
     },
@@ -342,6 +354,7 @@ export function GoStage(props: GoStageProps) {
       const current = propsRef.current;
       scene.setState({
         board: current.board,
+        moveCount: current.moveCount,
         lastMove: current.lastMove,
         ghostSeat: current.ghostSeat,
         interactive: current.interactive,
@@ -361,6 +374,7 @@ export function GoStage(props: GoStageProps) {
   useEffect(() => {
     sceneRef.current?.setState({
       board: props.board,
+      moveCount: props.moveCount,
       lastMove: props.lastMove,
       ghostSeat: props.ghostSeat,
       interactive: props.interactive,
@@ -368,6 +382,7 @@ export function GoStage(props: GoStageProps) {
     });
   }, [
     props.board,
+    props.moveCount,
     props.lastMove,
     props.ghostSeat,
     props.interactive,

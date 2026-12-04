@@ -13,12 +13,13 @@ import {
 } from "pixi.js";
 import { useEffect, useRef } from "react";
 
-import { prefersReducedMotion } from "~/lib/motion";
-
+import { createSceneMotion } from "../engine/scene-motion";
 import {
   FALLBACK_BOARD_ACCENT,
   useBoardAccentColor,
 } from "../engine/use-board-accent";
+import { animateXiangqiMove } from "./move-animation";
+import { PIECE_SYMBOL } from "./piece-symbols";
 import { boardCoordinate } from "./rules";
 import {
   BOARD_SURFACE_HEIGHT,
@@ -41,26 +42,6 @@ const BOARD_HEIGHT = GRID_HEIGHT + CELL * 1.55;
 const FIT_WIDTH = BOARD_WIDTH + CELL * 1.25;
 const FIT_HEIGHT = BOARD_HEIGHT + CELL * 1.35;
 const PIECE_DIAMETER = CELL * 0.86;
-const PIECE_SYMBOL: Record<number, Record<XiangqiPiece["kind"], string>> = {
-  0: {
-    general: "帅",
-    advisor: "仕",
-    elephant: "相",
-    horse: "马",
-    rook: "车",
-    cannon: "炮",
-    soldier: "兵",
-  },
-  1: {
-    general: "将",
-    advisor: "士",
-    elephant: "象",
-    horse: "马",
-    rook: "车",
-    cannon: "炮",
-    soldier: "卒",
-  },
-};
 
 export interface XiangqiStageProps {
   board: readonly (XiangqiPiece | null)[];
@@ -237,6 +218,7 @@ function createScene(
     checkLayer,
   );
   const pieces = new Map<number, PieceView>();
+  const motion = createSceneMotion();
   let selected: number | null = null;
   let synced = false;
   let state: SceneState = {
@@ -293,14 +275,16 @@ function createScene(
     const position = displayCoordinate(index, state.flipped);
     container.position.set(position.x, position.y);
     pieceLayer.addChild(container);
-    if (animate && !prefersReducedMotion()) {
-      container.scale.set(0.58);
-      gsap.to(container.scale, {
-        x: 1,
-        y: 1,
-        duration: 0.2,
-        ease: "back.out(2)",
-      });
+    if (animate && motion.allowed()) {
+      container.scale.set(0.9);
+      motion.track(
+        gsap.to(container.scale, {
+          x: 1,
+          y: 1,
+          duration: 0.2,
+          ease: "power2.out",
+        }),
+      );
     }
     return {
       container,
@@ -370,7 +354,7 @@ function createScene(
           color: 0xc8322c,
           alpha: 1,
         });
-        if (prefersReducedMotion()) {
+        if (!motion.allowed()) {
           checkLayer.alpha = 1;
         } else {
           gsap.to(checkLayer, {
@@ -441,9 +425,27 @@ function createScene(
     selected = state.board[index]?.side === state.turnSeat ? index : null;
     redrawMarkers();
   });
+  const motionPreference = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
+  document.addEventListener("visibilitychange", redrawMarkers);
+  motionPreference.addEventListener("change", redrawMarkers);
   return {
     setState(next) {
       const boardChanged = next.board !== state.board;
+      let moving: number | null = null;
+      if (boardChanged || next.flipped !== state.flipped) {
+        if (synced && next.flipped === state.flipped)
+          moving = animateXiangqiMove(
+            state.board,
+            next.board,
+            next.lastMove,
+            pieces,
+            motion,
+            (index) => displayCoordinate(index, next.flipped),
+          );
+        if (moving === null) motion.finish();
+      }
       state = next;
       if (boardChanged) selected = null;
       for (const [index, view] of pieces) {
@@ -467,12 +469,17 @@ function createScene(
       });
       for (const [index, view] of pieces) {
         const position = displayCoordinate(index, next.flipped);
-        view.container.position.set(position.x, position.y);
+        if (index !== moving && !gsap.isTweening(view.container.position))
+          view.container.position.set(position.x, position.y);
       }
       synced = true;
       redrawMarkers();
     },
     destroy() {
+      document.removeEventListener("visibilitychange", redrawMarkers);
+      motionPreference.removeEventListener("change", redrawMarkers);
+      motion.finish();
+      motion.dispose();
       for (const view of pieces.values())
         gsap.killTweensOf(view.container.scale);
       gsap.killTweensOf(checkLayer);

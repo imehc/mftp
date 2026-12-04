@@ -300,7 +300,7 @@ export async function createChessScene(
         before &&
         next.state.ply === before.ply + 1 &&
         next.state.lastAction?.type === "move";
-      if (normal && !prefersReducedMotion()) {
+      if (normal && !document.hidden && !prefersReducedMotion()) {
         rebuild(before);
         const presentation = applyChessMove(
           before,
@@ -344,7 +344,13 @@ export async function createChessScene(
             if (captured)
               animation.to(
                 captured.scale,
-                { x: 0, y: 0, z: 0, duration: 0.12, ease: "power2.in" },
+                {
+                  x: 0.85,
+                  y: 0.85,
+                  z: 0.85,
+                  duration: 0.12,
+                  ease: "power2.in",
+                },
                 0.12,
               );
           }
@@ -431,14 +437,17 @@ export async function createChessScene(
 
   renderer.domElement.addEventListener("webglcontextlost", lost);
 
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   const visibility = () => {
-    if (document.hidden) {
+    if (document.hidden || motion.matches) {
       stopAnimation();
       rebuild(settings.state);
     } else invalidate();
   };
 
   document.addEventListener("visibilitychange", visibility);
+  motion.addEventListener("change", visibility);
   sync(initial);
   theme();
   fit();
@@ -460,6 +469,7 @@ export async function createChessScene(
       observer.disconnect();
       themes.disconnect();
       document.removeEventListener("visibilitychange", visibility);
+      motion.removeEventListener("change", visibility);
       renderer.domElement.removeEventListener("webglcontextlost", lost);
       assets.dispose();
       floorGeo.dispose();

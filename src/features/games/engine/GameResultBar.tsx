@@ -33,7 +33,7 @@ export function GameResultBar({
           "border-border bg-background pointer-events-auto relative z-30 px-3 py-2",
           presentation === "page"
             ? "app-scroll-safe-end flex min-h-0 flex-1 overflow-auto"
-            : "animate-in slide-in-from-bottom-2 shrink-0 border-t duration-300",
+            : "motion-safe:animate-in motion-safe:slide-in-from-bottom-2 shrink-0 border-t motion-safe:duration-200",
         )}
         style={{
           paddingBottom: "calc(var(--safe-bottom, 0px) + 0.5rem)",

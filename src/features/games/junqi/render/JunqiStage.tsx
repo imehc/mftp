@@ -19,6 +19,7 @@ import { createJunqiScene } from "./scene";
 
 export function JunqiStage({
   board,
+  moveCount,
   notice = null,
   flipped,
   selected,
@@ -31,6 +32,7 @@ export function JunqiStage({
   onCancel,
 }: {
   board: ViewBoard;
+  moveCount: number;
   notice?: LightNoticeMessage | null;
   flipped: boolean;
   selected: number | null;
@@ -55,6 +57,8 @@ export function JunqiStage({
   const [keyboardFocus, setKeyboardFocus] = useState<number | null>(null);
   const positionRef = useRef({
     board,
+    moveCount,
+    deployment,
     flipped,
     marks: {
       accentColor,
@@ -71,10 +75,17 @@ export function JunqiStage({
   const [retry, setRetry] = useState(0);
   const [focused, setFocused] = useState(30);
   useEffect(() => {
+    const previous = positionRef.current;
+    const animate =
+      flipped === previous.flipped &&
+      (moveCount === previous.moveCount + 1 ||
+        (deployment && previous.deployment));
     positionRef.current.board = board;
+    positionRef.current.moveCount = moveCount;
+    positionRef.current.deployment = deployment;
     positionRef.current.flipped = flipped;
-    sceneRef.current?.setBoard(board, flipped, true);
-  }, [board, flipped]);
+    sceneRef.current?.setBoard(board, flipped, animate);
+  }, [board, flipped, moveCount, deployment]);
   useEffect(() => {
     const marks = {
       accentColor,

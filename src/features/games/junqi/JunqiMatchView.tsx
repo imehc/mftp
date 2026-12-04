@@ -228,6 +228,7 @@ export function JunqiMatchView({
       <JunqiStage
         notice={lightNotice}
         board={view.board}
+        moveCount={view.ply}
         flipped={flipped}
         interactive={interactive}
         deployment={deployment}

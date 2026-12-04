@@ -134,6 +134,14 @@ export function createCubeScene(
     let playing = false;
     let finish: (() => void) | null = null;
     let tween: gsap.core.Tween | null = null;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const settleMotion = () => {
+      if (motion.matches) tween?.progress(1);
+    };
+
+    motion.addEventListener("change", settleMotion);
+    cleanups.push(() => motion.removeEventListener("change", settleMotion));
     let yaw = 0.64,
       pitch = 0.43,
       zoom = 1;
@@ -297,7 +305,14 @@ export function createCubeScene(
             duration: prefersReducedMotion() ? 0 : 0.19,
             ease: "power2.out",
             onUpdate: redraw,
-            onComplete: cancel,
+            onComplete: () => {
+              // 保持转完的画面，等规则局面同步后再清理预览，避免回弹一帧。
+              playing = false;
+              tween = null;
+              const resolve = finish;
+              finish = null;
+              resolve?.();
+            },
           });
         });
       },

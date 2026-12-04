@@ -143,7 +143,10 @@ export async function createReversiScene(canvas: HTMLCanvasElement) {
       },
       sync(state: ReversiState) {
         const animate =
-          previous !== null && !motion.matches && !document.hidden;
+          previous !== null &&
+          state.moveCount === previous.moveCount + 1 &&
+          !motion.matches &&
+          !document.hidden;
         discs.forEach((disc, index) => {
           const seat = state.board[index];
           if (seat === disc.seat) return;

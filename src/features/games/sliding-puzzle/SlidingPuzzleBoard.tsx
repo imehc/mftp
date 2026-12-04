@@ -92,8 +92,10 @@ export function SlidingPuzzleBoard({
         });
     });
 
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
     const settle = () => {
-      if (!document.hidden) return;
+      if (!document.hidden && !motion.matches) return;
       nodes.forEach((node) => {
         gsap.killTweensOf(node);
         const index = board.tiles.indexOf(Number(node.dataset.tile));
@@ -105,8 +107,10 @@ export function SlidingPuzzleBoard({
     };
 
     document.addEventListener("visibilitychange", settle);
+    motion.addEventListener("change", settle);
     return () => {
       document.removeEventListener("visibilitychange", settle);
+      motion.removeEventListener("change", settle);
       // 保留当前插值位置供下一次位移衔接，退出页面则直接释放动画。
       nodes.forEach((node) => gsap.killTweensOf(node));
     };

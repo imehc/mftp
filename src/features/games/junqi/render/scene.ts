@@ -3,6 +3,7 @@ import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 
 import { prefersReducedMotion } from "~/lib/motion";
 
+import { createSceneMotion } from "../../engine/scene-motion";
 import type { PieceKind } from "../types";
 import type { ViewBoard } from "../view-types";
 import { BOARD_HEIGHT, BOARD_WIDTH, cellPosition, viewSize } from "./geometry";
@@ -70,6 +71,7 @@ export async function createJunqiScene(
   const cache = new Map<string, Texture>();
   const pieces = new Map<string, Sprite>();
   const appearances = new Map<string, string>();
+  const motion = createSceneMotion();
   let disposed = false,
     frame = 0,
     visible = !document.hidden;
@@ -84,6 +86,7 @@ export async function createJunqiScene(
   }
 
   function setBoard(position: ViewBoard, flipped: boolean, animate: boolean) {
+    motion.finish();
     const present = new Set<string>();
     position.forEach((piece, index) => {
       if (!piece) return;
@@ -91,13 +94,8 @@ export async function createJunqiScene(
       const p = cellPosition(index, flipped, landscape);
       const cacheKey = `${piece.side}:${piece.face === "known" ? piece.kind : "covered"}`;
       let sprite = pieces.get(piece.id);
-      if (sprite && appearances.get(piece.id) !== cacheKey) {
-        gsap.killTweensOf(sprite.position);
-        sprite.destroy();
-        pieces.delete(piece.id);
-        sprite = undefined;
-      }
-      if (!sprite) {
+      const changed = sprite && appearances.get(piece.id) !== cacheKey;
+      if (!sprite || changed) {
         let texture = cache.get(cacheKey);
         if (!texture) {
           texture = makeTexture(
@@ -111,13 +109,37 @@ export async function createJunqiScene(
           );
           cache.set(cacheKey, texture);
         }
-        sprite = new Sprite(texture);
-        sprite.anchor.set(0.5, landscape ? 179 / 384 : 115 / 256);
-        sprite.width = landscape ? 0.8 : 1.2;
-        sprite.height = landscape ? 1.2 : 0.8;
-        sprite.position.set(p.x, -p.y);
-        pieceLayer.addChild(sprite);
-        pieces.set(piece.id, sprite);
+        if (sprite) {
+          const old = sprite;
+          const scale = old.scale.x;
+          if (animate && motion.allowed()) {
+            motion.track(
+              gsap
+                .timeline({ onUpdate: invalidate })
+                .to(old.scale, {
+                  x: scale * 0.08,
+                  duration: 0.1,
+                  ease: "power2.in",
+                })
+                .call(() => {
+                  old.texture = texture;
+                })
+                .to(old.scale, {
+                  x: scale,
+                  duration: 0.14,
+                  ease: "power2.out",
+                }),
+            );
+          } else old.texture = texture;
+        } else {
+          sprite = new Sprite(texture);
+          sprite.anchor.set(0.5, landscape ? 179 / 384 : 115 / 256);
+          sprite.width = landscape ? 0.8 : 1.2;
+          sprite.height = landscape ? 1.2 : 0.8;
+          sprite.position.set(p.x, -p.y);
+          pieceLayer.addChild(sprite);
+          pieces.set(piece.id, sprite);
+        }
         appearances.set(piece.id, cacheKey);
       }
       gsap.killTweensOf(sprite.position);
@@ -128,19 +150,30 @@ export async function createJunqiScene(
         (sprite.x !== p.x || sprite.y !== -p.y)
       ) {
         pieceLayer.setChildIndex(sprite, pieceLayer.children.length - 1);
-        gsap.to(sprite.position, {
-          x: p.x,
-          y: -p.y,
-          duration: 0.16,
-          ease: "power2.out",
-          onUpdate: invalidate,
-        });
+        motion.track(
+          gsap.to(sprite.position, {
+            x: p.x,
+            y: -p.y,
+            duration: 0.16,
+            ease: "power2.out",
+            onUpdate: invalidate,
+          }),
+        );
       } else sprite.position.set(p.x, -p.y);
     });
     for (const [id, sprite] of pieces)
       if (!present.has(id)) {
         gsap.killTweensOf(sprite.position);
-        sprite.destroy();
+        if (animate && motion.allowed())
+          motion.track(
+            gsap.to(sprite, {
+              alpha: 0,
+              duration: 0.18,
+              onUpdate: invalidate,
+              onComplete: () => sprite.destroy(),
+            }),
+          );
+        else sprite.destroy();
         pieces.delete(id);
         appearances.delete(id);
       }
@@ -161,12 +194,15 @@ export async function createJunqiScene(
     },
     foreground(next: boolean) {
       visible = next;
+      if (!next) motion.finish();
       if (!next && frame) {
         cancelAnimationFrame(frame);
         frame = 0;
       } else invalidate();
     },
     dispose() {
+      motion.finish();
+      motion.dispose();
       disposed = true;
       cancelAnimationFrame(frame);
       for (const sprite of pieces.values()) gsap.killTweensOf(sprite.position);

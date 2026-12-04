@@ -10,6 +10,7 @@ import type { LightNoticeMessage } from "~/components/LightNotice";
 import { useSettingsStore } from "~/store/settings";
 
 import { BoardMatchLayout } from "../engine/BoardMatchLayout";
+import { GameAnimatedNumber } from "../engine/GameAnimatedNumber";
 import { GameResultBar } from "../engine/GameResultBar";
 import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
 import { GameToolbarAction } from "../engine/GameToolbar";
@@ -166,6 +167,8 @@ export function GoMatchView({
       kind: "pass",
     });
   const seatNameValue = seatName(mode, state.turnSeat, online);
+  const localCaptures = state.captures[localSeat];
+  const opponentCaptures = state.captures[localSeat === 0 ? 1 : 0];
   return (
     <>
       <BoardMatchLayout
@@ -195,8 +198,28 @@ export function GoMatchView({
           </>
         }
         playerStats={{
-          local: state.captures[localSeat],
-          opponent: state.captures[localSeat === 0 ? 1 : 0],
+          local: (
+            <span>
+              <Trans comment="围棋已提掉的对方棋子数">
+                提子{" "}
+                <GameAnimatedNumber
+                  value={localCaptures}
+                  sequence={state.moveCount}
+                />
+              </Trans>
+            </span>
+          ),
+          opponent: (
+            <span>
+              <Trans comment="围棋已提掉的对方棋子数">
+                提子{" "}
+                <GameAnimatedNumber
+                  value={opponentCaptures}
+                  sequence={state.moveCount}
+                />
+              </Trans>
+            </span>
+          ),
         }}
         activity={
           !state.finished ? (
@@ -240,6 +263,7 @@ export function GoMatchView({
           boardSize={state.boardSize}
           board={state.board}
           lastMove={state.lastMove}
+          moveCount={state.moveCount}
           ghostSeat={state.turnSeat}
           interactive={activeIsLocal && !state.finished}
           legalPoints={legalPoints}

@@ -22,8 +22,7 @@ import {
 } from "pixi.js";
 import { useEffect, useRef } from "react";
 
-import { prefersReducedMotion } from "~/lib/motion";
-
+import { createSceneMotion } from "../engine/scene-motion";
 import type { SeatIndex } from "../engine/types";
 import {
   BOARD_TEXTURE_SCALE,
@@ -136,6 +135,7 @@ function createScene(
   root.addChild(stoneLayer, markerLayer, winLayer, ghost);
 
   const stones = new Map<number, Sprite>();
+  const motion = createSceneMotion();
   let state: SceneState = {
     board: [],
     lastMove: null,
@@ -158,15 +158,17 @@ function createScene(
     sprite.position.set(lineAt(index % N), lineAt(Math.floor(index / N)));
     stoneLayer.addChild(sprite);
     stones.set(index, sprite);
-    if (animate && !prefersReducedMotion()) {
+    if (animate && motion.allowed()) {
       const target = sprite.scale.x;
-      sprite.scale.set(target * 0.55);
-      gsap.to(sprite.scale, {
-        x: target,
-        y: target,
-        duration: 0.18,
-        ease: "back.out(2)",
-      });
+      sprite.scale.set(target * 0.9);
+      motion.track(
+        gsap.to(sprite.scale, {
+          x: target,
+          y: target,
+          duration: 0.18,
+          ease: "power2.out",
+        }),
+      );
     }
   }
 
@@ -182,17 +184,19 @@ function createScene(
       if (!winAnimated) {
         winAnimated = true;
         // 闪烁数次后以实心结束；结果条会等它放完。
-        if (!prefersReducedMotion()) {
-          gsap.fromTo(
-            winLayer,
-            { alpha: 0.1 },
-            {
-              alpha: 1,
-              duration: 0.26,
-              repeat: 4,
-              yoyo: true,
-              ease: "power1.inOut",
-            },
+        if (motion.allowed()) {
+          motion.track(
+            gsap.fromTo(
+              winLayer,
+              { alpha: 0.1 },
+              {
+                alpha: 1,
+                duration: 0.26,
+                repeat: 4,
+                yoyo: true,
+                ease: "power1.inOut",
+              },
+            ),
           );
         }
       }
@@ -298,6 +302,7 @@ function createScene(
       redrawGhost();
     },
     destroy() {
+      motion.dispose();
       for (const sprite of stones.values()) gsap.killTweensOf(sprite.scale);
       gsap.killTweensOf(winLayer);
       app.renderer.off("resize", relayout);
