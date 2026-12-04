@@ -25,45 +25,53 @@ impl Manager {
         remote_dir: &str,
         delete_extraneous: bool,
     ) -> AppResult<RsyncPreview> {
-        let local_dir = normalize_local(local_dir)?;
-        let remote_dir = normalize_remote(remote_dir)?;
-        validate_local_target(direction, &local_dir)?;
-        let (local_rsync, remote_rsync) = self.rsync_tools(session_id)?;
-        self.validate_remote_target(session_id, direction, &remote_dir)?;
-        let output = self.rsync_run(BridgeOptions {
-            local_rsync: &local_rsync,
-            remote_rsync: &remote_rsync,
-            material: self.material(session_id)?,
-            direction,
-            local_dir: &local_dir,
-            remote_dir: &remote_dir,
-            delete_extraneous,
-            dry_run: true,
-            events: None,
-            transfer_id: None,
-            transfer: None,
-            phase: "预览中",
-        })?;
-        let summary = parse_itemized(&output.stdout, PREVIEW_ITEMS_LIMIT);
-        let token = self.rsync.previews.insert(PreviewRecord {
-            session_id: session_id.to_string(),
-            direction,
-            local_dir: local_dir.clone(),
-            remote_dir: remote_dir.clone(),
-            delete_extraneous,
-            created_at: std::time::Instant::now(),
-        });
-        Ok(RsyncPreview {
-            token,
-            direction,
-            local_dir,
-            remote_dir,
-            delete_extraneous,
-            added: summary.added,
-            updated: summary.updated,
-            deleted: summary.deleted,
-            items: summary.items,
-            truncated: summary.truncated || output.stdout_truncated,
+        // A preview owns its network resources too. A failed validation must
+        // not leave a dead shared SFTP connection behind for the next preview.
+        let transfer = self.transfer_guard(None);
+        super::super::operation_control::run(transfer.as_ref(), || {
+            if let Some(transfer) = &transfer {
+                transfer.enter_unpausable()?;
+            }
+            let local_dir = normalize_local(local_dir)?;
+            let remote_dir = normalize_remote(remote_dir)?;
+            validate_local_target(direction, &local_dir)?;
+            let (local_rsync, remote_rsync) = self.rsync_tools(session_id)?;
+            self.validate_remote_target(session_id, direction, &remote_dir)?;
+            let output = self.rsync_run(BridgeOptions {
+                local_rsync: &local_rsync,
+                remote_rsync: &remote_rsync,
+                material: self.material(session_id)?,
+                direction,
+                local_dir: &local_dir,
+                remote_dir: &remote_dir,
+                delete_extraneous,
+                dry_run: true,
+                events: None,
+                transfer_id: None,
+                transfer: None,
+                phase: "预览中",
+            })?;
+            let summary = parse_itemized(&output.stdout, PREVIEW_ITEMS_LIMIT);
+            let token = self.rsync.previews.insert(PreviewRecord {
+                session_id: session_id.to_string(),
+                direction,
+                local_dir: local_dir.clone(),
+                remote_dir: remote_dir.clone(),
+                delete_extraneous,
+                created_at: std::time::Instant::now(),
+            });
+            Ok(RsyncPreview {
+                token,
+                direction,
+                local_dir,
+                remote_dir,
+                delete_extraneous,
+                added: summary.added,
+                updated: summary.updated,
+                deleted: summary.deleted,
+                items: summary.items,
+                truncated: summary.truncated || output.stdout_truncated,
+            })
         })
     }
 
@@ -82,56 +90,61 @@ impl Manager {
         events: Option<&EventSink>,
         transfer_id: Option<&str>,
     ) -> AppResult<RsyncTransferResult> {
-        let local_dir = normalize_local(local_dir)?;
-        let remote_dir = normalize_remote(remote_dir)?;
-        let preview = self
-            .rsync
-            .previews
-            .take(token)
-            .ok_or_else(|| AppError::custom(CustomErrorCode::RsyncPreviewExpired))?;
-        if preview.session_id != session_id
-            || preview.direction != direction
-            || preview.local_dir != local_dir
-            || preview.remote_dir != remote_dir
-            || preview.delete_extraneous != delete_extraneous
-        {
-            return Err(AppError::custom(CustomErrorCode::RsyncPreviewMismatch));
-        }
-
-        validate_local_target(direction, &local_dir)?;
-        let (local_rsync, remote_rsync) = self.rsync_tools(session_id)?;
-        self.validate_remote_target(session_id, direction, &remote_dir)?;
-        let material = self.material(session_id)?;
         let transfer = self.transfer_guard(transfer_id);
         if let Some(transfer) = &transfer {
-            transfer.enter_unpausable()?;
+            transfer.attach(events);
         }
-        emit_progress(events, transfer_id, "同步中", 0, None);
-        let output = self.rsync_run(BridgeOptions {
-            local_rsync: &local_rsync,
-            remote_rsync: &remote_rsync,
-            material,
-            direction,
-            local_dir: &local_dir,
-            remote_dir: &remote_dir,
-            delete_extraneous,
-            dry_run: false,
-            events,
-            transfer_id,
-            transfer: transfer.as_ref(),
-            phase: "同步中",
-        })?;
-        let summary = parse_itemized(&output.stdout, 0);
-        let changed_items = summary
-            .added
-            .saturating_add(summary.updated)
-            .saturating_add(summary.deleted);
-        emit_progress(events, transfer_id, "完成", output.transferred_bytes, None);
-        Ok(RsyncTransferResult {
-            exit_code: output.exit_code,
-            transferred_bytes: output.transferred_bytes,
-            network_bytes: output.network_bytes,
-            changed_items,
+        super::super::operation_control::run(transfer.as_ref(), || {
+            if let Some(transfer) = &transfer {
+                transfer.enter_unpausable()?;
+            }
+            let local_dir = normalize_local(local_dir)?;
+            let remote_dir = normalize_remote(remote_dir)?;
+            let preview = self
+                .rsync
+                .previews
+                .take(token)
+                .ok_or_else(|| AppError::custom(CustomErrorCode::RsyncPreviewExpired))?;
+            if preview.session_id != session_id
+                || preview.direction != direction
+                || preview.local_dir != local_dir
+                || preview.remote_dir != remote_dir
+                || preview.delete_extraneous != delete_extraneous
+            {
+                return Err(AppError::custom(CustomErrorCode::RsyncPreviewMismatch));
+            }
+
+            validate_local_target(direction, &local_dir)?;
+            let (local_rsync, remote_rsync) = self.rsync_tools(session_id)?;
+            self.validate_remote_target(session_id, direction, &remote_dir)?;
+            let material = self.material(session_id)?;
+            emit_progress(events, transfer_id, "同步中", 0, None);
+            let output = self.rsync_run(BridgeOptions {
+                local_rsync: &local_rsync,
+                remote_rsync: &remote_rsync,
+                material,
+                direction,
+                local_dir: &local_dir,
+                remote_dir: &remote_dir,
+                delete_extraneous,
+                dry_run: false,
+                events,
+                transfer_id,
+                transfer: transfer.as_ref(),
+                phase: "同步中",
+            })?;
+            let summary = parse_itemized(&output.stdout, 0);
+            let changed_items = summary
+                .added
+                .saturating_add(summary.updated)
+                .saturating_add(summary.deleted);
+            emit_progress(events, transfer_id, "完成", output.transferred_bytes, None);
+            Ok(RsyncTransferResult {
+                exit_code: output.exit_code,
+                transferred_bytes: output.transferred_bytes,
+                network_bytes: output.network_bytes,
+                changed_items,
+            })
         })
     }
 
@@ -152,7 +165,7 @@ impl Manager {
         remote_dir: &str,
     ) -> AppResult<()> {
         let conn = self.sftp_conn(session_id)?;
-        let conn = conn.lock();
+        let conn = super::super::operation_control::lock_connection(&conn)?;
         match direction {
             RsyncDirection::Upload => match conn.sftp.lstat(Path::new(remote_dir)) {
                 Ok(stat) => check_remote_target(remote_dir, &stat),

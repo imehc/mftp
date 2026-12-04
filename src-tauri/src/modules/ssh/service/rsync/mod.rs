@@ -12,6 +12,8 @@ mod stream;
 mod sync;
 
 #[cfg(test)]
+mod fault_tests;
+#[cfg(test)]
 #[path = "real_sync_tests.rs"]
 mod real_sync_tests;
 #[cfg(test)]

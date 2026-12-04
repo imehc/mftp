@@ -37,6 +37,8 @@ pub(super) fn bridge_stream(
     let remote_line = remote_command_line(options.remote_rsync, argv.get(1..).unwrap_or(&[]));
     let remote_index = context::record(|log| log.command(&remote_line, false)).flatten();
     let session = super::super::auth::connect(&options.material)?;
+    let transport = session.transport();
+    let mut deadline = transport.io();
     session.set_timeout(CHANNEL_TIMEOUT.as_millis() as u32);
     let mut channel = call(
         "ssh.channelSession",
@@ -72,6 +74,12 @@ pub(super) fn bridge_stream(
 
     loop {
         let mut progressed = false;
+        if let Err(error) = transport.check() {
+            failure = Some(error);
+            aborting = true;
+            break;
+        }
+        let previous_network_bytes = network_bytes;
         if let Some(transfer) = options.transfer {
             if let Err(error) = transfer.check() {
                 failure = Some(error);
@@ -220,6 +228,13 @@ pub(super) fn bridge_stream(
         }
         if socket_eof && channel_eof && up.is_empty() && down.is_empty() {
             break;
+        }
+        // Nonblocking libssh2 calls do not honor its blocking timeout. Only
+        // actual protocol traffic renews the idle deadline; keepalives and
+        // helper output must not keep a blackholed server alive indefinitely.
+        if network_bytes > previous_network_bytes {
+            drop(deadline);
+            deadline = transport.io();
         }
         if abort_at.is_some_and(|deadline| Instant::now() >= deadline) {
             failure = Some(
