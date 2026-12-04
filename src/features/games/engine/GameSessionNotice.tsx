@@ -41,7 +41,7 @@ export function GameSessionNotice<
     return (
       <div
         role="status"
-        className="text-muted-foreground flex items-center gap-2 p-3 text-sm"
+        className="text-muted-foreground flex min-h-0 flex-1 items-center justify-center gap-2 p-3 text-center text-sm"
       >
         <Spinner />
         <Trans>正在读取对局存档…</Trans>

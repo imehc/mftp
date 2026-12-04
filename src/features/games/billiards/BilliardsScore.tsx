@@ -1,9 +1,9 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
+import type { CSSProperties } from "react";
 
 import { Badge } from "~/components/ui/badge";
 import { Spinner } from "~/components/ui/spinner";
-import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { ballDefinition } from "./ball-definitions";
 import type { EquipmentId } from "./equipment";
@@ -21,10 +21,12 @@ export function BallIcon({
   id,
   potted,
   equipment = "chinese-eight",
+  motionId,
 }: {
   id: number;
   potted: boolean;
   equipment?: EquipmentId;
+  motionId?: string;
 }) {
   const { t } = useLingui();
   const name = useSnookerBallName();
@@ -38,9 +40,10 @@ export function BallIcon({
   return (
     <span
       role="img"
+      data-ball-motion={motionId}
       aria-label={label}
       className={cn(
-        "relative inline-flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-black/25 dark:ring-white/30",
+        "relative inline-flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-black/25 motion-safe:transition-opacity motion-safe:duration-200 dark:ring-white/30",
         potted && "opacity-25 saturate-0",
       )}
       style={{
@@ -68,31 +71,33 @@ export function BallIcon({
 export function BallTray({
   state,
   ids,
+  align = "start",
+  motion = false,
+  compact = false,
 }: {
   state: BilliardsState;
   ids: readonly number[];
+  align?: "start" | "end";
+  motion?: boolean;
+  compact?: boolean;
 }) {
-  const desktop = useDesktopLayout();
-  if (!desktop) {
-    const count = ids.filter(
-      (id) =>
-        (equipmentForState(state).id !== "chinese-eight" ||
-          ids.length > 8 ||
-          id !== 8) &&
-        !state.balls.find((ball) => ball.id === id)?.potted,
-    ).length;
-    return (
-      <span className="text-muted-foreground text-xs">
-        <Plural value={count} one="剩余 # 球" other="剩余 # 球" />
-      </span>
-    );
-  }
   return (
-    <span className="inline-flex items-center gap-0.5">
+    <span
+      className={cn(
+        compact
+          ? "billiards-target-tray"
+          : "inline-flex min-w-0 flex-wrap items-center gap-1",
+        align === "end" && "justify-end",
+      )}
+      style={
+        compact ? ({ "--ball-count": ids.length } as CSSProperties) : undefined
+      }
+    >
       {ids.map((id) => (
         <BallIcon
           key={id}
           id={id}
+          motionId={motion ? String(id) : undefined}
           equipment={equipmentForState(state).id}
           potted={state.balls.find((ball) => ball.id === id)?.potted ?? false}
         />

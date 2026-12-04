@@ -16,6 +16,7 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
+import { Spinner } from "~/components/ui/spinner";
 import { describeError } from "~/lib/errors";
 import { useSettingsStore } from "~/store/settings";
 
@@ -210,9 +211,7 @@ function SlidingPuzzleGameContent() {
             <span className="text-success">
               <Trans comment="数字华容道全部数字已排列完成">已完成</Trans>
             </span>
-          ) : state.status === "loading" ? (
-            <Trans>正在读取进度</Trans>
-          ) : state.data.started ? (
+          ) : state.status === "loading" ? null : state.data.started ? (
             <Trans comment="数字华容道正在进行的挑战">挑战中</Trans>
           ) : (
             <Trans>移动开始计时</Trans>
@@ -282,12 +281,22 @@ function SlidingPuzzleGameContent() {
       )}
 
       <div className="sliding-puzzle-workspace app-scroll-safe-end">
-        <SlidingPuzzleBoard
-          key={state.data.id}
-          board={state.board}
-          disabled={disabled}
-          onMove={(tile) => playSound(store.move(tile))}
-        />
+        {state.status === "loading" ? (
+          <div
+            role="status"
+            className="text-muted-foreground flex h-full items-center justify-center gap-2 text-sm"
+          >
+            <Spinner />
+            <Trans>正在读取进度</Trans>
+          </div>
+        ) : (
+          <SlidingPuzzleBoard
+            key={state.data.id}
+            board={state.board}
+            disabled={disabled}
+            onMove={(tile) => playSound(store.move(tile))}
+          />
+        )}
       </div>
 
       <SlidingPuzzleHistory open={history} onOpenChange={setHistory} />

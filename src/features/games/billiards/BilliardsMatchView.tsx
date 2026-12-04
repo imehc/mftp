@@ -242,14 +242,6 @@ export function MatchView({
         match={match}
         aiThinking={aiThinking}
         desktop={desktop}
-        target={{
-          enabled:
-            activeIsLocal &&
-            !selectionReturning &&
-            (!selectionBusy || panel === "target"),
-          kind: selectionKind,
-          onKind: setSelectionKind,
-        }}
       />
       <BilliardsStageArea
         match={match}

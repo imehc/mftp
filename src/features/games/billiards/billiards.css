@@ -7,11 +7,84 @@
 }
 
 .billiards-score {
-  height: 3.5rem;
-  flex: 0 0 3.5rem;
-  padding-block: 0.25rem;
+  container-type: inline-size;
+  min-height: 3.5rem;
+  flex: 0 0 auto;
+  padding-block: 0.5rem;
   display: flex;
   align-items: center;
+}
+.billiards-target-tray {
+  display: grid;
+  min-width: 0;
+  width: calc(var(--ball-count) * 1.25rem + (var(--ball-count) - 1) * 0.25rem);
+  max-width: 100%;
+  grid-template-columns: repeat(var(--ball-count), minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(1px, 1cqw, 0.25rem);
+}
+.billiards-score:has(
+  [data-variant="snooker"],
+  [data-variant="nine-ball"],
+  [data-finished="true"]
+) {
+  min-height: 0;
+}
+.billiards-nine-targets .billiards-target-tray {
+  flex-shrink: 0;
+}
+/* 九球桌面空间足够时合并共有信息；窄屏仍由共享状态行保留双方归属。 */
+@media (min-width: 48rem) {
+  @container game-toolbar (min-width: 44rem) {
+    .billiards-nine-display {
+      grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+      column-gap: 0.75rem;
+    }
+    .billiards-nine-display > [data-player-side="opponent"] {
+      grid-column: 4;
+      grid-row: 1;
+    }
+    .billiards-nine-display > [data-match-details] {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+}
+.billiards-group-short,
+.billiards-stat-short {
+  display: none;
+}
+@container game-toolbar (max-width: 20rem) {
+  .billiards-group-name {
+    display: none;
+  }
+  .billiards-group-short {
+    display: inline;
+  }
+  .billiards-stat-short {
+    display: inline;
+  }
+  .billiards-stat-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .billiards-summary:not([data-variant="snooker"]) .billiards-stat-separator {
+    display: inline-block;
+    width: 0.25rem;
+    font-size: 0;
+  }
+}
+.billiards-target-tray > [role="img"] {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
 }
 .billiards-actions {
   container-type: inline-size;
@@ -84,12 +157,17 @@
 .billiards-game[data-landscape="true"] .billiards-target {
   flex-direction: column;
 }
-.billiards-game[data-landscape="true"] .billiards-summary > div {
+.billiards-game[data-landscape="true"]
+  .billiards-summary:not([data-match])
+  > div {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
-.billiards-game[data-landscape="true"] .billiards-summary > div > div {
+.billiards-game[data-landscape="true"]
+  .billiards-summary:not([data-match])
+  > div
+  > div {
   align-items: center;
 }
 /* 对局在横屏也保留水平双方状态，练习模式继续使用原来的侧栏。 */
@@ -97,14 +175,10 @@
   grid-column: 2;
   grid-row: 2;
   max-width: none;
-  height: 3.5rem;
-  padding: 0.25rem 0.75rem;
+  height: auto;
+  padding: 0.5rem 0.75rem;
 }
-.billiards-game[data-landscape="true"] .billiards-summary[data-match] > div {
-  display: grid;
-  flex-direction: row;
-  gap: 0.5rem;
-}
+
 .billiards-game[data-landscape="true"]:has([data-match]) .billiards-stage {
   grid-row: 3 / -1;
 }

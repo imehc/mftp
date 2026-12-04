@@ -38,7 +38,7 @@ msgstr "{0, plural, one {# message} other {# messages}}"
 #. placeholder {0}: state.data.offset + state.data.cursor
 #: src/features/games/magic-cube/MagicCubeDialogs.tsx:68
 #: src/features/games/magic-cube/MagicCubeGame.tsx:332
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:227
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:226
 msgid "{0, plural, other {# 步}}"
 msgstr "{0, plural, one {# move} other {# moves}}"
 
@@ -62,7 +62,7 @@ msgid "{compactPlayerName}·{compactColorName}"
 msgstr "{compactPlayerName}·{compactColorName}"
 
 #: src/features/games/billiards/BilliardsInfo.tsx:107
-#: src/features/games/billiards/BilliardsScore.tsx:156
+#: src/features/games/billiards/BilliardsScore.tsx:161
 msgid "{consecutiveFouls, plural, one {连续犯规 # 次} other {连续犯规 # 次}}"
 msgstr "{consecutiveFouls, plural, one {# consecutive foul} other {# consecutive fouls}}"
 
@@ -74,10 +74,6 @@ msgstr "{coordinate}, {contents}"
 #: src/features/poetry/components/CollectionManagement.tsx:56
 msgid "{count, plural, one {# 篇} other {# 篇}}"
 msgstr "{count, plural, one {# poem} other {# poems}}"
-
-#: src/features/games/billiards/BilliardsScore.tsx:86
-msgid "{count, plural, one {剩余 # 球} other {剩余 # 球}}"
-msgstr "{count, plural, one {# ball left} other {# balls left}}"
 
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:209
 msgid "{cpuCoreCount, plural, one {# 核} other {# 核}}"
@@ -121,11 +117,11 @@ msgstr "{hours, plural, one {# hour} other {# hours}}"
 msgid "{hours, plural, one {# 小时前} other {# 小时前}}"
 msgstr "{hours, plural, one {# hour ago} other {# hours ago}}"
 
-#: src/features/games/billiards/BilliardsScore.tsx:35
+#: src/features/games/billiards/BilliardsScore.tsx:37
 msgid "{id} 号球，已进球"
 msgstr "Ball {id}, potted"
 
-#: src/features/games/billiards/BilliardsScore.tsx:36
+#: src/features/games/billiards/BilliardsScore.tsx:38
 msgid "{id} 号球，未进球"
 msgstr "Ball {id}, remaining"
 
@@ -163,17 +159,17 @@ msgid "{minutes, plural, one {# 分钟前} other {# 分钟前}}"
 msgstr "{minutes, plural, one {# minute ago} other {# minutes ago}}"
 
 #: src/features/games/engine/BoardModeMenu.tsx:183
-#: src/features/games/reversi/ReversiMatch.tsx:198
+#: src/features/games/reversi/ReversiMatch.tsx:215
 msgid "{moveCount, plural, one {# 手} other {# 手}}"
 msgstr "{moveCount, plural, one {# move} other {# moves}}"
 
-#: src/features/games/go/GoMatch.tsx:263
+#: src/features/games/go/GoMatch.tsx:287
 #: src/features/games/gomoku/GomokuMatch.tsx:218
 #: src/features/games/xiangqi/XiangqiMatch.tsx:256
 msgid "{moveCount, plural, one {共 # 手} other {共 # 手}}"
 msgstr "{moveCount, plural, one {# move total} other {# moves total}}"
 
-#: src/features/games/go/GoMatch.tsx:187
+#: src/features/games/go/GoMatch.tsx:190
 #: src/features/games/gomoku/GomokuMatch.tsx:169
 #: src/features/games/xiangqi/XiangqiMatch.tsx:175
 msgid "{moveNumber, plural, one {第 # 手} other {第 # 手}}"
@@ -265,8 +261,17 @@ msgstr "Re-rack proposed by {proposer}. Decision for {decisionSeat}: accept or c
 msgid "{redCount, plural, one {剩余 # 颗红球} other {剩余 # 颗红球}}"
 msgstr "{redCount, plural, one {# red left} other {# reds left}}"
 
+#: src/features/games/billiards/BilliardsGroupLabel.tsx:50
+msgid "{remaining, plural, one {剩余 # 球} other {剩余 # 球}}"
+msgstr "{remaining, plural, one {# left} other {# left}}"
+
+#. 九球台面上双方共用的剩余球数，不属于任意玩家；后接完整剩余球列
+#: src/features/games/billiards/BilliardsTargets.tsx:40
+msgid "{remaining, plural, one {台面剩余 # 球} other {台面剩余 # 球}}"
+msgstr "{remaining, plural, one {Table: # left} other {Table: # left}}"
+
 #: src/features/games/billiards/BilliardsInfo.tsx:57
-#: src/features/games/billiards/BilliardsScoreBar.tsx:85
+#: src/features/games/billiards/BilliardsScoreBar.tsx:83
 msgid "{remainingBallCount, plural, one {剩余 # 球} other {剩余 # 球}}"
 msgstr "{remainingBallCount, plural, one {# ball remaining} other {# balls remaining}}"
 
@@ -315,7 +320,8 @@ msgstr "The break by {shooter} did not meet the three-ball requirement. Decision
 msgid "{shotCount, plural, one {# 杆} other {# 杆}}"
 msgstr "{shotCount, plural, one {# shot} other {# shots}}"
 
-#: src/features/games/billiards/BilliardsScoreBar.tsx:64
+#: src/features/games/billiards/BilliardsMatchScore.tsx:104
+#: src/features/games/billiards/BilliardsScoreBar.tsx:62
 msgid "{shotCount, plural, one {共 # 杆} other {共 # 杆}}"
 msgstr "{shotCount, plural, one {# shot total} other {# shots total}}"
 
@@ -323,8 +329,8 @@ msgstr "{shotCount, plural, one {# shot total} other {# shots total}}"
 msgid "{shotCount, plural, one {总杆数 #} other {总杆数 #}}"
 msgstr "{shotCount, plural, one {Total shots: #} other {Total shots: #}}"
 
-#: src/features/games/billiards/BilliardsMatchScore.tsx:77
-#: src/features/games/billiards/BilliardsScoreBar.tsx:76
+#: src/features/games/billiards/BilliardsMatchScore.tsx:110
+#: src/features/games/billiards/BilliardsScoreBar.tsx:74
 msgid "{shotNumber, plural, one {第 # 杆} other {第 # 杆}}"
 msgstr "{shotNumber, plural, one {Shot #} other {Shot #}}"
 
@@ -389,7 +395,7 @@ msgstr "{value}×{value}"
 msgid "{version} · 当前 {currentVersion}"
 msgstr "{version} · current {currentVersion}"
 
-#: src/features/games/billiards/BilliardsScoreBar.tsx:58
+#: src/features/games/billiards/BilliardsScoreBar.tsx:56
 msgid "{winnerSeatLabel} 获胜"
 msgstr "{winnerSeatLabel} wins"
 
@@ -780,7 +786,7 @@ msgstr "3D cube. Drag a tile to turn a layer, drag empty space to orbit, and scr
 msgid "上一个"
 msgstr "Previous"
 
-#: src/features/games/go/GoMatch.tsx:214
+#: src/features/games/go/GoMatch.tsx:237
 msgid "上一手已停手：再停一手即终局，落子则重新计数"
 msgstr "The last move was a pass: pass again to end the game, or play to reset the count"
 
@@ -1028,7 +1034,7 @@ msgstr "Connection to the opponent was lost."
 #: src/features/games/engine/GameSessionNotice.tsx:98
 #: src/features/games/engine/GameSessionNotice.tsx:125
 #: src/features/games/magic-cube/MagicCubeGame.tsx:382
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:275
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:274
 msgid "丢弃存档"
 msgstr "Discard save"
 
@@ -1037,7 +1043,7 @@ msgstr "Discard save"
 msgid "丢弃对局存档？"
 msgstr "Discard this saved game?"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:304
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:313
 msgid "丢弃数字华容道存档？"
 msgstr "Discard the saved sliding puzzle?"
 
@@ -1071,7 +1077,7 @@ msgstr "Chinese Chess"
 msgid "中国象棋房间"
 msgstr "Chinese chess room"
 
-#: src/features/games/xiangqi/XiangqiStage.tsx:523
+#: src/features/games/xiangqi/XiangqiStage.tsx:530
 msgid "中国象棋棋盘"
 msgstr "Chinese chess board"
 
@@ -1431,7 +1437,7 @@ msgstr "You"
 
 #: src/features/games/chess/ChessMatch.tsx:248
 #: src/features/games/engine/BoardMatchLayout.tsx:77
-#: src/features/games/reversi/ReversiMatch.tsx:162
+#: src/features/games/reversi/ReversiMatch.tsx:179
 msgid "你执白"
 msgstr "You play white"
 
@@ -1444,7 +1450,7 @@ msgstr "You play red"
 #: src/features/games/engine/BoardMatchLayout.tsx:72
 #: src/features/games/engine/BoardMatchLayout.tsx:75
 #: src/features/games/junqi/JunqiToolbar.tsx:92
-#: src/features/games/reversi/ReversiMatch.tsx:160
+#: src/features/games/reversi/ReversiMatch.tsx:177
 msgid "你执黑"
 msgstr "You play black"
 
@@ -1483,7 +1489,7 @@ msgstr "Review the latest version"
 #: src/features/games/magic-cube/MagicCubeDialogs.tsx:59
 #: src/features/games/magic-cube/MagicCubeGame.tsx:339
 #: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:63
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:234
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:233
 msgid "使用过撤销"
 msgstr "Undo used"
 
@@ -1598,7 +1604,7 @@ msgstr "Modified Date"
 msgid "修改时间"
 msgstr "Modified Time"
 
-#: src/features/games/go/GoMatch.tsx:232
+#: src/features/games/go/GoMatch.tsx:255
 msgid "停一手"
 msgstr "Pass"
 
@@ -1732,8 +1738,19 @@ msgstr "Fullscreen"
 msgid "全文索引"
 msgstr "Full-text index"
 
-#: src/features/games/billiards/BilliardsMatchScore.tsx:40
-#: src/features/games/billiards/BilliardsScore.tsx:164
+#. 八球分组名称，后接剩余球数
+#: src/features/games/billiards/BilliardsGroupLabel.tsx:24
+msgid "全色"
+msgstr "Solids"
+
+#. 窄屏组别缩写，英文用 Sol，后接剩余球数
+#: src/features/games/billiards/BilliardsGroupLabel.tsx:31
+msgctxt "窄屏八球分组"
+msgid "全色"
+msgstr "Sol"
+
+#: src/features/games/billiards/BilliardsGroupLabel.tsx:49
+#: src/features/games/billiards/BilliardsScore.tsx:169
 msgid "全色球"
 msgstr "Solids"
 
@@ -1945,7 +1962,7 @@ msgstr "Invalid content, cannot decode"
 
 #: src/features/games/billiards/BilliardsActionsBar.tsx:63
 #: src/features/games/engine/GameResultBar.tsx:84
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:197
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:198
 msgid "再来一局"
 msgstr "One more game"
 
@@ -2706,7 +2723,7 @@ msgstr "Both sides are visible. Deploy your pieces to start."
 msgid "发现上次的对局存档，是否继续？"
 msgstr "A saved game was found. Would you like to continue?"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:239
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:238
 msgid "发现上次的数字华容道进度，是否继续？"
 msgstr "You have a saved sliding puzzle. Continue where you left off?"
 
@@ -2755,11 +2772,11 @@ msgstr "Send request"
 #: src/features/games/engine/GameRestoreDialog.tsx:84
 #: src/features/games/engine/GameSessionNotice.tsx:118
 #: src/features/games/engine/online/OnlineLobby.tsx:382
-#: src/features/games/junqi/JunqiMatchView.tsx:269
-#: src/features/games/junqi/JunqiMatchView.tsx:303
+#: src/features/games/junqi/JunqiMatchView.tsx:270
+#: src/features/games/junqi/JunqiMatchView.tsx:304
 #: src/features/games/junqi/JunqiUndoDialog.tsx:58
 #: src/features/games/magic-cube/MagicCubeGame.tsx:503
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:323
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:332
 #: src/features/lan-transfer/LanConfirmDialog.tsx:45
 #: src/features/lan-transfer/LanShareDialog.tsx:153
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:416
@@ -2920,7 +2937,7 @@ msgstr "Legal move"
 msgid "可选"
 msgstr "Optional"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:303
+#: src/features/games/junqi/render/JunqiStage.tsx:314
 msgid "可选位置"
 msgstr "Available destination"
 
@@ -3596,8 +3613,8 @@ msgstr "Appearance and language"
 msgid "大小"
 msgstr "Size"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:149
-#: src/features/games/junqi/render/JunqiStage.tsx:295
+#: src/features/games/junqi/render/JunqiStage.tsx:160
+#: src/features/games/junqi/render/JunqiStage.tsx:306
 msgid "大本营"
 msgstr "HQ"
 
@@ -3818,7 +3835,7 @@ msgstr "The game has not been saved successfully. Please retry. The latest progr
 msgid "对局数据不一致，连接已停止。"
 msgstr "Game data is inconsistent. The connection has stopped."
 
-#: src/features/games/billiards/BilliardsScoreBar.tsx:60
+#: src/features/games/billiards/BilliardsScoreBar.tsx:58
 msgid "对局结束"
 msgstr "Match over"
 
@@ -4025,7 +4042,7 @@ msgstr "General captured"
 msgid "将数字按顺序排列，空位留在右下角。"
 msgstr "Arrange the numbers in order, with the empty space at the bottom right."
 
-#: src/features/games/junqi/JunqiMatchView.tsx:298
+#: src/features/games/junqi/JunqiMatchView.tsx:299
 msgid "将替换当前己方阵型，对方阵型保持不变。"
 msgstr "Your current deployment will be replaced. Your opponent’s deployment will stay the same."
 
@@ -4346,7 +4363,7 @@ msgstr "Installed {toLocaleStringValue3} items, about 14MB"
 
 #. 数字华容道全部数字已排列完成
 #: src/features/about/ResetBoundary.tsx:148
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:211
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:212
 #: src/features/todo/TodoTool.tsx:152
 #: src/features/transfers/TransferDock.tsx:175
 msgid "已完成"
@@ -4630,7 +4647,7 @@ msgstr "Start"
 msgid "开始对局"
 msgstr "Start match"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:308
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:317
 msgid "开始新的数字华容道？"
 msgstr "Start a new sliding puzzle?"
 
@@ -4784,7 +4801,7 @@ msgstr "Showing the 500 most recent saved summaries."
 msgid "当前未保留执行详情，历史摘要仍可查看。"
 msgstr "Execution details are no longer available here. The saved summary is still accessible."
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:317
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:326
 msgid "当前棋盘进度和移动记录将被替换，无法恢复。"
 msgstr "Your current board and move history will be replaced. This cannot be undone."
 
@@ -4957,7 +4974,7 @@ msgstr "Resume selection translation"
 msgid "恢复待办"
 msgstr "Restore todo"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:313
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:322
 msgid "恢复本局最初的打乱排列，用时与步数清零，当前移动记录无法恢复。"
 msgstr "Return to the original arrangement and reset time and moves. Your current move history will be lost."
 
@@ -4967,11 +4984,11 @@ msgstr "Restore the initial state"
 
 #. 联机棋局的操作按钮，向对方申请撤销最近的走棋
 #: src/features/games/chess/ChessMatch.tsx:261
-#: src/features/games/go/GoMatch.tsx:221
+#: src/features/games/go/GoMatch.tsx:244
 #: src/features/games/gomoku/GomokuMatch.tsx:194
 #: src/features/games/junqi/JunqiMatchView.tsx:201
 #: src/features/games/reversi/ReversiHelp.tsx:37
-#: src/features/games/reversi/ReversiMatch.tsx:172
+#: src/features/games/reversi/ReversiMatch.tsx:189
 #: src/features/games/xiangqi/XiangqiMatch.tsx:211
 msgid "悔棋"
 msgstr "Undo"
@@ -4992,7 +5009,7 @@ msgid "成功"
 msgstr "Success"
 
 #. 查看数字华容道完成成绩
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:160
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:161
 msgid "成绩记录"
 msgstr "Results"
 
@@ -5067,18 +5084,18 @@ msgstr "The selected page is hidden or unavailable on this platform. The app wil
 msgid "所需权限"
 msgstr "Permission required"
 
-#: src/features/games/billiards/notices.tsx:47
+#: src/features/games/billiards/notices.tsx:59
 msgid "手中球：可在全台放置母球"
 msgstr "Ball in hand: place the cue ball anywhere"
 
-#: src/features/games/billiards/notices.tsx:45
+#: src/features/games/billiards/notices.tsx:57
 msgid "手中球：在 D 区拖动母球放置"
 msgstr "Ball in hand: drag the cue ball within the D"
 
 #. 生成新的有解数字华容道棋盘
 #. 用合法转动打乱魔方并开始新挑战
 #: src/features/games/magic-cube/MagicCubeGame.tsx:302
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:198
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:199
 msgid "打乱"
 msgstr "Scramble"
 
@@ -5264,7 +5281,7 @@ msgstr "Press Space to start sorting, use the arrow keys to move, press Space to
 
 #. 数字华容道正在进行的挑战
 #: src/features/games/magic-cube/MagicCubeGame.tsx:318
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:216
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:215
 msgid "挑战中"
 msgstr "Challenge in progress"
 
@@ -5372,6 +5389,13 @@ msgstr "Recommended"
 #: src/features/games/billiards/BilliardsFoulFeedback.tsx:18
 msgid "提前打进黑八"
 msgstr "the eight ball was potted too early"
+
+#. 围棋已提掉的对方棋子数
+#. 围棋已提掉的对方棋子数
+#: src/features/games/go/GoMatch.tsx:203
+#: src/features/games/go/GoMatch.tsx:214
+msgid "提子 <0/>"
+msgstr "Captures <0/>"
 
 #: src/features/games/go/GoHelp.tsx:24
 msgid "提子与禁着"
@@ -5483,7 +5507,7 @@ msgstr "Revoke access"
 msgid "撤销授权？"
 msgstr "Revoke client access?"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:175
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:176
 msgid "撤销移动"
 msgstr "Undo move"
 
@@ -5586,11 +5610,11 @@ msgstr "Discard changes"
 msgid "放弃未保存的修改？"
 msgstr "Discard unsaved changes?"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:141
+#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:145
 msgid "数字 {tile}，第 {row} 行，第 {column} 列，不可移动"
 msgstr "Tile {tile}, row {row}, column {column}, cannot move"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:140
+#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:144
 msgid "数字 {tile}，第 {row} 行，第 {column} 列，可移动"
 msgstr "Tile {tile}, row {row}, column {column}, can move"
 
@@ -5600,7 +5624,7 @@ msgstr "Numbers increase from left to right and top to bottom. The last cell is 
 
 #. 小游戏名，滑动数字方块填入空位并排序
 #. 小游戏名，滑动数字方块填入空位并排序
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:106
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:107
 #: src/features/games/sliding-puzzle/SlidingPuzzleHelp.tsx:19
 #: src/features/home/entries.tsx:238
 msgid "数字华容道"
@@ -5614,7 +5638,7 @@ msgstr "The puzzle is complete, but the result has not been saved. Please retry.
 msgid "数字华容道成绩"
 msgstr "Sliding puzzle results"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:120
+#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:124
 msgid "数字华容道棋盘"
 msgstr "Sliding puzzle board"
 
@@ -6274,7 +6298,7 @@ msgid "月份"
 msgstr "Month"
 
 #: src/features/games/magic-cube/MagicCubeGame.tsx:328
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:223
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:222
 msgid "有效用时"
 msgstr "Active time"
 
@@ -6344,7 +6368,8 @@ msgstr "Unsaved text and images will be discarded. Your saved note will not be a
 msgid "未先碰到合法目标球"
 msgstr "the first contact was not a legal target ball"
 
-#: src/features/games/billiards/BilliardsScore.tsx:168
+#: src/features/games/billiards/BilliardsMatchScore.tsx:121
+#: src/features/games/billiards/BilliardsScore.tsx:173
 msgid "未分组"
 msgstr "Open table"
 
@@ -6433,7 +6458,7 @@ msgid "未授权"
 msgstr "Not allowed"
 
 #. 暗棋中对手尚未公开身份的棋子
-#: src/features/games/junqi/render/JunqiStage.tsx:290
+#: src/features/games/junqi/render/JunqiStage.tsx:301
 msgid "未知棋子"
 msgstr "Unknown piece"
 
@@ -6448,7 +6473,7 @@ msgid "未碰到任何球"
 msgstr "no ball contacted"
 
 #. 翻棋中尚未揭示身份和阵营的棋子
-#: src/features/games/junqi/render/JunqiStage.tsx:286
+#: src/features/games/junqi/render/JunqiStage.tsx:297
 msgid "未翻棋子"
 msgstr "Covered piece"
 
@@ -6560,6 +6585,11 @@ msgstr "The local rsync version is not supported. Version 3.1 or later is requir
 #: src/features/mcp/McpServiceBar.tsx:77
 msgid "本机服务"
 msgstr "Local service"
+
+#. 斯诺克刚完成一杆的得分
+#: src/features/games/billiards/notices.tsx:45
+msgid "本杆 +{points}"
+msgstr "This shot +{points}"
 
 #. 斯诺克漏击；player 是选择接打方式的人，offender 是重打者
 #: src/features/games/billiards/SnookerHud.tsx:116
@@ -6788,6 +6818,13 @@ msgstr "Detection failed"
 msgid "检测超时"
 msgstr "Detection timed out"
 
+#. 黑白棋当前拥有的棋子数量
+#. 黑白棋当前拥有的棋子数量
+#: src/features/games/reversi/ReversiMatch.tsx:138
+#: src/features/games/reversi/ReversiMatch.tsx:147
+msgid "棋子 <0/>"
+msgstr "Discs <0/>"
+
 #: src/features/games/go/GoHelp.tsx:26
 msgid "棋子没有气时被提走。不能自杀，也不能让盘面回到此前出现过的任一局面，因此单劫不能立即回提。"
 msgstr "Stones with no liberties are captured. Suicide is illegal and the board may not return to any earlier position, so a single ko cannot be retaken immediately."
@@ -6797,7 +6834,7 @@ msgid "棋子随机盖放，翻开后身份公开。首翻决定阵营，之后�
 msgstr "Pieces are shuffled face down. Revealing a piece makes its identity public, and the first reveal assigns sides. On each turn, reveal a piece or move one. Capture the enemy flag to win."
 
 #. 数字华容道棋盘的行数与列数
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:125
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:126
 msgid "棋盘"
 msgstr "Board"
 
@@ -6852,7 +6889,7 @@ msgstr "Board view"
 msgid "棕球"
 msgstr "Brown"
 
-#: src/features/games/xiangqi/XiangqiStage.tsx:521
+#: src/features/games/xiangqi/XiangqiStage.tsx:528
 msgid "楚 河"
 msgstr "楚 河"
 
@@ -6945,7 +6982,7 @@ msgid "正在准备朗读"
 msgstr "Preparing to read"
 
 #: src/features/games/chess/ChessStage.tsx:101
-#: src/features/games/junqi/render/JunqiStage.tsx:236
+#: src/features/games/junqi/render/JunqiStage.tsx:247
 msgid "正在准备棋盘…"
 msgstr "Preparing the board…"
 
@@ -7180,7 +7217,7 @@ msgstr "Loading todos"
 msgid "正在读取执行详情…"
 msgstr "Loading execution details…"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:214
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:290
 msgid "正在读取进度"
 msgstr "Loading progress"
 
@@ -7289,7 +7326,7 @@ msgstr "Each side has 25 pieces. Place the flag in headquarters, mines in the ba
 msgid "每日一诗"
 msgstr "Daily poem"
 
-#: src/features/games/xiangqi/XiangqiStage.tsx:522
+#: src/features/games/xiangqi/XiangqiStage.tsx:529
 msgid "汉 界"
 msgstr "汉 界"
 
@@ -7499,10 +7536,11 @@ msgid "添加转义"
 msgstr "Escape"
 
 #: src/features/games/billiards/BilliardsModeMenu.tsx:40
+#: src/features/games/billiards/BilliardsTargets.tsx:36
 msgid "清台"
 msgstr "Cleared"
 
-#: src/features/games/billiards/BilliardsScoreBar.tsx:56
+#: src/features/games/billiards/BilliardsScoreBar.tsx:54
 msgid "清台完成！"
 msgstr "Table cleared!"
 
@@ -7731,10 +7769,16 @@ msgstr "Special"
 msgid "特殊走法"
 msgstr "Special moves"
 
-#. 九球玩家连续犯规次数，foulCount 为次数。
-#: src/features/games/billiards/BilliardsMatchScore.tsx:34
-msgid "犯规 {foulCount}"
-msgstr "Fouls {foulCount}"
+#. 九球连续犯规计数，三次连续犯规判负。
+#: src/features/games/billiards/BilliardsMatchScore.tsx:36
+msgid "犯规 {foulCount}/3"
+msgstr "Fouls {foulCount}/3"
+
+#. 九球状态栏的紧凑连续犯规计数；英文 F 表示 Fouls，完整语义由隐藏文字提供
+#: src/features/games/billiards/BilliardsMatchScore.tsx:41
+msgctxt "窄屏九球犯规"
+msgid "犯规 {foulCount}/3"
+msgstr "F {foulCount}/3"
 
 #. 台球上一杆犯规，旧存档未记录犯规者
 #: src/features/games/billiards/BilliardsFoulFeedback.tsx:59
@@ -7962,7 +8006,7 @@ msgstr "Computer matches always show your perspective. The computer acts only on
 msgid "电脑思考中"
 msgstr "Computer is thinking"
 
-#: src/features/games/billiards/BilliardsScore.tsx:151
+#: src/features/games/billiards/BilliardsScore.tsx:156
 #: src/features/games/billiards/SnookerHud.tsx:51
 msgid "电脑思考中…"
 msgstr "Computer is thinking..."
@@ -8044,6 +8088,13 @@ msgstr "The folder is missing required poetry sources"
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:91
 msgid "目录操作"
 msgstr "Directory actions"
+
+#. 九球必须首先击中的最小编号球
+#. 八球清完本组之后，下一目标为黑八
+#: src/features/games/billiards/BilliardsTargets.tsx:32
+#: src/features/games/billiards/BilliardsTargets.tsx:116
+msgid "目标"
+msgstr "Target"
 
 #: src/features/media-compress/resize/ImageResizePanel.tsx:241
 msgid "目标最大边长"
@@ -8136,7 +8187,7 @@ msgstr "Delete shared directory “{pendingName}”?"
 #: src/features/games/engine/GameHistory.tsx:93
 #: src/features/games/engine/GameRestoreDialog.tsx:93
 #: src/features/games/magic-cube/MagicCubeGame.tsx:512
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:332
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:341
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:232
 msgid "确认"
 msgstr "Confirm"
@@ -8269,7 +8320,7 @@ msgstr "Move"
 msgid "移动到第 {position} 项"
 msgstr "Moved to position {position}"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:218
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:217
 msgid "移动开始计时"
 msgstr "Move to start timing"
 
@@ -8322,11 +8373,11 @@ msgstr "Install later"
 msgid "稍后重启"
 msgstr "Restart later"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:296
+#: src/features/games/junqi/render/JunqiStage.tsx:307
 msgid "空位"
 msgstr "Empty space"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:138
+#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:142
 msgid "空位，第 {row} 行，第 {column} 列"
 msgstr "Empty space, row {row}, column {column}"
 
@@ -8407,7 +8458,7 @@ msgstr "Paragraph {paragraph} / {paragraphCount}"
 msgid "第 {resultLine} 行第 {resultColumn} 列附近有语法错误"
 msgstr "Syntax error near line {resultLine}, column {resultColumn}"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:282
+#: src/features/games/junqi/render/JunqiStage.tsx:293
 msgid "第 {row} 行第 {column} 列"
 msgstr "Row {row}, column {column}"
 
@@ -8417,8 +8468,8 @@ msgstr "Timing starts with your first valid move. Each tile slide counts as one 
 
 #: src/features/games/chess/ChessMatch.tsx:227
 #: src/features/games/chess/ChessMatch.tsx:287
-#: src/features/games/reversi/ReversiMatch.tsx:141
-#: src/features/games/reversi/ReversiMatch.tsx:186
+#: src/features/games/reversi/ReversiMatch.tsx:158
+#: src/features/games/reversi/ReversiMatch.tsx:203
 msgid "等待协商结果…"
 msgstr "Waiting for a response…"
 
@@ -8435,7 +8486,7 @@ msgstr "Waiting for an opponent..."
 msgid "等待对方…"
 msgstr "Waiting for opponent..."
 
-#: src/features/games/go/GoMatch.tsx:204
+#: src/features/games/go/GoMatch.tsx:227
 #: src/features/games/gomoku/GomokuMatch.tsx:182
 #: src/features/games/junqi/JunqiToolbar.tsx:67
 #: src/features/games/junqi/JunqiToolbar.tsx:143
@@ -8451,10 +8502,10 @@ msgstr "Timed out waiting for your opponent. Please create or join a room again.
 msgid "等待对方布阵"
 msgstr "Waiting for opponent’s setup"
 
-#: src/features/games/go/GoMatch.tsx:208
+#: src/features/games/go/GoMatch.tsx:231
 #: src/features/games/gomoku/GomokuMatch.tsx:186
-#: src/features/games/reversi/ReversiMatch.tsx:145
-#: src/features/games/reversi/ReversiMatch.tsx:190
+#: src/features/games/reversi/ReversiMatch.tsx:162
+#: src/features/games/reversi/ReversiMatch.tsx:207
 #: src/features/games/xiangqi/XiangqiMatch.tsx:203
 msgid "等待对方落子…"
 msgstr "Waiting for the opponent's move..."
@@ -8589,8 +8640,8 @@ msgid "红"
 msgstr "R"
 
 #: src/features/games/junqi/labels.tsx:126
-#: src/features/games/junqi/render/JunqiStage.tsx:290
-#: src/features/games/junqi/render/JunqiStage.tsx:291
+#: src/features/games/junqi/render/JunqiStage.tsx:301
+#: src/features/games/junqi/render/JunqiStage.tsx:302
 #: src/features/games/xiangqi/labels.tsx:43
 msgid "红方"
 msgstr "Red"
@@ -9023,7 +9074,7 @@ msgstr "Clear the table freely"
 msgid "自由球"
 msgstr "Free ball"
 
-#: src/features/games/billiards/notices.tsx:50
+#: src/features/games/billiards/notices.tsx:62
 msgid "自由球：拖动母球放置"
 msgstr "Ball in hand: drag the cue ball to place it"
 
@@ -9042,8 +9093,19 @@ msgstr "Keep at least one item"
 msgid "至少修改其中一个名称。"
 msgstr "Change at least one name."
 
-#: src/features/games/billiards/BilliardsMatchScore.tsx:42
-#: src/features/games/billiards/BilliardsScore.tsx:166
+#. 八球分组名称，后接剩余球数
+#: src/features/games/billiards/BilliardsGroupLabel.tsx:26
+msgid "花色"
+msgstr "Stripes"
+
+#. 窄屏组别缩写，英文用 Str，后接剩余球数
+#: src/features/games/billiards/BilliardsGroupLabel.tsx:38
+msgctxt "窄屏八球分组"
+msgid "花色"
+msgstr "Str"
+
+#: src/features/games/billiards/BilliardsGroupLabel.tsx:49
+#: src/features/games/billiards/BilliardsScore.tsx:171
 msgid "花色球"
 msgstr "Stripes"
 
@@ -9075,8 +9137,8 @@ msgstr "Placing and flipping"
 msgid "蓝球"
 msgstr "Blue"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:148
-#: src/features/games/junqi/render/JunqiStage.tsx:293
+#: src/features/games/junqi/render/JunqiStage.tsx:159
+#: src/features/games/junqi/render/JunqiStage.tsx:304
 msgid "行营"
 msgstr "Camp"
 
@@ -9175,17 +9237,17 @@ msgstr "Authentication"
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:51
 #: src/features/games/billiards/BilliardsMatchHeader.tsx:79
 #: src/features/games/junqi/JunqiMatchView.tsx:189
-#: src/features/games/junqi/JunqiMatchView.tsx:275
+#: src/features/games/junqi/JunqiMatchView.tsx:276
 #: src/features/games/junqi/labels.tsx:117
 msgid "认输"
 msgstr "Concede"
 
-#: src/features/games/junqi/JunqiMatchView.tsx:264
+#: src/features/games/junqi/JunqiMatchView.tsx:265
 msgid "认输后对方获胜，本局将结束。"
 msgstr "Conceding ends the game and awards the win to your opponent."
 
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:40
-#: src/features/games/junqi/JunqiMatchView.tsx:261
+#: src/features/games/junqi/JunqiMatchView.tsx:262
 msgid "认输本局？"
 msgstr "Concede this frame?"
 
@@ -9817,7 +9879,7 @@ msgstr "Turning and viewing"
 msgid "转动开始计时"
 msgstr "Turn to start the timer"
 
-#: src/features/games/reversi/ReversiMatch.tsx:192
+#: src/features/games/reversi/ReversiMatch.tsx:209
 msgid "轮到 {currentPlayer}"
 msgstr "{currentPlayer} to play"
 
@@ -9825,7 +9887,7 @@ msgstr "{currentPlayer} to play"
 msgid "轮到 {player}"
 msgstr "{player} to play"
 
-#: src/features/games/go/GoMatch.tsx:177
+#: src/features/games/go/GoMatch.tsx:180
 #: src/features/games/gomoku/GomokuMatch.tsx:159
 msgid "轮到 {seatNameValue}"
 msgstr "{seatNameValue}'s turn"
@@ -10437,7 +10499,7 @@ msgstr "Collecting…"
 msgid "重做"
 msgstr "Redo"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:184
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:185
 msgid "重做移动"
 msgstr "Redo move"
 
@@ -10508,11 +10570,11 @@ msgid "重新开始对局？"
 msgstr "Restart the match?"
 
 #. 恢复数字华容道本局最初排列并清零计时计步
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:149
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:150
 msgid "重新开始本局"
 msgstr "Restart puzzle"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:306
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:315
 msgid "重新开始本局？"
 msgstr "Restart this puzzle?"
 
@@ -10572,7 +10634,7 @@ msgstr "Reload file"
 msgid "重新读取 MCP 设置"
 msgstr "Reload MCP settings"
 
-#: src/features/games/junqi/JunqiMatchView.tsx:295
+#: src/features/games/junqi/JunqiMatchView.tsx:296
 msgid "重新随机布阵？"
 msgstr "Randomize deployment again?"
 
@@ -10625,10 +10687,10 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:145
 #: src/features/games/billiards/BilliardsGame.tsx:124
 #: src/features/games/engine/GameSessionNotice.tsx:87
-#: src/features/games/junqi/render/JunqiStage.tsx:208
+#: src/features/games/junqi/render/JunqiStage.tsx:219
 #: src/features/games/magic-cube/MagicCubeGame.tsx:372
 #: src/features/games/reversi/ReversiStage.tsx:65
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:265
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:264
 #: src/features/lan-transfer/LanTransferTool.tsx:88
 #: src/features/poetry/components/CollectionManagement.tsx:122
 #: src/features/poetry/components/PoemList.tsx:152
@@ -10724,7 +10786,7 @@ msgstr "Junqi is also known as army chess. Both sides are visible in this mode; 
 msgid "陆战棋房间"
 msgstr "Land Battle Chess room"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:242
+#: src/features/games/junqi/render/JunqiStage.tsx:253
 msgid "陆战棋棋盘"
 msgstr "Junqi board"
 
@@ -10749,7 +10811,7 @@ msgstr "Hide face labels"
 msgid "随机"
 msgstr "Random"
 
-#: src/features/games/junqi/JunqiMatchView.tsx:313
+#: src/features/games/junqi/JunqiMatchView.tsx:314
 #: src/features/games/junqi/JunqiToolbar.tsx:126
 msgid "随机布阵"
 msgstr "Randomize"
@@ -10914,7 +10976,7 @@ msgid "黑"
 msgstr "B"
 
 #. 黑白棋终局计分，黑白分别为棋子数量
-#: src/features/games/reversi/ReversiMatch.tsx:219
+#: src/features/games/reversi/ReversiMatch.tsx:236
 msgid "黑 {black} : 白 {white}"
 msgstr "Black {black} : White {white}"
 
@@ -10927,15 +10989,15 @@ msgstr "Black {black} / White {white}"
 msgid "黑 {black} 子 · 白 {white} 子 + 贴目 {KOMI} = {whiteWithKomi}"
 msgstr "Black {black} · White {white} + {KOMI} komi = {whiteWithKomi}"
 
-#: src/features/games/billiards/notices.tsx:58
+#: src/features/games/billiards/notices.tsx:70
 msgid "黑八已重置"
 msgstr "8-ball re-spotted"
 
 #: src/features/games/chess/ChessStage.tsx:134
 #: src/features/games/chess/labels.tsx:55
 #: src/features/games/junqi/labels.tsx:126
-#: src/features/games/junqi/render/JunqiStage.tsx:290
-#: src/features/games/junqi/render/JunqiStage.tsx:291
+#: src/features/games/junqi/render/JunqiStage.tsx:301
+#: src/features/games/junqi/render/JunqiStage.tsx:302
 #: src/features/games/xiangqi/labels.tsx:48
 msgid "黑方"
 msgstr "Black"

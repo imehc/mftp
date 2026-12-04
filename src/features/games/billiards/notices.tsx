@@ -33,6 +33,18 @@ export function billiardsNotices(
       title: <FoulSummary feedback={feedback} mode={mode} />,
     });
   }
+  if (
+    state.variant === "snooker" &&
+    state.lastScore &&
+    state.lastScore.points > 0
+  ) {
+    const points = state.lastScore.points;
+    notices.push({
+      id: `score:${state.shotCount}`,
+      tone: "info",
+      title: <Trans comment="斯诺克刚完成一杆的得分">本杆 +{points}</Trans>,
+    });
+  }
   if (ballInHand) {
     const region =
       state.variant === "snooker" ? (state.placementRegion ?? "any") : "any";

@@ -14,18 +14,33 @@ export function GameMatchDisplay({
   players,
   metrics,
   statusActions,
+  details,
+  className,
 }: {
   players: GameToolbarPlayers;
   metrics?: ReactNode;
   statusActions?: ReactNode;
+  /** 双方共用的补充局面信息，默认另起一行，调用方可按容器合并。 */
+  details?: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 text-xs md:gap-2">
+    <div
+      className={cn(
+        "grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 text-xs md:gap-2",
+        className,
+      )}
+    >
       <PlayerCell side="local" players={players} actions={statusActions} />
       <div className="text-muted-foreground flex shrink-0 items-center justify-center gap-2 whitespace-nowrap tabular-nums">
         {metrics}
       </div>
       <PlayerCell side="opponent" players={players} actions={statusActions} />
+      {details ? (
+        <div data-match-details className="col-span-full min-w-0">
+          {details}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -51,24 +66,27 @@ function PlayerCell({
     >
       <span
         className={cn(
-          "shrink-0 truncate",
+          "max-w-[calc(100%-1.25rem)] min-w-0 shrink-0 truncate font-medium tabular-nums motion-safe:transition-colors motion-safe:duration-150 md:max-w-[calc(100%-1.5rem)]",
           side === "opponent" && "order-3",
-          players.active === side
-            ? "text-foreground font-medium"
-            : "text-muted-foreground",
+          players.active === side ? "text-foreground" : "text-muted-foreground",
         )}
       >
         {players[side]}
       </span>
-      {showActivity && players.activity ? (
-        <span
-          className={cn("min-w-0 truncate", side === "opponent" && "order-1")}
-          role="status"
-          aria-atomic="true"
-        >
-          {players.activity}
+      {/* 状态槽始终占据两侧剩余空间，思考图标显隐不挤压身份与计数。 */}
+      <span
+        className={cn(
+          "flex h-4 min-w-4 flex-1 items-center motion-safe:transition-opacity motion-safe:duration-150",
+          side === "opponent" && "order-1 justify-end",
+          !(showActivity && players.activity) && "opacity-0",
+        )}
+        role="status"
+        aria-atomic="true"
+      >
+        <span className="truncate">
+          {showActivity ? players.activity : null}
         </span>
-      ) : null}
+      </span>
       {showActivity && actions ? (
         <div
           className={cn(

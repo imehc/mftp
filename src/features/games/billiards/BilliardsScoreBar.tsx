@@ -7,24 +7,18 @@ import { GameDisplayBar } from "../engine/GameToolbar";
 import type { BilliardsMatchContext } from "./billiards-match-view-types";
 import { BilliardsMatchScore } from "./BilliardsMatchScore";
 import { BallTray, seatName } from "./BilliardsScore";
+import { BilliardsTargets } from "./BilliardsTargets";
 
 export function BilliardsScoreBar({
   match,
   aiThinking,
   desktop,
-  target,
 }: {
   match: BilliardsMatchContext;
   /** AI 回合进行中：对应座位徽章显示旋转指示。 */
   aiThinking: boolean;
   /** 桌面端才在练习分支展示球托盘，移动端由球桌自身表达。 */
   desktop: boolean;
-  /** 斯诺克目标球选择器；enabled 由调用方按选择态与面板态算好。 */
-  target: {
-    enabled: boolean;
-    kind: "color" | "free";
-    onKind(kind: "color" | "free"): void;
-  };
 }) {
   const { mode, state, snapshot } = match;
   const remaining = state.balls.filter(
@@ -36,12 +30,16 @@ export function BilliardsScoreBar({
   if (mode.kind !== "practice") {
     return (
       <GameDisplayBar className="billiards-score text-xs">
-        <div className="billiards-summary w-full min-w-0" data-match>
-          <BilliardsMatchScore
-            match={match}
-            aiThinking={aiThinking}
-            target={target}
-          />
+        <div
+          className="billiards-summary flex w-full min-w-0 flex-col gap-1"
+          data-match
+          data-variant={state.variant}
+          data-finished={state.finished}
+        >
+          <BilliardsMatchScore match={match} aiThinking={aiThinking} />
+          {state.variant === "eight-ball" && !state.finished && (
+            <BilliardsTargets state={state} />
+          )}
         </div>
       </GameDisplayBar>
     );
