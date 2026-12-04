@@ -611,8 +611,19 @@ void mftp_selection_install(SelectionCallback handler, const uint8_t *iconPNG,
   callback = handler;
   menuBarIcon = [[NSImage alloc]
       initWithData:[NSData dataWithBytes:iconPNG length:iconLength]];
-  menuBarIcon.size = NSMakeSize(18, 18);
-  menuBarIcon.template = NO;
+  // Keep the artwork's square canvas (21pt) with its wider top and bottom
+  // padding instead of squeezing it into a square: drive the height only and
+  // let the width follow the intrinsic aspect ratio.
+  NSSize natural = menuBarIcon.size;
+  const CGFloat menuBarIconHeight = 21;
+  menuBarIcon.size =
+      natural.height > 0
+          ? NSMakeSize(menuBarIconHeight * natural.width / natural.height,
+                       menuBarIconHeight)
+          : NSMakeSize(menuBarIconHeight, menuBarIconHeight);
+  // The status bar icon is a monochrome alpha mask, so let AppKit tint it for
+  // the current menu bar appearance instead of drawing its raw black pixels.
+  menuBarIcon.template = YES;
   reader = dispatch_queue_create("com.imehc.mftp.translation-selection",
                                  DISPATCH_QUEUE_SERIAL);
   if ([NSUserDefaults.standardUserDefaults objectForKey:fixedXKey] &&
