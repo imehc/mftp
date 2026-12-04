@@ -1,16 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { cn } from "cn";
-import { CheckCircle2, LoaderCircle, Pause, X, XCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { Button } from "~/components/ui/button";
 import { describeError } from "~/lib/errors";
 import { type TransferState, useTransfersStore } from "~/store/transfers";
 
 import { useDockOffsetStore } from "./dock-offset";
 import { createTransferActions } from "./transfer-actions";
-import { transferIcon } from "./transfer-icon";
-import { transferMetrics } from "./transfer-metrics";
+import { TransferControls } from "./TransferControls";
+import { TransferMetadata } from "./TransferMetadata";
+import { TransferProgress } from "./TransferProgress";
+import { TransferStatusIcon } from "./TransferStatusIcon";
 
 /** 成功后停留时长：够读完文件名和大小，又不至于挡视线。 */
 const SUCCESS_VISIBLE_MS = 2500;
@@ -114,6 +113,7 @@ export default function TransferDock() {
               key={item.id}
               transfer={item}
               onCancel={() => void actions.cancelTransfer(item)}
+              onTogglePause={() => void actions.togglePause(item)}
               onRetry={() => void actions.retryTransfer(item)}
               onDismiss={() => dismiss(item.id)}
             />
@@ -186,177 +186,39 @@ function DockItem({
   transfer,
   onCancel,
   onRetry,
+  onTogglePause,
   onDismiss,
 }: {
   transfer: TransferState;
   onCancel: () => void;
   onRetry: () => void;
+  onTogglePause: () => void;
   onDismiss: () => void;
 }) {
   const { t } = useLingui();
-  const metrics = transferMetrics(transfer);
-  const running = transfer.status === "running";
-  const succeeded = transfer.status === "success";
-  const failed = transfer.status === "error";
-  const cancelled = transfer.status === "cancelled";
-  const { icon: KindIcon, motion } = transferIcon(
-    transfer.kind,
-    running && !transfer.paused,
-  );
-  // 结束态换图标：失败复用操作图标会读成"还在执行"。
-  const StatusIcon = failed
-    ? XCircle
-    : cancelled
-      ? XCircle
-      : succeeded
-        ? CheckCircle2
-        : KindIcon;
   const errorText = transfer.controlError ?? transfer.error;
-  const metricsEta = metrics.eta;
   return (
     <div className="flex flex-col gap-1.5 px-3 py-2">
       <div className="flex items-center gap-2">
-        <StatusIcon
-          aria-hidden
-          className={cn(
-            "size-4 shrink-0",
-            succeeded && "animate-in zoom-in-50 text-primary duration-200",
-            failed && "text-destructive",
-            (cancelled || running) && "text-muted-foreground",
-            running &&
-              motion === "bob" &&
-              "motion-safe:animate-[transfer-icon-bob_1.2s_ease-in-out_infinite]",
-            running && motion === "spin" && "animate-spin",
-          )}
-        />
+        <TransferStatusIcon transfer={transfer} />
         <span className="min-w-0 flex-1 truncate text-sm font-medium">
           {transfer.label}
         </span>
-        {transfer.paused ? (
-          <Pause
-            aria-hidden
-            className="text-muted-foreground size-3.5 shrink-0"
-          />
-        ) : null}
-        {metrics.percent !== null ? (
-          <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
-            {metrics.percent}%
-          </span>
-        ) : null}
-        {running && transfer.cancellable !== false ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            density="adaptive"
-            className="shrink-0"
-            title={t`取消`}
-            aria-label={t`取消`}
-            onClick={onCancel}
-            disabled={transfer.cancelling || transfer.controlPending}
-          >
-            {transfer.cancelling ? (
-              <LoaderCircle className="animate-spin" />
-            ) : (
-              <X />
-            )}
-          </Button>
-        ) : failed ? (
-          <div className="flex shrink-0 items-center gap-0.5">
-            {transfer.retry ? (
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={onRetry}
-                disabled={transfer.retrying}
-              >
-                {transfer.retrying ? (
-                  <LoaderCircle
-                    className="animate-spin"
-                    data-icon="inline-start"
-                  />
-                ) : null}
-                <Trans>重试</Trans>
-              </Button>
-            ) : null}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              density="adaptive"
-              className="shrink-0"
-              title={t`关闭`}
-              aria-label={t`关闭`}
-              onClick={onDismiss}
-            >
-              <X />
-            </Button>
-          </div>
-        ) : (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            density="adaptive"
-            className="shrink-0"
-            title={t`关闭`}
-            aria-label={t`关闭`}
-            onClick={onDismiss}
-          >
-            <X />
-          </Button>
-        )}
+        <TransferControls
+          transfer={transfer}
+          onCancel={onCancel}
+          onTogglePause={onTogglePause}
+          onRetry={onRetry}
+          onDismiss={onDismiss}
+        />
       </div>
-      <DockProgress transfer={transfer} percent={metrics.percent} />
-      <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
-        <span
-          className={cn(
-            succeeded && "text-primary",
-            failed && "text-destructive",
-          )}
-        >
-          {transfer.phase}
-        </span>
-        {metrics.size ? <span>{metrics.size}</span> : null}
-        {metrics.speed ? <span>{metrics.speed}</span> : null}
-        {metrics.eta ? (
-          <span>
-            <Trans>剩余 {metricsEta}</Trans>
-          </span>
-        ) : null}
-      </div>
+      <TransferProgress transfer={transfer} />
+      <TransferMetadata transfer={transfer} />
       {errorText ? (
         <p role="alert" className="text-destructive text-xs wrap-break-word">
           {describeError(errorText, t)}
         </p>
       ) : null}
-    </div>
-  );
-}
-
-function DockProgress({
-  transfer,
-  percent,
-}: {
-  transfer: TransferState;
-  percent: number | null;
-}) {
-  const { t } = useLingui();
-  const running = transfer.status === "running";
-  return (
-    <div
-      role="progressbar"
-      aria-label={t`传输进度`}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent ?? undefined}
-      className="bg-muted relative h-1.5 w-full overflow-hidden rounded-full"
-    >
-      <div
-        className={cn(
-          "bg-primary relative h-full rounded-full transition-[width] duration-200 ease-out",
-          running && !transfer.paused && "transfer-progress-stripes",
-          percent === null && running && "w-full opacity-40",
-        )}
-        style={percent !== null ? { width: `${percent}%` } : undefined}
-      />
     </div>
   );
 }

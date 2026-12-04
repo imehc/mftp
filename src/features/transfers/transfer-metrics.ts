@@ -11,12 +11,20 @@ export function transferMetrics(progress: TransferState) {
     total > 0
       ? Math.min(100, Math.round((progress.transferred / total) * 100))
       : null;
-  const speed = progress.speed && progress.speed > 0 ? progress.speed : null;
+  const active =
+    progress.status === "running" &&
+    !progress.paused &&
+    !progress.controlPending &&
+    !progress.cancelling &&
+    !progress.stopping;
+  const speed =
+    active && progress.speed && progress.speed > 0 ? progress.speed : null;
   const eta =
     progress.status === "running" && !progress.paused && total > 0 && speed
       ? formatDuration((total - progress.transferred) / speed)
       : null;
   return {
+    active,
     percent,
     size:
       total > 0

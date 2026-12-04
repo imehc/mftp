@@ -428,7 +428,7 @@ msgid "AI 密钥"
 msgstr "AI keys"
 
 #. AI 凭据认证期间应用退到后台或密钥被修改，需回到前台重新操作。
-#: src/lib/errors/messages.ts:206
+#: src/lib/errors/messages.ts:210
 msgid "AI 密钥认证已失效，请返回应用后重试"
 msgstr "AI key authentication has expired. Return to the app and try again."
 
@@ -440,7 +440,7 @@ msgstr "The AI response completed without usable text"
 msgid "AI 已达到输出或推理预算上限，结果不完整"
 msgstr "The AI reached its output or reasoning budget. The result is incomplete."
 
-#: src/lib/errors/messages.ts:217
+#: src/lib/errors/messages.ts:221
 msgid "AI 数据库版本高于当前应用版本，请升级应用"
 msgstr "The AI database is newer than this app. Please update the app."
 
@@ -453,7 +453,7 @@ msgstr "The AI database is newer than this app. Please update the app."
 msgid "AI 服务"
 msgstr "AI Service"
 
-#: src/lib/errors/messages.ts:195
+#: src/lib/errors/messages.ts:199
 msgid "AI 服务名称须为 1–80 个字符，且不能包含控制字符"
 msgstr "AI service names must contain 1–80 characters and no control characters."
 
@@ -466,7 +466,7 @@ msgstr "AI service addresses"
 msgid "AI 服务地址不存在该接口，请检查地址与协议"
 msgstr "The AI service address has no such endpoint. Check the address and protocol."
 
-#: src/lib/errors/messages.ts:201
+#: src/lib/errors/messages.ts:205
 msgid "AI 服务地址无效"
 msgstr "Invalid AI service address"
 
@@ -495,7 +495,7 @@ msgstr "The AI service could not complete this request"
 msgid "AI 服务返回 HTTP 错误，请检查服务配置"
 msgstr "The AI service returned an HTTP error. Check the service configuration."
 
-#: src/lib/errors/messages.ts:215
+#: src/lib/errors/messages.ts:219
 msgid "AI 服务返回内容超出大小限制"
 msgstr "The AI service response exceeds the size limit"
 
@@ -514,7 +514,7 @@ msgstr "The AI service reported no generation progress for too long. This reques
 msgid "AI 模型"
 msgstr "AI models"
 
-#: src/lib/errors/messages.ts:211
+#: src/lib/errors/messages.ts:215
 msgid "AI 流式请求标识无效"
 msgstr "Invalid AI streaming request ID"
 
@@ -526,25 +526,25 @@ msgstr "AI generated"
 msgid "AI 生成及人工修订的诗词译文，不包含 API Key"
 msgstr "AI-generated and manually revised poetry translations, excluding API Keys"
 
-#: src/lib/errors/messages.ts:222
+#: src/lib/errors/messages.ts:226
 msgid "AI 翻译保存失败"
 msgstr "Failed to save the AI translation"
 
-#: src/lib/errors/messages.ts:210
+#: src/lib/errors/messages.ts:214
 msgid "AI 设置未保存，且密钥回滚失败"
 msgstr "AI settings were not saved, and restoring the previous key failed"
 
 #: src/features/export/sections.tsx:52
-#: src/lib/errors/messages.ts:296
+#: src/lib/errors/messages.ts:300
 msgid "AI 译文"
 msgstr "AI Translation"
 
 #. 阻止数据清理或退出排空的在途 AI 任务名称。
-#: src/lib/errors/messages.ts:273
+#: src/lib/errors/messages.ts:277
 msgid "AI 请求"
 msgstr "AI requests"
 
-#: src/lib/errors/messages.ts:214
+#: src/lib/errors/messages.ts:218
 msgid "AI 请求内容超出大小限制"
 msgstr "The AI request exceeds the size limit"
 
@@ -560,11 +560,11 @@ msgstr "The AI request reached its waiting limit"
 msgid "AI 请求策略与当前服务不兼容"
 msgstr "The AI request policy is incompatible with this service"
 
-#: src/lib/errors/messages.ts:213
+#: src/lib/errors/messages.ts:217
 msgid "AI 请求过多，请等待现有任务结束后重试"
 msgstr "Too many AI requests. Wait for the current tasks to finish and try again."
 
-#: src/lib/errors/messages.ts:216
+#: src/lib/errors/messages.ts:220
 msgid "AI 输出内容超出大小限制"
 msgstr "The AI output exceeds the size limit"
 
@@ -576,11 +576,11 @@ msgstr "The AI output does not match the required format"
 msgid "AI 返回的数据不符合所选协议"
 msgstr "The AI response does not match the selected protocol"
 
-#: src/lib/errors/messages.ts:265
+#: src/lib/errors/messages.ts:269
 msgid "AI 返回的译文格式无效"
 msgstr "The AI returned an invalid translation format"
 
-#: src/lib/errors/messages.ts:185
+#: src/lib/errors/messages.ts:189
 msgid "AI 配置已更新，请重新加载后重试"
 msgstr "AI configuration has changed. Reload and try again."
 
@@ -589,7 +589,7 @@ msgstr "AI configuration has changed. Reload and try again."
 msgid "Anthropic Messages"
 msgstr "Anthropic Messages"
 
-#: src/lib/errors/messages.ts:205
+#: src/lib/errors/messages.ts:209
 msgid "API Key 为空或过长"
 msgstr "The API key is empty or too long"
 
@@ -611,7 +611,7 @@ msgstr "English"
 msgid "Git Commit"
 msgstr "Git commit"
 
-#: src/lib/errors/messages.ts:260
+#: src/lib/errors/messages.ts:264
 msgid "GitHub API 剩余请求次数不足，请稍后重试或改用桌面端下载"
 msgstr "The GitHub API rate limit is too low. Try again later or download using the desktop app."
 
@@ -640,7 +640,7 @@ msgstr "MCP authorization was revoked or is unavailable. Check your credential."
 #. 本地数据维护被 MCP 工具的编辑草稿或在途操作阻止时显示的任务名称。
 #: src/features/mcp/integration.tsx:17
 #: src/features/settings/SettingsPage.tsx:49
-#: src/lib/errors/messages.ts:282
+#: src/lib/errors/messages.ts:286
 msgid "MCP 服务"
 msgstr "MCP service"
 
@@ -682,11 +682,11 @@ msgstr "PNG is lossless; quality has limited effect"
 msgid "Responses"
 msgstr "Responses"
 
-#: src/lib/errors/messages.ts:172
+#: src/lib/errors/messages.ts:176
 msgid "rsync 传输桥接失败，请重试"
 msgstr "rsync transfer bridge failed. Please try again."
 
-#: src/lib/errors/messages.ts:173
+#: src/lib/errors/messages.ts:177
 msgid "rsync 传输桥接超时，请重试"
 msgstr "rsync transfer bridge timed out. Please try again."
 
@@ -703,7 +703,7 @@ msgstr "rsync is unavailable"
 msgid "SFTP 会话"
 msgstr "SFTP session"
 
-#: src/lib/errors/messages.ts:158
+#: src/lib/errors/messages.ts:162
 msgid "SFTP 写入长时间没有进展，请重试"
 msgstr "The SFTP write stalled. Please try again."
 
@@ -737,9 +737,13 @@ msgstr "The SSH terminal has not been opened"
 msgid "SSH 终端已关闭"
 msgstr "The SSH terminal is closed"
 
-#: src/lib/errors/messages.ts:277
+#: src/lib/errors/messages.ts:281
 msgid "SSH 连接"
 msgstr "SSH connection"
+
+#: src/lib/errors.ts:131
+msgid "SSH 连接或传输超时，请检查网络后重试。"
+msgstr "The SSH connection or transfer timed out. Check your network and try again."
 
 #: src/features/about/use-about.ts:207
 msgid "Tauri 版本"
@@ -804,10 +808,20 @@ msgstr "Upload “{name}” to the remote"
 msgid "上传 {displayName}"
 msgstr "Upload {displayName}"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:76
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:383
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:74
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:300
 msgid "上传 {name}"
 msgstr "Upload {name}"
+
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:7
+msgid "上传中"
+msgstr "Uploading"
+
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:14
+msgid "上传压缩包中"
+msgstr "Uploading archive"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
@@ -824,15 +838,20 @@ msgstr "Upload File"
 msgid "上传文件夹"
 msgstr "Upload Folder"
 
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:12
+msgid "上传文件夹中"
+msgstr "Uploading folder"
+
 #: src/lib/errors/messages.ts:101
 msgid "上传文件的相对路径无效"
 msgstr "The upload file has an invalid relative path"
 
-#: src/lib/errors/messages.ts:150
+#: src/lib/errors/messages.ts:154
 msgid "上传校验失败，远端临时文件不存在"
 msgstr "Upload verification failed: the remote temporary file is missing"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:282
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:206
 msgid "上传的文件夹"
 msgstr "Uploaded Folder"
 
@@ -844,20 +863,20 @@ msgstr "The upload destination is not a regular file or directory"
 msgid "上传长度、分片范围或冲突处理方式无效"
 msgstr "The upload length, byte range, or conflict option is invalid"
 
-#: src/lib/errors/messages.ts:259
+#: src/lib/errors/messages.ts:263
 msgid "上游接口返回数据缺少必要字段"
 msgstr "The upstream response is missing required fields"
 
-#: src/lib/errors/messages.ts:253
+#: src/lib/errors/messages.ts:257
 msgid "上游文件清单中没有匹配的文件"
 msgstr "No matching files were found in the upstream file list"
 
 #. 清单路径可能越过下载目录；path 是被拒绝的相对路径。
-#: src/lib/errors/messages.ts:254
+#: src/lib/errors/messages.ts:258
 msgid "上游文件清单包含不安全路径：{path}"
 msgstr "The upstream file list contains an unsafe path: {path}"
 
-#: src/lib/errors/messages.ts:252
+#: src/lib/errors/messages.ts:256
 msgid "上游文件清单过大被截断，无法安全同步"
 msgstr "The upstream file list was truncated because it is too large. It cannot be synced safely."
 
@@ -897,20 +916,24 @@ msgstr "Download"
 msgid "下载 {displayName}"
 msgstr "Download {displayName}"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:118
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:91
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:142
 msgid "下载 {entryName}"
 msgstr "Download {entryName}"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:188
-msgid "下载 {entryName2}"
-msgstr "Download {entryName2}"
-
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:8
 #: src/features/updater/integration.tsx:47
 #: src/features/updater/use-updater-label.ts:23
 msgid "下载中"
 msgstr "Downloading"
 
-#: src/lib/errors/messages.ts:233
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:15
+msgid "下载压缩包中"
+msgstr "Downloading archive"
+
+#: src/lib/errors/messages.ts:237
 msgid "下载响应的范围、长度或版本不匹配，请重新下载"
 msgstr "The download range, size, or version did not match. Download the model again."
 
@@ -932,6 +955,11 @@ msgstr "Downloaded files"
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:412
 msgid "下载文件夹"
 msgstr "Download Folder"
+
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:13
+msgid "下载文件夹中"
+msgstr "Downloading folder"
 
 #: src/features/updater/UpdaterDialog.tsx:141
 msgid "下载更新"
@@ -972,23 +1000,23 @@ msgid "不指定时间"
 msgstr "No specific time"
 
 #. SFTP 错误；path 是文件路径，特殊文件指设备、套接字等非普通文件。
-#: src/lib/errors/messages.ts:139
+#: src/lib/errors/messages.ts:143
 msgid "不支持传输特殊文件：{path}"
 msgstr "Transferring special files is not supported: {path}"
 
-#: src/lib/errors/messages.ts:223
+#: src/lib/errors/messages.ts:227
 msgid "不支持此翻译模型，请选择列表中的模型"
 msgstr "This translation model is not supported. Choose a model from the list."
 
-#: src/lib/errors/messages.ts:153
+#: src/lib/errors/messages.ts:157
 msgid "不支持的压缩包格式"
 msgstr "Unsupported archive format"
 
-#: src/lib/errors/messages.ts:261
+#: src/lib/errors/messages.ts:265
 msgid "不支持的译文包格式"
 msgstr "Unsupported translation package format"
 
-#: src/lib/errors/messages.ts:143
+#: src/lib/errors/messages.ts:147
 msgid "不能删除根目录或受保护的路径"
 msgstr "Root directories and protected paths cannot be deleted"
 
@@ -1103,7 +1131,7 @@ msgstr "The main database and key files are managed inside their own modules."
 #: src/features/export/sections.tsx:32
 #: src/features/logs/use-activity-logs.ts:44
 #: src/features/ssh-sftp/components/Sidebar.tsx:250
-#: src/lib/errors/messages.ts:293
+#: src/lib/errors/messages.ts:297
 msgid "主机"
 msgstr "Hosts"
 
@@ -1360,7 +1388,7 @@ msgstr "The transfer has not started or has already ended"
 msgid "传输原始错误"
 msgstr "Original transport error"
 
-#: src/lib/errors/messages.ts:137
+#: src/lib/errors/messages.ts:141
 msgid "传输已取消"
 msgstr "Transfer canceled"
 
@@ -1373,9 +1401,7 @@ msgid "传输设置、共享目录和信任设备"
 msgstr "Transfer settings, shared folders, and trusted devices"
 
 #: src/features/lan-transfer/LanTransferActivity.tsx:145
-#: src/features/transfers/TransferDock.tsx:346
-#: src/features/transfers/TransferItem.tsx:123
-#: src/features/transfers/TransferItem.tsx:127
+#: src/features/transfers/TransferProgress.tsx:18
 msgid "传输进度"
 msgstr "Transfer progress"
 
@@ -1506,7 +1532,7 @@ msgstr "Saving..."
 msgid "保存传输设置"
 msgstr "Save transfer settings"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:113
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:82
 msgid "保存到"
 msgstr "Save To"
 
@@ -1550,6 +1576,11 @@ msgstr "Protect backup"
 #: src/features/settings/TransferSetting.tsx:52
 msgid "保留"
 msgstr "Keep"
+
+#. Close the cancellation confirmation and keep the transfer
+#: src/features/transfers/TransferControls.tsx:150
+msgid "保留任务"
+msgstr "Keep task"
 
 #: src/features/media-compress/video/VideoCompressPanel.tsx:220
 msgid "保留音频"
@@ -1603,6 +1634,12 @@ msgstr "Stop processing"
 #: src/features/media-compress/MediaProcessingGuard.tsx:67
 msgid "停止处理并离开？"
 msgstr "Stop processing and leave?"
+
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:23
+#: src/store/transfer-control.ts:32
+msgid "停止失败，等待任务退出"
+msgstr "Stop failed; waiting for task to exit"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:96
@@ -1816,6 +1853,7 @@ msgstr "About and local data"
 msgid "关联 ID"
 msgstr "Correlation ID"
 
+#. Dismiss a completed transfer notification
 #: src/components/ui/dialog-layout.tsx:62
 #: src/components/ui/dialog.tsx:115
 #: src/components/ui/dialog.tsx:162
@@ -1824,11 +1862,8 @@ msgstr "Correlation ID"
 #: src/features/ssh-sftp/components/Sidebar.tsx:259
 #: src/features/ssh-sftp/components/Sidebar.tsx:273
 #: src/features/todo/TodoDetailsDialog.tsx:121
-#: src/features/transfers/TransferDock.tsx:286
-#: src/features/transfers/TransferDock.tsx:287
-#: src/features/transfers/TransferDock.tsx:299
-#: src/features/transfers/TransferDock.tsx:300
-#: src/features/translation/selection/SelectionPanel.tsx:356
+#: src/features/transfers/TransferControls.tsx:45
+#: src/features/translation/selection/SelectionPanel.tsx:393
 msgid "关闭"
 msgstr "Close"
 
@@ -1928,7 +1963,7 @@ msgstr "One more game"
 msgid "最低目标"
 msgstr "Lowest ball"
 
-#: src/lib/errors/messages.ts:189
+#: src/lib/errors/messages.ts:193
 msgid "最多保存 5 个 AI 服务地址"
 msgstr "You can save up to 5 AI service addresses."
 
@@ -2024,12 +2059,14 @@ msgctxt "棋面简称"
 msgid "军长"
 msgstr "Army"
 
+#. File transfer execution stage
 #. 日志操作准备阶段的短状态
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:52
 #: src/features/media-compress/image/ImageCompressPanel.tsx:184
 #: src/features/media-compress/video/use-video-compress.ts:196
+#: src/features/transfers/transfer-phase.ts:6
 #: src/features/translation/ModelManager.tsx:65
-#: src/store/transfers.ts:290
+#: src/store/transfers.ts:320
 msgid "准备中"
 msgstr "Preparing"
 
@@ -2084,8 +2121,8 @@ msgid "切换魔方阶数？"
 msgstr "Change cube size?"
 
 #. 翻译历史来源标签，表示从系统划词入口发起
-#: src/features/translation/selection/integration.tsx:140
-#: src/features/translation/selection/SelectionPanel.tsx:268
+#: src/features/translation/selection/integration.tsx:143
+#: src/features/translation/selection/SelectionPanel.tsx:310
 #: src/features/translation/TranslationHistory.tsx:449
 msgid "划词翻译"
 msgstr "Selection translation"
@@ -2127,6 +2164,11 @@ msgstr "Created Time"
 #: src/features/logs/log-labels.ts:73
 msgid "创建游戏房间"
 msgstr "Create game room"
+
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:11
+msgid "创建目录中"
+msgstr "Creating folders"
 
 #. MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用
 #. MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用
@@ -2235,7 +2277,7 @@ msgstr "Delete key?"
 msgid "删除密钥“{pendingLabel}”？使用该密钥的主机将无法连接，需重新导入。"
 msgstr "Delete key “{pendingLabel}”? Hosts using this key will no longer connect and the key must be imported again."
 
-#: src/lib/errors/messages.ts:200
+#: src/lib/errors/messages.ts:204
 msgid "删除当前密钥或模型前，请选择此地址下的其他项作为替代"
 msgstr "Before deleting the current key or model, select another one under this address to replace it."
 
@@ -2362,10 +2404,10 @@ msgstr "Refresh voices"
 msgid "前面 F"
 msgstr "Front F"
 
-#: src/features/transfers/TransferDock.tsx:321
-#: src/features/transfers/TransferItem.tsx:118
-msgid "剩余 {metricsEta}"
-msgstr "Remaining {metricsEta}"
+#. Estimated time remaining for a file transfer; eta is a localized duration
+#: src/features/transfers/TransferMetadata.tsx:45
+msgid "剩余 {eta}"
+msgstr "Remaining {eta}"
 
 #: src/features/lan-transfer/LanTransferActivity.tsx:160
 msgid "剩余 {taskEtaValue}"
@@ -2521,17 +2563,22 @@ msgstr "History"
 msgid "压缩"
 msgstr "Compress"
 
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:10
+msgid "压缩中"
+msgstr "Compressing"
+
 #. 文件传输模式：打包传输
 #: src/features/settings/TransferSetting.tsx:42
 msgid "压缩包"
 msgstr "Archive"
 
-#: src/lib/errors/messages.ts:258
+#: src/lib/errors/messages.ts:262
 msgid "压缩包包含不安全路径"
 msgstr "The archive contains an unsafe path"
 
 #. 解压被拒绝；path 是压缩包内可能越过目标目录的路径。
-#: src/lib/errors/messages.ts:154
+#: src/lib/errors/messages.ts:158
 msgid "压缩包包含不安全路径：{path}"
 msgstr "The archive contains an unsafe path: {path}"
 
@@ -2606,11 +2653,11 @@ msgstr "Raw bytes (hex)"
 msgid "原文"
 msgstr "Original"
 
-#: src/lib/errors/messages.ts:231
+#: src/lib/errors/messages.ts:235
 msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "The input exceeds the model context limit. Shorten the text and try again."
 
-#: src/features/translation/selection/SelectionPanel.tsx:405
+#: src/features/translation/selection/SelectionPanel.tsx:441
 #: src/features/translation/TranslationTool.tsx:331
 msgid "去下载"
 msgstr "Download it"
@@ -2679,7 +2726,7 @@ msgstr "You have a saved cube. Continue where you left off?"
 msgid "发现新版本"
 msgstr "New version available"
 
-#: src/lib/errors/messages.ts:268
+#: src/lib/errors/messages.ts:272
 msgid "发生未知错误，请重试"
 msgstr "An unknown error occurred. Please try again."
 
@@ -2698,6 +2745,7 @@ msgstr "Send room message"
 msgid "发送请求"
 msgstr "Send request"
 
+#. Stop this transfer and discard its temporary progress
 #: src/components/ui/prompt-dialog.tsx:114
 #: src/features/about/DataManagementDialogs.tsx:167
 #: src/features/activity/TransferActivityToolbar.tsx:155
@@ -2741,10 +2789,7 @@ msgstr "Send request"
 #: src/features/todo/TodoItemDialog.tsx:96
 #: src/features/todo/TodoItemDialog.tsx:327
 #: src/features/todo/TodoTool.tsx:318
-#: src/features/transfers/TransferDock.tsx:252
-#: src/features/transfers/TransferDock.tsx:253
-#: src/features/transfers/TransferItem.tsx:76
-#: src/features/transfers/TransferItem.tsx:77
+#: src/features/transfers/TransferControls.tsx:41
 #: src/features/translation/ModelManager.tsx:323
 #: src/features/translation/TranslationHistory.tsx:391
 #: src/features/vault/VaultEntryDialog.tsx:242
@@ -2756,12 +2801,14 @@ msgstr "Cancel"
 msgid "取消“{pendingName}”的传输？"
 msgstr "Cancel the transfer of “{pendingName}”?"
 
+#. Confirm discarding temporary transfer progress
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/lan-transfer/LanTransferActivity.tsx:130
 #: src/features/lan-transfer/LanTransferActivity.tsx:131
 #: src/features/lan-transfer/LanTransferActivity.tsx:182
 #: src/features/lan-transfer/LanTransferActivity.tsx:191
 #: src/features/logs/log-labels.ts:66
+#: src/features/transfers/TransferControls.tsx:160
 msgid "取消传输"
 msgstr "Cancel transfer"
 
@@ -2778,8 +2825,16 @@ msgstr "Cancel sync"
 msgid "取消后将丢弃本次处理进度，原文件会保留。"
 msgstr "Canceling discards the current progress. The original file will be kept."
 
+#: src/features/transfers/TransferControls.tsx:142
+msgid "取消后无法继续本次任务；已完成的远端操作不会撤销。"
+msgstr "This task cannot be resumed after cancellation. Completed remote changes will remain."
+
+#: src/features/transfers/TransferControls.tsx:138
+msgid "取消后无法继续本次传输。若要保留当前进度，请选择暂停。"
+msgstr "This transfer cannot be resumed after cancellation. Pause it to keep your progress."
+
 #. Tooltip for releasing the current translation popup so it can dismiss automatically.
-#: src/features/translation/selection/SelectionPanel.tsx:240
+#: src/features/translation/selection/SelectionPanel.tsx:282
 msgid "取消固定显示"
 msgstr "Unpin translation popup"
 
@@ -2799,6 +2854,14 @@ msgstr "Stop waiting"
 #: src/features/logs/log-labels.ts:83
 msgid "取消诗词同步"
 msgstr "Cancel poetry sync"
+
+#: src/lib/errors/messages.ts:137
+msgid "取消超时，请等待任务结束后重试。"
+msgstr "Cancellation timed out. Wait for the task to exit, then retry."
+
+#: src/features/transfers/TransferControls.tsx:134
+msgid "取消这次传输？"
+msgstr "Cancel this transfer?"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:285
 #: src/features/games/engine/online/OnlineLobby.tsx:382
@@ -2997,7 +3060,7 @@ msgstr "Sync failed"
 msgid "同步完成"
 msgstr "Sync complete"
 
-#: src/lib/errors/messages.ts:176
+#: src/lib/errors/messages.ts:180
 msgid "同步目标无效：{path}"
 msgstr "Invalid sync target: {path}"
 
@@ -3006,11 +3069,11 @@ msgstr "Invalid sync target: {path}"
 msgid "同步诗词库"
 msgstr "Sync poetry library"
 
-#: src/lib/errors/messages.ts:178
+#: src/lib/errors/messages.ts:182
 msgid "同步选项已变化，请重新预览"
 msgstr "Sync options have changed. Preview again."
 
-#: src/lib/errors/messages.ts:177
+#: src/lib/errors/messages.ts:181
 msgid "同步预览已过期，请重新预览"
 msgstr "The sync preview has expired. Preview again."
 
@@ -3044,8 +3107,8 @@ msgstr "Name is required"
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:82
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:314
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:332
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:174
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:267
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:123
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:191
 msgid "名称不能为空，且不能包含斜杠"
 msgstr "Name is required and cannot contain slashes"
 
@@ -3158,7 +3221,7 @@ msgid "围棋"
 msgstr "Go"
 
 #. macOS translation panel position mode, using the last dragged position.
-#: src/features/translation/selection/integration.tsx:175
+#: src/features/translation/selection/integration.tsx:178
 msgid "固定位置"
 msgstr "Fixed position"
 
@@ -3179,7 +3242,7 @@ msgid "固定尺寸"
 msgstr "Exact size"
 
 #. Toggle that keeps the current translation popup above other apps.
-#: src/features/translation/selection/SelectionPanel.tsx:235
+#: src/features/translation/selection/SelectionPanel.tsx:277
 msgid "固定显示"
 msgstr "Pin translation popup"
 
@@ -3291,11 +3354,11 @@ msgid "在线"
 msgstr "Online"
 
 #. Open the full translation tool and bring the selected text into its input.
-#: src/features/translation/selection/SelectionPanel.tsx:230
+#: src/features/translation/selection/SelectionPanel.tsx:272
 msgid "在翻译页打开"
 msgstr "Open in Translation"
 
-#: src/features/translation/selection/integration.tsx:120
+#: src/features/translation/selection/integration.tsx:123
 msgid "在访达中显示当前应用"
 msgstr "Show this app in Finder"
 
@@ -3540,12 +3603,14 @@ msgstr "Size"
 msgid "大本营"
 msgstr "HQ"
 
+#. Status of a failed transfer
 #: src/features/activity/TransferActivityToolbar.tsx:56
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:40
 #: src/features/lan-transfer/LanTransferActivity.tsx:23
 #: src/features/logs/use-activity-logs.ts:53
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:199
-#: src/store/transfers.ts:151
+#: src/features/transfers/transfer-phase.ts:25
+#: src/store/transfers.ts:174
 msgid "失败"
 msgstr "Failed"
 
@@ -3593,7 +3658,7 @@ msgstr "Storage usage could not be measured."
 msgid "存储明细"
 msgstr "Storage details"
 
-#: src/lib/errors/messages.ts:235
+#: src/lib/errors/messages.ts:239
 msgid "存储空间不足，请清理空间后重试"
 msgstr "Not enough storage space. Free up space and try again."
 
@@ -3619,7 +3684,7 @@ msgstr "Install the model to translate offline."
 msgid "安装命令已复制"
 msgstr "Install command copied"
 
-#: src/lib/errors/messages.ts:314
+#: src/lib/errors/messages.ts:318
 msgid "安装未完成，可重试安装或稍后再试。"
 msgstr "Installation did not finish. Retry the installation or try again later."
 
@@ -3628,13 +3693,15 @@ msgstr "Installation did not finish. Retry the installation or try again later."
 msgid "安装注释库"
 msgstr "Install annotation library"
 
+#. Status of a successfully completed transfer
 #: src/features/export/BackupPage.tsx:112
 #: src/features/lan-transfer/LanTransferActivity.tsx:22
 #: src/features/media-compress/image/ImageCompressPanel.tsx:184
 #: src/features/media-compress/video/use-video-compress.ts:191
+#: src/features/transfers/transfer-phase.ts:24
 #: src/features/updater/UpdaterDialog.tsx:124
 #: src/features/vault/VaultTool.tsx:63
-#: src/store/transfers.ts:148
+#: src/store/transfers.ts:171
 msgid "完成"
 msgstr "Completed"
 
@@ -3684,7 +3751,7 @@ msgstr "A different aspect ratio stretches the image."
 msgid "密码"
 msgstr "Password"
 
-#: src/lib/errors/messages.ts:292
+#: src/lib/errors/messages.ts:296
 msgid "密码库"
 msgstr "Vault"
 
@@ -3723,7 +3790,7 @@ msgstr "Key passphrase (test only)"
 msgid "密钥文件"
 msgstr "Key files"
 
-#: src/lib/errors/messages.ts:196
+#: src/lib/errors/messages.ts:200
 msgid "密钥标签须为 1–80 个字符，且不能包含控制字符"
 msgstr "Key labels must contain 1–80 characters and no control characters."
 
@@ -3741,11 +3808,11 @@ msgstr "During play, request an undo from the More menu. Undo your last move, or
 msgid "对局中断"
 msgstr "Game Interrupted"
 
-#: src/lib/errors/messages.ts:306
+#: src/lib/errors/messages.ts:310
 msgid "对局存档损坏或版本不兼容，无法恢复。原存档未被删除。"
 msgstr "This saved game is damaged or uses an incompatible version and cannot be restored. The original save has not been deleted."
 
-#: src/lib/errors/messages.ts:307
+#: src/lib/errors/messages.ts:311
 msgid "对局尚未成功保存，请重试。异常退出后可能丢失最新进度。"
 msgstr "The game has not been saved successfully. Please retry. The latest progress may be lost if the app exits unexpectedly."
 
@@ -4028,7 +4095,7 @@ msgstr "LAN"
 #: src/features/home/entries.tsx:88
 #: src/features/lan-transfer/LanServiceCard.tsx:40
 #: src/features/lan-transfer/LanTransferTool.tsx:36
-#: src/lib/errors/messages.ts:295
+#: src/lib/errors/messages.ts:299
 msgid "局域网传输"
 msgstr "LAN Transfer"
 
@@ -4061,7 +4128,7 @@ msgid "局域网共享文件"
 msgstr "Share files over the LAN"
 
 #: src/features/about/AboutPage.tsx:150
-#: src/lib/errors/messages.ts:280
+#: src/lib/errors/messages.ts:284
 msgid "局域网服务"
 msgstr "LAN service"
 
@@ -4159,7 +4226,7 @@ msgstr "Saved"
 msgid "已保存 · 未验证"
 msgstr "Saved · Unverified"
 
-#: src/lib/errors/messages.ts:218
+#: src/lib/errors/messages.ts:222
 msgid "已保存的 AI 翻译记录无效"
 msgstr "The saved AI translation record is invalid"
 
@@ -4226,9 +4293,11 @@ msgstr "Shared folder removed"
 msgid "已删除白名单"
 msgstr "Trusted device removed"
 
+#. File transfer execution stage
 #: src/features/lan-transfer/LanTransferActivity.tsx:24
 #: src/features/logs/use-activity-logs.ts:54
-#: src/store/transfers.ts:150
+#: src/features/transfers/transfer-phase.ts:26
+#: src/store/transfers.ts:173
 msgid "已取消"
 msgstr "Cancelled"
 
@@ -4371,7 +4440,10 @@ msgstr "You're up to date"
 msgid "已显示命中的工具、思考或系统记录。"
 msgstr "Matching tool, reasoning, or system records are shown."
 
-#: src/store/transfers.ts:213
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:20
+#: src/store/transfer-control.ts:36
+#: src/store/transfers.ts:243
 msgid "已暂停"
 msgstr "Paused"
 
@@ -4385,7 +4457,7 @@ msgstr "replaced $ matches"
 msgid "已替换第 $ 行的匹配"
 msgstr "replaced match on line $"
 
-#: src/lib/errors/messages.ts:236
+#: src/lib/errors/messages.ts:240
 msgid "已有诗词库同步任务在运行，请稍后重试"
 msgstr "A poetry library sync is already running. Please try again later."
 
@@ -4614,7 +4686,7 @@ msgstr "Archive status"
 msgid "当前"
 msgstr "Current"
 
-#: src/lib/errors/messages.ts:184
+#: src/lib/errors/messages.ts:188
 msgid "当前 AI 服务地址已变更，请重新打开模型菜单"
 msgstr "The current AI service address has changed. Reopen the model menu."
 
@@ -4630,7 +4702,7 @@ msgstr "Currently unavailable"
 msgid "当前不在游戏房间中"
 msgstr "You are not in a game room"
 
-#: src/lib/errors/messages.ts:228
+#: src/lib/errors/messages.ts:232
 msgid "当前任务尚未退出，请停止后再试"
 msgstr "The current task is still running. Stop it before trying again."
 
@@ -4673,11 +4745,11 @@ msgid "当前对局的进度将会丢失。"
 msgstr "Current match progress will be lost."
 
 #: src/app/platform/without-rsync.tsx:20
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:56
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:51
 msgid "当前平台不支持 rsync，请选择压缩包或直连。"
 msgstr "rsync is not supported on this platform. Choose archive or direct transfer."
 
-#: src/lib/errors/messages.ts:152
+#: src/lib/errors/messages.ts:156
 msgid "当前平台不支持创建本地符号链接"
 msgstr "Creating local symbolic links is not supported on this platform"
 
@@ -4694,7 +4766,7 @@ msgid "当前操作尚未完成，请稍后重试清理数据"
 msgstr "An operation is still running. Try clearing data again later."
 
 #. 军棋规则或对局状态校验失败，原始诊断保留在错误协议中
-#: src/lib/errors/messages.ts:322
+#: src/lib/errors/messages.ts:326
 msgid "当前操作无法完成，请恢复对局或重新开始。"
 msgstr "This action could not be completed. Restore the game or start again."
 
@@ -4791,7 +4863,7 @@ msgstr "Your current cube progress and undo history will be replaced. This canno
 #: src/features/about/use-about.ts:63
 #: src/features/export/sections.tsx:38
 #: src/features/logs/use-activity-logs.ts:42
-#: src/lib/errors/messages.ts:294
+#: src/lib/errors/messages.ts:298
 msgid "待办"
 msgstr "Todos"
 
@@ -4877,7 +4949,7 @@ msgstr "Restore the positions before the last shot and have the offender replay.
 msgid "恢复上次页面"
 msgstr "Restore last page"
 
-#: src/features/translation/selection/integration.tsx:46
+#: src/features/translation/selection/integration.tsx:49
 msgid "恢复划词翻译"
 msgstr "Resume selection translation"
 
@@ -5020,7 +5092,7 @@ msgstr "Scramble a cube and solve it to see your results here."
 msgid "打开"
 msgstr "Open"
 
-#: src/features/translation/selection/integration.tsx:44
+#: src/features/translation/selection/integration.tsx:47
 msgid "打开 MFTP"
 msgstr "Open MFTP"
 
@@ -5076,7 +5148,7 @@ msgstr "Execute"
 msgid "执行中"
 msgstr "Running"
 
-#: src/lib/errors.ts:131
+#: src/lib/errors.ts:133
 msgid "执行日志已关闭或达到容量上限，请重新进入页面。"
 msgstr "The execution log is closed or at capacity. Reopen this page."
 
@@ -5088,6 +5160,11 @@ msgstr "Execution record ID"
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:156
 msgid "执行详情仅保留最近记录，历史摘要仍可查看。"
 msgstr "Only recent execution details are retained. Saved summaries remain accessible."
+
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:9
+msgid "扫描中"
+msgstr "Scanning"
 
 #: src/features/lan-transfer/LanServiceCard.tsx:61
 #: src/features/lan-transfer/LanServiceCard.tsx:90
@@ -5531,7 +5608,7 @@ msgstr "Numbers increase from left to right and top to bottom. The last cell is 
 msgid "数字华容道"
 msgstr "Sliding puzzle"
 
-#: src/lib/errors/messages.ts:311
+#: src/lib/errors/messages.ts:315
 msgid "数字华容道已完成，但成绩尚未保存，请重试。"
 msgstr "The puzzle is complete, but the result has not been saved. Please retry."
 
@@ -5579,7 +5656,7 @@ msgid "文件传输"
 msgstr "File transfer"
 
 #. SFTP 上传或下载校验；actual 为目标文件字节数，expected 为源文件字节数。
-#: src/lib/errors/messages.ts:144
+#: src/lib/errors/messages.ts:148
 msgid "文件传输校验失败：实际大小为 {actual} 字节，预期为 {expected} 字节"
 msgstr "Transfer verification failed: received {actual} bytes, expected {expected} bytes"
 
@@ -5606,6 +5683,10 @@ msgstr "Folder is already in this location"
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:219
 msgid "文件已在该位置"
 msgstr "File is already in this location"
+
+#: src/lib/errors/messages.ts:139
+msgid "文件或远端临时内容已变化，无法继续。请重新上传。"
+msgstr "The source file or remote temporary content has changed. Start a new upload."
 
 #. SSH 命令标准输出属于文件载荷，未采集文件内容
 #: src/features/connection-diagnostics/execution-log-stream.ts:131
@@ -5765,7 +5846,7 @@ msgstr "No legal moves"
 msgid "无法创建画布上下文"
 msgstr "Cannot create canvas context"
 
-#: src/lib/errors/messages.ts:308
+#: src/lib/errors/messages.ts:312
 msgid "无法删除对局存档，请重试。"
 msgstr "Unable to delete the saved game. Please retry."
 
@@ -5777,20 +5858,20 @@ msgstr "Sessions in shared databases with unknown individual sizes are excluded 
 msgid "无法播放，请重试或使用系统应用打开"
 msgstr "Unable to play. Retry or open with a system app."
 
-#: src/lib/errors/messages.ts:309
+#: src/lib/errors/messages.ts:313
 msgid "无法显示 3D 魔方。请重新加载画布；已提交的转动进度会保留。"
 msgstr "The 3D cube could not be displayed. Reload the canvas; committed turns will be preserved."
 
-#: src/lib/errors/messages.ts:304
+#: src/lib/errors/messages.ts:308
 msgid "无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。"
 msgstr "The chess board could not be displayed. Reload the board; your current game will be kept."
 
-#: src/lib/errors/messages.ts:312
+#: src/lib/errors/messages.ts:316
 msgid "无法检查更新，请稍后重试。"
 msgstr "Couldn't check for updates. Try again later."
 
 #. rsync 能力探测失败；side 是“本机/远端”，detail 是诊断信息。
-#: src/lib/errors/messages.ts:163
+#: src/lib/errors/messages.ts:167
 msgid "无法检测{side}的 rsync：{detail}"
 msgstr "Unable to detect rsync ({side}): {detail}"
 
@@ -5807,7 +5888,7 @@ msgstr "Unable to generate sync preview"
 msgid "无法获取本地用户名，请手动填写 SSH 用户名"
 msgstr "Could not get the local username. Enter the SSH username manually."
 
-#: src/lib/errors/messages.ts:179
+#: src/lib/errors/messages.ts:183
 msgid "无法识别远端操作系统"
 msgstr "Could not identify the remote operating system"
 
@@ -5815,7 +5896,7 @@ msgstr "Could not identify the remote operating system"
 msgid "无法读取会话目录，请检查访问权限"
 msgstr "Cannot read the session folder. Check access permissions."
 
-#: src/lib/errors/messages.ts:305
+#: src/lib/errors/messages.ts:309
 msgid "无法读取对局存档，请重试。原存档未被删除。"
 msgstr "Unable to read the saved game. Please retry. The original save has not been deleted."
 
@@ -5926,10 +6007,10 @@ msgstr "Show this feature"
 msgid "显示面标识"
 msgstr "Show face labels"
 
+#. Pause an active file transfer and keep its progress
 #: src/features/preview/MediaPlayer.tsx:145
 #: src/features/preview/MediaPlayer.tsx:146
-#: src/features/transfers/TransferItem.tsx:58
-#: src/features/transfers/TransferItem.tsx:59
+#: src/features/transfers/TransferControls.tsx:37
 #: src/features/translation/ModelManager.tsx:105
 msgid "暂停"
 msgstr "Pause"
@@ -5939,7 +6020,7 @@ msgstr "Pause"
 msgid "暂停传输"
 msgstr "Pause transfer"
 
-#: src/features/translation/selection/integration.tsx:45
+#: src/features/translation/selection/integration.tsx:48
 msgid "暂停划词翻译"
 msgstr "Pause selection translation"
 
@@ -5947,6 +6028,10 @@ msgstr "Pause selection translation"
 #: src/features/poetry/components/PoetrySpeech.tsx:90
 msgid "暂停朗读"
 msgstr "Pause reading"
+
+#: src/lib/errors/messages.ts:138
+msgid "暂停超时，未能安全停止传输。任务退出后可重试。"
+msgstr "Pausing timed out before the transfer could stop safely. Retry after the task exits."
 
 #: src/features/ssh-sftp/components/Sidebar.tsx:361
 msgid "暂无主机"
@@ -6122,7 +6207,7 @@ msgstr "Update AI service"
 msgid "更新 AI 流式设置"
 msgstr "Update AI streaming settings"
 
-#: src/lib/errors/messages.ts:313
+#: src/lib/errors/messages.ts:317
 msgid "更新下载或校验失败，请重试。"
 msgstr "Download or verification failed. Try again."
 
@@ -6135,7 +6220,7 @@ msgstr "Update host"
 msgid "更新于 {updatedLabel}"
 msgstr "Updated at {updatedLabel}"
 
-#: src/lib/errors/messages.ts:316
+#: src/lib/errors/messages.ts:320
 msgid "更新信息已失效，请重新检查更新"
 msgstr "Update information expired. Check for updates again."
 
@@ -6311,15 +6396,15 @@ msgstr "No usable SSH agent or local private key was found"
 msgid "未找到可用的中文音色，请在系统设置中下载中文语音后重试"
 msgstr "No Chinese voice is available. Download one in system settings and try again."
 
-#: src/lib/errors/messages.ts:159
+#: src/lib/errors/messages.ts:163
 msgid "未找到本机的 rsync，请安装后重新检测"
 msgstr "rsync was not found on this machine. Install it and detect again."
 
-#: src/lib/errors/messages.ts:186
+#: src/lib/errors/messages.ts:190
 msgid "未找到该 AI 服务地址，可能已被删除"
 msgstr "AI service address not found. It may have been deleted."
 
-#: src/lib/errors/messages.ts:221
+#: src/lib/errors/messages.ts:225
 msgid "未找到该 AI 翻译"
 msgstr "The AI translation was not found"
 
@@ -6340,7 +6425,7 @@ msgid "未找到该待办事项，可能已被删除"
 msgstr "The task was not found. It may have been deleted."
 
 #. 诗词详情读取失败；uid 是诗词唯一标识。
-#: src/lib/errors/messages.ts:238
+#: src/lib/errors/messages.ts:242
 msgid "未找到该诗词：{uid}"
 msgstr "The poem was not found: {uid}"
 
@@ -6355,7 +6440,7 @@ msgid "未知棋子"
 msgstr "Unknown piece"
 
 #. 同步请求引用了目录中不存在的数据来源；sourceId 是数据来源标识。
-#: src/lib/errors/messages.ts:247
+#: src/lib/errors/messages.ts:251
 msgid "未知的诗词数据来源：{sourceId}"
 msgstr "Unknown poetry source: {sourceId}"
 
@@ -6429,11 +6514,11 @@ msgstr "Local file and data tools"
 msgid "本地文件夹名称"
 msgstr "Local Folder Name"
 
-#: src/lib/errors/messages.ts:230
+#: src/lib/errors/messages.ts:234
 msgid "本地模型运行失败，请检查模型或尝试更小的模型"
 msgstr "The local model failed to run. Check the model or try a smaller one."
 
-#: src/lib/errors/messages.ts:138
+#: src/lib/errors/messages.ts:142
 msgid "本地源路径不是文件夹"
 msgstr "The local source path is not a folder"
 
@@ -6441,9 +6526,14 @@ msgstr "The local source path is not a folder"
 msgid "本地目录"
 msgstr "Local Directory"
 
-#: src/lib/errors/messages.ts:151
+#: src/lib/errors/messages.ts:155
 msgid "本地目标已是文件夹，无法覆盖"
 msgstr "The local destination is a folder and cannot be overwritten"
+
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:17
+msgid "本地解压中"
+msgstr "Extracting locally"
 
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:43
 msgid "本局将结束，对手获胜并保存当前比分。"
@@ -6460,11 +6550,11 @@ msgstr "Simplifications in this app"
 msgid "本机"
 msgstr "Local"
 
-#: src/lib/errors/messages.ts:174
+#: src/lib/errors/messages.ts:178
 msgid "本机 rsync 异常结束（退出码 {exitCode}）"
 msgstr "Local rsync exited unexpectedly (code {exitCode})"
 
-#: src/lib/errors/messages.ts:160
+#: src/lib/errors/messages.ts:164
 msgid "本机 rsync 版本不受支持，需要 3.1 或更高版本"
 msgstr "The local rsync version is not supported. Version 3.1 or later is required."
 
@@ -6688,7 +6778,7 @@ msgid "检查状态"
 msgstr "Check status"
 
 #. rsync 能力探测超时；side 是“本机/远端”。
-#: src/lib/errors/messages.ts:167
+#: src/lib/errors/messages.ts:171
 msgid "检测{side}的 rsync 超时，请重试"
 msgstr "rsync detection timed out ({side}). Please try again."
 
@@ -6734,7 +6824,7 @@ msgid "棋盘为 9 列 10 行，红方先行。"
 msgstr "The board has 9 files and 10 ranks, and Red moves first."
 
 #. 军棋二维棋盘初始化失败
-#: src/lib/errors/messages.ts:318
+#: src/lib/errors/messages.ts:322
 msgid "棋盘加载失败，请重试。"
 msgstr "The board could not load. Please try again."
 
@@ -6747,7 +6837,7 @@ msgid "棋盘大小"
 msgstr "Board Size"
 
 #. 军棋 WebGL 上下文丢失，可重建渲染器
-#: src/lib/errors/messages.ts:326
+#: src/lib/errors/messages.ts:330
 msgid "棋盘显示已中断，对局仍保留，请重试。"
 msgstr "The board display was interrupted. Your game is preserved. Please try again."
 
@@ -6779,7 +6869,7 @@ msgstr "Module"
 msgid "模型"
 msgstr "Model"
 
-#: src/lib/errors/messages.ts:234
+#: src/lib/errors/messages.ts:238
 msgid "模型下载失败，请检查网络后重试"
 msgstr "The model download failed. Check your connection and try again."
 
@@ -6795,15 +6885,15 @@ msgstr "Couldn't load the model list"
 msgid "模型名称 / ID"
 msgstr "Model name / ID"
 
-#: src/lib/errors/messages.ts:225
+#: src/lib/errors/messages.ts:229
 msgid "模型文件或安装记录无效，请移除后重新下载"
 msgstr "The model file or installation record is invalid. Remove it and download again."
 
-#: src/lib/errors/messages.ts:197
+#: src/lib/errors/messages.ts:201
 msgid "模型显示名称不能超过 80 个字符或包含控制字符"
 msgstr "Model display names must not exceed 80 characters or contain control characters."
 
-#: src/lib/errors/messages.ts:226
+#: src/lib/errors/messages.ts:230
 msgid "模型校验失败，请移除未完成的下载后重试"
 msgstr "Model verification failed. Remove the incomplete download and try again."
 
@@ -6861,7 +6951,7 @@ msgstr "Preparing to read"
 msgid "正在准备棋盘…"
 msgstr "Preparing the board…"
 
-#: src/features/translation/selection/SelectionPanel.tsx:387
+#: src/features/translation/selection/SelectionPanel.tsx:424
 msgid "正在准备翻译…"
 msgstr "Preparing translation…"
 
@@ -6906,7 +6996,10 @@ msgstr "Loading editor"
 msgid "正在加载账号…"
 msgstr "Loading accounts\\u2026"
 
-#: src/store/transfers.ts:178
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:21
+#: src/store/transfer-control.ts:34
+#: src/store/transfers.ts:201
 msgid "正在取消"
 msgstr "Cancelling"
 
@@ -6980,6 +7073,10 @@ msgstr "Scanning local sessions"
 msgid "正在搜索…"
 msgstr "Searching…"
 
+#: src/features/transfers/TransferMetadata.tsx:16
+msgid "正在暂停"
+msgstr "Pausing"
+
 #: src/features/poetry/components/PoetrySyncStatus.tsx:50
 msgid "正在校验"
 msgstr "Verifying"
@@ -7033,6 +7130,10 @@ msgstr "Generating, click to cancel"
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:291
 msgid "正在移动 {name}…"
 msgstr "Moving {name}…"
+
+#: src/features/transfers/TransferMetadata.tsx:15
+msgid "正在继续"
+msgstr "Resuming"
 
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:171
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:172
@@ -7111,11 +7212,11 @@ msgstr "Body not retained"
 msgid "正文索引已更新"
 msgstr "Full-text index updated"
 
-#: src/lib/errors/messages.ts:193
+#: src/lib/errors/messages.ts:197
 msgid "此 AI 服务地址下已存在相同的密钥标签"
 msgstr "A key with this label already exists under this AI service address."
 
-#: src/lib/errors/messages.ts:194
+#: src/lib/errors/messages.ts:198
 msgid "此 AI 服务地址下已存在相同的模型 ID"
 msgstr "This model ID already exists under this AI service address."
 
@@ -7162,19 +7263,19 @@ msgstr "Cue ball in a pocket, hitting no ball, contacting a ball other than the 
 msgid "每一杆必须首先碰到台面最低号球，落袋任意球都算有效；有球落袋可以继续击球，否则交换球权。"
 msgstr "Each shot must contact the lowest-numbered ball on the table first. Potting any ball counts, and a pot lets you continue; otherwise the turn passes."
 
-#: src/lib/errors/messages.ts:191
+#: src/lib/errors/messages.ts:195
 msgid "每个 AI 服务地址最多保存 10 个模型"
 msgstr "Each AI service address can have up to 10 models."
 
-#: src/lib/errors/messages.ts:190
+#: src/lib/errors/messages.ts:194
 msgid "每个 AI 服务地址最多保存 5 把密钥"
 msgstr "Each AI service address can have up to 5 keys."
 
-#: src/lib/errors/messages.ts:198
+#: src/lib/errors/messages.ts:202
 msgid "每个 AI 服务地址至少保留一个密钥条目"
 msgstr "Each AI service address must keep at least one key entry."
 
-#: src/lib/errors/messages.ts:199
+#: src/lib/errors/messages.ts:203
 msgid "每个 AI 服务地址至少保留一个模型"
 msgstr "Each AI service address must keep at least one model."
 
@@ -7244,7 +7345,7 @@ msgstr "Notes"
 msgid "注释包（译文 / 赏析）"
 msgstr "Annotation pack (translations & analysis)"
 
-#: src/lib/errors/messages.ts:244
+#: src/lib/errors/messages.ts:248
 msgid "注释包下载仅支持桌面端"
 msgstr "Annotation packages can only be downloaded on desktop"
 
@@ -7517,7 +7618,7 @@ msgstr "Game information"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:152
-#: src/lib/errors/messages.ts:281
+#: src/lib/errors/messages.ts:285
 msgid "游戏房间"
 msgstr "Game room"
 
@@ -7731,7 +7832,7 @@ msgid "环境信息已复制"
 msgstr "Environment info copied"
 
 #. 台球图形上下文丢失，当前对局已停止；通过已有重开操作恢复
-#: src/lib/errors/messages.ts:330
+#: src/lib/errors/messages.ts:334
 msgid "球桌显示已中断，请重开对局。"
 msgstr "The table display was interrupted. Restart the match to continue."
 
@@ -7872,7 +7973,7 @@ msgstr "Computer is thinking..."
 msgid "电脑获胜"
 msgstr "Computer wins"
 
-#: src/lib/errors/messages.ts:303
+#: src/lib/errors/messages.ts:307
 msgid "电脑走棋失败，请重新开始或恢复对局后重试。"
 msgstr "The computer could not make a move. Restart or restore the game and try again."
 
@@ -7938,7 +8039,7 @@ msgstr "Monitor"
 msgid "监控采集超时"
 msgstr "Monitor sampling timed out"
 
-#: src/lib/errors/messages.ts:251
+#: src/lib/errors/messages.ts:255
 msgid "目录中缺少所需的诗词数据来源"
 msgstr "The folder is missing required poetry sources"
 
@@ -8007,7 +8108,7 @@ msgstr "Target height"
 msgid "直连"
 msgstr "Direct"
 
-#: src/lib/errors/messages.ts:212
+#: src/lib/errors/messages.ts:216
 msgid "相同的 AI 任务正在执行中"
 msgstr "The same AI task is already running"
 
@@ -8097,6 +8198,11 @@ msgstr "Overwrite data"
 msgid "确认警告"
 msgstr "Acknowledge warning"
 
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:18
+msgid "确认远端解压结果"
+msgstr "Checking remote extraction"
+
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:68
 msgid "磁盘"
 msgstr "Disks"
@@ -8139,7 +8245,7 @@ msgid "离线，无法打开"
 msgstr "Offline; cannot open"
 
 #: src/features/logs/use-activity-logs.ts:46
-#: src/lib/errors/messages.ts:279
+#: src/lib/errors/messages.ts:283
 msgid "离线翻译"
 msgstr "Offline translation"
 
@@ -8169,11 +8275,11 @@ msgstr "Moved to position {position}"
 msgid "移动开始计时"
 msgstr "Move to start timing"
 
-#: src/lib/errors/messages.ts:242
+#: src/lib/errors/messages.ts:246
 msgid "移动端不支持从本地导入诗词库"
 msgstr "Importing a local poetry library is not supported on mobile"
 
-#: src/lib/errors/messages.ts:243
+#: src/lib/errors/messages.ts:247
 msgid "移动端不支持导入本地译文包"
 msgstr "Importing local translation packages is not supported on mobile"
 
@@ -8465,7 +8571,7 @@ msgid "系统架构"
 msgstr "Architecture"
 
 #. SSH 系统监控错误；os 是远端操作系统名称。
-#: src/lib/errors/messages.ts:180
+#: src/lib/errors/messages.ts:184
 msgid "系统监控暂不支持 {os}，仅支持 Linux"
 msgstr "System monitoring does not support {os} yet. Only Linux is supported."
 
@@ -8583,10 +8689,10 @@ msgstr "End frame"
 msgid "结果"
 msgstr "Result"
 
+#. Resume a paused file transfer
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:402
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:415
-#: src/features/transfers/TransferItem.tsx:58
-#: src/features/transfers/TransferItem.tsx:59
+#: src/features/transfers/TransferControls.tsx:36
 #: src/features/translation/ModelManager.tsx:128
 msgid "继续"
 msgstr "Continue"
@@ -8605,7 +8711,9 @@ msgstr "Resume your Reversi game with the board and undo history restored."
 msgid "继续传输"
 msgstr "Resume transfer"
 
-#: src/store/transfers.ts:222
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:22
+#: src/store/transfers.ts:252
 msgid "继续传输中"
 msgstr "Resuming Transfer"
 
@@ -8783,7 +8891,7 @@ msgstr "Translate"
 msgid "翻译中"
 msgstr "Translating"
 
-#: src/lib/errors/messages.ts:227
+#: src/lib/errors/messages.ts:231
 msgid "翻译任务已取消"
 msgstr "Translation task cancelled"
 
@@ -8791,11 +8899,11 @@ msgstr "Translation task cancelled"
 msgid "翻译偏好"
 msgstr "Translation preferences"
 
-#: src/lib/errors/messages.ts:219
+#: src/lib/errors/messages.ts:223
 msgid "翻译内容不能为空"
 msgstr "The translation cannot be empty"
 
-#: src/lib/errors/messages.ts:220
+#: src/lib/errors/messages.ts:224
 msgid "翻译内容过长"
 msgstr "The translation is too long"
 
@@ -8809,7 +8917,7 @@ msgstr "Translation history"
 msgid "翻译引擎"
 msgstr "Translation engine"
 
-#: src/features/translation/selection/SelectionPanel.tsx:410
+#: src/features/translation/selection/SelectionPanel.tsx:446
 msgid "翻译引擎正在处理其他任务。"
 msgstr "The translation engine is busy with another task."
 
@@ -8826,8 +8934,8 @@ msgstr "Translation input"
 msgid "翻译输出"
 msgstr "Translation output"
 
-#: src/features/translation/selection/SelectionPanel.tsx:98
-#: src/features/translation/selection/SelectionPanel.tsx:99
+#: src/features/translation/selection/SelectionPanel.tsx:102
+#: src/features/translation/selection/SelectionPanel.tsx:103
 msgid "翻译选中文字"
 msgstr "Translate selected text"
 
@@ -9168,7 +9276,7 @@ msgstr "Translation content"
 msgid "译文包"
 msgstr "Translation pack"
 
-#: src/lib/errors/messages.ts:262
+#: src/lib/errors/messages.ts:266
 msgid "译文包内容无效"
 msgstr "Invalid translation package contents"
 
@@ -9177,11 +9285,11 @@ msgid "译文包已导入"
 msgstr "Translation pack imported"
 
 #. Setting for the expanded panel that displays the translation. The small selection icon always follows the selection.
-#: src/features/translation/selection/integration.tsx:186
+#: src/features/translation/selection/integration.tsx:189
 msgid "译文浮窗位置"
 msgstr "Translation panel position"
 
-#: src/lib/errors/messages.ts:232
+#: src/lib/errors/messages.ts:236
 msgid "译文达到输出上限，当前结果不完整，请分段翻译"
 msgstr "The translation reached the output limit and is incomplete. Translate the text in smaller sections."
 
@@ -9194,7 +9302,7 @@ msgstr "Preview voice"
 msgid "试试其他关键词或清除筛选"
 msgstr "Try another keyword or clear the filters"
 
-#: src/lib/errors/messages.ts:264
+#: src/lib/errors/messages.ts:268
 msgid "诗词内容过大，无法发起 AI 翻译"
 msgstr "The poem is too large to translate with AI"
 
@@ -9222,11 +9330,11 @@ msgstr "Poetry library"
 msgid "诗词库与临时文件"
 msgstr "Poetry library and temporary files"
 
-#: src/lib/errors/messages.ts:278
+#: src/lib/errors/messages.ts:282
 msgid "诗词库同步"
 msgstr "Poetry sync"
 
-#: src/lib/errors/messages.ts:237
+#: src/lib/errors/messages.ts:241
 msgid "诗词库同步已取消"
 msgstr "Poetry library sync canceled"
 
@@ -9243,11 +9351,11 @@ msgstr "Poetry data management"
 msgid "诗词注释库"
 msgstr "Poetry annotation library"
 
-#: src/lib/errors/messages.ts:246
+#: src/lib/errors/messages.ts:250
 msgid "诗词源文件解析失败"
 msgstr "Failed to parse the poetry source file"
 
-#: src/lib/errors/messages.ts:245
+#: src/lib/errors/messages.ts:249
 msgid "诗词目录配置无效"
 msgstr "Invalid poetry folder configuration"
 
@@ -9256,7 +9364,7 @@ msgstr "Invalid poetry folder configuration"
 msgid "诗词集"
 msgstr "Poetry collection"
 
-#: src/lib/errors/messages.ts:192
+#: src/lib/errors/messages.ts:196
 msgid "该 AI 服务地址已存在"
 msgstr "This AI service address already exists."
 
@@ -9268,7 +9376,7 @@ msgstr "The saved authentication method for this host is invalid. Edit and save 
 msgid "该备份文件已加密，请输入密码"
 msgstr "This backup is encrypted. Enter its password."
 
-#: src/lib/errors/messages.ts:187
+#: src/lib/errors/messages.ts:191
 msgid "该密钥不存在或不属于此 AI 服务地址"
 msgstr "This key does not exist or belongs to a different AI service address."
 
@@ -9288,7 +9396,7 @@ msgstr "Preview is not supported for this format"
 msgid "该模块数据不在主数据库中，请通过对应功能入口清理"
 msgstr "This module's data is not in the main database. Clear it from the module's own page."
 
-#: src/lib/errors/messages.ts:188
+#: src/lib/errors/messages.ts:192
 msgid "该模型不存在或不属于此 AI 服务地址"
 msgstr "This model does not exist or belongs to a different AI service address."
 
@@ -9301,7 +9409,7 @@ msgstr "This key has a passphrase"
 msgid "该设备需要重新连接才能继续访问。"
 msgstr "The device must reconnect to continue accessing this share."
 
-#: src/lib/errors/messages.ts:263
+#: src/lib/errors/messages.ts:267
 msgid "该诗词没有可翻译的正文"
 msgstr "This poem has no content to translate"
 
@@ -9324,15 +9432,15 @@ msgstr "Release notes truncated"
 msgid "请为主机选择认证密钥"
 msgstr "Select an authentication key for the host"
 
-#: src/lib/errors/messages.ts:229
+#: src/lib/errors/messages.ts:233
 msgid "请先下载翻译模型"
 msgstr "Download a translation model first."
 
-#: src/lib/errors/messages.ts:203
+#: src/lib/errors/messages.ts:207
 msgid "请先保存 AI 服务地址和模型"
 msgstr "Save the AI service address and model first"
 
-#: src/lib/errors/messages.ts:204
+#: src/lib/errors/messages.ts:208
 msgid "请先保存 API Key"
 msgstr "Save an API key first"
 
@@ -9345,7 +9453,7 @@ msgstr "Stop the MCP service and wait for its tasks to finish first."
 msgid "请先停止{participant}，稍后再清理数据"
 msgstr "Stop {participant} before clearing data"
 
-#: src/features/translation/selection/SelectionPanel.tsx:392
+#: src/features/translation/selection/SelectionPanel.tsx:429
 msgid "请先安装离线翻译模型。"
 msgstr "Install an offline translation model to get started."
 
@@ -9377,7 +9485,7 @@ msgstr "Keep the app open"
 msgid "请在系统设置的辅助功能中下载中文语音，再刷新音色列表。"
 msgstr "Download a Chinese voice in your system accessibility settings, then refresh this list."
 
-#: src/lib/errors/messages.ts:202
+#: src/lib/errors/messages.ts:206
 msgid "请填写 AI 模型名称，或名称过长"
 msgstr "The AI model name is empty or too long"
 
@@ -9438,7 +9546,7 @@ msgstr "Enter the key passphrase before testing"
 msgid "请输入待办标题"
 msgstr "Enter a todo title"
 
-#: src/lib/errors/messages.ts:224
+#: src/lib/errors/messages.ts:228
 msgid "请输入有效文本并选择支持的语言"
 msgstr "Enter valid text and choose a supported language."
 
@@ -9677,7 +9785,7 @@ msgid "跟随系统"
 msgstr "Follow System"
 
 #. macOS translation panel position mode, anchored to each new text selection.
-#: src/features/translation/selection/integration.tsx:167
+#: src/features/translation/selection/integration.tsx:170
 msgid "跟随选区"
 msgstr "Follow selection"
 
@@ -9910,17 +10018,22 @@ msgstr "In Progress"
 msgid "远端"
 msgstr "Remote"
 
-#: src/lib/errors/messages.ts:175
+#: src/lib/errors/messages.ts:179
 msgid "远端 rsync 异常结束（退出码 {exitCode}）"
 msgstr "Remote rsync exited unexpectedly (code {exitCode})"
 
-#: src/lib/errors/messages.ts:162
+#: src/lib/errors/messages.ts:166
 msgid "远端 rsync 版本不受支持，需要 3.1 或更高版本"
 msgstr "The remote rsync version is not supported. Version 3.1 or later is required."
 
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:19
+msgid "远端删除中"
+msgstr "Deleting remotely"
+
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:144
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:266
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:307
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:231
 msgid "远端已存在 “{existingName}”，请重新命名"
 msgstr "Remote item “{existingName}” already exists. Choose a different name."
 
@@ -9932,19 +10045,28 @@ msgstr "“{name}” already exists on the remote."
 msgid "远端已有名称"
 msgstr "Existing Remote Name"
 
-#: src/lib/errors/messages.ts:171
+#: src/lib/errors/messages.ts:175
 msgid "远端拒绝了 rsync 命令，请检查服务器设置"
 msgstr "The remote server rejected the rsync command. Check the server settings."
+
+#: src/lib/errors/messages.ts:140
+msgid "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
+msgstr "The remote result is unconfirmed. Check the destination before retrying."
 
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:401
 msgid "远端文件夹名称"
 msgstr "Remote Folder Name"
 
-#: src/lib/errors/messages.ts:161
+#: src/lib/errors/messages.ts:165
 msgid "远端服务器未安装 rsync，请安装后重新检测"
 msgstr "rsync is not installed on the remote server. Install it and detect again."
 
-#: src/lib/errors/messages.ts:317
+#. File transfer execution stage
+#: src/features/transfers/transfer-phase.ts:16
+msgid "远端解压中"
+msgstr "Extracting remotely"
+
+#: src/lib/errors/messages.ts:321
 msgid "远端连接在终端打开前已关闭"
 msgstr "Remote connection closed before the terminal opened"
 
@@ -10050,7 +10172,7 @@ msgstr "Coy"
 msgid "退出"
 msgstr "Exit"
 
-#: src/features/translation/selection/integration.tsx:47
+#: src/features/translation/selection/integration.tsx:50
 msgid "退出 MFTP"
 msgstr "Quit MFTP"
 
@@ -10091,7 +10213,7 @@ msgstr "Fit to window"
 msgid "逆时针转动"
 msgstr "Turn counterclockwise"
 
-#: src/features/translation/selection/SelectionPanel.tsx:374
+#: src/features/translation/selection/SelectionPanel.tsx:411
 msgid "选中文字过长，请缩小选区后重试。"
 msgstr "The selection is too long. Select less text and try again."
 
@@ -10125,11 +10247,11 @@ msgstr "Choose a video"
 msgid "选择一张图片"
 msgstr "Choose an image"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:69
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:64
 msgid "选择上传文件"
 msgstr "Select File to Upload"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:228
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:152
 msgid "选择上传文件夹"
 msgstr "Select Folder to Upload"
 
@@ -10137,8 +10259,8 @@ msgstr "Select Folder to Upload"
 msgid "选择两枚己方棋子交换位置"
 msgstr "Select two of your pieces to swap them"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:152
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:181
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:101
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:130
 msgid "选择保存位置"
 msgstr "Select Save Location"
 
@@ -10209,7 +10331,7 @@ msgstr "Choose source language"
 msgid "选择目标球"
 msgstr "Choose target ball"
 
-#: src/features/translation/selection/SelectionPanel.tsx:279
+#: src/features/translation/selection/SelectionPanel.tsx:320
 #: src/features/translation/TranslationTool.tsx:180
 msgid "选择目标语言"
 msgstr "Choose target language"
@@ -10329,7 +10451,7 @@ msgstr "Redo turn"
 msgid "重启中"
 msgstr "Restarting"
 
-#: src/lib/errors/messages.ts:315
+#: src/lib/errors/messages.ts:319
 msgid "重启失败，请重试或手动重新打开应用。"
 msgstr "Could not restart. Try again or reopen the app manually."
 
@@ -10489,6 +10611,7 @@ msgstr "Reset cube?"
 msgid "重置魔方回到复原状态，不会自动求解或记为挑战成功。切换阶数、重置或重新打乱会替换当前进度。离开页面会保留进度，下次打开可以继续。"
 msgstr "Reset returns the cube to its solved state. It does not find a solution or count as completing a challenge. Changing size, resetting, or scrambling again replaces your progress. Leaving the page keeps your progress so you can resume later."
 
+#. Start a new attempt after a failed file transfer
 #. 待办列表读取失败后重新加载
 #. 翻译历史读取失败时重新加载列表
 #. 重新读取失败的诗词内容
@@ -10525,12 +10648,10 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/todo/TodoItemDialog.tsx:84
 #: src/features/todo/TodoTool.tsx:224
 #: src/features/todo/TodoTool.tsx:240
-#: src/features/transfers/TransferDock.tsx:278
-#: src/features/transfers/TransferItem.tsx:93
-#: src/features/transfers/TransferItem.tsx:102
+#: src/features/transfers/TransferControls.tsx:111
 #: src/features/translation/ModelManager.tsx:120
 #: src/features/translation/ModelManager.tsx:215
-#: src/features/translation/selection/SelectionPanel.tsx:427
+#: src/features/translation/selection/SelectionPanel.tsx:462
 #: src/features/translation/TranslationHistory.tsx:279
 #: src/features/vault/VaultTool.tsx:150
 msgid "重试"
@@ -10661,7 +10782,7 @@ msgstr "Passphrase required"
 msgid "需要房间码"
 msgstr "Room code required"
 
-#: src/features/translation/selection/integration.tsx:118
+#: src/features/translation/selection/integration.tsx:121
 msgid "需要辅助功能权限"
 msgstr "Accessibility access is required."
 
@@ -10770,7 +10891,7 @@ msgstr "High quality"
 msgid "魔方"
 msgstr "Magic cube"
 
-#: src/lib/errors/messages.ts:310
+#: src/lib/errors/messages.ts:314
 msgid "魔方已还原，但挑战记录尚未保存，请重试。"
 msgstr "The cube is solved, but the challenge result has not been saved. Please retry."
 
@@ -10874,23 +10995,3 @@ msgstr "Default Directory"
 #: src/features/settings/font-options.ts:14
 msgid "龙藏体"
 msgstr "Long Cang"
-
-#: src/lib/errors.ts:131
-msgid "SSH 连接或传输超时，请检查网络后重试。"
-msgstr "The SSH connection or transfer timed out. Check your network and try again."
-
-#: src/lib/errors/messages.ts:137
-msgid "取消超时，请等待任务结束后重试。"
-msgstr "Cancellation timed out. Wait for the task to exit, then retry."
-
-#: src/lib/errors/messages.ts:139
-msgid "文件或远端临时内容已变化，无法继续。请重新上传。"
-msgstr "The source file or remote temporary content has changed. Start a new upload."
-
-#: src/lib/errors/messages.ts:138
-msgid "暂停超时，未能安全停止传输。任务退出后可重试。"
-msgstr "Pausing timed out before the transfer could stop safely. Retry after the task exits."
-
-#: src/lib/errors/messages.ts:140
-msgid "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
-msgstr "The remote result is unconfirmed. Check the destination before retrying."

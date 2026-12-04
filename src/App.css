@@ -569,7 +569,7 @@
   display: none;
 }
 
-/* 传输坞：进行中的进度条用流动条纹表示"在走"，比脉冲条更容易读出方向。 */
+/* 两处传输面板共用流动条纹；仅在活动传输中播放，暂停和停止时保持静止。 */
 @keyframes transfer-progress-flow {
   from {
     transform: translateX(0);
@@ -593,7 +593,7 @@
 .transfer-progress-stripes::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 -24px 0 0;
   background-image: repeating-linear-gradient(
     115deg,
     color-mix(in oklab, var(--primary-foreground) 35%, transparent) 0 6px,

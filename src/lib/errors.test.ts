@@ -87,6 +87,8 @@ test("传输状态保留错误协议并随语言切换", () => {
   expect(
     describeError(useTransfersStore.getState().transfers[0].controlError),
   ).toBe("Unsafe archive path: 目录/文件.txt");
+  // 每个结束结果属于独立尝试；迟到的完成通知不能覆盖旧任务的终态。
+  useTransfersStore.getState().start(transferId, "SFTP test");
   useTransfersStore
     .getState()
     .finish(transferId, "error", "historical transfer error");
@@ -94,6 +96,8 @@ test("传输状态保留错误协议并随语言切换", () => {
     "legacy:raw",
   );
   for (const status of ["success", "cancelled"] as const) {
+    useTransfersStore.getState().start(transferId, "SFTP test");
+    useTransfersStore.getState().setControlError(transferId, retained);
     useTransfersStore.getState().finish(transferId, status);
     expect(useTransfersStore.getState().transfers[0].error).toBe(undefined);
     expect(useTransfersStore.getState().transfers[0].controlError).toBe(

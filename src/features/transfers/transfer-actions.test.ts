@@ -1,6 +1,7 @@
 import { i18n } from "@lingui/core";
 import { beforeEach, expect, test, vi } from "vitest";
 
+import type { TransferControlSnapshot } from "~/bindings";
 import * as ipc from "~/lib/ipc";
 import { useTransfersStore } from "~/store/transfers";
 
@@ -15,6 +16,22 @@ vi.mock("./retry", () => ({ runTransferRetry: vi.fn() }));
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(ipc.sftpPauseTransfer).mockImplementation(async (id) => ({
+    id,
+    revision: 1,
+    paused: true,
+    pausable: true,
+    cancelling: false,
+    error: null,
+  }));
+  vi.mocked(ipc.sftpResumeTransfer).mockImplementation(async (id) => ({
+    id,
+    revision: 2,
+    paused: false,
+    pausable: true,
+    cancelling: false,
+    error: null,
+  }));
   i18n.loadAndActivate({ locale: "zh-CN", messages: {} });
   useTransfersStore.setState({
     transfers: [],
@@ -54,8 +71,16 @@ test("两个面板用旧快照重复暂停只发起一次请求", async () => {
   let finish!: () => void;
   vi.mocked(ipc.sftpPauseTransfer).mockImplementation(
     () =>
-      new Promise<void>((resolve) => {
-        finish = resolve;
+      new Promise<TransferControlSnapshot>((resolve) => {
+        finish = () =>
+          resolve({
+            id: "sftp",
+            revision: 1,
+            paused: true,
+            pausable: true,
+            cancelling: false,
+            error: null,
+          });
       }),
   );
   useTransfersStore.getState().start("sftp", "test");

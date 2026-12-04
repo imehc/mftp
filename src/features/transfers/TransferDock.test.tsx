@@ -10,6 +10,7 @@ import { type TransferState, useTransfersStore } from "~/store/transfers";
 import type { TransferProgress } from "~/types";
 
 import TransferDock, { hideAt } from "./TransferDock";
+import TransferItem from "./TransferItem";
 
 // store 里的 phase 文案走全局 i18n，未激活 locale 会直接抛错。
 i18n.load("zh-CN", {});
@@ -70,11 +71,19 @@ afterEach(() => {
   useTransfersStore.setState({ transfers: [] });
 });
 
-function render() {
+function render(item?: TransferState) {
   const i18n = setupI18n({ locale: "zh-CN", messages: { "zh-CN": {} } });
   act(() => {
     root.render(
       <I18nProvider i18n={i18n}>
+        {item ? (
+          <TransferItem
+            transfer={item}
+            onCancel={() => undefined}
+            onTogglePause={() => undefined}
+            onRetry={() => undefined}
+          />
+        ) : null}
         <TransferDock />
       </I18nProvider>,
     );
@@ -131,6 +140,41 @@ describe("传输坞", () => {
     });
     render();
     expect(container.textContent).toContain("2 个传输中");
+  });
+
+  it("弹窗和活动页共用进度与状态，暂停或停止后不再播放动画", () => {
+    for (const patch of [
+      {},
+      { paused: true },
+      { controlPending: true },
+      { cancelling: true },
+      { stopping: true },
+      { status: "error" as const },
+      { status: "success" as const, finishedAt: performance.now() },
+    ]) {
+      const item = transfer(patch);
+      act(() => useTransfersStore.setState({ transfers: [item] }));
+      render(item);
+      const icons = container.querySelectorAll(
+        '[data-slot="transfer-status-icon"]',
+      );
+      const bars = container.querySelectorAll('[role="progressbar"]');
+      const indicators = container.querySelectorAll(
+        '[data-slot="transfer-progress-indicator"]',
+      );
+      expect(icons).toHaveLength(2);
+      expect(bars).toHaveLength(2);
+      expect(icons[0].outerHTML).toBe(icons[1].outerHTML);
+      expect(bars[0].outerHTML).toBe(bars[1].outerHTML);
+      const active = Object.keys(patch).length === 0;
+      expect(
+        indicators[0].classList.contains("transfer-progress-stripes"),
+      ).toBe(active);
+      expect(icons[0].getAttribute("class")?.includes("animate-")).toBe(active);
+      expect(bars[0].getAttribute("aria-valuenow")).toBe(
+        item.status === "success" ? "100" : "50",
+      );
+    }
   });
 });
 

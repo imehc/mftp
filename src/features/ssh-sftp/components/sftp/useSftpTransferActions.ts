@@ -6,7 +6,6 @@ import {
 import { toast } from "sonner";
 
 import type { ConflictResolution } from "~/features/ssh-sftp/components/sftp/ConflictDialog";
-import { markRecentPath } from "~/features/ssh-sftp/components/sftp/recent-paths";
 import type { RsyncIntegration } from "~/features/ssh-sftp/components/sftp/rsync-contract";
 import {
   type ConflictState,
@@ -17,12 +16,11 @@ import {
   type PromptState,
   validPlainName,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
-import { runSftpWrite } from "~/features/ssh-sftp/queries";
-import { describeError, hasCustomCode } from "~/lib/errors";
+import { startSftpTransfer } from "~/features/ssh-sftp/transfer-task";
+import { describeError } from "~/lib/errors";
 import { baseName } from "~/lib/files";
 import * as ipc from "~/lib/ipc";
 import { useSettingsStore } from "~/store/settings";
-import { useTransfersStore } from "~/store/transfers";
 import type { SftpEntry } from "~/types";
 
 interface UseSftpTransferActionsOptions {
@@ -36,20 +34,17 @@ interface UseSftpTransferActionsOptions {
 
 interface UploadDirOptions {
   displayName?: string;
-  afterUpload?: () => Promise<void>;
+  afterUpload?: { from: string; to: string }[];
 }
 
 export function useSftpTransferActions({
   sessionId,
   cwd,
-  load,
   setPrompt,
   setConflict,
   rsync,
 }: UseSftpTransferActionsOptions) {
   const { t } = useLingui();
-  const startTransfer = useTransfersStore((state) => state.start);
-  const finishTransfer = useTransfersStore((state) => state.finish);
   const directoryTransferMode = useSettingsStore(
     (state) => state.directoryTransferMode,
   );
@@ -71,39 +66,13 @@ export function useSftpTransferActions({
     if (typeof selected !== "string") return;
     const name = baseName(selected);
     const remote = joinPath(cwd, name);
-    const refreshPath = cwd;
-    const transferId = nextTransferId();
-    const label = t`上传 ${name}`;
-
-    const run = async (resetConnection = false): Promise<void> => {
-      if (resetConnection) {
-        await ipc.sftpResetConnection(sessionId);
-      }
-      startTransfer(transferId, label, {
-        retry: { kind: "sftp-action", run: () => run(true) },
-        kind: "upload",
-      });
-      try {
-        await runSftpWrite(sessionId, () =>
-          ipc.sftpUpload(sessionId, selected, remote, transferId),
-        );
-        finishTransfer(transferId, "success");
-        await load(refreshPath);
-        // 刷新完成后再标记：高亮窗口必须落在新行已经出现之后。
-        markRecentPath(remote);
-      } catch (error) {
-        // 取消是业务状态而非失败：只按稳定 code 判断，不比较文案。
-        finishTransfer(
-          transferId,
-          hasCustomCode(error, "sftp:transfer_cancelled")
-            ? "cancelled"
-            : "error",
-          error,
-        );
-      }
-    };
-
-    await run();
+    await startSftpTransfer({
+      kind: "upload",
+      sessionId,
+      local: selected,
+      remote,
+      label: t`上传 ${name}`,
+    });
   }
 
   async function onDownload(entry: SftpEntry) {
@@ -113,34 +82,14 @@ export function useSftpTransferActions({
       title: t`保存到`,
     });
     if (typeof dest !== "string") return;
-    const transferId = nextTransferId();
     const entryName = entry.name;
-    const label = t`下载 ${entryName}`;
-
-    const run = async (resetConnection = false): Promise<void> => {
-      if (resetConnection) {
-        await ipc.sftpResetConnection(sessionId);
-      }
-      startTransfer(transferId, label, {
-        retry: { kind: "sftp-action", run: () => run(true) },
-        kind: "download",
-      });
-      try {
-        await ipc.sftpDownload(sessionId, entry.path, dest, transferId);
-        finishTransfer(transferId, "success");
-      } catch (error) {
-        // 取消是业务状态而非失败：只按稳定 code 判断，不比较文案。
-        finishTransfer(
-          transferId,
-          hasCustomCode(error, "sftp:transfer_cancelled")
-            ? "cancelled"
-            : "error",
-          error,
-        );
-      }
-    };
-
-    await run();
+    await startSftpTransfer({
+      kind: "download",
+      sessionId,
+      local: dest,
+      remote: entry.path,
+      label: t`下载 ${entryName}`,
+    });
   }
 
   async function onDownloadDir(entry: SftpEntry) {
@@ -182,41 +131,16 @@ export function useSftpTransferActions({
     });
     if (typeof parent !== "string") return;
     const dest = joinLocalPath(parent, trimmedName);
-    const transferMode = directoryTransferMode;
-    const transferId = nextTransferId();
-    const entryName2 = entry.name;
-    const label = t`下载 ${entryName2}`;
-
-    const run = async (resetConnection = false): Promise<void> => {
-      if (resetConnection) {
-        await ipc.sftpResetConnection(sessionId);
-      }
-      startTransfer(transferId, label, {
-        retry: { kind: "sftp-action", run: () => run(true) },
-        kind: "download",
-      });
-      try {
-        await ipc.sftpDownloadDir(
-          sessionId,
-          entry.path,
-          dest,
-          transferMode,
-          transferId,
-        );
-        finishTransfer(transferId, "success");
-      } catch (error) {
-        // 取消是业务状态而非失败：只按稳定 code 判断，不比较文案。
-        finishTransfer(
-          transferId,
-          hasCustomCode(error, "sftp:transfer_cancelled")
-            ? "cancelled"
-            : "error",
-          error,
-        );
-      }
-    };
-
-    await run();
+    const entryName = entry.name;
+    await startSftpTransfer({
+      kind: "download-directory",
+      sessionId,
+      local: dest,
+      remote: entry.path,
+      name: entry.name,
+      mode: directoryTransferMode,
+      label: t`下载 ${entryName}`,
+    });
   }
 
   async function onUploadDir() {
@@ -258,7 +182,7 @@ export function useSftpTransferActions({
         initialName: defaultName,
       });
     } catch (e) {
-      toast.error(describeError(e));
+      toast.error(describeError(e, t));
     }
   }
 
@@ -310,39 +234,28 @@ export function useSftpTransferActions({
     }
     if (incomingName !== remoteName) {
       await uploadDirWithName(localDir, incomingName, {
-        afterUpload: async () => {
-          await runSftpWrite(sessionId, () =>
-            ipc.sftpRename(
-              sessionId,
-              joinPath(targetDir, remoteName),
-              joinPath(targetDir, existingName),
-            ),
-          );
-          await load(targetDir);
-        },
+        afterUpload: [
+          {
+            from: joinPath(targetDir, remoteName),
+            to: joinPath(targetDir, existingName),
+          },
+        ],
       });
       return;
     }
     const stagingName = pickStagingName(remoteName);
     await uploadDirWithName(localDir, stagingName, {
       displayName: remoteName,
-      afterUpload: async () => {
-        await runSftpWrite(sessionId, () =>
-          ipc.sftpRename(
-            sessionId,
-            joinPath(targetDir, remoteName),
-            joinPath(targetDir, existingName),
-          ),
-        );
-        await runSftpWrite(sessionId, () =>
-          ipc.sftpRename(
-            sessionId,
-            joinPath(targetDir, stagingName),
-            joinPath(targetDir, remoteName),
-          ),
-        );
-        await load(targetDir);
-      },
+      afterUpload: [
+        {
+          from: joinPath(targetDir, remoteName),
+          to: joinPath(targetDir, existingName),
+        },
+        {
+          from: joinPath(targetDir, stagingName),
+          to: joinPath(targetDir, remoteName),
+        },
+      ],
     });
   }
 
@@ -364,7 +277,7 @@ export function useSftpTransferActions({
         return;
       }
     } catch (e) {
-      toast.error(describeError(e));
+      toast.error(describeError(e, t));
       return;
     }
     await runUploadDir(localDir, remoteName, options);
@@ -376,50 +289,17 @@ export function useSftpTransferActions({
     options?: UploadDirOptions,
   ) {
     if (!cwd || directoryTransferMode === "rsync") return;
-    const transferId = nextTransferId();
-    const transferMode = directoryTransferMode;
-    const remoteParent = cwd;
     const name = options?.displayName ?? remoteName;
-    const label = t`上传 ${name}`;
-
-    const run = async (resetConnection = false): Promise<void> => {
-      if (resetConnection) {
-        await ipc.sftpResetConnection(sessionId);
-      }
-      startTransfer(transferId, label, {
-        retry: { kind: "sftp-action", run: () => run(true) },
-        kind: "upload",
-      });
-      try {
-        await runSftpWrite(sessionId, () =>
-          ipc.sftpUploadDir(
-            sessionId,
-            localDir,
-            remoteParent,
-            remoteName,
-            transferMode,
-            transferId,
-          ),
-        );
-        if (options?.afterUpload) {
-          await options.afterUpload();
-        }
-        finishTransfer(transferId, "success");
-        await load(remoteParent);
-        markRecentPath(joinPath(remoteParent, remoteName));
-      } catch (error) {
-        // 取消是业务状态而非失败：只按稳定 code 判断，不比较文案。
-        finishTransfer(
-          transferId,
-          hasCustomCode(error, "sftp:transfer_cancelled")
-            ? "cancelled"
-            : "error",
-          error,
-        );
-      }
-    };
-
-    await run();
+    await startSftpTransfer({
+      kind: "upload-directory",
+      sessionId,
+      local: localDir,
+      remote: cwd,
+      name: remoteName,
+      mode: directoryTransferMode,
+      label: t`上传 ${name}`,
+      afterUpload: options?.afterUpload,
+    });
   }
 
   return {

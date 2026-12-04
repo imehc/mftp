@@ -1,10 +1,13 @@
 import { msg } from "@lingui/core/macro";
 import { create } from "zustand";
 
+import type { TransferControlSnapshot } from "~/bindings";
 import type { TransferRetryIntent } from "~/features/transfers/retry";
 import { translate } from "~/i18n/translate";
 import { toIpcError } from "~/lib/errors";
 import type { AppError, TransferProgress } from "~/types";
+
+import { projectTransferControl } from "./transfer-control";
 
 /**
  * 传输任务的来源动作。
@@ -38,6 +41,10 @@ export interface TransferState {
   pausedPhase?: string;
   controlPending?: boolean;
   controlError?: AppError;
+  /** 后端已报告停止失败，原任务仍须等待真实退出。 */
+  stopping?: boolean;
+  controlRevision?: number;
+  controlUpdatedAt?: number;
   /** 重试动作的类型化描述；不能保存页面的 setState 闭包。 */
   retry?: TransferRetryIntent;
   retrying?: boolean;
@@ -59,6 +66,7 @@ interface TransfersState {
   ) => void;
   dismiss: (id: string) => void;
   updateProgressBatch: (progresses: TransferProgress[]) => void;
+  updateControl: (snapshots: TransferControlSnapshot[]) => void;
   finish: (
     id: string,
     status: "success" | "error" | "cancelled",
@@ -101,7 +109,12 @@ export const useTransfersStore = create<TransfersState>((set) => ({
         const progress = progressById.get(item.id);
         if (!progress || item.status !== "running") return item;
 
-        if (item.paused) {
+        if (
+          item.paused ||
+          item.cancelling ||
+          item.controlPending ||
+          item.stopping
+        ) {
           return {
             ...item,
             transferred: progress.transferred,
@@ -129,6 +142,15 @@ export const useTransfersStore = create<TransfersState>((set) => ({
       }),
     }));
   },
+  updateControl(snapshots) {
+    const byId = new Map(snapshots.map((snapshot) => [snapshot.id, snapshot]));
+    set((state) => ({
+      transfers: state.transfers.map((item) => {
+        const snapshot = byId.get(item.id);
+        return snapshot ? projectTransferControl(item, snapshot) : item;
+      }),
+    }));
+  },
   finish(id, status, error) {
     // 旧调用方的字符串在公共边界兼容，任务状态只保存完整协议。
     const payload =
@@ -138,10 +160,11 @@ export const useTransfersStore = create<TransfersState>((set) => ({
     const now = performance.now();
     set((state) => ({
       transfers: state.transfers.map((item) =>
-        item.id === id
+        item.id === id && item.status === "running"
           ? {
               ...item,
               status,
+              stopping: false,
               finishedAt: now,
               phase:
                 status === "success"
@@ -172,7 +195,7 @@ export const useTransfersStore = create<TransfersState>((set) => ({
   markCancelling(id) {
     set((state) => ({
       transfers: state.transfers.map((item) =>
-        item.id === id
+        item.id === id && item.status === "running"
           ? {
               ...item,
               phase: translate(msg`正在取消`),
@@ -190,7 +213,7 @@ export const useTransfersStore = create<TransfersState>((set) => ({
   cancelFailed(id) {
     set((state) => ({
       transfers: state.transfers.map((item) =>
-        item.id === id
+        item.id === id && item.status === "running"
           ? {
               ...item,
               phase: item.cancellingPhase ?? item.phase,
@@ -204,7 +227,14 @@ export const useTransfersStore = create<TransfersState>((set) => ({
   setPaused(id, paused) {
     set((state) => ({
       transfers: state.transfers.map((item) => {
-        if (item.id !== id || item.status !== "running") return item;
+        if (
+          item.id !== id ||
+          item.status !== "running" ||
+          item.cancelling ||
+          item.stopping
+        )
+          return item;
+        if (item.paused === paused) return item;
         if (paused) {
           return {
             ...item,
@@ -231,7 +261,7 @@ export const useTransfersStore = create<TransfersState>((set) => ({
   setControlPending(id, pending) {
     set((state) => ({
       transfers: state.transfers.map((item) =>
-        item.id === id
+        item.id === id && item.status === "running"
           ? {
               ...item,
               controlPending: pending,

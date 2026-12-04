@@ -8,7 +8,7 @@ export function createTransferActions() {
   const {
     markCancelling,
     cancelFailed,
-    setPaused,
+    updateControl,
     setControlPending,
     setControlError,
     setRetrying,
@@ -22,7 +22,8 @@ export function createTransferActions() {
     transfer = current;
     if (
       transfer.status !== "running" ||
-      transfer.controlPending ||
+      transfer.cancellable === false ||
+      transfer.stopping ||
       transfer.cancelling
     )
       return;
@@ -47,6 +48,7 @@ export function createTransferActions() {
       transfer.status !== "running" ||
       transfer.controlPending ||
       transfer.cancelling ||
+      transfer.stopping ||
       transfer.pausable === false
     )
       return;
@@ -54,14 +56,20 @@ export function createTransferActions() {
     setControlError(id);
     setControlPending(id, true);
     try {
-      if (transfer.paused) {
-        await ipc.sftpResumeTransfer(id);
-      } else {
-        await ipc.sftpPauseTransfer(id);
-      }
-      setPaused(id, !transfer.paused);
+      const snapshot = transfer.paused
+        ? await ipc.sftpResumeTransfer(id)
+        : await ipc.sftpPauseTransfer(id);
+      updateControl([snapshot]);
     } catch (error) {
-      setControlError(id, error);
+      if (
+        useTransfersStore
+          .getState()
+          .transfers.some(
+            (item) =>
+              item.id === id && item.status === "running" && !item.cancelling,
+          )
+      )
+        setControlError(id, error);
     } finally {
       setControlPending(id, false);
     }
@@ -73,7 +81,8 @@ export function createTransferActions() {
       .transfers.find((item) => item.id === transfer.id);
     if (!current) return;
     transfer = current;
-    if (!transfer.retry || transfer.retrying) return;
+    if (transfer.status !== "error" || !transfer.retry || transfer.retrying)
+      return;
     setRetrying(transfer.id, true);
     try {
       await runTransferRetry(transfer.retry);
