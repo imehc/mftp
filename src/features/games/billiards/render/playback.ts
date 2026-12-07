@@ -20,6 +20,7 @@ import type { BilliardsPresentation, SimEvent } from "../types";
 import { playImpactEvent } from "./audio";
 
 export interface PlaybackHooks {
+  reset?(): void;
   dropDuration?: number;
   moveBall(id: number, x: number, y: number, rolling: boolean): void;
   ballView(id: number): PlaybackBallView | undefined;
@@ -27,11 +28,17 @@ export interface PlaybackHooks {
   onDone(): void;
 }
 
+export interface PlaybackCursor {
+  time: number;
+  playing: boolean;
+}
+
 export function runPresentation(
   app: PlaybackClock,
   presentation: BilliardsPresentation,
   hooks: PlaybackHooks,
-): { done: Promise<void>; cancel(): void } {
+  cursor?: () => PlaybackCursor,
+): { done: Promise<void>; cancel(): void; refresh(): void } {
   const { frames, events } = presentation;
   let elapsed = 0;
   let eventIndex = 0;
@@ -53,10 +60,23 @@ export function runPresentation(
 
   const tick = (ticker: PlaybackTick): void => {
     // 回到前台时不补播一长串碰撞；物理时间线以可见帧继续。
-    elapsed += Math.min(ticker.deltaMS, 50) / 1000;
+    const external = cursor?.();
+    const previous = elapsed;
+    elapsed = external
+      ? external.time
+      : elapsed + Math.min(ticker.deltaMS, 50) / 1000;
+    if (elapsed < previous) {
+      hooks.reset?.();
+      eventIndex = 0;
+      frameIndex = 0;
+      drops.clear();
+    }
+    const sound =
+      !external ||
+      (external.playing && elapsed > previous && elapsed - previous <= 0.21);
     while (eventIndex < events.length && events[eventIndex].t <= elapsed) {
       const event = events[eventIndex++];
-      playImpactEvent(event);
+      if (sound) playImpactEvent(event);
       if (event.type === "pocket") {
         drops.set(event.ball, event);
         hooks.maskPocket(event.ball, event.pocket);
@@ -110,6 +130,7 @@ export function runPresentation(
       dropping ||= progress < 1;
     }
     if (
+      !cursor &&
       elapsed >= frames[frames.length - 1].t &&
       eventIndex === events.length &&
       !dropping
@@ -118,6 +139,12 @@ export function runPresentation(
   };
 
   if (frames.length === 0) finish();
-  else app.ticker.add(tick);
-  return { done, cancel: finish };
+  else if (!cursor) app.ticker.add(tick);
+  return {
+    done,
+    cancel: finish,
+    refresh: () => {
+      if (cursor && !finished && frames.length) tick({ deltaMS: 0 });
+    },
+  };
 }

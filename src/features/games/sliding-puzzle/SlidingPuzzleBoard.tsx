@@ -13,10 +13,12 @@ const RIM = 8;
 
 export function SlidingPuzzleBoard({
   board,
+  animate = true,
   disabled,
   onMove,
 }: {
   board: PuzzleBoard;
+  animate?: boolean;
   disabled: boolean;
   onMove(tile: number): void;
 }) {
@@ -72,6 +74,7 @@ export function SlidingPuzzleBoard({
       surface.current?.querySelectorAll<HTMLButtonElement>("[data-tile]");
     if (!nodes) return;
     const instant =
+      !animate ||
       pixels !== previousWidth.current ||
       prefersReducedMotion() ||
       document.hidden;
@@ -114,7 +117,7 @@ export function SlidingPuzzleBoard({
       // 保留当前插值位置供下一次位移衔接，退出页面则直接释放动画。
       nodes.forEach((node) => gsap.killTweensOf(node));
     };
-  }, [board, cell, pixels]);
+  }, [board, cell, pixels, animate]);
 
   return (
     <div ref={host} className="sliding-puzzle-centre">

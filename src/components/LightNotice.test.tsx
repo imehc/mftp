@@ -52,3 +52,17 @@ it("同一规则消失后再次成立会重新展示，卸载清理计时器", a
   expect(vi.getTimerCount()).toBe(0);
   root = createRoot(host);
 });
+
+it("受控提示不使用关闭计时器，暂停后仍可重新查看", async () => {
+  const notice = { id: "replay", message: "犯规判罚" };
+  await act(async () => root.render(<LightNotice notice={notice} visible />));
+  expect(vi.getTimerCount()).toBe(0);
+  await act(async () => vi.advanceTimersByTime(60_000));
+  expect(host.querySelector("span")?.getAttribute("aria-hidden")).toBe("false");
+  await act(async () =>
+    root.render(<LightNotice notice={notice} visible={false} />),
+  );
+  expect(host.querySelector("span")?.getAttribute("aria-hidden")).toBe("true");
+  await act(async () => root.render(<LightNotice notice={notice} visible />));
+  expect(host.querySelector("span")?.getAttribute("aria-hidden")).toBe("false");
+});

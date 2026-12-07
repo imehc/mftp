@@ -5,6 +5,12 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { frontendError } from "~/lib/errors";
+import { clearQueryData } from "~/lib/query-client";
+
+import { replayRepository } from "../replay/repository";
+import type { ReplayAvailability } from "../replay/types";
+
 export const MAX_RECORDS_PER_GAME = 50;
 
 export interface GameHistoryRecord<P = unknown> {
@@ -13,6 +19,7 @@ export interface GameHistoryRecord<P = unknown> {
   /** 结束时的墙上时钟时间（Date.now）——仅用于展示，不是游戏状态。 */
   finishedAt: number;
   payload: P;
+  replay?: ReplayAvailability;
 }
 
 interface GamesHistoryState {
@@ -57,7 +64,13 @@ export const useGamesHistoryStore = create<GamesHistoryState>()(
           state.records.some((entry) => entry.id === record.id)
             ? state
             : {
-                records: normalizeGameHistory([record, ...state.records]),
+                records: normalizeGameHistory([
+                  {
+                    ...record,
+                    replay: replayRepository.status(record.id) ?? record.replay,
+                  },
+                  ...state.records,
+                ]),
               },
         ),
       clearGame: (gameId) =>
@@ -84,8 +97,58 @@ export const useGamesHistoryStore = create<GamesHistoryState>()(
   ),
 );
 
+replayRepository.subscribe((id, replay) => {
+  if (
+    !useGamesHistoryStore.getState().records.some((record) => record.id === id)
+  )
+    return;
+  useGamesHistoryStore.setState((state) => ({
+    records: state.records.map((record) =>
+      record.id === id ? { ...record, replay } : record,
+    ),
+  }));
+});
+
+// 清空、上限淘汰共用同一删除边界；先推进代次，再排队删除附件。
+useGamesHistoryStore.subscribe((state, previous) => {
+  const retained = new Set(state.records.map((record) => record.id));
+  const removed = previous.records
+    .filter((record) => !retained.has(record.id))
+    .map((record) => record.id);
+  if (removed.length) void replayRepository.remove(removed).catch(() => {});
+});
+
+// 启动后核对孤立附件；清理失败保留数据，下一次启动再核对。
+queueMicrotask(() => {
+  if (typeof indexedDB === "undefined") return;
+  void replayRepository
+    .reconcile(
+      useGamesHistoryStore.getState().records.map((record) => record.id),
+    )
+    .catch(() => {});
+});
+
 export function useGameHistory<P>(gameId: string): GameHistoryRecord<P>[] {
   return useGamesHistoryStore((s) => s.records).filter(
     (r): r is GameHistoryRecord<P> => r.gameId === gameId,
   );
+}
+
+export async function clearGameHistoryWithReplays(
+  gameId?: string,
+): Promise<void> {
+  const ids = useGamesHistoryStore
+    .getState()
+    .records.filter((record) => !gameId || record.gameId === gameId)
+    .map((record) => record.id);
+  try {
+    await replayRepository.remove(ids);
+  } catch {
+    throw frontendError("games:replay_delete", "Replay deletion failed");
+  }
+  const removed = new Set(ids);
+  useGamesHistoryStore.setState((state) => ({
+    records: state.records.filter((record) => !removed.has(record.id)),
+  }));
+  clearQueryData(["game-replay"]);
 }

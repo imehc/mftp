@@ -12,7 +12,7 @@ const orderSchema = z.union([
   z.literal(6),
   z.literal(7),
 ]);
-const moveSchema = z.strictObject({
+export const cubeMoveSchema = z.strictObject({
   axis: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   layer: z.number().int().min(0).max(6),
   turns: z.union([z.literal(-1), z.literal(1), z.literal(2)]),
@@ -63,16 +63,18 @@ function validCube(state: CubeState): boolean {
   return true;
 }
 
+export const cubeStateSchema = stateSchema.refine(validCube);
+
 export const cubeCheckpointSchema = z
   .strictObject({
     version: z.literal(1),
     gameId: z.literal("magic-cube"),
-    id: z.string().uuid(),
+    id: z.uuid(),
     base: stateSchema,
-    moves: z.array(moveSchema).max(MAX_HISTORY),
+    moves: z.array(cubeMoveSchema).max(MAX_HISTORY),
     cursor: z.number().int().nonnegative().max(MAX_HISTORY),
     offset: z.number().int().nonnegative(),
-    elapsedMs: z.number().nonnegative().finite(),
+    elapsedMs: z.number().nonnegative(),
     challenge: z.boolean(),
     started: z.boolean(),
     completed: z.boolean(),

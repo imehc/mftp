@@ -141,8 +141,9 @@ export async function createReversiScene(canvas: HTMLCanvasElement) {
         root.scale.set(edge / BOARD);
         invalidate();
       },
-      sync(state: ReversiState) {
+      sync(state: ReversiState, allowAnimation = true) {
         const animate =
+          allowAnimation &&
           previous !== null &&
           state.moveCount === previous.moveCount + 1 &&
           !motion.matches &&

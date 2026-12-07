@@ -389,7 +389,12 @@ export function createBilliardsGame(
           const next = applySnookerAction(state, move);
           return {
             state: next,
-            presentation: singleFramePresentation(next.balls),
+            presentation: {
+              ...singleFramePresentation(next.balls),
+              ...(move.type === "decision"
+                ? { decision: { seat, choice: move.choice } }
+                : {}),
+            },
           };
         }
         validateSnookerShot(state, move);
@@ -404,7 +409,12 @@ export function createBilliardsGame(
           const next = applyNineBallAction(state, move);
           return {
             state: next,
-            presentation: singleFramePresentation(next.balls),
+            presentation: {
+              ...singleFramePresentation(next.balls),
+              ...(move.type === "decision"
+                ? { decision: { seat, choice: move.choice } }
+                : {}),
+            },
           };
         }
         validateNineShot(state, move);

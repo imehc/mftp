@@ -222,6 +222,7 @@ export class OnlineMatchController<S, M, P> {
         this.localInFlight = false;
       this.scheduleDrain();
     });
+    runner.enableRecording({ kind: "online" }, localSeat);
     return { local, runner };
   }
 

@@ -44,6 +44,7 @@ const FIT_HEIGHT = BOARD_HEIGHT + CELL * 1.35;
 const PIECE_DIAMETER = CELL * 0.86;
 
 export interface XiangqiStageProps {
+  animate?: boolean;
   board: readonly (XiangqiPiece | null)[];
   turnSeat: number;
   legalMoves: readonly XiangqiMove[];
@@ -435,7 +436,7 @@ function createScene(
       const boardChanged = next.board !== state.board;
       let moving: number | null = null;
       if (boardChanged || next.flipped !== state.flipped) {
-        if (synced && next.flipped === state.flipped)
+        if (next.animate !== false && synced && next.flipped === state.flipped)
           moving = animateXiangqiMove(
             state.board,
             next.board,
@@ -463,7 +464,11 @@ function createScene(
         if (piece && !pieces.has(index)) {
           pieces.set(
             index,
-            createPiece(piece, index, synced && next.lastMove?.to === index),
+            createPiece(
+              piece,
+              index,
+              next.animate !== false && synced && next.lastMove?.to === index,
+            ),
           );
         }
       });

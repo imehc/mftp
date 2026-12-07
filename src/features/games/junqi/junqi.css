@@ -42,6 +42,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 回放棋位不可操作，无需为落子保留触控下限，始终适配可用观看区域。 */
+.junqi-board[data-readonly="true"] {
+  width: min(100cqw, calc(100cqh * var(--board-ratio)));
+}
+
 .junqi-cell[data-actionable="true"] {
   cursor: pointer;
 }

@@ -46,7 +46,7 @@ export function BoardGameHeader({
   onExit: () => void;
   help?: ReactNode;
   extraActions?: ComponentProps<typeof GameActionsMenu>["extraActions"];
-  variant?: "match" | "puzzle";
+  variant?: "match" | "puzzle" | "replay";
   /** 横屏窄导航：对局中只保留操作区，不显示标题与返回。 */
   landscape?: boolean;
   onMenuOpenChange?(open: boolean): void;
@@ -54,7 +54,8 @@ export function BoardGameHeader({
   const { t } = useLingui();
   const [confirm, setConfirm] = useState(false);
   const puzzle = variant === "puzzle";
-  const confirmBack = active && !puzzle;
+  const replay = variant === "replay";
+  const confirmBack = active && !puzzle && !replay;
   const menu =
     active || puzzle ? (
       <GameActionsMenu
@@ -63,13 +64,22 @@ export function BoardGameHeader({
         onRestart={onRestart}
         onExit={onExit}
         extraActions={extraActions}
-        showMatchActions={!puzzle}
+        showMatchActions={!puzzle && !replay}
         onOpenChange={onMenuOpenChange}
       />
     ) : (
       <GameVolumeControl />
     );
-  const back = confirmBack ? (
+  const back = replay ? (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      aria-label={t`返回历史记录`}
+      onClick={onExit}
+    >
+      <ArrowLeft />
+    </Button>
+  ) : confirmBack ? (
     <Button
       variant="ghost"
       size="icon-sm"
@@ -112,7 +122,7 @@ export function BoardGameHeader({
           }
         />
       )}
-      {puzzle ? null : (
+      {puzzle || replay ? null : (
         <AlertDialog open={confirm} onOpenChange={setConfirm}>
           <AlertDialogContent className="ui-density-adaptive">
             <AlertDialogHeader>

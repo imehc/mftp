@@ -1,3 +1,5 @@
+import "./chess.css";
+
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Chess, type Square } from "chess.js";
 import { useEffect, useRef, useState } from "react";

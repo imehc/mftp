@@ -41,6 +41,7 @@ export function squarePosition(square: Square) {
 }
 
 export interface SceneSettings {
+  animate?: boolean;
   state: ChessState;
   selected: Square | null;
   targets: Square[];
@@ -300,7 +301,12 @@ export async function createChessScene(
         before &&
         next.state.ply === before.ply + 1 &&
         next.state.lastAction?.type === "move";
-      if (normal && !document.hidden && !prefersReducedMotion()) {
+      if (
+        next.animate !== false &&
+        normal &&
+        !document.hidden &&
+        !prefersReducedMotion()
+      ) {
         rebuild(before);
         const presentation = applyChessMove(
           before,

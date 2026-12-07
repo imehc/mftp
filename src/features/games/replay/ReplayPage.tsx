@@ -1,0 +1,277 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
+import { RotateCw } from "lucide-react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+
+import { Alert, AlertDescription } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
+import { Spinner } from "~/components/ui/spinner";
+import { previousAppLocation } from "~/features/navigation/back-history";
+import { describeError } from "~/lib/errors";
+
+import { BoardGameHeader } from "../engine/BoardGameHeader";
+import { gameMetadata } from "../engine/game-catalog";
+import { GameHeaderActionsProvider } from "../engine/GameHeaderActions";
+import { GameInfoPopover } from "../engine/GameInfoPopover";
+import {
+  type GameHistoryRecord,
+  useGamesHistoryStore,
+} from "../engine/history";
+import { summarizeHistory } from "../history/history-summary";
+import { ReplayController } from "./controller";
+import { replayQuery } from "./queries";
+import { ReplayControls } from "./ReplayControls";
+import { ReplayHelp } from "./ReplayHelp";
+import { ReplayMatchStatus } from "./ReplayMatchStatus";
+import type { ReplayDocument } from "./types";
+
+const PublicStage = lazy(() => import("./PublicReplayStage"));
+const JunqiStage = lazy(() => import("./JunqiReplayStage"));
+const PuzzleStage = lazy(() => import("./PuzzleReplayStage"));
+const BilliardsStage = lazy(() => import("./BilliardsReplayStage"));
+
+const ignore = () => {};
+
+function Loading() {
+  return (
+    <div
+      className="flex min-h-0 flex-1 items-center justify-center gap-2 text-sm"
+      role="status"
+    >
+      <Spinner />
+      <Trans>正在读取回放…</Trans>
+    </div>
+  );
+}
+
+export default function ReplayPage({
+  recordId,
+  from,
+}: {
+  recordId: string;
+  from: string;
+}) {
+  const { t } = useLingui();
+  const router = useRouter();
+  const record = useGamesHistoryStore((state) =>
+    state.records.find((entry) => entry.id === recordId),
+  );
+  const query = useQuery({ ...replayQuery(recordId), enabled: !!record });
+
+  const back = () => {
+    if (previousAppLocation(router.history)?.href === from)
+      router.history.back();
+    else void router.navigate({ href: from, replace: true });
+  };
+
+  if (record && query.data)
+    return (
+      <ReplayPlayer
+        key={recordId}
+        record={record}
+        document={query.data}
+        onBack={back}
+      />
+    );
+  return (
+    <div className="ui-density-adaptive flex h-full min-h-0 flex-col">
+      <BoardGameHeader
+        title={<Trans>对局回放</Trans>}
+        variant="replay"
+        active={false}
+        finished
+        canRestart={false}
+        onRestart={ignore}
+        onExit={back}
+      />
+      {record && query.isPending ? (
+        <Loading />
+      ) : (
+        <div className="flex min-h-0 flex-1 items-center justify-center p-4">
+          {query.error ? (
+            <Alert variant="destructive" className="max-w-md">
+              <AlertDescription>
+                {describeError(query.error, t)}
+                <Button variant="outline" onClick={() => void query.refetch()}>
+                  <Trans>重试</Trans>
+                </Button>
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <p className="app-description">
+              <Trans>暂无回放数据</Trans>
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ReplayPlayer({
+  record,
+  document: replay,
+  onBack,
+}: {
+  record: GameHistoryRecord;
+  document: ReplayDocument;
+  onBack(): void;
+}) {
+  const [controller] = useState(() => new ReplayController(replay));
+  const state = useSyncExternalStore(
+    controller.subscribe,
+    controller.getSnapshot,
+  );
+  const [flipped, setFlipped] = useState(false);
+  const frame = replay.frames[state.index];
+  const position = frame.positions[replay.views.indexOf(replay.defaultView)];
+  const metadata = gameMetadata(record.gameId);
+  const summary = summarizeHistory(record);
+  const puzzle =
+    replay.gameId === "sliding-puzzle" || replay.gameId === "magic-cube";
+  const canFlip = ["xiangqi", "chess", "junqi"].includes(replay.gameId);
+  useEffect(() => {
+    const hidden = () => {
+      if (document.hidden) controller.pause();
+    };
+
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+      controller.pause();
+    };
+  }, [controller]);
+  const stage =
+    replay.gameId === "billiards" ? (
+      <BilliardsStage controller={controller} record={record} />
+    ) : replay.gameId === "junqi" ? (
+      <JunqiStage
+        position={position}
+        animate={state.animate}
+        flipped={flipped}
+      />
+    ) : puzzle ? (
+      <PuzzleStage controller={controller} />
+    ) : (
+      <PublicStage
+        gameId={replay.gameId}
+        position={position}
+        animate={state.animate}
+        flipped={flipped}
+      />
+    );
+  return (
+    <GameHeaderActionsProvider>
+      <div
+        className="ui-density-adaptive relative flex h-full min-h-0 flex-col overflow-hidden"
+        data-game-replay
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (
+            event.defaultPrevented ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            !(event.target instanceof HTMLElement) ||
+            event.target.closest(
+              "input,textarea,select,button,[role=slider],[contenteditable=true],[role=dialog],[role=menu]",
+            )
+          )
+            return;
+          const actions: Record<string, () => void> = {
+            ArrowLeft: () => controller.step(-1),
+            ArrowRight: () => controller.step(1),
+            Home: () => controller.seek(0),
+            End: () => controller.seek(replay.frames.length - 1),
+            " ": controller.toggle,
+          };
+          if (actions[event.key]) {
+            event.preventDefault();
+            actions[event.key]();
+          }
+        }}
+      >
+        <BoardGameHeader
+          title={
+            <>
+              {metadata?.title} · <Trans>回放</Trans>
+            </>
+          }
+          variant="replay"
+          active
+          finished
+          canRestart={false}
+          onRestart={ignore}
+          onExit={onBack}
+          onMenuOpenChange={(open) => {
+            if (open) controller.pause();
+          }}
+          help={
+            <span className="contents" onClickCapture={controller.pause}>
+              <Suspense fallback={null}>
+                <ReplayHelp gameId={replay.gameId} position={position} />
+              </Suspense>
+            </span>
+          }
+          extraActions={
+            canFlip
+              ? (closeThen) => (
+                  <Button
+                    variant="ghost"
+                    className="justify-start"
+                    onClick={() =>
+                      closeThen(() => {
+                        controller.seek(state.index, state.time);
+                        setFlipped((value) => !value);
+                      })
+                    }
+                  >
+                    <RotateCw />
+                    <Trans>翻转棋盘</Trans>
+                  </Button>
+                )
+              : undefined
+          }
+        />
+        <GameInfoPopover
+          onOpenChange={(open) => {
+            if (open) controller.pause();
+          }}
+        >
+          <p className="text-sm font-medium">{summary.result}</p>
+          <p className="app-description">{summary.details}</p>
+          {!controller.timeline.original ? (
+            <p className="app-description">
+              <Trans>部分步骤未记录时间，使用固定间隔播放。</Trans>
+            </p>
+          ) : null}
+          {summary.facts?.map((fact, index) => (
+            <div key={index} className="flex justify-between gap-3 text-sm">
+              <span className="text-muted-foreground">{fact.label}</span>
+              <span className="text-right tabular-nums">{fact.value}</span>
+            </div>
+          ))}
+        </GameInfoPopover>
+        {!puzzle && replay.gameId !== "billiards" ? (
+          <ReplayMatchStatus
+            record={record}
+            replay={replay}
+            index={state.index}
+            animate={state.animate}
+          />
+        ) : null}
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+          <Suspense fallback={<Loading />}>{stage}</Suspense>
+        </div>
+        <ReplayControls controller={controller} />
+      </div>
+    </GameHeaderActionsProvider>
+  );
+}

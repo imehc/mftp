@@ -13,26 +13,30 @@ export function LightNotice({
   duration = 3000,
   className,
   inline = false,
+  visible: controlledVisible,
 }: {
   notice: LightNoticeMessage | null;
   duration?: number;
   className?: string;
   inline?: boolean;
+  /** 回放按自身时钟控制显隐，暂停时不运行自动关闭计时器。 */
+  visible?: boolean;
 }) {
   const [dismissedId, setDismissedId] = useState<string | null>(null);
   const [hiddenId, setHiddenId] = useState<string | null>(null);
   const id = notice?.id;
-  const visible = Boolean(notice && dismissedId !== id);
+  const controlled = controlledVisible !== undefined;
+  const visible = controlledVisible ?? Boolean(notice && dismissedId !== id);
   useEffect(() => {
-    if (!id) return;
+    if (!id || controlled) return;
     const timer = window.setTimeout(() => setDismissedId(id), duration);
     const hide = window.setTimeout(() => setHiddenId(id), duration + 150);
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(hide);
     };
-  }, [id, duration]);
-  if (!notice || hiddenId === id) return null;
+  }, [id, duration, controlled]);
+  if (!notice || (!controlled && hiddenId === id)) return null;
   return (
     <div
       data-slot="light-notice"
@@ -63,8 +67,10 @@ export function LightNotice({
 /** 同时出现的短提示共用一个定位层，最多两条，不互相覆盖。 */
 export function LightNoticeStack({
   notices,
+  visible,
 }: {
   notices: (LightNoticeMessage | null | undefined)[];
+  visible?: boolean;
 }) {
   return (
     <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col items-center gap-2">
@@ -72,7 +78,12 @@ export function LightNoticeStack({
         .filter((notice): notice is LightNoticeMessage => Boolean(notice))
         .slice(-2)
         .map((notice) => (
-          <LightNotice key={notice.id} notice={notice} inline />
+          <LightNotice
+            key={notice.id}
+            notice={notice}
+            visible={visible}
+            inline
+          />
         ))}
     </div>
   );

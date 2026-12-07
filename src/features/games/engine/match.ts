@@ -12,6 +12,13 @@ import {
   type TaskInterruptionSource,
 } from "~/lib/task-interruption";
 
+import { recordFinishedMatch } from "../replay/finished-record";
+import { ReplayRecorder } from "../replay/recorder";
+import {
+  type ReplayFrame,
+  type ReplayGameId,
+  replayGameIdSchema,
+} from "../replay/types";
 import type { MatchHandle } from "./match-handle";
 import { type GameOutcome, singleWinnerSeat } from "./outcome";
 import {
@@ -78,6 +85,12 @@ export class MatchRunner<S, M, P = unknown, O = S> {
   private paused = false;
   private wake: (() => void) | null = null;
   readonly id: string;
+  private replay?: ReplayRecorder;
+  private replayViews: number[] = [];
+  private replayMode: unknown;
+  private replaySeat = 0;
+  private replayGameId?: ReplayGameId;
+  private readonly restoring: boolean;
 
   constructor(
     private readonly game: GameDefinition<S, M, P, O>,
@@ -105,6 +118,7 @@ export class MatchRunner<S, M, P = unknown, O = S> {
       ? structuredClone(configuration)
       : undefined;
     this.id = checkpoint?.id ?? crypto.randomUUID();
+    this.restoring = checkpoint?.history !== undefined;
     this.history = structuredClone([
       ...(checkpoint?.history ?? [initialState]),
     ]);
@@ -129,6 +143,71 @@ export class MatchRunner<S, M, P = unknown, O = S> {
 
   get rulesVersion(): number {
     return this.game.version;
+  }
+
+  /** 仅由本地装配和已验证协议启用，不在公开 MatchHandle 暴露。 */
+  enableRecording(
+    mode: unknown,
+    localSeat = this.snapshot.viewerSeat,
+    historyGameId = this.game.id,
+  ): void {
+    const gameId = replayGameIdSchema.safeParse(historyGameId);
+    if (!gameId.success || this.replay) return;
+    this.replayMode = mode;
+    this.replayGameId = gameId.data;
+    this.replaySeat = localSeat;
+    this.replayViews = this.game.id === "junqi" ? [localSeat] : [0];
+    this.replay = new ReplayRecorder(
+      {
+        id: this.id,
+        gameId: gameId.data,
+        rulesVersion: this.game.version,
+        views: this.replayViews,
+        defaultView: this.replayViews[0],
+        frames: this.history.map((state) => this.replayFrame(state)),
+        complete: true,
+      },
+      this.restoring,
+      undefined,
+      this.replayGameId === "billiards",
+    );
+    const last = this.history.at(-1)!;
+    if (this.game.isFinished(last) && this.game.outcome(last))
+      this.recordReplay(last);
+  }
+
+  private replayFrame(state: S, presentation?: P): ReplayFrame {
+    const finished = this.game.isFinished(state);
+    return {
+      positions: this.replayViews.map((seat) => {
+        const observation = this.game.observe(state, seat);
+        return this.game.id === "junqi"
+          ? { view: (observation as { view: unknown }).view }
+          : observation;
+      }),
+      activeSeat: finished ? null : this.game.currentSeat(state),
+      finished,
+      ...(this.replayGameId === "billiards" ? { presentation } : {}),
+    };
+  }
+
+  private recordReplay(state: S, presentation?: P, atMs?: number): void {
+    if (!this.replay) return;
+    this.replay.record(
+      this.history.length - 1,
+      this.replayFrame(state, presentation),
+      atMs,
+    );
+    if (this.game.isFinished(state) && this.game.outcome(state)) {
+      const gameId = this.replayGameId!;
+      recordFinishedMatch(
+        this.id,
+        gameId,
+        this.game.observe(state, this.replaySeat),
+        this.replayMode,
+        this.replaySeat,
+      );
+    }
   }
 
   dispose(): void {
@@ -217,6 +296,7 @@ export class MatchRunner<S, M, P = unknown, O = S> {
     const moveCount = this.history.length - 1;
     if (plies > moveCount) return false;
     this.history.length = moveCount - plies + 1;
+    this.replay?.truncate(this.history.length - 1);
     this.epoch++;
     this.publish(
       this.buildSnapshot(
@@ -328,11 +408,22 @@ export class MatchRunner<S, M, P = unknown, O = S> {
         if (signal.aborted) return;
         if (turnEpoch !== this.epoch) continue;
 
+        // 在规则计算前采集输入时点；联机仍须通过后续协议校验才写入。
+        const occurredAt = Date.now();
         this.publish({ ...this.snapshot, phase: "resolving" });
         const resolution = await this.game.applyMove(state, move, seat);
         if (signal.aborted) return;
 
         this.history.push(resolution.state);
+        // 本地先确认事实；联机装配在验证远端哈希后才允许记录。
+        if (
+          !this.controllers.some((controller) => controller.kind === "remote")
+        )
+          this.recordReplay(
+            resolution.state,
+            resolution.presentation,
+            occurredAt,
+          );
         this.hooks.onCheckpoint?.(this.getAuthorityCheckpoint());
 
         await this.hooks.onMoveResolved?.({
@@ -347,6 +438,13 @@ export class MatchRunner<S, M, P = unknown, O = S> {
           },
         });
         if (signal.aborted) return;
+
+        if (this.controllers.some((controller) => controller.kind === "remote"))
+          this.recordReplay(
+            resolution.state,
+            resolution.presentation,
+            occurredAt,
+          );
 
         this.publish(this.buildSnapshot(resolution.state, moveCount + 1));
       }

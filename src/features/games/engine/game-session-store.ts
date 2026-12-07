@@ -284,6 +284,11 @@ export class GameSessionStore<
       session.restored = this.restored !== undefined;
       this.restored = undefined;
       this.authoritySession = session;
+      session.runner.enableRecording(
+        active.mode,
+        undefined,
+        this.config.gameId,
+      );
       const publicSession: LocalGameSession<
         State,
         Move,

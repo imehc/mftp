@@ -39,6 +39,7 @@ import { Route as ToolsTodoRouteImport } from './routes/tools/todo'
 import { Route as ToolsTranslationRouteImport } from './routes/tools/translation'
 import { Route as ToolsVaultRouteImport } from './routes/tools/vault'
 import { Route as ToolsVideoCompressRouteImport } from './routes/tools/video-compress'
+import { Route as GamesReplayRecordIdRouteImport } from './routes/games/replay.$recordId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -190,6 +191,11 @@ const ToolsVideoCompressRoute = ToolsVideoCompressRouteImport.update({
   path: '/tools/video-compress',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesReplayRecordIdRoute = GamesReplayRecordIdRouteImport.update({
+  id: '/games/replay/$recordId',
+  path: '/games/replay/$recordId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -222,6 +228,7 @@ export interface FileRoutesByFullPath {
   '/tools/vault': typeof ToolsVaultRoute
   '/tools/video-compress': typeof ToolsVideoCompressRoute
   '/library/': typeof LibraryIndexRoute
+  '/games/replay/$recordId': typeof GamesReplayRecordIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -254,6 +261,7 @@ export interface FileRoutesByTo {
   '/tools/vault': typeof ToolsVaultRoute
   '/tools/video-compress': typeof ToolsVideoCompressRoute
   '/library': typeof LibraryIndexRoute
+  '/games/replay/$recordId': typeof GamesReplayRecordIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -287,6 +295,7 @@ export interface FileRoutesById {
   '/tools/vault': typeof ToolsVaultRoute
   '/tools/video-compress': typeof ToolsVideoCompressRoute
   '/library/': typeof LibraryIndexRoute
+  '/games/replay/$recordId': typeof GamesReplayRecordIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -321,6 +330,7 @@ export interface FileRouteTypes {
     | '/tools/vault'
     | '/tools/video-compress'
     | '/library/'
+    | '/games/replay/$recordId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -353,6 +363,7 @@ export interface FileRouteTypes {
     | '/tools/vault'
     | '/tools/video-compress'
     | '/library'
+    | '/games/replay/$recordId'
   id:
     | '__root__'
     | '/'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '/tools/vault'
     | '/tools/video-compress'
     | '/library/'
+    | '/games/replay/$recordId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -418,6 +430,7 @@ export interface RootRouteChildren {
   ToolsVaultRoute: typeof ToolsVaultRoute
   ToolsVideoCompressRoute: typeof ToolsVideoCompressRoute
   LibraryIndexRoute: typeof LibraryIndexRoute
+  GamesReplayRecordIdRoute: typeof GamesReplayRecordIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -632,6 +645,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsVideoCompressRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/replay/$recordId': {
+      id: '/games/replay/$recordId'
+      path: '/games/replay/$recordId'
+      fullPath: '/games/replay/$recordId'
+      preLoaderRoute: typeof GamesReplayRecordIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -666,6 +686,7 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsVaultRoute: ToolsVaultRoute,
   ToolsVideoCompressRoute: ToolsVideoCompressRoute,
   LibraryIndexRoute: LibraryIndexRoute,
+  GamesReplayRecordIdRoute: GamesReplayRecordIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

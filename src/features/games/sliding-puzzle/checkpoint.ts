@@ -5,7 +5,7 @@ import { PUZZLE_ID } from "./types";
 
 export const MAX_PUZZLE_HISTORY = 500;
 export const sizeSchema = z.union([z.literal(3), z.literal(4), z.literal(5)]);
-const boardSchema = z
+export const boardSchema = z
   .strictObject({
     size: sizeSchema,
     tiles: z.array(z.number().int().min(0).max(24)).min(9).max(25),
@@ -17,13 +17,13 @@ export const puzzleCheckpointSchema = z
   .strictObject({
     version: z.literal(1),
     gameId: z.literal(PUZZLE_ID),
-    id: z.string().uuid(),
+    id: z.uuid(),
     initial: boardSchema,
     base: boardSchema,
     moves: z.array(z.number().int().min(1).max(24)).max(MAX_PUZZLE_HISTORY),
     cursor: countSchema.max(MAX_PUZZLE_HISTORY),
     offset: countSchema,
-    elapsedMs: z.number().nonnegative().finite(),
+    elapsedMs: z.number().nonnegative(),
     started: z.boolean(),
     completed: z.boolean(),
     assisted: z.boolean(),
@@ -67,6 +67,6 @@ export function checkpointBoard(data: PuzzleCheckpoint) {
 export const puzzleRecordSchema = z.object({
   size: sizeSchema,
   moves: countSchema,
-  elapsedMs: z.number().nonnegative().finite(),
+  elapsedMs: z.number().nonnegative(),
   assisted: z.boolean(),
 });

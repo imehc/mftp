@@ -1,6 +1,7 @@
 import type { AppDataResetResult } from "~/bindings";
 import { clearGameCheckpoints } from "~/features/games/engine/checkpoint-storage";
 import { disposeGameResources } from "~/features/games/engine/session-registry";
+import { clearGameReplays } from "~/features/games/replay/repository";
 import { toIpcError } from "~/lib/errors";
 import {
   appDataReset,
@@ -29,6 +30,16 @@ async function finishClientReset(
   if (result.progress.pending.length)
     return { result, warnings, finished: false };
   disposeGameResources();
+  try {
+    await clearGameReplays();
+  } catch {
+    warnings.push({
+      kind: "external",
+      code: "games:replay_delete",
+      message: "Game replay reset failed",
+      args: {},
+    });
+  }
   try {
     await clearGameCheckpoints();
   } catch {

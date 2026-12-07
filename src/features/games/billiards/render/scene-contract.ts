@@ -1,4 +1,5 @@
 import type { BilliardsPresentation, BilliardsState } from "../types";
+import type { PlaybackCursor } from "./playback";
 import type { PowerShotControls } from "./shot-input";
 
 export interface BilliardsScene extends PowerShotControls {
@@ -9,7 +10,11 @@ export interface BilliardsScene extends PowerShotControls {
   setPosition(state: BilliardsState, interactive: boolean): void;
   setFollowDraw(followDraw: number): void;
   setAimOnly(value: boolean): void;
-  playPresentation(presentation: BilliardsPresentation): Promise<void>;
+  refreshReplay(): void;
+  playPresentation(
+    presentation: BilliardsPresentation,
+    cursor?: () => PlaybackCursor,
+  ): Promise<void>;
   animateCue(angle: number, power: number, ai: boolean): Promise<void>;
   destroy(): void;
 }

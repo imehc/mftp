@@ -60,6 +60,7 @@ const lineAt = (i: number): number => i * CELL - GRID / 2;
 
 // --- 场景 ------------------------------------------------------------
 export interface GomokuStageProps {
+  animate?: boolean;
   board: Stone[];
   lastMove: GomokuMove | null;
   winningLine: number[];
@@ -71,6 +72,7 @@ export interface GomokuStageProps {
 }
 
 interface SceneState {
+  animate?: boolean;
   board: Stone[];
   lastMove: GomokuMove | null;
   winningLine: number[];
@@ -184,7 +186,7 @@ function createScene(
       if (!winAnimated) {
         winAnimated = true;
         // 闪烁数次后以实心结束；结果条会等它放完。
-        if (motion.allowed()) {
+        if (state.animate !== false && motion.allowed()) {
           motion.track(
             gsap.fromTo(
               winLayer,
@@ -282,6 +284,7 @@ function createScene(
 
   return {
     setState(next) {
+      if (next.animate === false) motion.finish();
       state = next;
       const lastIndex = next.lastMove
         ? next.lastMove.row * N + next.lastMove.col
@@ -295,7 +298,11 @@ function createScene(
       }
       next.board.forEach((seat, index) => {
         if (seat === null || stones.has(index)) return;
-        addStone(index, seat, synced && index === lastIndex);
+        addStone(
+          index,
+          seat,
+          synced && next.animate !== false && index === lastIndex,
+        );
       });
       synced = true;
       redrawMarkers();
@@ -346,6 +353,7 @@ export function GomokuStage(props: GomokuStageProps) {
       sceneRef.current = scene;
       const current = propsRef.current;
       scene.setState({
+        animate: current.animate,
         board: current.board,
         lastMove: current.lastMove,
         winningLine: current.winningLine,
@@ -365,6 +373,7 @@ export function GomokuStage(props: GomokuStageProps) {
 
   useEffect(() => {
     sceneRef.current?.setState({
+      animate: props.animate,
       board: props.board,
       lastMove: props.lastMove,
       winningLine: props.winningLine,
@@ -372,6 +381,7 @@ export function GomokuStage(props: GomokuStageProps) {
       interactive: props.interactive,
     });
   }, [
+    props.animate,
     props.board,
     props.lastMove,
     props.winningLine,

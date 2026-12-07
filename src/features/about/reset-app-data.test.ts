@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { AppDataResetResult } from "~/bindings";
 import { clearGameCheckpoints } from "~/features/games/engine/checkpoint-storage";
 import { disposeGameResources } from "~/features/games/engine/session-registry";
+import { clearGameReplays } from "~/features/games/replay/repository";
 import {
   appDataReset,
   appDataResetFinish,
@@ -24,6 +25,9 @@ vi.mock("~/features/games/engine/checkpoint-storage", () => ({
 }));
 vi.mock("~/features/games/engine/session-registry", () => ({
   disposeGameResources: vi.fn(),
+}));
+vi.mock("~/features/games/replay/repository", () => ({
+  clearGameReplays: vi.fn(),
 }));
 vi.mock("@tauri-apps/plugin-autostart", () => ({ disable: vi.fn() }));
 const failure = {
@@ -107,6 +111,7 @@ it("后端完成后先清理系统启动与偏好，再确认操作完成", asyn
   expect(appDataResetFinish).toHaveBeenCalledWith("reset-id");
   expect(disposeGameResources).toHaveBeenCalledOnce();
   expect(clearGameCheckpoints).toHaveBeenCalledOnce();
+  expect(clearGameReplays).toHaveBeenCalledOnce();
 });
 
 it("游戏存档清理失败保留重置恢复记录，不确认清理完成", async () => {

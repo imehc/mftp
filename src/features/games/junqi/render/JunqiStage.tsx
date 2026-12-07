@@ -19,6 +19,8 @@ import { createJunqiScene } from "./scene";
 
 export function JunqiStage({
   board,
+  animate: allowAnimation = true,
+  viewOnly = false,
   moveCount,
   notice = null,
   flipped,
@@ -32,6 +34,8 @@ export function JunqiStage({
   onCancel,
 }: {
   board: ViewBoard;
+  animate?: boolean;
+  viewOnly?: boolean;
   moveCount: number;
   notice?: LightNoticeMessage | null;
   flipped: boolean;
@@ -77,6 +81,7 @@ export function JunqiStage({
   useEffect(() => {
     const previous = positionRef.current;
     const animate =
+      allowAnimation &&
       flipped === previous.flipped &&
       (moveCount === previous.moveCount + 1 ||
         (deployment && previous.deployment));
@@ -85,7 +90,7 @@ export function JunqiStage({
     positionRef.current.deployment = deployment;
     positionRef.current.flipped = flipped;
     sceneRef.current?.setBoard(board, flipped, animate);
-  }, [board, flipped, moveCount, deployment]);
+  }, [board, flipped, moveCount, deployment, allowAnimation]);
   useEffect(() => {
     const marks = {
       accentColor,
@@ -230,6 +235,7 @@ export function JunqiStage({
           } as CSSProperties
         }
         data-landscape={landscape}
+        data-readonly={viewOnly}
         aria-busy={!ready && !error}
       >
         <canvas
@@ -308,6 +314,7 @@ export function JunqiStage({
               return (
                 <button
                   type="button"
+                  disabled={viewOnly}
                   key={index}
                   data-cell={index}
                   tabIndex={focused === index ? 0 : -1}

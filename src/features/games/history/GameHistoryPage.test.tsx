@@ -9,6 +9,15 @@ import { GameHistoryList } from "../engine/GameHistory";
 import { useGamesHistoryStore } from "../engine/history";
 import GameHistoryPage from "./GameHistoryPage";
 
+vi.mock("../replay/storage", () => ({
+  replayStorage: {
+    remove: vi.fn(async () => {}),
+    read: vi.fn(async () => undefined),
+    write: vi.fn(async () => []),
+    clear: vi.fn(async () => {}),
+  },
+}));
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }));

@@ -215,6 +215,11 @@ export type SimEvent =
 export interface BilliardsPresentation {
   frames: SimFrame[];
   events: SimEvent[];
+  /** 规则已接受的公开选择，供历史只读展示；不保存原始输入对象。 */
+  decision?: {
+    seat: SeatIndex;
+    choice: Extract<BilliardsMove, { type: "decision" }>["choice"];
+  };
 }
 
 export function ballGroup(id: number): BallGroup | "eight" | "cue" {

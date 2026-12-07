@@ -12,7 +12,7 @@ import type {
 import { createAimPreview } from "../aim-preview";
 import { playCueImpact, stopBilliardsAudio } from "../audio";
 import { createDefaultAim } from "../default-aim";
-import { runPresentation } from "../playback";
+import { type PlaybackCursor, runPresentation } from "../playback";
 import type { BilliardsScene, SceneCallbacks } from "../scene-contract";
 import { createShotInput } from "../shot-input";
 import type { BilliardsViewport } from "../viewport";
@@ -364,8 +364,11 @@ export function createScene(
     }
 
     // --- 回放 -------------------------------------------------------
+    let refreshPlayback: (() => void) | null = null;
+
     function playPresentation(
       presentation: BilliardsPresentation,
+      cursor?: () => PlaybackCursor,
     ): Promise<void> {
       cancelPlayback?.();
       selection.cancel();
@@ -373,26 +376,29 @@ export function createScene(
       playing = true;
       placing = null;
       redrawOverlays();
-      if (presentation.frames.length === 0) {
-        playing = false;
-        refreshDefaultAim();
-        return Promise.resolve();
-      }
-      const playback = runPresentation(clock, presentation, {
-        dropDuration: reduced ? 0.16 : 0.42,
-        moveBall: ballLayer.move,
-        ballView: ballLayer.view,
-        maskPocket: ballLayer.maskPocket,
-        onDone: () => {
-          playing = false;
-          cancelPlayback = null;
-          if (!disposed) {
-            refreshDefaultAim();
-            redrawOverlays();
-          }
+      const initialBalls = balls;
+      const playback = runPresentation(
+        clock,
+        presentation,
+        {
+          reset: () => ballLayer.sync(initialBalls),
+          dropDuration: reduced ? 0.16 : 0.42,
+          moveBall: ballLayer.move,
+          ballView: ballLayer.view,
+          maskPocket: ballLayer.maskPocket,
+          onDone: () => {
+            playing = false;
+            cancelPlayback = null;
+            if (!disposed) {
+              refreshDefaultAim();
+              redrawOverlays();
+            }
+          },
         },
-      });
-      cancelPlayback = playback.cancel;
+        cursor,
+      );
+      refreshPlayback = playback.refresh;
+      cancelPlayback = presentation.frames.length ? playback.cancel : null;
       return playback.done;
     }
 
@@ -559,6 +565,10 @@ export function createScene(
         redrawOverlays();
       },
       playPresentation,
+      refreshReplay() {
+        refreshPlayback?.();
+        clock.invalidate();
+      },
       animateCue,
       destroy() {
         if (disposed) return;

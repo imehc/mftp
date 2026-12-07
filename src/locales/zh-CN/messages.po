@@ -53,7 +53,7 @@ msgid "{0, plural, other {# 条对局记录}}"
 msgstr "{0, plural, other {# 条对局记录}}"
 
 #. placeholder {0}: records.length
-#: src/features/games/engine/GameHistory.tsx:249
+#: src/features/games/engine/GameHistory.tsx:271
 msgid "{0, plural, other {# 条记录}}"
 msgstr "{0, plural, other {# 条记录}}"
 
@@ -95,7 +95,7 @@ msgid "{consecutiveFouls, plural, one {连续犯规 # 次} other {连续犯规 #
 msgstr "{consecutiveFouls, plural, one {连续犯规 # 次} other {连续犯规 # 次}}"
 
 #. 黑白棋棋格：字母数字坐标和棋子状态
-#: src/features/games/reversi/ReversiStage.tsx:115
+#: src/features/games/reversi/ReversiStage.tsx:117
 msgid "{coordinate}，{contents}"
 msgstr "{coordinate}，{contents}"
 
@@ -224,6 +224,16 @@ msgstr "{offender} 可整球直击却连续两次漏击，再次原位漏击将�
 msgid "{offender} 已原位连续漏击四次。第五次后 {player} 可能获得全台手中球。"
 msgstr "{offender} 已原位连续漏击四次。第五次后 {player} 可能获得全台手中球。"
 
+#. 斯诺克回放警告，offender 为连续漏击者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:121
+msgid "{offender}可整球直击却连续两次漏击，再次原位漏击将判负。"
+msgstr "{offender}可整球直击却连续两次漏击，再次原位漏击将判负。"
+
+#. 六红球斯诺克回放警告，offender 为连续漏击者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:125
+msgid "{offender}已原位连续漏击四次。"
+msgstr "{offender}已原位连续漏击四次。"
+
 #. 台球上一杆犯规者，不是当前处理犯规的人
 #: src/features/games/billiards/BilliardsFoulFeedback.tsx:55
 msgid "{offender}犯规：{reason}"
@@ -257,6 +267,76 @@ msgstr "{penalty, plural, one {{offender}犯规：{reason}，{beneficiary}获得
 #: src/features/games/billiards/BilliardsFoulFeedback.tsx:46
 msgid "{penalty, plural, one {犯规：{reason}，罚分 # 分。} other {犯规：{reason}，罚分 # 分。}}"
 msgstr "{penalty, plural, one {犯规：{reason}，罚分 # 分。} other {犯规：{reason}，罚分 # 分。}}"
+
+#. 九球回放中的僵持协商结果，player 为接受者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:77
+msgid "{player}同意重摆。"
+msgstr "{player}同意重摆。"
+
+#. 斯诺克回放确认三次漏击警告后，规则已恢复球位，other 为重打者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:67
+msgid "{player}已确认警告，恢复原位，由{other}重打。"
+msgstr "{player}已确认警告，恢复原位，由{other}重打。"
+
+#. 台球回放中的已确认警告，player 是确认者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:71
+msgid "{player}已确认警告。"
+msgstr "{player}已确认警告。"
+
+#. 九球回放的两犯警告，player 为被警告者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:114
+msgid "{player}已连续两次犯规，再次连续犯规将判负。"
+msgstr "{player}已连续两次犯规，再次连续犯规将判负。"
+
+#. 斯诺克回放犯规后的手中球权利，不提示用户操作
+#: src/features/games/replay/BilliardsReplayNotices.tsx:154
+msgid "{player}获得 D 区手中球。"
+msgstr "{player}获得 D 区手中球。"
+
+#. 斯诺克回放犯规后的手中球权利，不提示用户操作
+#: src/features/games/replay/BilliardsReplayNotices.tsx:158
+msgid "{player}获得全台手中球。"
+msgstr "{player}获得全台手中球。"
+
+#. 八球或九球回放犯规后的自由球权利，不提示用户操作
+#: src/features/games/replay/BilliardsReplayNotices.tsx:163
+msgid "{player}获得自由球。"
+msgstr "{player}获得自由球。"
+
+#. 斯诺克回放选择结果，player 为选择者，other 为犯规后被要求重打者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:45
+msgid "{player}要求{other}从当前球位重打。"
+msgstr "{player}要求{other}从当前球位重打。"
+
+#. 斯诺克回放已接受的恢复原位请求，可能仍需确认漏击警告
+#: src/features/games/replay/BilliardsReplayNotices.tsx:55
+msgid "{player}要求恢复原位重打。"
+msgstr "{player}要求恢复原位重打。"
+
+#. 斯诺克回放已确认的同分黑球先打选择，player 为选择者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:35
+msgid "{player}选择先打。"
+msgstr "{player}选择先打。"
+
+#. 六红球斯诺克回放，player 已选择获得全台手中球
+#: src/features/games/replay/BilliardsReplayNotices.tsx:61
+msgid "{player}选择全台手中球。"
+msgstr "{player}选择全台手中球。"
+
+#. 台球回放已确认的接打选择，player 为选择者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:39
+msgid "{player}选择接打。"
+msgstr "{player}选择接打。"
+
+#. 九球或同分黑球回放的已确认选择，other 为下一位击球者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:49
+msgid "{player}选择由{other}击球。"
+msgstr "{player}选择由{other}击球。"
+
+#. 九球回放中的僵持协商结果，player 拒绝重摆
+#: src/features/games/replay/BilliardsReplayNotices.tsx:83
+msgid "{player}选择继续当前球局。"
+msgstr "{player}选择继续当前球局。"
 
 #. 玩家身份与完整棋色，亦供辅助技术读取。
 #: src/features/games/engine/GamePlayerLabel.tsx:84
@@ -357,7 +437,7 @@ msgid "{shotNumber, plural, one {第 # 杆} other {第 # 杆}}"
 msgstr "{shotNumber, plural, one {第 # 杆} other {第 # 杆}}"
 
 #. 国际象棋格子的读屏描述，含阵营和棋子名称
-#: src/features/games/chess/ChessStage.tsx:137
+#: src/features/games/chess/ChessStage.tsx:139
 msgid "{side}的{pieceName}"
 msgstr "{side}的{pieceName}"
 
@@ -370,11 +450,11 @@ msgstr "{sideNameValue} 获胜"
 msgid "{spaces, plural, one {# 空格} other {# 空格}}"
 msgstr "{spaces, plural, one {# 空格} other {# 空格}}"
 
-#: src/features/games/chess/ChessStage.tsx:152
+#: src/features/games/chess/ChessStage.tsx:154
 msgid "{square}，{description}"
 msgstr "{square}，{description}"
 
-#: src/features/games/chess/ChessStage.tsx:151
+#: src/features/games/chess/ChessStage.tsx:153
 msgid "{square}，{description}，可走位置"
 msgstr "{square}，{description}，可走位置"
 
@@ -416,6 +496,11 @@ msgstr "{value} 阶"
 #: src/features/updater/use-updater-label.ts:56
 msgid "{version} · 当前 {currentVersion}"
 msgstr "{version} · 当前 {currentVersion}"
+
+#. 台球回放犯规后的终局结果，winner 为实际获胜者
+#: src/features/games/replay/BilliardsReplayNotices.tsx:101
+msgid "{winner}获胜。"
+msgstr "{winner}获胜。"
 
 #: src/features/games/billiards/BilliardsScoreBar.tsx:56
 msgid "{winnerSeatLabel} 获胜"
@@ -800,7 +885,7 @@ msgstr "三次重复局面"
 msgid "三次重复局面或连续五十步没有动兵、吃子时可以申领和棋。五次重复或七十五步时自动和棋，最后一步将死优先。"
 msgstr "三次重复局面或连续五十步没有动兵、吃子时可以申领和棋。五次重复或七十五步时自动和棋，最后一步将死优先。"
 
-#: src/features/games/magic-cube/render/MagicCubeStage.tsx:33
+#: src/features/games/magic-cube/render/MagicCubeStage.tsx:35
 msgid "三维魔方。拖拽面片转层，拖拽空白旋转视角，滚轮缩放。键盘 R、L、U、D、F、B 转面，Shift 反向，方向键旋转视角。"
 msgstr "三维魔方。拖拽面片转层，拖拽空白旋转视角，滚轮缩放。键盘 R、L、U、D、F、B 转面，Shift 反向，方向键旋转视角。"
 
@@ -811,6 +896,16 @@ msgstr "上一个"
 #: src/features/games/go/GoMatch.tsx:237
 msgid "上一手已停手：再停一手即终局，落子则重新计数"
 msgstr "上一手已停手：再停一手即终局，落子则重新计数"
+
+#. 台球回放，按击球边界向前定位
+#: src/features/games/replay/ReplayControls.tsx:56
+msgid "上一杆"
+msgstr "上一杆"
+
+#. 回放控制，查看前一个已确认局面
+#: src/features/games/replay/ReplayControls.tsx:57
+msgid "上一步"
+msgstr "上一步"
 
 #: src/features/agent-sessions/SessionDateFilter.tsx:107
 #: src/features/todo/TodoSchedulePicker.tsx:94
@@ -909,6 +1004,16 @@ msgstr "上面 U"
 #: src/features/formatter/use-formatter.ts:57
 msgid "下一个"
 msgstr "下一个"
+
+#. 台球回放，按击球边界向后定位
+#: src/features/games/replay/ReplayControls.tsx:75
+msgid "下一杆"
+msgstr "下一杆"
+
+#. 回放控制，查看下一个已确认局面
+#: src/features/games/replay/ReplayControls.tsx:76
+msgid "下一步"
+msgstr "下一步"
 
 #: src/features/agent-sessions/SessionDateFilter.tsx:108
 #: src/features/todo/TodoSchedulePicker.tsx:95
@@ -1089,7 +1194,7 @@ msgstr "中国象棋"
 msgid "中国象棋房间"
 msgstr "中国象棋房间"
 
-#: src/features/games/xiangqi/XiangqiStage.tsx:530
+#: src/features/games/xiangqi/XiangqiStage.tsx:535
 msgid "中国象棋棋盘"
 msgstr "中国象棋棋盘"
 
@@ -2025,7 +2130,7 @@ msgstr "最新"
 msgid "最近 7 天"
 msgstr "最近 7 天"
 
-#: src/features/games/engine/GameHistory.tsx:244
+#: src/features/games/engine/GameHistory.tsx:266
 msgid "最近对局"
 msgstr "最近对局"
 
@@ -2789,10 +2894,10 @@ msgstr "发送请求"
 #: src/features/export/BackupPage.tsx:121
 #: src/features/export/BackupPage.tsx:161
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:48
-#: src/features/games/engine/BoardGameHeader.tsx:128
+#: src/features/games/engine/BoardGameHeader.tsx:138
 #: src/features/games/engine/GameHeaderControls.tsx:77
 #: src/features/games/engine/GameHeaderControls.tsx:105
-#: src/features/games/engine/GameHistory.tsx:197
+#: src/features/games/engine/GameHistory.tsx:210
 #: src/features/games/engine/GameRestoreDialog.tsx:84
 #: src/features/games/engine/GameSessionNotice.tsx:118
 #: src/features/games/engine/online/OnlineLobby.tsx:381
@@ -2953,7 +3058,7 @@ msgstr "可用 {formatBytesValue}"
 msgid "可用工具"
 msgstr "可用工具"
 
-#: src/features/games/reversi/ReversiStage.tsx:105
+#: src/features/games/reversi/ReversiStage.tsx:107
 msgid "可落子"
 msgstr "可落子"
 
@@ -2961,7 +3066,7 @@ msgstr "可落子"
 msgid "可选"
 msgstr "可选"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:314
+#: src/features/games/junqi/render/JunqiStage.tsx:321
 msgid "可选位置"
 msgstr "可选位置"
 
@@ -3223,6 +3328,47 @@ msgstr "和棋"
 msgid "响应"
 msgstr "响应"
 
+#. 回放控制，跳到初始局面
+#: src/features/games/replay/ReplayControls.tsx:49
+msgid "回到开局"
+msgstr "回到开局"
+
+#. 查看这局已结束游戏的完整过程
+#: src/features/games/replay/ReplayHistoryAction.tsx:36
+#: src/features/games/replay/ReplayPage.tsx:204
+msgid "回放"
+msgstr "回放"
+
+#: src/features/games/replay/ReplayHistoryAction.tsx:58
+msgid "回放不完整"
+msgstr "回放不完整"
+
+#: src/features/games/replay/ReplayHistoryAction.tsx:56
+msgid "回放尚未保存"
+msgstr "回放尚未保存"
+
+#: src/features/games/replay/ReplayHistoryAction.tsx:60
+msgid "回放已移除"
+msgstr "回放已移除"
+
+#: src/lib/errors/messages.ts:314
+msgid "回放数据损坏或版本不兼容。"
+msgstr "回放数据损坏或版本不兼容。"
+
+#: src/lib/errors/messages.ts:315
+msgid "回放超出存储上限，结果记录已保留。"
+msgstr "回放超出存储上限，结果记录已保留。"
+
+#. 按整场时间定位，包含真实操作间隔及台球杆内过程
+#: src/features/games/replay/ReplayControls.tsx:100
+msgid "回放进度"
+msgstr "回放进度"
+
+#. 自动播放的速度倍率
+#: src/features/games/replay/ReplayControls.tsx:42
+msgid "回放速度"
+msgstr "回放速度"
+
 #. 军棋棋子名称
 #: src/features/games/junqi/labels.tsx:34
 msgid "团长"
@@ -3294,7 +3440,7 @@ msgstr "固定高度"
 msgid "国际象棋"
 msgstr "国际象棋"
 
-#: src/features/games/chess/ChessStage.tsx:129
+#: src/features/games/chess/ChessStage.tsx:131
 msgid "国际象棋棋盘"
 msgstr "国际象棋棋盘"
 
@@ -3635,8 +3781,8 @@ msgstr "外观与语言"
 msgid "大小"
 msgstr "大小"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:160
-#: src/features/games/junqi/render/JunqiStage.tsx:306
+#: src/features/games/junqi/render/JunqiStage.tsx:165
+#: src/features/games/junqi/render/JunqiStage.tsx:312
 msgid "大本营"
 msgstr "大本营"
 
@@ -3721,7 +3867,7 @@ msgstr "安装后即可离线翻译。"
 msgid "安装命令已复制"
 msgstr "安装命令已复制"
 
-#: src/lib/errors/messages.ts:318
+#: src/lib/errors/messages.ts:322
 msgid "安装未完成，可重试安装或稍后再试。"
 msgstr "安装未完成，可重试安装或稍后再试。"
 
@@ -3845,6 +3991,10 @@ msgstr "对局中可在更多菜单申请悔棋：撤销自己刚走的 1 手；
 msgid "对局中断"
 msgstr "对局中断"
 
+#: src/features/games/replay/ReplayPage.tsx:86
+msgid "对局回放"
+msgstr "对局回放"
+
 #: src/lib/errors/messages.ts:310
 msgid "对局存档损坏或版本不兼容，无法恢复。原存档未被删除。"
 msgstr "对局存档损坏或版本不兼容，无法恢复。原存档未被删除。"
@@ -3866,7 +4016,7 @@ msgstr "对局模式"
 msgid "对局结束"
 msgstr "对局结束"
 
-#: src/features/games/engine/GameHistory.tsx:127
+#: src/features/games/engine/GameHistory.tsx:129
 msgid "对局详情"
 msgstr "对局详情"
 
@@ -4460,6 +4610,11 @@ msgstr "已捕获 {captured} / 已读取 {received} 字节"
 msgid "已授权"
 msgstr "已授权"
 
+#. 回放进度读屏文本，时间格式为分:秒或时:分:秒
+#: src/features/games/replay/ReplayControls.tsx:109
+msgid "已播放 {elapsedTime}，共 {totalTime}"
+msgstr "已播放 {elapsedTime}，共 {totalTime}"
+
 #: src/features/lan-transfer/use-lan-transfer.ts:225
 msgid "已改为自动绑定"
 msgstr "已改为自动绑定"
@@ -4537,6 +4692,7 @@ msgid "已索引 {toLocaleStringValue2} 篇"
 msgstr "已索引 {toLocaleStringValue2} 篇"
 
 #: src/features/activity/TransferActivityToolbar.tsx:61
+#: src/features/games/replay/ReplayMatchStatus.tsx:106
 msgid "已结束"
 msgstr "已结束"
 
@@ -4789,7 +4945,7 @@ msgstr "当前地址"
 msgid "当前密钥"
 msgstr "当前密钥"
 
-#: src/features/games/engine/BoardGameHeader.tsx:123
+#: src/features/games/engine/BoardGameHeader.tsx:133
 #: src/features/games/engine/GameHeaderControls.tsx:72
 #: src/features/games/engine/GameHeaderControls.tsx:100
 msgid "当前对局的进度将会丢失。"
@@ -4817,7 +4973,7 @@ msgid "当前操作尚未完成，请稍后重试清理数据"
 msgstr "当前操作尚未完成，请稍后重试清理数据"
 
 #. 军棋规则或对局状态校验失败，原始诊断保留在错误协议中
-#: src/lib/errors/messages.ts:326
+#: src/lib/errors/messages.ts:330
 msgid "当前操作无法完成，请恢复对局或重新开始。"
 msgstr "当前操作无法完成，请恢复对局或重新开始。"
 
@@ -5109,7 +5265,7 @@ msgstr "所在行"
 msgid "所有客户端将断开，未完成的操作会被中断。已保存的数据不会删除。"
 msgstr "所有客户端将断开，未完成的操作会被中断。已保存的数据不会删除。"
 
-#: src/features/games/engine/GameHistory.tsx:191
+#: src/features/games/engine/GameHistory.tsx:204
 msgid "所有小游戏在本机的已完成记录将被清空，无法恢复。"
 msgstr "所有小游戏在本机的已完成记录将被清空，无法恢复。"
 
@@ -5440,6 +5596,11 @@ msgstr "推荐"
 msgid "提前打进黑八"
 msgstr "提前打进黑八"
 
+#. 围棋该玩家已提掉的对方棋子数
+#: src/features/games/replay/ReplayMatchStatus.tsx:71
+msgid "提子"
+msgstr "提子"
+
 #. 围棋已提掉的对方棋子数
 #. 围棋已提掉的对方棋子数
 #: src/features/games/go/GoMatch.tsx:203
@@ -5570,6 +5731,11 @@ msgstr "撤销转动"
 msgid "播放"
 msgstr "播放"
 
+#. 从当前局面开始自动播放
+#: src/features/games/replay/ReplayControls.tsx:68
+msgid "播放回放"
+msgstr "播放回放"
+
 #: src/features/preview/MediaPlayer.tsx:156
 msgid "播放进度"
 msgstr "播放进度"
@@ -5660,11 +5826,11 @@ msgstr "放弃修改"
 msgid "放弃未保存的修改？"
 msgstr "放弃未保存的修改？"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:145
+#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:148
 msgid "数字 {tile}，第 {row} 行，第 {column} 列，不可移动"
 msgstr "数字 {tile}，第 {row} 行，第 {column} 列，不可移动"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:144
+#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:147
 msgid "数字 {tile}，第 {row} 行，第 {column} 列，可移动"
 msgstr "数字 {tile}，第 {row} 行，第 {column} 列，可移动"
 
@@ -5681,7 +5847,7 @@ msgstr "数字从左到右、从上到下递增，最后一格为空位。"
 msgid "数字华容道"
 msgstr "数字华容道"
 
-#: src/lib/errors/messages.ts:315
+#: src/lib/errors/messages.ts:319
 msgid "数字华容道已完成，但成绩尚未保存，请重试。"
 msgstr "数字华容道已完成，但成绩尚未保存，请重试。"
 
@@ -5689,7 +5855,7 @@ msgstr "数字华容道已完成，但成绩尚未保存，请重试。"
 msgid "数字华容道成绩"
 msgstr "数字华容道成绩"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:124
+#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:127
 msgid "数字华容道棋盘"
 msgstr "数字华容道棋盘"
 
@@ -5931,7 +6097,7 @@ msgstr "无法单独计量的共享数据库会话不参与大小筛选。"
 msgid "无法播放，请重试或使用系统应用打开"
 msgstr "无法播放，请重试或使用系统应用打开"
 
-#: src/lib/errors/messages.ts:313
+#: src/lib/errors/messages.ts:317
 msgid "无法显示 3D 魔方。请重新加载画布；已提交的转动进度会保留。"
 msgstr "无法显示 3D 魔方。请重新加载画布；已提交的转动进度会保留。"
 
@@ -5939,7 +6105,7 @@ msgstr "无法显示 3D 魔方。请重新加载画布；已提交的转动进�
 msgid "无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。"
 msgstr "无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。"
 
-#: src/lib/errors/messages.ts:316
+#: src/lib/errors/messages.ts:320
 msgid "无法检查更新，请稍后重试。"
 msgstr "无法检查更新，请稍后重试。"
 
@@ -5947,6 +6113,10 @@ msgstr "无法检查更新，请稍后重试。"
 #: src/lib/errors/messages.ts:167
 msgid "无法检测{side}的 rsync：{detail}"
 msgstr "无法检测{side}的 rsync：{detail}"
+
+#: src/lib/errors/messages.ts:316
+msgid "无法清理回放数据，请重试。"
+msgstr "无法清理回放数据，请重试。"
 
 #. 会话存储在共享数据库等容器中，无法给出单独的文件大小
 #: src/features/agent-sessions/SessionResults.tsx:151
@@ -5968,6 +6138,10 @@ msgstr "无法识别远端操作系统"
 #: src/lib/errors/messages.ts:13
 msgid "无法读取会话目录，请检查访问权限"
 msgstr "无法读取会话目录，请检查访问权限"
+
+#: src/lib/errors/messages.ts:313
+msgid "无法读取回放，请重试。"
+msgstr "无法读取回放，请重试。"
 
 #: src/lib/errors/messages.ts:309
 msgid "无法读取对局存档，请重试。原存档未被删除。"
@@ -6097,6 +6271,11 @@ msgstr "暂停传输"
 msgid "暂停划词翻译"
 msgstr "暂停划词翻译"
 
+#. 暂停自动播放
+#: src/features/games/replay/ReplayControls.tsx:67
+msgid "暂停回放"
+msgstr "暂停回放"
+
 #. 暂停当前诗词朗读
 #: src/features/poetry/components/PoetrySpeech.tsx:90
 msgid "暂停朗读"
@@ -6135,6 +6314,11 @@ msgstr "暂无发现设备"
 #: src/features/agent-sessions/SessionDetail.tsx:216
 msgid "暂无可读记录"
 msgstr "暂无可读记录"
+
+#: src/features/games/replay/ReplayHistoryAction.tsx:62
+#: src/features/games/replay/ReplayPage.tsx:109
+msgid "暂无回放数据"
+msgstr "暂无回放数据"
 
 #. 活动页失败筛选的空状态
 #: src/features/activity/TransferActivity.tsx:128
@@ -6289,7 +6473,7 @@ msgstr "更新 AI 服务"
 msgid "更新 AI 流式设置"
 msgstr "更新 AI 流式设置"
 
-#: src/lib/errors/messages.ts:317
+#: src/lib/errors/messages.ts:321
 msgid "更新下载或校验失败，请重试。"
 msgstr "更新下载或校验失败，请重试。"
 
@@ -6302,7 +6486,7 @@ msgstr "更新主机"
 msgid "更新于 {updatedLabel}"
 msgstr "更新于 {updatedLabel}"
 
-#: src/lib/errors/messages.ts:320
+#: src/lib/errors/messages.ts:324
 msgid "更新信息已失效，请重新检查更新"
 msgstr "更新信息已失效，请重新检查更新"
 
@@ -6522,7 +6706,7 @@ msgid "未授权"
 msgstr "未授权"
 
 #. 暗棋中对手尚未公开身份的棋子
-#: src/features/games/junqi/render/JunqiStage.tsx:301
+#: src/features/games/junqi/render/JunqiStage.tsx:307
 msgid "未知棋子"
 msgstr "未知棋子"
 
@@ -6537,7 +6721,7 @@ msgid "未碰到任何球"
 msgstr "未碰到任何球"
 
 #. 翻棋中尚未揭示身份和阵营的棋子
-#: src/features/games/junqi/render/JunqiStage.tsx:297
+#: src/features/games/junqi/render/JunqiStage.tsx:303
 msgid "未翻棋子"
 msgstr "未翻棋子"
 
@@ -6655,6 +6839,11 @@ msgstr "本机服务"
 msgid "本杆 +{points}"
 msgstr "本杆 +{points}"
 
+#. 斯诺克回放中的漏击判罚，player 为选择接打方式的人
+#: src/features/games/replay/BilliardsReplayNotices.tsx:136
+msgid "本杆判为漏击，等待{player}选择接打方式。"
+msgstr "本杆判为漏击，等待{player}选择接打方式。"
+
 #. 斯诺克漏击；player 是选择接打方式的人，offender 是重打者
 #: src/features/games/billiards/SnookerHud.tsx:116
 msgid "本杆判为漏击。由 {player} 选择接打、要求 {offender} 从留下位置重打，或在允许时恢复原位。"
@@ -6721,7 +6910,7 @@ msgstr "查找"
 msgid "查看下载文件信息"
 msgstr "查看下载文件信息"
 
-#: src/features/games/engine/GameHistory.tsx:221
+#: src/features/games/engine/GameHistory.tsx:243
 msgid "查看全部"
 msgstr "查看全部"
 
@@ -6758,7 +6947,7 @@ msgid "查看完整发布说明"
 msgstr "查看完整发布说明"
 
 #. 打开已完成游戏的结果摘要
-#: src/features/games/engine/GameHistory.tsx:107
+#: src/features/games/engine/GameHistory.tsx:109
 msgid "查看对局详情"
 msgstr "查看对局详情"
 
@@ -6904,6 +7093,11 @@ msgstr "检测超时"
 msgid "棋子 <0/>"
 msgstr "棋子 <0/>"
 
+#. 黑白棋该玩家当前在棋盘上的棋子数
+#: src/features/games/replay/ReplayMatchStatus.tsx:75
+msgid "棋子数量"
+msgstr "棋子数量"
+
 #: src/features/games/go/GoHelp.tsx:26
 msgid "棋子没有气时被提走。不能自杀，也不能让盘面回到此前出现过的任一局面，因此单劫不能立即回提。"
 msgstr "棋子没有气时被提走。不能自杀，也不能让盘面回到此前出现过的任一局面，因此单劫不能立即回提。"
@@ -6937,8 +7131,12 @@ msgstr "棋盘为 15 × 15，黑棋先行，之后双方交替落子。"
 msgid "棋盘为 9 列 10 行，红方先行。"
 msgstr "棋盘为 9 列 10 行，红方先行。"
 
+#: src/features/games/replay/PuzzleReplayStage.tsx:44
+msgid "棋盘加载失败"
+msgstr "棋盘加载失败"
+
 #. 军棋二维棋盘初始化失败
-#: src/lib/errors/messages.ts:322
+#: src/lib/errors/messages.ts:326
 msgid "棋盘加载失败，请重试。"
 msgstr "棋盘加载失败，请重试。"
 
@@ -6951,11 +7149,11 @@ msgid "棋盘大小"
 msgstr "棋盘大小"
 
 #. 军棋 WebGL 上下文丢失，可重建渲染器
-#: src/lib/errors/messages.ts:330
+#: src/lib/errors/messages.ts:334
 msgid "棋盘显示已中断，对局仍保留，请重试。"
 msgstr "棋盘显示已中断，对局仍保留，请重试。"
 
-#: src/features/games/reversi/ReversiStage.tsx:63
+#: src/features/games/reversi/ReversiStage.tsx:65
 msgid "棋盘渲染暂不可用，已切换为基础棋盘。"
 msgstr "棋盘渲染暂不可用，已切换为基础棋盘。"
 
@@ -6968,7 +7166,7 @@ msgstr "棋盘视角"
 msgid "棕球"
 msgstr "棕球"
 
-#: src/features/games/xiangqi/XiangqiStage.tsx:528
+#: src/features/games/xiangqi/XiangqiStage.tsx:533
 msgid "楚 河"
 msgstr "楚 河"
 
@@ -7060,8 +7258,8 @@ msgstr "正在准备对局…"
 msgid "正在准备朗读"
 msgstr "正在准备朗读"
 
-#: src/features/games/chess/ChessStage.tsx:101
-#: src/features/games/junqi/render/JunqiStage.tsx:247
+#: src/features/games/chess/ChessStage.tsx:103
+#: src/features/games/junqi/render/JunqiStage.tsx:253
 msgid "正在准备棋盘…"
 msgstr "正在准备棋盘…"
 
@@ -7271,6 +7469,11 @@ msgstr "正在读取…"
 msgid "正在读取最新信息…"
 msgstr "正在读取最新信息…"
 
+#: src/features/games/replay/ReplayHistoryAction.tsx:43
+#: src/features/games/replay/ReplayPage.tsx:49
+msgid "正在读取回放…"
+msgstr "正在读取回放…"
+
 #: src/features/todo/notes/TodoNoteImage.tsx:122
 msgid "正在读取图片"
 msgstr "正在读取图片"
@@ -7351,7 +7554,7 @@ msgstr "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgid "此来源的用户与助手正文无法读取。"
 msgstr "此来源的用户与助手正文无法读取。"
 
-#: src/features/games/engine/GameHistory.tsx:189
+#: src/features/games/engine/GameHistory.tsx:202
 msgid "此游戏在本机的历史记录将被清空，无法恢复。"
 msgstr "此游戏在本机的历史记录将被清空，无法恢复。"
 
@@ -7417,7 +7620,7 @@ msgstr "每日一诗"
 msgid "比分"
 msgstr "比分"
 
-#: src/features/games/xiangqi/XiangqiStage.tsx:529
+#: src/features/games/xiangqi/XiangqiStage.tsx:534
 msgid "汉 界"
 msgstr "汉 界"
 
@@ -7670,7 +7873,7 @@ msgstr "清理范围"
 msgid "清空"
 msgstr "清空"
 
-#: src/features/games/engine/GameHistory.tsx:184
+#: src/features/games/engine/GameHistory.tsx:195
 msgid "清空全部游戏的历史记录？"
 msgstr "清空全部游戏的历史记录？"
 
@@ -7705,12 +7908,12 @@ msgstr "清空日志"
 msgid "清空日志？"
 msgstr "清空日志？"
 
-#: src/features/games/engine/GameHistory.tsx:182
+#: src/features/games/engine/GameHistory.tsx:193
 msgid "清空此游戏的历史记录？"
 msgstr "清空此游戏的历史记录？"
 
 #. 清空当前游戏筛选范围内的历史
-#: src/features/games/engine/GameHistory.tsx:175
+#: src/features/games/engine/GameHistory.tsx:186
 msgid "清空记录"
 msgstr "清空记录"
 
@@ -7986,7 +8189,7 @@ msgid "环境信息已复制"
 msgstr "环境信息已复制"
 
 #. 台球图形上下文丢失，当前对局已停止；通过已有重开操作恢复
-#: src/lib/errors/messages.ts:334
+#: src/lib/errors/messages.ts:338
 msgid "球桌显示已中断，请重开对局。"
 msgstr "球桌显示已中断，请重开对局。"
 
@@ -8165,7 +8368,7 @@ msgstr "白"
 msgid "白名单"
 msgstr "白名单"
 
-#: src/features/games/chess/ChessStage.tsx:134
+#: src/features/games/chess/ChessStage.tsx:136
 #: src/features/games/chess/labels.tsx:55
 msgid "白方"
 msgstr "白方"
@@ -8179,7 +8382,7 @@ msgid "白方贴目"
 msgstr "白方贴目"
 
 #: src/features/games/engine/black-white-labels.tsx:50
-#: src/features/games/reversi/ReversiStage.tsx:103
+#: src/features/games/reversi/ReversiStage.tsx:105
 #: src/features/games/reversi/use-reversi-pass-notice.ts:32
 msgid "白棋"
 msgstr "白棋"
@@ -8353,7 +8556,7 @@ msgid "确认清理"
 msgstr "确认清理"
 
 #. 确认删除当前范围的游戏历史
-#: src/features/games/engine/GameHistory.tsx:202
+#: src/features/games/engine/GameHistory.tsx:224
 msgid "确认清空"
 msgstr "确认清空"
 
@@ -8498,16 +8701,16 @@ msgstr "稍后安装"
 msgid "稍后重启"
 msgstr "稍后重启"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:307
+#: src/features/games/junqi/render/JunqiStage.tsx:313
 msgid "空位"
 msgstr "空位"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:142
+#: src/features/games/sliding-puzzle/SlidingPuzzleBoard.tsx:145
 msgid "空位，第 {row} 行，第 {column} 列"
 msgstr "空位，第 {row} 行，第 {column} 列"
 
-#: src/features/games/chess/ChessStage.tsx:141
-#: src/features/games/reversi/ReversiStage.tsx:106
+#: src/features/games/chess/ChessStage.tsx:143
+#: src/features/games/reversi/ReversiStage.tsx:108
 msgid "空格"
 msgstr "空格"
 
@@ -8564,6 +8767,11 @@ msgstr "端口为必填项"
 msgid "端口必须是整数"
 msgstr "端口必须是整数"
 
+#. 回放当前已确认步骤，从初始局面第零步起
+#: src/features/games/replay/ReplayMatchStatus.tsx:108
+msgid "第 {index} 步"
+msgstr "第 {index} 步"
+
 #. 魔方从所选面向内数的层号，1 是最外层
 #: src/features/games/magic-cube/MagicCubeControls.tsx:52
 msgid "第 {layer} 层"
@@ -8578,13 +8786,23 @@ msgstr "第 {paragraph} / {paragraphCount} 段"
 msgid "第 {resultLine} 行第 {resultColumn} 列附近有语法错误"
 msgstr "第 {resultLine} 行第 {resultColumn} 列附近有语法错误"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:293
+#: src/features/games/junqi/render/JunqiStage.tsx:299
 msgid "第 {row} 行第 {column} 列"
 msgstr "第 {row} 行第 {column} 列"
 
 #: src/features/games/sliding-puzzle/SlidingPuzzleHelp.tsx:60
 msgid "第一次有效移动开始计时，每滑动一块记一步。离开页面、进入后台或打开菜单与帮助时暂停，记录的是有效练习用时。"
 msgstr "第一次有效移动开始计时，每滑动一块记一步。离开页面、进入后台或打开菜单与帮助时暂停，记录的是有效练习用时。"
+
+#. 九球回放在当时尚待完成的重摆协商，只读状态
+#: src/features/games/replay/BilliardsReplayNotices.tsx:141
+msgid "等待{player}决定是否重摆。"
+msgstr "等待{player}决定是否重摆。"
+
+#. 台球回放在当时尚待完成的规则选择，只读状态
+#: src/features/games/replay/BilliardsReplayNotices.tsx:145
+msgid "等待{player}选择接打方式。"
+msgstr "等待{player}选择接打方式。"
 
 #: src/features/games/chess/ChessMatch.tsx:227
 #: src/features/games/chess/ChessMatch.tsx:287
@@ -8759,8 +8977,8 @@ msgid "红"
 msgstr "红"
 
 #: src/features/games/junqi/labels.tsx:126
-#: src/features/games/junqi/render/JunqiStage.tsx:301
-#: src/features/games/junqi/render/JunqiStage.tsx:302
+#: src/features/games/junqi/render/JunqiStage.tsx:307
+#: src/features/games/junqi/render/JunqiStage.tsx:308
 #: src/features/games/xiangqi/labels.tsx:43
 msgid "红方"
 msgstr "红方"
@@ -9127,6 +9345,7 @@ msgstr "翻译选中文字"
 
 #: src/features/games/chess/ChessMatch.tsx:339
 #: src/features/games/junqi/JunqiMatchView.tsx:177
+#: src/features/games/replay/ReplayPage.tsx:237
 #: src/features/games/xiangqi/XiangqiMatch.tsx:227
 msgid "翻转棋盘"
 msgstr "翻转棋盘"
@@ -9278,8 +9497,8 @@ msgstr "落败"
 msgid "蓝球"
 msgstr "蓝球"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:159
-#: src/features/games/junqi/render/JunqiStage.tsx:304
+#: src/features/games/junqi/render/JunqiStage.tsx:164
+#: src/features/games/junqi/render/JunqiStage.tsx:310
 msgid "行营"
 msgstr "行营"
 
@@ -9993,6 +10212,11 @@ msgstr "跟随系统"
 msgid "跟随选区"
 msgstr "跟随选区"
 
+#. 回放控制，显示已结束对局的最终局面
+#: src/features/games/replay/ReplayControls.tsx:85
+msgid "跳到终局"
+msgstr "跳到终局"
+
 #: src/features/formatter/use-formatter.ts:81
 msgid "跳转"
 msgstr "跳转"
@@ -10151,6 +10375,10 @@ msgstr "返回会话列表"
 msgid "返回列表"
 msgstr "返回列表"
 
+#: src/features/games/engine/BoardGameHeader.tsx:77
+msgid "返回历史记录"
+msgstr "返回历史记录"
+
 #: src/features/poetry/LibraryManagePage.tsx:57
 #: src/features/poetry/LibraryManagePage.tsx:58
 #: src/features/poetry/PoemDetailPage.tsx:68
@@ -10158,7 +10386,7 @@ msgstr "返回列表"
 msgid "返回古诗词"
 msgstr "返回古诗词"
 
-#: src/features/games/engine/BoardGameHeader.tsx:86
+#: src/features/games/engine/BoardGameHeader.tsx:96
 msgid "返回小游戏列表"
 msgstr "返回小游戏列表"
 
@@ -10176,7 +10404,7 @@ msgstr "返回日志列表"
 msgid "返回来源"
 msgstr "返回来源"
 
-#: src/features/games/engine/BoardGameHeader.tsx:76
+#: src/features/games/engine/BoardGameHeader.tsx:86
 #: src/features/games/engine/online/OnlineLobby.tsx:70
 msgid "返回模式选择"
 msgstr "返回模式选择"
@@ -10275,7 +10503,7 @@ msgstr "远端服务器未安装 rsync，请安装后重新检测"
 msgid "远端解压中"
 msgstr "远端解压中"
 
-#: src/lib/errors/messages.ts:321
+#: src/lib/errors/messages.ts:325
 msgid "远端连接在终端打开前已关闭"
 msgstr "远端连接在终端打开前已关闭"
 
@@ -10376,7 +10604,7 @@ msgid "连长"
 msgstr "连长"
 
 #: src/features/games/billiards/BilliardsActionsBar.tsx:66
-#: src/features/games/engine/BoardGameHeader.tsx:131
+#: src/features/games/engine/BoardGameHeader.tsx:141
 #: src/features/games/engine/GameHeaderControls.tsx:108
 msgid "退出"
 msgstr "退出"
@@ -10399,7 +10627,7 @@ msgstr "退出信号：{exitSignal}"
 msgid "退出对局"
 msgstr "退出对局"
 
-#: src/features/games/engine/BoardGameHeader.tsx:120
+#: src/features/games/engine/BoardGameHeader.tsx:130
 #: src/features/games/engine/GameHeaderControls.tsx:97
 msgid "退出当前对局？"
 msgstr "退出当前对局？"
@@ -10635,6 +10863,10 @@ msgstr "部分内容已截断"
 msgid "部分来源无法读取"
 msgstr "部分来源无法读取"
 
+#: src/features/games/replay/ReplayPage.tsx:252
+msgid "部分步骤未记录时间，使用固定间隔播放。"
+msgstr "部分步骤未记录时间，使用固定间隔播放。"
+
 #: src/lib/errors/messages.ts:15
 msgid "部分记录损坏、不完整或超过读取上限"
 msgstr "部分记录损坏、不完整或超过读取上限"
@@ -10664,7 +10896,7 @@ msgstr "重做转动"
 msgid "重启中"
 msgstr "重启中"
 
-#: src/lib/errors/messages.ts:319
+#: src/lib/errors/messages.ts:323
 msgid "重启失败，请重试或手动重新打开应用。"
 msgstr "重启失败，请重试或手动重新打开应用。"
 
@@ -10706,7 +10938,7 @@ msgstr "重开"
 msgid "重新加载"
 msgstr "重新加载"
 
-#: src/features/games/chess/ChessStage.tsx:121
+#: src/features/games/chess/ChessStage.tsx:123
 msgid "重新加载棋盘"
 msgstr "重新加载棋盘"
 
@@ -10840,9 +11072,13 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:145
 #: src/features/games/billiards/BilliardsGame.tsx:127
 #: src/features/games/engine/GameSessionNotice.tsx:87
-#: src/features/games/junqi/render/JunqiStage.tsx:219
+#: src/features/games/junqi/render/JunqiStage.tsx:224
 #: src/features/games/magic-cube/MagicCubeGame.tsx:372
-#: src/features/games/reversi/ReversiStage.tsx:65
+#: src/features/games/replay/BilliardsReplayStage.tsx:104
+#: src/features/games/replay/PuzzleReplayStage.tsx:52
+#: src/features/games/replay/ReplayHistoryAction.tsx:83
+#: src/features/games/replay/ReplayPage.tsx:103
+#: src/features/games/reversi/ReversiStage.tsx:67
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:264
 #: src/features/lan-transfer/LanTransferTool.tsx:52
 #: src/features/poetry/components/CollectionManagement.tsx:122
@@ -10940,7 +11176,7 @@ msgstr "陆战棋又称军棋，双方棋子身份公开，夺取对方军旗即
 msgid "陆战棋房间"
 msgstr "陆战棋房间"
 
-#: src/features/games/junqi/render/JunqiStage.tsx:253
+#: src/features/games/junqi/render/JunqiStage.tsx:259
 msgid "陆战棋棋盘"
 msgstr "陆战棋棋盘"
 
@@ -11102,7 +11338,7 @@ msgstr "高质量"
 msgid "魔方"
 msgstr "魔方"
 
-#: src/lib/errors/messages.ts:314
+#: src/lib/errors/messages.ts:318
 msgid "魔方已还原，但挑战记录尚未保存，请重试。"
 msgstr "魔方已还原，但挑战记录尚未保存，请重试。"
 
@@ -11146,11 +11382,11 @@ msgstr "黑 {black} 子 · 白 {white} 子 + 贴目 {KOMI} = {whiteWithKomi}"
 msgid "黑八已重置"
 msgstr "黑八已重置"
 
-#: src/features/games/chess/ChessStage.tsx:134
+#: src/features/games/chess/ChessStage.tsx:136
 #: src/features/games/chess/labels.tsx:55
 #: src/features/games/junqi/labels.tsx:126
-#: src/features/games/junqi/render/JunqiStage.tsx:301
-#: src/features/games/junqi/render/JunqiStage.tsx:302
+#: src/features/games/junqi/render/JunqiStage.tsx:307
+#: src/features/games/junqi/render/JunqiStage.tsx:308
 #: src/features/games/xiangqi/labels.tsx:48
 msgid "黑方"
 msgstr "黑方"
@@ -11160,7 +11396,7 @@ msgid "黑方胜"
 msgstr "黑方胜"
 
 #: src/features/games/engine/black-white-labels.tsx:45
-#: src/features/games/reversi/ReversiStage.tsx:101
+#: src/features/games/reversi/ReversiStage.tsx:103
 #: src/features/games/reversi/use-reversi-pass-notice.ts:32
 msgid "黑棋"
 msgstr "黑棋"
@@ -11190,7 +11426,7 @@ msgstr "黑球"
 msgid "黑白棋"
 msgstr "黑白棋"
 
-#: src/features/games/reversi/ReversiStage.tsx:91
+#: src/features/games/reversi/ReversiStage.tsx:93
 msgid "黑白棋棋盘"
 msgstr "黑白棋棋盘"
 

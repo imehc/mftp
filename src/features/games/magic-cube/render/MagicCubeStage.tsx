@@ -11,6 +11,8 @@ export interface CubeStageHandle {
 }
 
 interface Props {
+  /** 回放专用：null 直接定位，合法转层先表现再同步目标局面。 */
+  replayMove?: CubeMove | null;
   cube: CubeState;
   enabled: boolean;
   busy: boolean;
@@ -90,8 +92,24 @@ export const MagicCubeStage = forwardRef<CubeStageHandle, Props>(
     }, [props.cube.order]);
 
     useEffect(() => {
-      scene.current?.sync(props.cube);
-    }, [props.cube]);
+      const view = scene.current;
+      if (!view) return;
+      if (props.replayMove === undefined) {
+        view.sync(props.cube);
+        return;
+      }
+      view.cancel();
+      let canceled = false;
+      if (props.replayMove)
+        void view.play(props.replayMove).then(() => {
+          if (!canceled) view.sync(props.cube);
+        });
+      else view.sync(props.cube);
+      return () => {
+        canceled = true;
+        view.cancel();
+      };
+    }, [props.cube, props.replayMove]);
     useEffect(() => {
       if (!props.enabled) input.current?.cancel();
       scene.current?.setActive(!document.hidden);

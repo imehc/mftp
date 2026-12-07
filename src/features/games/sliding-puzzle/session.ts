@@ -7,6 +7,7 @@ import {
 } from "../engine/checkpoint-storage";
 import { useGamesHistoryStore } from "../engine/history";
 import { registerGameResource } from "../engine/session-registry";
+import { PuzzleRecording } from "../replay/puzzle-recording";
 import {
   checkpointBoard,
   MAX_PUZZLE_HISTORY,
@@ -48,6 +49,10 @@ function fresh(initial: PuzzleBoard): PuzzleCheckpoint {
 }
 
 export class PuzzleSession {
+  private recording = new PuzzleRecording<PuzzleBoard, number>(
+    "sliding-puzzle",
+    moveTile,
+  );
   private snapshot: Snapshot;
   private listeners = new Set<() => void>();
   private pending: Promise<void> | null = null;
@@ -147,8 +152,11 @@ export class PuzzleSession {
   };
 
   restore = (): void => {
-    if (this.snapshot.saved && !this.disposed && !this.snapshot.busy)
-      this.replace(this.snapshot.saved);
+    const saved = this.snapshot.saved;
+    if (saved && !this.disposed && !this.snapshot.busy) {
+      this.recording.sync(saved, checkpointBoard(saved), undefined, true);
+      this.replace(saved);
+    }
   };
 
   discard = async (): Promise<void> => {
@@ -268,10 +276,12 @@ export class PuzzleSession {
   };
 
   private commit(data: PuzzleCheckpoint, tile: number): void {
+    this.recording.sync(this.snapshot.data, this.snapshot.board);
     this.tick();
     data.elapsedMs = this.snapshot.data.elapsedMs;
     const board = moveTile(this.snapshot.board, tile);
     data.completed = isSolved(board);
+    this.recording.sync(data, board, tile);
     this.publish({ data, board });
     this.updateClock();
     this.save();
@@ -306,6 +316,7 @@ export class PuzzleSession {
     if (!this.ready()) return;
     const revision = ++this.revision;
     const checkpoint = this.snapshot.data;
+    this.recording.sync(checkpoint, this.snapshot.board);
     if (checkpoint.completed && this.recordedId !== checkpoint.id) {
       try {
         this.record(checkpoint.id, {

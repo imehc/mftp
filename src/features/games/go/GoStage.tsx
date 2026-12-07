@@ -34,6 +34,7 @@ const CELL = 40;
 
 export interface GoStageProps {
   boardSize: BoardSize;
+  animate?: boolean;
   board: Stone[];
   moveCount: number;
   lastMove: GoMove | null;
@@ -47,6 +48,7 @@ export interface GoStageProps {
 }
 
 interface SceneState {
+  animate?: boolean;
   board: Stone[];
   moveCount: number;
   lastMove: GoMove | null;
@@ -286,7 +288,10 @@ function createScene(
 
   return {
     setState(next) {
-      const animate = synced && next.moveCount === state.moveCount + 1;
+      const animate =
+        next.animate !== false &&
+        synced &&
+        next.moveCount === state.moveCount + 1;
       if (next.moveCount !== state.moveCount && !animate) motion.finish();
       state = next;
       const lastIndex =
@@ -353,6 +358,7 @@ export function GoStage(props: GoStageProps) {
       sceneRef.current = scene;
       const current = propsRef.current;
       scene.setState({
+        animate: current.animate,
         board: current.board,
         moveCount: current.moveCount,
         lastMove: current.lastMove,
@@ -373,6 +379,7 @@ export function GoStage(props: GoStageProps) {
 
   useEffect(() => {
     sceneRef.current?.setState({
+      animate: props.animate,
       board: props.board,
       moveCount: props.moveCount,
       lastMove: props.lastMove,
@@ -381,6 +388,7 @@ export function GoStage(props: GoStageProps) {
       legalPoints: props.legalPoints,
     });
   }, [
+    props.animate,
     props.board,
     props.moveCount,
     props.lastMove,

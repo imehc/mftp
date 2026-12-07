@@ -16,19 +16,21 @@ import { useReversiScene } from "./use-reversi-scene";
 /** 原生格子提供读屏与键盘路径，棋盘始终整体适配可用空间。 */
 export function ReversiStage({
   state,
+  animate = true,
   notice,
   onlineNotice,
   interactive,
   onPlay,
 }: {
   state: ReversiState;
+  animate?: boolean;
   notice: LightNoticeMessage | null;
   onlineNotice: LightNoticeMessage | null;
   interactive: boolean;
   onPlay(move: ReversiMove): void;
 }) {
   const { t } = useLingui();
-  const { canvas, status, generation, retry } = useReversiScene(state);
+  const { canvas, status, generation, retry } = useReversiScene(state, animate);
   const viewport = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [size, setSize] = useState(520);

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReversiScene } from "./scene";
 import type { ReversiState } from "./types";
 
-export function useReversiScene(state: ReversiState) {
+export function useReversiScene(state: ReversiState, animate = true) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<ReversiScene | null>(null);
   const latest = useRef(state);
@@ -13,8 +13,8 @@ export function useReversiScene(state: ReversiState) {
   const [generation, setGeneration] = useState(0);
   useEffect(() => {
     latest.current = state;
-    scene.current?.sync(state);
-  }, [state]);
+    scene.current?.sync(state, animate);
+  }, [state, animate]);
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;

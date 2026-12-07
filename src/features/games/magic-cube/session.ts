@@ -7,6 +7,7 @@ import {
 } from "../engine/checkpoint-storage";
 import { useGamesHistoryStore } from "../engine/history";
 import { registerGameResource } from "../engine/session-registry";
+import { PuzzleRecording } from "../replay/puzzle-recording";
 import {
   checkpointState,
   type CubeCheckpoint,
@@ -51,6 +52,10 @@ function fresh(order: CubeOrder, challenge = false): CubeCheckpoint {
 }
 
 export class CubeSession {
+  private recording = new PuzzleRecording<CubeState, CubeMove>(
+    "magic-cube",
+    applyMove,
+  );
   private snapshot: Snapshot;
   private listeners = new Set<() => void>();
   private pending: Promise<void> | null = null;
@@ -153,6 +158,8 @@ export class CubeSession {
   restore = (): void => {
     const saved = this.snapshot.saved;
     if (!saved || this.disposed) return;
+    if (saved.challenge)
+      this.recording.sync(saved, checkpointState(saved), undefined, true);
     this.replace(saved);
   };
 
@@ -286,9 +293,12 @@ export class CubeSession {
   };
 
   private commit(data: CubeCheckpoint, cube: CubeState, move: CubeMove): void {
+    if (data.challenge)
+      this.recording.sync(this.snapshot.data, this.snapshot.cube);
     this.tick();
     data.elapsedMs = this.snapshot.elapsedMs;
     data.completed = data.challenge && data.started && isSolved(cube);
+    if (data.challenge) this.recording.sync(data, cube, move);
     const epoch = this.epoch;
     // 先启动旧局面的表现，再发布已提交状态。离开/渲染失败只取消表现，不回退合法动作。
     let animation: Promise<void>;
@@ -357,6 +367,8 @@ export class CubeSession {
       ...this.snapshot.data,
       elapsedMs: this.snapshot.elapsedMs,
     };
+    if (checkpoint.challenge)
+      this.recording.sync(checkpoint, this.snapshot.cube);
     if (checkpoint.completed && this.recordedId !== checkpoint.id) {
       try {
         this.record(checkpoint.id, {

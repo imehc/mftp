@@ -21,15 +21,17 @@ import {
   DialogLayoutContent,
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
+import { describeError } from "~/lib/errors";
 
 import {
   type HistoryCells,
   summarizeHistory,
 } from "../history/history-summary";
+import { ReplayHistoryAction } from "../replay/ReplayHistoryAction";
 import {
+  clearGameHistoryWithReplays,
   type GameHistoryRecord,
   useGameHistory,
-  useGamesHistoryStore,
 } from "./history";
 
 /** 历史列表与详情使用同一摘要投影，避免最近记录和全部记录含义不一致。 */
@@ -156,6 +158,7 @@ export function GameHistoryList<P = unknown>({
                     {detail.metric}
                   </p>
                 ) : null}
+                <ReplayHistoryAction record={selected} />
               </div>
             ) : null}
           </DialogLayoutBody>
@@ -166,12 +169,20 @@ export function GameHistoryList<P = unknown>({
 }
 
 export function GameHistoryClearButton({ gameId }: { gameId?: string }) {
+  const { t } = useLingui();
   const [open, setOpen] = useState(false);
-  const clearGame = useGamesHistoryStore((state) => state.clearGame);
-  const clearAll = useGamesHistoryStore((state) => state.clearAll);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
   return (
     <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
+      >
         <Trans comment="清空当前游戏筛选范围内的历史">清空记录</Trans>
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
@@ -185,7 +196,9 @@ export function GameHistoryClearButton({ gameId }: { gameId?: string }) {
               )}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {gameId ? (
+              {error ? (
+                describeError(error, t)
+              ) : gameId ? (
                 <Trans>此游戏在本机的历史记录将被清空，无法恢复。</Trans>
               ) : (
                 <Trans>所有小游戏在本机的已完成记录将被清空，无法恢复。</Trans>
@@ -197,7 +210,16 @@ export function GameHistoryClearButton({ gameId }: { gameId?: string }) {
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => (gameId ? clearGame(gameId) : clearAll())}
+              disabled={busy}
+              onClick={(event) => {
+                event.preventDefault();
+                setBusy(true);
+                setError(null);
+                void clearGameHistoryWithReplays(gameId)
+                  .then(() => setOpen(false))
+                  .catch(setError)
+                  .finally(() => setBusy(false));
+              }}
             >
               <Trans comment="确认删除当前范围的游戏历史">确认清空</Trans>
             </AlertDialogAction>

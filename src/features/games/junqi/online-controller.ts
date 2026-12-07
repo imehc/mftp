@@ -1,6 +1,7 @@
 import type { AppError } from "~/bindings";
 import { toIpcError } from "~/lib/errors";
 
+import { JunqiRecording } from "../replay/junqi-recording";
 import type { JunqiFrame, JunqiIntent } from "./online-protocol";
 import {
   JunqiUndoHistory,
@@ -44,6 +45,7 @@ const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 /** 房主裁判持有真值；外部只能订阅当前设备的投影。 */
 export class JunqiOnlineController {
+  private recording = new JunqiRecording();
   private state: JunqiState | null = null;
   private snapshot: JunqiOnlineSnapshot;
   private listeners = new Set<() => void>();
@@ -105,12 +107,14 @@ export class JunqiOnlineController {
 
   private publish(patch: Partial<JunqiOnlineSnapshot>) {
     this.snapshot = { ...this.snapshot, ...patch };
+    this.recording.observe(this.snapshot);
     for (const handler of this.listeners) handler();
   }
 
   start() {
     if (this.active) return;
     this.active = true;
+    this.recording.observe(this.snapshot);
     // 顺序接入会同步排空首帧，回调不得依赖后续监听已经安装。
     this.off.push(this.transport.onClosed(() => this.end("peer-left")));
     this.off.push(

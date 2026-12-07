@@ -39,7 +39,8 @@ const snookerOn = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     kind: z.literal("clearance"),
-    color: countSchema.min(2).max(7),
+    // 清彩最后的黑球入袋后，规则以 8 表示清彩已完成。
+    color: countSchema.min(2).max(8),
   }),
 ]);
 const position = {
@@ -98,8 +99,8 @@ export const billiardsModeSchema: z.ZodType<BilliardsMode> = z.intersection(
   ]),
 );
 
-export const billiardsStateSchema: z.ZodType<BilliardsState> =
-  z.discriminatedUnion("variant", [
+export const billiardsStateSchema: z.ZodType<BilliardsState> = z
+  .discriminatedUnion("variant", [
     z.strictObject({
       ...base,
       variant: z.enum(["eight-ball", "practice"]),
@@ -177,7 +178,14 @@ export const billiardsStateSchema: z.ZodType<BilliardsState> =
         .nullable(),
       respottedBlack: z.boolean(),
     }),
-  ]);
+  ])
+  .refine(
+    (state) =>
+      state.variant !== "snooker" ||
+      state.finished ||
+      state.on.kind !== "clearance" ||
+      state.on.color <= 7,
+  );
 
 export const billiardsCheckpointSchema = checkpointSchema(
   BILLIARDS_GAME_ID,

@@ -146,4 +146,40 @@ describe("击球回放生命周期", () => {
     expect(playImpactEvent).not.toHaveBeenCalled();
     expect(s.hooks.onDone).toHaveBeenCalledTimes(1);
   });
+
+  it("受控时间线暂停不注册持续时钟，回退重建落袋且定位不补音效", async () => {
+    const s = setup();
+    const reset = vi.fn();
+    let cursor = { time: 0, playing: false };
+    const playback = runPresentation(
+      s.app,
+      {
+        frames: [
+          { t: 0, balls: [0, 0, 0] },
+          { t: 1, balls: [0, 1, 0] },
+        ],
+        events: [{ type: "cushion", t: 0.2, ball: 0, impact: 1 }],
+      },
+      { ...s.hooks, reset },
+      () => cursor,
+    );
+    s.advance(1000);
+    expect(s.hooks.moveBall).not.toHaveBeenCalled();
+    cursor = { time: 0.5, playing: false };
+    playback.refresh();
+    expect(s.hooks.moveBall).toHaveBeenLastCalledWith(0, 0.5, 0, true);
+    expect(playImpactEvent).not.toHaveBeenCalled();
+    cursor = { time: 0.1, playing: false };
+    playback.refresh();
+    expect(reset).toHaveBeenCalledOnce();
+    cursor = { time: 0.21, playing: true };
+    playback.refresh();
+    playback.refresh();
+    expect(playImpactEvent).toHaveBeenCalledOnce();
+    playback.cancel();
+    await playback.done;
+    s.hooks.moveBall.mockClear();
+    playback.refresh();
+    expect(s.hooks.moveBall).not.toHaveBeenCalled();
+  });
 });

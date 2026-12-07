@@ -19,6 +19,7 @@ import { CHINESE_EIGHT, type TableEquipment } from "../equipment";
 import type { BilliardsPresentation, BilliardsState } from "../types";
 import { stopBilliardsAudio } from "./audio";
 import { BallSelectionOverlay } from "./BallSelectionOverlay";
+import type { PlaybackCursor } from "./playback";
 import type { BilliardsScene, SceneCallbacks } from "./scene-contract";
 import type { BallSelectionRequest, BallSelectionView } from "./scene-contract";
 import type { PowerShotControls } from "./shot-input";
@@ -38,6 +39,7 @@ export interface BilliardsStageHandle extends PowerShotControls {
 }
 
 export interface BilliardsStageProps {
+  replay?: PlaybackCursor & { presentation: BilliardsPresentation };
   selection?: BallSelectionRequest | null;
   onSelectionActive?(
     active: boolean,
@@ -220,6 +222,22 @@ export const BilliardsStage = forwardRef<
   useEffect(() => {
     sceneRef.current?.setPosition(props.state, props.interactive);
   }, [props.state, props.interactive]);
+  const replayPresentation = props.replay?.presentation;
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene || !replayPresentation) return;
+    void scene.playPresentation(
+      replayPresentation,
+      () => propsRef.current.replay ?? { time: 0, playing: false },
+    );
+    return () => {
+      void scene.playPresentation({ frames: [], events: [] });
+      scene.setPosition(propsRef.current.state, false);
+    };
+  }, [replayPresentation, equipment]);
+  useEffect(() => {
+    if (props.replay) sceneRef.current?.refreshReplay();
+  }, [props.replay, equipment]);
   useEffect(() => {
     sceneRef.current?.setFollowDraw(props.followDraw);
   }, [props.followDraw]);
