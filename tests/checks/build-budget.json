@@ -12,6 +12,10 @@
     "vendor-xterm",
     "vendor-codemirror",
     "vendor-charts",
-    "vendor-todo-editor"
+    "vendor-todo-editor",
+    "vendor-chess",
+    "vendor-calendar",
+    "vendor-qrcode",
+    "vendor-panels"
   ]
 }

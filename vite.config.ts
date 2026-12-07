@@ -94,6 +94,15 @@ export default defineConfig(({ command, isPreview }) => {
                   }
                   if (id.includes("/@dimforge/")) return "vendor-physics";
                   if (id.includes("/mediabunny/")) return "vendor-media";
+                  // 棋局规则和日期面板仅由工具页面使用，避免通用 vendor
+                  // 把这些懒加载依赖一起带入首屏。
+                  if (id.includes("/chess.js/")) return "vendor-chess";
+                  if (
+                    id.includes("/react-day-picker/") ||
+                    id.includes("/date-fns/")
+                  ) {
+                    return "vendor-calendar";
+                  }
                   if (
                     id.includes("/@tiptap/") ||
                     id.includes("/prosemirror-") ||
@@ -139,13 +148,17 @@ export default defineConfig(({ command, isPreview }) => {
                   ) {
                     return "vendor-schema";
                   }
+                  // 传输进度首屏使用 GSAP；二维码和分栏组件保留按需加载，
+                  // 避免它们随着动画运行时一起预加载。
+                  if (id.includes("/gsap/")) return "vendor-interaction";
                   if (
-                    id.includes("/gsap/") ||
                     id.includes("/qrcode.react/") ||
-                    id.includes("/qrcode/") ||
-                    id.includes("/react-resizable-panels/")
+                    id.includes("/qrcode/")
                   ) {
-                    return "vendor-interaction";
+                    return "vendor-qrcode";
+                  }
+                  if (id.includes("/react-resizable-panels/")) {
+                    return "vendor-panels";
                   }
                   if (id.includes("/react/") || id.includes("/react-dom/")) {
                     return "vendor-react";
