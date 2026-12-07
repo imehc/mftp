@@ -88,7 +88,7 @@ export default function PoemList({
       ref={scrollRef}
       role="list"
       aria-label={t`诗词列表`}
-      className="app-scroll-safe-end h-full min-h-0 flex-1 overflow-y-auto px-2 pt-2"
+      className="app-scroll-safe-end relative h-full min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-2 pt-2"
       onScroll={(event) => {
         const el = event.currentTarget;
         if (scrollStorageKey) {

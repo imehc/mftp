@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { isTauri } from "@tauri-apps/api/core";
 import {
   ArrowRight,
-  ChevronLeft,
   ChevronRight,
   History,
   RotateCcw,
@@ -11,11 +11,12 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type RefObject, useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { TranslationHistoryEntry } from "~/bindings";
 import { CopyButton } from "~/components/CopyButton";
+import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,15 +55,11 @@ import {
   listenTranslationEvent,
   TRANSLATION_HISTORY_CHANGED,
 } from "~/lib/events";
-import {
-  translationHistory,
-  translationHistoryClear,
-  translationHistoryDelete,
-} from "~/lib/ipc";
+import { translationHistoryClear, translationHistoryDelete } from "~/lib/ipc";
+import { useVirtualizerFontSize } from "~/lib/root-font-size";
 
 import { languages } from "./languages";
-
-const PAGE_SIZE = 30;
+import { useTranslationHistory } from "./use-translation-history";
 
 export function TranslationHistory() {
   const { t } = useLingui();
@@ -87,26 +84,10 @@ export function TranslationHistory() {
 function HistoryContents() {
   const { t } = useLingui();
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(0);
   const [revision, setRevision] = useState(0);
-  const [result, setResult] = useState<{
-    search: string;
-    page: number;
-    revision: number;
-    rows: TranslationHistoryEntry[] | null;
-    error: unknown;
-  } | null>(null);
-  const current =
-    result?.search === search &&
-    result.page === page &&
-    result.revision === revision
-      ? result
-      : null;
-  const rows = current?.rows ?? null;
-  const error = current?.error;
-  const pageNumber = page + 1;
-  const visibleCount = Math.min(rows?.length ?? 0, PAGE_SIZE);
-  const hasNext = (rows?.length ?? 0) > PAGE_SIZE;
+  const history = useTranslationHistory(search, revision);
+  const { rows, error } = history;
+  const visibleCount = rows?.length ?? 0;
   const searchInput = useRef<HTMLInputElement>(null);
   const listBody = useRef<HTMLDivElement>(null);
   const searchLabel = t({
@@ -117,8 +98,6 @@ function HistoryContents() {
     comment: "清除翻译历史的搜索条件",
     message: "清除搜索",
   });
-  const previousLabel = t`上一页`;
-  const nextLabel = t`下一页`;
 
   const [remove, setRemove] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -134,40 +113,8 @@ function HistoryContents() {
     };
   }, []);
 
-  useEffect(() => {
-    // 搜索词和记录正文可能含私人内容，随弹窗销毁，不放入查询缓存。
-    let active = true;
-    const timer = setTimeout(
-      () => {
-        void translationHistory(search, page * PAGE_SIZE)
-          .then((nextRows) => {
-            if (!active) return;
-            if (!nextRows.length && page > 0) setPage(page - 1);
-            else
-              setResult({
-                search,
-                page,
-                revision,
-                rows: nextRows,
-                error: null,
-              });
-          })
-          .catch((e) => {
-            if (active)
-              setResult({ search, page, revision, rows: null, error: e });
-          });
-      },
-      search ? 150 : 0,
-    );
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [search, page, revision]);
-
   function changeSearch(value: string) {
     setSearch(value);
-    setPage(0);
     listBody.current?.scrollTo(0, 0);
   }
 
@@ -176,18 +123,13 @@ function HistoryContents() {
     searchInput.current?.focus();
   }
 
-  function changePage(value: number) {
-    setPage(value);
-    listBody.current?.scrollTo(0, 0);
-  }
-
   async function confirm() {
     if (remove == null || saving) return;
     setSaving(true);
     try {
       if (remove === "all") {
         await translationHistoryClear();
-        changePage(0);
+        listBody.current?.scrollTo(0, 0);
       } else {
         await translationHistoryDelete(remove);
       }
@@ -251,35 +193,13 @@ function HistoryContents() {
               )}
             </p>
             <span className="text-muted-foreground text-xs tabular-nums">
-              {page * PAGE_SIZE + 1}–{page * PAGE_SIZE + visibleCount}
+              1–{visibleCount}
             </span>
           </div>
         ) : null}
       </div>
       <DialogLayoutBody ref={listBody} className="app-scroll-safe-end min-w-0">
-        {error != null ? (
-          <div
-            role="alert"
-            className="border-destructive/30 bg-destructive/5 text-destructive flex items-start justify-between gap-3 rounded-xl border p-3 text-sm"
-          >
-            <div className="flex min-w-0 items-start gap-2">
-              <TriangleAlert
-                className="mt-0.5 size-4 shrink-0"
-                aria-hidden="true"
-              />
-              <span className="break-words">{describeError(error, t)}</span>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="shrink-0"
-              onClick={() => setRevision((n) => n + 1)}
-            >
-              <RotateCcw aria-hidden="true" />
-              <Trans comment="翻译历史读取失败时重新加载列表">重试</Trans>
-            </Button>
-          </div>
-        ) : rows == null ? (
+        {rows == null && !error ? (
           <div
             role="status"
             className="text-muted-foreground flex min-h-48 items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-sm"
@@ -290,7 +210,7 @@ function HistoryContents() {
             />
             <Trans>加载中…</Trans>
           </div>
-        ) : rows.length === 0 ? (
+        ) : rows?.length === 0 ? (
           <Empty className="bg-muted/20 min-h-56 border border-dashed">
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -320,15 +240,51 @@ function HistoryContents() {
               </EmptyContent>
             ) : null}
           </Empty>
-        ) : (
-          <ul className="bg-card divide-border min-w-0 divide-y rounded-xl border">
-            {rows.slice(0, PAGE_SIZE).map((row) => (
-              <li key={row.id} className="min-w-0">
-                <HistoryRow row={row} onDelete={() => setRemove(row.id)} />
-              </li>
-            ))}
-          </ul>
-        )}
+        ) : rows ? (
+          <HistoryRows
+            key={`${search}:${revision}`}
+            rows={rows}
+            scrollRef={listBody}
+            onDelete={setRemove}
+          />
+        ) : null}
+        {error != null ? (
+          <div
+            role="alert"
+            className="border-destructive/30 bg-destructive/5 text-destructive flex items-start justify-between gap-3 rounded-xl border p-3 text-sm"
+          >
+            <div className="flex min-w-0 items-start gap-2">
+              <TriangleAlert
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="break-words">{describeError(error, t)}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="shrink-0"
+              onClick={history.retry}
+            >
+              <RotateCcw aria-hidden="true" />
+              <Trans comment="翻译历史读取失败时重新加载列表">重试</Trans>
+            </Button>
+          </div>
+        ) : null}
+        {rows && history.loading ? (
+          <div
+            role="status"
+            className="text-muted-foreground flex justify-center gap-2 py-3 text-sm"
+          >
+            <Spinner />
+            <Trans>加载中…</Trans>
+          </div>
+        ) : null}
+        <ScrollLoadTrigger
+          enabled={history.hasMore && !history.loading && !error && !saving}
+          cursor={history.cursor}
+          onLoadMore={history.loadMore}
+        />
       </DialogLayoutBody>
       <DialogLayoutFooter className="flex-wrap items-center justify-between md:justify-between">
         <Button
@@ -341,35 +297,6 @@ function HistoryContents() {
           <Trash2 aria-hidden="true" />
           <Trans comment="打开全部翻译历史的清空确认">清空历史</Trans>
         </Button>
-        {page > 0 || hasNext ? (
-          <div className="flex shrink-0 items-center gap-1">
-            <Button
-              variant="outline"
-              size="icon-sm"
-              aria-label={previousLabel}
-              title={previousLabel}
-              disabled={page === 0}
-              onClick={() => changePage(page - 1)}
-            >
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <span className="app-description px-1 text-center tabular-nums">
-              <Trans comment="翻译历史分页当前页，pageNumber 从 1 开始">
-                第 {pageNumber} 页
-              </Trans>
-            </span>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              aria-label={nextLabel}
-              title={nextLabel}
-              disabled={!hasNext}
-              onClick={() => changePage(page + 1)}
-            >
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </div>
-        ) : null}
       </DialogLayoutFooter>
       <AlertDialog
         open={remove != null}
@@ -407,6 +334,46 @@ function HistoryContents() {
   );
 }
 
+function HistoryRows({
+  rows,
+  scrollRef,
+  onDelete,
+}: {
+  rows: TranslationHistoryEntry[];
+  scrollRef: RefObject<HTMLDivElement | null>;
+  onDelete(id: string): void;
+}) {
+  const virtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => scrollRef.current,
+    getItemKey: (index) => rows[index].id,
+    estimateSize: () => 144,
+    overscan: 5,
+  });
+  useVirtualizerFontSize(virtualizer);
+  return (
+    <ul
+      className="bg-card relative min-w-0 rounded-xl border"
+      style={{ height: virtualizer.getTotalSize() }}
+    >
+      {virtualizer.getVirtualItems().map((item) => (
+        <li
+          key={item.key}
+          ref={virtualizer.measureElement}
+          data-index={item.index}
+          className="border-border absolute top-0 left-0 w-full min-w-0 border-b last:border-b-0"
+          style={{ transform: `translateY(${item.start}px)` }}
+        >
+          <HistoryRow
+            row={rows[item.index]}
+            onDelete={() => onDelete(rows[item.index].id)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function HistoryRow({
   row,
   onDelete,
@@ -431,7 +398,7 @@ function HistoryRow({
   const preview = row.translated || row.original;
 
   return (
-    <details className="group min-w-0">
+    <details className="group relative min-w-0">
       <summary
         aria-controls={detailId}
         className="hover:bg-muted/50 focus-visible:ring-ring flex cursor-pointer list-none items-start gap-3 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-inset [&::-webkit-details-marker]:hidden"

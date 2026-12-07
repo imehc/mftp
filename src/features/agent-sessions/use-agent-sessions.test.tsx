@@ -85,6 +85,88 @@ afterEach(async () => {
 });
 
 describe("会话检索生命周期", () => {
+  it("触底续载保留原列表和选择，重复触发只读取一页", async () => {
+    const item = (key: string): AgentSessionPage["items"][number] => ({
+      key,
+      agent: "codex",
+      sessionId: key,
+      title: key,
+      preview: "隔离记录",
+      cwd: "/fixture",
+      path: "/fixture",
+      updatedAt: 0,
+      createdAt: null,
+      messageCount: 1,
+      revision: key,
+      matchIndex: null,
+      model: null,
+      archived: false,
+      contentAvailability: "full",
+    });
+    const first = {
+      ...empty,
+      items: [item("first")],
+      total: 3,
+      nextOffset: 100,
+    };
+    vi.mocked(ipc.agentSessionsQuery).mockResolvedValueOnce(first);
+    await act(async () => c.retry());
+    await act(async () => c.setSelected(first.items[0]));
+    let resolve!: (page: AgentSessionPage) => void;
+    vi.mocked(ipc.agentSessionsQuery).mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    const calls = vi.mocked(ipc.agentSessionsQuery).mock.calls.length;
+    await act(async () => {
+      c.loadMore();
+      c.loadMore();
+    });
+    expect(c.page?.items).toHaveLength(1);
+    expect(c.busy).toBe(true);
+    expect(ipc.agentSessionsQuery).toHaveBeenCalledTimes(calls + 1);
+    await act(async () =>
+      resolve({ ...empty, items: [item("first"), item("second")], total: 3 }),
+    );
+    expect(c.page?.items.map((entry) => entry.key)).toEqual([
+      "first",
+      "second",
+    ]);
+    expect(c.selected?.key).toBe("first");
+    await act(async () => c.loadMore());
+    expect(ipc.agentSessionsQuery).toHaveBeenCalledTimes(calls + 1);
+  });
+
+  it("追加读取失败不丢弃已读结果，显式重试同一页后再继续", async () => {
+    vi.mocked(ipc.agentSessionsQuery).mockResolvedValueOnce({
+      ...empty,
+      total: 200,
+      nextOffset: 100,
+    });
+    await act(async () => c.retry());
+    vi.mocked(ipc.agentSessionsQuery).mockRejectedValueOnce(
+      new Error("fixture append"),
+    );
+    await act(async () => c.loadMore());
+    expect(c.page?.total).toBe(200);
+    expect(c.error).not.toBeNull();
+    const calls = vi.mocked(ipc.agentSessionsQuery).mock.calls.length;
+    await act(async () => c.loadMore());
+    expect(ipc.agentSessionsQuery).toHaveBeenCalledTimes(calls);
+    vi.mocked(ipc.agentSessionsQuery).mockResolvedValueOnce({
+      ...empty,
+      total: 200,
+    });
+    await act(async () => c.retry());
+    expect(ipc.agentSessionsQuery).toHaveBeenLastCalledWith(
+      expect.objectContaining({ offset: 100 }),
+      expect.any(String),
+    );
+    expect(c.error).toBeNull();
+  });
+
   it("来源切换后忽略迟到的旧查询，并向后端取消旧读取", async () => {
     let resolve!: (page: AgentSessionPage) => void;
     vi.mocked(ipc.agentSessionsQuery).mockImplementationOnce(

@@ -226,7 +226,8 @@ export function SessionDetail({
                 generation={generation}
                 sessionKey={session.key}
                 expanded={expanded}
-                hasMore={c.result.nextOffset !== null}
+                hasMore={c.result.nextOffset !== null && !c.error}
+                loadCursor={c.result.nextOffset ?? 0}
                 loadingMore={c.loadingMore}
                 onLoadMore={c.loadMore}
               />
@@ -255,18 +256,6 @@ export function SessionDetail({
                   </>
                 )}
               </span>
-              {c.result.nextOffset !== null ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={c.loadingMore}
-                  onClick={() => void c.loadMore()}
-                >
-                  <Trans>加载更多</Trans>
-                </Button>
-              ) : (
-                <span />
-              )}
             </div>
           </>
         ))

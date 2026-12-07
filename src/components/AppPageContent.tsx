@@ -20,8 +20,10 @@ export default function AppPageContent({
   return (
     <div
       className={cn(
-        "min-h-0 min-w-0 flex-1",
-        scroll === "page" ? "overflow-auto" : "flex overflow-hidden",
+        "relative min-h-0 min-w-0 flex-1",
+        scroll === "page"
+          ? "overflow-auto overscroll-y-contain"
+          : "flex overflow-hidden",
       )}
     >
       <div

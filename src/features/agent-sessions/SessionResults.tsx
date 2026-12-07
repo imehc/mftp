@@ -5,6 +5,7 @@ import { MessagesSquare } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import type { AgentSessionPage, AgentSessionSummary } from "~/bindings";
+import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -27,9 +28,9 @@ interface Props {
   selected: string | null;
   busy: boolean;
   filtered: boolean;
-  offset: number;
+  loadError: boolean;
   onSelect: (session: AgentSessionSummary) => void;
-  onPage: (offset: number) => void;
+  onLoadMore: () => void;
   onClear: () => void;
   sizes?: ReadonlyMap<string, number | null>;
 }
@@ -39,9 +40,9 @@ export function SessionResults({
   selected,
   busy,
   filtered,
-  offset,
+  loadError,
   onSelect,
-  onPage,
+  onLoadMore,
   onClear,
   sizes,
 }: Props) {
@@ -52,6 +53,7 @@ export function SessionResults({
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scroll.current,
+    getItemKey: (index) => items[index].key,
     estimateSize: () => 112,
     overscan: 5,
   });
@@ -82,7 +84,7 @@ export function SessionResults({
       </div>
       <div
         ref={scroll}
-        className="app-scroll-safe-end min-h-0 flex-1 overflow-auto"
+        className="app-scroll-safe-end relative min-h-0 flex-1 overflow-auto overscroll-y-contain"
       >
         {items.length ? (
           <div
@@ -185,30 +187,12 @@ export function SessionResults({
             )}
           </Empty>
         )}
+        <ScrollLoadTrigger
+          enabled={!!page && page.nextOffset !== null && !busy && !loadError}
+          cursor={page?.nextOffset ?? 0}
+          onLoadMore={onLoadMore}
+        />
       </div>
-      {page && (offset > 0 || page.nextOffset !== null) && (
-        <div className="border-border flex shrink-0 items-center justify-between gap-2 border-t p-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={offset === 0 || busy}
-            onClick={() => onPage(Math.max(0, offset - 100))}
-          >
-            <Trans>上一页</Trans>
-          </Button>
-          <span className="app-description tabular-nums">
-            {offset + 1}–{offset + items.length} / {page.total}
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={page.nextOffset === null || busy}
-            onClick={() => page.nextOffset !== null && onPage(page.nextOffset)}
-          >
-            <Trans>下一页</Trans>
-          </Button>
-        </div>
-      )}
     </section>
   );
 }

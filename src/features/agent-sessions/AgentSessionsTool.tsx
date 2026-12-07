@@ -160,13 +160,14 @@ export default function AgentSessionsTool() {
                 )}
               >
                 <SessionResults
+                  key={c.filterIdentity}
                   page={c.page}
                   selected={c.selected?.key ?? null}
                   busy={c.busy}
                   filtered={c.filtered}
-                  offset={c.offset}
+                  loadError={!!c.error}
                   onSelect={c.setSelected}
-                  onPage={c.setOffset}
+                  onLoadMore={c.loadMore}
                   onClear={c.clearFilters}
                   sizes={sizes}
                 />

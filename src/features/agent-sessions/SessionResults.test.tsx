@@ -61,9 +61,9 @@ describe("会话列表内联存储占用", () => {
           selected={null}
           busy={false}
           filtered={false}
-          offset={0}
+          loadError={false}
           onSelect={vi.fn()}
-          onPage={vi.fn()}
+          onLoadMore={vi.fn()}
           onClear={vi.fn()}
           sizes={
             new Map([

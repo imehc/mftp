@@ -2,13 +2,14 @@ import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { Brain, ChevronRight, Info, UserRound, Wrench } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import type {
   AgentSessionMessage,
   SessionAgent,
   SessionRole,
 } from "~/bindings";
+import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
 
 import { AgentIcon, agentName } from "./agents";
 import { MessageText } from "./MessageText";
@@ -31,6 +32,7 @@ export function SessionConversation({
   sessionKey,
   expanded,
   hasMore,
+  loadCursor,
   loadingMore,
   onLoadMore,
 }: {
@@ -42,12 +44,12 @@ export function SessionConversation({
   sessionKey: string;
   expanded: boolean;
   hasMore: boolean;
+  loadCursor: number;
   loadingMore: boolean;
   onLoadMore: () => Promise<void>;
 }) {
   const { t, i18n } = useLingui();
   const scroll = useRef<HTMLDivElement>(null);
-  const end = useRef<HTMLDivElement>(null);
   const jumped = useRef(false);
   const first = useRef(messages[0]?.index);
   const anchor = useRef<{ index: number; offset: number } | null>(null);
@@ -75,17 +77,6 @@ export function SessionConversation({
       }
     }
   }, [messages, matchIndex]);
-  useEffect(() => {
-    if (!hasMore || loadingMore) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) void onLoadMore();
-      },
-      { root: scroll.current, rootMargin: "200px" },
-    );
-    if (end.current) observer.observe(end.current);
-    return () => observer.disconnect();
-  }, [hasMore, loadingMore, onLoadMore]);
   const time = new Intl.DateTimeFormat(i18n.locale, {
     hour: "2-digit",
     minute: "2-digit",
@@ -93,7 +84,7 @@ export function SessionConversation({
   return (
     <div
       ref={scroll}
-      className="app-scroll-safe-end min-h-0 flex-1 overflow-auto px-3"
+      className="app-scroll-safe-end min-h-0 flex-1 overflow-auto overscroll-y-contain px-3"
       aria-label={t`对话记录`}
       onScroll={() => {
         const top = scroll.current?.scrollTop ?? 0;
@@ -222,7 +213,11 @@ export function SessionConversation({
           );
         })}
       </div>
-      <div ref={end} className="h-px" />
+      <ScrollLoadTrigger
+        enabled={hasMore && !loadingMore}
+        cursor={loadCursor}
+        onLoadMore={() => void onLoadMore()}
+      />
     </div>
   );
 }

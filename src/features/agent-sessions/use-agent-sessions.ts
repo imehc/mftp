@@ -36,6 +36,7 @@ export function useAgentSessions() {
   const [position, setPosition] = useState({ filter: "", offset: 0 });
   const [outcome, setOutcome] = useState<{
     identity: string;
+    filter: string;
     page: AgentSessionPage | null;
     error: ReturnType<typeof toIpcError> | null;
   } | null>(null);
@@ -69,7 +70,7 @@ export function useAgentSessions() {
     selection?.filter === filterIdentity ? selection.session : null;
   const identity = JSON.stringify([filterIdentity, offset, retry]);
   const current = outcome?.identity === identity ? outcome : null;
-  const page = current?.page ?? null;
+  const page = outcome?.filter === filterIdentity ? outcome.page : null;
   const error = current?.error ?? null;
   const busy = !!generation && bounds.valid && !current;
 
@@ -107,11 +108,49 @@ export function useAgentSessions() {
       requestId,
     )
       .then((result) => {
-        if (active) setOutcome({ identity, page: result, error: null });
+        if (active)
+          setOutcome((previous) => {
+            const earlier =
+              offset > 0 && previous?.filter === filterIdentity
+                ? previous.page
+                : null;
+            return {
+              identity,
+              filter: filterIdentity,
+              page: earlier
+                ? {
+                    ...result,
+                    items: [
+                      ...new Map(
+                        [...earlier.items, ...result.items].map((item) => [
+                          item.key,
+                          item,
+                        ]),
+                      ).values(),
+                    ],
+                    complete: earlier.complete && result.complete,
+                    issues: [
+                      ...new Map(
+                        [...earlier.issues, ...result.issues].map((issue) => [
+                          issue.path + ":" + issue.error.code,
+                          issue,
+                        ]),
+                      ).values(),
+                    ],
+                  }
+                : result,
+              error: null,
+            };
+          });
       })
       .catch((failure) => {
         if (active)
-          setOutcome({ identity, page: null, error: toIpcError(failure) });
+          setOutcome((previous) => ({
+            identity,
+            filter: filterIdentity,
+            page: previous?.filter === filterIdentity ? previous.page : null,
+            error: toIpcError(failure),
+          }));
       });
     return () => {
       active = false;
@@ -129,6 +168,7 @@ export function useAgentSessions() {
     bounds.valid,
     offset,
     identity,
+    filterIdentity,
   ]);
 
   useEffect(() => {
@@ -207,6 +247,11 @@ export function useAgentSessions() {
     setSelected,
     offset,
     setOffset,
+    filterIdentity,
+    loadMore: () => {
+      if (!busy && !error && page?.nextOffset != null)
+        setOffset(page.nextOffset);
+    },
     refresh,
     refreshing,
     refreshError,

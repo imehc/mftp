@@ -23,7 +23,7 @@ export default function NavigationRailDesktop({
         aria-label={t`应用主导航`}
         className="flex min-h-0 w-full flex-1 flex-col gap-2.5"
       >
-        <div className="flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-y-auto">
+        <div className="relative flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-y-auto overscroll-y-contain">
           <NavigationLinks items={primary} active={active} desktop />
         </div>
         <div className="flex w-full shrink-0 flex-col gap-2.5">
