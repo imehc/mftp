@@ -1,4 +1,4 @@
-import { Plural, Trans } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 
 import { Dialog, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import {
@@ -13,10 +13,12 @@ import {
   EmptyTitle,
 } from "~/components/ui/empty";
 
-import { formatGameTime } from "../engine/format-game-time";
-import { GameHistoryClearButton, GameHistoryList } from "../engine/GameHistory";
+import {
+  GameHistoryClearButton,
+  GameHistoryLink,
+  GameHistoryList,
+} from "../engine/GameHistory";
 import { useGameHistory } from "../engine/history";
-import { puzzleRecordSchema } from "./checkpoint";
 import { PUZZLE_ID } from "./types";
 
 interface DialogProps {
@@ -40,41 +42,11 @@ export function SlidingPuzzleHistory({ open, onOpenChange }: DialogProps) {
         <DialogLayoutBody>
           {entries.length ? (
             <div className="flex min-w-0 flex-col gap-2">
-              <div className="flex justify-end">
+              <div className="flex flex-wrap justify-between gap-2">
+                <GameHistoryLink gameId="sliding-puzzle" />
                 <GameHistoryClearButton gameId={PUZZLE_ID} />
               </div>
-              <GameHistoryList
-                records={entries}
-                renderRecord={(payload) => {
-                  const parsed = puzzleRecordSchema.safeParse(payload);
-                  if (!parsed.success)
-                    return {
-                      details: <Trans>这条成绩记录无法读取。</Trans>,
-                      result: null,
-                    };
-                  const { size, elapsedMs, moves, assisted } = parsed.data;
-                  return {
-                    details: (
-                      <>
-                        {size} × {size}
-                        {assisted && (
-                          <>
-                            {" · "}
-                            <Trans>使用过撤销</Trans>
-                          </>
-                        )}
-                      </>
-                    ),
-                    result: (
-                      <>
-                        {formatGameTime(elapsedMs)}
-                        {" · "}
-                        <Plural value={moves} other="# 步" />
-                      </>
-                    ),
-                  };
-                }}
-              />
+              <GameHistoryList records={entries.slice(0, 4)} />
             </div>
           ) : (
             <Empty>

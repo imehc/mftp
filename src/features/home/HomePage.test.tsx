@@ -32,7 +32,7 @@ describe("首页标题栏", () => {
     ["tools", "工具"],
     ["library", "文库"],
     ["games", "小游戏"],
-  ])("%s 分类仅显示标题，不保留标题旁的应用图标", (category, title) => {
+  ])("%s 分类标题不带应用图标，小游戏提供历史入口", (category, title) => {
     i18n.loadAndActivate({ locale: "zh-CN", messages: {} });
     const markup = renderToStaticMarkup(
       <I18nProvider i18n={i18n}>
@@ -44,11 +44,10 @@ describe("首页标题栏", () => {
       markup.indexOf("</header>") + "</header>".length,
     );
 
-    expect(header).toContain(
-      `<h1 class="truncate font-semibold text-sm">${title}</h1>`,
-    );
+    expect(header.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1]).toBe(title);
     expect(header).not.toContain("<img");
-    expect(header).not.toContain("<svg");
+    if (category === "games") expect(header).toContain("游戏历史");
+    else expect(header).not.toContain("<svg");
     expect(header).toContain('aria-label="activity"');
     expect(markup).toContain("<svg");
   });

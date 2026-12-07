@@ -19,6 +19,7 @@ import { Route as GamesBilliardsRouteImport } from './routes/games/billiards'
 import { Route as GamesChessRouteImport } from './routes/games/chess'
 import { Route as GamesGoRouteImport } from './routes/games/go'
 import { Route as GamesGomokuRouteImport } from './routes/games/gomoku'
+import { Route as GamesHistoryRouteImport } from './routes/games/history'
 import { Route as GamesJunqiRouteImport } from './routes/games/junqi'
 import { Route as GamesMagicCubeRouteImport } from './routes/games/magic-cube'
 import { Route as GamesReversiRouteImport } from './routes/games/reversi'
@@ -87,6 +88,11 @@ const GamesGoRoute = GamesGoRouteImport.update({
 const GamesGomokuRoute = GamesGomokuRouteImport.update({
   id: '/games/gomoku',
   path: '/games/gomoku',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesHistoryRoute = GamesHistoryRouteImport.update({
+  id: '/games/history',
+  path: '/games/history',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesJunqiRoute = GamesJunqiRouteImport.update({
@@ -196,6 +202,7 @@ export interface FileRoutesByFullPath {
   '/games/chess': typeof GamesChessRoute
   '/games/go': typeof GamesGoRoute
   '/games/gomoku': typeof GamesGomokuRoute
+  '/games/history': typeof GamesHistoryRoute
   '/games/junqi': typeof GamesJunqiRoute
   '/games/magic-cube': typeof GamesMagicCubeRoute
   '/games/reversi': typeof GamesReversiRoute
@@ -227,6 +234,7 @@ export interface FileRoutesByTo {
   '/games/chess': typeof GamesChessRoute
   '/games/go': typeof GamesGoRoute
   '/games/gomoku': typeof GamesGomokuRoute
+  '/games/history': typeof GamesHistoryRoute
   '/games/junqi': typeof GamesJunqiRoute
   '/games/magic-cube': typeof GamesMagicCubeRoute
   '/games/reversi': typeof GamesReversiRoute
@@ -259,6 +267,7 @@ export interface FileRoutesById {
   '/games/chess': typeof GamesChessRoute
   '/games/go': typeof GamesGoRoute
   '/games/gomoku': typeof GamesGomokuRoute
+  '/games/history': typeof GamesHistoryRoute
   '/games/junqi': typeof GamesJunqiRoute
   '/games/magic-cube': typeof GamesMagicCubeRoute
   '/games/reversi': typeof GamesReversiRoute
@@ -292,6 +301,7 @@ export interface FileRouteTypes {
     | '/games/chess'
     | '/games/go'
     | '/games/gomoku'
+    | '/games/history'
     | '/games/junqi'
     | '/games/magic-cube'
     | '/games/reversi'
@@ -323,6 +333,7 @@ export interface FileRouteTypes {
     | '/games/chess'
     | '/games/go'
     | '/games/gomoku'
+    | '/games/history'
     | '/games/junqi'
     | '/games/magic-cube'
     | '/games/reversi'
@@ -354,6 +365,7 @@ export interface FileRouteTypes {
     | '/games/chess'
     | '/games/go'
     | '/games/gomoku'
+    | '/games/history'
     | '/games/junqi'
     | '/games/magic-cube'
     | '/games/reversi'
@@ -386,6 +398,7 @@ export interface RootRouteChildren {
   GamesChessRoute: typeof GamesChessRoute
   GamesGoRoute: typeof GamesGoRoute
   GamesGomokuRoute: typeof GamesGomokuRoute
+  GamesHistoryRoute: typeof GamesHistoryRoute
   GamesJunqiRoute: typeof GamesJunqiRoute
   GamesMagicCubeRoute: typeof GamesMagicCubeRoute
   GamesReversiRoute: typeof GamesReversiRoute
@@ -477,6 +490,13 @@ declare module '@tanstack/react-router' {
       path: '/games/gomoku'
       fullPath: '/games/gomoku'
       preLoaderRoute: typeof GamesGomokuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games/history': {
+      id: '/games/history'
+      path: '/games/history'
+      fullPath: '/games/history'
+      preLoaderRoute: typeof GamesHistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/junqi': {
@@ -626,6 +646,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamesChessRoute: GamesChessRoute,
   GamesGoRoute: GamesGoRoute,
   GamesGomokuRoute: GamesGomokuRoute,
+  GamesHistoryRoute: GamesHistoryRoute,
   GamesJunqiRoute: GamesJunqiRoute,
   GamesMagicCubeRoute: GamesMagicCubeRoute,
   GamesReversiRoute: GamesReversiRoute,

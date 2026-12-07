@@ -1,4 +1,4 @@
-import { Plural, Trans } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 
 import { Dialog, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import {
@@ -13,8 +13,11 @@ import {
   EmptyTitle,
 } from "~/components/ui/empty";
 
-import { formatGameTime } from "../engine/format-game-time";
-import { GameHistoryClearButton, GameHistoryList } from "../engine/GameHistory";
+import {
+  GameHistoryClearButton,
+  GameHistoryLink,
+  GameHistoryList,
+} from "../engine/GameHistory";
 import { useGameHistory } from "../engine/history";
 import type { CubeRecord } from "./types";
 
@@ -40,37 +43,11 @@ export function MagicCubeHistory({
         <DialogLayoutBody>
           {records.length ? (
             <div className="flex min-w-0 flex-col gap-2">
-              <div className="flex justify-end">
+              <div className="flex flex-wrap justify-between gap-2">
+                <GameHistoryLink gameId="magic-cube" />
                 <GameHistoryClearButton gameId="magic-cube" />
               </div>
-              <GameHistoryList
-                records={records}
-                renderRecord={(payload) => {
-                  const order = payload.order;
-                  return {
-                    details: (
-                      <>
-                        <Trans comment="魔方阶数，order 是每条边的小块数量">
-                          {order} 阶魔方
-                        </Trans>
-                        {payload.assisted && (
-                          <>
-                            {" · "}
-                            <Trans>使用过撤销</Trans>
-                          </>
-                        )}
-                      </>
-                    ),
-                    result: (
-                      <>
-                        {formatGameTime(payload.elapsedMs)}
-                        {" · "}
-                        <Plural value={payload.moves} other="# 步" />
-                      </>
-                    ),
-                  };
-                }}
-              />
+              <GameHistoryList records={records.slice(0, 4)} />
             </div>
           ) : (
             <Empty>

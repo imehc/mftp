@@ -51,6 +51,7 @@ async function finishClientReset(
   for (const key of [
     "mftp-settings",
     "mftp-games-history",
+    "mftp-games-setup",
     "mftp-poetry",
     "theme",
   ]) {

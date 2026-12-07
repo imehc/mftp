@@ -5,7 +5,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-const MAX_RECORDS = 50;
+export const MAX_RECORDS_PER_GAME = 50;
 
 export interface GameHistoryRecord<P = unknown> {
   id: string;
@@ -19,6 +19,33 @@ interface GamesHistoryState {
   records: GameHistoryRecord[];
   addRecord: (record: GameHistoryRecord) => void;
   clearGame: (gameId: string) => void;
+  clearAll: () => void;
+}
+
+/** 迁移与新增共用排序、去重和分游戏上限，避免一种游戏挤掉另一种。 */
+export function normalizeGameHistory(records: unknown): GameHistoryRecord[] {
+  if (!Array.isArray(records)) return [];
+  const seen = new Set<string>();
+  const counts = new Map<string, number>();
+  return records
+    .filter(
+      (record): record is GameHistoryRecord =>
+        record !== null &&
+        typeof record === "object" &&
+        typeof record.id === "string" &&
+        typeof record.gameId === "string" &&
+        typeof record.finishedAt === "number" &&
+        Number.isFinite(record.finishedAt) &&
+        Math.abs(record.finishedAt) <= 8.64e15,
+    )
+    .sort((a, b) => b.finishedAt - a.finishedAt)
+    .filter((record) => {
+      const count = counts.get(record.gameId) ?? 0;
+      if (seen.has(record.id) || count >= MAX_RECORDS_PER_GAME) return false;
+      seen.add(record.id);
+      counts.set(record.gameId, count + 1);
+      return true;
+    });
 }
 
 export const useGamesHistoryStore = create<GamesHistoryState>()(
@@ -30,15 +57,30 @@ export const useGamesHistoryStore = create<GamesHistoryState>()(
           state.records.some((entry) => entry.id === record.id)
             ? state
             : {
-                records: [record, ...state.records].slice(0, MAX_RECORDS),
+                records: normalizeGameHistory([record, ...state.records]),
               },
         ),
       clearGame: (gameId) =>
         set((state) => ({
           records: state.records.filter((r) => r.gameId !== gameId),
         })),
+      clearAll: () => set({ records: [] }),
     }),
-    { name: "mftp-games-history", version: 1 },
+    {
+      name: "mftp-games-history",
+      version: 2,
+      migrate: (persisted) => ({
+        records: normalizeGameHistory(
+          (persisted as { records?: unknown } | null)?.records,
+        ),
+      }),
+      merge: (persisted, current) => ({
+        ...current,
+        records: normalizeGameHistory(
+          (persisted as { records?: unknown } | null)?.records,
+        ),
+      }),
+    },
   ),
 );
 

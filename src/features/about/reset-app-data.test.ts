@@ -99,6 +99,7 @@ it("后端完成后先清理系统启动与偏好，再确认操作完成", asyn
     "autostart",
     "mftp-settings",
     "mftp-games-history",
+    "mftp-games-setup",
     "mftp-poetry",
     "theme",
     "finish",
@@ -128,7 +129,7 @@ it("移动端不调用开机启动，偏好失败仍处理后续项并保留恢�
     },
   });
   expect(disable).not.toHaveBeenCalled();
-  expect(removed).toHaveLength(4);
+  expect(removed).toHaveLength(5);
   expect(outcome.warnings).toEqual([failure]);
   expect(outcome.finished).toBe(false);
   expect(appDataResetFinish).not.toHaveBeenCalled();

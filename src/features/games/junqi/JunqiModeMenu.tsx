@@ -1,14 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
-import { BoardModeMenu } from "../engine/BoardModeMenu";
-import { GameSetupSelect } from "../engine/GameSetupSelect";
-import { historyMode, historyResult, VARIANT_LABELS } from "./labels";
-import {
-  JUNQI_GAME_ID,
-  type JunqiHistoryPayload,
-  type JunqiMode,
-  type JunqiVariant,
-} from "./types";
+import { BoardModeMenu, GameSelect } from "../engine/BoardModeMenu";
+import { VARIANT_LABELS } from "./labels";
+import { JUNQI_GAME_ID, type JunqiMode, type JunqiVariant } from "./types";
 
 export function JunqiModeMenu({
   onStart,
@@ -21,31 +15,20 @@ export function JunqiModeMenu({
 }) {
   const { t } = useLingui();
   return (
-    <BoardModeMenu<JunqiHistoryPayload>
+    <BoardModeMenu
       gameId={JUNQI_GAME_ID}
       red
       allowHotseat={false}
       setup={
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <GameSetupSelect
-            label={<Trans comment="军棋开局选择明棋、暗棋或翻棋">玩法</Trans>}
-            value={variant}
-            onChange={(value) => onVariant(value as JunqiVariant)}
-            options={Object.entries(VARIANT_LABELS).map(([value, label]) => ({
-              value,
-              label: t(label),
-            }))}
-          />
-          <p className="app-description">
-            {variant === "hidden" ? (
-              <Trans>己方身份可见，对方身份隐藏。</Trans>
-            ) : variant === "flip" ? (
-              <Trans>随机盖放，首翻定边；每回合翻子或走棋。</Trans>
-            ) : (
-              <Trans>双方身份公开，布阵后开始。</Trans>
-            )}
-          </p>
-        </div>
+        <GameSelect
+          label={<Trans comment="军棋开局选择明棋、暗棋或翻棋">玩法</Trans>}
+          value={variant}
+          onChange={(value) => onVariant(value as JunqiVariant)}
+          options={Object.entries(VARIANT_LABELS).map(([value, label]) => ({
+            value,
+            label: t(label),
+          }))}
+        />
       }
       seatLabels={
         variant === "flip"
@@ -64,8 +47,6 @@ export function JunqiModeMenu({
             localSeat: mode.localSeat === 1 ? 1 : 0,
           });
       }}
-      historyMode={historyMode}
-      historyResult={historyResult}
     />
   );
 }

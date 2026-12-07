@@ -1,11 +1,11 @@
 import "./junqi.css";
 
 import { Trans } from "@lingui/react/macro";
-import { useState } from "react";
 
 import { BoardGameHeader } from "../engine/BoardGameHeader";
 import { GameHeaderActionsProvider } from "../engine/GameHeaderActions";
 import { GameSessionNotice } from "../engine/GameSessionNotice";
+import { useGameSetup } from "../engine/setup-preferences";
 import { useGameAudio } from "../engine/use-game-audio";
 import { useGameLifecycle } from "../engine/use-game-session";
 import { junqiAudio } from "./audio";
@@ -27,7 +27,9 @@ export default function JunqiGame() {
 function JunqiGameContent() {
   useGameAudio(junqiAudio);
   const lifecycle = useGameLifecycle(junqiSessions);
-  const [variant, setVariant] = useState<JunqiVariant>("open");
+  const [preference, updateSetup] = useGameSetup("junqi");
+  const variant = preference.variant ?? "open";
+  const setVariant = (variant: JunqiVariant) => updateSetup({ variant });
   return (
     <main
       data-bottom-inset="scroll"

@@ -17,6 +17,7 @@ import type { AppError } from "~/types";
 import { BoardGameHeader } from "../engine/BoardGameHeader";
 import { GameHeaderActionsProvider } from "../engine/GameHeaderActions";
 import { GameSessionNotice } from "../engine/GameSessionNotice";
+import { useGameSetup } from "../engine/setup-preferences";
 import { useGameLifecycle } from "../engine/use-game-session";
 import { BilliardsHelp } from "./BilliardsHelp";
 import { BilliardsMatch } from "./BilliardsMatch";
@@ -43,8 +44,10 @@ function BilliardsGameContent() {
   const [physicsError, setPhysicsError] = useState<AppError | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [physicsReady, setPhysicsReady] = useState(false);
-  const [discipline, setDiscipline] =
-    useState<BilliardsDiscipline>("eight-ball");
+  const [preference, updateSetup] = useGameSetup("billiards");
+  const discipline = preference.discipline ?? "eight-ball";
+  const setDiscipline = (discipline: BilliardsDiscipline) =>
+    updateSetup({ discipline });
   const lifecycle = useGameLifecycle(billiardsSessions);
   const { mode, matchKey } = lifecycle;
   const [matchFinished, setMatchFinished] = useState(false);

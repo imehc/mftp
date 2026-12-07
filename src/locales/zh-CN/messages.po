@@ -25,7 +25,7 @@ msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# 个字符} other {# 个字符}}"
 
 #. placeholder {0}: page.total
-#: src/features/agent-sessions/SessionResults.tsx:78
+#: src/features/agent-sessions/SessionResults.tsx:80
 msgid "{0, plural, one {# 个结果} other {# 个结果}}"
 msgstr "{0, plural, one {# 个结果} other {# 个结果}}"
 
@@ -34,13 +34,41 @@ msgstr "{0, plural, one {# 个结果} other {# 个结果}}"
 msgid "{0, plural, one {# 条对话} other {# 条对话}}"
 msgstr "{0, plural, one {# 条对话} other {# 条对话}}"
 
-#. placeholder {0}: payload.moves
+#. placeholder {0}: p.moves
+#: src/features/games/history/history-summary.tsx:290
+#: src/features/games/history/history-summary.tsx:338
+#: src/features/games/history/history-summary.tsx:387
+msgid "{0, plural, other {# 手}}"
+msgstr "{0, plural, other {# 手}}"
+
+#. placeholder {0}: p.shots
+#: src/features/games/history/history-summary.tsx:197
+#: src/features/games/history/history-summary.tsx:215
+msgid "{0, plural, other {# 杆}}"
+msgstr "{0, plural, other {# 杆}}"
+
+#. placeholder {0}: filtered.length
+#: src/features/games/history/GameHistoryPage.tsx:112
+msgid "{0, plural, other {# 条对局记录}}"
+msgstr "{0, plural, other {# 条对局记录}}"
+
+#. placeholder {0}: records.length
+#: src/features/games/engine/GameHistory.tsx:249
+msgid "{0, plural, other {# 条记录}}"
+msgstr "{0, plural, other {# 条记录}}"
+
+#. placeholder {0}: p.moves
 #. placeholder {0}: state.data.offset + state.data.cursor
-#: src/features/games/magic-cube/MagicCubeDialogs.tsx:68
+#: src/features/games/history/history-summary.tsx:154
 #: src/features/games/magic-cube/MagicCubeGame.tsx:332
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:226
 msgid "{0, plural, other {# 步}}"
 msgstr "{0, plural, other {# 步}}"
+
+#. placeholder {0}: reds ?? 0
+#: src/features/games/history/history-summary.tsx:209
+msgid "{0, plural, other {# 红球}}"
+msgstr "{0, plural, other {# 红球}}"
 
 #. 球桌内选球的透明命中控件；球名仅供读屏，不显示在球桌上
 #: src/features/games/billiards/render/BallSelectionOverlay.tsx:52
@@ -158,7 +186,6 @@ msgstr "{minutes, plural, one {# 分钟} other {# 分钟}}"
 msgid "{minutes, plural, one {# 分钟前} other {# 分钟前}}"
 msgstr "{minutes, plural, one {# 分钟前} other {# 分钟前}}"
 
-#: src/features/games/engine/BoardModeMenu.tsx:183
 #: src/features/games/reversi/ReversiMatch.tsx:215
 msgid "{moveCount, plural, one {# 手} other {# 手}}"
 msgstr "{moveCount, plural, one {# 手} other {# 手}}"
@@ -178,10 +205,6 @@ msgstr "{moveNumber, plural, one {第 # 手} other {第 # 手}}"
 #: src/features/games/junqi/JunqiToolbar.tsx:178
 msgid "{moves, plural, one {已走 # 手} other {已走 # 手}}"
 msgstr "{moves, plural, one {已走 # 手} other {已走 # 手}}"
-
-#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:72
-msgid "{moves, plural, other {# 步}}"
-msgstr "{moves, plural, other {# 步}}"
 
 #: src/features/games/engine/online/use-online-lobby.ts:41
 msgid "{name} 的房间"
@@ -210,9 +233,12 @@ msgstr "{offender}犯规：{reason}"
 msgid "{onlineConnections} 个在线连接"
 msgstr "{onlineConnections} 个在线连接"
 
+#. 魔方阶数，每条边的小块数量
+#: src/features/games/history/history-summary.tsx:148
+msgid "{order} 阶"
+msgstr "{order} 阶"
+
 #. 魔方阶数，order 是每条边的小块数量
-#. 魔方阶数，order 是每条边的小块数量
-#: src/features/games/magic-cube/MagicCubeDialogs.tsx:53
 #: src/features/games/magic-cube/MagicCubeGame.tsx:270
 msgid "{order} 阶魔方"
 msgstr "{order} 阶魔方"
@@ -315,10 +341,6 @@ msgstr "{shooter} 推杆结束。由 {decisionSeat} 选择接打，或交回 {sh
 #: src/features/games/billiards/NineBallHud.tsx:85
 msgid "{shooter} 未达到三球开球要求。由 {decisionSeat} 选择接受桌面或交回 {shooter}；交回后允许推杆。"
 msgstr "{shooter} 未达到三球开球要求。由 {decisionSeat} 选择接受桌面或交回 {shooter}；交回后允许推杆。"
-
-#: src/features/games/billiards/BilliardsModeMenu.tsx:203
-msgid "{shotCount, plural, one {# 杆} other {# 杆}}"
-msgstr "{shotCount, plural, one {# 杆} other {# 杆}}"
 
 #: src/features/games/billiards/BilliardsMatchScore.tsx:104
 #: src/features/games/billiards/BilliardsScoreBar.tsx:62
@@ -626,7 +648,7 @@ msgstr "GitHub API 剩余请求次数不足，请稍后重试或改用桌面端�
 msgid "IP 地址"
 msgstr "IP 地址"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:331
+#: src/features/games/engine/online/OnlineLobby.tsx:330
 msgid "IP:端口 直连"
 msgstr "IP:端口 直连"
 
@@ -713,7 +735,7 @@ msgstr "SFTP 会话"
 msgid "SFTP 写入长时间没有进展，请重试"
 msgstr "SFTP 写入长时间没有进展，请重试"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:198
+#: src/features/ssh-sftp/SshSftpTool.tsx:197
 msgid "SSH / SFTP"
 msgstr "SSH / SFTP"
 
@@ -789,11 +811,6 @@ msgstr "上一个"
 #: src/features/games/go/GoMatch.tsx:237
 msgid "上一手已停手：再停一手即终局，落子则重新计数"
 msgstr "上一手已停手：再停一手即终局，落子则重新计数"
-
-#: src/features/agent-sessions/SessionResults.tsx:197
-#: src/features/translation/TranslationHistory.tsx:120
-msgid "上一页"
-msgstr "上一页"
 
 #: src/features/agent-sessions/SessionDateFilter.tsx:107
 #: src/features/todo/TodoSchedulePicker.tsx:94
@@ -892,11 +909,6 @@ msgstr "上面 U"
 #: src/features/formatter/use-formatter.ts:57
 msgid "下一个"
 msgstr "下一个"
-
-#: src/features/agent-sessions/SessionResults.tsx:208
-#: src/features/translation/TranslationHistory.tsx:121
-msgid "下一页"
-msgstr "下一页"
 
 #: src/features/agent-sessions/SessionDateFilter.tsx:108
 #: src/features/todo/TodoSchedulePicker.tsx:95
@@ -1082,8 +1094,8 @@ msgid "中国象棋棋盘"
 msgstr "中国象棋棋盘"
 
 #: src/features/games/billiards/BilliardsHelp.tsx:30
-#: src/features/games/billiards/BilliardsModeMenu.tsx:78
-#: src/features/games/billiards/BilliardsModeMenu.tsx:187
+#: src/features/games/billiards/BilliardsModeMenu.tsx:68
+#: src/features/games/history/history-summary.tsx:110
 msgid "中式八球"
 msgstr "中式八球"
 
@@ -1104,9 +1116,8 @@ msgstr "中断"
 msgid "中杆"
 msgstr "中杆"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:33
-#: src/features/games/billiards/BilliardsModeMenu.tsx:107
-#: src/features/games/engine/BoardModeMenu.tsx:101
+#: src/features/games/billiards/BilliardsModeMenu.tsx:93
+#: src/features/games/engine/BoardModeMenu.tsx:84
 #: src/features/games/engine/history-labels.tsx:32
 #: src/features/games/junqi/JunqiToolbar.tsx:107
 msgid "中等"
@@ -1135,7 +1146,7 @@ msgstr "主机"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:135
-#: src/features/ssh-sftp/SshSftpTool.tsx:314
+#: src/features/ssh-sftp/SshSftpTool.tsx:313
 msgid "主机列表"
 msgstr "主机列表"
 
@@ -1175,6 +1186,7 @@ msgstr "互换语言"
 msgid "五十步规则"
 msgstr "五十步规则"
 
+#: src/features/games/engine/game-catalog.tsx:15
 #: src/features/games/gomoku/GomokuGame.tsx:50
 #: src/features/games/gomoku/GomokuHelp.tsx:9
 #: src/features/home/entries.tsx:182
@@ -1266,7 +1278,7 @@ msgstr "仅瞄准"
 msgid "仅移除已完成或取消的任务，正在运行的任务和日志不受影响。"
 msgstr "仅移除已完成或取消的任务，正在运行的任务和日志不受影响。"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:289
+#: src/features/games/engine/online/OnlineLobby.tsx:288
 msgid "仅限同一局域网内联机"
 msgstr "仅限同一局域网内联机"
 
@@ -1323,7 +1335,7 @@ msgid "优先级"
 msgstr "优先级"
 
 #. 会话检索结果列表标题
-#: src/features/agent-sessions/SessionResults.tsx:71
+#: src/features/agent-sessions/SessionResults.tsx:73
 msgid "会话"
 msgstr "会话"
 
@@ -1331,11 +1343,11 @@ msgstr "会话"
 msgid "会话信息"
 msgstr "会话信息"
 
-#: src/features/agent-sessions/SessionResults.tsx:144
+#: src/features/agent-sessions/SessionResults.tsx:146
 msgid "会话存储占用"
 msgstr "会话存储占用"
 
-#: src/features/agent-sessions/SessionResults.tsx:143
+#: src/features/agent-sessions/SessionResults.tsx:145
 msgid "会话存储占用尚未计量"
 msgstr "会话存储占用尚未计量"
 
@@ -1424,7 +1436,7 @@ msgstr "作者"
 
 #. 历史会话中的本机用户身份标签
 #. 对局状态栏的本地玩家身份。
-#: src/features/agent-sessions/SessionConversation.tsx:18
+#: src/features/agent-sessions/SessionConversation.tsx:19
 #: src/features/games/billiards/BilliardsScore.tsx:16
 #: src/features/games/chess/ChessMatch.tsx:168
 #: src/features/games/engine/black-white-labels.tsx:32
@@ -1434,6 +1446,10 @@ msgstr "作者"
 #: src/features/games/xiangqi/labels.tsx:38
 msgid "你"
 msgstr "你"
+
+#: src/features/games/history/history-summary.tsx:227
+msgid "你 / 电脑"
+msgstr "你 / 电脑"
 
 #: src/features/games/chess/ChessMatch.tsx:248
 #: src/features/games/engine/BoardMatchLayout.tsx:77
@@ -1486,9 +1502,9 @@ msgstr "使用最新版本继续编辑"
 msgid "使用最新版本重新确认"
 msgstr "使用最新版本重新确认"
 
-#: src/features/games/magic-cube/MagicCubeDialogs.tsx:59
+#: src/features/games/history/history-summary.tsx:158
+#: src/features/games/history/history-summary.tsx:169
 #: src/features/games/magic-cube/MagicCubeGame.tsx:339
-#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:63
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:233
 msgid "使用过撤销"
 msgstr "使用过撤销"
@@ -1620,7 +1636,7 @@ msgstr "停止"
 msgid "停止 MCP 服务？"
 msgstr "停止 MCP 服务？"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:183
+#: src/features/lan-transfer/LanTransferTool.tsx:147
 msgid "停止后，进行中的传输会被中断，已连接设备会断开。"
 msgstr "停止后，进行中的传输会被中断，已连接设备会断开。"
 
@@ -1651,9 +1667,9 @@ msgstr "停止并离开"
 msgid "停止当前处理？"
 msgstr "停止当前处理？"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:47
-#: src/features/lan-transfer/LanTransferTool.tsx:181
-#: src/features/lan-transfer/LanTransferTool.tsx:185
+#: src/features/lan-transfer/LanHeaderActions.tsx:35
+#: src/features/lan-transfer/LanTransferTool.tsx:145
+#: src/features/lan-transfer/LanTransferTool.tsx:149
 #: src/features/mcp/McpCredentialDialogs.tsx:64
 #: src/features/mcp/McpServiceBar.tsx:142
 msgid "停止服务"
@@ -1687,20 +1703,20 @@ msgstr "允许"
 msgid "元信息"
 msgstr "元信息"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:112
-#: src/features/games/engine/BoardModeMenu.tsx:106
+#: src/features/games/billiards/BilliardsModeMenu.tsx:98
+#: src/features/games/engine/BoardModeMenu.tsx:89
 msgid "先后手"
 msgstr "先后手"
 
-#: src/features/games/chess/ChessModeMenu.tsx:18
+#: src/features/games/chess/ChessModeMenu.tsx:12
 msgid "先手（执白）"
 msgstr "先手（执白）"
 
-#: src/features/games/engine/BoardModeMenu.tsx:113
+#: src/features/games/engine/BoardModeMenu.tsx:98
 msgid "先手（执红）"
 msgstr "先手（执红）"
 
-#: src/features/games/engine/BoardModeMenu.tsx:113
+#: src/features/games/engine/BoardModeMenu.tsx:99
 msgid "先手（执黑）"
 msgstr "先手（执黑）"
 
@@ -1714,7 +1730,7 @@ msgstr "先点击或聚焦魔方画布。R、L、U、D、F、B 分别顺时针�
 
 #. 翻棋开局由本地玩家首先翻子
 #. 翻棋首翻前，本地玩家先翻棋子决定阵营
-#: src/features/games/junqi/JunqiModeMenu.tsx:53
+#: src/features/games/junqi/JunqiModeMenu.tsx:36
 #: src/features/games/junqi/JunqiToolbar.tsx:81
 msgid "先翻"
 msgstr "先翻"
@@ -1803,6 +1819,10 @@ msgstr "全部来源"
 msgid "全部模块"
 msgstr "全部模块"
 
+#: src/features/games/history/GameHistoryPage.tsx:89
+msgid "全部游戏"
+msgstr "全部游戏"
+
 #: src/features/logs/LogFilters.tsx:101
 msgid "全部结果"
 msgstr "全部结果"
@@ -1815,8 +1835,7 @@ msgstr "全部记录"
 msgid "公路走相邻一步，可沿行营斜线移动。铁路上可沿直线走任意距离，工兵还可转弯；所有棋子都不能越子。"
 msgstr "公路走相邻一步，可沿行营斜线移动。铁路上可沿直线走任意距离，工兵还可转弯；所有棋子都不能越子。"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:89
-#: src/features/games/billiards/BilliardsModeMenu.tsx:177
+#: src/features/games/billiards/BilliardsModeMenu.tsx:79
 msgid "六红球"
 msgstr "六红球"
 
@@ -1828,7 +1847,7 @@ msgstr "六红球采用五次漏击规则，十红球沿用十五红球的流程
 msgid "共 {count} 条译文"
 msgstr "共 {count} 条译文"
 
-#: src/features/agent-sessions/SessionResults.tsx:141
+#: src/features/agent-sessions/SessionResults.tsx:143
 msgid "共享存储无法独立计量"
 msgstr "共享存储无法独立计量"
 
@@ -1926,14 +1945,19 @@ msgstr "兵"
 msgid "兵的升变"
 msgstr "兵的升变"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:133
-#: src/features/games/engine/BoardModeMenu.tsx:135
-msgid "其他方式"
-msgstr "其他方式"
+#: src/features/games/history/GameHistoryPage.tsx:98
+#: src/features/games/history/history-summary.tsx:126
+msgid "其他游戏"
+msgstr "其他游戏"
 
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:133
 msgid "其他用户"
 msgstr "其他用户"
+
+#: src/features/games/history/history-summary.tsx:419
+#: src/features/games/history/history-summary.tsx:422
+msgid "其他结束原因"
+msgstr "其他结束原因"
 
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:170
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:255
@@ -2001,14 +2025,22 @@ msgstr "最新"
 msgid "最近 7 天"
 msgstr "最近 7 天"
 
+#: src/features/games/engine/GameHistory.tsx:244
+msgid "最近对局"
+msgstr "最近对局"
+
 #: src/features/agent-sessions/SessionFilters.tsx:201
 msgid "最近活动优先"
 msgstr "最近活动优先"
 
 #. 翻译历史默认列表的标题，记录按时间倒序
-#: src/features/translation/TranslationHistory.tsx:248
+#: src/features/translation/TranslationHistory.tsx:190
 msgid "最近记录"
 msgstr "最近记录"
+
+#: src/features/games/history/history-summary.tsx:251
+msgid "最高单杆"
+msgstr "最高单杆"
 
 #. 斯诺克对局详情，球员本局最高连续得分
 #: src/features/games/billiards/BilliardsInfo.tsx:91
@@ -2131,7 +2163,7 @@ msgstr "切换魔方阶数？"
 #. 翻译历史来源标签，表示从系统划词入口发起
 #: src/features/translation/selection/integration.tsx:143
 #: src/features/translation/selection/SelectionPanel.tsx:312
-#: src/features/translation/TranslationHistory.tsx:449
+#: src/features/translation/TranslationHistory.tsx:416
 msgid "划词翻译"
 msgstr "划词翻译"
 
@@ -2154,12 +2186,12 @@ msgctxt "timestamp label"
 msgid "创建"
 msgstr "创建"
 
-#: src/features/games/engine/BoardModeMenu.tsx:148
+#: src/features/games/engine/BoardModeMenu.tsx:64
 msgid "创建或加入房间"
 msgstr "创建或加入房间"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:227
-#: src/features/games/engine/online/OnlineLobby.tsx:267
+#: src/features/games/engine/online/OnlineLobby.tsx:226
+#: src/features/games/engine/online/OnlineLobby.tsx:266
 msgid "创建房间"
 msgstr "创建房间"
 
@@ -2206,8 +2238,8 @@ msgstr "创建目录中"
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:134
 #: src/features/todo/TodoTool.tsx:325
 #: src/features/transfers/TransferStatusIcon.tsx:22
-#: src/features/translation/TranslationHistory.tsx:401
-#: src/features/translation/TranslationHistory.tsx:516
+#: src/features/translation/TranslationHistory.tsx:328
+#: src/features/translation/TranslationHistory.tsx:483
 #: src/features/vault/VaultEntryCard.tsx:101
 #: src/features/vault/VaultTool.tsx:212
 msgid "删除"
@@ -2262,7 +2294,7 @@ msgid "删除共享目录"
 msgstr "删除共享目录"
 
 #: src/features/todo/TodoTool.tsx:304
-#: src/features/translation/TranslationHistory.tsx:386
+#: src/features/translation/TranslationHistory.tsx:313
 msgid "删除后无法恢复。"
 msgstr "删除后无法恢复。"
 
@@ -2359,16 +2391,16 @@ msgstr "删除诗词集"
 msgid "删除该账号？"
 msgstr "删除该账号？"
 
-#: src/features/translation/TranslationHistory.tsx:383
+#: src/features/translation/TranslationHistory.tsx:310
 msgid "删除这条翻译？"
 msgstr "删除这条翻译？"
 
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:88
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:44
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:45
+#: src/features/lan-transfer/LanHeaderActions.tsx:41
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:120
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:121
-#: src/features/lan-transfer/LanTransferTool.tsx:55
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:122
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:123
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:173
@@ -2384,7 +2416,7 @@ msgstr "刷新 AI 配置"
 msgid "刷新 MCP 状态"
 msgstr "刷新 MCP 状态"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:93
+#: src/features/games/engine/online/OnlineLobby.tsx:92
 msgid "刷新房间"
 msgstr "刷新房间"
 
@@ -2392,10 +2424,10 @@ msgstr "刷新房间"
 msgid "刷新状态"
 msgstr "刷新状态"
 
-#. 标题栏图标按钮，重新读取本机 agent 会话目录
-#. 标题栏图标按钮，重新读取本机 agent 会话目录
-#: src/features/agent-sessions/AgentSessionsTool.tsx:43
-#: src/features/agent-sessions/AgentSessionsTool.tsx:47
+#. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
+#. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
+#: src/features/agent-sessions/AgentSessionsTool.tsx:58
+#: src/features/agent-sessions/AgentSessionsTool.tsx:62
 msgid "刷新记录"
 msgstr "刷新记录"
 
@@ -2439,12 +2471,12 @@ msgstr "功能"
 msgid "功能入口"
 msgstr "功能入口"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:199
-#: src/features/games/engine/online/OnlineLobby.tsx:389
+#: src/features/games/engine/online/OnlineLobby.tsx:198
+#: src/features/games/engine/online/OnlineLobby.tsx:388
 msgid "加入"
 msgstr "加入"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:308
+#: src/features/games/engine/online/OnlineLobby.tsx:307
 msgid "加入房间"
 msgstr "加入房间"
 
@@ -2470,7 +2502,7 @@ msgstr "加密导出"
 msgid "加解密"
 msgstr "加解密"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:156
+#: src/features/lan-transfer/LanTransferTool.tsx:120
 msgid "加载中"
 msgstr "加载中"
 
@@ -2479,23 +2511,20 @@ msgstr "加载中"
 #: src/features/poetry/components/PoemList.tsx:141
 #: src/features/poetry/components/PoetryLocalManagement.tsx:74
 #: src/features/poetry/components/PoetryTranslationSection.tsx:189
-#: src/features/preview/PreviewScreen.tsx:80
+#: src/features/preview/PreviewScreen.tsx:79
 #: src/features/preview/PreviewSurface.tsx:139
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:224
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:278
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:318
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:323
-#: src/features/translation/TranslationHistory.tsx:291
+#: src/features/translation/TranslationHistory.tsx:211
+#: src/features/translation/TranslationHistory.tsx:280
 #: src/features/translation/TranslationSettings.tsx:93
 msgid "加载中…"
 msgstr "加载中…"
 
-#: src/features/agent-sessions/SessionDetail.tsx:265
-msgid "加载更多"
-msgstr "加载更多"
-
 #. 历史会话中的 AI 回复身份标签
-#: src/features/agent-sessions/SessionConversation.tsx:19
+#: src/features/agent-sessions/SessionConversation.tsx:20
 msgid "助手"
 msgstr "助手"
 
@@ -2507,8 +2536,7 @@ msgstr "区分大小写"
 msgid "区域"
 msgstr "区域"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:91
-#: src/features/games/billiards/BilliardsModeMenu.tsx:181
+#: src/features/games/billiards/BilliardsModeMenu.tsx:81
 msgid "十五红球"
 msgstr "十五红球"
 
@@ -2516,8 +2544,7 @@ msgstr "十五红球"
 msgid "十六进制"
 msgstr "十六进制"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:90
-#: src/features/games/billiards/BilliardsModeMenu.tsx:179
+#: src/features/games/billiards/BilliardsModeMenu.tsx:80
 msgid "十红球变体"
 msgstr "十红球变体"
 
@@ -2565,11 +2592,7 @@ msgstr "卸载合集"
 msgid "历史摘要"
 msgstr "历史摘要"
 
-#: src/features/games/engine/GameHistory.tsx:115
-msgid "历史记录"
-msgstr "历史记录"
-
-#: src/features/formatter/FormatterActions.tsx:63
+#: src/features/formatter/FormatterActions.tsx:68
 msgid "压缩"
 msgstr "压缩"
 
@@ -2659,7 +2682,7 @@ msgstr "原始字节（十六进制）"
 #. 翻译历史详情中的源文本标签
 #: src/features/poetry/components/PoemDetail.tsx:197
 #: src/features/poetry/components/ReadingModeTabs.tsx:19
-#: src/features/translation/TranslationHistory.tsx:486
+#: src/features/translation/TranslationHistory.tsx:453
 msgid "原文"
 msgstr "原文"
 
@@ -2683,22 +2706,23 @@ msgid "参数未变化，无需重新处理"
 msgstr "参数未变化，无需重新处理"
 
 #. 棋类对局模式：两人在同一设备对战。
-#: src/features/games/billiards/BilliardsModeMenu.tsx:23
 #: src/features/games/engine/history-labels.tsx:18
 msgid "双人"
 msgstr "双人"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:139
-#: src/features/games/engine/BoardModeMenu.tsx:141
+#: src/features/games/billiards/BilliardsModeMenu.tsx:49
+#: src/features/games/engine/BoardModeMenu.tsx:39
 msgid "双人对战"
 msgstr "双人对战"
 
 #. 军棋玩法，双方棋子身份公开
+#: src/features/games/history/history-summary.tsx:120
 #: src/features/games/junqi/labels.tsx:13
 msgid "双人明棋"
 msgstr "双人明棋"
 
 #. 军棋玩法，仅己方和规则已揭示的身份可见
+#: src/features/games/history/history-summary.tsx:116
 #: src/features/games/junqi/labels.tsx:14
 msgid "双人暗棋"
 msgstr "双人暗棋"
@@ -2715,9 +2739,9 @@ msgstr "双方棋子同归于尽"
 msgid "双方棋局状态不一致，本局无法继续。"
 msgstr "双方棋局状态不一致，本局无法继续。"
 
-#: src/features/games/junqi/JunqiModeMenu.tsx:45
-msgid "双方身份公开，布阵后开始。"
-msgstr "双方身份公开，布阵后开始。"
+#: src/features/games/history/history-summary.tsx:263
+msgid "双方犯规"
+msgstr "双方犯规"
 
 #: src/features/games/engine/GameSessionNotice.tsx:54
 msgid "发现上次的对局存档，是否继续？"
@@ -2765,13 +2789,13 @@ msgstr "发送请求"
 #: src/features/export/BackupPage.tsx:121
 #: src/features/export/BackupPage.tsx:161
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:48
-#: src/features/games/engine/BoardGameHeader.tsx:129
+#: src/features/games/engine/BoardGameHeader.tsx:128
 #: src/features/games/engine/GameHeaderControls.tsx:77
 #: src/features/games/engine/GameHeaderControls.tsx:105
-#: src/features/games/engine/GameHistory.tsx:90
+#: src/features/games/engine/GameHistory.tsx:197
 #: src/features/games/engine/GameRestoreDialog.tsx:84
 #: src/features/games/engine/GameSessionNotice.tsx:118
-#: src/features/games/engine/online/OnlineLobby.tsx:382
+#: src/features/games/engine/online/OnlineLobby.tsx:381
 #: src/features/games/junqi/JunqiMatchView.tsx:270
 #: src/features/games/junqi/JunqiMatchView.tsx:304
 #: src/features/games/junqi/JunqiUndoDialog.tsx:58
@@ -2801,7 +2825,7 @@ msgstr "发送请求"
 #: src/features/todo/TodoTool.tsx:318
 #: src/features/transfers/TransferControls.tsx:41
 #: src/features/translation/ModelManager.tsx:323
-#: src/features/translation/TranslationHistory.tsx:391
+#: src/features/translation/TranslationHistory.tsx:318
 #: src/features/vault/VaultEntryDialog.tsx:242
 #: src/features/vault/VaultTool.tsx:203
 msgid "取消"
@@ -2856,7 +2880,7 @@ msgstr "取消处理"
 msgid "取消生成"
 msgstr "取消生成"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:87
+#: src/features/games/engine/online/OnlineLobby.tsx:86
 msgid "取消等待"
 msgstr "取消等待"
 
@@ -2873,8 +2897,8 @@ msgstr "取消超时，请等待任务结束后重试。"
 msgid "取消这次传输？"
 msgstr "取消这次传输？"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:285
-#: src/features/games/engine/online/OnlineLobby.tsx:382
+#: src/features/games/engine/online/OnlineLobby.tsx:284
+#: src/features/games/engine/online/OnlineLobby.tsx:381
 msgid "取消连接"
 msgstr "取消连接"
 
@@ -2945,9 +2969,10 @@ msgstr "可选位置"
 msgid "可选择 9 路、13 路或 19 路棋盘，默认 19 路。"
 msgstr "可选择 9 路、13 路或 19 路棋盘，默认 19 路。"
 
-#: src/features/games/billiards/BilliardsGame.tsx:102
+#: src/features/games/billiards/BilliardsGame.tsx:105
 #: src/features/games/billiards/BilliardsMatch.tsx:63
 #: src/features/games/billiards/BilliardsMatchHeader.tsx:57
+#: src/features/games/engine/game-catalog.tsx:14
 #: src/features/home/entries.tsx:172
 msgid "台球"
 msgstr "台球"
@@ -3017,11 +3042,6 @@ msgstr "同分黑球已复位。{player} 抽签获选，决定谁先打，母球
 #: src/features/games/reversi/ReversiHelp.tsx:39
 msgid "同屏悔棋撤回上一手；人机和联机悔棋回到你最近一次落子之前。联机需要对方同意。"
 msgstr "同屏悔棋撤回上一手；人机和联机悔棋回到你最近一次落子之前。联机需要对方同意。"
-
-#: src/features/games/billiards/BilliardsModeMenu.tsx:140
-#: src/features/games/engine/BoardModeMenu.tsx:142
-msgid "同屏轮流"
-msgstr "同屏轮流"
 
 #: src/features/games/engine/online/OnlineMatchDialogs.tsx:70
 #: src/features/games/engine/online/OnlineMatchDialogs.tsx:90
@@ -3141,18 +3161,18 @@ msgctxt "国际象棋棋子"
 msgid "后"
 msgstr "后"
 
-#: src/features/games/engine/BoardModeMenu.tsx:118
+#: src/features/games/engine/BoardModeMenu.tsx:107
 msgid "后手（执白）"
 msgstr "后手（执白）"
 
-#: src/features/games/chess/ChessModeMenu.tsx:19
-#: src/features/games/engine/BoardModeMenu.tsx:118
+#: src/features/games/chess/ChessModeMenu.tsx:13
+#: src/features/games/engine/BoardModeMenu.tsx:106
 msgid "后手（执黑）"
 msgstr "后手（执黑）"
 
 #. 翻棋开局由电脑首先翻子
 #. 翻棋首翻前，本地玩家后翻棋子，等待对方定边
-#: src/features/games/junqi/JunqiModeMenu.tsx:54
+#: src/features/games/junqi/JunqiModeMenu.tsx:37
 #: src/features/games/junqi/JunqiToolbar.tsx:85
 msgid "后翻"
 msgstr "后翻"
@@ -3167,7 +3187,7 @@ msgstr "后面 B"
 msgid "启动局域网传输"
 msgstr "启动局域网传输"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:47
+#: src/features/lan-transfer/LanHeaderActions.tsx:35
 #: src/features/mcp/McpServiceBar.tsx:142
 msgid "启动服务"
 msgstr "启动服务"
@@ -3190,6 +3210,7 @@ msgstr "命令"
 #: src/features/games/chess/ChessHelp.tsx:40
 #: src/features/games/chess/labels.tsx:63
 #: src/features/games/chess/labels.tsx:70
+#: src/features/games/history/history-summary.tsx:98
 #: src/features/games/junqi/labels.tsx:138
 #: src/features/games/xiangqi/labels.tsx:70
 #: src/features/games/xiangqi/labels.tsx:90
@@ -3217,9 +3238,8 @@ msgstr "团长"
 msgid "困毙"
 msgstr "困毙"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:31
-#: src/features/games/billiards/BilliardsModeMenu.tsx:108
-#: src/features/games/engine/BoardModeMenu.tsx:102
+#: src/features/games/billiards/BilliardsModeMenu.tsx:94
+#: src/features/games/engine/BoardModeMenu.tsx:85
 #: src/features/games/engine/history-labels.tsx:30
 #: src/features/games/junqi/JunqiToolbar.tsx:105
 msgid "困难"
@@ -3229,6 +3249,7 @@ msgstr "困难"
 msgid "围住更多的地域即为优势，双方停手后按数子计分。"
 msgstr "围住更多的地域即为优势，双方停手后按数子计分。"
 
+#: src/features/games/engine/game-catalog.tsx:16
 #: src/features/games/go/GoGame.tsx:50
 #: src/features/games/go/GoHelp.tsx:10
 #: src/features/home/entries.tsx:192
@@ -3268,6 +3289,7 @@ msgstr "固定高度"
 #. 小游戏名称，标准国际象棋
 #: src/features/games/chess/ChessGame.tsx:52
 #: src/features/games/chess/ChessHelp.tsx:9
+#: src/features/games/engine/game-catalog.tsx:19
 #: src/features/home/entries.tsx:223
 msgid "国际象棋"
 msgstr "国际象棋"
@@ -3381,7 +3403,7 @@ msgstr "在访达中显示当前应用"
 msgid "在远端服务器上执行对应命令。"
 msgstr "在远端服务器上执行对应命令。"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:325
+#: src/features/games/engine/online/OnlineLobby.tsx:324
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:200
 msgid "地址"
 msgstr "地址"
@@ -3390,7 +3412,7 @@ msgstr "地址"
 msgid "地址为必填项"
 msgstr "地址为必填项"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:342
+#: src/features/games/engine/online/OnlineLobby.tsx:341
 msgid "地址格式应为 IP:端口"
 msgstr "地址格式应为 IP:端口"
 
@@ -3543,7 +3565,7 @@ msgstr "复制图片"
 msgid "复制图片到草稿"
 msgstr "复制图片到草稿"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:123
+#: src/features/games/engine/online/OnlineLobby.tsx:122
 #: src/features/lan-transfer/LanServiceCard.tsx:55
 msgid "复制地址"
 msgstr "复制地址"
@@ -3564,7 +3586,7 @@ msgstr "复制安装命令"
 msgid "复制密码"
 msgstr "复制密码"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:141
+#: src/features/games/engine/online/OnlineLobby.tsx:140
 msgid "复制房间码"
 msgstr "复制房间码"
 
@@ -3583,7 +3605,7 @@ msgid "复制结果"
 msgstr "复制结果"
 
 #. 复制当前历史记录的译文
-#: src/features/translation/TranslationHistory.tsx:509
+#: src/features/translation/TranslationHistory.tsx:476
 msgid "复制译文"
 msgstr "复制译文"
 
@@ -3665,7 +3687,7 @@ msgstr "字号"
 msgid "存储"
 msgstr "存储"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:119
+#: src/features/agent-sessions/AgentSessionsTool.tsx:120
 msgid "存储占用统计失败"
 msgstr "存储占用统计失败"
 
@@ -3726,7 +3748,7 @@ msgctxt "timestamp label"
 msgid "完成"
 msgstr "完成"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:86
+#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:58
 msgid "完成数字华容道后，成绩会显示在这里。"
 msgstr "完成数字华容道后，成绩会显示在这里。"
 
@@ -3835,9 +3857,18 @@ msgstr "对局尚未成功保存，请重试。异常退出后可能丢失最新
 msgid "对局数据不一致，连接已停止。"
 msgstr "对局数据不一致，连接已停止。"
 
+#: src/features/games/billiards/BilliardsModeMenu.tsx:42
+#: src/features/games/engine/BoardModeMenu.tsx:55
+msgid "对局模式"
+msgstr "对局模式"
+
 #: src/features/games/billiards/BilliardsScoreBar.tsx:58
 msgid "对局结束"
 msgstr "对局结束"
+
+#: src/features/games/engine/GameHistory.tsx:127
+msgid "对局详情"
+msgstr "对局详情"
 
 #. 对局状态栏的远程玩家身份。
 #: src/features/games/chess/ChessMatch.tsx:172
@@ -3901,7 +3932,7 @@ msgstr "对话图片"
 msgid "对话正文已加密"
 msgstr "对话正文已加密"
 
-#: src/features/agent-sessions/SessionConversation.tsx:97
+#: src/features/agent-sessions/SessionConversation.tsx:88
 msgid "对话记录"
 msgstr "对话记录"
 
@@ -3914,6 +3945,10 @@ msgstr "对象"
 #: src/features/logs/HistoryLogDetailView.tsx:153
 msgid "对象原值"
 msgstr "对象原值"
+
+#: src/features/games/history/history-summary.tsx:224
+msgid "对阵顺序"
+msgstr "对阵顺序"
 
 #: src/features/export/BackupPage.tsx:81
 #: src/features/poetry/components/TranslationPackManager.tsx:89
@@ -4109,7 +4144,7 @@ msgstr "局域网"
 
 #: src/features/home/entries.tsx:88
 #: src/features/lan-transfer/LanServiceCard.tsx:40
-#: src/features/lan-transfer/LanTransferTool.tsx:36
+#: src/features/lan-transfer/LanTransferTool.tsx:31
 #: src/lib/errors/messages.ts:299
 msgid "局域网传输"
 msgstr "局域网传输"
@@ -4132,8 +4167,8 @@ msgid "局域网传输服务"
 msgstr "局域网传输服务"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
+#: src/features/lan-transfer/LanHeaderActions.tsx:47
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:101
-#: src/features/lan-transfer/LanTransferTool.tsx:65
 #: src/features/logs/log-labels.ts:161
 msgid "局域网传输设置"
 msgstr "局域网传输设置"
@@ -4147,7 +4182,7 @@ msgstr "局域网共享文件"
 msgid "局域网服务"
 msgstr "局域网服务"
 
-#: src/features/games/engine/BoardModeMenu.tsx:147
+#: src/features/games/engine/BoardModeMenu.tsx:42
 #: src/features/games/junqi/labels.tsx:152
 msgid "局域网联机"
 msgstr "局域网联机"
@@ -4202,7 +4237,7 @@ msgstr "工兵"
 msgid "工兵可排雷并存活；其他普通棋子碰地雷时阵亡，地雷保留。炸弹与任何非军旗棋子交战均同归于尽。炸弹也可夺旗，无须先排光地雷。"
 msgstr "工兵可排雷并存活；其他普通棋子碰地雷时阵亡，地雷保留。炸弹与任何非军旗棋子交战均同归于尽。炸弹也可夺旗，无须先排光地雷。"
 
-#: src/features/agent-sessions/SessionConversation.tsx:20
+#: src/features/agent-sessions/SessionConversation.tsx:21
 #: src/features/home/entries.tsx:43
 msgid "工具"
 msgstr "工具"
@@ -4219,10 +4254,6 @@ msgstr "工具目录暂不可用，请重新读取设置。"
 #: src/features/games/magic-cube/labels.ts:8
 msgid "左面 L"
 msgstr "左面 L"
-
-#: src/features/games/junqi/JunqiModeMenu.tsx:41
-msgid "己方身份可见，对方身份隐藏。"
-msgstr "己方身份可见，对方身份隐藏。"
 
 #. 更新包已经下载的容量，downloadedSize 是格式化后的字节数
 #: src/features/updater/UpdaterProgress.tsx:72
@@ -4259,6 +4290,7 @@ msgstr "已停止"
 
 #. 历史记录来自已移除的对局模式，保留记录但该模式不能开局。
 #: src/features/games/engine/history-labels.tsx:13
+#: src/features/games/history/history-summary.tsx:299
 msgid "已停用模式"
 msgstr "已停用模式"
 
@@ -4363,17 +4395,18 @@ msgstr "已安装 {toLocaleStringValue3} 条，约 14MB"
 
 #. 数字华容道全部数字已排列完成
 #: src/features/about/ResetBoundary.tsx:148
+#: src/features/games/history/history-summary.tsx:142
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:212
 #: src/features/todo/TodoTool.tsx:152
 #: src/features/transfers/TransferDock.tsx:175
 msgid "已完成"
 msgstr "已完成"
 
-#: src/features/games/magic-cube/MagicCubeDialogs.tsx:37
+#: src/features/games/magic-cube/MagicCubeDialogs.tsx:40
 msgid "已完成挑战的阶数、有效用时和步数。"
 msgstr "已完成挑战的阶数、有效用时和步数。"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:37
+#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:39
 msgid "已完成棋盘的大小、有效用时与步数。"
 msgstr "已完成棋盘的大小、有效用时与步数。"
 
@@ -4405,7 +4438,7 @@ msgstr "已开始调整账号顺序"
 
 #: src/features/agent-sessions/SessionDetail.tsx:127
 #: src/features/agent-sessions/SessionFilters.tsx:138
-#: src/features/agent-sessions/SessionResults.tsx:113
+#: src/features/agent-sessions/SessionResults.tsx:115
 msgid "已归档"
 msgstr "已归档"
 
@@ -4642,14 +4675,17 @@ msgstr "开始同步"
 msgid "开始处理"
 msgstr "开始处理"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:128
-#: src/features/games/engine/BoardModeMenu.tsx:129
+#: src/features/games/engine/GameSetupLayout.tsx:120
 msgid "开始对局"
 msgstr "开始对局"
 
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:317
 msgid "开始新的数字华容道？"
 msgstr "开始新的数字华容道？"
+
+#: src/features/games/billiards/BilliardsModeMenu.tsx:54
+msgid "开始练习"
+msgstr "开始练习"
 
 #. Security mode that allows LAN access without authentication
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:270
@@ -4753,7 +4789,7 @@ msgstr "当前地址"
 msgid "当前密钥"
 msgstr "当前密钥"
 
-#: src/features/games/engine/BoardGameHeader.tsx:124
+#: src/features/games/engine/BoardGameHeader.tsx:123
 #: src/features/games/engine/GameHeaderControls.tsx:72
 #: src/features/games/engine/GameHeaderControls.tsx:100
 msgid "当前对局的进度将会丢失。"
@@ -4867,7 +4903,7 @@ msgstr "当前设备不支持全屏播放"
 msgid "当前设备不支持视频压缩"
 msgstr "当前设备不支持视频压缩"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:103
+#: src/features/lan-transfer/LanTransferTool.tsx:67
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 msgstr "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 
@@ -4934,6 +4970,7 @@ msgid "待授权请求"
 msgstr "待授权请求"
 
 #: src/features/games/billiards/BilliardsHelp.tsx:83
+#: src/features/games/history/history-summary.tsx:240
 msgid "得分"
 msgstr "得分"
 
@@ -4946,13 +4983,22 @@ msgstr "得分 {score}"
 msgid "德语"
 msgstr "德语"
 
-#: src/features/agent-sessions/SessionConversation.tsx:21
+#: src/features/agent-sessions/SessionConversation.tsx:22
 msgid "思考"
 msgstr "思考"
 
 #: src/features/about/AboutPage.tsx:117
 msgid "总占用"
 msgstr "总占用"
+
+#: src/features/games/history/history-summary.tsx:278
+#: src/features/games/history/history-summary.tsx:401
+msgid "总手数"
+msgstr "总手数"
+
+#: src/features/games/history/history-summary.tsx:234
+msgid "总杆数"
+msgstr "总杆数"
 
 #. 斯诺克漏击后恢复上一杆前球位，已判罚分不撤销
 #: src/features/games/billiards/SnookerHud.tsx:169
@@ -5013,7 +5059,7 @@ msgstr "成功"
 msgid "成绩记录"
 msgstr "成绩记录"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:116
+#: src/features/games/billiards/BilliardsModeMenu.tsx:102
 msgid "我先开球"
 msgstr "我先开球"
 
@@ -5025,7 +5071,7 @@ msgstr "我已保存"
 msgid "我确认将密钥和生成请求发送到新的服务地址。"
 msgstr "我确认将密钥和生成请求发送到新的服务地址。"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:179
+#: src/features/games/engine/online/OnlineLobby.tsx:178
 msgid "房间"
 msgstr "房间"
 
@@ -5034,11 +5080,11 @@ msgstr "房间"
 msgid "房间协议记录"
 msgstr "房间协议记录"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:248
+#: src/features/games/engine/online/OnlineLobby.tsx:247
 msgid "房间名（可选）"
 msgstr "房间名（可选）"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:242
+#: src/features/games/engine/online/OnlineLobby.tsx:241
 msgid "房间名称"
 msgstr "房间名称"
 
@@ -5046,12 +5092,12 @@ msgstr "房间名称"
 msgid "房间的游戏类型不匹配"
 msgstr "房间的游戏类型不匹配"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:132
-#: src/features/games/engine/online/OnlineLobby.tsx:359
+#: src/features/games/engine/online/OnlineLobby.tsx:131
+#: src/features/games/engine/online/OnlineLobby.tsx:358
 msgid "房间码"
 msgstr "房间码"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:253
+#: src/features/games/engine/online/OnlineLobby.tsx:252
 msgid "房间码（可选）"
 msgstr "房间码（可选）"
 
@@ -5062,6 +5108,10 @@ msgstr "所在行"
 #: src/features/mcp/McpCredentialDialogs.tsx:54
 msgid "所有客户端将断开，未完成的操作会被中断。已保存的数据不会删除。"
 msgstr "所有客户端将断开，未完成的操作会被中断。已保存的数据不会删除。"
+
+#: src/features/games/engine/GameHistory.tsx:191
+msgid "所有小游戏在本机的已完成记录将被清空，无法恢复。"
+msgstr "所有小游戏在本机的已完成记录将被清空，无法恢复。"
 
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:88
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:130
@@ -5099,7 +5149,7 @@ msgstr "手中球：在 D 区拖动母球放置"
 msgid "打乱"
 msgstr "打乱"
 
-#: src/features/games/magic-cube/MagicCubeDialogs.tsx:82
+#: src/features/games/magic-cube/MagicCubeDialogs.tsx:59
 msgid "打乱魔方并完成还原后，成绩会显示在这里。"
 msgstr "打乱魔方并完成还原后，成绩会显示在这里。"
 
@@ -5113,7 +5163,7 @@ msgstr "打开 MFTP"
 
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:164
 #: src/features/ssh-sftp/SshSftpTool.tsx:71
-#: src/features/ssh-sftp/SshSftpTool.tsx:213
+#: src/features/ssh-sftp/SshSftpTool.tsx:212
 msgid "打开主机列表"
 msgstr "打开主机列表"
 
@@ -5413,7 +5463,7 @@ msgstr "提议重摆"
 msgid "插入图片"
 msgstr "插入图片"
 
-#: src/features/formatter/FormatterActions.tsx:104
+#: src/features/formatter/FormatterActions.tsx:109
 #: src/features/vault/VaultTool.tsx:91
 msgid "搜索"
 msgstr "搜索"
@@ -5431,7 +5481,7 @@ msgid "搜索历史"
 msgstr "搜索历史"
 
 #. 翻译历史的搜索框标签
-#: src/features/translation/TranslationHistory.tsx:112
+#: src/features/translation/TranslationHistory.tsx:93
 msgid "搜索原文或译文"
 msgstr "搜索原文或译文"
 
@@ -5468,7 +5518,7 @@ msgid "搜索标题、账号、网址"
 msgstr "搜索标题、账号、网址"
 
 #. 翻译历史搜索命中列表的标题
-#: src/features/translation/TranslationHistory.tsx:246
+#: src/features/translation/TranslationHistory.tsx:188
 msgid "搜索结果"
 msgstr "搜索结果"
 
@@ -5589,7 +5639,7 @@ msgstr "支持王车易位、吃过路兵和兵的升变。易位不能穿过受
 msgid "收起"
 msgstr "收起"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:112
+#: src/features/lan-transfer/LanTransferTool.tsx:76
 msgid "改为自动选择"
 msgstr "改为自动选择"
 
@@ -5624,6 +5674,7 @@ msgstr "数字从左到右、从上到下递增，最后一格为空位。"
 
 #. 小游戏名，滑动数字方块填入空位并排序
 #. 小游戏名，滑动数字方块填入空位并排序
+#: src/features/games/engine/game-catalog.tsx:22
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:107
 #: src/features/games/sliding-puzzle/SlidingPuzzleHelp.tsx:19
 #: src/features/home/entries.tsx:238
@@ -5634,7 +5685,7 @@ msgstr "数字华容道"
 msgid "数字华容道已完成，但成绩尚未保存，请重试。"
 msgstr "数字华容道已完成，但成绩尚未保存，请重试。"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:34
+#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:36
 msgid "数字华容道成绩"
 msgstr "数字华容道成绩"
 
@@ -5715,7 +5766,7 @@ msgstr "文件或远端临时内容已变化，无法继续。请重新上传。
 msgid "文件载荷未采集"
 msgstr "文件载荷未采集"
 
-#: src/features/preview/PreviewScreen.tsx:51
+#: src/features/preview/PreviewScreen.tsx:50
 msgid "文件预览"
 msgstr "文件预览"
 
@@ -5743,8 +5794,8 @@ msgid "断开连接"
 msgstr "断开连接"
 
 #: src/features/games/billiards/BilliardsHelp.tsx:29
-#: src/features/games/billiards/BilliardsModeMenu.tsx:79
-#: src/features/games/billiards/BilliardsModeMenu.tsx:174
+#: src/features/games/billiards/BilliardsModeMenu.tsx:70
+#: src/features/games/history/history-summary.tsx:106
 msgid "斯诺克"
 msgstr "斯诺克"
 
@@ -5854,7 +5905,7 @@ msgid "无权限"
 msgstr "无权限"
 
 #: src/features/agent-sessions/SessionDetail.tsx:82
-#: src/features/agent-sessions/SessionResults.tsx:127
+#: src/features/agent-sessions/SessionResults.tsx:129
 msgid "无标题会话"
 msgstr "无标题会话"
 
@@ -5898,7 +5949,7 @@ msgid "无法检测{side}的 rsync：{detail}"
 msgstr "无法检测{side}的 rsync：{detail}"
 
 #. 会话存储在共享数据库等容器中，无法给出单独的文件大小
-#: src/features/agent-sessions/SessionResults.tsx:149
+#: src/features/agent-sessions/SessionResults.tsx:151
 msgid "无法独立计量"
 msgstr "无法独立计量"
 
@@ -5991,8 +6042,8 @@ msgstr "旧版授权（需更新）"
 msgid "时间"
 msgstr "时间"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:231
-#: src/features/games/engine/online/OnlineLobby.tsx:348
+#: src/features/games/engine/online/OnlineLobby.tsx:230
+#: src/features/games/engine/online/OnlineLobby.tsx:347
 msgid "昵称"
 msgstr "昵称"
 
@@ -6065,7 +6116,7 @@ msgstr "暂无主机"
 msgid "暂无任务"
 msgstr "暂无任务"
 
-#: src/features/agent-sessions/SessionResults.tsx:175
+#: src/features/agent-sessions/SessionResults.tsx:177
 msgid "暂无会话记录"
 msgstr "暂无会话记录"
 
@@ -6112,11 +6163,11 @@ msgstr "暂无已结束任务"
 msgid "暂无待办"
 msgstr "暂无待办"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:83
+#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:55
 msgid "暂无成绩记录"
 msgstr "暂无成绩记录"
 
-#: src/features/games/magic-cube/MagicCubeDialogs.tsx:79
+#: src/features/games/magic-cube/MagicCubeDialogs.tsx:56
 msgid "暂无挑战记录"
 msgstr "暂无挑战记录"
 
@@ -6134,6 +6185,10 @@ msgstr "暂无日志"
 msgid "暂无服务地址"
 msgstr "暂无服务地址"
 
+#: src/features/games/history/GameHistoryPage.tsx:128
+msgid "暂无此游戏记录"
+msgstr "暂无此游戏记录"
+
 #. 当前诗词没有注释、赏析或源注释时的阅读空态
 #: src/features/poetry/components/PoemAnnotations.tsx:89
 msgid "暂无注释"
@@ -6144,9 +6199,13 @@ msgid "暂无白名单"
 msgstr "暂无白名单"
 
 #. 本机没有翻译历史时的标题
-#: src/features/translation/TranslationHistory.tsx:305
+#: src/features/translation/TranslationHistory.tsx:225
 msgid "暂无翻译记录"
 msgstr "暂无翻译记录"
+
+#: src/features/games/history/GameHistoryPage.tsx:130
+msgid "暂无记录"
+msgstr "暂无记录"
 
 #: src/features/lan-transfer/LanConnectedDevices.tsx:45
 msgid "暂无设备"
@@ -6184,9 +6243,10 @@ msgid "更多 AI 设置"
 msgstr "更多 AI 设置"
 
 #: src/features/ai-configuration/RowActions.mobile.tsx:37
-#: src/features/formatter/FormatterActions.tsx:42
-#: src/features/formatter/FormatterActions.tsx:43
+#: src/features/formatter/FormatterActions.tsx:47
+#: src/features/formatter/FormatterActions.tsx:48
 #: src/features/games/engine/GameActionsMenu.tsx:43
+#: src/features/lan-transfer/LanHeaderActions.tsx:74
 #: src/features/vault/VaultEntryCard.tsx:81
 msgid "更多操作"
 msgstr "更多操作"
@@ -6355,6 +6415,10 @@ msgstr "朗读操作尚未完成，请稍后重试"
 msgid "朗读设置"
 msgstr "朗读设置"
 
+#: src/features/games/history/history-summary.tsx:171
+msgid "未使用撤销"
+msgstr "未使用撤销"
+
 #: src/features/ai-configuration/ProviderDetails.tsx:275
 msgid "未保存密钥"
 msgstr "未保存密钥"
@@ -6373,7 +6437,7 @@ msgstr "未先碰到合法目标球"
 msgid "未分组"
 msgstr "未分组"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:165
+#: src/features/games/engine/online/OnlineLobby.tsx:164
 msgid "未发现房间，可输入地址加入"
 msgstr "未发现房间，可输入地址加入"
 
@@ -6484,7 +6548,7 @@ msgstr "未翻棋子"
 msgid "未记录"
 msgstr "未记录"
 
-#: src/features/agent-sessions/SessionResults.tsx:134
+#: src/features/agent-sessions/SessionResults.tsx:136
 msgid "未记录 session ID"
 msgstr "未记录 session ID"
 
@@ -6657,13 +6721,21 @@ msgstr "查找"
 msgid "查看下载文件信息"
 msgstr "查看下载文件信息"
 
+#: src/features/games/engine/GameHistory.tsx:221
+msgid "查看全部"
+msgstr "查看全部"
+
+#: src/features/games/history/GameHistoryPage.tsx:136
+msgid "查看全部游戏"
+msgstr "查看全部游戏"
+
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:104
 msgid "查看共享目录"
 msgstr "查看共享目录"
 
 #. 查看会话扫描失败或超限的来源文件
-#: src/features/agent-sessions/AgentSessionsTool.tsx:103
+#: src/features/agent-sessions/AgentSessionsTool.tsx:104
 msgid "查看原因"
 msgstr "查看原因"
 
@@ -6684,6 +6756,11 @@ msgstr "查看备注图片"
 #: src/features/updater/UpdaterReleaseNotes.tsx:69
 msgid "查看完整发布说明"
 msgstr "查看完整发布说明"
+
+#. 打开已完成游戏的结果摘要
+#: src/features/games/engine/GameHistory.tsx:107
+msgid "查看对局详情"
+msgstr "查看对局详情"
 
 #: src/features/settings/SettingsOverview.tsx:71
 msgid "查看操作和失败原因"
@@ -6760,7 +6837,7 @@ msgstr "标题、网址、账号、密码、分类、备注"
 msgid "标题栏可以「停一手」。双方连续各停一手即结束并立即数子；停手会清除劫的禁着点，也不写入局面历史。落子后连停计数从头开始。"
 msgstr "标题栏可以「停一手」。双方连续各停一手即结束并立即数子；停手会清除劫的禁着点，也不写入局面历史。落子后连停计数从头开始。"
 
-#: src/features/formatter/FormatterActions.tsx:69
+#: src/features/formatter/FormatterActions.tsx:74
 msgid "校验"
 msgstr "校验"
 
@@ -6773,7 +6850,9 @@ msgstr "校验中"
 msgid "核实保存结果"
 msgstr "核实保存结果"
 
-#: src/features/formatter/FormatterActions.tsx:34
+#: src/features/formatter/FormatterActions.tsx:31
+#: src/features/formatter/FormatterActions.tsx:32
+#: src/features/formatter/FormatterActions.tsx:38
 #: src/features/formatter/FormatterTool.tsx:86
 #: src/features/home/entries.tsx:121
 msgid "格式化"
@@ -6867,7 +6946,7 @@ msgstr "棋盘加载失败，请重试。"
 msgid "棋盘填满且无人连成五子时为和棋。"
 msgstr "棋盘填满且无人连成五子时为和棋。"
 
-#: src/features/games/go/GoModeMenu.tsx:23
+#: src/features/games/go/GoModeMenu.tsx:22
 msgid "棋盘大小"
 msgstr "棋盘大小"
 
@@ -7015,7 +7094,7 @@ msgstr "正在加载"
 msgid "正在加载处理工具…"
 msgstr "正在加载处理工具…"
 
-#: src/features/games/billiards/BilliardsGame.tsx:128
+#: src/features/games/billiards/BilliardsGame.tsx:131
 msgid "正在加载物理引擎…"
 msgstr "正在加载物理引擎…"
 
@@ -7100,11 +7179,11 @@ msgstr "正在打开文件夹…"
 msgid "正在打开终端…"
 msgstr "正在打开终端…"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:144
+#: src/features/agent-sessions/AgentSessionsTool.tsx:145
 msgid "正在扫描本机会话"
 msgstr "正在扫描本机会话"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:163
+#: src/features/games/engine/online/OnlineLobby.tsx:162
 msgid "正在搜索…"
 msgstr "正在搜索…"
 
@@ -7138,7 +7217,7 @@ msgstr "正在检测 rsync 并生成同步预览…"
 msgid "正在检索…"
 msgstr "正在检索…"
 
-#: src/features/agent-sessions/SessionResults.tsx:171
+#: src/features/agent-sessions/SessionResults.tsx:173
 msgid "正在检索会话"
 msgstr "正在检索会话"
 
@@ -7272,13 +7351,17 @@ msgstr "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgid "此来源的用户与助手正文无法读取。"
 msgstr "此来源的用户与助手正文无法读取。"
 
-#: src/features/games/engine/GameHistory.tsx:85
+#: src/features/games/engine/GameHistory.tsx:189
 msgid "此游戏在本机的历史记录将被清空，无法恢复。"
 msgstr "此游戏在本机的历史记录将被清空，无法恢复。"
 
 #: src/features/mcp/McpCredentialEditor.tsx:173
 msgid "此记录使用旧版授权。保存后将改为全部模块授权，当前默认只读。"
 msgstr "此记录使用旧版授权。保存后将改为全部模块授权，当前默认只读。"
+
+#: src/features/games/history/history-summary.tsx:165
+msgid "步数"
+msgstr "步数"
 
 #. 斯诺克白色击球球，无分值
 #: src/features/games/billiards/SnookerBall.tsx:16
@@ -7318,6 +7401,10 @@ msgstr "每个 AI 服务地址至少保留一个模型"
 msgid "每个客户端分别勾选读取、写入和删除权限，统一适用于全部模块，包括后续新增模块。凭据只在生成时显示一次，遗失后需重新生成。撤销或重新生成会使旧凭据失效。"
 msgstr "每个客户端分别勾选读取、写入和删除权限，统一适用于全部模块，包括后续新增模块。凭据只在生成时显示一次，遗失后需重新生成。撤销或重新生成会使旧凭据失效。"
 
+#: src/features/games/history/GameHistoryPage.tsx:115
+msgid "每个游戏保留最近 50 条"
+msgstr "每个游戏保留最近 50 条"
+
 #: src/features/games/junqi/JunqiHelp.tsx:52
 msgid "每方 25 枚棋子。军旗放大本营，地雷放最后两排，炸弹不能放第一排，行营初始为空。点击两枚己方棋子交换位置，或随机布阵；双方确认后红方先行。"
 msgstr "每方 25 枚棋子。军旗放大本营，地雷放最后两排，炸弹不能放第一排，行营初始为空。点击两枚己方棋子交换位置，或随机布阵；双方确认后红方先行。"
@@ -7326,11 +7413,15 @@ msgstr "每方 25 枚棋子。军旗放大本营，地雷放最后两排，炸�
 msgid "每日一诗"
 msgstr "每日一诗"
 
+#: src/features/games/history/history-summary.tsx:242
+msgid "比分"
+msgstr "比分"
+
 #: src/features/games/xiangqi/XiangqiStage.tsx:529
 msgid "汉 界"
 msgstr "汉 界"
 
-#: src/features/agent-sessions/SessionResults.tsx:173
+#: src/features/agent-sessions/SessionResults.tsx:175
 msgid "没有匹配的会话"
 msgstr "没有匹配的会话"
 
@@ -7339,7 +7430,7 @@ msgid "没有匹配的工具"
 msgstr "没有匹配的工具"
 
 #. 原文和译文均无搜索命中时的标题
-#: src/features/translation/TranslationHistory.tsx:301
+#: src/features/translation/TranslationHistory.tsx:221
 msgid "没有匹配的翻译"
 msgstr "没有匹配的翻译"
 
@@ -7531,12 +7622,12 @@ msgstr "添加授权"
 msgid "添加模型"
 msgstr "添加模型"
 
-#: src/features/formatter/FormatterActions.tsx:87
+#: src/features/formatter/FormatterActions.tsx:92
 msgid "添加转义"
 msgstr "添加转义"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:40
 #: src/features/games/billiards/BilliardsTargets.tsx:36
+#: src/features/games/history/history-summary.tsx:186
 msgid "清台"
 msgstr "清台"
 
@@ -7569,30 +7660,28 @@ msgstr "清理备注草稿失败"
 msgid "清理范围"
 msgstr "清理范围"
 
-#. 清除此小游戏在本机保存的全部完成记录
 #. 确认清空当前运行期日志的按钮
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:186
 #: src/features/crypto/CryptoTool.tsx:96
-#: src/features/formatter/FormatterActions.tsx:110
-#: src/features/games/engine/GameHistory.tsx:76
+#: src/features/formatter/FormatterActions.tsx:115
 #: src/features/media-compress/components/CompressDropzone.tsx:122
 #: src/features/poetry/components/SearchBar.tsx:149
 #: src/features/translation/TranslationTool.tsx:235
 msgid "清空"
 msgstr "清空"
 
-#: src/features/translation/TranslationHistory.tsx:383
+#: src/features/games/engine/GameHistory.tsx:184
+msgid "清空全部游戏的历史记录？"
+msgstr "清空全部游戏的历史记录？"
+
+#: src/features/translation/TranslationHistory.tsx:310
 msgid "清空全部翻译历史？"
 msgstr "清空全部翻译历史？"
 
 #. 打开全部翻译历史的清空确认
-#: src/features/translation/TranslationHistory.tsx:342
+#: src/features/translation/TranslationHistory.tsx:298
 msgid "清空历史"
 msgstr "清空历史"
-
-#: src/features/games/engine/GameHistory.tsx:82
-msgid "清空历史记录？"
-msgstr "清空历史记录？"
 
 #: src/features/about/AboutPage.tsx:124
 msgid "清空所有数据"
@@ -7616,6 +7705,15 @@ msgstr "清空日志"
 msgid "清空日志？"
 msgstr "清空日志？"
 
+#: src/features/games/engine/GameHistory.tsx:182
+msgid "清空此游戏的历史记录？"
+msgstr "清空此游戏的历史记录？"
+
+#. 清空当前游戏筛选范围内的历史
+#: src/features/games/engine/GameHistory.tsx:175
+msgid "清空记录"
+msgstr "清空记录"
+
 #: src/features/activity/TransferActivityToolbar.tsx:133
 #: src/features/activity/TransferActivityToolbar.tsx:158
 msgid "清除已结束"
@@ -7627,13 +7725,13 @@ msgid "清除已结束的任务？"
 msgstr "清除已结束的任务？"
 
 #. 清除翻译历史的搜索条件
-#: src/features/translation/TranslationHistory.tsx:116
+#: src/features/translation/TranslationHistory.tsx:97
 msgid "清除搜索"
 msgstr "清除搜索"
 
 #. 清除面板中的来源、日期、归档条件与搜索词
 #: src/features/agent-sessions/SessionFilters.tsx:242
-#: src/features/agent-sessions/SessionResults.tsx:182
+#: src/features/agent-sessions/SessionResults.tsx:184
 #: src/features/mcp/McpToolsTable.tsx:212
 msgid "清除筛选"
 msgstr "清除筛选"
@@ -7642,6 +7740,7 @@ msgstr "清除筛选"
 msgid "清除计划"
 msgstr "清除计划"
 
+#: src/features/games/history/GameHistoryPage.tsx:76
 #: src/features/logs/log-source.ts:16
 #: src/features/logs/use-activity-logs.ts:48
 msgid "游戏"
@@ -7651,6 +7750,11 @@ msgstr "游戏"
 #: src/features/games/engine/GameInfoPopover.tsx:38
 msgid "游戏信息"
 msgstr "游戏信息"
+
+#: src/features/games/history/GameHistoryPage.tsx:56
+#: src/features/home/HomePage.tsx:72
+msgid "游戏历史"
+msgstr "游戏历史"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:152
@@ -7769,6 +7873,10 @@ msgstr "特殊权限"
 msgid "特殊走法"
 msgstr "特殊走法"
 
+#: src/features/games/history/history-summary.tsx:261
+msgid "犯规"
+msgstr "犯规"
+
 #. 九球连续犯规计数，三次连续犯规判负。
 #: src/features/games/billiards/BilliardsMatchScore.tsx:36
 msgid "犯规 {foulCount}/3"
@@ -7813,9 +7921,9 @@ msgctxt "国际象棋棋子"
 msgid "王"
 msgstr "王"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:189
-#: src/features/games/engine/online/OnlineLobby.tsx:237
-#: src/features/games/engine/online/OnlineLobby.tsx:354
+#: src/features/games/engine/online/OnlineLobby.tsx:188
+#: src/features/games/engine/online/OnlineLobby.tsx:236
+#: src/features/games/engine/online/OnlineLobby.tsx:353
 #: src/features/games/engine/online/use-online-lobby.ts:34
 #: src/features/games/junqi/JunqiToolbar.tsx:112
 msgid "玩家"
@@ -7833,7 +7941,11 @@ msgctxt "紧凑玩家身份"
 msgid "玩家 1"
 msgstr "玩家 1"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:45
+#: src/features/games/history/history-summary.tsx:229
+msgid "玩家 1 / 玩家 2"
+msgstr "玩家 1 / 玩家 2"
+
+#: src/features/games/history/history-summary.tsx:101
 msgid "玩家 1 胜"
 msgstr "玩家 1 胜"
 
@@ -7849,14 +7961,14 @@ msgctxt "紧凑玩家身份"
 msgid "玩家 2"
 msgstr "玩家 2"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:47
+#: src/features/games/history/history-summary.tsx:101
 msgid "玩家 2 胜"
 msgstr "玩家 2 胜"
 
 #. 军棋开局选择明棋、暗棋或翻棋
-#. 台球开局菜单，选择中式八球、九球或斯诺克规则
-#: src/features/games/billiards/BilliardsModeMenu.tsx:71
-#: src/features/games/junqi/JunqiModeMenu.tsx:31
+#. 台球开局规则选择
+#: src/features/games/billiards/BilliardsModeMenu.tsx:64
+#: src/features/games/junqi/JunqiModeMenu.tsx:24
 msgid "玩法"
 msgstr "玩法"
 
@@ -7925,6 +8037,10 @@ msgstr "用户组"
 msgid "用指定球做障碍"
 msgstr "用指定球做障碍"
 
+#: src/features/games/history/history-summary.tsx:164
+msgid "用时"
+msgstr "用时"
+
 #. otherPlayer 是决策者指定的另一位击球者
 #: src/features/games/billiards/SnookerHud.tsx:155
 msgid "由 {otherPlayer} 完成下一杆。"
@@ -7966,7 +8082,6 @@ msgid "申领和棋"
 msgstr "申领和棋"
 
 #. 对局状态栏的本地算法对手身份。
-#: src/features/games/billiards/BilliardsModeMenu.tsx:26
 #: src/features/games/billiards/BilliardsScore.tsx:16
 #: src/features/games/chess/ChessMatch.tsx:170
 #: src/features/games/engine/black-white-labels.tsx:40
@@ -7983,7 +8098,7 @@ msgctxt "紧凑玩家身份"
 msgid "电脑"
 msgstr "电脑"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:117
+#: src/features/games/billiards/BilliardsModeMenu.tsx:103
 msgid "电脑先开球"
 msgstr "电脑先开球"
 
@@ -7991,8 +8106,9 @@ msgstr "电脑先开球"
 msgid "电脑对局可重新开局；离开页面会暂停并保留进度。"
 msgstr "电脑对局可重新开局；离开页面会暂停并保留进度。"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:99
-#: src/features/games/engine/BoardModeMenu.tsx:93
+#: src/features/games/billiards/BilliardsModeMenu.tsx:48
+#: src/features/games/engine/BoardModeMenu.tsx:37
+#: src/features/games/history/history-summary.tsx:297
 #: src/features/games/junqi/labels.tsx:154
 msgid "电脑对战"
 msgstr "电脑对战"
@@ -8058,6 +8174,10 @@ msgstr "白方"
 msgid "白方先行。将死对方国王获胜，国王不能被吃掉。"
 msgstr "白方先行。将死对方国王获胜，国王不能被吃掉。"
 
+#: src/features/games/history/history-summary.tsx:404
+msgid "白方贴目"
+msgstr "白方贴目"
+
 #: src/features/games/engine/black-white-labels.tsx:50
 #: src/features/games/reversi/ReversiStage.tsx:103
 #: src/features/games/reversi/use-reversi-pass-notice.ts:32
@@ -8066,6 +8186,8 @@ msgstr "白棋"
 
 #: src/features/games/chess/labels.tsx:66
 #: src/features/games/engine/black-white-labels.tsx:104
+#: src/features/games/history/history-summary.tsx:356
+#: src/features/games/history/history-summary.tsx:363
 msgid "白棋胜"
 msgstr "白棋胜"
 
@@ -8183,8 +8305,6 @@ msgstr "确定删除主机 “{value}”？此操作不可撤销。"
 msgid "确定删除共享目录“{pendingName}”？"
 msgstr "确定删除共享目录“{pendingName}”？"
 
-#. 确认清空此小游戏的历史记录
-#: src/features/games/engine/GameHistory.tsx:93
 #: src/features/games/engine/GameRestoreDialog.tsx:93
 #: src/features/games/magic-cube/MagicCubeGame.tsx:512
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:341
@@ -8231,6 +8351,11 @@ msgstr "确认布阵"
 #: src/features/about/DataManagementDialogs.tsx:177
 msgid "确认清理"
 msgstr "确认清理"
+
+#. 确认删除当前范围的游戏历史
+#: src/features/games/engine/GameHistory.tsx:202
+msgid "确认清空"
+msgstr "确认清空"
 
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:264
 msgid "确认码"
@@ -8357,7 +8482,7 @@ msgstr "移除模型"
 msgid "移除草稿图片"
 msgstr "移除草稿图片"
 
-#: src/features/formatter/FormatterActions.tsx:93
+#: src/features/formatter/FormatterActions.tsx:98
 msgid "移除转义"
 msgstr "移除转义"
 
@@ -8444,11 +8569,6 @@ msgstr "端口必须是整数"
 msgid "第 {layer} 层"
 msgstr "第 {layer} 层"
 
-#. 翻译历史分页当前页，pageNumber 从 1 开始
-#: src/features/translation/TranslationHistory.tsx:357
-msgid "第 {pageNumber} 页"
-msgstr "第 {pageNumber} 页"
-
 #. 当前朗读段落与整首诗的总段数
 #: src/features/poetry/components/PoetrySpeech.tsx:332
 msgid "第 {paragraph} / {paragraphCount} 段"
@@ -8478,7 +8598,7 @@ msgstr "等待协商结果…"
 msgid "等待安装"
 msgstr "等待安装"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:113
+#: src/features/games/engine/online/OnlineLobby.tsx:112
 msgid "等待对手加入…"
 msgstr "等待对手加入…"
 
@@ -8533,7 +8653,7 @@ msgstr "筛选 MCP 模块"
 msgid "筛选任务"
 msgstr "筛选任务"
 
-#. 标题栏图标，打开 agent、日期与归档状态筛选面板
+#. 搜索工具栏图标，打开 agent、日期与归档状态筛选面板
 #: src/features/agent-sessions/SessionFilters.tsx:35
 msgid "筛选会话"
 msgstr "筛选会话"
@@ -8551,9 +8671,8 @@ msgstr "筛选日志"
 msgid "简体中文"
 msgstr "简体中文"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:29
-#: src/features/games/billiards/BilliardsModeMenu.tsx:106
-#: src/features/games/engine/BoardModeMenu.tsx:100
+#: src/features/games/billiards/BilliardsModeMenu.tsx:92
+#: src/features/games/engine/BoardModeMenu.tsx:83
 #: src/features/games/engine/history-labels.tsx:28
 #: src/features/games/junqi/JunqiToolbar.tsx:103
 msgid "简单"
@@ -8603,7 +8722,7 @@ msgstr "粘贴或输入 {languageLabel} 内容"
 msgid "精确转动"
 msgstr "精确转动"
 
-#: src/features/agent-sessions/SessionConversation.tsx:22
+#: src/features/agent-sessions/SessionConversation.tsx:23
 msgid "系统"
 msgstr "系统"
 
@@ -8650,6 +8769,10 @@ msgstr "红方"
 msgid "红方先行，将死或无子可动的一方判负。"
 msgstr "红方先行，将死或无子可动的一方判负。"
 
+#: src/features/games/history/history-summary.tsx:350
+msgid "红方胜"
+msgstr "红方胜"
+
 #. 斯诺克球名，1分；多个红球外观相同
 #: src/features/games/billiards/SnookerBall.tsx:10
 msgid "红球"
@@ -8663,7 +8786,7 @@ msgstr "红球 1 分，彩球依次为黄 2 分、绿 3 分、棕 4 分、蓝 5 
 msgid "红球与彩球交替击打，得分更高的一方获胜。"
 msgstr "红球与彩球交替击打，得分更高的一方获胜。"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:85
+#: src/features/games/billiards/BilliardsModeMenu.tsx:75
 msgid "红球数"
 msgstr "红球数"
 
@@ -8679,7 +8802,7 @@ msgstr "红胜"
 msgid "约原体积的 {ratioPercent}%"
 msgstr "约原体积的 {ratioPercent}%"
 
-#: src/features/games/billiards/BilliardsModeMenu.tsx:22
+#: src/features/games/history/history-summary.tsx:202
 msgid "练习"
 msgstr "练习"
 
@@ -8692,9 +8815,13 @@ msgid "练习为自由清台，不计算正式比赛的单杆得分。"
 msgstr "练习为自由清台，不计算正式比赛的单杆得分。"
 
 #: src/features/games/billiards/BilliardsHelp.tsx:104
-#: src/features/games/billiards/BilliardsModeMenu.tsx:145
+#: src/features/games/billiards/BilliardsModeMenu.tsx:50
 msgid "练习模式"
 msgstr "练习模式"
+
+#: src/features/games/history/history-summary.tsx:402
+msgid "终局计分"
+msgstr "终局计分"
 
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:56
 msgid "终端"
@@ -8718,7 +8845,7 @@ msgstr "终端输入数据格式无效"
 msgid "绑定 IP"
 msgstr "绑定 IP"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:100
+#: src/features/lan-transfer/LanTransferTool.tsx:64
 msgid "绑定 IP 不可用"
 msgstr "绑定 IP 不可用"
 
@@ -8726,6 +8853,11 @@ msgstr "绑定 IP 不可用"
 #: src/lib/errors/messages.ts:119
 msgid "绑定 IP 不是局域网地址：{ip}"
 msgstr "绑定 IP 不是局域网地址：{ip}"
+
+#: src/features/games/history/history-summary.tsx:282
+#: src/features/games/history/history-summary.tsx:396
+msgid "结束原因"
+msgstr "结束原因"
 
 #. 仅剩黑球且分差超过7分，按当前比分结束
 #: src/features/games/billiards/SnookerHud.tsx:218
@@ -8737,6 +8869,10 @@ msgstr "结束本局"
 #: src/features/logs/LogFilters.tsx:98
 msgid "结果"
 msgstr "结果"
+
+#: src/features/games/history/history-summary.tsx:131
+msgid "结果摘要"
+msgstr "结果摘要"
 
 #. Resume a paused file transfer
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:402
@@ -8908,8 +9044,8 @@ msgid "网络"
 msgstr "网络"
 
 #: src/features/games/billiards/BilliardsHelp.tsx:27
-#: src/features/games/billiards/BilliardsModeMenu.tsx:80
-#: src/features/games/billiards/BilliardsModeMenu.tsx:185
+#: src/features/games/billiards/BilliardsModeMenu.tsx:69
+#: src/features/games/history/history-summary.tsx:108
 msgid "美式九球"
 msgstr "美式九球"
 
@@ -8924,6 +9060,7 @@ msgid "翻子定边"
 msgstr "翻子定边"
 
 #. 军棋玩法，先随机盖放，再逐步翻开棋子；不是旋转棋盘
+#: src/features/games/history/history-summary.tsx:118
 #: src/features/games/junqi/labels.tsx:18
 msgid "翻棋"
 msgstr "翻棋"
@@ -8957,8 +9094,8 @@ msgid "翻译内容过长"
 msgstr "翻译内容过长"
 
 #. 翻译工具标题栏打开历史的按钮
-#: src/features/translation/TranslationHistory.tsx:70
-#: src/features/translation/TranslationHistory.tsx:211
+#: src/features/translation/TranslationHistory.tsx:67
+#: src/features/translation/TranslationHistory.tsx:153
 msgid "翻译历史"
 msgstr "翻译历史"
 
@@ -9005,10 +9142,11 @@ msgstr "耗时 {taskEtaValue}"
 
 #. 棋类对局模式：通过网络与另一位玩家对战。
 #: src/features/games/engine/history-labels.tsx:21
+#: src/features/games/history/history-summary.tsx:295
 msgid "联机"
 msgstr "联机"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:66
+#: src/features/games/engine/online/OnlineLobby.tsx:65
 msgid "联机对局"
 msgstr "联机对局"
 
@@ -9019,7 +9157,6 @@ msgstr "联机对局由房主裁判，每台设备只显示本方视角。断线
 #. 棋类历史记录胜负
 #. 棋类历史记录：本地玩家获胜。
 #. 棋类历史记录：本地玩家获胜。
-#: src/features/games/billiards/BilliardsModeMenu.tsx:42
 #: src/features/games/chess/labels.tsx:73
 #: src/features/games/engine/black-white-labels.tsx:89
 #: src/features/games/engine/black-white-labels.tsx:96
@@ -9027,6 +9164,10 @@ msgstr "联机对局由房主裁判，每台设备只显示本方视角。断线
 #: src/features/games/xiangqi/labels.tsx:101
 msgid "胜"
 msgstr "胜"
+
+#: src/features/games/history/history-summary.tsx:100
+msgid "胜利"
+msgstr "胜利"
 
 #: src/features/games/billiards/BilliardsHelp.tsx:143
 #: src/features/games/chess/ChessHelp.tsx:32
@@ -9062,10 +9203,6 @@ msgstr "自定义页面"
 #: src/features/games/billiards/SnookerHud.tsx:147
 msgid "自己接打"
 msgstr "自己接打"
-
-#: src/features/games/billiards/BilliardsModeMenu.tsx:146
-msgid "自由清台"
-msgstr "自由清台"
 
 #. 斯诺克可选的替代目标球提名
 #. 斯诺克可选的替代目标球提名
@@ -9131,6 +9268,10 @@ msgstr "营长"
 #: src/features/games/reversi/ReversiHelp.tsx:13
 msgid "落子与翻子"
 msgstr "落子与翻子"
+
+#: src/features/games/history/history-summary.tsx:100
+msgid "落败"
+msgstr "落败"
 
 #. 斯诺克彩球，5分
 #: src/features/games/billiards/SnookerBall.tsx:24
@@ -9319,7 +9460,7 @@ msgstr "访问设备"
 #. 翻译历史详情中的翻译结果标签
 #: src/features/poetry/components/PoetryTranslationSection.tsx:102
 #: src/features/poetry/components/ReadingModeTabs.tsx:30
-#: src/features/translation/TranslationHistory.tsx:497
+#: src/features/translation/TranslationHistory.tsx:464
 msgid "译文"
 msgstr "译文"
 
@@ -9689,7 +9830,7 @@ msgstr "读取历史摘要失败"
 msgid "读取图片"
 msgstr "读取图片"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:76
+#: src/features/lan-transfer/LanTransferTool.tsx:40
 #: src/features/poetry/components/CollectionManagement.tsx:110
 #: src/features/poetry/components/PoetryReadError.tsx:20
 msgid "读取失败"
@@ -9759,11 +9900,11 @@ msgstr "调整密码条目顺序"
 msgid "调整尺寸"
 msgstr "调整尺寸"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:280
+#: src/features/ssh-sftp/SshSftpTool.tsx:279
 msgid "调整左侧面板宽度"
 msgstr "调整左侧面板宽度"
 
-#: src/features/translation/TranslationHistory.tsx:310
+#: src/features/translation/TranslationHistory.tsx:230
 msgid "调整搜索内容后重试"
 msgstr "调整搜索内容后重试"
 
@@ -9800,10 +9941,13 @@ msgctxt "国际象棋棋子"
 msgid "象"
 msgstr "象"
 
+#: src/features/games/engine/game-catalog.tsx:18
+msgid "象棋"
+msgstr "象棋"
+
 #. 棋类历史记录胜负
 #. 棋类历史记录：本地玩家落败。
 #. 棋类历史记录：本地玩家落败。
-#: src/features/games/billiards/BilliardsModeMenu.tsx:42
 #: src/features/games/chess/labels.tsx:75
 #: src/features/games/engine/black-white-labels.tsx:91
 #: src/features/games/engine/black-white-labels.tsx:98
@@ -9904,9 +10048,13 @@ msgstr "轮到你时可以认输"
 msgid "轮次与终局"
 msgstr "轮次与终局"
 
-#: src/features/agent-sessions/SessionDetail.tsx:242
+#: src/features/agent-sessions/SessionDetail.tsx:243
 msgid "较早记录"
 msgstr "较早记录"
+
+#: src/features/games/history/history-summary.tsx:167
+msgid "辅助"
+msgstr "辅助"
 
 #: src/features/crypto/CryptoTool.tsx:80
 #: src/features/translation/TranslationTool.tsx:206
@@ -9921,7 +10069,7 @@ msgstr "输入 API Key"
 msgid "输入、语言或模型已更改，请重新翻译。"
 msgstr "输入、语言或模型已更改，请重新翻译。"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:212
+#: src/features/games/engine/online/OnlineLobby.tsx:211
 msgid "输入地址"
 msgstr "输入地址"
 
@@ -9991,6 +10139,7 @@ msgid "近 7 天"
 msgstr "近 7 天"
 
 #: src/features/activity/ActivityPage.tsx:144
+#: src/features/games/history/GameHistoryPage.tsx:64
 msgid "返回"
 msgstr "返回"
 
@@ -10023,12 +10172,12 @@ msgstr "返回应用"
 msgid "返回日志列表"
 msgstr "返回日志列表"
 
-#: src/features/preview/PreviewScreen.tsx:57
+#: src/features/preview/PreviewScreen.tsx:56
 msgid "返回来源"
 msgstr "返回来源"
 
 #: src/features/games/engine/BoardGameHeader.tsx:76
-#: src/features/games/engine/online/OnlineLobby.tsx:71
+#: src/features/games/engine/online/OnlineLobby.tsx:70
 msgid "返回模式选择"
 msgstr "返回模式选择"
 
@@ -10047,9 +10196,9 @@ msgstr "返回诗词"
 msgid "返回选择"
 msgstr "返回选择"
 
-#: src/components/ToolPageHeader.tsx:56
-#: src/components/ToolPageHeader.tsx:56
-#: src/features/ssh-sftp/SshSftpTool.tsx:202
+#: src/components/ToolPageHeader.tsx:47
+#: src/components/ToolPageHeader.tsx:47
+#: src/features/ssh-sftp/SshSftpTool.tsx:201
 msgid "返回首页"
 msgstr "返回首页"
 
@@ -10057,9 +10206,9 @@ msgstr "返回首页"
 msgid "这一步将达到三次重复局面或五十步规则。你可以声明这一步并申领和棋，也可以继续走棋。"
 msgstr "这一步将达到三次重复局面或五十步规则。你可以声明这一步并申领和棋，也可以继续走棋。"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:52
-msgid "这条成绩记录无法读取。"
-msgstr "这条成绩记录无法读取。"
+#: src/features/games/history/history-summary.tsx:132
+msgid "这条记录的信息不完整。"
+msgstr "这条记录的信息不完整。"
 
 #: src/features/games/junqi/JunqiToolbar.tsx:194
 msgid "进攻方获胜"
@@ -10149,7 +10298,7 @@ msgstr "连接与模型设置"
 msgid "连接中"
 msgstr "连接中"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:389
+#: src/features/games/engine/online/OnlineLobby.tsx:388
 msgid "连接中…"
 msgstr "连接中…"
 
@@ -10227,7 +10376,7 @@ msgid "连长"
 msgstr "连长"
 
 #: src/features/games/billiards/BilliardsActionsBar.tsx:66
-#: src/features/games/engine/BoardGameHeader.tsx:132
+#: src/features/games/engine/BoardGameHeader.tsx:131
 #: src/features/games/engine/GameHeaderControls.tsx:108
 msgid "退出"
 msgstr "退出"
@@ -10250,7 +10399,7 @@ msgstr "退出信号：{exitSignal}"
 msgid "退出对局"
 msgstr "退出对局"
 
-#: src/features/games/engine/BoardGameHeader.tsx:121
+#: src/features/games/engine/BoardGameHeader.tsx:120
 #: src/features/games/engine/GameHeaderControls.tsx:97
 msgid "退出当前对局？"
 msgstr "退出当前对局？"
@@ -10294,7 +10443,7 @@ msgstr "选择"
 msgid "选择 AI 服务配置"
 msgstr "选择 AI 服务配置"
 
-#: src/features/agent-sessions/SessionDetail.tsx:287
+#: src/features/agent-sessions/SessionDetail.tsx:276
 msgid "选择一个会话"
 msgstr "选择一个会话"
 
@@ -10382,6 +10531,10 @@ msgstr "选择月份"
 msgid "选择服务地址"
 msgstr "选择服务地址"
 
+#: src/features/games/history/GameHistoryPage.tsx:141
+msgid "选择游戏"
+msgstr "选择游戏"
+
 #: src/features/translation/TranslationTool.tsx:141
 msgid "选择源语言"
 msgstr "选择源语言"
@@ -10467,7 +10620,7 @@ msgstr "逼和"
 msgid "道路与安全区"
 msgstr "道路与安全区"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:134
+#: src/features/agent-sessions/AgentSessionsTool.tsx:135
 msgid "部分会话占用未能计量，已显示可确认的记录大小。"
 msgstr "部分会话占用未能计量，已显示可确认的记录大小。"
 
@@ -10478,7 +10631,7 @@ msgstr "部分会话占用未能计量，已显示可确认的记录大小。"
 msgid "部分内容已截断"
 msgstr "部分内容已截断"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:100
+#: src/features/agent-sessions/AgentSessionsTool.tsx:101
 msgid "部分来源无法读取"
 msgstr "部分来源无法读取"
 
@@ -10681,17 +10834,17 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/about/AboutPage.tsx:96
 #: src/features/about/DataManagementDialogs.tsx:90
 #: src/features/activity/TransferActivity.tsx:49
-#: src/features/agent-sessions/AgentSessionsTool.tsx:92
-#: src/features/agent-sessions/AgentSessionsTool.tsx:126
+#: src/features/agent-sessions/AgentSessionsTool.tsx:93
+#: src/features/agent-sessions/AgentSessionsTool.tsx:127
 #: src/features/agent-sessions/SessionDetail.tsx:165
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:145
-#: src/features/games/billiards/BilliardsGame.tsx:124
+#: src/features/games/billiards/BilliardsGame.tsx:127
 #: src/features/games/engine/GameSessionNotice.tsx:87
 #: src/features/games/junqi/render/JunqiStage.tsx:219
 #: src/features/games/magic-cube/MagicCubeGame.tsx:372
 #: src/features/games/reversi/ReversiStage.tsx:65
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:264
-#: src/features/lan-transfer/LanTransferTool.tsx:88
+#: src/features/lan-transfer/LanTransferTool.tsx:52
 #: src/features/poetry/components/CollectionManagement.tsx:122
 #: src/features/poetry/components/PoemList.tsx:152
 #: src/features/poetry/components/PoetryLocalManagement.tsx:69
@@ -10712,7 +10865,7 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/translation/ModelManager.tsx:120
 #: src/features/translation/ModelManager.tsx:215
 #: src/features/translation/selection/SelectionPanel.tsx:471
-#: src/features/translation/TranslationHistory.tsx:279
+#: src/features/translation/TranslationHistory.tsx:270
 #: src/features/vault/VaultTool.tsx:150
 msgid "重试"
 msgstr "重试"
@@ -10729,7 +10882,7 @@ msgstr "重试重启"
 msgid "链接"
 msgstr "链接"
 
-#: src/features/formatter/FormatterActions.tsx:75
+#: src/features/formatter/FormatterActions.tsx:80
 msgid "键升序"
 msgstr "键升序"
 
@@ -10738,7 +10891,7 @@ msgstr "键升序"
 msgid "键盘操作"
 msgstr "键盘操作"
 
-#: src/features/formatter/FormatterActions.tsx:81
+#: src/features/formatter/FormatterActions.tsx:86
 msgid "键降序"
 msgstr "键降序"
 
@@ -10761,7 +10914,7 @@ msgstr "防守方获胜"
 msgid "阶数"
 msgstr "阶数"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:151
+#: src/features/games/engine/online/OnlineLobby.tsx:150
 msgid "附近的房间"
 msgstr "附近的房间"
 
@@ -10769,7 +10922,8 @@ msgstr "附近的房间"
 msgid "附近设备"
 msgstr "附近设备"
 
-#: src/features/games/junqi/JunqiGame.tsx:52
+#: src/features/games/engine/game-catalog.tsx:20
+#: src/features/games/junqi/JunqiGame.tsx:54
 #: src/features/games/junqi/JunqiHelp.tsx:31
 #: src/features/games/junqi/JunqiMatch.tsx:39
 #: src/features/games/junqi/JunqiMatchView.tsx:157
@@ -10816,12 +10970,8 @@ msgstr "随机"
 msgid "随机布阵"
 msgstr "随机布阵"
 
-#: src/features/games/junqi/JunqiModeMenu.tsx:43
-msgid "随机盖放，首翻定边；每回合翻子或走棋。"
-msgstr "随机盖放，首翻定边；每回合翻子或走棋。"
-
-#: src/features/games/billiards/BilliardsModeMenu.tsx:102
-#: src/features/games/engine/BoardModeMenu.tsx:96
+#: src/features/games/billiards/BilliardsModeMenu.tsx:88
+#: src/features/games/engine/BoardModeMenu.tsx:79
 msgid "难度"
 msgstr "难度"
 
@@ -10838,7 +10988,7 @@ msgstr "需先完成自己的一手棋，并等待当前同步或协商结束。
 msgid "需口令"
 msgstr "需口令"
 
-#: src/features/games/engine/online/OnlineLobby.tsx:184
+#: src/features/games/engine/online/OnlineLobby.tsx:183
 msgid "需要房间码"
 msgstr "需要房间码"
 
@@ -10910,7 +11060,7 @@ msgstr "预览备注图片"
 msgid "首碰与犯规"
 msgstr "首碰与犯规"
 
-#: src/components/ToolPageHeader.tsx:68
+#: src/components/ToolPageHeader.tsx:50
 #: src/features/settings/StartupPageSettings.tsx:39
 msgid "首页"
 msgstr "首页"
@@ -10945,6 +11095,7 @@ msgstr "高质量"
 
 #. 小游戏名称，指可转动的多阶立方体谜题
 #. 小游戏名称，指可转动的多阶立方体谜题
+#: src/features/games/engine/game-catalog.tsx:21
 #: src/features/games/magic-cube/MagicCubeGame.tsx:169
 #: src/features/games/magic-cube/MagicCubeHelp.tsx:15
 #: src/features/home/entries.tsx:230
@@ -10955,7 +11106,7 @@ msgstr "魔方"
 msgid "魔方已还原，但挑战记录尚未保存，请重试。"
 msgstr "魔方已还原，但挑战记录尚未保存，请重试。"
 
-#: src/features/games/magic-cube/MagicCubeDialogs.tsx:34
+#: src/features/games/magic-cube/MagicCubeDialogs.tsx:37
 msgid "魔方挑战记录"
 msgstr "魔方挑战记录"
 
@@ -10976,6 +11127,8 @@ msgid "黑"
 msgstr "黑"
 
 #. 黑白棋终局计分，黑白分别为棋子数量
+#: src/features/games/history/history-summary.tsx:326
+#: src/features/games/history/history-summary.tsx:332
 #: src/features/games/reversi/ReversiMatch.tsx:236
 msgid "黑 {black} : 白 {white}"
 msgstr "黑 {black} : 白 {white}"
@@ -11002,6 +11155,10 @@ msgstr "黑八已重置"
 msgid "黑方"
 msgstr "黑方"
 
+#: src/features/games/history/history-summary.tsx:352
+msgid "黑方胜"
+msgstr "黑方胜"
+
 #: src/features/games/engine/black-white-labels.tsx:45
 #: src/features/games/reversi/ReversiStage.tsx:101
 #: src/features/games/reversi/use-reversi-pass-notice.ts:32
@@ -11014,6 +11171,8 @@ msgstr "黑棋先行，结束时棋子更多的一方获胜。"
 
 #: src/features/games/chess/labels.tsx:66
 #: src/features/games/engine/black-white-labels.tsx:102
+#: src/features/games/history/history-summary.tsx:358
+#: src/features/games/history/history-summary.tsx:361
 msgid "黑棋胜"
 msgstr "黑棋胜"
 
@@ -11024,6 +11183,7 @@ msgstr "黑球"
 
 #. 小游戏名称，标准八乘八翻转棋
 #. 小游戏名称，标准八乘八翻转棋
+#: src/features/games/engine/game-catalog.tsx:17
 #: src/features/games/reversi/ReversiGame.tsx:50
 #: src/features/games/reversi/ReversiHelp.tsx:9
 #: src/features/home/entries.tsx:199

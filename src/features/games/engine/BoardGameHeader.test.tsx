@@ -6,7 +6,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { BoardGameHeader } from "./BoardGameHeader";
 import { BoardModeMenu } from "./BoardModeMenu";
+import { useGamesHistoryStore } from "./history";
 
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+}));
 vi.mock("~/components/ToolPageHeader", () => ({
   ToolPageHeader: ({
     title,
@@ -90,12 +94,17 @@ describe("棋类共享页面扩展", () => {
     expect(markup).toContain("返回小游戏列表");
   });
 
+  it("没有历史记录时隐藏最近对局区域", () => {
+    useGamesHistoryStore.setState({ records: [] });
+    const markup = render(<BoardModeMenu gameId="gomoku" onStart={() => {}} />);
+    expect(markup).not.toContain("最近对局");
+    expect(markup).not.toContain("查看全部");
+  });
+
   it("军棋隐藏未实现的联机，已有棋类默认保留联机入口", () => {
     const props = {
       gameId: "junqi",
       onStart() {},
-      historyMode: () => null,
-      historyResult: () => null,
     };
     expect(
       render(<BoardModeMenu {...props} allowOnline={false} />),

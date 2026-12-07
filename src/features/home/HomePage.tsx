@@ -1,9 +1,11 @@
+import { Trans } from "@lingui/react/macro";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, History } from "lucide-react";
 import { useEffect, useEffectEvent } from "react";
 
 import AppPageContent from "~/components/AppPageContent";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
+import { Button } from "~/components/ui/button";
 import { useSettingsStore } from "~/store/settings";
 
 import {
@@ -59,7 +61,20 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
       data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background flex h-full min-h-0 flex-col"
     >
-      <ToolPageHeader showHome={false} title={homeCategoryLabels[selected]} />
+      <ToolPageHeader
+        showHome={false}
+        title={homeCategoryLabels[selected]}
+        trailing={
+          selected === "games" ? (
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/games/history">
+                <History />
+                <Trans>游戏历史</Trans>
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
       <AppPageContent bottomInset="scroll">
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
           {entries.map((entry) => {
