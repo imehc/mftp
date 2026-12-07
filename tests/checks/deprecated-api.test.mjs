@@ -6,7 +6,18 @@ import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 
 const project = fileURLToPath(new URL("../..", import.meta.url));
-const eslint = new ESLint({ cwd: project });
+const eslint = new ESLint({
+  cwd: project,
+  overrideConfig: {
+    languageOptions: {
+      parserOptions: {
+        // lintText 会反复替换同一路径的内存源码；CI 单次优化会复用磁盘程序，
+        // 后续转为隔离程序并丢失依赖类型，因此这里需要可更新的类型程序。
+        disallowAutomaticSingleRunInference: true,
+      },
+    },
+  },
+});
 const rule = "@typescript-eslint/no-deprecated";
 
 test("弃用调用作为错误阻止，当前替代 API 可通过", async () => {
