@@ -47,6 +47,9 @@ jobs:
       - name: Check React version consistency
         run: pnpm run check:react
 
+      - name: Check Tauri protocol version consistency
+        run: pnpm run check:tauri
+
       - name: Check form error semantics
         run: pnpm run check:form-errors
 
@@ -173,6 +176,7 @@ jobs:
         with:
           workspaces: ./src-tauri -> target
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run check:tauri
       - run: cargo test --manifest-path src-tauri/native/windows-selection/Cargo.toml --locked
       - name: Build isolated Windows QA application
         run: pnpm tauri build --debug --no-bundle --config src-tauri/tauri.qa.conf.json -- --locked

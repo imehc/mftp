@@ -28,6 +28,7 @@
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `check:dev-isolation`     | 校验开发环境数据目录隔离（Node test runner）                                                                                                      |
 | `check:react`             | 校验 React 相关依赖版本一致性                                                                                                                     |
+| `check:tauri`             | 校验已安装的 Tauri 核心 API、官方插件与 Rust 锁定依赖的主次版本一致性                                                                             |
 | `check:build-budget`      | 校验前端构建产物体积预算（`tests/checks/build-budget.json`）                                                                                      |
 | `check:platform`          | 校验各平台打包配置（Node test runner）                                                                                                            |
 | `check:platform-artifact` | 校验发布产物归属与必需文件                                                                                                                        |

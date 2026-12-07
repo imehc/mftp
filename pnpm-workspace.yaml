@@ -6,3 +6,5 @@ allowBuilds:
 # 两份实例会让 instanceof 校验失败,必须收敛到同一版本。
 overrides:
   "@codemirror/state": "$@codemirror/state"
+  # 官方插件也复用应用锁定的核心 API，避免传递依赖另带一个不匹配的次版本。
+  "@tauri-apps/api": "$@tauri-apps/api"

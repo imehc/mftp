@@ -60,6 +60,7 @@ src-tauri/src/
 - 密码、token、配对码、临时访问 URL、原始文件字节和原生句柄不得进入 Query/Mutation 缓存。写操作、认证、流式任务和 worker 生命周期保持显式控制；取消查询只放弃旧结果，不视为原生任务已退出。写后失效覆盖源/目标资源，刷新错误不改变写入成功事实；分区清理和 reset 使用共享清理入口，迟到写回须核对数据分区与运行期代次。
 - IPC 统一走 `src/lib/ipc.ts`，事件统一走 `src/lib/events.ts`；契约在 Rust 定义，由 Specta 自动生成前端类型。
 - IPC 契约变更后运行 `pnpm bindings:generate`；开发类型包含所有平台命令，应用注册表按目标裁剪。
+- Tauri 核心与官方插件的前端包和 Rust crate 保持相同主次版本；前端运行时包限定次版本，升级时同步检查 `pnpm-lock.yaml` 与 `Cargo.lock`，运行 `pnpm check:tauri`。
 - 新功能沿用统一注册入口：前端接入路由、模块元数据和平台守卫；后端在 `app/registry` 登记命令与事件类型，同步 `command_baseline.txt`，由 `app/services` 装配。
 - 错误统一为 `AppError { kind, code, message, args }`，全链路保留；按 kind/code 判断，前端用 `describeError` 展示。React 组件使用 `describeError(error, t)`，`t` 来自 `useLingui()`，确保 React Compiler 能追踪语言切换。业务错误用英文诊断，展示文案走 Lingui。
 - 与外部交互的功能统一接入共享执行日志，覆盖 HTTP/AI、SSH、SFTP 及后续协议；口径是“与外部交互时能看到发送了什么参数、执行了什么命令、接收了什么数据、报了什么错”，**包含入站连接与对等连接**（LAN 服务端、游戏房间），不限于我们主动调用外部服务。由各协议在实际执行边界采集请求/操作、参数或命令、返回结果和原始错误，按操作身份关联现有操作摘要。不得以 IPC 入参、推测内容或诊断摘要冒充实际收发内容，也不得为新功能另建独立日志体系。判定能否接入看**协议边界是否由我们实现**：边界在我们手里（我们调 reqwest/ssh2、我们自己写的路由或 framing）可接入；边界在第三方库里且库未暴露注入点（如 librqbit）不可接入，此时应加强该模块自己的结构化状态展示而非塞进面板。
