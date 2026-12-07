@@ -99,7 +99,6 @@ export function BoardGameHeader({
         </div>
       ) : (
         <ToolPageHeader
-          variant="compact"
           showHome={false}
           showActivity={false}
           title={title}

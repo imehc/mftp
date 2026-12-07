@@ -1,11 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import {
-  LoaderCircle,
-  Power,
-  RefreshCw,
-  Settings,
-  ShieldAlert,
-} from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { useState } from "react";
 
 import AppPageLayout from "~/components/AppPageLayout";
@@ -16,6 +10,7 @@ import { describeError } from "~/lib/errors";
 import LanConfirmDialog from "./LanConfirmDialog";
 import LanConnectedDevices from "./LanConnectedDevices";
 import LanDiscoveredDevicesPanel from "./LanDiscoveredDevicesPanel";
+import { LanHeaderActions } from "./LanHeaderActions";
 import LanPendingAuthRequestsPanel from "./LanPendingAuthRequestsPanel";
 import LanServiceCard from "./LanServiceCard";
 import LanSharedDirsSection from "./LanSharedDirsSection";
@@ -35,38 +30,7 @@ export default function LanTransferTool() {
       bottomInset="scroll"
       title={<Trans>局域网传输</Trans>}
       actions={
-        <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
-          <Button
-            density="adaptive"
-            variant={lan.running ? "destructive" : "default"}
-            size="sm"
-            disabled={lan.busy || lan.loading || !!lan.coreError}
-            onClick={lan.running ? () => setStopOpen(true) : lan.start}
-          >
-            {lan.busy ? <LoaderCircle className="animate-spin" /> : <Power />}
-            {lan.running ? t`停止服务` : t`启动服务`}
-          </Button>
-          <Button
-            density="adaptive"
-            variant="ghost"
-            size="icon-sm"
-            disabled={lan.busy || lan.loading}
-            onClick={lan.refresh}
-            aria-label={t`刷新`}
-          >
-            <RefreshCw />
-          </Button>
-          <Button
-            density="adaptive"
-            variant="ghost"
-            size="icon-sm"
-            disabled={lan.loading || !!lan.coreError}
-            onClick={lan.openSettings}
-            aria-label={t`局域网传输设置`}
-          >
-            <Settings />
-          </Button>
-        </div>
+        <LanHeaderActions controller={lan} onStop={() => setStopOpen(true)} />
       }
       contentDensity="compact"
     >

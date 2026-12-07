@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Ellipsis } from "lucide-react";
+import { Braces, Ellipsis } from "lucide-react";
 import { useRef } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -23,15 +23,20 @@ export function FormatterActions({
   const searchOnClose = useRef(false);
   const empty = !c.value.trim();
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1 sm:gap-2">
       <Button
         variant="ghost"
         size="sm"
         density="adaptive"
+        aria-label={t`格式化`}
+        title={t`格式化`}
         onClick={c.handleFormat}
         disabled={empty || !c.isDocValid}
       >
-        <Trans>格式化</Trans>
+        <Braces className="sm:hidden" />
+        <span className="hidden sm:inline">
+          <Trans>格式化</Trans>
+        </span>
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

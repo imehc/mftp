@@ -34,11 +34,11 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
   const agents = availableSessionAgents(c.sources.data?.sources ?? []);
   const label = t({
     message: "筛选会话",
-    comment: "标题栏图标，打开 agent、日期与归档状态筛选面板",
+    comment: "搜索工具栏图标，打开 agent、日期与归档状态筛选面板",
   });
   return (
     <>
-      <InputGroup className="w-36 md:w-64 xl:w-80">
+      <InputGroup className="min-w-0 flex-1 md:w-64 md:flex-none xl:w-80">
         <InputGroupAddon>
           <Search aria-hidden="true" />
         </InputGroupAddon>

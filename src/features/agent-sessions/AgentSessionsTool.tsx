@@ -33,32 +33,8 @@ export default function AgentSessionsTool() {
       scroll="content"
       contentDensity="compact"
       contentClassName="@container/session"
-      headerActionsClassName="w-full md:w-auto"
       actions={
         <>
-          <SessionFilters controller={c} />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t({
-              message: "刷新记录",
-              comment: "标题栏图标按钮，重新读取本机 agent 会话目录",
-            })}
-            title={t({
-              message: "刷新记录",
-              comment: "标题栏图标按钮，重新读取本机 agent 会话目录",
-            })}
-            disabled={c.refreshing || c.sources.isFetching}
-            onClick={() => void c.refresh()}
-          >
-            <RefreshCw
-              data-icon="inline-start"
-              className={cn(
-                (c.refreshing || c.sources.isFetching) &&
-                  "motion-safe:animate-spin",
-              )}
-            />
-          </Button>
           <SessionViewControls
             onlyChat={onlyChat}
             expanded={expanded}
@@ -74,6 +50,31 @@ export default function AgentSessionsTool() {
         </>
       }
     >
+      <div className="flex min-w-0 shrink-0 items-center gap-2">
+        <SessionFilters controller={c} />
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t({
+            message: "刷新记录",
+            comment: "搜索工具栏刷新按钮，重新读取本机 agent 会话目录",
+          })}
+          title={t({
+            message: "刷新记录",
+            comment: "搜索工具栏刷新按钮，重新读取本机 agent 会话目录",
+          })}
+          disabled={c.refreshing || c.sources.isFetching}
+          onClick={() => void c.refresh()}
+        >
+          <RefreshCw
+            data-icon="inline-start"
+            className={cn(
+              (c.refreshing || c.sources.isFetching) &&
+                "motion-safe:animate-spin",
+            )}
+          />
+        </Button>
+      </div>
       {failure && (
         <Alert variant="destructive">
           <AlertDescription>
