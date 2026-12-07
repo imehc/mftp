@@ -235,7 +235,7 @@ function ResultCard({
       return;
     let active = true;
     void client
-      .fetchQuery(translationSnapshotQuery())
+      .query(translationSnapshotQuery())
       .then((initial) => {
         if (active) start(initial);
       })

@@ -74,6 +74,29 @@ const moveFrame = {
 };
 
 describe("联机帧按类型分派", () => {
+  it.each([Number.MAX_SAFE_INTEGER + 1, 1.5, -1])(
+    "拒绝非安全非负整数的协议代次 %s",
+    (round) => {
+      expect(
+        parseFrame(
+          JSON.stringify({ ...control, t: "rematch-request", round }),
+          parseGomokuMove,
+        ),
+      ).toBeNull();
+    },
+  );
+
+  it("最大安全整数仍是合法协议代次", () => {
+    const message = {
+      ...control,
+      t: "rematch-request",
+      round: Number.MAX_SAFE_INTEGER,
+    };
+    expect(parseFrame(JSON.stringify(message), parseGomokuMove)).toEqual(
+      message,
+    );
+  });
+
   it.each([
     { ...control, t: "undo-request", plies: 1 },
     { ...control, t: "undo-response", plies: 1, accept: true },

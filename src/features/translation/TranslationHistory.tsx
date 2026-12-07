@@ -383,6 +383,10 @@ function HistoryRow({
 }) {
   const { t, i18n } = useLingui();
   const detailId = useId();
+  const dateFormat = new Intl.DateTimeFormat(i18n.locales ?? i18n.locale, {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
   const sourceLanguage = languages.find(
     (language) => language.value === row.sourceLanguage,
   );
@@ -420,10 +424,7 @@ function HistoryRow({
               ) : null}
             </span>
             <time dateTime={new Date(row.createdAt).toISOString()}>
-              {i18n.date(row.createdAt, {
-                dateStyle: "short",
-                timeStyle: "short",
-              })}
+              {dateFormat.format(new Date(row.createdAt))}
             </time>
           </span>
           <span

@@ -8,6 +8,8 @@ import SettingChoice from "./SettingChoice";
 
 export default function DisplaySizeSettings() {
   const { t, i18n } = useLingui();
+  const locales = i18n.locales ?? i18n.locale;
+  const percentFormat = new Intl.NumberFormat(locales, { style: "percent" });
   const size = resolveDisplaySize(
     useSettingsStore((state) => state.displaySize),
   );
@@ -16,10 +18,10 @@ export default function DisplaySizeSettings() {
   const legacy =
     size.mode === "manual" &&
     !displayScales.some((scale) => scale === size.scale);
-  const percent = i18n.number(size.scale, {
+  const percent = new Intl.NumberFormat(locales, {
     style: "percent",
     maximumFractionDigits: 1,
-  });
+  }).format(size.scale);
   return (
     <SettingChoice
       id="settings-display"
@@ -46,7 +48,7 @@ export default function DisplaySizeSettings() {
         { value: "system", label: t`跟随系统` },
         ...displayScales.map((scale) => ({
           value: String(scale),
-          label: i18n.number(scale, { style: "percent" }),
+          label: percentFormat.format(scale),
         })),
       ]}
     />

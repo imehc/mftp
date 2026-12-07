@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type { RemoteMove } from "../transport";
 
-const index = z.number().int().nonnegative().safe();
+const index = z.number().int().nonnegative();
 export const ONLINE_PROTOCOL_VERSION = 2;
 // 旧客户端不能理解代次与协商身份，使用后端已有的游戏匹配边界隔离。
 export const onlineGameId = (gameId: string) =>

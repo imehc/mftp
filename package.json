@@ -20,6 +20,7 @@
     "ios:build": "pnpm tauri ios build",
     "check:dev-isolation": "node --test tests/checks/dev-isolation.test.mjs",
     "check:react": "node tests/checks/check-react-versions.mjs",
+    "check:deprecated": "node --test tests/checks/deprecated-api.test.mjs",
     "check:build-budget": "node tests/checks/check-build-budget.mjs",
     "check:platform": "node --test tests/checks/platform-packaging.test.mjs",
     "check:form-errors": "node --test tests/checks/form-error-semantics.test.mjs",

@@ -9,6 +9,7 @@ export default function ExecutionLogMetadata({
   operation: DiagnosticOperation;
 }) {
   const { t, i18n } = useLingui();
+  const numberFormat = new Intl.NumberFormat(i18n.locales ?? i18n.locale);
   const bodies = [
     ...(operation.trace
       ? [
@@ -67,8 +68,8 @@ export default function ExecutionLogMetadata({
     ),
   ];
   return bodies.map(({ label, body }, index) => {
-    const captured = i18n.number(body.capturedBytes);
-    const received = i18n.number(body.receivedBytes);
+    const captured = numberFormat.format(body.capturedBytes);
+    const received = numberFormat.format(body.receivedBytes);
     return (
       <div
         key={index}

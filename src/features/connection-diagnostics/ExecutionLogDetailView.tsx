@@ -42,6 +42,16 @@ export default function ExecutionLogDetailView({
   historyError?: AppError | null;
 }) {
   const { t, i18n } = useLingui();
+  const locales = i18n.locales ?? i18n.locale;
+  const numberFormat = new Intl.NumberFormat(locales);
+  const dateFormat = new Intl.DateTimeFormat(locales, {
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
   const [metadata, setMetadata] = useState(false);
   const [copying, setCopying] = useState(false);
   const [copyError, setCopyError] = useState<AppError | null>(null);
@@ -162,14 +172,7 @@ export default function ExecutionLogDetailView({
             className="tabular-nums"
             dateTime={new Date(currentOperation.startedAt).toISOString()}
           >
-            {i18n.date(currentOperation.startedAt, {
-              month: "2-digit",
-              day: "2-digit",
-              hour: "2-digit",
-              minute: "2-digit",
-              second: "2-digit",
-              hour12: false,
-            })}
+            {dateFormat.format(new Date(currentOperation.startedAt))}
           </time>
           {currentOperation.redacted ? (
             <span>
@@ -255,7 +258,7 @@ export default function ExecutionLogDetailView({
                 <Trans comment="当前日志操作的执行时长">耗时</Trans>
               </dt>
               <dd className="tabular-nums">
-                {i18n.number(currentOperation.elapsedMs)} ms
+                {numberFormat.format(currentOperation.elapsedMs)} ms
               </dd>
               <ExecutionLogMetadata operation={currentOperation} />
             </dl>

@@ -34,6 +34,7 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 
+import ExecutionLogMetadata from "./ExecutionLogMetadata";
 import ExecutionLogRow from "./ExecutionLogRow";
 import ExecutionLogStatus from "./ExecutionLogStatus";
 
@@ -89,6 +90,50 @@ async function render(node: React.ReactNode) {
 }
 
 describe("日志行与简短结果", () => {
+  it("日期随语言切换并优先使用明确的区域列表", async () => {
+    const startedAt = Date.UTC(2026, 11, 7, 13, 24, 56);
+    const current = { ...operation, startedAt };
+    await render(
+      <ExecutionLogRow
+        entry={mergeLogs([], [current])[0]}
+        sourceLabels={{}}
+        resultLabels={{}}
+      />,
+    );
+    const initial = container.querySelector("time")?.textContent;
+    await act(async () => i18n.activate("zh-CN", ["de-DE", "zh-CN"]));
+    const german = new Intl.DateTimeFormat("de-DE", {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).format(startedAt);
+    expect(container.querySelector("time")?.textContent).toBe(german);
+    expect(german).not.toBe(initial);
+    await act(async () => i18n.activate("zh-CN"));
+    expect(container.querySelector("time")?.textContent).toBe(initial);
+  });
+
+  it("字节统计随当前区域变化且保留数字分组", async () => {
+    await render(
+      <dl>
+        <ExecutionLogMetadata
+          operation={{
+            ...operation,
+            trace: { ...empty, capturedBytes: 1234, receivedBytes: 5678 },
+          }}
+        />
+      </dl>,
+    );
+    expect(container.textContent).toContain("1,234 / 已读取 5,678");
+    await act(async () => i18n.activate("zh-CN", "de-DE"));
+    expect(container.textContent).toContain("1.234 / 已读取 5.678");
+    await act(async () => i18n.activate("zh-CN"));
+    expect(container.textContent).toContain("1,234 / 已读取 5,678");
+  });
+
   it("没有实际内容的摘要行不可点击且不显示详情标识", async () => {
     await render(
       <ExecutionLogRow

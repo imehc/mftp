@@ -59,6 +59,9 @@ jobs:
       - name: Lint frontend
         run: pnpm run lint
 
+      - name: Check deprecated API guard
+        run: pnpm run check:deprecated
+
       - name: Check platform packaging rules
         run: pnpm run check:platform
 

@@ -54,7 +54,7 @@ export default defineConfig(({ command, isPreview }) => {
       strictPort: true,
       // 避免 macOS 将 localhost 优先解析到 ::1，导致受限环境无法监听。
       host: devHost,
-      hmr: host
+      ws: host
         ? {
             protocol: "ws",
             host,
@@ -77,80 +77,91 @@ export default defineConfig(({ command, isPreview }) => {
               }
             : undefined,
         output: {
-          manualChunks(id) {
-            // 把 Vite 的动态导入预加载辅助函数放进一个很小的共享 chunk。
-            // 否则第一个用到它的“重消费者”会把整个特性
-            // vendor chunk（Pixi）拉进首屏 HTML 的 modulepreload 列表。
-            if (id.includes("vite/preload-helper")) return "runtime-preload";
-            if (!id.includes("node_modules")) return;
-            if (id.includes("/three/")) return "vendor-three";
-            if (id.includes("/pixi.js/") || id.includes("/@pixi/")) {
-              return "vendor-pixi";
-            }
-            if (id.includes("/@dimforge/")) return "vendor-physics";
-            if (id.includes("/mediabunny/")) return "vendor-media";
-            if (
-              id.includes("/@tiptap/") ||
-              id.includes("/prosemirror-") ||
-              id.includes("/orderedmap/") ||
-              id.includes("/rope-sequence/") ||
-              id.includes("/w3c-keyname/")
-            ) {
-              return "vendor-todo-editor";
-            }
-            if (id.includes("/@xterm/")) return "vendor-xterm";
-            // CodeMirror（含 @lezer 解析器与 @uiw 包装）只被懒加载的格式化工具
-            // 使用；放进通用 vendor chunk 会让它跟着首屏一起预加载。
-            if (
-              id.includes("/@codemirror/") ||
-              id.includes("/@lezer/") ||
-              id.includes("/@uiw/")
-            ) {
-              return "vendor-codemirror";
-            }
-            if (id.includes("/@tauri-apps/")) return "vendor-tauri";
-            if (id.includes("/@lingui/")) return "vendor-i18n";
-            if (id.includes("/@tanstack/")) return "vendor-tanstack";
-            if (id.includes("/@dnd-kit/")) return "vendor-dnd";
-            // recharts 及其沉重的传递依赖（通过 victory-vendor 引入的
-            // redux/immer/d3）。只有懒加载的监控面板会用到它，因此这个
-            // chunk 不会进入首屏加载。
-            if (
-              id.includes("/recharts/") ||
-              id.includes("/victory-vendor/") ||
-              id.includes("/d3-") ||
-              id.includes("/@reduxjs/") ||
-              id.includes("/react-redux/") ||
-              id.includes("/immer/") ||
-              id.includes("/reselect/") ||
-              id.includes("/decimal.js-light/") ||
-              id.includes("/es-toolkit/")
-            ) {
-              return "vendor-charts";
-            }
-            if (id.includes("/zod/") || id.includes("/@standard-schema/")) {
-              return "vendor-schema";
-            }
-            if (
-              id.includes("/gsap/") ||
-              id.includes("/qrcode.react/") ||
-              id.includes("/qrcode/") ||
-              id.includes("/react-resizable-panels/")
-            ) {
-              return "vendor-interaction";
-            }
-            if (id.includes("/react/") || id.includes("/react-dom/")) {
-              return "vendor-react";
-            }
-            if (
-              id.includes("/lucide-react/") ||
-              id.includes("/radix-ui/") ||
-              id.includes("/sonner/") ||
-              id.includes("/next-themes/")
-            ) {
-              return "vendor-ui";
-            }
-            return "vendor";
+          codeSplitting: {
+            groups: [
+              {
+                debugName: "vendor-groups",
+                name(id) {
+                  // 把 Vite 的动态导入预加载辅助函数放进一个很小的共享 chunk。
+                  // 否则第一个用到它的“重消费者”会把整个特性
+                  // vendor chunk（Pixi）拉进首屏 HTML 的 modulepreload 列表。
+                  if (id.includes("vite/preload-helper"))
+                    return "runtime-preload";
+                  if (!id.includes("node_modules")) return;
+                  if (id.includes("/three/")) return "vendor-three";
+                  if (id.includes("/pixi.js/") || id.includes("/@pixi/")) {
+                    return "vendor-pixi";
+                  }
+                  if (id.includes("/@dimforge/")) return "vendor-physics";
+                  if (id.includes("/mediabunny/")) return "vendor-media";
+                  if (
+                    id.includes("/@tiptap/") ||
+                    id.includes("/prosemirror-") ||
+                    id.includes("/orderedmap/") ||
+                    id.includes("/rope-sequence/") ||
+                    id.includes("/w3c-keyname/")
+                  ) {
+                    return "vendor-todo-editor";
+                  }
+                  if (id.includes("/@xterm/")) return "vendor-xterm";
+                  // CodeMirror（含 @lezer 解析器与 @uiw 包装）只被懒加载的格式化工具
+                  // 使用；放进通用 vendor chunk 会让它跟着首屏一起预加载。
+                  if (
+                    id.includes("/@codemirror/") ||
+                    id.includes("/@lezer/") ||
+                    id.includes("/@uiw/")
+                  ) {
+                    return "vendor-codemirror";
+                  }
+                  if (id.includes("/@tauri-apps/")) return "vendor-tauri";
+                  if (id.includes("/@lingui/")) return "vendor-i18n";
+                  if (id.includes("/@tanstack/")) return "vendor-tanstack";
+                  if (id.includes("/@dnd-kit/")) return "vendor-dnd";
+                  // recharts 及其沉重的传递依赖（通过 victory-vendor 引入的
+                  // redux/immer/d3）。只有懒加载的监控面板会用到它，因此这个
+                  // chunk 不会进入首屏加载。
+                  if (
+                    id.includes("/recharts/") ||
+                    id.includes("/victory-vendor/") ||
+                    id.includes("/d3-") ||
+                    id.includes("/@reduxjs/") ||
+                    id.includes("/react-redux/") ||
+                    id.includes("/immer/") ||
+                    id.includes("/reselect/") ||
+                    id.includes("/decimal.js-light/") ||
+                    id.includes("/es-toolkit/")
+                  ) {
+                    return "vendor-charts";
+                  }
+                  if (
+                    id.includes("/zod/") ||
+                    id.includes("/@standard-schema/")
+                  ) {
+                    return "vendor-schema";
+                  }
+                  if (
+                    id.includes("/gsap/") ||
+                    id.includes("/qrcode.react/") ||
+                    id.includes("/qrcode/") ||
+                    id.includes("/react-resizable-panels/")
+                  ) {
+                    return "vendor-interaction";
+                  }
+                  if (id.includes("/react/") || id.includes("/react-dom/")) {
+                    return "vendor-react";
+                  }
+                  if (
+                    id.includes("/lucide-react/") ||
+                    id.includes("/radix-ui/") ||
+                    id.includes("/sonner/") ||
+                    id.includes("/next-themes/")
+                  ) {
+                    return "vendor-ui";
+                  }
+                  return "vendor";
+                },
+              },
+            ],
           },
         },
       },

@@ -1,14 +1,16 @@
 import { i18n } from "@lingui/core";
+import { Quality } from "mediabunny";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { compressVideoFile } from "./compress";
+import { compressVideoFile, estimateVideoOutput } from "./compress";
 
 const mocks = vi.hoisted(() => ({
   init: vi.fn(),
   dispose: vi.fn(),
   cancelOutput: vi.fn(),
 }));
-vi.mock("mediabunny", () => ({
+vi.mock("mediabunny", async (importOriginal) => ({
+  Quality: (await importOriginal<typeof import("mediabunny")>()).Quality,
   ALL_FORMATS: [],
   BlobSource: class {},
   BufferTarget: class {
@@ -60,6 +62,30 @@ afterEach(() => {
 });
 
 describe("视频转换资源退出", () => {
+  it.each([10, 50, 100])("质量 %i 保留精确视频与音频码率", async (quality) => {
+    vi.stubGlobal("AudioEncoder", class {});
+    vi.stubGlobal("AudioDecoder", class {});
+    mocks.init.mockResolvedValue({
+      isValid: true,
+      execute: vi.fn().mockResolvedValue(undefined),
+      cancel: vi.fn(),
+    });
+    const current = { ...options, quality, keepAudio: true };
+    const meta = { ...metadata, hasAudio: true, size: 1_000_000 };
+    await compressVideoFile(file, current, undefined, undefined, meta);
+    expect(mocks.init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        video: {
+          codec: "avc",
+          quality: new Quality({
+            bitrate: estimateVideoOutput(meta, current).targetBitrate,
+          }),
+        },
+        audio: { codec: "aac", quality: new Quality({ bitrate: 128_000 }) },
+      }),
+    );
+  });
+
   it("取消后等待执行和异步清理全部完成", async () => {
     const execution = deferred<void>();
     const cleanup = deferred<void>();

@@ -40,6 +40,7 @@ import {
 
 export default function TransferActivityToolbar() {
   const { t, i18n } = useLingui();
+  const numberFormat = new Intl.NumberFormat(i18n.locales ?? i18n.locale);
   const transfers = useTransfersStore((state) => state.transfers);
   const clearFinished = useTransfersStore((state) => state.clearFinished);
   const filter = useActivityViewStore((state) => state.transferFilter);
@@ -85,7 +86,7 @@ export default function TransferActivityToolbar() {
                 <SelectItem key={option.value} value={option.value}>
                   <span>{option.label}</span>
                   <span className="text-muted-foreground tabular-nums">
-                    {i18n.number(option.count)}
+                    {numberFormat.format(option.count)}
                   </span>
                 </SelectItem>
               ))}
@@ -118,7 +119,7 @@ export default function TransferActivityToolbar() {
                 <DropdownMenuRadioItem key={option.value} value={option.value}>
                   {option.label}
                   <span className="text-muted-foreground ml-auto tabular-nums">
-                    {i18n.number(option.count)}
+                    {numberFormat.format(option.count)}
                   </span>
                 </DropdownMenuRadioItem>
               ))}

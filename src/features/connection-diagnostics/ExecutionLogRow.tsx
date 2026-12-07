@@ -34,14 +34,14 @@ export default function ExecutionLogRow({
   const object = unifiedLogObject(entry, t);
   const source = logSourceCode(entry);
   const sourceLabel = sourceLabels[source] ?? logSource(source, t);
-  const time = i18n.date(logTime(entry), {
+  const time = new Intl.DateTimeFormat(i18n.locales ?? i18n.locale, {
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
-  });
+  }).format(new Date(logTime(entry)));
   const hasContent =
     !!history || (operation && hasExecutionLogContent(operation));
   const content = (

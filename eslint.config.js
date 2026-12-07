@@ -77,6 +77,23 @@ export default defineConfig(
   {
     files: [
       "src/**/*.{ts,tsx}",
+      "*.{js,mjs,ts}",
+      "scripts/**/*.{js,mjs,ts}",
+      "tests/**/*.{js,mjs,ts}",
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: "./tsconfig.eslint.json",
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      "@typescript-eslint/no-deprecated": "error",
+    },
+  },
+  {
+    files: [
+      "src/**/*.{ts,tsx}",
       "*.config.{ts,js}",
       "scripts/**/*.mjs",
       "tests/**/*.mjs",

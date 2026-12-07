@@ -3,7 +3,7 @@ import { z } from "zod";
 import { countSchema, seatSchema } from "../engine/checkpoint-schema";
 import { JUNQI_GAME_ID, type JunqiVariant } from "./types";
 
-const index = countSchema.safe();
+const index = countSchema;
 const cell = index.max(59);
 const id = z.string().min(1).max(80);
 const variant = z.enum(["open", "hidden", "flip"]);

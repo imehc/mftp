@@ -5,9 +5,11 @@ import {
   BufferTarget,
   Conversion,
   ConversionCanceledError,
+  type ConversionVideoOptions,
   Input,
   Mp4OutputFormat,
   Output,
+  Quality,
 } from "mediabunny";
 
 import { translate } from "~/i18n/translate";
@@ -378,14 +380,9 @@ export async function compressVideoFile(
 
   const keepAudio =
     options.keepAudio && meta.hasAudio && audioCodecsSupported();
-  const videoOptions: {
-    codec: "avc";
-    bitrate: number;
-    width?: number;
-    height?: number;
-  } = {
+  const videoOptions: ConversionVideoOptions = {
     codec: "avc",
-    bitrate: targetBitrate,
+    quality: new Quality({ bitrate: targetBitrate }),
   };
   if (
     options.resolution !== "original" ||
@@ -437,7 +434,7 @@ export async function compressVideoFile(
         output,
         video: videoOptions,
         audio: keepAudio
-          ? { codec: "aac", bitrate: 128_000 }
+          ? { codec: "aac", quality: new Quality({ bitrate: 128_000 }) }
           : { discard: true },
         showWarnings: false,
       }).then((initialized) => {

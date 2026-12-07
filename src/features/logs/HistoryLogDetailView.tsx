@@ -33,6 +33,10 @@ export default function HistoryLogDetailView({
   onBack: (event?: { detail: number }) => void;
 }) {
   const { t, i18n } = useLingui();
+  const dateFormat = new Intl.DateTimeFormat(i18n.locales ?? i18n.locale, {
+    dateStyle: "short",
+    timeStyle: "medium",
+  });
   const scroll = useRef<HTMLDivElement>(null);
   const [metadata, setMetadata] = useState(false);
   useLayoutEffect(() => {
@@ -99,10 +103,7 @@ export default function HistoryLogDetailView({
         >
           <span>{controller.sourceLabels[log.source] ?? log.source}</span>
           <time dateTime={new Date(log.createdAt).toISOString()}>
-            {i18n.date(log.createdAt, {
-              dateStyle: "short",
-              timeStyle: "medium",
-            })}
+            {dateFormat.format(new Date(log.createdAt))}
           </time>
         </div>
         <div

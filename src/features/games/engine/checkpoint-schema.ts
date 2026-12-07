@@ -58,7 +58,7 @@ export function checkpointSchema<Mode, State>(
   return z.strictObject({
     version: z.literal(version),
     gameId: z.literal(gameId),
-    id: z.string().uuid(),
+    id: z.uuid(),
     savedAt: z.number().int().nonnegative(),
     mode,
     history: z.array(state).min(1).max(10000),

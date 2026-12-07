@@ -365,7 +365,7 @@ test("未绑定事件缓冲有界且不会静默丢失首个着法", async () =>
       payload: JSON.stringify(frame),
     });
   expect(session.isClosed).toBe(true);
-  expect(() => session.bind(status("one"))).toThrowError(
+  expect(() => session.bind(status("one"))).toThrow(
     expect.objectContaining({ name: "AbortError" }),
   );
 });

@@ -56,6 +56,7 @@ beforeEach(() => {
   vi.spyOn(canvas, "toBlob").mockImplementation((callback) =>
     callback(new Blob(["png"], { type: "image/png" })),
   );
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- 仅旧 HTML 标签重载弃用；保存标准方法供 mock 转发。
   const createElement = document.createElement.bind(document);
   vi.spyOn(document, "createElement").mockImplementation((tag, options) =>
     tag === "canvas" ? canvas : createElement(tag, options),
