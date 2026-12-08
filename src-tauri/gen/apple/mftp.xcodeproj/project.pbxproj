@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		2EBBFFA2A1B3DB62D59E6ED6 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 448B75A2FEB9E7CDCDB98EC5 /* libapp.a */; };
+		3905714D283CE8AF052DAF67 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 69E48AF54671A432A4CCE328 /* AppIcon.icon */; };
 		927456779190CA493B4FB93F /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DC07ACCAE311B31C2093A8A1 /* QuartzCore.framework */; };
 		9B6C310B82AE603D176545CC /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FF653CD69494C813F6A6743 /* Security.framework */; };
 		9C9D92B7E73EDC1E7B37F81C /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5374D67E8DC6C87544016366 /* WebKit.framework */; };
@@ -196,6 +197,7 @@
 		532D5F6F20A55D24691830A8 /* helpers.rs */ = {isa = PBXFileReference; path = helpers.rs; sourceTree = "<group>"; };
 		53521F6BB8E6A71E2D50F80F /* ports.rs */ = {isa = PBXFileReference; path = ports.rs; sourceTree = "<group>"; };
 		5374D67E8DC6C87544016366 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		69E48AF54671A432A4CCE328 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		5489AA4DC13A35DD0BF58788 /* tests.rs */ = {isa = PBXFileReference; path = tests.rs; sourceTree = "<group>"; };
 		54B40BE0A252ECE2B3D99E4A /* download_handlers_tests.rs */ = {isa = PBXFileReference; path = download_handlers_tests.rs; sourceTree = "<group>"; };
 		54CB7EDB85FE04A62C1B97DD /* protocol_tests.rs */ = {isa = PBXFileReference; path = protocol_tests.rs; sourceTree = "<group>"; };
@@ -718,6 +720,7 @@
 				08CA93492194B986EA9852D7 /* assets */,
 				DEFEDDB5E1415506C830ADA9 /* Assets.xcassets */,
 				C3E20BF48E52CDF353B90FB0 /* LaunchScreen.storyboard */,
+				6DFEE7B74FE70AD7AAED8128 /* ios */,
 				AE446342F07E0341B81F73AA /* mftp_iOS */,
 				0E86BF61E8C960CB26F9EA19 /* Sources */,
 				B4EFECCAFDC6472B6D54B719 /* src */,
@@ -905,6 +908,15 @@
 				FC60265F6663CB2255B8BBD3 /* vault */,
 			);
 			path = modules;
+			sourceTree = "<group>";
+		};
+		6DFEE7B74FE70AD7AAED8128 /* ios */ = {
+			isa = PBXGroup;
+			children = (
+				69E48AF54671A432A4CCE328 /* AppIcon.icon */,
+			);
+			name = ios;
+			path = ../../icons/ios;
 			sourceTree = "<group>";
 		};
 		82D211E94CFAE40DB6FE89DB /* Frameworks */ = {
@@ -1525,6 +1537,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3905714D283CE8AF052DAF67 /* AppIcon.icon in Resources */,
 				FF6664D1360603A70972293E /* Assets.xcassets in Resources */,
 				DD4138A61CBDB20017693BE7 /* LaunchScreen.storyboard in Resources */,
 				9D384317E894FD05FDEA671E /* assets in Resources */,

@@ -39,25 +39,8 @@ function checkAndroid() {
     )[0];
   assert.ok(version, "Android SDK build-tools with aapt2 are required");
   const aapt = join(sdk, "build-tools", version, "aapt2");
-  const primaryIcon = run(aapt, [
-    "dump",
-    "xmltree",
-    artifact,
-    "--file",
-    "res/mipmap-anydpi-v26/ic_launcher.xml",
-  ]);
-  const lightIcon = run(aapt, [
-    "dump",
-    "xmltree",
-    artifact,
-    "--file",
-    "res/mipmap-anydpi-v26/ic_launcher_light.xml",
-  ]);
-  assert.equal(
-    primaryIcon,
-    lightIcon,
-    "Application settings icon must share the light launcher's padding and resources",
-  );
+  const readIcon = (folder, name = "ic_launcher.xml") =>
+    run(aapt, ["dump", "xmltree", artifact, "--file", `res/${folder}/${name}`]);
   const resources = run(aapt, ["dump", "resources", artifact]);
   const resourceNames = new Map(
     [...resources.matchAll(/\bresource (0x[\da-f]+) (\S+)/gi)].map((match) => [
@@ -103,26 +86,28 @@ function checkAndroid() {
     assert.ok(alias.includes("android.intent.action.MAIN"));
   }
   for (const theme of ["light", "dark"]) {
-    const folder =
-      theme === "dark" ? "mipmap-night-anydpi-v26" : "mipmap-anydpi-v26";
-    const systemIcon = run(aapt, [
-      "dump",
-      "xmltree",
-      artifact,
-      "--file",
-      `res/${folder}/ic_launcher.xml`,
-    ]);
-    const themedIcon = run(aapt, [
-      "dump",
-      "xmltree",
-      artifact,
-      "--file",
-      `res/mipmap-anydpi-v26/ic_launcher_${theme}.xml`,
-    ]);
+    const folder = theme === "dark" ? "mipmap-night-anydpi" : "mipmap-anydpi";
+    const systemIcon = readIcon(`${folder}-v26`);
+    const colorIcon = readIcon("mipmap-anydpi-v26", `ic_launcher_${theme}.xml`);
     assert.equal(
       systemIcon,
-      themedIcon,
-      `${theme} system icon must preserve the themed inset`,
+      colorIcon,
+      `${theme} system icon must preserve the adaptive inset`,
+    );
+    assert.doesNotMatch(systemIcon, /E: monochrome\b/);
+    const themedIcon = readIcon(`${folder}-v33`);
+    const monochrome = themedIcon.match(
+      /^ *E: monochrome\b[^\n]*\n *A: [^\n]*:drawable\(0x[\da-f]+\)=@(0x[\da-f]+)\n/im,
+    );
+    assert.ok(monochrome, `Missing ${theme} themed drawable reference`);
+    assert.equal(
+      resourceNames.get(monochrome[1].toLowerCase()),
+      "@drawable/ic_launcher_monochrome",
+    );
+    assert.equal(
+      themedIcon.replace(monochrome[0], ""),
+      systemIcon,
+      `${theme} themed icon must preserve the original foreground and background`,
     );
     for (const suffix of ["", "_foreground", "_round"]) {
       assert.ok(
@@ -131,6 +116,9 @@ function checkAndroid() {
       );
     }
   }
+  const vector = readIcon("drawable", "ic_launcher_monochrome.xml");
+  assert.match(vector, /E: vector\b/);
+  assert.equal([...vector.matchAll(/E: path\b/g)].length, 3);
   const entries = run("unzip", ["-Z1", artifact]).split("\n");
   assert.ok(
     entries.some((entry) => /^lib\/arm64-v8a\/[^/]+\.so$/.test(entry)),
@@ -145,6 +133,7 @@ function checkAndroid() {
     package: expectedId,
     aliases: 2,
     iconVariants: 2,
+    themedIcon: true,
     nativePlugin: false,
   };
 }
@@ -187,15 +176,37 @@ function checkIos() {
   const catalog = JSON.parse(
     run("xcrun", ["assetutil", "--info", join(artifact, "Assets.car")]),
   );
-  const icons = catalog.filter((entry) => entry.Name?.startsWith("AppIcon"));
-  assert.ok(
-    icons.some((entry) => entry.Appearance === "UIAppearanceDark"),
-    "Missing compiled dark app icon appearance",
-  );
-  assert.ok(
-    icons.some((entry) => !entry.Appearance),
-    "Missing compiled default app icon appearance",
-  );
+  const icons = catalog.filter((entry) => entry.Name === "AppIcon");
+  const appearances = [
+    "UIAppearanceLight",
+    "UIAppearanceDark",
+    "ISAppearanceTintable",
+  ];
+  // 透明和色调共享系统可着色图层，旧版系统使用同名的合成图标。
+  for (const appearance of appearances) {
+    assert.ok(
+      icons.some(
+        (entry) =>
+          entry.AssetType === "IconImageStack" &&
+          entry.Appearance === appearance,
+      ),
+      `Missing compiled app icon stack: ${appearance}`,
+    );
+  }
+  for (const family of families) {
+    const idiom = family === "CFBundleIcons" ? "phone" : "pad";
+    for (const appearance of [undefined, "UIAppearanceDark"]) {
+      assert.ok(
+        icons.some(
+          (entry) =>
+            entry.AssetType === "Icon Image" &&
+            entry.Idiom === idiom &&
+            entry.Appearance === appearance,
+        ),
+        `Missing ${idiom} app icon fallback: ${appearance ?? "default"}`,
+      );
+    }
+  }
   const symbols = run("nm", ["-gU", join(artifact, plist.CFBundleExecutable)]);
   assert.ok(
     !symbols.includes("_init_plugin_app_icon"),
@@ -204,7 +215,7 @@ function checkIos() {
   return {
     package: expectedId,
     families,
-    iconVariants: 2,
+    iconVariants: appearances.length,
     nativePlugin: false,
   };
 }

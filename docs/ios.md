@@ -2,7 +2,7 @@
 
 ## 环境要求
 
-- Xcode(含 iOS SDK 与模拟器)。
+- Xcode 26 或更新版本（含 iOS SDK 与模拟器），用于编译 Icon Composer 分层主图标。
 - Homebrew 依赖:`xcodegen`、`cocoapods`(真机日志还需 `libimobiledevice`):
   ```bash
   brew install xcodegen cocoapods
@@ -16,7 +16,7 @@ iOS 不需要类似 `scripts/android.sh` 的环境包装脚本(交叉编译 vend
 
 ## 常用命令
 
-`pnpm ios:icons` 根据 `public/app-light-icon.png` 和 `public/app-dark-icon.png` 生成同一个 AppIcon 的默认与深色外观资源，不使用备用图标或应用内主题切换。iOS 18 及以上由主屏幕的图标外观决定显示哪张；选择“自动”时随系统外观，用户强制浅色、深色或着色时尊重系统选择。旧系统使用默认图标。
+主屏幕图标使用 `src-tauri/icons/ios/AppIcon.icon`。浅色、深色直接使用原始完整图像，iOS 26 及以上的透明和色调从同一张带透明通道的灰度前景合成。Xcode 同时生成旧版系统使用的合成图标，iOS 18 可选择浅色和深色，iOS 14–17 使用默认图标。
 
 更换原生图标资源后需要重新构建并安装 iOS 应用，单独 `pnpm dev` 的前端热更新不会更新主屏图标。重新生成 Xcode 工程使用 `xcodegen generate --spec src-tauri/gen/apple/project.yml --project src-tauri/gen/apple`，不手改 pbxproj。应用内导航、关于页与 favicon 仍跟随应用内外观。
 
@@ -67,7 +67,7 @@ pnpm tauri ios dev --open
 
 修改 `project.yml` 后运行 `xcodegen generate` 或重新 `tauri ios init` 让 `.xcodeproj` 生效。
 
-只更新工程引用时优先运行 `xcodegen generate`。`tauri ios init` 会额外生成默认尺寸图标；重新 init 后运行 `pnpm ios:icons`，恢复项目的浅色/深色资源并清理默认尺寸图标，再生成 Xcode 工程。
+只更新工程引用时优先运行 `xcodegen generate`。重新执行 `tauri ios init` 后，先运行 `pnpm ios:icons` 恢复主图标引用，再运行 XcodeGen。`pnpm ios:icons` 同时根据 `public/app-light-icon.png` 和 `public/app-dark-icon.png` 刷新普通外观的两张图。标识造型调整后，在 Icon Composer 中打开 `src-tauri/icons/ios/AppIcon.icon`，同步更新着色前景 `AppIcon-tinted.png`。
 
 ## 平台差异
 

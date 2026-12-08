@@ -24,17 +24,17 @@
 
 只读校验，不修改任何文件；CI 在对应阶段逐步调用：
 
-| 命令                      | 作用                                                                                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check:dev-isolation`     | 校验开发环境数据目录隔离（Node test runner）                                                                                                      |
-| `check:react`             | 校验 React 相关依赖版本一致性                                                                                                                     |
-| `check:tauri`             | 校验已安装的 Tauri 核心 API、官方插件与 Rust 锁定依赖的主次版本一致性                                                                             |
-| `check:build-budget`      | 校验前端构建产物体积预算（`tests/checks/build-budget.json`）                                                                                      |
-| `check:platform`          | 校验各平台打包配置（Node test runner）                                                                                                            |
-| `check:platform-artifact` | 校验发布产物归属与必需文件                                                                                                                        |
-| `check:android-plugins`   | 校验 Android 插件注册与配置一致                                                                                                                   |
-| `check:app-icon-artifact` | 检查 APK 默认/night 图标、iOS 系统深色变体或 macOS 原生明暗图标栈及静态回退；参数为 `android <apk>`、`ios <app>` 或 `macos <app>`，可追加预期包名 |
-| `check:app-icons`         | 校验桌面原生图标配置、源图层与运行时换图权限排除，无需 Apple 工具链                                                                               |
+| 命令                      | 作用                                                                                                                                                      |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check:dev-isolation`     | 校验开发环境数据目录隔离（Node test runner）                                                                                                              |
+| `check:react`             | 校验 React 相关依赖版本一致性                                                                                                                             |
+| `check:tauri`             | 校验已安装的 Tauri 核心 API、官方插件与 Rust 锁定依赖的主次版本一致性                                                                                     |
+| `check:build-budget`      | 校验前端构建产物体积预算（`tests/checks/build-budget.json`）                                                                                              |
+| `check:platform`          | 校验各平台打包配置（Node test runner）                                                                                                                    |
+| `check:platform-artifact` | 校验发布产物归属与必需文件                                                                                                                                |
+| `check:android-plugins`   | 校验 Android 插件注册与配置一致                                                                                                                           |
+| `check:app-icon-artifact` | 校验 Android 彩色和单色图标、iOS 分层图标和兼容资源、macOS 原生明暗图标栈及静态回退；参数为 `android <apk>`、`ios <app>` 或 `macos <app>`，可追加预期包名 |
+| `check:app-icons`         | 校验各平台的原生图标配置、源图层与运行时换图权限，无需 Apple 工具链                                                                                       |
 
 ## android:* 已知平台（Android / iOS）
 
@@ -42,8 +42,8 @@
 | --------------- | --------------------------------------------------------------------------------------- |
 | `android:dev`   | 经 `scripts/android.sh` 启动 Android 开发构建                                           |
 | `android:build` | 经 `scripts/android.sh` 执行 Android 构建流程                                           |
-| `android:icons` | 生成 Android 应用图标                                                                   |
-| `ios:icons`     | 生成 iOS 浅色/深色应用图标                                                              |
+| `android:icons` | 生成 Android 浅色、深色与主题图标的资源配置                                             |
+| `ios:icons`     | 刷新 iOS 主图标的浅色和深色素材，重新 init 后恢复 Icon Composer 资源引用                |
 | `macos:icons`   | 使用 Xcode 26+ 编译并校验 macOS 原生明暗 Assets.car；macOS beforeBundleCommand 自动调用 |
 | `ios:dev`       | 启动 iOS 开发构建（转发 `pnpm tauri ios dev`）                                          |
 | `ios:build`     | 执行 iOS 构建（转发 `pnpm tauri ios build`）                                            |

@@ -192,4 +192,6 @@ PR 的 `Android plugins (compile only)` job 调用相同入口，使用 JDK 17 �
 
 执行 `pnpm android:icons`，生成五种密度的默认/夜间 PNG 和 adaptive XML；前景用原生 `inset` 每侧留白 16.666667%，不缩放或改写用户提供的原图。重新运行全平台图标生成或 Android init 后，也应运行此命令恢复资源。
 
+Android 13（API 33）起，支持主题图标的启动器可将三层单色轮廓按系统主题着色。生成器复制 `src-tauri/icons/android/ic_launcher_monochrome.xml` 源图，并在默认、夜间 `v33` adaptive XML 中引用它。未启用主题图标时继续使用同一份明暗前景和背景，旧系统继续使用 `v26` 资源。
+
 为保留已有安装的组件身份，LightLauncher/DarkLauncher 两个 alias 均保留，但都引用同一个系统图标，不再运行时切换入口；升级沿用已有组件的启用状态，新安装只默认启用 LightLauncher。具体遮罩及系统外观变化后是否立即刷新受 Launcher 缓存影响；不保证所有启动器实时换图，也不自动清缓存或重启启动器。

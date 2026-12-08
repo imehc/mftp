@@ -29,7 +29,7 @@
     "check:platform-artifact": "node tests/checks/check-platform-artifact.mjs",
     "check:android-plugins": "node tests/checks/check-android-plugins.mjs",
     "check:app-icon-artifact": "node tests/checks/check-app-icon-artifact.mjs",
-    "check:app-icons": "node --test tests/checks/app-icon-capabilities.test.mjs tests/checks/desktop-app-icons.test.mjs tests/checks/ios-app-icons.test.mjs",
+    "check:app-icons": "node --test tests/checks/android-launcher-icons.test.mjs tests/checks/app-icon-capabilities.test.mjs tests/checks/desktop-app-icons.test.mjs tests/checks/ios-app-icons.test.mjs",
     "routes:generate": "node scripts/generate-routes.mjs",
     "fonts:subset": "node scripts/subset-cjk-fonts.mjs",
     "translation:prepare": "node scripts/prepare-translation-engine.mjs",

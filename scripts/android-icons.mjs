@@ -69,16 +69,22 @@ function generateTheme(theme, sourceName, background) {
   const anydpi = join(res, "mipmap-anydpi-v26");
   mkdirSync(anydpi, { recursive: true });
   const adaptiveIcon = join(anydpi, `ic_launcher_${theme}.xml`);
-  writeFileSync(
-    adaptiveIcon,
-    `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <foreground>\n    <inset android:drawable="@mipmap/ic_launcher_${theme}_foreground" android:inset="16.666667%"/>\n  </foreground>\n  <background android:drawable="@color/ic_launcher_${theme}_background"/>\n</adaptive-icon>\n`,
-  );
-  const systemIcons = join(
-    res,
-    theme === "dark" ? "mipmap-night-anydpi-v26" : "mipmap-anydpi-v26",
-  );
+  const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <foreground>\n    <inset android:drawable="@mipmap/ic_launcher_${theme}_foreground" android:inset="16.666667%"/>\n  </foreground>\n  <background android:drawable="@color/ic_launcher_${theme}_background"/>\n</adaptive-icon>\n`;
+  writeFileSync(adaptiveIcon, adaptiveXml);
+  const systemFolder =
+    theme === "dark" ? "mipmap-night-anydpi" : "mipmap-anydpi";
+  const systemIcons = join(res, `${systemFolder}-v26`);
   mkdirSync(systemIcons, { recursive: true });
   copyFileSync(adaptiveIcon, join(systemIcons, "ic_launcher.xml"));
+  const themedIcons = join(res, `${systemFolder}-v33`);
+  mkdirSync(themedIcons, { recursive: true });
+  writeFileSync(
+    join(themedIcons, "ic_launcher.xml"),
+    adaptiveXml.replace(
+      "</adaptive-icon>",
+      '  <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>\n</adaptive-icon>',
+    ),
+  );
   for (const [density] of densities) {
     const target = join(
       res,
@@ -149,10 +155,16 @@ function syncLauncherAliases() {
 }
 
 try {
+  const drawable = join(res, "drawable");
+  mkdirSync(drawable, { recursive: true });
+  copyFileSync(
+    join(root, "src-tauri/icons/android/ic_launcher_monochrome.xml"),
+    join(drawable, "ic_launcher_monochrome.xml"),
+  );
   generateTheme("light", "app-light-icon.png", "#F5F8FF");
   generateTheme("dark", "app-dark-icon.png", "#171923");
   syncLauncherAliases();
-  console.log("Android light/dark launcher icons regenerated.");
+  console.log("Android light/dark and themed launcher icons regenerated.");
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

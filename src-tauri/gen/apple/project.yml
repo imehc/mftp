@@ -32,6 +32,10 @@ targets:
     sources:
       - path: Sources
       - path: Assets.xcassets
+      # mftp app-icon:begin
+      - path: ../../icons/ios/AppIcon.icon
+        buildPhase: resources
+      # mftp app-icon:end
       - path: mftp_iOS
       - path: assets
         buildPhase: resources

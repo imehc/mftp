@@ -33,11 +33,43 @@ test("系统应用信息图标与浅色桌面图标共用同一套留白资源",
   assert.equal(primary, light);
 });
 
+test("主题图标使用三层单色路径和自适应安全画布", () => {
+  const vector = readFileSync(
+    new URL("drawable/ic_launcher_monochrome.xml", resources),
+    "utf8",
+  );
+  assert.equal(
+    vector,
+    readFileSync(
+      new URL(
+        "../../src-tauri/icons/android/ic_launcher_monochrome.xml",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  const root = vector.match(/<vector\s[^>]*>/)?.[0];
+  for (const [attribute, value] of [
+    ["width", "108dp"],
+    ["height", "108dp"],
+    ["viewportWidth", "108"],
+    ["viewportHeight", "108"],
+  ]) {
+    assert.ok(root?.includes(`android:${attribute}="${value}"`));
+  }
+  const paths = [...vector.matchAll(/<path\s[^>]*\/>/g)];
+  assert.equal(paths.length, 3);
+  for (const [path] of paths) {
+    assert.match(path, /android:fillColor="#FFFFFFFF"/);
+    assert.match(path, /android:pathData="[^"]+"/);
+  }
+});
+
 for (const [theme, background] of [
   ["light", "#F5F8FF"],
   ["dark", "#171923"],
 ]) {
-  test(`${theme} 启动图标使用原生安全留白且保留各密度 PNG`, () => {
+  test(`${theme} 启动图标保留原生安全留白和各密度 PNG，同时支持系统着色`, () => {
     const xml = readFileSync(
       new URL(`mipmap-anydpi-v26/ic_launcher_${theme}.xml`, resources),
       "utf8",
@@ -49,14 +81,23 @@ for (const [theme, background] of [
     assert.ok(Math.abs(inset - 100 / 6) < 0.00001);
     assert.ok(xml.includes(`@color/ic_launcher_${theme}_background`));
     const systemFolder =
-      theme === "dark" ? "mipmap-night-anydpi-v26" : "mipmap-anydpi-v26";
+      theme === "dark" ? "mipmap-night-anydpi" : "mipmap-anydpi";
     assert.equal(
       readFileSync(
-        new URL(`${systemFolder}/ic_launcher.xml`, resources),
+        new URL(`${systemFolder}-v26/ic_launcher.xml`, resources),
         "utf8",
       ),
       xml,
     );
+    const themedIcon = readFileSync(
+      new URL(`${systemFolder}-v33/ic_launcher.xml`, resources),
+      "utf8",
+    );
+    const monochrome =
+      '  <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>\n';
+    assert.ok(themedIcon.includes(monochrome));
+    assert.doesNotMatch(xml, /<monochrome\b/);
+    assert.equal(themedIcon.replace(monochrome, ""), xml);
     const color = readFileSync(
       new URL(`values/ic_launcher_${theme}_background.xml`, resources),
       "utf8",

@@ -1,0 +1,51 @@
+{
+  "fill": { "solid": "srgb:0,0,0,0" },
+  "groups": [
+    {
+      "name": "Light and Dark",
+      "layers": [
+        {
+          "image-name": "AppIcon-light.png",
+          "name": "Light",
+          "glass": false,
+          "opacity-specializations": [
+            { "value": 1 },
+            { "appearance": "dark", "value": 0 },
+            { "appearance": "tinted", "value": 0 }
+          ]
+        },
+        {
+          "image-name": "AppIcon-dark.png",
+          "name": "Dark",
+          "glass": false,
+          "opacity-specializations": [
+            { "value": 0 },
+            { "appearance": "dark", "value": 1 },
+            { "appearance": "tinted", "value": 0 }
+          ]
+        }
+      ],
+      "shadow": { "kind": "neutral", "opacity": 0 },
+      "translucency": { "enabled": false, "value": 0 },
+      "specular": false
+    },
+    {
+      "name": "Clear and Tinted",
+      "layers": [
+        {
+          "image-name": "AppIcon-tinted.png",
+          "name": "Artwork",
+          "glass": true,
+          "opacity-specializations": [
+            { "value": 0 },
+            { "appearance": "tinted", "value": 1 }
+          ]
+        }
+      ],
+      "shadow": { "kind": "neutral", "opacity": 0 },
+      "translucency": { "enabled": false, "value": 0 },
+      "specular": false
+    }
+  ],
+  "supported-platforms": { "squares": "shared" }
+}
