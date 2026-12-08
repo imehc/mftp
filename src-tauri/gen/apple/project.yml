@@ -32,7 +32,6 @@ targets:
     sources:
       - path: Sources
       - path: Assets.xcassets
-      - path: Externals
       - path: mftp_iOS
       - path: assets
         buildPhase: resources

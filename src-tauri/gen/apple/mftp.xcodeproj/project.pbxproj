@@ -8,8 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		2EBBFFA2A1B3DB62D59E6ED6 /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 448B75A2FEB9E7CDCDB98EC5 /* libapp.a */; };
-		6A2FCB5D620124513E1EF082 /* libapp.a in Resources */ = {isa = PBXBuildFile; fileRef = 3C200511F11A39A8EBAC4C39 /* libapp.a */; };
-		7A699992B395EBE7FEAA4591 /* libapp.a in Resources */ = {isa = PBXBuildFile; fileRef = D67F84D58AB27A1438FDE0E4 /* libapp.a */; };
 		927456779190CA493B4FB93F /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DC07ACCAE311B31C2093A8A1 /* QuartzCore.framework */; };
 		9B6C310B82AE603D176545CC /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4FF653CD69494C813F6A6743 /* Security.framework */; };
 		9C9D92B7E73EDC1E7B37F81C /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5374D67E8DC6C87544016366 /* WebKit.framework */; };
@@ -152,7 +150,6 @@
 		3A91C35EFE4B22C7813463C8 /* http_request.rs */ = {isa = PBXFileReference; path = http_request.rs; sourceTree = "<group>"; };
 		3ABD8EA738B8E4FB69587018 /* shell_lifecycle.rs */ = {isa = PBXFileReference; path = shell_lifecycle.rs; sourceTree = "<group>"; };
 		3B12AAA2DD7C4373A5601B02 /* validation.rs */ = {isa = PBXFileReference; path = validation.rs; sourceTree = "<group>"; };
-		3C200511F11A39A8EBAC4C39 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		3C4306997A63746DCA283C5C /* protocol_tests.rs */ = {isa = PBXFileReference; path = protocol_tests.rs; sourceTree = "<group>"; };
 		3C5A269B85B30DD2DA1C8482 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		3C63E864BBBC23548B78DB0A /* diagnostics.rs */ = {isa = PBXFileReference; path = diagnostics.rs; sourceTree = "<group>"; };
@@ -443,7 +440,6 @@
 		D53CFB770EDB4234035FEE53 /* android.rs */ = {isa = PBXFileReference; path = android.rs; sourceTree = "<group>"; };
 		D5BB9FC45D442609333F44AE /* auth.rs */ = {isa = PBXFileReference; path = auth.rs; sourceTree = "<group>"; };
 		D6126890167A0AEE6FB2A60E /* files.rs */ = {isa = PBXFileReference; path = files.rs; sourceTree = "<group>"; };
-		D67F84D58AB27A1438FDE0E4 /* libapp.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libapp.a; sourceTree = "<group>"; };
 		D695F71E5DEDF4D3D86A2D8E /* translation_tests.rs */ = {isa = PBXFileReference; path = translation_tests.rs; sourceTree = "<group>"; };
 		D6C148A2078CF781C1B5C9D5 /* ai_native_tests.rs */ = {isa = PBXFileReference; path = ai_native_tests.rs; sourceTree = "<group>"; };
 		D7042CE7F565507273DF08A0 /* mftp_iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = mftp_iOS.entitlements; sourceTree = "<group>"; };
@@ -722,7 +718,6 @@
 				08CA93492194B986EA9852D7 /* assets */,
 				DEFEDDB5E1415506C830ADA9 /* Assets.xcassets */,
 				C3E20BF48E52CDF353B90FB0 /* LaunchScreen.storyboard */,
-				ED5C1380C9E26A4E89C08ADE /* Externals */,
 				AE446342F07E0341B81F73AA /* mftp_iOS */,
 				0E86BF61E8C960CB26F9EA19 /* Sources */,
 				B4EFECCAFDC6472B6D54B719 /* src */,
@@ -912,14 +907,6 @@
 			path = modules;
 			sourceTree = "<group>";
 		};
-		717D10C0F8B6733B191B42EF /* release */ = {
-			isa = PBXGroup;
-			children = (
-				D67F84D58AB27A1438FDE0E4 /* libapp.a */,
-			);
-			path = release;
-			sourceTree = "<group>";
-		};
 		82D211E94CFAE40DB6FE89DB /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -963,14 +950,6 @@
 				684625CF5603EDF9D2170E10 /* schema.rs */,
 			);
 			path = hosts;
-			sourceTree = "<group>";
-		};
-		8C79A351B8F10EB5C11F25E3 /* debug */ = {
-			isa = PBXGroup;
-			children = (
-				3C200511F11A39A8EBAC4C39 /* libapp.a */,
-			);
-			path = debug;
 			sourceTree = "<group>";
 		};
 		8E65C75DEAC2DF142163C9DA /* Products */ = {
@@ -1240,15 +1219,6 @@
 			path = commands;
 			sourceTree = "<group>";
 		};
-		B5DDB364034BE1A63E1E7203 /* arm64 */ = {
-			isa = PBXGroup;
-			children = (
-				8C79A351B8F10EB5C11F25E3 /* debug */,
-				717D10C0F8B6733B191B42EF /* release */,
-			);
-			path = arm64;
-			sourceTree = "<group>";
-		};
 		B8AE9A63E374CE964E920318 /* completion */ = {
 			isa = PBXGroup;
 			children = (
@@ -1434,14 +1404,6 @@
 			path = commands;
 			sourceTree = "<group>";
 		};
-		ED5C1380C9E26A4E89C08ADE /* Externals */ = {
-			isa = PBXGroup;
-			children = (
-				B5DDB364034BE1A63E1E7203 /* arm64 */,
-			);
-			path = Externals;
-			sourceTree = "<group>";
-		};
 		F0DAD6BD0E08761408B7C29A /* protocol */ = {
 			isa = PBXGroup;
 			children = (
@@ -1566,8 +1528,6 @@
 				FF6664D1360603A70972293E /* Assets.xcassets in Resources */,
 				DD4138A61CBDB20017693BE7 /* LaunchScreen.storyboard in Resources */,
 				9D384317E894FD05FDEA671E /* assets in Resources */,
-				7A699992B395EBE7FEAA4591 /* libapp.a in Resources */,
-				6A2FCB5D620124513E1EF082 /* libapp.a in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
