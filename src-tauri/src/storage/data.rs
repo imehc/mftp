@@ -23,6 +23,7 @@ impl Storage {
         let mut conn = self.conn()?;
         let tx = conn.transaction()?;
         let changed = match module {
+            AppDataModule::Music => tx.execute("DELETE FROM music_data", [])?,
             AppDataModule::Vault => tx.execute("DELETE FROM vault_entries", [])?,
             AppDataModule::Hosts => {
                 tx.execute("DELETE FROM hosts", [])? + tx.execute("DELETE FROM ssh_keys", [])?
@@ -90,6 +91,7 @@ impl Storage {
             "app_meta",
         ];
         let mut changed = tx.execute("DELETE FROM translation_history", [])?;
+        changed += tx.execute("DELETE FROM music_data", [])?;
         tx.execute("UPDATE translation_preferences SET chinese='en',english='zh-CN',save=1,generation=generation+1 WHERE id=1", [])?;
         #[cfg(desktop)]
         {
@@ -116,7 +118,7 @@ impl Storage {
                 // replay ALTER TABLE or reimport deleted legacy credentials.
                 "app_meta" => tx.execute(
                     "DELETE FROM app_meta WHERE key NOT IN (
-                        'legacy_json_migrated', 'ai_schema_version', 'todo_schema_version',
+                        'music_schema_version', 'legacy_json_migrated', 'ai_schema_version', 'todo_schema_version',
                         'activity_diagnostics_schema_version',
                         'activity_file_schema_version', 'mcp_schema_version', 'translation_schema_version'
                     )",

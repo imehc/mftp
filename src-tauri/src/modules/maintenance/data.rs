@@ -14,6 +14,7 @@ use super::participants;
 fn participants_for(module: AppDataModule) -> &'static [&'static str] {
     match module {
         AppDataModule::Hosts => &[participants::SSH],
+        AppDataModule::Music => &[participants::MUSIC],
         AppDataModule::Poetry => &[participants::POETRY],
         // The LAN HTTP hot path writes through the shared file writer; drain it
         // before clearing so no request can append into the cleared generation.
@@ -57,7 +58,8 @@ pub async fn app_data_clear(
         AppDataModule::Vault
         | AppDataModule::Hosts
         | AppDataModule::Todo
-        | AppDataModule::ActivityLogs => {
+        | AppDataModule::ActivityLogs
+        | AppDataModule::Music => {
             run_blocking(move || {
                 let _maintenance = maintenance;
                 let _ssh_maintenance = ssh_maintenance;

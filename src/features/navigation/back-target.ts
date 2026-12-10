@@ -10,6 +10,7 @@ export function fallbackBackLink(
   search: Record<string, unknown>,
 ) {
   const path = pathname.replace(/\/+$/, "") || "/";
+  if (path.startsWith("/music/")) return linkOptions({ to: "/music" });
   if (path === "/activity") return activityBackLink(search);
   if (path === "/library" || path.startsWith("/library/"))
     return poetryBackLink(path, search);

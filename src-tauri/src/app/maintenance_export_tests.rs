@@ -74,6 +74,7 @@ impl Fixture {
         );
         let diagnostics = Arc::new(crate::core::diagnostics::Diagnostics::default());
         let state = AppServices {
+            music: Arc::new(crate::modules::music::MusicService::default()),
             #[cfg(target_os = "macos")]
             agent_sessions: Arc::new(crate::modules::agent_sessions::AgentSessionService::new(
                 root.join("isolated-home"),

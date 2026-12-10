@@ -113,6 +113,10 @@ impl Storage {
             )?,
         );
         Ok(AppDataUsage {
+            music_bytes: query_bytes(
+                &conn,
+                "SELECT COALESCE(SUM(LENGTH(CAST(value AS BLOB))),0) FROM music_data",
+            )?,
             vault_bytes,
             hosts_bytes,
             todo_bytes,

@@ -1,0 +1,242 @@
+import AVFoundation
+import UIKit
+import MediaPlayer
+import Tauri
+
+private struct Track: Decodable {
+    let title: String
+    let creator: String
+    let durationSeconds: Double
+}
+
+private struct Stream: Decodable {
+    let url: String
+    let backups: [String]
+}
+
+private struct Load: Decodable {
+    let generation: UInt32
+    let track: Track
+    let stream: Stream
+    let position: Double
+    let volume: Float
+    let playing: Bool
+    let events: Channel
+}
+
+private struct Control: Decodable {
+    struct Action: Decodable { let type: String; let value: Double? }
+    let action: Action
+}
+
+/// The retained AVPlayer and Rust channel outlive the WebView's JS execution.
+final class NativeMusicPlugin: Plugin {
+    private let player = AVPlayer()
+    private var events: Channel?
+    private var generation: UInt32 = 0
+    private var revision: UInt32 = 0
+    private var track: Track?
+    private var urls: [String] = []
+    private var mirror = 0
+    private var expectedPlaying = false
+    private var observations: [NSKeyValueObservation] = []
+    private var notifications: [NSObjectProtocol] = []
+    private var remotes: [(MPRemoteCommand, Any)] = []
+    private var timer: Any?
+    private var transitionTask: UIBackgroundTaskIdentifier = .invalid
+
+    @objc public func load(_ invoke: Invoke) throws {
+        let args = try invoke.parseArgs(Load.self)
+        DispatchQueue.main.async { [self] in
+            do {
+                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+                try AVAudioSession.sharedInstance().setActive(true)
+                installControls()
+                generation = args.generation
+                events = args.events
+                track = args.track
+                urls = Array(([args.stream.url] + args.stream.backups).prefix(5))
+                mirror = 0
+                player.volume = args.volume
+                expectedPlaying = args.playing
+                open(position: args.position)
+                invoke.resolve()
+            } catch { invoke.reject("Music audio session unavailable") }
+        }
+    }
+
+    private func open(position: Double) {
+        revision &+= 1
+        let attempt = revision
+        observations.removeAll()
+        notifications.forEach { NotificationCenter.default.removeObserver($0) }
+        notifications.removeAll()
+        player.pause()
+        guard mirror < urls.count, let url = URL(string: urls[mirror]), url.scheme == "https" else { emit("error"); return }
+        // AVFoundation performs bounded byte-range streaming and keeps the audio
+        // asset independent of the WebView; no video item or video layer is used.
+        let asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": [
+            "Referer": "https://www.bilibili.com/",
+            "User-Agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36"
+        ]])
+        let item = AVPlayerItem(asset: asset)
+        observations.append(item.observe(\.status, options: [.new]) { [weak self] item, _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.revision == attempt else { return }
+                if item.status == .readyToPlay {
+                    self.player.seek(to: CMTime(seconds: max(0, position), preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+                        DispatchQueue.main.async {
+                            guard let self = self, self.revision == attempt else { return }
+                            if self.expectedPlaying { self.player.play() }
+                            self.endTransition()
+                            self.emitState()
+                        }
+                    }
+                } else if item.status == .failed {
+                    if self.mirror + 1 < self.urls.count { self.mirror += 1; self.open(position: position) }
+                    else { self.emit("error") }
+                }
+            }
+        })
+        let center = NotificationCenter.default
+        notifications.append(center.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in
+            guard let self = self, self.revision == attempt else { return }
+            self.beginTransition()
+            self.emit("ended")
+        })
+        notifications.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            guard let self = self, let value = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  value == AVAudioSession.InterruptionType.began.rawValue else { return }
+            self.expectedPlaying = false
+            self.player.pause()
+            self.action("pause")
+        })
+        notifications.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
+            guard let self = self, let reason = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+            self.expectedPlaying = false
+            self.player.pause()
+            self.action("pause")
+        })
+        player.replaceCurrentItem(with: item)
+        updateNowPlaying()
+    }
+
+    @objc public func control(_ invoke: Invoke) throws {
+        let args = try invoke.parseArgs(Control.self)
+        DispatchQueue.main.async { [self] in
+            switch args.action.type {
+            case "play": expectedPlaying = true; player.play()
+            case "pause": expectedPlaying = false; player.pause()
+            case "stop", "clear": stop()
+            case "seek": player.seek(to: CMTime(seconds: max(0, args.action.value ?? 0), preferredTimescale: 600))
+            case "volume": player.volume = Float(min(1, max(0, args.action.value ?? 1)))
+            default: break
+            }
+            emitState()
+            invoke.resolve()
+        }
+    }
+
+    private func beginTransition() {
+        guard transitionTask == .invalid else { return }
+        transitionTask = UIApplication.shared.beginBackgroundTask(withName: "Music next song") { [weak self] in
+            self?.endTransition()
+        }
+    }
+
+    private func endTransition() {
+        guard transitionTask != .invalid else { return }
+        let task = transitionTask
+        transitionTask = .invalid
+        UIApplication.shared.endBackgroundTask(task)
+    }
+
+    private func action(_ type: String, value: Double? = nil) {
+        if type == "next" || type == "previous" { beginTransition() }
+        var action: [String: Any] = ["type": type]
+        if let value = value { action["value"] = value }
+        let data: [String: Any] = ["generation": generation, "event": "action", "action": action]
+        events?.send(data.mapValues { Optional($0) })
+    }
+
+    private func installControls() {
+        guard remotes.isEmpty else { return }
+        let center = MPRemoteCommandCenter.shared()
+        for (command, type) in [(center.playCommand, "play"), (center.pauseCommand, "pause"),
+                                (center.nextTrackCommand, "next"), (center.previousTrackCommand, "previous"),
+                                (center.stopCommand, "stop")] {
+            command.isEnabled = true
+            let target = command.addTarget { [weak self] _ in
+                DispatchQueue.main.async { self?.action(type) }
+                return .success
+            }
+            remotes.append((command, target))
+        }
+        let seek = center.changePlaybackPositionCommand
+        seek.isEnabled = true
+        let target = seek.addTarget { [weak self] event in
+            guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
+            DispatchQueue.main.async { self?.action("seek", value: event.positionTime) }
+            return .success
+        }
+        remotes.append((seek, target))
+        timer = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main) { [weak self] _ in self?.emitState() }
+    }
+
+    private func emitState() {
+        guard player.currentItem?.status == .readyToPlay else { return }
+        emit(player.rate > 0 ? "playing" : "paused")
+        updateNowPlaying()
+    }
+
+    private func emit(_ event: String) {
+        if event == "error" { endTransition() }
+        let raw = player.currentTime().seconds
+        let duration = player.currentItem?.duration.seconds ?? 0
+        let data: [String: Any] = ["generation": generation, "event": event,
+            "position": raw.isFinite ? max(0, raw) : 0,
+            "duration": duration.isFinite && duration > 0 ? duration : track?.durationSeconds ?? 0]
+        events?.send(data.mapValues { Optional($0) })
+    }
+
+    private func updateNowPlaying() {
+        guard let track = track else { return }
+        let position = player.currentTime().seconds
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+            MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: track.creator,
+            MPMediaItemPropertyPlaybackDuration: track.durationSeconds,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: position.isFinite ? position : 0,
+            MPNowPlayingInfoPropertyPlaybackRate: player.rate
+        ]
+    }
+
+    private func stop() {
+        revision &+= 1
+        expectedPlaying = false
+        observations.removeAll()
+        notifications.forEach { NotificationCenter.default.removeObserver($0) }
+        notifications.removeAll()
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+        urls.removeAll()
+        track = nil
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+    }
+
+    @objc public func shutdown(_ invoke: Invoke) {
+        DispatchQueue.main.async { [self] in
+            stop()
+            endTransition()
+            if let timer = timer { player.removeTimeObserver(timer); self.timer = nil }
+            remotes.forEach { $0.0.removeTarget($0.1) }
+            remotes.removeAll()
+            events = nil
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            invoke.resolve()
+        }
+    }
+}
+
+@_cdecl("init_plugin_native_music")
+func initPluginNativeMusic() -> Plugin { NativeMusicPlugin() }

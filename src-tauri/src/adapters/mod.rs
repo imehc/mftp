@@ -5,3 +5,5 @@ mod android_tls;
 pub(crate) mod room_events;
 pub(crate) mod speech;
 pub(crate) mod ssh;
+
+pub(crate) mod music;

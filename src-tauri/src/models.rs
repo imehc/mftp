@@ -45,6 +45,7 @@ pub struct ActivityLog {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum ExportSection {
+    Music,
     Vault,
     Hosts,
     Todo,
@@ -55,6 +56,7 @@ pub enum ExportSection {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum AppDataModule {
+    Music,
     Vault,
     Hosts,
     Todo,
@@ -67,6 +69,7 @@ pub enum AppDataModule {
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AppDataUsage {
+    pub music_bytes: u64,
     pub vault_bytes: u64,
     pub hosts_bytes: u64,
     pub todo_bytes: u64,

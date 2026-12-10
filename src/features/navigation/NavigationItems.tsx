@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { linkOptions } from "@tanstack/react-router";
-import { BookOpen, Gamepad2, LayoutGrid, Settings } from "lucide-react";
+import { BookOpen, Gamepad2, LayoutGrid, Music2, Settings } from "lucide-react";
 
 import {
   availableHomeEntries,
@@ -10,7 +10,12 @@ import {
 } from "~/features/home/entries";
 import type { HomeEntryVisibility } from "~/store/settings";
 
-const icons = { tools: LayoutGrid, library: BookOpen, games: Gamepad2 };
+const icons = {
+  tools: LayoutGrid,
+  library: BookOpen,
+  music: Music2,
+  games: Gamepad2,
+};
 
 /** 先按平台和可见性筛选，再决定分类直达还是展示已有首页分类。 */
 export function navigationItems(

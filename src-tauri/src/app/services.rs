@@ -47,6 +47,7 @@ pub struct AppServices {
     pub poetry: Arc<PoetryLibrary>,
     pub(crate) translation: Arc<crate::modules::translation::TranslationService>,
     pub(crate) speech: Arc<crate::modules::speech::SpeechService>,
+    pub(crate) music: Arc<crate::modules::music::MusicService>,
     pub(crate) executor: Executor,
     pub(crate) lifecycle: Arc<Lifecycle>,
 }
@@ -193,7 +194,19 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
             }
         });
     }
+    let music = lifecycle.install(
+        participants::MUSIC,
+        crate::modules::music::MusicService::install(
+            app,
+            storage.clone(),
+            operations.clone(),
+            diagnostics.clone(),
+        )?,
+        crate::modules::music::MusicService::shutdown,
+        crate::modules::music::MusicService::is_busy,
+    );
     let services = AppServices {
+        music,
         #[cfg(target_os = "macos")]
         agent_sessions,
         translation,

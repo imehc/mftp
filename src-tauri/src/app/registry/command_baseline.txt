@@ -191,3 +191,11 @@ macos agent_session_detail
 macos agent_sessions_cancel
 macos agent_session_image
 macos agent_sessions_storage
+common music_search
+common music_recommendations
+common music_parts
+common music_library
+common music_library_update
+common music_snapshot
+common music_control
+common music_enqueue

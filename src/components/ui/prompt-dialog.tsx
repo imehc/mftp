@@ -21,6 +21,7 @@ interface Props {
   placeholder?: string;
   initialValue?: string;
   confirmText?: string;
+  busy?: boolean;
   /** 返回错误文案；null 表示通过。用于把名称规则放到表单层就近提示。 */
   validate?: (value: string) => string | null;
   onOpenChange: (open: boolean) => void;
@@ -34,6 +35,7 @@ export default function PromptDialog({
   placeholder,
   initialValue = "",
   confirmText,
+  busy = false,
   validate,
   onOpenChange,
   onConfirm,
@@ -68,7 +70,12 @@ export default function PromptDialog({
       });
   }, [form, open, initialValue]);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        if (!busy) onOpenChange(value);
+      }}
+    >
       <DialogContent
         className="ui-density-adaptive max-w-sm"
         showCloseButton={false}
@@ -90,6 +97,7 @@ export default function PromptDialog({
               return (
                 <Field data-invalid={!!error}>
                   <Input
+                    disabled={busy}
                     id={inputId}
                     autoFocus
                     aria-label={placeholder ?? title}
@@ -109,11 +117,14 @@ export default function PromptDialog({
             <Button
               type="button"
               variant="ghost"
+              disabled={busy}
               onClick={() => onOpenChange(false)}
             >
               <Trans>取消</Trans>
             </Button>
-            <Button type="submit">{confirmText ?? t`确定`}</Button>
+            <Button type="submit" disabled={busy}>
+              {confirmText ?? t`确定`}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

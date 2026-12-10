@@ -26,6 +26,10 @@ pub async fn speech_start(
     request: SpeechRequest,
 ) -> AppResult<SpeechSnapshot> {
     super::validate(&request)?;
+    state
+        .music
+        .action(crate::modules::music::model::MusicAction::Pause)
+        .await?;
     let speech_state = Arc::clone(&state.speech);
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     let session_id = request.session_id.clone();

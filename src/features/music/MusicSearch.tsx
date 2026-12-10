@@ -1,0 +1,66 @@
+import { useLingui } from "@lingui/react/macro";
+import { ArrowRight, Search, X } from "lucide-react";
+
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "~/components/ui/input-group";
+
+export default function MusicSearch({
+  value,
+  change,
+  submit,
+}: {
+  value: string;
+  change: (value: string) => void;
+  submit: (keyword: string) => void;
+}) {
+  const { t } = useLingui();
+  return (
+    <form
+      role="search"
+      className="min-w-0 flex-1 lg:max-w-xl"
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit(value.trim());
+      }}
+    >
+      <InputGroup>
+        <InputGroupAddon>
+          <Search aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput
+          value={value}
+          maxLength={100}
+          onChange={(event) => change(event.target.value)}
+          placeholder={t({ message: "搜索歌曲", comment: "音乐搜索输入提示" })}
+          aria-label={t({ message: "搜索歌曲" })}
+        />
+        <InputGroupAddon align="inline-end">
+          {value ? (
+            <InputGroupButton
+              size="icon-xs"
+              aria-label={t({ message: "清除搜索" })}
+              onClick={() => {
+                change("");
+                submit("");
+              }}
+            >
+              <X />
+            </InputGroupButton>
+          ) : null}
+          <InputGroupButton
+            type="submit"
+            size="icon-xs"
+            disabled={!value.trim()}
+            aria-label={t({ message: "搜索" })}
+          >
+            <ArrowRight />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  );
+}

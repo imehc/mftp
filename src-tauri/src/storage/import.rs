@@ -373,6 +373,11 @@ impl Storage {
                 continue; // Unknown sections from newer versions are skipped.
             };
             let counts = match section {
+                crate::models::ExportSection::Music => {
+                    let (inserted, updated) =
+                        crate::modules::music::repository::import(&tx, value, mode)?;
+                    Counts { inserted, updated }
+                }
                 crate::models::ExportSection::Vault => import_vault(&tx, value, mode)?,
                 crate::models::ExportSection::Hosts => import_hosts(&tx, value, mode)?,
                 crate::models::ExportSection::Todo => import_todo(&tx, value, mode)?,

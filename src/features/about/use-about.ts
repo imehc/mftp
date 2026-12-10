@@ -58,6 +58,10 @@ export function useAbout() {
     generation = useRef(0),
     writing = useRef(false);
   const moduleTitles: Record<AppDataModule, string> = {
+    music: t({
+      message: "音乐资料",
+      comment: "音乐本地收藏、歌单和历史数据模块",
+    }),
     vault: t`密码本`,
     hosts: t`主机和密钥`,
     todo: t`待办`,
@@ -68,6 +72,7 @@ export function useAbout() {
   };
   const moduleBytes: Record<AppDataModule, number> | null = usage
     ? {
+        music: usage.musicBytes,
         vault: usage.vaultBytes,
         hosts: usage.hostsBytes,
         todo: usage.todoBytes,

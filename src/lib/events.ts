@@ -113,3 +113,32 @@ export async function listenTranslationEvent(
   const { listen } = await import("@tauri-apps/api/event");
   return listen(name, receive);
 }
+
+/** 音乐会话与进度由进程级原生服务推送，队列只在结构变化时发送。 */
+export async function listenMusic(
+  receive: (snapshot: import("~/bindings").MusicSnapshot) => void,
+  progress: (event: import("~/bindings").MusicProgress) => void,
+  library: () => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  const listeners: (() => void)[] = [];
+  try {
+    listeners.push(
+      await listen<import("~/bindings").MusicSnapshot>(
+        "music://state",
+        (event) => receive(event.payload),
+      ),
+    );
+    listeners.push(
+      await listen<import("~/bindings").MusicProgress>(
+        "music://progress",
+        (event) => progress(event.payload),
+      ),
+    );
+    listeners.push(await listen("music://library", library));
+    return () => listeners.forEach((unlisten) => unlisten());
+  } catch (error) {
+    listeners.forEach((unlisten) => unlisten());
+    throw error;
+  }
+}

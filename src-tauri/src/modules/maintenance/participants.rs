@@ -23,3 +23,5 @@ pub(crate) const AI: &str = "ai";
 pub(crate) fn busy_error(participant: &'static str) -> AppError {
     AppError::custom(CustomErrorCode::AppDataBusy).with_arg("participant", participant)
 }
+
+pub(crate) const MUSIC: &str = "music";

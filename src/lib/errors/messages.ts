@@ -279,6 +279,10 @@ export const dataBusyParticipantNames: Record<string, MessageDescriptor> = {
     comment: "阻止数据清理或退出排空的在途 AI 任务名称。",
   }),
   ssh: msg`SSH 连接`,
+  music: msg({
+    message: "音乐播放队列",
+    comment: "清理音乐或重置前需要清空的音乐会话",
+  }),
   poetry: msg`诗词库同步`,
   translation: msg`离线翻译`,
   lan_transfer: msg`局域网服务`,
@@ -293,6 +297,7 @@ export const dataBusyParticipantNames: Record<string, MessageDescriptor> = {
 // appdata:section_invalid 的 section 参数是备份文件的稳定英文节名
 // （见 storage/export.rs 的 section_key），展示前在本目录翻译为节名称。
 export const appDataSectionNames: Record<string, MessageDescriptor> = {
+  music: msg({ message: "音乐资料", comment: "备份文件中的收藏、歌单与历史" }),
   vault: msg`密码库`,
   hosts: msg`主机`,
   todo: msg`待办`,
@@ -304,6 +309,46 @@ export const appDataSectionNames: Record<string, MessageDescriptor> = {
 // 渲染时本地化。只有确实无法从后端拿到错误、又需要向用户解释的时序
 // （如终端打开前连接被关闭）才在这里登记。
 export const frontendErrorMessages = {
+  "music:invalid": msg({
+    message: "音乐操作无效或已达到容量上限",
+    comment: "音乐队列、收藏或歌单的输入校验失败",
+  }),
+  "music:schema": msg({
+    message: "音乐资料版本不兼容，请更新应用",
+    comment: "本地音乐数据库迁移版本不支持",
+  }),
+  "music:response": msg({
+    message: "音源返回的数据无效，请稍后重试",
+    comment: "音乐来源 API 响应异常",
+  }),
+  "music:http": msg({
+    message: "音源服务暂时不可用，请稍后重试",
+    comment: "音乐来源 HTTP 请求失败",
+  }),
+  "music:source": msg({
+    message: "B站暂时拒绝了请求，内容可能已下架或请求过于频繁，请稍后重试",
+    comment: "匿名 B站 API 返回非零状态码",
+  }),
+  "music:network": msg({
+    message: "无法连接音源，请检查网络后重试",
+    comment: "音乐来源请求网络错误",
+  }),
+  "music:unavailable": msg({
+    message: "这首歌曲暂时无法播放",
+    comment: "B站视频没有可匿名播放的独立 AAC 音轨",
+  }),
+  "music:stream": msg({
+    message: "播放中断，请重试",
+    comment: "音乐音频流读取失败",
+  }),
+  "music:cancelled": msg({
+    message: "播放已取消",
+    comment: "切歌或停止取消旧音轨",
+  }),
+  "music:player": msg({
+    message: "暂时无法播放，请检查音频输出后重试",
+    comment: "原生音乐播放器或音频设备错误",
+  }),
   "chess:ai": msg`电脑走棋失败，请重新开始或恢复对局后重试。`,
   "chess:render": msg`无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。`,
   "games:checkpoint_read": msg`无法读取对局存档，请重试。原存档未被删除。`,

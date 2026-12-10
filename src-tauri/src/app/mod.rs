@@ -44,6 +44,8 @@ pub(crate) fn run() -> AppResult<()> {
         .plugin(tauri_plugin_process::init());
     #[cfg(target_os = "ios")]
     let app = app.plugin(tauri_plugin_native_navigation::init());
+    #[cfg(mobile)]
+    let app = app.plugin(tauri_plugin_native_music::init());
     #[cfg(desktop)]
     let app = app
         .plugin(

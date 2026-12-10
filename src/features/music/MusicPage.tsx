@@ -1,0 +1,202 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Headphones, Play, RefreshCw } from "lucide-react";
+import { useState } from "react";
+
+import AppPageLayout from "~/components/AppPageLayout";
+import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
+import { Button } from "~/components/ui/button";
+import { Spinner } from "~/components/ui/spinner";
+
+import LibraryPanel from "./LibraryPanel";
+import MusicHighlights from "./MusicHighlights";
+import MusicNavigation from "./MusicNavigation";
+import { MusicEmpty, MusicError } from "./MusicNotice";
+import MusicSearch from "./MusicSearch";
+import { libraryQuery, recommendationsQuery, searchQuery } from "./queries";
+import { enqueueMusic, uniqueTracks, useMusicSession } from "./session";
+import TrackList from "./TrackList";
+import { useMusicActions } from "./use-music-actions";
+
+export default function MusicPage() {
+  const { t } = useLingui();
+  const [section, setSection] = useState("discover");
+  const [keyword, setKeyword] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const snapshot = useMusicSession((state) => state.snapshot);
+  const current = snapshot.queue.find(
+    (entry) => entry.id === snapshot.currentId,
+  )?.track;
+  const library = useQuery(libraryQuery());
+  const discovery = !keyword && section === "discover";
+  const recommended = useQuery({
+    ...recommendationsQuery(null),
+    enabled: discovery,
+  });
+  const related = useQuery({
+    ...recommendationsQuery(current?.videoId ?? null),
+    enabled: discovery && !!current,
+  });
+  const search = useInfiniteQuery({
+    ...searchQuery(keyword),
+    enabled: !!keyword,
+  });
+  const actions = useMusicActions();
+  const tracks = uniqueTracks(
+    keyword
+      ? (search.data?.pages.flatMap((page) => page.tracks) ?? [])
+      : (recommended.data?.tracks ?? []),
+  );
+  const reading = keyword ? search : recommended;
+  const active = keyword ? "" : section;
+  const navigation = {
+    active,
+    playlists: library.data?.playlists ?? [],
+    select: (id: string) => {
+      setSection(id);
+      setKeyword("");
+      setSearchInput("");
+    },
+  };
+
+  return (
+    <AppPageLayout
+      title={<Trans>音乐</Trans>}
+      scroll="content"
+      width="full"
+      contentDensity="compact"
+      actions={
+        <Button variant="ghost" size="icon-sm" asChild>
+          <Link to="/music/player" aria-label={t({ message: "打开播放器" })}>
+            <Headphones />
+          </Link>
+        </Button>
+      }
+    >
+      <div className="flex min-h-0 flex-1 gap-4 lg:gap-6">
+        <MusicNavigation {...navigation} />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+          <div className="flex items-center gap-2">
+            <MusicSearch
+              value={searchInput}
+              change={setSearchInput}
+              submit={setKeyword}
+            />
+            <MusicNavigation {...navigation} mobile />
+          </div>
+          {discovery || keyword ? (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h2 className="truncate text-sm font-semibold">
+                    {keyword ? (
+                      <Trans>搜索结果</Trans>
+                    ) : (
+                      <Trans>发现音乐</Trans>
+                    )}
+                  </h2>
+                  {keyword ? (
+                    <p className="app-description truncate">{keyword}</p>
+                  ) : null}
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  {tracks.length ? (
+                    <Button
+                      variant="outline"
+                      disabled={actions.busy}
+                      onClick={() =>
+                        void actions.run(() => enqueueMusic(tracks, "replace"))
+                      }
+                    >
+                      <Play data-icon="inline-start" />
+                      <Trans>播放全部</Trans>
+                    </Button>
+                  ) : null}
+                  {!keyword ? (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t({ message: "刷新推荐" })}
+                      disabled={reading.isFetching}
+                      onClick={() => void recommended.refetch()}
+                    >
+                      <RefreshCw />
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              {reading.error && !search.isFetchNextPageError ? (
+                <MusicError
+                  error={reading.error}
+                  busy={reading.isFetching}
+                  retry={() => void reading.refetch()}
+                />
+              ) : null}
+              {reading.isLoading ? (
+                <div
+                  role="status"
+                  className="flex flex-1 items-center justify-center"
+                >
+                  <Spinner />
+                  <span className="sr-only">
+                    <Trans>正在加载</Trans>
+                  </span>
+                </div>
+              ) : tracks.length ? (
+                <TrackList
+                  key={keyword || "discover"}
+                  identity={keyword || "discover"}
+                  tracks={discovery ? tracks.slice(6) : tracks}
+                  header={
+                    discovery ? (
+                      <MusicHighlights
+                        tracks={tracks.slice(0, 6)}
+                        related={related.data?.tracks}
+                      />
+                    ) : undefined
+                  }
+                  footer={
+                    keyword ? (
+                      <>
+                        <ScrollLoadTrigger
+                          enabled={
+                            !!search.hasNextPage &&
+                            !search.isFetching &&
+                            !search.isError
+                          }
+                          cursor={keyword + ":" + search.data?.pages.length}
+                          onLoadMore={() => void search.fetchNextPage()}
+                        />
+                        {search.isFetchingNextPage ? (
+                          <div className="flex justify-center p-3">
+                            <Spinner />
+                          </div>
+                        ) : null}
+                        {search.isFetchNextPageError ? (
+                          <MusicError
+                            error={search.error}
+                            retry={() => void search.fetchNextPage()}
+                          />
+                        ) : null}
+                      </>
+                    ) : undefined
+                  }
+                />
+              ) : !reading.error ? (
+                <MusicEmpty search={!!keyword} />
+              ) : null}
+            </>
+          ) : (
+            <LibraryPanel
+              key={section}
+              selected={section}
+              history={section === "recent"}
+              read={library}
+            />
+          )}
+        </div>
+      </div>
+    </AppPageLayout>
+  );
+}

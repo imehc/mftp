@@ -1,0 +1,170 @@
+package com.imehc.music
+
+import android.content.Intent
+import android.os.Binder
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
+import app.tauri.plugin.Channel
+import app.tauri.plugin.JSObject
+
+@androidx.media3.common.util.UnstableApi
+class MusicPlaybackService : MediaSessionService() {
+    inner class LocalBinder : Binder() { val service get() = this@MusicPlaybackService }
+    private val binder = LocalBinder()
+    private var player: ExoPlayer? = null
+    private var session: MediaSession? = null
+    private var events: Channel? = null
+    private var generation = 0L
+    private var revision = 0L
+    private var playbackListener: Player.Listener? = null
+    private var mirrors: List<String> = emptyList()
+    private var mirror = 0
+    private var title = ""
+    private var creator = ""
+    private var expectedDuration = 0.0
+    private val main = Handler(Looper.getMainLooper())
+    private val ticker = object : Runnable {
+        override fun run() { emitState(); main.postDelayed(this, 500) }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? =
+        if (intent?.action == null) binder else super.onBind(intent)
+
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+
+    private fun action(type: String) {
+        events?.send(JSObject().put("event", "action").put("generation", generation)
+            .put("action", JSObject().put("type", type)))
+    }
+
+    private fun preparePlayer() {
+        if (player != null) return
+        val http = DefaultHttpDataSource.Factory()
+            .setUserAgent("Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36")
+            .setDefaultRequestProperties(mapOf("Referer" to "https://www.bilibili.com/"))
+            .setConnectTimeoutMs(6000).setReadTimeoutMs(12000)
+        val native = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
+        native.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
+        native.setHandleAudioBecomingNoisy(true)
+        native.setWakeMode(C.WAKE_MODE_LOCAL)
+        player = native
+        val forwarding = object : ForwardingPlayer(native) {
+            override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon()
+                .add(Player.COMMAND_SEEK_TO_NEXT).add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                .add(Player.COMMAND_SEEK_TO_PREVIOUS).add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM).build()
+            override fun isCommandAvailable(command: Int): Boolean = availableCommands.contains(command)
+            override fun seekToNext() { action("next") }
+            override fun seekToNextMediaItem() { action("next") }
+            override fun seekToPrevious() { action("previous") }
+            override fun seekToPreviousMediaItem() { action("previous") }
+            override fun play() { action("play") }
+            override fun pause() { action("pause") }
+            override fun stop() { action("stop") }
+        }
+        session = MediaSession.Builder(this, forwarding).build()
+        main.post(ticker)
+    }
+
+    fun load(args: LoadArgs) {
+        preparePlayer()
+        generation = args.generation
+        events = args.events
+        mirrors = (listOf(args.stream.url) + args.stream.backups).take(5)
+        mirror = 0
+        title = args.track.title
+        creator = args.track.creator
+        expectedDuration = args.track.durationSeconds
+        player?.volume = args.volume
+        player?.playWhenReady = args.playing
+        open((args.position * 1000).toLong())
+    }
+
+    private fun open(position: Long) {
+        val native = player ?: return
+        playbackListener?.let { native.removeListener(it) }
+        val attempt = ++revision
+        val loadedGeneration = generation
+        val listener = object : Player.Listener {
+            private fun current() = revision == attempt && generation == loadedGeneration
+            override fun onPlaybackStateChanged(state: Int) {
+                if (!current()) return
+                if (state == Player.STATE_ENDED) emit("ended") else emitState()
+            }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { if (current()) emitState() }
+            override fun onPlayWhenReadyChanged(ready: Boolean, reason: Int) {
+                if (current() && !ready && reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) action("pause")
+            }
+            override fun onPlayerError(error: PlaybackException) {
+                if (!current()) return
+                if (mirror + 1 < mirrors.size) {
+                    val resume = native.currentPosition
+                    mirror++
+                    open(resume)
+                } else emit("error")
+            }
+        }
+        playbackListener = listener
+        native.addListener(listener)
+        val item = MediaItem.Builder().setUri(mirrors[mirror])
+            .setMediaId("$loadedGeneration:$attempt")
+            .setMimeType("audio/mp4")
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(creator).build()).build()
+        player?.setMediaItem(item, position)
+        player?.prepare()
+    }
+
+    fun control(action: MusicAction) {
+        when (action.type) {
+            "play" -> player?.play()
+            "pause" -> player?.pause()
+            "stop", "clear" -> {
+                revision++
+                playbackListener?.let { player?.removeListener(it) }
+                playbackListener = null
+                player?.stop(); player?.clearMediaItems(); generation++
+            }
+            "seek" -> player?.seekTo(((action.value ?: 0.0) * 1000).toLong())
+            "volume" -> player?.volume = (action.value ?: 1.0).toFloat().coerceIn(0f, 1f)
+        }
+        emitState()
+    }
+
+    private fun emitState() {
+        val native = player ?: return
+        if (native.playbackState == Player.STATE_READY) emit(if (native.isPlaying) "playing" else "paused")
+    }
+
+    private fun emit(event: String) {
+        val native = player ?: return
+        events?.send(JSObject().put("generation", generation).put("event", event)
+            .put("position", native.currentPosition.coerceAtLeast(0) / 1000.0)
+            .put("duration", if (native.duration > 0) native.duration / 1000.0 else expectedDuration))
+    }
+
+    fun releasePlayback() {
+        generation++
+        revision++
+        playbackListener = null
+        main.removeCallbacks(ticker)
+        events = null
+        session?.release(); session = null
+        player?.release(); player = null
+    }
+
+    override fun onDestroy() { releasePlayback(); super.onDestroy() }
+}
