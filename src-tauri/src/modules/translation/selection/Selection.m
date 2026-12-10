@@ -69,8 +69,7 @@ static BOOL secure(AXUIElementRef element) {
       isEqual:(__bridge NSString *)kAXSecureTextFieldSubrole];
 }
 
-static BOOL textRole(AXUIElementRef element) {
-  id role = attribute(element, kAXRoleAttribute);
+static BOOL textRole(id role) {
   return [@[(__bridge NSString *)kAXStaticTextRole,
             (__bridge NSString *)kAXTextFieldRole,
             (__bridge NSString *)kAXTextAreaRole,
@@ -88,7 +87,7 @@ typedef enum { ReadUnknown, ReadEmpty, ReadCopyable, ReadText, ReadOversized } R
 
 // A positive text range is evidence for copying; a role or a drag alone is not.
 static id copyRange(AXUIElementRef element) {
-  if (!element || secure(element) || !textRole(element))
+  if (!element || secure(element) || !textRole(attribute(element, kAXRoleAttribute)))
     return nil;
   id range = attribute(element, kAXSelectedTextRangeAttribute);
   CFRange bounds;
@@ -156,6 +155,9 @@ static BOOL selectionContainsOrigin(AXUIElementRef element, CGPoint point) {
          CGRectContainsPoint(CGRectInset(bounds, -3, -3), point);
 }
 
+#import "WebSelection.h"
+static MFTPWebPress *mousePress;
+
 // Chromium builds its renderer AX tree asynchronously. Balance the request
 // once per foreground session on the serial AX reader.
 static AXUIElementRef chromiumApp;
@@ -206,24 +208,42 @@ static void updateBrowser(void) {
   });
 }
 
-static NSString *readSelection(pid_t pid, CGPoint origin, BOOL keyboard,
+static NSString *readSelection(pid_t pid, SelectionInput input, MFTPWebPress *before,
                                ReadStatus *status, id *copySource) {
   *status = ReadUnknown;
   *copySource = nil;
+  BOOL keyboard = input.kind == SelectByKeyboard;
   AXUIElementRef app = AXUIElementCreateApplication(pid);
+  if (!app)
+    return nil;
   AXUIElementSetMessagingTimeout(app, 0.15);
   AXUIElementRef hit = NULL;
   if (!keyboard)
-    AXUIElementCopyElementAtPosition(app, origin.x, origin.y, &hit);
+    AXUIElementCopyElementAtPosition(app, input.origin.x, input.origin.y, &hit);
   id focused = attribute(app, kAXFocusedUIElementAttribute);
   CFRelease(app);
   id node = keyboard ? focused : CFBridgingRelease(hit);
   if (focused)
     AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)focused, 0.15);
-  BOOL keyboardDocument = keyboard &&
-      [attribute((__bridge AXUIElementRef)node, kAXRoleAttribute) isEqual:@"AXWebArea"];
-  if (secure((__bridge AXUIElementRef)focused) ||
-      (node && !textRole((__bridge AXUIElementRef)node) && !keyboardDocument)) {
+  if (secure((__bridge AXUIElementRef)focused)) {
+    *status = ReadEmpty;
+    return nil;
+  }
+  AXUIElementRef initial = (__bridge AXUIElementRef)node;
+  if (initial)
+    AXUIElementSetMessagingTimeout(initial, 0.15);
+  id role = attribute(initial, kAXRoleAttribute);
+  if ([role isEqual:@"AXWebArea"]) {
+    if (!keyboard) {
+      NSString *text = readWebSelection(initial, input, before, status);
+      if ((*status == ReadText || *status == ReadOversized) &&
+          !webReleaseInDocument(pid, initial, input.end)) {
+        *status = ReadEmpty;
+        return nil;
+      }
+      return text;
+    }
+  } else if (node && !textRole(role)) {
     *status = ReadEmpty;
     return nil;
   }
@@ -246,7 +266,7 @@ static NSString *readSelection(pid_t pid, CGPoint origin, BOOL keyboard,
     NSString *text = selectedText(element, &next);
     // A document can retain a selection while an unrelated object is dragged.
     if (!keyboard && (next == ReadText || next == ReadOversized || next == ReadCopyable) &&
-        !selectionContainsOrigin(element, origin)) {
+        !selectionContainsOrigin(element, input.origin)) {
       *status = ReadEmpty;
       continue;
     }
@@ -396,6 +416,7 @@ static NSString *copySelection(pid_t pid, id source, BOOL *oversized, unsigned l
 
 static void cancelSelectionRead(void) {
   atomic_fetch_add(&generation, 1);
+  mousePress = nil;
   if (pendingRead) {
     dispatch_block_cancel(pendingRead);
     pendingRead = nil;
@@ -452,8 +473,8 @@ void mftp_selection_handoff(void) {
   handedOff = YES;
 }
 
-static void scheduleRead(pid_t pid, CGPoint origin, NSPoint location,
-                         unsigned long ticket, SelectionAXMode mode, BOOL keyboard,
+static void scheduleRead(pid_t pid, SelectionInput input, MFTPWebPress *before,
+                         NSPoint location, unsigned long ticket, SelectionAXMode mode,
                          unsigned attempt) {
   // Chrome can debounce accessibility for two seconds. VS Code only needs
   // a short retry before using the existing copy fallback.
@@ -468,7 +489,8 @@ static void scheduleRead(pid_t pid, CGPoint origin, NSPoint location,
       prepareChromium(pid);
     ReadStatus status;
     id copySource;
-    NSString *text = readSelection(pid, origin, keyboard, &status, &copySource);
+    NSString *text = readSelection(pid, input, before, &status, &copySource);
+    BOOL keyboard = input.kind == SelectByKeyboard;
     BOOL oversized = status == ReadOversized;
     BOOL retry = (status == ReadUnknown || status == ReadEmpty || status == ReadCopyable) &&
                  attempt + 1 < attempts;
@@ -484,7 +506,7 @@ static void scheduleRead(pid_t pid, CGPoint origin, NSPoint location,
         setSelectionAnchor(location);
         callback(keyboard ? KeyboardSelected : Selected, text.UTF8String);
       } else if (retry) {
-        scheduleRead(pid, origin, location, ticket, mode, keyboard, attempt + 1);
+        scheduleRead(pid, input, before, location, ticket, mode, attempt + 1);
       } else if (oversized) {
         setSelectionAnchor(location);
         callback(keyboard ? KeyboardOversized : Oversized, NULL);
@@ -500,11 +522,16 @@ static NSPoint screenPoint(CGPoint point) {
   return NSMakePoint(point.x, NSMaxY(NSScreen.screens.firstObject.frame) - point.y);
 }
 
-static BOOL selectionGesture(CGPoint point, NSInteger clicks, BOOL extending) {
+static SelectionInputKind selectionGesture(CGPoint point, NSInteger clicks, BOOL extending) {
   BOOL paired = externalMouseDown;
   externalMouseDown = NO;
-  return paired && (clicks >= 2 || extending ||
-                    hypot(point.x - mouseDown.x, point.y - mouseDown.y) >= 3);
+  if (!paired)
+    return SelectNoGesture;
+  if (extending)
+    return SelectByExtension;
+  if (hypot(point.x - mouseDown.x, point.y - mouseDown.y) >= 3)
+    return SelectByDrag;
+  return clicks >= 2 ? SelectByClicks : SelectNoGesture;
 }
 
 static BOOL belongsToPanel(NSWindow *window, NSWindow *panel) {
@@ -515,10 +542,35 @@ static BOOL panelContains(NSWindow *panel, NSPoint point) {
   return panel.visible && !panel.ignoresMouseEvents && NSPointInRect(point, panel.frame);
 }
 
+static void beginMouseSelection(CGPoint point, NSInteger clicks) {
+  pid_t pid = frontmostPidProvider();
+  // A double click may select the word on its second mouse-down. Use the
+  // baseline from the first click in AppKit's uninterrupted click sequence.
+  MFTPWebPress *firstPress = clicks > 1 && mousePress.pid == pid ? mousePress : nil;
+  mouseDown = point;
+  dismissTransient();
+  if (!enabled || paused || !AXIsProcessTrusted() || pid <= 0 ||
+      pid == NSProcessInfo.processInfo.processIdentifier)
+    return;
+  if (firstPress) {
+    mousePress = firstPress;
+    return;
+  }
+  MFTPWebPress *press = [MFTPWebPress new];
+  press.pid = pid;
+  mousePress = press;
+  unsigned long ticket = atomic_load(&generation);
+  dispatch_async(reader, ^{
+    if (ticket == atomic_load(&generation) && pid == frontmostPidProvider())
+      snapshotWebPress(pid, point, press);
+  });
+}
+
 static void mouseEvent(NSEvent *event, BOOL local) {
   if (local) {
     // An AppKit drag can deliver its release through the global monitor.
     externalMouseDown = NO;
+    mousePress = nil;
     NSWindow *window = event.window;
     if (!window || window.level >= NSPopUpMenuWindowLevel ||
         belongsToPanel(window, pendingPanel))
@@ -538,22 +590,34 @@ static void mouseEvent(NSEvent *event, BOOL local) {
   if (event.type == NSEventTypeLeftMouseDown) {
     externalMouseDown = !panelContains(resultPanel, location) &&
                         !panelContains(pendingPanel, location);
-    if (externalMouseDown) {
-      mouseDown = point;
-      dismissTransient();
-    }
+    if (externalMouseDown)
+      beginMouseSelection(point, event.clickCount);
+    else
+      mousePress = nil;
     return;
   }
-  if (!selectionGesture(point, event.clickCount,
-                        (event.modifierFlags & NSEventModifierFlagShift) != 0) ||
-      paused || !AXIsProcessTrusted())
+  MFTPWebPress *press = mousePress;
+  unsigned long ticket = atomic_load(&generation);
+  BOOL extending = (event.modifierFlags & NSEventModifierFlagShift) != 0;
+  if (press) {
+    // Retain at most one baseline between clicks. A pending read owns its own
+    // reference, even when a Chromium retry outlasts the double-click interval.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(NSEvent.doubleClickInterval * NSEC_PER_SEC)),
+                   dispatch_get_main_queue(), ^{
+      if (ticket == atomic_load(&generation))
+        mousePress = nil;
+    });
+  }
+  SelectionInputKind kind = selectionGesture(point, event.clickCount, extending);
+  if (kind == SelectNoGesture || paused || !AXIsProcessTrusted())
     return;
   NSRunningApplication *app = NSWorkspace.sharedWorkspace.frontmostApplication;
   pid_t pid = app.processIdentifier;
   if (pid <= 0 || pid == NSProcessInfo.processInfo.processIdentifier)
     return;
-  scheduleRead(pid, mouseDown, location, atomic_load(&generation),
-               selectionAXMode(app), NO, 0);
+  SelectionInput input = {kind, mouseDown, point, event.timestamp};
+  scheduleRead(pid, input, press.pid == pid ? press : nil,
+               location, ticket, selectionAXMode(app), 0);
 }
 
 static void keyboardEvent(NSEvent *event) {
@@ -570,8 +634,8 @@ static void keyboardEvent(NSEvent *event) {
     return;
   externalMouseDown = NO;
   dismissTransient();
-  scheduleRead(pid, CGPointZero, NSEvent.mouseLocation, atomic_load(&generation),
-               selectionAXMode(app), YES, 0);
+  scheduleRead(pid, (SelectionInput){.kind = SelectByKeyboard}, nil, NSEvent.mouseLocation,
+               atomic_load(&generation), selectionAXMode(app), 0);
 }
 
 @interface MFTPTranslationServices : NSObject

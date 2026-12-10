@@ -1,6 +1,7 @@
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
 #include <assert.h>
+#include <float.h>
 #include <string.h>
 #import <objc/runtime.h>
 
@@ -10,8 +11,15 @@ static NSDictionary *attributes;
 static NSMutableArray<NSNumber *> *modeRequests;
 static NSDictionary *nodeAttributes;
 static id hitNode;
+static id fixtureAlternateNode;
+static CGPoint fixtureAlternatePoint;
+static BOOL fixtureRangesBusy;
+static AXError (*fixtureParameterized)(AXUIElementRef, CFStringRef, CFTypeRef, CFTypeRef *);
 static AXError copyAttribute(AXUIElementRef element, CFStringRef key,
                              CFTypeRef *value) {
+  if (fixtureRangesBusy && (CFEqual(key, kAXSelectedTextRangeAttribute) ||
+                            CFEqual(key, CFSTR("AXSelectedTextMarkerRange"))))
+    return kAXErrorCannotComplete;
   NSDictionary *values = nodeAttributes ? nodeAttributes[(__bridge id)element] : attributes;
   id result = values[(__bridge NSString *)key];
   if (!result)
@@ -22,6 +30,8 @@ static AXError copyAttribute(AXUIElementRef element, CFStringRef key,
 
 static AXError copyParameterized(AXUIElementRef element, CFStringRef key,
                                  CFTypeRef range, CFTypeRef *value) {
+  if (fixtureParameterized)
+    return fixtureParameterized(element, key, range, value);
   if (CFEqual(key, CFSTR("AXStringForTextMarkerRange")) ||
       CFEqual(key, CFSTR("AXBoundsForTextMarkerRange")))
     assert(CFEqual(range, CFSTR("document marker")));
@@ -45,8 +55,10 @@ static AXError setAttribute(AXUIElementRef element, CFStringRef key,
 }
 
 static AXError hitAtPosition(AXUIElementRef element, float x, float y, AXUIElementRef *value) {
-  *value = hitNode ? (AXUIElementRef)CFBridgingRetain(hitNode) : NULL;
-  return hitNode ? kAXErrorSuccess : kAXErrorNoValue;
+  id hit = fixtureAlternateNode && CGPointEqualToPoint(CGPointMake(x, y), fixtureAlternatePoint)
+      ? fixtureAlternateNode : hitNode;
+  *value = hit ? (AXUIElementRef)CFBridgingRetain(hit) : NULL;
+  return hit ? kAXErrorSuccess : kAXErrorNoValue;
 }
 
 #define AXUIElementCopyElementAtPosition hitAtPosition
@@ -55,6 +67,7 @@ static AXError hitAtPosition(AXUIElementRef element, float x, float y, AXUIEleme
 #define AXUIElementSetAttributeValue setAttribute
 #define AXUIElementCreateApplication fakeApp
 #define AXUIElementSetMessagingTimeout(element, timeout) ((void)0)
+#define AXIsProcessTrusted() ((Boolean)true)
 #import "../../../src-tauri/src/modules/translation/selection/Selection.m"
 
 static id axRange(CFIndex length) {
@@ -386,6 +399,14 @@ static void checkTextAdmission(void) {
   assert(selectedText(element, &status) == nil && status == ReadOversized);
 }
 
+static NSString *readLeafFixture(CGPoint origin, BOOL keyboard, ReadStatus *status, id *source) {
+  SelectionInput input = {
+    .kind = keyboard ? SelectByKeyboard : SelectByDrag, .origin = origin, .end = origin,
+    .releasedAt = DBL_MAX,
+  };
+  return readSelection(42, input, nil, status, source);
+}
+
 static void checkMouseTextOrigin(void) {
   ReadStatus status;
   id source;
@@ -394,12 +415,12 @@ static void checkMouseTextOrigin(void) {
     nodeAttributes = @{@42: @{@"AXFocusedUIElement": @"editor"},
                       @"editor": @{@"AXRole": @"AXTextArea", @"AXSelectedText": @"old text"},
                       @"object": @{@"AXRole": role, @"AXParent": @"editor"}};
-    assert(readSelection(42, CGPointZero, NO, &status, &source) == nil);
+    assert(readLeafFixture(CGPointZero, NO, &status, &source) == nil);
     assert(status == ReadEmpty && !source);
   }
   nodeAttributes = @{@42: @{@"AXFocusedUIElement": @"image"},
                     @"image": @{@"AXRole": @"AXImage", @"AXSelectedText": @"image name"}};
-  assert(readSelection(42, CGPointZero, YES, &status, &source) == nil);
+  assert(readLeafFixture(CGPointZero, YES, &status, &source) == nil);
   assert(status == ReadEmpty && !source);
   hitNode = @"text";
   nodeAttributes = @{@42: @{@"AXFocusedUIElement": @"editor"},
@@ -407,17 +428,84 @@ static void checkMouseTextOrigin(void) {
                                  @"AXSelectedTextRange": axRange(8),
                                  @"AXBoundsForRange": axBounds(CGRectMake(0, 0, 60, 20))},
                     @"text": @{@"AXRole": @"AXStaticText", @"AXParent": @"editor"}};
-  assert([readSelection(42, CGPointZero, NO, &status, &source) isEqual:@"new text"]);
-  assert(readSelection(42, CGPointMake(100, 100), NO, &status, &source) == nil);
+  assert([readLeafFixture(CGPointZero, NO, &status, &source) isEqual:@"new text"]);
+  assert(readLeafFixture(CGPointMake(100, 100), NO, &status, &source) == nil);
   assert(status == ReadEmpty && !source);
   hitNode = @"unrelated";
   nodeAttributes = @{@42: @{@"AXFocusedUIElement": @"editor"},
                     @"editor": @{@"AXRole": @"AXTextArea", @"AXSelectedText": @"old text"},
                     @"unrelated": @{@"AXRole": @"AXStaticText"}};
-  assert(readSelection(42, CGPointZero, NO, &status, &source) == nil && !source);
-  assert([readSelection(42, CGPointZero, YES, &status, &source) isEqual:@"old text"]);
+  assert(readLeafFixture(CGPointZero, NO, &status, &source) == nil && !source);
+  assert([readLeafFixture(CGPointZero, YES, &status, &source) isEqual:@"old text"]);
   nodeAttributes = nil;
   hitNode = nil;
+}
+
+#import "selection-web-area.h"
+
+static unsigned webOffers;
+static void onWebOffer(int action, const char *text) {
+  if (action == Dismiss)
+    return;
+  assert(action == Selected && text && strcmp(text, "word") == 0);
+  webOffers++;
+}
+
+static void checkWebClickSequence(void) {
+  pid_t (*originalPid)(void) = frontmostPidProvider;
+  frontmostPidProvider = fixtureFrontmostPid;
+  fixtureParameterized = fixtureWebParameter;
+  callback = onWebOffer;
+  enabled = YES;
+  reader = dispatch_queue_create("fixture.web.selection", DISPATCH_QUEUE_SERIAL);
+  fixtureSetWebText(@"word");
+  NSString *doc = @"web document";
+  CGPoint middle = CGPointMake(15, 5);
+  fixtureSetWebRange(doc, YES, NSMakeRange(0, 0));
+  beginMouseSelection(middle, 1);
+  dispatch_sync(reader, ^{});
+  MFTPWebPress *first = mousePress;
+  assert(first && [first.document isEqual:doc]);
+
+  // The browser has already selected the word when AppKit reports click two.
+  fixtureSetWebRange(doc, YES, NSMakeRange(0, 4));
+  beginMouseSelection(middle, 2);
+  assert(mousePress == first);
+  externalMouseDown = YES;
+  SelectionInputKind kind = selectionGesture(middle, 2, NO);
+  assert(kind == SelectByClicks && !externalMouseDown);
+  SelectionInput input = {kind, middle, middle, NSProcessInfo.processInfo.systemUptime};
+  scheduleRead(42, input, first, NSZeroPoint, atomic_load(&generation), SelectionAXDefault, 0);
+
+  // Starting a new read invalidates the pending result even for the same range.
+  dispatch_block_t old = pendingRead;
+  cancelSelectionRead();
+  assert(!mousePress && dispatch_block_testcancel(old));
+  fixtureSetWebRange(doc, YES, NSMakeRange(0, 0));
+  beginMouseSelection(CGPointMake(5, 5), 1);
+  dispatch_sync(reader, ^{});
+  fixtureSetWebRange(doc, YES, NSMakeRange(0, 4));
+  externalMouseDown = YES;
+  CGPoint end = CGPointMake(35, 5);
+  kind = selectionGesture(end, 1, NO);
+  assert(kind == SelectByDrag);
+  input = (SelectionInput){kind, mouseDown, end, NSProcessInfo.processInfo.systemUptime};
+  scheduleRead(42, input, mousePress, NSZeroPoint, atomic_load(&generation), SelectionAXDefault, 0);
+  NSTimeInterval limit = NSProcessInfo.processInfo.systemUptime + 3;
+  while (!webOffers && NSProcessInfo.processInfo.systemUptime < limit)
+    CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.01, false);
+  assert(webOffers == 1 && !pendingRead);
+
+  cancelSelectionRead();
+  enabled = NO;
+  callback = NULL;
+  reader = nil;
+  fixtureParameterized = NULL;
+  frontmostPidProvider = originalPid;
+  nodeAttributes = nil;
+  hitNode = nil;
+  fixtureFrames = nil;
+  fixtureWebText = nil;
 }
 
 int main(void) {
@@ -425,6 +513,8 @@ int main(void) {
     checkClipboardFallback();
     checkTextAdmission();
     checkMouseTextOrigin();
+    checkWebAreaSelections();
+    checkWebClickSequence();
     checkMonitorLifecycle();
     checkPanelInteraction();
     checkPositionModeChange();
