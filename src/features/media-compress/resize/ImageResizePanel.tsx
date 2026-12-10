@@ -99,16 +99,7 @@ export default function ImageResizePanel() {
         disabled={processing}
         onFile={(next) => void applyFile(next)}
         icon={<ImageIcon className="text-muted-foreground size-5" />}
-        title={
-          <>
-            <span className="md:hidden">
-              <Trans>选择一张图片</Trans>
-            </span>
-            <span className="hidden md:inline">
-              <Trans>拖放图片到此处，或选择文件</Trans>
-            </span>
-          </>
-        }
+        title={<Trans>选择一张图片</Trans>}
         description={<Trans>PNG · JPG · WebP，保持原格式输出</Trans>}
         pickLabel={<Trans>选择图片</Trans>}
         footer={

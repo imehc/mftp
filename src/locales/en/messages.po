@@ -770,7 +770,7 @@ msgstr "MCP connection failed. Check the port and execution log."
 msgid "MCP 端口、授权名称或模块权限无效"
 msgstr "Invalid MCP port, authorization name, or module permissions."
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:129
+#: src/features/media-compress/video/VideoCompressPanel.tsx:120
 msgid "MP4 · MOV · M4V，文件不会上传"
 msgstr "MP4 · MOV · M4V — files stay on device"
 
@@ -778,15 +778,15 @@ msgstr "MP4 · MOV · M4V — files stay on device"
 msgid "PID"
 msgstr "PID"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:98
+#: src/features/media-compress/image/ImageCompressPanel.tsx:89
 msgid "PNG · JPG · WebP"
 msgstr "PNG · JPG · WebP"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:112
+#: src/features/media-compress/resize/ImageResizePanel.tsx:103
 msgid "PNG · JPG · WebP，保持原格式输出"
 msgstr "PNG · JPG · WebP — keeps source format"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:169
+#: src/features/media-compress/image/ImageCompressPanel.tsx:160
 msgid "PNG 为无损格式，压缩程度影响有限"
 msgstr "PNG is lossless; quality has limited effect"
 
@@ -1349,7 +1349,7 @@ msgstr "Only this translation will be deleted. Any remaining saved translation w
 msgid "仅导入带作者、来源和许可证的本地 JSON"
 msgstr "Import local JSON only when it includes author, source, and license metadata"
 
-#: src/features/media-compress/video/compress.ts:343
+#: src/features/media-compress/video/compress.ts:345
 #: src/features/media-compress/video/use-video-compress.ts:93
 #: src/features/media-compress/video/use-video-compress.ts:94
 msgid "仅支持 MP4、MOV、M4V 格式"
@@ -1379,7 +1379,7 @@ msgid "仅瞄准"
 msgstr "Aim only"
 
 #. 明确任务清理不影响日志或运行中的任务
-#: src/features/activity/TransferActivityToolbar.tsx:148
+#: src/features/activity/TransferActivityToolbar.tsx:149
 msgid "仅移除已完成或取消的任务，正在运行的任务和日志不受影响。"
 msgstr "Only completed or cancelled tasks are removed. Running tasks and logs are unaffected."
 
@@ -1425,7 +1425,7 @@ msgid "任务会立即停止，之后需要重新发起。"
 msgstr "The task stops immediately and must be restarted afterward."
 
 #. 活动任务工具栏的状态筛选与清除菜单
-#: src/features/activity/TransferActivityToolbar.tsx:102
+#: src/features/activity/TransferActivityToolbar.tsx:103
 msgid "任务操作"
 msgstr "Task actions"
 
@@ -1498,7 +1498,7 @@ msgstr "The transfer has not started or has already ended"
 
 #. 日志元信息里的原始传输错误字节统计
 #: src/features/connection-diagnostics/execution-log-stream.ts:123
-#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:59
+#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:60
 msgid "传输原始错误"
 msgstr "Original transport error"
 
@@ -1700,7 +1700,7 @@ msgstr "Keep"
 msgid "保留任务"
 msgstr "Keep task"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:220
+#: src/features/media-compress/video/VideoCompressPanel.tsx:211
 msgid "保留音频"
 msgstr "Keep audio"
 
@@ -1803,8 +1803,8 @@ msgid "允许"
 msgstr "Allow"
 
 #. 日志详情菜单，按需显示操作ID和统计
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:139
-#: src/features/logs/HistoryLogDetailView.tsx:83
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:149
+#: src/features/logs/HistoryLogDetailView.tsx:87
 msgid "元信息"
 msgstr "Metadata"
 
@@ -1981,7 +1981,7 @@ msgid "关于与本地数据"
 msgstr "About and local data"
 
 #. 日志元信息中关联传输任务的标识
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:245
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:248
 msgid "关联 ID"
 msgstr "Correlation ID"
 
@@ -2012,7 +2012,7 @@ msgctxt "state"
 msgid "关闭"
 msgstr "Off"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:228
+#: src/features/media-compress/video/VideoCompressPanel.tsx:219
 msgid "关闭可进一步减小体积"
 msgstr "Turn off to further reduce size"
 
@@ -2108,7 +2108,7 @@ msgstr "You can save up to 5 AI service addresses."
 msgid "最多授权 16 个客户端"
 msgstr "Up to 16 clients can be authorized"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:238
+#: src/features/media-compress/resize/ImageResizePanel.tsx:229
 msgid "最大边长"
 msgstr "Longest side"
 
@@ -2117,7 +2117,7 @@ msgstr "Longest side"
 msgid "最小占用"
 msgstr "Minimum size"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:247
+#: src/features/media-compress/resize/ImageResizePanel.tsx:238
 msgid "最小边长"
 msgstr "Shortest side"
 
@@ -2207,7 +2207,7 @@ msgstr "Army"
 #. File transfer execution stage
 #. 日志操作准备阶段的短状态
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:52
-#: src/features/media-compress/image/ImageCompressPanel.tsx:184
+#: src/features/media-compress/image/ImageCompressPanel.tsx:175
 #: src/features/media-compress/video/use-video-compress.ts:196
 #: src/features/transfers/transfer-phase.ts:6
 #: src/features/translation/ModelManager.tsx:65
@@ -2225,7 +2225,7 @@ msgstr "This credential is shown only once. After closing, you can only generate
 
 #: src/features/connection-diagnostics/execution-log-stream.ts:33
 #: src/features/connection-diagnostics/execution-log-stream.ts:63
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:176
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:179
 msgid "凭据已脱敏"
 msgstr "Credentials redacted"
 
@@ -2266,9 +2266,9 @@ msgid "切换魔方阶数？"
 msgstr "Change cube size?"
 
 #. 翻译历史来源标签，表示从系统划词入口发起
-#: src/features/translation/selection/integration.tsx:143
+#: src/features/translation/selection/integration.tsx:137
 #: src/features/translation/selection/SelectionPanel.tsx:299
-#: src/features/translation/TranslationHistory.tsx:416
+#: src/features/translation/TranslationHistory.tsx:420
 msgid "划词翻译"
 msgstr "Selection translation"
 
@@ -2344,7 +2344,7 @@ msgstr "Creating folders"
 #: src/features/todo/TodoTool.tsx:325
 #: src/features/transfers/TransferStatusIcon.tsx:22
 #: src/features/translation/TranslationHistory.tsx:328
-#: src/features/translation/TranslationHistory.tsx:483
+#: src/features/translation/TranslationHistory.tsx:484
 #: src/features/vault/VaultEntryCard.tsx:101
 #: src/features/vault/VaultTool.tsx:212
 msgid "删除"
@@ -2658,7 +2658,7 @@ msgid "升序"
 msgstr "Ascending"
 
 #. 日志元信息里的 SDK 库边界调用记录字节统计
-#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:17
+#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:18
 msgid "协议调用"
 msgstr "Protocol calls"
 
@@ -2693,7 +2693,7 @@ msgid "卸载合集"
 msgstr "Uninstall collection"
 
 #. 日志详情中已持久保存的业务信息或错误
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:222
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:225
 msgid "历史摘要"
 msgstr "Saved summary"
 
@@ -2734,11 +2734,11 @@ msgstr "Compression complete"
 #: src/features/media-compress/image/compress.ts:196
 #: src/features/media-compress/image/compress.ts:216
 #: src/features/media-compress/image/compress.ts:241
-#: src/features/media-compress/video/compress.ts:63
+#: src/features/media-compress/video/compress.ts:65
 msgid "压缩已取消"
 msgstr "Compression canceled"
 
-#: src/features/media-compress/video/compress.ts:475
+#: src/features/media-compress/video/compress.ts:472
 msgid "压缩未生成输出数据"
 msgstr "Compression produced no output"
 
@@ -2750,7 +2750,7 @@ msgstr "Compression level"
 msgid "压缩结果"
 msgstr "Compressed result"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:211
+#: src/features/media-compress/image/ImageCompressPanel.tsx:202
 msgid "压缩结果预览"
 msgstr "Compressed preview"
 
@@ -2759,7 +2759,7 @@ msgstr "Compressed preview"
 msgid "原位重打"
 msgstr "Replay from original position"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:276
+#: src/features/media-compress/resize/ImageResizePanel.tsx:267
 msgid "原图 {metaWidth} × {metaHeight} px"
 msgstr "Original {metaWidth} × {metaHeight} px"
 
@@ -2772,7 +2772,7 @@ msgstr "Original preview"
 msgid "原始值"
 msgstr "Raw value"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:190
+#: src/features/media-compress/video/VideoCompressPanel.tsx:181
 msgid "原始分辨率"
 msgstr "Original resolution"
 
@@ -2787,7 +2787,7 @@ msgstr "Raw bytes (hex)"
 #. 翻译历史详情中的源文本标签
 #: src/features/poetry/components/PoemDetail.tsx:197
 #: src/features/poetry/components/ReadingModeTabs.tsx:19
-#: src/features/translation/TranslationHistory.tsx:453
+#: src/features/translation/TranslationHistory.tsx:454
 msgid "原文"
 msgstr "Original"
 
@@ -2887,7 +2887,7 @@ msgstr "Send request"
 #. Stop this transfer and discard its temporary progress
 #: src/components/ui/prompt-dialog.tsx:114
 #: src/features/about/DataManagementDialogs.tsx:167
-#: src/features/activity/TransferActivityToolbar.tsx:155
+#: src/features/activity/TransferActivityToolbar.tsx:156
 #: src/features/ai-configuration/AiDeleteDialog.tsx:123
 #: src/features/ai-configuration/AiEditorDialog.tsx:289
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:177
@@ -3307,7 +3307,7 @@ msgid "启用 AI 服务"
 msgstr "Activate AI service"
 
 #. 日志元信息里的 SSH 命令字节统计
-#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:31
+#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:32
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:173
 msgid "命令"
 msgstr "Command"
@@ -3324,7 +3324,7 @@ msgid "和棋"
 msgstr "Draw"
 
 #. 日志元信息里的 HTTP 响应正文字节统计
-#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:53
+#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:54
 msgid "响应"
 msgstr "Response"
 
@@ -3403,7 +3403,7 @@ msgid "围棋"
 msgstr "Go"
 
 #. macOS translation panel position mode, using the last dragged position.
-#: src/features/translation/selection/integration.tsx:178
+#: src/features/translation/selection/integration.tsx:172
 msgid "固定位置"
 msgstr "Fixed position"
 
@@ -3541,7 +3541,7 @@ msgstr "Online"
 msgid "在翻译页打开"
 msgstr "Open in Translation"
 
-#: src/features/translation/selection/integration.tsx:123
+#: src/features/translation/selection/integration.tsx:117
 msgid "在访达中显示当前应用"
 msgstr "Show this app in Finder"
 
@@ -3599,11 +3599,11 @@ msgstr "Processing complete"
 msgid "处理已取消"
 msgstr "Processing cancelled"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:312
+#: src/features/media-compress/resize/ImageResizePanel.tsx:303
 msgid "处理结果"
 msgstr "Result"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:329
+#: src/features/media-compress/resize/ImageResizePanel.tsx:320
 msgid "处理结果预览"
 msgstr "Result preview"
 
@@ -3737,7 +3737,7 @@ msgid "复制房间码"
 msgstr "Copy room code"
 
 #. 复制已脱敏的当前操作与实际日志内容
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:131
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:141
 msgid "复制日志"
 msgstr "Copy log"
 
@@ -3751,7 +3751,7 @@ msgid "复制结果"
 msgstr "Copy result"
 
 #. 复制当前历史记录的译文
-#: src/features/translation/TranslationHistory.tsx:476
+#: src/features/translation/TranslationHistory.tsx:477
 msgid "复制译文"
 msgstr "Copy translation"
 
@@ -3787,7 +3787,7 @@ msgid "大本营"
 msgstr "HQ"
 
 #. Status of a failed transfer
-#: src/features/activity/TransferActivityToolbar.tsx:56
+#: src/features/activity/TransferActivityToolbar.tsx:57
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:40
 #: src/features/lan-transfer/LanTransferActivity.tsx:23
 #: src/features/logs/use-activity-logs.ts:53
@@ -3879,7 +3879,7 @@ msgstr "Install annotation library"
 #. Status of a successfully completed transfer
 #: src/features/export/BackupPage.tsx:112
 #: src/features/lan-transfer/LanTransferActivity.tsx:22
-#: src/features/media-compress/image/ImageCompressPanel.tsx:184
+#: src/features/media-compress/image/ImageCompressPanel.tsx:175
 #: src/features/media-compress/video/use-video-compress.ts:191
 #: src/features/transfers/transfer-phase.ts:60
 #: src/features/updater/UpdaterDialog.tsx:124
@@ -3918,12 +3918,12 @@ msgstr "Actual request"
 msgid "客户端授权"
 msgstr "Client permissions"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:220
+#: src/features/media-compress/resize/ImageResizePanel.tsx:211
 msgid "宽度"
 msgstr "Width"
 
 #. 固定宽高与原图比例不同时的后果
-#: src/features/media-compress/resize/ImageResizePanel.tsx:257
+#: src/features/media-compress/resize/ImageResizePanel.tsx:248
 msgid "宽高比例不同会拉伸变形"
 msgstr "A different aspect ratio stretches the image."
 
@@ -4086,13 +4086,13 @@ msgstr "Conversation text is encrypted"
 msgid "对话记录"
 msgstr "Conversation"
 
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:235
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:238
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:181
 msgid "对象"
 msgstr "Object"
 
 #. 历史摘要元信息中未经展示格式化的操作对象
-#: src/features/logs/HistoryLogDetailView.tsx:153
+#: src/features/logs/HistoryLogDetailView.tsx:154
 msgid "对象原值"
 msgstr "Original target"
 
@@ -4282,7 +4282,7 @@ msgstr "AI service is not configured"
 msgid "就绪"
 msgstr "Ready"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:186
+#: src/features/media-compress/resize/ImageResizePanel.tsx:177
 msgid "尺寸模式"
 msgstr "Size mode"
 
@@ -4601,7 +4601,7 @@ msgid "已拒绝访问"
 msgstr "Access rejected"
 
 #. 日志元信息中的捕获/读取字节数，数字已本地化，不在正文常驻展示
-#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:79
+#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:80
 msgid "已捕获 {captured} / 已读取 {received} 字节"
 msgstr "Captured {captured} / read {received} bytes"
 
@@ -4691,7 +4691,7 @@ msgstr "Moved {name}"
 msgid "已索引 {toLocaleStringValue2} 篇"
 msgstr "{toLocaleStringValue2} poems indexed"
 
-#: src/features/activity/TransferActivityToolbar.tsx:61
+#: src/features/activity/TransferActivityToolbar.tsx:62
 #: src/features/games/replay/ReplayMatchStatus.tsx:106
 msgid "已结束"
 msgstr "Finished"
@@ -4818,8 +4818,8 @@ msgstr "Abandoned at"
 msgid "开启"
 msgstr "On"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:188
-#: src/features/media-compress/video/VideoCompressPanel.tsx:254
+#: src/features/media-compress/image/ImageCompressPanel.tsx:179
+#: src/features/media-compress/video/VideoCompressPanel.tsx:245
 msgid "开始压缩"
 msgstr "Start compression"
 
@@ -4827,7 +4827,7 @@ msgstr "Start compression"
 msgid "开始同步"
 msgstr "Start sync"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:293
+#: src/features/media-compress/resize/ImageResizePanel.tsx:284
 msgid "开始处理"
 msgstr "Start"
 
@@ -4897,7 +4897,7 @@ msgstr "Current"
 msgid "当前 AI 服务地址已变更，请重新打开模型菜单"
 msgstr "The current AI service address has changed. Reopen the model menu."
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:226
+#: src/features/media-compress/video/VideoCompressPanel.tsx:217
 msgid "当前 WebView 不支持音频转码"
 msgstr "Audio transcoding is not supported in this WebView"
 
@@ -4989,7 +4989,7 @@ msgstr "Showing the previous sample"
 msgid "当前显示最近 500 条历史摘要。"
 msgstr "Showing the 500 most recent saved summaries."
 
-#: src/features/logs/HistoryLogDetailView.tsx:138
+#: src/features/logs/HistoryLogDetailView.tsx:139
 msgid "当前未保留执行详情，历史摘要仍可查看。"
 msgstr "Execution details are no longer available here. The saved summary is still accessible."
 
@@ -5004,7 +5004,7 @@ msgid "当前模型"
 msgstr "Current model"
 
 #. 显示旧版本保存的界面比例；新选项不包含此历史值
-#: src/features/settings/DisplaySizeSettings.tsx:32
+#: src/features/settings/DisplaySizeSettings.tsx:34
 msgid "当前比例：{percent}"
 msgstr "Current scale: {percent}"
 
@@ -5021,7 +5021,7 @@ msgstr "Current version {currentVersion}"
 msgid "当前环境不支持 WebCodecs"
 msgstr "WebCodecs is not supported in this environment"
 
-#: src/features/media-compress/video/compress.ts:340
+#: src/features/media-compress/video/compress.ts:342
 msgid "当前环境不支持 WebCodecs，无法压缩视频"
 msgstr "WebCodecs is unavailable. Video compression is not supported."
 
@@ -5374,7 +5374,7 @@ msgid "执行日志已关闭或达到容量上限，请重新进入页面。"
 msgstr "The execution log is closed or at capacity. Reopen this page."
 
 #. 历史摘要关联的内存执行记录标识
-#: src/features/logs/HistoryLogDetailView.tsx:161
+#: src/features/logs/HistoryLogDetailView.tsx:162
 msgid "执行记录 ID"
 msgstr "Execution record ID"
 
@@ -5436,14 +5436,9 @@ msgstr "Drag to reorder"
 msgid "拖拽彩色面片转动一层，松手后吸附到位；小幅拖动不会走步。拖拽空白旋转视角，滚轮或双指捏合缩放。「观察模式」下也可以拖拽魔方旋转视角。"
 msgstr "Drag a colored tile to turn a layer. It snaps into place when released; a small drag does not make a move. Drag empty space to orbit and scroll or pinch to zoom. In Observe mode, dragging the cube also orbits the view."
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:94
-#: src/features/media-compress/resize/ImageResizePanel.tsx:108
-msgid "拖放图片到此处，或选择文件"
-msgstr "Drop an image here, or choose a file"
-
-#: src/features/media-compress/video/VideoCompressPanel.tsx:125
-msgid "拖放视频到此处，或选择文件"
-msgstr "Drop a video here, or choose a file"
+#: src/features/media-compress/components/CompressDropzone.tsx:234
+msgid "拖放文件到此处或选择文件"
+msgstr "Drop a file here or choose a file"
 
 #: src/features/agent-sessions/SessionFilters.tsx:91
 msgid "按 agent 分类"
@@ -5753,7 +5748,7 @@ msgid "操作"
 msgstr "Actions"
 
 #. 日志元信息中的诊断操作标识
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:239
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:242
 msgid "操作 ID"
 msgstr "Operation ID"
 
@@ -5783,7 +5778,7 @@ msgid "操作失败"
 msgstr "Operation failed"
 
 #. 历史摘要元信息中的原始操作代码
-#: src/features/logs/HistoryLogDetailView.tsx:149
+#: src/features/logs/HistoryLogDetailView.tsx:150
 msgid "操作标识"
 msgstr "Action identifier"
 
@@ -5809,7 +5804,7 @@ msgstr "Hide"
 msgid "改为自动选择"
 msgstr "Use Automatic Selection"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:179
+#: src/features/media-compress/resize/ImageResizePanel.tsx:170
 #: src/features/preview/ImagePreview.tsx:118
 msgid "放大"
 msgstr "Larger"
@@ -6147,7 +6142,7 @@ msgstr "Unable to read the replay. Please retry."
 msgid "无法读取对局存档，请重试。原存档未被删除。"
 msgstr "Unable to read the saved game. Please retry. The original save has not been deleted."
 
-#: src/features/media-compress/video/compress.ts:267
+#: src/features/media-compress/video/compress.ts:269
 msgid "无法读取视频信息"
 msgstr "Unable to read video information"
 
@@ -6155,11 +6150,11 @@ msgstr "Unable to read video information"
 msgid "无法读取重置记录，请保留应用数据并联系维护者"
 msgstr "The reset record could not be read. Keep the app data and contact the maintainer."
 
-#: src/features/media-compress/video/compress.ts:461
+#: src/features/media-compress/video/compress.ts:458
 msgid "无法转换该视频，可能是不支持的编码"
 msgstr "Unable to convert this video. The codec may be unsupported."
 
-#: src/features/media-compress/video/compress.ts:460
+#: src/features/media-compress/video/compress.ts:457
 msgid "无法转换该视频（{detail}）"
 msgstr "Unable to convert this video ({detail})"
 
@@ -6187,14 +6182,14 @@ msgid "日志记录"
 msgstr "Log records"
 
 #. 单条日志详情的无障碍名称
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:207
-#: src/features/logs/HistoryLogDetailView.tsx:111
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:210
+#: src/features/logs/HistoryLogDetailView.tsx:112
 msgid "日志详情"
 msgstr "Log details"
 
 #. 单条日志详情的复制与元信息菜单
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:116
-#: src/features/logs/HistoryLogDetailView.tsx:72
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:126
+#: src/features/logs/HistoryLogDetailView.tsx:76
 msgid "日志详情操作"
 msgstr "Log detail actions"
 
@@ -6229,7 +6224,7 @@ msgstr "Show all"
 msgid "显示名称（可选）"
 msgstr "Display name (optional)"
 
-#: src/features/settings/DisplaySizeSettings.tsx:27
+#: src/features/settings/DisplaySizeSettings.tsx:29
 msgid "显示大小"
 msgstr "Display size"
 
@@ -6448,7 +6443,7 @@ msgstr "The more menu flips the board, which only changes the display and never 
 msgid "更小"
 msgstr "Smaller"
 
-#: src/features/media-compress/components/CompressDropzone.tsx:113
+#: src/features/media-compress/components/CompressDropzone.tsx:210
 msgid "更换"
 msgstr "Replace"
 
@@ -7495,7 +7490,7 @@ msgstr "Reading conversation"
 msgid "正在读取待办"
 msgstr "Loading todos"
 
-#: src/features/logs/HistoryLogDetailView.tsx:129
+#: src/features/logs/HistoryLogDetailView.tsx:130
 msgid "正在读取执行详情…"
 msgstr "Loading execution details…"
 
@@ -7541,7 +7536,7 @@ msgstr "This model ID already exists under this AI service address."
 msgid "此客户端的旧请求将失效，未完成的操作会被中断。已保存的数据不会删除。"
 msgstr "This client’s previous requests will be invalidated and unfinished operations interrupted. Saved data will not be deleted."
 
-#: src/features/logs/HistoryLogDetailView.tsx:143
+#: src/features/logs/HistoryLogDetailView.tsx:144
 msgid "此操作仅保留摘要。"
 msgstr "Only a summary is available for this operation."
 
@@ -7867,7 +7862,7 @@ msgstr "Scope"
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:186
 #: src/features/crypto/CryptoTool.tsx:96
 #: src/features/formatter/FormatterActions.tsx:115
-#: src/features/media-compress/components/CompressDropzone.tsx:122
+#: src/features/media-compress/components/CompressDropzone.tsx:222
 #: src/features/poetry/components/SearchBar.tsx:149
 #: src/features/translation/TranslationTool.tsx:235
 msgid "清空"
@@ -7917,13 +7912,13 @@ msgstr "Clear history for this game?"
 msgid "清空记录"
 msgstr "Clear records"
 
-#: src/features/activity/TransferActivityToolbar.tsx:133
-#: src/features/activity/TransferActivityToolbar.tsx:158
+#: src/features/activity/TransferActivityToolbar.tsx:134
+#: src/features/activity/TransferActivityToolbar.tsx:159
 msgid "清除已结束"
 msgstr "Clear finished"
 
 #. 活动任务工具栏清除已结束任务的确认标题
-#: src/features/activity/TransferActivityToolbar.tsx:143
+#: src/features/activity/TransferActivityToolbar.tsx:144
 msgid "清除已结束的任务？"
 msgstr "Clear finished tasks?"
 
@@ -7997,7 +7992,7 @@ msgstr "The game room connection has ended. Please rejoin."
 msgid "游戏音量"
 msgstr "Game volume"
 
-#: src/features/media-compress/components/CompressDropzone.tsx:98
+#: src/features/media-compress/components/CompressDropzone.tsx:195
 msgid "源文件"
 msgstr "Source file"
 
@@ -8005,7 +8000,7 @@ msgstr "Source file"
 msgid "源注释"
 msgstr "Source notes"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:224
+#: src/features/media-compress/video/VideoCompressPanel.tsx:215
 msgid "源视频没有音轨"
 msgstr "Source video has no audio track"
 
@@ -8421,11 +8416,11 @@ msgstr "Directory actions"
 msgid "目标"
 msgstr "Target"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:241
+#: src/features/media-compress/resize/ImageResizePanel.tsx:232
 msgid "目标最大边长"
 msgstr "Target longest side"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:250
+#: src/features/media-compress/resize/ImageResizePanel.tsx:241
 msgid "目标最小边长"
 msgstr "Target shortest side"
 
@@ -8441,11 +8436,11 @@ msgstr "Extraneous target files: keep"
 msgid "目标多余文件：删除"
 msgstr "Extraneous target files: delete"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:223
+#: src/features/media-compress/resize/ImageResizePanel.tsx:214
 msgid "目标宽度"
 msgstr "Target width"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:300
+#: src/features/media-compress/resize/ImageResizePanel.tsx:291
 #: src/features/media-compress/resize/resize.ts:169
 #: src/features/media-compress/resize/use-image-resize.ts:144
 msgid "目标尺寸需在 1–10000 像素之间"
@@ -8473,7 +8468,7 @@ msgstr "The destination file is being uploaded. Try again later."
 msgid "目标语言"
 msgstr "Target language"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:232
+#: src/features/media-compress/resize/ImageResizePanel.tsx:223
 msgid "目标高度"
 msgstr "Target height"
 
@@ -8867,7 +8862,7 @@ msgid "筛选 MCP 模块"
 msgstr "Filter MCP modules"
 
 #. 活动任务页的状态筛选控件
-#: src/features/activity/TransferActivityToolbar.tsx:75
+#: src/features/activity/TransferActivityToolbar.tsx:76
 msgid "筛选任务"
 msgstr "Filter tasks"
 
@@ -9235,17 +9230,17 @@ msgstr "Edit translation"
 msgid "编辑账号"
 msgstr "Edit account"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:176
+#: src/features/media-compress/resize/ImageResizePanel.tsx:167
 #: src/features/preview/ImagePreview.tsx:98
 msgid "缩小"
 msgstr "Smaller"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:142
+#: src/features/media-compress/resize/ImageResizePanel.tsx:133
 #: src/features/media-compress/resize/ResizeControls.tsx:74
 msgid "缩放方式"
 msgstr "Resize method"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:155
+#: src/features/media-compress/resize/ImageResizePanel.tsx:146
 msgid "缩放比例"
 msgstr "Scale"
 
@@ -9350,7 +9345,7 @@ msgid "翻转棋盘"
 msgstr "Flip board"
 
 #. 当前日志操作的执行时长
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:255
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:258
 msgid "耗时"
 msgstr "Duration"
 
@@ -9678,7 +9673,7 @@ msgstr "Accessing device"
 #. 翻译历史详情中的翻译结果标签
 #: src/features/poetry/components/PoetryTranslationSection.tsx:102
 #: src/features/poetry/components/ReadingModeTabs.tsx:30
-#: src/features/translation/TranslationHistory.tsx:464
+#: src/features/translation/TranslationHistory.tsx:465
 msgid "译文"
 msgstr "Translation"
 
@@ -9704,7 +9699,7 @@ msgid "译文包已导入"
 msgstr "Translation pack imported"
 
 #. Setting for the expanded panel that displays the translation. The small selection icon always follows the selection.
-#: src/features/translation/selection/integration.tsx:189
+#: src/features/translation/selection/integration.tsx:183
 msgid "译文浮窗位置"
 msgstr "Translation panel position"
 
@@ -9922,7 +9917,7 @@ msgid "请检查重置状态后再继续，避免重复清理。"
 msgstr "Check the reset status before continuing to avoid repeating cleanup."
 
 #. 日志元信息里的 HTTP 请求正文字节统计
-#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:46
+#: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:47
 msgid "请求"
 msgstr "Request"
 
@@ -9969,7 +9964,7 @@ msgstr "Enter a todo title"
 msgid "请输入有效文本并选择支持的语言"
 msgstr "Enter valid text and choose a supported language."
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:284
+#: src/features/media-compress/resize/ImageResizePanel.tsx:275
 msgid "请输入有效的目标尺寸"
 msgstr "Enter a valid target size"
 
@@ -10039,7 +10034,7 @@ msgstr "Reading"
 msgid "读取信息"
 msgstr "Reading metadata"
 
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:190
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:193
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:136
 msgid "读取历史摘要失败"
 msgstr "Failed to load saved summaries"
@@ -10062,9 +10057,9 @@ msgstr "Read full text and images"
 msgid "读取待办失败"
 msgstr "Failed to load todos"
 
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:200
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:203
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:151
-#: src/features/logs/HistoryLogDetailView.tsx:133
+#: src/features/logs/HistoryLogDetailView.tsx:134
 msgid "读取执行详情失败"
 msgstr "Failed to load execution details"
 
@@ -10201,13 +10196,13 @@ msgid "跟随最新"
 msgstr "Follow latest"
 
 #: src/features/settings/AppearanceSettings.tsx:33
-#: src/features/settings/DisplaySizeSettings.tsx:46
+#: src/features/settings/DisplaySizeSettings.tsx:48
 #: src/i18n/locales.ts:7
 msgid "跟随系统"
 msgstr "Follow System"
 
 #. macOS translation panel position mode, anchored to each new text selection.
-#: src/features/translation/selection/integration.tsx:170
+#: src/features/translation/selection/integration.tsx:164
 msgid "跟随选区"
 msgstr "Follow selection"
 
@@ -10316,21 +10311,21 @@ msgstr "Enter content to decode"
 msgid "输出"
 msgstr "Output"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:270
+#: src/features/media-compress/resize/ImageResizePanel.tsx:261
 msgid "输出 {targetWidth} × {targetHeight} px"
 msgstr "Output {targetWidth} × {targetHeight} px"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:164
+#: src/features/media-compress/video/VideoCompressPanel.tsx:155
 msgid "输出分辨率"
 msgstr "Output resolution"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:128
+#: src/features/media-compress/image/ImageCompressPanel.tsx:119
 msgid "输出格式"
 msgstr "Output format"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:123
-#: src/features/media-compress/resize/ImageResizePanel.tsx:137
-#: src/features/media-compress/video/VideoCompressPanel.tsx:159
+#: src/features/media-compress/image/ImageCompressPanel.tsx:114
+#: src/features/media-compress/resize/ImageResizePanel.tsx:128
+#: src/features/media-compress/video/VideoCompressPanel.tsx:150
 msgid "输出设置"
 msgstr "Output settings"
 
@@ -10394,8 +10389,8 @@ msgid "返回应用"
 msgstr "Return to app"
 
 #. 单条日志详情返回摘要列表
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:100
-#: src/features/logs/HistoryLogDetailView.tsx:59
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:110
+#: src/features/logs/HistoryLogDetailView.tsx:63
 msgid "返回日志列表"
 msgstr "Back to logs"
 
@@ -10441,7 +10436,7 @@ msgstr "Some details are missing from this record."
 msgid "进攻方获胜"
 msgstr "Attacking piece wins"
 
-#: src/features/activity/TransferActivityToolbar.tsx:51
+#: src/features/activity/TransferActivityToolbar.tsx:52
 #: src/features/lan-transfer/LanTransferActivity.tsx:21
 #: src/features/todo/TodoTool.tsx:144
 msgid "进行中"
@@ -10674,12 +10669,12 @@ msgstr "Select AI service configuration"
 msgid "选择一个会话"
 msgstr "Select a session"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:122
+#: src/features/media-compress/video/VideoCompressPanel.tsx:119
 msgid "选择一个视频"
 msgstr "Choose a video"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:91
-#: src/features/media-compress/resize/ImageResizePanel.tsx:105
+#: src/features/media-compress/image/ImageCompressPanel.tsx:88
+#: src/features/media-compress/resize/ImageResizePanel.tsx:102
 msgid "选择一张图片"
 msgstr "Choose an image"
 
@@ -10708,15 +10703,15 @@ msgstr "Select Shared Folder"
 msgid "选择升变棋子后完成这一步。"
 msgstr "Choose a piece to complete the promotion."
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:164
-#: src/features/media-compress/video/VideoCompressPanel.tsx:207
+#: src/features/media-compress/image/ImageCompressPanel.tsx:155
+#: src/features/media-compress/video/VideoCompressPanel.tsx:198
 msgid "选择压缩程度"
 msgstr "Select compression level"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:81
-#: src/features/media-compress/image/ImageCompressPanel.tsx:99
+#: src/features/media-compress/image/ImageCompressPanel.tsx:90
 #: src/features/media-compress/resize/ImageResizePanel.tsx:95
-#: src/features/media-compress/resize/ImageResizePanel.tsx:113
+#: src/features/media-compress/resize/ImageResizePanel.tsx:104
 msgid "选择图片"
 msgstr "Choose image"
 
@@ -10729,7 +10724,7 @@ msgstr "Choose backup file"
 msgid "选择导出数据"
 msgstr "Select data to export"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:197
+#: src/features/media-compress/resize/ImageResizePanel.tsx:188
 msgid "选择尺寸模式"
 msgstr "Select size mode"
 
@@ -10745,7 +10740,7 @@ msgstr "Select Current Folder"
 msgid "选择接收目录"
 msgstr "Select Receive Directory"
 
-#: src/features/media-compress/components/CompressDropzone.tsx:143
+#: src/features/media-compress/components/CompressDropzone.tsx:245
 msgid "选择文件"
 msgstr "Choose file"
 
@@ -10777,7 +10772,7 @@ msgid "选择目标语言"
 msgstr "Choose target language"
 
 #: src/features/media-compress/video/VideoCompressPanel.tsx:112
-#: src/features/media-compress/video/VideoCompressPanel.tsx:130
+#: src/features/media-compress/video/VideoCompressPanel.tsx:121
 msgid "选择视频"
 msgstr "Choose video"
 
@@ -10793,7 +10788,7 @@ msgstr "Select Move Location"
 msgid "选择算法"
 msgstr "Select algorithm"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:171
+#: src/features/media-compress/resize/ImageResizePanel.tsx:162
 msgid "选择缩放比例"
 msgstr "Select scale"
 
@@ -10817,11 +10812,11 @@ msgstr "Choose date and time"
 msgid "选择语言"
 msgstr "Select language"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:183
+#: src/features/media-compress/video/VideoCompressPanel.tsx:174
 msgid "选择输出分辨率"
 msgstr "Select output resolution"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:144
+#: src/features/media-compress/image/ImageCompressPanel.tsx:135
 msgid "选择输出格式"
 msgstr "Select output format"
 
@@ -10854,7 +10849,7 @@ msgstr "Some session sizes could not be measured. Available sizes are shown."
 #. 协议详情或元数据超出内存容量，复制文本也保留此不完整标记
 #. 当前操作的部分详情超过内存容量，原文并不完整
 #: src/features/connection-diagnostics/execution-log-stream.ts:195
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:182
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:185
 msgid "部分内容已截断"
 msgstr "Some content was truncated"
 
@@ -11227,7 +11222,7 @@ msgstr "Passphrase required"
 msgid "需要房间码"
 msgstr "Room code required"
 
-#: src/features/translation/selection/integration.tsx:121
+#: src/features/translation/selection/integration.tsx:115
 msgid "需要辅助功能权限"
 msgstr "Accessibility access is required."
 
@@ -11318,7 +11313,7 @@ msgstr "Verify access"
 msgid "高"
 msgstr "High"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:229
+#: src/features/media-compress/resize/ImageResizePanel.tsx:220
 msgid "高度"
 msgstr "Height"
 

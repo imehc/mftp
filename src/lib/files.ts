@@ -176,10 +176,14 @@ export async function pickFileNative(
 ): Promise<File | null | false> {
   const selected = await pickFilePathNative(options);
   if (typeof selected !== "string") return selected;
+  return readFileNative(selected);
+}
 
+/** 原生选择器和拖放已授权的路径共用读取与 MIME 推断。 */
+export async function readFileNative(path: string): Promise<File> {
   const { readFile } = await import("@tauri-apps/plugin-fs");
-  const bytes = await readFile(selected);
-  const name = baseName(selected);
+  const bytes = await readFile(path);
+  const name = baseName(path);
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
   return new File([bytes], name, { type: PICKED_FILE_MIME[ext] ?? "" });
 }
