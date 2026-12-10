@@ -3,6 +3,10 @@
 mod capture;
 #[cfg(windows)]
 mod clipboard;
+#[cfg(windows)]
+mod panel;
+#[cfg(windows)]
+pub use panel::PanelMousePassthrough;
 #[cfg(any(test, windows))]
 mod range_anchor;
 #[cfg(windows)]

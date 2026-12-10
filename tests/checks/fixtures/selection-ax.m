@@ -213,7 +213,26 @@ static void checkClipboardFallback(void) {
   frontmostPidProvider = originalFrontmostProvider;
 }
 
+@interface FixtureSelectionPanel : NSObject
+@property(getter=isVisible) BOOL visible;
+@property BOOL ignoresMouseEvents;
+@property NSRect frame;
+@end
+@implementation FixtureSelectionPanel
+@end
+
 static void checkPanelInteraction(void) {
+  FixtureSelectionPanel *panel = [FixtureSelectionPanel new];
+  panel.frame = NSMakeRect(10, 10, 46, 46);
+  NSPoint inside = NSMakePoint(20, 20);
+  assert(!panelContains((NSWindow *)panel, inside));
+  panel.visible = YES;
+  assert(panelContains((NSWindow *)panel, inside));
+  panel.ignoresMouseEvents = YES;
+  assert(!panelContains((NSWindow *)panel, inside));
+  panel.ignoresMouseEvents = NO;
+  assert(panelContains((NSWindow *)panel, inside));
+
   mouseDown = CGPointZero;
   assert(!selectionGesture(CGPointMake(30, 40), 2, YES));
   externalMouseDown = YES;

@@ -21,7 +21,7 @@ pub(super) struct Dismissed {
 
 pub(super) enum OfferOutcome {
     Panel(Dismissed),
-    Pending { replaced: bool },
+    Pending,
 }
 
 pub(super) struct SelectionState {
@@ -71,9 +71,8 @@ impl SelectionState {
     ) -> OfferOutcome {
         if self.panel().is_some_and(|item| item.pinned) {
             candidate.expanded = false;
-            return OfferOutcome::Pending {
-                replaced: self.pending.replace(candidate).is_some(),
-            };
+            self.pending = Some(candidate);
+            return OfferOutcome::Pending;
         }
         let dismissed = self.dismiss(cancel);
         self.current = Some(CurrentSelection {
@@ -142,7 +141,7 @@ impl SelectionState {
     }
 
     pub(super) fn expand(&mut self, id: &str) -> bool {
-        let Some(item) = self.panel_mut(id) else {
+        let Some(item) = self.panel_mut(id).filter(|item| !item.expanded) else {
             return false;
         };
         item.expanded = true;

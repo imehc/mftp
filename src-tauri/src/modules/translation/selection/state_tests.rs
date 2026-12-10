@@ -24,6 +24,7 @@ fn stale_selection_cannot_present_close_or_start_translation() {
     assert!(!state.accepts_translation(Some(&first_id), "first"));
     assert!(!state.accepts_translation(Some(&second_id), "second"));
     assert!(state.expand(&second_id));
+    assert!(!state.expand(&second_id));
     assert!(state.can_present(&second_id, true));
     assert!(!state.can_present(&second_id, false));
     assert!(!state.accepts_translation(Some(&second_id), "first"));
@@ -44,11 +45,11 @@ fn pinned_panel_promotes_only_the_latest_pending_selection() {
 
     assert!(matches!(
         state.offer(old, || panic!("pinned job still owns the panel")),
-        OfferOutcome::Pending { replaced: false }
+        OfferOutcome::Pending
     ));
     assert!(matches!(
         state.offer(latest, || panic!("pinned job still owns the panel")),
-        OfferOutcome::Pending { replaced: true }
+        OfferOutcome::Pending
     ));
     let pending = state.snapshot(SelectionTarget::Pending).unwrap();
     assert_eq!(pending.id, latest_id);

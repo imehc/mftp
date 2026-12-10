@@ -1,5 +1,5 @@
 use super::{LABEL, PENDING_LABEL};
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_nspanel::{CollectionBehavior, ManagerExt, PanelBuilder, PanelLevel, StyleMask};
 
@@ -11,6 +11,14 @@ pub(super) fn hide(app: &AppHandle, label: &str) {
     if let Ok(panel) = app.get_webview_panel(label) {
         panel.hide();
     }
+}
+
+pub(super) fn mouse_passthrough(app: &AppHandle, label: &str, ignore: bool) -> AppResult<()> {
+    let panel = app
+        .get_webview_panel(label)
+        .map_err(|_| AppError::external("selection:closed", "Selection panel no longer exists"))?;
+    panel.set_ignores_mouse_events(ignore);
+    Ok(())
 }
 
 pub(super) fn notify(app: &AppHandle, label: &str) -> AppResult<()> {

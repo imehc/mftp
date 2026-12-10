@@ -6,7 +6,7 @@
 
 typedef void (*SelectionCallback)(int action, const char *text);
 enum { Dismiss, Selected, Service, OpenMain, Quit, StatusChanged,
-       Oversized, KeyboardSelected, KeyboardOversized, DismissPending };
+       Oversized, KeyboardSelected, KeyboardOversized, DismissPending, DismissImmediately };
 static const NSUInteger selectionLimit = 32 * 1024;
 static SelectionCallback callback;
 static NSPoint anchor, mouseDown, fixedPosition, dragPosition;
@@ -402,13 +402,17 @@ static void cancelSelectionRead(void) {
   }
 }
 
-static void dismiss(void) {
+static void dismissWithAction(int action) {
   cancelSelectionRead();
   handedOff = NO;
   panelPinned = NO;
   pinnedPositionValid = NO;
   dragged = NO;
-  callback(Dismiss, NULL);
+  callback(action, NULL);
+}
+
+static void dismiss(void) {
+  dismissWithAction(Dismiss);
 }
 
 static void dismissTransient(void) {
@@ -508,7 +512,7 @@ static BOOL belongsToPanel(NSWindow *window, NSWindow *panel) {
 }
 
 static BOOL panelContains(NSWindow *panel, NSPoint point) {
-  return panel.visible && NSPointInRect(point, panel.frame);
+  return panel.visible && !panel.ignoresMouseEvents && NSPointInRect(point, panel.frame);
 }
 
 static void mouseEvent(NSEvent *event, BOOL local) {
@@ -707,6 +711,8 @@ static bool refresh(BOOL force) {
   BOOL trusted = AXIsProcessTrusted();
   BOOL changed = syncEnabled(
       [NSUserDefaults.standardUserDefaults boolForKey:enableKey], trusted);
+  if (changed && !enabled)
+    dismissWithAction(DismissImmediately);
   if (force || changed) {
     refreshControls();
     updateBrowser();
@@ -769,7 +775,7 @@ void mftp_selection_labels(const char *open, const char *pause,
 void mftp_selection_enable(bool enabled, bool prompt) {
   [NSUserDefaults.standardUserDefaults setBool:enabled forKey:enableKey];
   paused = NO;
-  dismiss();
+  dismissWithAction(DismissImmediately);
   if (enabled && prompt && !AXIsProcessTrusted())
     AXIsProcessTrustedWithOptions(
         (__bridge CFDictionaryRef)
@@ -816,27 +822,32 @@ static NSRect panelFrame(NSPoint point, BOOL positioned, BOOL expanded,
                     width, panelSize);
 }
 
-static void layoutPanel(NSWindow *panel, BOOL expanded, unsigned height) {
+static BOOL layoutPanel(NSWindow *panel, BOOL expanded, unsigned height) {
   BOOL positioned;
   NSPoint point = panelAnchor(expanded, &positioned);
   NSRect frame = panelFrame(point, positioned, expanded, height);
   if (NSIsEmptyRect(frame))
-    return;
+    return NO;
   positionedOrigin = frame.origin;
   [panel setFrame:frame display:YES];
+  return YES;
 }
 
-static void layoutPending(void) {
+static BOOL layoutPending(void) {
   NSRect frame = panelFrame(pendingAnchor, NO, NO, 0);
-  if (!NSIsEmptyRect(frame))
-    [pendingPanel setFrame:frame display:YES];
+  if (NSIsEmptyRect(frame))
+    return NO;
+  [pendingPanel setFrame:frame display:YES];
+  return YES;
 }
 
-void mftp_selection_present_pending(void *window) {
+bool mftp_selection_present_pending(void *window) {
   NSWindow *panel = (__bridge NSWindow *)window;
   pendingPanel = panel;
-  layoutPending();
+  if (!layoutPending())
+    return false;
   [panel orderFrontRegardless];
+  return panel.visible;
 }
 
 static void trackPanel(NSWindow *panel) {
@@ -877,7 +888,7 @@ static void trackPanel(NSWindow *panel) {
       }];
 }
 
-void mftp_selection_position(void *window, bool expanded, unsigned height) {
+bool mftp_selection_position(void *window, bool expanded, unsigned height) {
   NSWindow *panel = (__bridge NSWindow *)window;
   if (!resultPanel)
     trackPanel(panel);
@@ -886,9 +897,11 @@ void mftp_selection_position(void *window, bool expanded, unsigned height) {
   measuringPanel = expanded && height == 0;
   if (measuringPanel)
     [panel orderOut:nil];
-  layoutPanel(panel, expanded, height);
+  if (!layoutPanel(panel, expanded, height))
+    return false;
   if (!measuringPanel)
     [panel orderFrontRegardless];
+  return measuringPanel || panel.visible;
 }
 
 void mftp_selection_set_position_mode(bool fixed) {
@@ -909,7 +922,7 @@ void mftp_selection_set_position_mode(bool fixed) {
 }
 
 void mftp_selection_stop(void) {
-  dismiss();
+  dismissWithAction(DismissImmediately);
   if (globalMonitor)
     [NSEvent removeMonitor:globalMonitor];
   if (localMonitor)

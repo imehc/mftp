@@ -1995,7 +1995,7 @@ msgstr "Correlation ID"
 #: src/features/ssh-sftp/components/Sidebar.tsx:273
 #: src/features/todo/TodoDetailsDialog.tsx:121
 #: src/features/transfers/TransferControls.tsx:45
-#: src/features/translation/selection/SelectionPanel.tsx:400
+#: src/features/translation/selection/SelectionPanel.tsx:387
 msgid "关闭"
 msgstr "Close"
 
@@ -2267,7 +2267,7 @@ msgstr "Change cube size?"
 
 #. 翻译历史来源标签，表示从系统划词入口发起
 #: src/features/translation/selection/integration.tsx:143
-#: src/features/translation/selection/SelectionPanel.tsx:312
+#: src/features/translation/selection/SelectionPanel.tsx:299
 #: src/features/translation/TranslationHistory.tsx:416
 msgid "划词翻译"
 msgstr "Selection translation"
@@ -2795,7 +2795,7 @@ msgstr "Original"
 msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "The input exceeds the model context limit. Shorten the text and try again."
 
-#: src/features/translation/selection/SelectionPanel.tsx:449
+#: src/features/translation/selection/SelectionPanel.tsx:436
 #: src/features/translation/TranslationTool.tsx:331
 msgid "去下载"
 msgstr "Download it"
@@ -2973,7 +2973,7 @@ msgid "取消后无法继续本次传输。若要保留当前进度，请选择�
 msgstr "This transfer cannot be resumed after cancellation. Pause it to keep your progress."
 
 #. Tooltip for releasing the current translation popup so it can dismiss automatically.
-#: src/features/translation/selection/SelectionPanel.tsx:282
+#: src/features/translation/selection/SelectionPanel.tsx:269
 msgid "取消固定显示"
 msgstr "Unpin translation popup"
 
@@ -3424,7 +3424,7 @@ msgid "固定尺寸"
 msgstr "Exact size"
 
 #. Toggle that keeps the current translation popup above other apps.
-#: src/features/translation/selection/SelectionPanel.tsx:277
+#: src/features/translation/selection/SelectionPanel.tsx:264
 msgid "固定显示"
 msgstr "Pin translation popup"
 
@@ -3537,7 +3537,7 @@ msgid "在线"
 msgstr "Online"
 
 #. Open the full translation tool and bring the selected text into its input.
-#: src/features/translation/selection/SelectionPanel.tsx:272
+#: src/features/translation/selection/SelectionPanel.tsx:259
 msgid "在翻译页打开"
 msgstr "Open in Translation"
 
@@ -7263,7 +7263,7 @@ msgstr "Preparing to read"
 msgid "正在准备棋盘…"
 msgstr "Preparing the board…"
 
-#: src/features/translation/selection/SelectionPanel.tsx:431
+#: src/features/translation/selection/SelectionPanel.tsx:418
 msgid "正在准备翻译…"
 msgstr "Preparing translation…"
 
@@ -9321,7 +9321,7 @@ msgstr "Translation history"
 msgid "翻译引擎"
 msgstr "Translation engine"
 
-#: src/features/translation/selection/SelectionPanel.tsx:454
+#: src/features/translation/selection/SelectionPanel.tsx:441
 msgid "翻译引擎正在处理其他任务。"
 msgstr "The translation engine is busy with another task."
 
@@ -9338,8 +9338,7 @@ msgstr "Translation input"
 msgid "翻译输出"
 msgstr "Translation output"
 
-#: src/features/translation/selection/SelectionPanel.tsx:102
-#: src/features/translation/selection/SelectionPanel.tsx:103
+#: src/features/translation/selection/bubble/SelectionBubble.tsx:191
 msgid "翻译选中文字"
 msgstr "Translate selected text"
 
@@ -9873,7 +9872,7 @@ msgstr "Stop the MCP service and wait for its tasks to finish first."
 msgid "请先停止{participant}，稍后再清理数据"
 msgstr "Stop {participant} before clearing data"
 
-#: src/features/translation/selection/SelectionPanel.tsx:436
+#: src/features/translation/selection/SelectionPanel.tsx:423
 msgid "请先安装离线翻译模型。"
 msgstr "Install an offline translation model to get started."
 
@@ -10650,7 +10649,7 @@ msgstr "Fit to window"
 msgid "逆时针转动"
 msgstr "Turn counterclockwise"
 
-#: src/features/translation/selection/SelectionPanel.tsx:418
+#: src/features/translation/selection/SelectionPanel.tsx:405
 msgid "选中文字过长，请缩小选区后重试。"
 msgstr "The selection is too long. Select less text and try again."
 
@@ -10772,7 +10771,7 @@ msgstr "Choose source language"
 msgid "选择目标球"
 msgstr "Choose target ball"
 
-#: src/features/translation/selection/SelectionPanel.tsx:323
+#: src/features/translation/selection/SelectionPanel.tsx:310
 #: src/features/translation/TranslationTool.tsx:180
 msgid "选择目标语言"
 msgstr "Choose target language"
@@ -11100,7 +11099,7 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/transfers/TransferControls.tsx:49
 #: src/features/translation/ModelManager.tsx:120
 #: src/features/translation/ModelManager.tsx:215
-#: src/features/translation/selection/SelectionPanel.tsx:471
+#: src/features/translation/selection/SelectionPanel.tsx:458
 #: src/features/translation/TranslationHistory.tsx:270
 #: src/features/vault/VaultTool.tsx:150
 msgid "重试"

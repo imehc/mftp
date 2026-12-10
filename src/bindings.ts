@@ -1424,7 +1424,7 @@ export type RsyncTransferResult = {
 	changedItems: number,
 };
 
-export type SelectionAction = { kind: "openAccessibility" } | { kind: "revealApplication" } | { kind: "enable"; enabled: boolean } | { kind: "labels"; open: string; pause: string; resume: string; quit: string } | { kind: "offer"; text: string } | { kind: "positionMode"; mode: SelectionPositionMode } | { kind: "openTool"; id: string } | { kind: "presented"; id: string; expanded: boolean; height: number | null } | { kind: "expand"; id: string } | { kind: "close"; id: string } | { kind: "setPinned"; id: string; pinned: boolean } | { kind: "model"; id: string };
+export type SelectionAction = { kind: "openAccessibility" } | { kind: "revealApplication" } | { kind: "enable"; enabled: boolean } | { kind: "labels"; open: string; pause: string; resume: string; quit: string } | { kind: "offer"; text: string } | { kind: "positionMode"; mode: SelectionPositionMode } | { kind: "openTool"; id: string } | { kind: "presented"; id: string; expanded: boolean; height: number | null } | { kind: "exited"; id: string } | { kind: "expand"; id: string } | { kind: "close"; id: string } | { kind: "setPinned"; id: string; pinned: boolean } | { kind: "model"; id: string };
 
 export type SelectionCandidate = {
 	id: string,

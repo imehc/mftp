@@ -21,7 +21,9 @@ mod platform;
 #[cfg(windows)]
 #[path = "native/windows.rs"]
 pub(super) mod platform;
+mod presentation;
 pub(crate) use platform::{enabled, reset, status, stop};
+use presentation::{PENDING, RESULT};
 
 pub(crate) const LABEL: &str = "translation-selection";
 pub(crate) const PENDING_LABEL: &str = "translation-selection-pending";
@@ -34,11 +36,11 @@ pub(crate) fn install(app: &AppHandle) {
     }
 }
 pub(super) async fn on_main<T: Send + 'static>(
-    window: &WebviewWindow,
+    app: &AppHandle,
     work: impl FnOnce() -> AppResult<T> + Send + 'static,
 ) -> AppResult<T> {
     let (tx, rx) = tokio::sync::oneshot::channel();
-    window.run_on_main_thread(move || {
+    app.run_on_main_thread(move || {
         let _ = tx.send(work());
     })?;
     rx.await.map_err(|_| {
@@ -75,12 +77,12 @@ pub(crate) fn with_current<T>(
 
 fn dismiss_pending(app: &AppHandle) {
     if SELECTION.lock().dismiss_pending() {
-        hide_pending(app);
+        PENDING.dismiss(app);
     }
 }
 
 fn hide_pending(app: &AppHandle) {
-    panels::hide(app, PENDING_LABEL);
+    PENDING.hide(app);
     let _ = app.emit_to(PENDING_LABEL, "selection://changed", ());
 }
 
@@ -89,26 +91,35 @@ fn cancel_translation(app: &AppHandle) -> Option<String> {
         .and_then(|state| state.translation.cancel_owner(LABEL))
 }
 
-fn hide_dismissed(app: &AppHandle, dismissed: Dismissed) {
-    if dismissed.pending {
-        hide_pending(app);
-    }
-    if let Some(target) = dismissed.current {
-        panels::hide(app, LABEL);
-        let label = if target == SelectionTarget::Main {
-            "main"
-        } else {
-            LABEL
-        };
-        let _ = app.emit_to(label, "selection://changed", ());
-    }
+fn invalidate(app: &AppHandle) -> Dismissed {
+    SELECTION.lock().dismiss(|| {
+        cancel_translation(app);
+    })
 }
 
 fn dismiss(app: &AppHandle) {
-    let dismissed = SELECTION.lock().dismiss(|| {
-        cancel_translation(app);
-    });
-    hide_dismissed(app, dismissed);
+    let dismissed = invalidate(app);
+    if dismissed.pending {
+        PENDING.dismiss(app);
+    }
+    match dismissed.current {
+        Some(SelectionTarget::Panel) => RESULT.dismiss(app),
+        Some(SelectionTarget::Main) => {
+            let _ = app.emit_to("main", "selection://changed", ());
+        }
+        _ => {}
+    }
+}
+
+fn dismiss_immediately(app: &AppHandle) {
+    let dismissed = invalidate(app);
+    // A timeout can still be pending even when the business state is already empty.
+    RESULT.hide(app);
+    hide_pending(app);
+    let _ = app.emit_to(LABEL, "selection://changed", ());
+    if dismissed.current == Some(SelectionTarget::Main) {
+        let _ = app.emit_to("main", "selection://changed", ());
+    }
 }
 
 fn offer(
@@ -126,17 +137,21 @@ fn offer(
         cancel_translation(app);
     });
     match outcome {
-        OfferOutcome::Pending { replaced } => {
-            if replaced {
-                hide_pending(app);
-            }
+        OfferOutcome::Pending => {
+            PENDING.hide(app);
             if let Err(error) = panels::notify(app, PENDING_LABEL) {
                 dismiss_pending(app);
                 return Err(error);
             }
         }
         OfferOutcome::Panel(dismissed) => {
-            hide_dismissed(app, dismissed);
+            RESULT.hide(app);
+            if dismissed.pending {
+                hide_pending(app);
+            }
+            if dismissed.current == Some(SelectionTarget::Main) {
+                let _ = app.emit_to("main", "selection://changed", ());
+            }
             if let Err(error) = panels::notify(app, LABEL) {
                 dismiss(app);
                 return Err(error);
@@ -154,7 +169,7 @@ fn promote_pending(app: &AppHandle, id: &str) -> AppResult<()> {
         return Ok(());
     }
     hide_pending(app);
-    panels::notify(app, LABEL)
+    panels::notify(app, LABEL).inspect_err(|_| platform::discard(app))
 }
 
 pub(crate) fn show_main(app: &AppHandle) -> AppResult<()> {
@@ -187,7 +202,9 @@ pub(super) fn action(window: &WebviewWindow, action: SelectionAction) -> AppResu
             // Only reveal a frame after the WebView has committed this selection.
             // A suspended or newly created WebView may still contain the previous card.
             if SELECTION.lock().can_present(&id, expanded) {
-                platform::present(window, expanded, height.unwrap_or(0))?;
+                RESULT.present(window, id, expanded, height.unwrap_or(0))?;
+            } else if !expanded {
+                return Err(AppError::custom(CustomErrorCode::TranslationCancelled));
             }
         }
         (
@@ -198,14 +215,22 @@ pub(super) fn action(window: &WebviewWindow, action: SelectionAction) -> AppResu
                 ..
             },
         ) => {
-            if SELECTION.lock().pending_has(&id) {
-                platform::present(window, false, 0)?;
+            if !SELECTION.lock().pending_has(&id) {
+                return Err(AppError::custom(CustomErrorCode::TranslationCancelled));
             }
+            PENDING.present(window, id, false, 0)?;
+        }
+        (LABEL, SelectionAction::Exited { id }) => {
+            RESULT.finish_exit(app, &id);
+        }
+        (PENDING_LABEL, SelectionAction::Exited { id }) => {
+            PENDING.finish_exit(app, &id);
         }
         (PENDING_LABEL, SelectionAction::Expand { id }) => promote_pending(app, &id)?,
         (LABEL, SelectionAction::Expand { id }) => {
             if SELECTION.lock().expand(&id) {
-                panels::notify(app, LABEL)?;
+                RESULT.hide(app);
+                panels::notify(app, LABEL).inspect_err(|_| platform::discard(app))?;
             }
         }
         (LABEL, SelectionAction::SetPinned { id, pinned }) => {
@@ -238,7 +263,7 @@ pub(super) fn action(window: &WebviewWindow, action: SelectionAction) -> AppResu
             }
             platform::handoff(app);
             dismiss_pending(app);
-            panels::hide(app, LABEL);
+            RESULT.hide(app);
             let _ = app.emit_to(LABEL, "selection://changed", ());
             let result = show_main(app).and_then(|()| {
                 app.emit_to("main", "selection://tool", ())?;

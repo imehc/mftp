@@ -19,8 +19,8 @@ extern "C" {
         resume: *const c_char,
         quit: *const c_char,
     );
-    fn mftp_selection_position(window: *mut c_void, expanded: bool, height: u32);
-    fn mftp_selection_present_pending(window: *mut c_void);
+    fn mftp_selection_position(window: *mut c_void, expanded: bool, height: u32) -> bool;
+    fn mftp_selection_present_pending(window: *mut c_void) -> bool;
     fn mftp_selection_discard();
     fn mftp_selection_handoff();
     fn mftp_selection_set_pinned(pinned: bool);
@@ -81,6 +81,10 @@ extern "C" fn handle(kind: i32, raw: *const c_char) {
         }
         9 => {
             dismiss_pending(app);
+            Ok(())
+        }
+        10 => {
+            dismiss_immediately(app);
             Ok(())
         }
         1 | 2 | 7 if !raw.is_null() => {
@@ -190,14 +194,21 @@ pub(super) fn anchor(_: &AppHandle) -> AppResult<()> {
     Ok(())
 }
 pub(super) fn present(window: &WebviewWindow, expanded: bool, height: u32) -> AppResult<()> {
-    unsafe {
+    let positioned = unsafe {
         if window.label() == PENDING_LABEL {
             mftp_selection_present_pending(window.ns_window()?)
         } else {
             mftp_selection_position(window.ns_window()?, expanded, height)
         }
     };
-    Ok(())
+    if positioned {
+        Ok(())
+    } else {
+        Err(AppError::external(
+            "selection:display",
+            "Could not present selection panel on a display",
+        ))
+    }
 }
 pub(super) fn pinned(_: &AppHandle, pinned: bool) {
     unsafe { mftp_selection_set_pinned(pinned) }
@@ -209,12 +220,12 @@ pub(super) fn handoff(_: &AppHandle) {
     unsafe { mftp_selection_handoff() }
 }
 pub(crate) async fn reset() -> AppResult<()> {
-    if let Some(window) = APP.get().and_then(|app| app.get_webview_window("main")) {
-        on_main(&window.clone(), move || {
+    if let Some(app) = APP.get() {
+        on_main(app, move || {
             unsafe {
                 mftp_selection_enable(false, false);
             }
-            window.emit_to("main", "selection://status", ())?;
+            app.emit_to("main", "selection://status", ())?;
             Ok(())
         })
         .await?;

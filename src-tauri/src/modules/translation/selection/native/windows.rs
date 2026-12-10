@@ -177,26 +177,31 @@ async fn configure(app: AppHandle, active: bool, paused: bool, persist: bool) ->
         }
         ENABLED.store(active, Ordering::Release);
         PAUSED.store(paused, Ordering::Release);
-        if !active || paused {
-            stop_worker();
-        }
         if !active {
             target.remove_tray_by_id(TRAY);
         }
         Ok(())
     })
     .await?;
-    if let Some(main) = app.get_webview_window("main") {
-        on_main(&main, move || {
-            if !active || paused {
-                discard(&app);
-            }
-            app.emit_to("main", "selection://status", ())?;
+    let update = on_main(&app.clone(), move || {
+        if !active {
+            dismiss_immediately(&app);
+        } else if paused {
+            dismiss(&app);
+        }
+        app.emit_to("main", "selection://status", ())?;
+        Ok(())
+    })
+    .await;
+    if !active || paused {
+        // The UI has already released its candidate while the reader drains.
+        run_blocking(|| {
+            stop_worker();
             Ok(())
         })
         .await?;
     }
-    Ok(())
+    update
 }
 fn stop_worker() {
     let worker = CAPTURE.lock().take();
@@ -208,6 +213,9 @@ pub(crate) fn stop() {
     // Shutdown runs on a lifecycle worker, while the event loop can finish an in-flight enable.
     let _change = CHANGES.blocking_lock();
     ENABLED.store(false, Ordering::Release);
+    if let Some(app) = APP.get() {
+        let _ = app.run_on_main_thread(move || dismiss_immediately(app));
+    }
     stop_worker();
 }
 pub(crate) async fn reset() -> AppResult<()> {
@@ -250,7 +258,10 @@ pub(crate) async fn dispatch(window: WebviewWindow, action: SelectionAction) -> 
             _ => {}
         }
     }
-    on_main(&window.clone(), move || super::action(&window, action)).await
+    on_main(&window.app_handle().clone(), move || {
+        super::action(&window, action)
+    })
+    .await
 }
 
 pub(super) fn main_action(_: &WebviewWindow, action: SelectionAction) -> AppResult<()> {

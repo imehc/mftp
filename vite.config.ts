@@ -88,6 +88,9 @@ export default defineConfig(({ command, isPreview }) => {
                   if (id.includes("vite/preload-helper"))
                     return "runtime-preload";
                   if (!id.includes("node_modules")) return;
+                  // 划词窗口按需加载播放器，主窗口与静态图标不预加载它。
+                  if (id.includes("/lottie-web/"))
+                    return "vendor-selection-lottie";
                   if (id.includes("/three/")) return "vendor-three";
                   if (id.includes("/pixi.js/") || id.includes("/@pixi/")) {
                     return "vendor-pixi";
