@@ -196,11 +196,15 @@ pub(super) fn new_candidate(
     too_long: bool,
     source: SelectionSource,
 ) -> Option<SelectionCandidate> {
-    let too_long = too_long || text.len() > MAX_SELECTION_BYTES;
-    let text = if too_long { "" } else { text.trim() };
-    if !too_long && (text.is_empty() || text.contains('\0')) {
+    // Native oversized events have already verified text in a bounded read.
+    // Supplied content must pass the same check before it can become an error card.
+    if (!text.is_empty() || !too_long)
+        && (text.contains('\0') || !text.chars().any(char::is_alphanumeric))
+    {
         return None;
     }
+    let too_long = too_long || text.len() > MAX_SELECTION_BYTES;
+    let text = if too_long { "" } else { text.trim() };
     Some(SelectionCandidate {
         id: uuid::Uuid::new_v4().to_string(),
         text: text.into(),

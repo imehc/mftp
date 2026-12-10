@@ -55,14 +55,26 @@ static BOOL oversizedText(id text) {
          [text lengthOfBytesUsingEncoding:NSUTF8StringEncoding] > selectionLimit;
 }
 
-static BOOL usableText(id text) {
-  return [text isKindOfClass:NSString.class] && [text length] > 0 &&
-         !oversizedText(text);
+static BOOL hasText(id text) {
+  if (![text isKindOfClass:NSString.class] || [text length] == 0)
+    return NO;
+  unichar nul = 0;
+  if ([text rangeOfString:[NSString stringWithCharacters:&nul length:1]].location != NSNotFound)
+    return NO;
+  return [text rangeOfCharacterFromSet:NSCharacterSet.alphanumericCharacterSet].location != NSNotFound;
 }
 
 static BOOL secure(AXUIElementRef element) {
   return [attribute(element, kAXSubroleAttribute)
       isEqual:(__bridge NSString *)kAXSecureTextFieldSubrole];
+}
+
+static BOOL textRole(AXUIElementRef element) {
+  id role = attribute(element, kAXRoleAttribute);
+  return [@[(__bridge NSString *)kAXStaticTextRole,
+            (__bridge NSString *)kAXTextFieldRole,
+            (__bridge NSString *)kAXTextAreaRole,
+            @"AXLink"] containsObject:role ?: @""];
 }
 
 static BOOL selectedRange(id value, CFRange *bounds) {
@@ -72,28 +84,76 @@ static BOOL selectedRange(id value, CFRange *bounds) {
          bounds->location <= LONG_MAX - bounds->length;
 }
 
-// Read only the selected range. Never request the control's full value.
-static NSString *selectedText(AXUIElementRef element, BOOL *oversized) {
-  if (!element || secure(element))
+typedef enum { ReadUnknown, ReadEmpty, ReadCopyable, ReadText, ReadOversized } ReadStatus;
+
+// A positive text range is evidence for copying; a role or a drag alone is not.
+static id copyRange(AXUIElementRef element) {
+  if (!element || secure(element) || !textRole(element))
     return nil;
   id range = attribute(element, kAXSelectedTextRangeAttribute);
-  CFRange bounds = CFRangeMake(0, 0);
-  if (selectedRange(range, &bounds) && (NSUInteger)bounds.length > selectionLimit) {
-    *oversized = YES;
+  CFRange bounds;
+  return selectedRange(range, &bounds) && bounds.length > 0 ? range : nil;
+}
+
+// Read only the selected range. Never request the control's full value.
+static NSString *selectedText(AXUIElementRef element, ReadStatus *status) {
+  *status = ReadUnknown;
+  if (!element || secure(element)) {
+    *status = ReadEmpty;
     return nil;
   }
-  id text = attribute(element, kAXSelectedTextAttribute);
-  if (![text isKindOfClass:NSString.class] || [text length] == 0) {
-    if (bounds.length > 0)
-      text = parameterized(element, kAXStringForRangeParameterizedAttribute, range);
-    // A collapsed control range and a non-empty document marker can coexist.
+  id range = attribute(element, kAXSelectedTextRangeAttribute);
+  CFRange bounds = CFRangeMake(0, 0);
+  BOOL validRange = selectedRange(range, &bounds);
+  BOOL rangeTooLong = validRange && (NSUInteger)bounds.length > selectionLimit;
+  id text;
+  if (rangeTooLong) {
+    // Verify text in a bounded prefix before admitting an oversized selection.
+    CFRange prefix = CFRangeMake(bounds.location, selectionLimit);
+    id probe = CFBridgingRelease(AXValueCreate(kAXValueCFRangeType, &prefix));
+    text = parameterized(element, kAXStringForRangeParameterizedAttribute, probe);
+  } else {
+    text = attribute(element, kAXSelectedTextAttribute);
     if (![text isKindOfClass:NSString.class] || [text length] == 0) {
-      id marker = attribute(element, CFSTR("AXSelectedTextMarkerRange"));
-      text = parameterized(element, CFSTR("AXStringForTextMarkerRange"), marker);
+      if (validRange && bounds.length > 0)
+        text = parameterized(element, kAXStringForRangeParameterizedAttribute, range);
+      // A collapsed control range and a non-empty document marker can coexist.
+      if (![text isKindOfClass:NSString.class] || [text length] == 0) {
+        id marker = attribute(element, CFSTR("AXSelectedTextMarkerRange"));
+        id marked = parameterized(element, CFSTR("AXStringForTextMarkerRange"), marker);
+        if (marked)
+          text = marked;
+      }
     }
   }
-  *oversized = oversizedText(text);
-  return usableText(text) ? text : nil;
+  if ([text isKindOfClass:NSString.class]) {
+    *status = !hasText(text) ? ReadEmpty
+              : rangeTooLong || oversizedText(text) ? ReadOversized : ReadText;
+    return *status == ReadText ? text : nil;
+  }
+  if (validRange)
+    *status = bounds.length == 0 ? ReadEmpty
+                : copyRange(element) ? ReadCopyable : ReadUnknown;
+  return nil;
+}
+
+static BOOL selectionContainsOrigin(AXUIElementRef element, CGPoint point) {
+  id range = attribute(element, kAXSelectedTextRangeAttribute);
+  CFRange selected;
+  id value = nil;
+  if (selectedRange(range, &selected) && selected.length > 0)
+    value = parameterized(element, kAXBoundsForRangeParameterizedAttribute, range);
+  if (!value) {
+    id marker = attribute(element, CFSTR("AXSelectedTextMarkerRange"));
+    value = parameterized(element, CFSTR("AXBoundsForTextMarkerRange"), marker);
+  }
+  CGRect bounds;
+  return value && CFGetTypeID((__bridge CFTypeRef)value) == AXValueGetTypeID() &&
+         AXValueGetValue((__bridge AXValueRef)value, kAXValueCGRectType, &bounds) &&
+         isfinite(bounds.origin.x) && isfinite(bounds.origin.y) &&
+         isfinite(bounds.size.width) && isfinite(bounds.size.height) &&
+         bounds.size.width > 0 && bounds.size.height > 0 &&
+         CGRectContainsPoint(CGRectInset(bounds, -3, -3), point);
 }
 
 // Chromium builds its renderer AX tree asynchronously. Balance the request
@@ -146,22 +206,25 @@ static void updateBrowser(void) {
   });
 }
 
-static NSString *readSelection(pid_t pid, CGPoint point, BOOL keyboard,
-                               BOOL *blocked, BOOL *oversized) {
-  *blocked = NO;
-  *oversized = NO;
+static NSString *readSelection(pid_t pid, CGPoint origin, BOOL keyboard,
+                               ReadStatus *status, id *copySource) {
+  *status = ReadUnknown;
+  *copySource = nil;
   AXUIElementRef app = AXUIElementCreateApplication(pid);
   AXUIElementSetMessagingTimeout(app, 0.15);
   AXUIElementRef hit = NULL;
   if (!keyboard)
-    AXUIElementCopyElementAtPosition(app, point.x, point.y, &hit);
+    AXUIElementCopyElementAtPosition(app, origin.x, origin.y, &hit);
   id focused = attribute(app, kAXFocusedUIElementAttribute);
   CFRelease(app);
   id node = keyboard ? focused : CFBridgingRelease(hit);
   if (focused)
     AXUIElementSetMessagingTimeout((__bridge AXUIElementRef)focused, 0.15);
-  if (secure((__bridge AXUIElementRef)focused)) {
-    *blocked = YES;
+  BOOL keyboardDocument = keyboard &&
+      [attribute((__bridge AXUIElementRef)node, kAXRoleAttribute) isEqual:@"AXWebArea"];
+  if (secure((__bridge AXUIElementRef)focused) ||
+      (node && !textRole((__bridge AXUIElementRef)node) && !keyboardDocument)) {
+    *status = ReadEmpty;
     return nil;
   }
   NSMutableArray *ancestry = [NSMutableArray array];
@@ -169,20 +232,38 @@ static NSString *readSelection(pid_t pid, CGPoint point, BOOL keyboard,
     AXUIElementRef element = (__bridge AXUIElementRef)node;
     AXUIElementSetMessagingTimeout(element, 0.15);
     if (secure(element)) {
-      *blocked = YES;
+      *status = ReadEmpty;
       return nil;
     }
     [ancestry addObject:node];
+    if (keyboard)
+      break;
     node = attribute(element, kAXParentAttribute);
   }
-  if (keyboard)
-    return selectedText((__bridge AXUIElementRef)focused, oversized);
   for (id item in ancestry) {
-    NSString *text = selectedText((__bridge AXUIElementRef)item, oversized);
-    if (text || *oversized)
+    AXUIElementRef element = (__bridge AXUIElementRef)item;
+    ReadStatus next;
+    NSString *text = selectedText(element, &next);
+    // A document can retain a selection while an unrelated object is dragged.
+    if (!keyboard && (next == ReadText || next == ReadOversized || next == ReadCopyable) &&
+        !selectionContainsOrigin(element, origin)) {
+      *status = ReadEmpty;
+      continue;
+    }
+    if (next == ReadText || next == ReadOversized) {
+      *status = next;
       return text;
+    }
+    if (next == ReadCopyable && focused && CFEqual((__bridge CFTypeRef)item,
+                                                  (__bridge CFTypeRef)focused)) {
+      *copySource = item;
+      *status = ReadCopyable;
+    } else if (*status != ReadCopyable && next == ReadEmpty) {
+      *status = ReadEmpty;
+    }
   }
-  return selectedText((__bridge AXUIElementRef)focused, oversized);
+  // Never fall back to a focused control outside the mouse's text ancestry.
+  return nil;
 }
 
 static void postCopy(pid_t pid) {
@@ -248,9 +329,36 @@ static void restorePasteboard(
     [pasteboard writeObjects:restored];
 }
 
-static NSString *copySelection(pid_t pid, BOOL *oversized, unsigned long ticket) {
+static BOOL sameFocusedRange(pid_t pid, id source, id range) {
+  AXUIElementRef app = AXUIElementCreateApplication(pid);
+  AXUIElementSetMessagingTimeout(app, 0.15);
+  id focused = attribute(app, kAXFocusedUIElementAttribute);
+  CFRelease(app);
+  id current = copyRange((__bridge AXUIElementRef)source);
+  return focused && current && CFEqual((__bridge CFTypeRef)focused, (__bridge CFTypeRef)source) &&
+         CFEqual((__bridge CFTypeRef)range, (__bridge CFTypeRef)current);
+}
+
+static NSString *pasteboardText(NSPasteboard *pasteboard) {
+  for (NSPasteboardItem *item in pasteboard.pasteboardItems) {
+    for (NSString *type in item.types) {
+      if ([NSImage.imageTypes containsObject:type] ||
+          [@[NSPasteboardTypeFileURL, NSPasteboardTypePDF, NSPasteboardTypeRTFD,
+             @"NSFilenamesPboardType", @"com.apple.pasteboard.promised-file-url",
+             @"com.apple.pasteboard.promised-file-content-type"] containsObject:type])
+        return nil;
+    }
+  }
+  NSString *text = [pasteboard stringForType:NSPasteboardTypeString];
+  return hasText(text) ? text : nil;
+}
+
+static NSString *copySelection(pid_t pid, id source, BOOL *oversized, unsigned long ticket) {
   if (oversized)
     *oversized = NO;
+  id range = copyRange((__bridge AXUIElementRef)source);
+  if (!range || !sameFocusedRange(pid, source, range))
+    return nil;
   NSPasteboard *pasteboard = pasteboardProvider();
   if (frontmostPidProvider() != pid)
     return nil;
@@ -263,7 +371,7 @@ static NSString *copySelection(pid_t pid, BOOL *oversized, unsigned long ticket)
       break;
   }
   if (pasteboard.changeCount != before || ticket != atomic_load(&generation) ||
-      frontmostPidProvider() != pid)
+      frontmostPidProvider() != pid || !sameFocusedRange(pid, source, range))
     return nil;
   copySender(pid);
   // Electron and terminal text controls apply the copy command asynchronously.
@@ -272,9 +380,10 @@ static NSString *copySelection(pid_t pid, BOOL *oversized, unsigned long ticket)
     usleep(50000);
     after = pasteboard.changeCount;
   }
-  BOOL sameApplication = frontmostPidProvider() == pid;
+  BOOL sameApplication = frontmostPidProvider() == pid &&
+                         ticket == atomic_load(&generation) && sameFocusedRange(pid, source, range);
   NSString *text = sameApplication && after != before
-                       ? [pasteboard stringForType:NSPasteboardTypeString]
+                       ? pasteboardText(pasteboard)
                        : nil;
   if (oversizedText(text) && oversized)
     *oversized = YES;
@@ -282,7 +391,7 @@ static NSString *copySelection(pid_t pid, BOOL *oversized, unsigned long ticket)
   // in flight. The copied value is still usable for this one translation.
   if (after != before && pasteboard.changeCount == after)
     restorePasteboard(pasteboard, saved);
-  return usableText(text) ? text : nil;
+  return hasText(text) && !oversizedText(text) ? text : nil;
 }
 
 static void cancelSelectionRead(void) {
@@ -339,7 +448,7 @@ void mftp_selection_handoff(void) {
   handedOff = YES;
 }
 
-static void scheduleRead(pid_t pid, CGPoint point, NSPoint location,
+static void scheduleRead(pid_t pid, CGPoint origin, NSPoint location,
                          unsigned long ticket, SelectionAXMode mode, BOOL keyboard,
                          unsigned attempt) {
   // Chrome can debounce accessibility for two seconds. VS Code only needs
@@ -353,11 +462,14 @@ static void scheduleRead(pid_t pid, CGPoint point, NSPoint location,
       return;
     if (chromium)
       prepareChromium(pid);
-    BOOL blocked = NO, oversized = NO;
-    NSString *text = readSelection(pid, point, keyboard, &blocked, &oversized);
-    BOOL retry = !text && !blocked && !oversized && attempt + 1 < attempts;
-    if (!text && !blocked && !oversized && !retry)
-      text = copySelection(pid, &oversized, ticket);
+    ReadStatus status;
+    id copySource;
+    NSString *text = readSelection(pid, origin, keyboard, &status, &copySource);
+    BOOL oversized = status == ReadOversized;
+    BOOL retry = (status == ReadUnknown || status == ReadEmpty || status == ReadCopyable) &&
+                 attempt + 1 < attempts;
+    if (status == ReadCopyable && !retry)
+      text = copySelection(pid, copySource, &oversized, ticket);
     dispatch_async(dispatch_get_main_queue(), ^{
       if (ticket != atomic_load(&generation) || paused ||
           !mftp_selection_enabled() || !AXIsProcessTrusted() ||
@@ -368,7 +480,7 @@ static void scheduleRead(pid_t pid, CGPoint point, NSPoint location,
         setSelectionAnchor(location);
         callback(keyboard ? KeyboardSelected : Selected, text.UTF8String);
       } else if (retry) {
-        scheduleRead(pid, point, location, ticket, mode, keyboard, attempt + 1);
+        scheduleRead(pid, origin, location, ticket, mode, keyboard, attempt + 1);
       } else if (oversized) {
         setSelectionAnchor(location);
         callback(keyboard ? KeyboardOversized : Oversized, NULL);
@@ -436,7 +548,7 @@ static void mouseEvent(NSEvent *event, BOOL local) {
   pid_t pid = app.processIdentifier;
   if (pid <= 0 || pid == NSProcessInfo.processInfo.processIdentifier)
     return;
-  scheduleRead(pid, point, location, atomic_load(&generation),
+  scheduleRead(pid, mouseDown, location, atomic_load(&generation),
                selectionAXMode(app), NO, 0);
 }
 
@@ -467,7 +579,7 @@ static bool refresh(BOOL force);
 - (void)translateSelection:(NSPasteboard *)pasteboard
                   userData:(NSString *)data
                      error:(NSString **)error {
-  NSString *text = [pasteboard stringForType:NSPasteboardTypeString];
+  NSString *text = pasteboardText(pasteboard);
   if (!text.length)
     return;
   dismissTransient();

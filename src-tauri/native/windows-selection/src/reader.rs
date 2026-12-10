@@ -2,7 +2,7 @@ use crate::{capture::Ticket, clipboard, QaStage};
 use windows::{
     core::{Error, Result},
     Win32::{
-        Foundation::{E_NOINTERFACE, HWND},
+        Foundation::{E_NOINTERFACE, HWND, POINT},
         System::Com::{
             CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER,
             COINIT_MULTITHREADED,
@@ -10,7 +10,9 @@ use windows::{
         UI::{
             Accessibility::{
                 CUIAutomation8, IUIAutomation2, IUIAutomationElement, IUIAutomationTextPattern,
-                UIA_TextPatternId, UIA_E_NOTSUPPORTED,
+                TextPatternRangeEndpoint_End, TextPatternRangeEndpoint_Start,
+                UIA_DocumentControlTypeId, UIA_EditControlTypeId, UIA_HyperlinkControlTypeId,
+                UIA_TextControlTypeId, UIA_TextPatternId, UIA_E_NOTSUPPORTED,
             },
             WindowsAndMessaging::{GetAncestor, GetWindowThreadProcessId, GA_ROOT},
         },
@@ -78,10 +80,45 @@ fn focused(client: &IUIAutomation2, ticket: &Ticket) -> Result<Option<IUIAutomat
     }
 }
 
-pub(crate) enum Text {
-    Value(String),
-    Oversized,
+fn mouse_in_text(
+    client: &IUIAutomation2,
+    ticket: &Ticket,
+    focused: &IUIAutomationElement,
+) -> Result<bool> {
+    if ticket.keyboard {
+        return Ok(true);
+    }
+    unsafe {
+        let mut hit = client.ElementFromPoint(POINT {
+            x: ticket.origin.0,
+            y: ticket.origin.1,
+        })?;
+        if hit.CurrentIsPassword()?.as_bool()
+            || ![
+                UIA_EditControlTypeId,
+                UIA_TextControlTypeId,
+                UIA_DocumentControlTypeId,
+                UIA_HyperlinkControlTypeId,
+            ]
+            .contains(&hit.CurrentControlType()?)
+        {
+            return Ok(false);
+        }
+        let walker = client.RawViewWalker()?;
+        for _ in 0..16 {
+            if !ticket.current() {
+                return Ok(false);
+            }
+            if client.CompareElements(&hit, focused)?.as_bool() {
+                return Ok(true);
+            }
+            hit = walker.GetParentElement(&hit)?;
+        }
+        Ok(false)
+    }
 }
+
+pub(crate) use crate::text::Text;
 
 pub(crate) fn read(
     client: &IUIAutomation2,
@@ -94,6 +131,10 @@ pub(crate) fn read(
         ticket.trace(QaStage::FocusRejected);
         return Ok(None);
     };
+    if !mouse_in_text(client, ticket, &element)? {
+        ticket.trace(QaStage::FocusRejected);
+        return Ok(None);
+    }
     let still_focused = || -> bool {
         focused(client, ticket).ok().flatten().is_some_and(|now| {
             unsafe { client.CompareElements(&element, &now) }.is_ok_and(|same| same.as_bool())
@@ -109,22 +150,22 @@ pub(crate) fn read(
                 return Ok(None);
             }
             let range = ranges.GetElement(0)?;
+            if range.CompareEndpoints(
+                TextPatternRangeEndpoint_Start,
+                &range,
+                TextPatternRangeEndpoint_End,
+            )? == 0
+            {
+                return Ok(None);
+            }
+            if !ticket.keyboard && !super::range_anchor::contains(&range, ticket.origin) {
+                return Ok(None);
+            }
             let text = range.GetText(limit as i32 + 1)?;
             if ticket.keyboard {
                 point = super::range_anchor::bottom_left(&range).unwrap_or(point);
             }
-            if text.len() > limit {
-                Some(Text::Oversized)
-            } else {
-                let value = String::try_from(text).ok();
-                value.map(|s| {
-                    if s.len() > limit {
-                        Text::Oversized
-                    } else {
-                        Text::Value(s)
-                    }
-                })
-            }
+            super::text::decode(&text, limit)
         },
         Err(e)
             if e.code() == E_NOINTERFACE
@@ -132,13 +173,7 @@ pub(crate) fn read(
                 || e.code().0 as u32 == UIA_E_NOTSUPPORTED =>
         {
             ticket.trace(QaStage::ClipboardFallback);
-            let role = unsafe { element.CurrentControlType()? };
-            let editable = matches!(
-                role,
-                windows::Win32::UI::Accessibility::UIA_EditControlTypeId
-                    | windows::Win32::UI::Accessibility::UIA_DocumentControlTypeId
-            );
-            clipboard::copy(ticket, owner, limit, editable, still_focused)?
+            clipboard::copy(ticket, owner, limit, still_focused)?
         }
         Err(e) => return Err(e),
     };

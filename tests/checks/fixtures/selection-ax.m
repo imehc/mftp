@@ -8,9 +8,12 @@
 // accessibility permission or system preferences are needed.
 static NSDictionary *attributes;
 static NSMutableArray<NSNumber *> *modeRequests;
+static NSDictionary *nodeAttributes;
+static id hitNode;
 static AXError copyAttribute(AXUIElementRef element, CFStringRef key,
                              CFTypeRef *value) {
-  id result = attributes[(__bridge NSString *)key];
+  NSDictionary *values = nodeAttributes ? nodeAttributes[(__bridge id)element] : attributes;
+  id result = values[(__bridge NSString *)key];
   if (!result)
     return kAXErrorNoValue;
   *value = CFBridgingRetain(result);
@@ -19,10 +22,12 @@ static AXError copyAttribute(AXUIElementRef element, CFStringRef key,
 
 static AXError copyParameterized(AXUIElementRef element, CFStringRef key,
                                  CFTypeRef range, CFTypeRef *value) {
-  if (CFEqual(key, CFSTR("AXStringForTextMarkerRange")))
+  if (CFEqual(key, CFSTR("AXStringForTextMarkerRange")) ||
+      CFEqual(key, CFSTR("AXBoundsForTextMarkerRange")))
     assert(CFEqual(range, CFSTR("document marker")));
   else
-    assert(CFEqual(key, kAXStringForRangeParameterizedAttribute) &&
+    assert((CFEqual(key, kAXStringForRangeParameterizedAttribute) ||
+            CFEqual(key, kAXBoundsForRangeParameterizedAttribute)) &&
            CFGetTypeID(range) == AXValueGetTypeID());
   return copyAttribute(element, key, value);
 }
@@ -39,6 +44,12 @@ static AXError setAttribute(AXUIElementRef element, CFStringRef key,
   return kAXErrorSuccess;
 }
 
+static AXError hitAtPosition(AXUIElementRef element, float x, float y, AXUIElementRef *value) {
+  *value = hitNode ? (AXUIElementRef)CFBridgingRetain(hitNode) : NULL;
+  return hitNode ? kAXErrorSuccess : kAXErrorNoValue;
+}
+
+#define AXUIElementCopyElementAtPosition hitAtPosition
 #define AXUIElementCopyAttributeValue copyAttribute
 #define AXUIElementCopyParameterizedAttributeValue copyParameterized
 #define AXUIElementSetAttributeValue setAttribute
@@ -49,6 +60,10 @@ static AXError setAttribute(AXUIElementRef element, CFStringRef key,
 static id axRange(CFIndex length) {
   CFRange range = CFRangeMake(0, length);
   return CFBridgingRelease(AXValueCreate(kAXValueCFRangeType, &range));
+}
+
+static id axBounds(CGRect bounds) {
+  return CFBridgingRelease(AXValueCreate(kAXValueCGRectType, &bounds));
 }
 
 static unsigned starts, stops, keyboardStarts, keyboardStops;
@@ -74,13 +89,23 @@ static void removeMonitor(id self, SEL cmd, id token) {
   }
 }
 
+static unsigned copies;
+static NSString *copiedText = @"copied selection";
+static NSString *copiedObjectType;
+static BOOL copyExpires;
+
 static void fakeCopy(pid_t pid) {
+  copies++;
   assert(pid == 42);
   NSPasteboard *pasteboard = pasteboardProvider();
   [pasteboard clearContents];
-  BOOL written = [pasteboard setString:@"copied selection"
-                                forType:NSPasteboardTypeString];
-  assert(written);
+  NSPasteboardItem *item = [NSPasteboardItem new];
+  [item setString:copiedText forType:NSPasteboardTypeString];
+  if (copiedObjectType)
+    [item setData:[NSData dataWithBytes:"object" length:6] forType:copiedObjectType];
+  assert([pasteboard writeObjects:@[item]]);
+  if (copyExpires)
+    atomic_fetch_add(&generation, 1);
 }
 
 @interface FixturePasteboard : NSObject
@@ -145,13 +170,43 @@ static void checkClipboardFallback(void) {
   [fake writeObjects:@[item]];
 
   copySender = fakeCopy;
+  id source = @"editor";
+  attributes = @{@"AXRole": @"AXTextArea", @"AXSelectedTextRange": axRange(4),
+                 @"AXFocusedUIElement": source};
   BOOL oversized = NO;
-  assert([copySelection(42, &oversized, atomic_load(&generation)) isEqual:@"copied selection"]);
+  assert([copySelection(42, source, &oversized, atomic_load(&generation)) isEqual:@"copied selection"]);
   assert(!oversized);
   assert([[fake stringForType:NSPasteboardTypeString]
       isEqual:@"original selection"]);
   NSData *restored = [fake dataForType:@"com.imehc.mftp.fixture"];
   assert([restored isEqualToData:[NSData dataWithBytes:"fixture" length:7]]);
+  for (NSString *type in @[NSPasteboardTypePNG, NSPasteboardTypeFileURL, NSPasteboardTypePDF]) {
+    copiedObjectType = type;
+    assert(copySelection(42, source, &oversized, atomic_load(&generation)) == nil);
+    assert(!oversized);
+    assert([[fake stringForType:NSPasteboardTypeString] isEqual:@"original selection"]);
+  }
+  copiedObjectType = nil;
+  for (NSString *text in @[@"", @"  \n", @"\u200b\ufffc", @"🐱★"]) {
+    copiedText = text;
+    assert(copySelection(42, source, &oversized, atomic_load(&generation)) == nil);
+    assert(!oversized);
+  }
+  copiedText = @"copied selection";
+  copyExpires = YES;
+  assert(copySelection(42, source, &oversized, atomic_load(&generation)) == nil);
+  assert([[fake stringForType:NSPasteboardTypeString] isEqual:@"original selection"]);
+  copyExpires = NO;
+  unsigned before = copies;
+  for (NSDictionary *state in @[@{}, @{@"AXRole": @"AXTextArea"},
+      @{@"AXRole": @"AXTextArea", @"AXSelectedTextRange": axRange(0)},
+      @{@"AXRole": @"AXImage", @"AXSelectedTextRange": axRange(4)},
+      @{@"AXRole": @"AXTextArea", @"AXSelectedTextRange": axRange(4), @"AXFocusedUIElement": @"other"}]) {
+    attributes = state;
+    assert(copySelection(42, source, &oversized, atomic_load(&generation)) == nil);
+  }
+  assert(copies == before);
+  attributes = @{};
   copySender = postCopy;
   restorePasteboard(fake, original);
   pasteboardProvider = originalProvider;
@@ -292,9 +347,65 @@ static void checkMonitorLifecycle(void) {
   callback = NULL;
 }
 
+static void checkTextAdmission(void) {
+  AXUIElementRef element = (__bridge AXUIElementRef)@"editor";
+  ReadStatus status;
+  for (NSString *text in @[@"", @"  \n", @"\u200b\ufeff", @"\ufffc", @"🐱★！？"]) {
+    attributes = @{@"AXSelectedText": text};
+    assert(selectedText(element, &status) == nil);
+    assert(status == ReadEmpty);
+  }
+  attributes = @{@"AXRole": @"AXTextArea", @"AXSelectedTextRange": axRange(4)};
+  assert(selectedText(element, &status) == nil && status == ReadCopyable);
+  attributes = @{@"AXRole": @"AXTextArea", @"AXSelectedTextRange": axRange(0)};
+  assert(selectedText(element, &status) == nil && status == ReadEmpty);
+  attributes = @{};
+  assert(selectedText(element, &status) == nil && status == ReadUnknown);
+  attributes = @{@"AXSelectedTextRange": axRange(32769), @"AXStringForRange": @" \n"};
+  assert(selectedText(element, &status) == nil && status == ReadEmpty);
+  attributes = @{@"AXSelectedTextRange": axRange(32769), @"AXStringForRange": @"文字"};
+  assert(selectedText(element, &status) == nil && status == ReadOversized);
+}
+
+static void checkMouseTextOrigin(void) {
+  ReadStatus status;
+  id source;
+  for (NSString *role in @[@"AXImage", @"AXButton", @"AXScrollBar", @"AXGroup"]) {
+    hitNode = @"object";
+    nodeAttributes = @{@42: @{@"AXFocusedUIElement": @"editor"},
+                      @"editor": @{@"AXRole": @"AXTextArea", @"AXSelectedText": @"old text"},
+                      @"object": @{@"AXRole": role, @"AXParent": @"editor"}};
+    assert(readSelection(42, CGPointZero, NO, &status, &source) == nil);
+    assert(status == ReadEmpty && !source);
+  }
+  nodeAttributes = @{@42: @{@"AXFocusedUIElement": @"image"},
+                    @"image": @{@"AXRole": @"AXImage", @"AXSelectedText": @"image name"}};
+  assert(readSelection(42, CGPointZero, YES, &status, &source) == nil);
+  assert(status == ReadEmpty && !source);
+  hitNode = @"text";
+  nodeAttributes = @{@42: @{@"AXFocusedUIElement": @"editor"},
+                    @"editor": @{@"AXRole": @"AXTextArea", @"AXSelectedText": @"new text",
+                                 @"AXSelectedTextRange": axRange(8),
+                                 @"AXBoundsForRange": axBounds(CGRectMake(0, 0, 60, 20))},
+                    @"text": @{@"AXRole": @"AXStaticText", @"AXParent": @"editor"}};
+  assert([readSelection(42, CGPointZero, NO, &status, &source) isEqual:@"new text"]);
+  assert(readSelection(42, CGPointMake(100, 100), NO, &status, &source) == nil);
+  assert(status == ReadEmpty && !source);
+  hitNode = @"unrelated";
+  nodeAttributes = @{@42: @{@"AXFocusedUIElement": @"editor"},
+                    @"editor": @{@"AXRole": @"AXTextArea", @"AXSelectedText": @"old text"},
+                    @"unrelated": @{@"AXRole": @"AXStaticText"}};
+  assert(readSelection(42, CGPointZero, NO, &status, &source) == nil && !source);
+  assert([readSelection(42, CGPointZero, YES, &status, &source) isEqual:@"old text"]);
+  nodeAttributes = nil;
+  hitNode = nil;
+}
+
 int main(void) {
   @autoreleasepool {
     checkClipboardFallback();
+    checkTextAdmission();
+    checkMouseTextOrigin();
     checkMonitorLifecycle();
     checkPanelInteraction();
     checkPositionModeChange();
@@ -307,22 +418,22 @@ int main(void) {
       @"AXStringForTextMarkerRange" : @"a cross-node selection"
     } mutableCopy];
     attributes = page;
-    BOOL oversized = NO;
-    assert([selectedText(element, &oversized) isEqual:@"a cross-node selection"]);
+    ReadStatus status;
+    assert([selectedText(element, &status) isEqual:@"a cross-node selection"]);
     page[@"AXSubrole"] = (__bridge NSString *)kAXSecureTextFieldSubrole;
-    assert(selectedText(element, &oversized) == nil);
+    assert(selectedText(element, &status) == nil);
     [page removeObjectForKey:@"AXSubrole"];
     page[@"AXSelectedTextRange"] = axRange(32769);
-    assert(selectedText(element, &oversized) == nil && oversized);
+    assert(selectedText(element, &status) == nil && status != ReadOversized);
     attributes = @{@"AXSelectedText" : [@"" stringByPaddingToLength:10923 withString:@"译" startingAtIndex:0]};
-    assert(selectedText(element, &oversized) == nil && oversized);
+    assert(selectedText(element, &status) == nil && status == ReadOversized);
     attributes = @{@"AXSelectedText" : [@"" stringByPaddingToLength:32768 withString:@"x" startingAtIndex:0]};
-    assert(selectedText(element, &oversized).length == 32768 && !oversized);
+    assert(selectedText(element, &status).length == 32768 && status == ReadText);
     attributes =
         @{@"AXSelectedTextRange" : axRange(4), @"AXStringForRange" : @"text"};
-    assert([selectedText(element, &oversized) isEqual:@"text"]);
+    assert([selectedText(element, &status) isEqual:@"text"]);
     attributes = @{};
-    assert(selectedText(element, &oversized) == nil);
+    assert(selectedText(element, &status) == nil);
 
     modeRequests = [NSMutableArray array];
     prepareChromium(42);
