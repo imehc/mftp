@@ -91,7 +91,36 @@ function DialogLayoutFooter({
   return <DialogFooter className={className} {...props} />;
 }
 
+/** 操作弹层把留白放在标题和行内，让相邻选项在窄屏连续铺开。 */
+function ActionListSheetContent({
+  header,
+  children,
+  ...props
+}: Pick<
+  React.ComponentProps<typeof DialogContent>,
+  "children" | "aria-describedby"
+> & {
+  header: React.ReactNode;
+}) {
+  return (
+    <DialogLayoutContent
+      {...props}
+      placement="responsive-sheet"
+      showCloseButton={false}
+      className="grid-rows-[auto_minmax(0,1fr)] max-md:gap-0 max-md:px-0 max-md:pt-3 max-md:pb-(--safe-bottom,0px)"
+    >
+      <DialogLayoutHeader showCloseButton className="max-md:px-4 max-md:pb-2">
+        {header}
+      </DialogLayoutHeader>
+      <DialogLayoutBody className="flex flex-col md:gap-1">
+        {children}
+      </DialogLayoutBody>
+    </DialogLayoutContent>
+  );
+}
+
 export {
+  ActionListSheetContent,
   DialogLayoutBody,
   DialogLayoutContent,
   DialogLayoutFooter,

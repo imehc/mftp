@@ -54,8 +54,8 @@ function Button({
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
     fullWidth?: boolean;
-    /** auto 只在触控布局分离表面与热区；adaptive 保留既有的全平台 2rem 表面。 */
-    density?: "auto" | "default" | "adaptive";
+    /** auto 在触控布局保留紧凑表面，adaptive 固定 2rem 表面，row 在窄屏覆盖整行。 */
+    density?: "auto" | "default" | "adaptive" | "row";
   }) {
   const Comp = asChild ? Slot.Root : "button";
 
@@ -74,6 +74,13 @@ function Button({
         ],
         density === "adaptive" &&
           "ui-button-surface relative h-8 border-transparent bg-transparent shadow-none [--button-visible-height:2rem] hover:bg-transparent aria-expanded:bg-transparent dark:border-transparent dark:bg-transparent dark:hover:bg-transparent",
+        density === "row" && [
+          TOUCH_TARGET_CLASS,
+          "max-md:focus-visible:outline-ring w-full justify-start max-md:h-auto max-md:gap-2 max-md:rounded-none max-md:border-0 max-md:px-4 max-md:py-2 max-md:text-start max-md:text-sm max-md:whitespace-normal max-md:transition-none max-md:focus-visible:ring-0 max-md:focus-visible:outline-2 max-md:focus-visible:-outline-offset-2 max-md:active:not-aria-[haspopup]:translate-y-0 max-md:has-data-[icon=inline-end]:pr-4 max-md:has-data-[icon=inline-start]:pl-4",
+          variant === "destructive"
+            ? "max-md:hover:bg-destructive/10 max-md:focus-visible:bg-destructive/10 max-md:active:bg-destructive/10 dark:max-md:hover:bg-destructive/10 dark:max-md:focus-visible:bg-destructive/10 dark:max-md:active:bg-destructive/10 max-md:bg-transparent dark:max-md:bg-transparent"
+            : "max-md:hover:bg-accent max-md:focus-visible:bg-accent max-md:active:bg-accent max-md:aria-pressed:bg-secondary dark:max-md:hover:bg-accent",
+        ],
         fullWidth && "w-full md:w-auto",
         className,
       )}

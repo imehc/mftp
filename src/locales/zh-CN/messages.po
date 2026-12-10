@@ -60,8 +60,8 @@ msgstr "{0, plural, other {# 条记录}}"
 #. placeholder {0}: p.moves
 #. placeholder {0}: state.data.offset + state.data.cursor
 #: src/features/games/history/history-summary.tsx:154
-#: src/features/games/magic-cube/MagicCubeGame.tsx:332
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:226
+#: src/features/games/magic-cube/MagicCubeGame.tsx:329
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:224
 msgid "{0, plural, other {# 步}}"
 msgstr "{0, plural, other {# 步}}"
 
@@ -259,7 +259,7 @@ msgid "{order} 阶"
 msgstr "{order} 阶"
 
 #. 魔方阶数，order 是每条边的小块数量
-#: src/features/games/magic-cube/MagicCubeGame.tsx:270
+#: src/features/games/magic-cube/MagicCubeGame.tsx:267
 msgid "{order} 阶魔方"
 msgstr "{order} 阶魔方"
 
@@ -481,12 +481,12 @@ msgid "{taskCount, plural, one {# 任务} other {# 任务}}"
 msgstr "{taskCount, plural, one {# 任务} other {# 任务}}"
 
 #. 模块清理成功但容量统计不可用，title 是模块名
-#: src/features/about/use-about.ts:169
+#: src/features/about/use-about.ts:172
 msgid "{title}已清理"
 msgstr "{title}已清理"
 
 #. 清理某模块成功，title 是模块名，freed 是释放的数据大小
-#: src/features/about/use-about.ts:180
+#: src/features/about/use-about.ts:183
 msgid "{title}已清理，释放 {freed}"
 msgstr "{title}已清理，释放 {freed}"
 
@@ -632,8 +632,8 @@ msgid "AI 服务长时间未报告生成进展，本次请求已停止"
 msgstr "AI 服务长时间未报告生成进展，本次请求已停止"
 
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:35
-#: src/features/ai-configuration/AiModelMenu.mobile.tsx:33
-#: src/features/ai-configuration/AiModelMenu.mobile.tsx:44
+#: src/features/ai-configuration/AiModelMenu.mobile.tsx:30
+#: src/features/ai-configuration/AiModelMenu.mobile.tsx:37
 msgid "AI 模型"
 msgstr "AI 模型"
 
@@ -645,7 +645,7 @@ msgstr "AI 流式请求标识无效"
 msgid "AI 生成"
 msgstr "AI 生成"
 
-#: src/features/export/sections.tsx:55
+#: src/features/export/sections.tsx:60
 msgid "AI 生成及人工修订的诗词译文，不包含 API Key"
 msgstr "AI 生成及人工修订的诗词译文，不包含 API Key"
 
@@ -657,8 +657,8 @@ msgstr "AI 翻译保存失败"
 msgid "AI 设置未保存，且密钥回滚失败"
 msgstr "AI 设置未保存，且密钥回滚失败"
 
-#: src/features/export/sections.tsx:54
-#: src/lib/errors/messages.ts:302
+#: src/features/export/sections.tsx:59
+#: src/lib/errors/messages.ts:305
 msgid "AI 译文"
 msgstr "AI 译文"
 
@@ -717,7 +717,7 @@ msgid "API Key 为空或过长"
 msgstr "API Key 为空或过长"
 
 #. 匿名 B站 API 返回非零状态码
-#: src/lib/errors/messages.ts:313
+#: src/lib/errors/messages.ts:328
 msgid "B站暂时拒绝了请求，内容可能已下架或请求过于频繁，请稍后重试"
 msgstr "B站暂时拒绝了请求，内容可能已下架或请求过于频繁，请稍后重试"
 
@@ -735,7 +735,7 @@ msgstr "CPU"
 msgid "English"
 msgstr "English"
 
-#: src/features/about/use-about.ts:206
+#: src/features/about/use-about.ts:209
 msgid "Git Commit"
 msgstr "Git Commit"
 
@@ -768,7 +768,7 @@ msgstr "MCP 授权已撤销或不可用，请检查连接凭据"
 #. 本地数据维护被 MCP 工具的编辑草稿或在途操作阻止时显示的任务名称。
 #: src/features/mcp/integration.tsx:17
 #: src/features/settings/SettingsPage.tsx:49
-#: src/lib/errors/messages.ts:287
+#: src/lib/errors/messages.ts:290
 msgid "MCP 服务"
 msgstr "MCP 服务"
 
@@ -839,7 +839,7 @@ msgstr "SFTP 写入长时间没有进展，请重试"
 msgid "SSH / SFTP"
 msgstr "SSH / SFTP"
 
-#: src/features/export/sections.tsx:35
+#: src/features/export/sections.tsx:40
 msgid "SSH / SFTP 主机连接配置"
 msgstr "SSH / SFTP 主机连接配置"
 
@@ -873,7 +873,7 @@ msgstr "SSH 连接"
 msgid "SSH 连接或传输超时，请检查网络后重试。"
 msgstr "SSH 连接或传输超时，请检查网络后重试。"
 
-#: src/features/about/use-about.ts:209
+#: src/features/about/use-about.ts:212
 msgid "Tauri 版本"
 msgstr "Tauri 版本"
 
@@ -1046,7 +1046,7 @@ msgstr "下一步"
 msgid "下一首"
 msgstr "下一首"
 
-#: src/features/music/TrackActions.tsx:126
+#: src/features/music/TrackActions.tsx:100
 msgid "下一首播放"
 msgstr "下一首播放"
 
@@ -1191,8 +1191,8 @@ msgstr "与对方的连接已断开。"
 #: src/features/games/engine/GameRestoreDialog.tsx:84
 #: src/features/games/engine/GameSessionNotice.tsx:98
 #: src/features/games/engine/GameSessionNotice.tsx:125
-#: src/features/games/magic-cube/MagicCubeGame.tsx:382
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:274
+#: src/features/games/magic-cube/MagicCubeGame.tsx:379
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:272
 msgid "丢弃存档"
 msgstr "丢弃存档"
 
@@ -1201,11 +1201,11 @@ msgstr "丢弃存档"
 msgid "丢弃对局存档？"
 msgstr "丢弃对局存档？"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:313
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:311
 msgid "丢弃数字华容道存档？"
 msgstr "丢弃数字华容道存档？"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:488
+#: src/features/games/magic-cube/MagicCubeGame.tsx:485
 msgid "丢弃魔方存档？"
 msgstr "丢弃魔方存档？"
 
@@ -1269,7 +1269,7 @@ msgstr "中杆"
 msgid "中等"
 msgstr "中等"
 
-#: src/features/about/use-about.ts:84
+#: src/features/about/use-about.ts:87
 msgid "主数据库"
 msgstr "主数据库"
 
@@ -1277,10 +1277,10 @@ msgstr "主数据库"
 msgid "主数据库和密钥文件包含正在使用的记录，请在对应模块内清理。"
 msgstr "主数据库和密钥文件包含正在使用的记录，请在对应模块内清理。"
 
-#: src/features/export/sections.tsx:34
+#: src/features/export/sections.tsx:39
 #: src/features/logs/use-activity-logs.ts:44
 #: src/features/ssh-sftp/components/Sidebar.tsx:250
-#: src/lib/errors/messages.ts:299
+#: src/lib/errors/messages.ts:302
 msgid "主机"
 msgstr "主机"
 
@@ -1296,7 +1296,7 @@ msgstr "主机"
 msgid "主机列表"
 msgstr "主机列表"
 
-#: src/features/about/use-about.ts:63
+#: src/features/about/use-about.ts:66
 msgid "主机和密钥"
 msgstr "主机和密钥"
 
@@ -1551,7 +1551,7 @@ msgstr "传输已取消"
 msgid "传输活动"
 msgstr "传输活动"
 
-#: src/features/export/sections.tsx:49
+#: src/features/export/sections.tsx:54
 msgid "传输设置、共享目录和信任设备"
 msgstr "传输设置、共享目录和信任设备"
 
@@ -1650,8 +1650,8 @@ msgstr "使用最新版本重新确认"
 
 #: src/features/games/history/history-summary.tsx:158
 #: src/features/games/history/history-summary.tsx:169
-#: src/features/games/magic-cube/MagicCubeGame.tsx:339
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:233
+#: src/features/games/magic-cube/MagicCubeGame.tsx:336
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:231
 msgid "使用过撤销"
 msgstr "使用过撤销"
 
@@ -2137,7 +2137,7 @@ msgstr "内容无效，无法解码"
 
 #: src/features/games/billiards/BilliardsActionsBar.tsx:63
 #: src/features/games/engine/GameResultBar.tsx:84
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:198
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:196
 msgid "再来一局"
 msgstr "再来一局"
 
@@ -2181,7 +2181,7 @@ msgid "最近对局"
 msgstr "最近对局"
 
 #: src/features/music/LibraryPanel.tsx:80
-#: src/features/music/MusicNavigation.tsx:66
+#: src/features/music/MusicNavigation.tsx:69
 msgid "最近播放"
 msgstr "最近播放"
 
@@ -2312,7 +2312,7 @@ msgstr "分钟"
 msgid "切换 AI 模型"
 msgstr "切换 AI 模型"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:490
+#: src/features/games/magic-cube/MagicCubeGame.tsx:487
 msgid "切换魔方阶数？"
 msgstr "切换魔方阶数？"
 
@@ -2651,7 +2651,7 @@ msgstr "加入"
 msgid "加入房间"
 msgstr "加入房间"
 
-#: src/features/music/TrackActions.tsx:135
+#: src/features/music/TrackActions.tsx:109
 msgid "加入播放队列"
 msgstr "加入播放队列"
 
@@ -2707,7 +2707,7 @@ msgstr "助手"
 msgid "区分大小写"
 msgstr "区分大小写"
 
-#: src/features/about/use-about.ts:203
+#: src/features/about/use-about.ts:206
 msgid "区域"
 msgstr "区域"
 
@@ -2927,11 +2927,11 @@ msgstr "双方犯规"
 msgid "发现上次的对局存档，是否继续？"
 msgstr "发现上次的对局存档，是否继续？"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:238
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:236
 msgid "发现上次的数字华容道进度，是否继续？"
 msgstr "发现上次的数字华容道进度，是否继续？"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:344
+#: src/features/games/magic-cube/MagicCubeGame.tsx:341
 msgid "发现上次的魔方进度，是否继续？"
 msgstr "发现上次的魔方进度，是否继续？"
 
@@ -2940,7 +2940,7 @@ msgstr "发现上次的魔方进度，是否继续？"
 msgid "发现新版本"
 msgstr "发现新版本"
 
-#: src/features/music/MusicNavigation.tsx:46
+#: src/features/music/MusicNavigation.tsx:45
 #: src/features/music/MusicPage.tsx:96
 msgid "发现音乐"
 msgstr "发现音乐"
@@ -2975,17 +2975,17 @@ msgstr "发送请求"
 #: src/features/export/BackupPage.tsx:161
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:48
 #: src/features/games/engine/BoardGameHeader.tsx:138
-#: src/features/games/engine/GameHeaderControls.tsx:77
-#: src/features/games/engine/GameHeaderControls.tsx:105
+#: src/features/games/engine/GameHeaderControls.tsx:68
+#: src/features/games/engine/GameHeaderControls.tsx:96
 #: src/features/games/engine/GameHistory.tsx:210
 #: src/features/games/engine/GameRestoreDialog.tsx:84
 #: src/features/games/engine/GameSessionNotice.tsx:118
 #: src/features/games/engine/online/OnlineLobby.tsx:381
-#: src/features/games/junqi/JunqiMatchView.tsx:270
-#: src/features/games/junqi/JunqiMatchView.tsx:304
+#: src/features/games/junqi/JunqiMatchView.tsx:269
+#: src/features/games/junqi/JunqiMatchView.tsx:303
 #: src/features/games/junqi/JunqiUndoDialog.tsx:58
-#: src/features/games/magic-cube/MagicCubeGame.tsx:503
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:332
+#: src/features/games/magic-cube/MagicCubeGame.tsx:500
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:330
 #: src/features/lan-transfer/LanConfirmDialog.tsx:45
 #: src/features/lan-transfer/LanShareDialog.tsx:153
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:416
@@ -3063,7 +3063,7 @@ msgid "取消处理"
 msgstr "取消处理"
 
 #: src/features/music/FavoriteButton.tsx:27
-#: src/features/music/TrackActions.tsx:142
+#: src/features/music/TrackActions.tsx:116
 msgid "取消收藏"
 msgstr "取消收藏"
 
@@ -3439,11 +3439,11 @@ msgstr "回放尚未保存"
 msgid "回放已移除"
 msgstr "回放已移除"
 
-#: src/lib/errors/messages.ts:326
+#: src/lib/errors/messages.ts:359
 msgid "回放数据损坏或版本不兼容。"
 msgstr "回放数据损坏或版本不兼容。"
 
-#: src/lib/errors/messages.ts:327
+#: src/lib/errors/messages.ts:360
 msgid "回放超出存储上限，结果记录已保留。"
 msgstr "回放超出存储上限，结果记录已保留。"
 
@@ -3955,7 +3955,7 @@ msgstr "安装后即可离线翻译。"
 msgid "安装命令已复制"
 msgstr "安装命令已复制"
 
-#: src/lib/errors/messages.ts:334
+#: src/lib/errors/messages.ts:367
 msgid "安装未完成，可重试安装或稍后再试。"
 msgstr "安装未完成，可重试安装或稍后再试。"
 
@@ -4022,13 +4022,13 @@ msgstr "宽高比例不同会拉伸变形"
 msgid "密码"
 msgstr "密码"
 
-#: src/lib/errors/messages.ts:298
+#: src/lib/errors/messages.ts:301
 msgid "密码库"
 msgstr "密码库"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/about/use-about.ts:62
-#: src/features/export/sections.tsx:28
+#: src/features/about/use-about.ts:65
+#: src/features/export/sections.tsx:33
 #: src/features/home/entries.tsx:143
 #: src/features/logs/log-labels.ts:137
 #: src/features/logs/use-activity-logs.ts:43
@@ -4057,7 +4057,7 @@ msgstr "密钥值"
 msgid "密钥口令（仅用于测试）"
 msgstr "密钥口令（仅用于测试）"
 
-#: src/features/about/use-about.ts:97
+#: src/features/about/use-about.ts:100
 msgid "密钥文件"
 msgstr "密钥文件"
 
@@ -4083,11 +4083,11 @@ msgstr "对局中断"
 msgid "对局回放"
 msgstr "对局回放"
 
-#: src/lib/errors/messages.ts:322
+#: src/lib/errors/messages.ts:355
 msgid "对局存档损坏或版本不兼容，无法恢复。原存档未被删除。"
 msgstr "对局存档损坏或版本不兼容，无法恢复。原存档未被删除。"
 
-#: src/lib/errors/messages.ts:323
+#: src/lib/errors/messages.ts:356
 msgid "对局尚未成功保存，请重试。异常退出后可能丢失最新进度。"
 msgstr "对局尚未成功保存，请重试。异常退出后可能丢失最新进度。"
 
@@ -4337,7 +4337,7 @@ msgstr "将帅被吃"
 msgid "将数字按顺序排列，空位留在右下角。"
 msgstr "将数字按顺序排列，空位留在右下角。"
 
-#: src/features/games/junqi/JunqiMatchView.tsx:299
+#: src/features/games/junqi/JunqiMatchView.tsx:298
 msgid "将替换当前己方阵型，对方阵型保持不变。"
 msgstr "将替换当前己方阵型，对方阵型保持不变。"
 
@@ -4392,7 +4392,7 @@ msgstr "尚未选择作品"
 msgid "尚未配置 AI 服务"
 msgstr "尚未配置 AI 服务"
 
-#: src/features/about/use-about.ts:243
+#: src/features/about/use-about.ts:246
 msgid "就绪"
 msgstr "就绪"
 
@@ -4400,7 +4400,7 @@ msgstr "就绪"
 msgid "尺寸模式"
 msgstr "尺寸模式"
 
-#: src/features/export/sections.tsx:48
+#: src/features/export/sections.tsx:53
 #: src/features/logs/log-source.ts:15
 #: src/features/logs/use-activity-logs.ts:39
 msgid "局域网"
@@ -4409,7 +4409,7 @@ msgstr "局域网"
 #: src/features/home/entries.tsx:90
 #: src/features/lan-transfer/LanServiceCard.tsx:40
 #: src/features/lan-transfer/LanTransferTool.tsx:31
-#: src/lib/errors/messages.ts:301
+#: src/lib/errors/messages.ts:304
 msgid "局域网传输"
 msgstr "局域网传输"
 
@@ -4442,7 +4442,7 @@ msgid "局域网共享文件"
 msgstr "局域网共享文件"
 
 #: src/features/about/AboutPage.tsx:150
-#: src/lib/errors/messages.ts:285
+#: src/lib/errors/messages.ts:288
 msgid "局域网服务"
 msgstr "局域网服务"
 
@@ -4661,7 +4661,7 @@ msgstr "已安装 {toLocaleStringValue3} 条，约 14MB"
 #. 数字华容道全部数字已排列完成
 #: src/features/about/ResetBoundary.tsx:148
 #: src/features/games/history/history-summary.tsx:142
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:212
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:210
 #: src/features/todo/TodoTool.tsx:152
 #: src/features/transfers/TransferDock.tsx:175
 msgid "已完成"
@@ -4820,7 +4820,7 @@ msgstr "已结束"
 msgid "已解压到 {outName}"
 msgstr "已解压到 {outName}"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:314
+#: src/features/games/magic-cube/MagicCubeGame.tsx:311
 msgid "已还原"
 msgstr "已还原"
 
@@ -4895,7 +4895,7 @@ msgstr "应用正在清理数据，请稍后重试"
 msgid "应用正在退出，无法执行此操作"
 msgstr "应用正在退出，无法执行此操作"
 
-#: src/features/about/use-about.ts:199
+#: src/features/about/use-about.ts:202
 msgid "应用版本"
 msgstr "应用版本"
 
@@ -4955,7 +4955,7 @@ msgstr "开始处理"
 msgid "开始对局"
 msgstr "开始对局"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:317
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:315
 msgid "开始新的数字华容道？"
 msgstr "开始新的数字华容道？"
 
@@ -5057,7 +5057,7 @@ msgid "当前单杆 {currentBreak}"
 msgstr "当前单杆 {currentBreak}"
 
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:82
-#: src/features/ai-configuration/AiModelMenu.mobile.tsx:79
+#: src/features/ai-configuration/AiModelMenu.mobile.tsx:75
 #: src/features/ai-configuration/ProviderDetails.tsx:71
 msgid "当前地址"
 msgstr "当前地址"
@@ -5067,8 +5067,8 @@ msgid "当前密钥"
 msgstr "当前密钥"
 
 #: src/features/games/engine/BoardGameHeader.tsx:133
-#: src/features/games/engine/GameHeaderControls.tsx:72
-#: src/features/games/engine/GameHeaderControls.tsx:100
+#: src/features/games/engine/GameHeaderControls.tsx:63
+#: src/features/games/engine/GameHeaderControls.tsx:91
 msgid "当前对局的进度将会丢失。"
 msgstr "当前对局的进度将会丢失。"
 
@@ -5094,7 +5094,7 @@ msgid "当前操作尚未完成，请稍后重试清理数据"
 msgstr "当前操作尚未完成，请稍后重试清理数据"
 
 #. 军棋规则或对局状态校验失败，原始诊断保留在错误协议中
-#: src/lib/errors/messages.ts:342
+#: src/lib/errors/messages.ts:375
 msgid "当前操作无法完成，请恢复对局或重新开始。"
 msgstr "当前操作无法完成，请恢复对局或重新开始。"
 
@@ -5114,7 +5114,7 @@ msgstr "当前显示最近 500 条历史摘要。"
 msgid "当前未保留执行详情，历史摘要仍可查看。"
 msgstr "当前未保留执行详情，历史摘要仍可查看。"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:326
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:324
 msgid "当前棋盘进度和移动记录将被替换，无法恢复。"
 msgstr "当前棋盘进度和移动记录将被替换，无法恢复。"
 
@@ -5189,14 +5189,14 @@ msgstr "当前设备不支持视频压缩"
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 msgstr "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:498
+#: src/features/games/magic-cube/MagicCubeGame.tsx:495
 msgid "当前魔方进度和撤销记录将被替换，无法恢复。"
 msgstr "当前魔方进度和撤销记录将被替换，无法恢复。"
 
-#: src/features/about/use-about.ts:64
-#: src/features/export/sections.tsx:40
+#: src/features/about/use-about.ts:67
+#: src/features/export/sections.tsx:45
 #: src/features/logs/use-activity-logs.ts:42
-#: src/lib/errors/messages.ts:300
+#: src/lib/errors/messages.ts:303
 msgid "待办"
 msgstr "待办"
 
@@ -5302,7 +5302,7 @@ msgstr "恢复划词翻译"
 msgid "恢复待办"
 msgstr "恢复待办"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:322
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:320
 msgid "恢复本局最初的打乱排列，用时与步数清零，当前移动记录无法恢复。"
 msgstr "恢复本局最初的打乱排列，用时与步数清零，当前移动记录无法恢复。"
 
@@ -5314,7 +5314,7 @@ msgstr "恢复首次打开状态"
 #: src/features/games/chess/ChessMatch.tsx:261
 #: src/features/games/go/GoMatch.tsx:244
 #: src/features/games/gomoku/GomokuMatch.tsx:194
-#: src/features/games/junqi/JunqiMatchView.tsx:201
+#: src/features/games/junqi/JunqiMatchView.tsx:200
 #: src/features/games/reversi/ReversiHelp.tsx:37
 #: src/features/games/reversi/ReversiMatch.tsx:189
 #: src/features/games/xiangqi/XiangqiMatch.tsx:211
@@ -5337,7 +5337,7 @@ msgid "成功"
 msgstr "成功"
 
 #. 查看数字华容道完成成绩
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:161
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:159
 msgid "成绩记录"
 msgstr "成绩记录"
 
@@ -5346,7 +5346,7 @@ msgid "我先开球"
 msgstr "我先开球"
 
 #: src/features/music/LibraryPanel.tsx:84
-#: src/features/music/MusicNavigation.tsx:58
+#: src/features/music/MusicNavigation.tsx:59
 msgid "我喜欢的"
 msgstr "我喜欢的"
 
@@ -5354,14 +5354,14 @@ msgstr "我喜欢的"
 msgid "我已保存"
 msgstr "我已保存"
 
-#: src/features/music/MusicNavigation.tsx:71
+#: src/features/music/MusicNavigation.tsx:74
 msgid "我的歌单"
 msgstr "我的歌单"
 
-#: src/features/music/MusicNavigation.tsx:50
-#: src/features/music/MusicNavigation.tsx:121
+#: src/features/music/MusicNavigation.tsx:49
 #: src/features/music/MusicNavigation.tsx:124
-#: src/features/music/MusicNavigation.tsx:135
+#: src/features/music/MusicNavigation.tsx:127
+#: src/features/music/MusicNavigation.tsx:136
 msgid "我的音乐"
 msgstr "我的音乐"
 
@@ -5442,8 +5442,8 @@ msgstr "手中球：在 D 区拖动母球放置"
 
 #. 生成新的有解数字华容道棋盘
 #. 用合法转动打乱魔方并开始新挑战
-#: src/features/games/magic-cube/MagicCubeGame.tsx:302
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:199
+#: src/features/games/magic-cube/MagicCubeGame.tsx:299
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:197
 msgid "打乱"
 msgstr "打乱"
 
@@ -5631,12 +5631,12 @@ msgid "按空格开始排序，用方向键移动，再按空格确认，按 Esc
 msgstr "按空格开始排序，用方向键移动，再按空格确认，按 Escape 取消。"
 
 #. 数字华容道正在进行的挑战
-#: src/features/games/magic-cube/MagicCubeGame.tsx:318
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:215
+#: src/features/games/magic-cube/MagicCubeGame.tsx:315
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:213
 msgid "挑战中"
 msgstr "挑战中"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:263
+#: src/features/games/magic-cube/MagicCubeGame.tsx:260
 msgid "挑战记录"
 msgstr "挑战记录"
 
@@ -5876,11 +5876,11 @@ msgstr "撤销授权"
 msgid "撤销授权？"
 msgstr "撤销授权？"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:176
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:174
 msgid "撤销移动"
 msgstr "撤销移动"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:278
+#: src/features/games/magic-cube/MagicCubeGame.tsx:275
 msgid "撤销转动"
 msgstr "撤销转动"
 
@@ -5895,7 +5895,7 @@ msgid "播放 {title}"
 msgstr "播放 {title}"
 
 #. 音乐音频流读取失败
-#: src/lib/errors/messages.ts:316
+#: src/lib/errors/messages.ts:340
 msgid "播放中断，请重试"
 msgstr "播放中断，请重试"
 
@@ -5913,7 +5913,7 @@ msgid "播放回放"
 msgstr "播放回放"
 
 #. 切歌或停止取消旧音轨
-#: src/lib/errors/messages.ts:317
+#: src/lib/errors/messages.ts:344
 msgid "播放已取消"
 msgstr "播放已取消"
 
@@ -5983,11 +5983,11 @@ msgstr "操作失败"
 msgid "操作标识"
 msgstr "操作标识"
 
-#: src/features/about/use-about.ts:201
+#: src/features/about/use-about.ts:204
 msgid "操作系统"
 msgstr "操作系统"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:407
+#: src/features/games/magic-cube/MagicCubeGame.tsx:404
 msgid "操作魔方"
 msgstr "操作魔方"
 
@@ -5996,7 +5996,7 @@ msgid "支持王车易位、吃过路兵和兵的升变。易位不能穿过受�
 msgstr "支持王车易位、吃过路兵和兵的升变。易位不能穿过受攻击的格子；升变可选择后、车、象或马。"
 
 #: src/features/music/FavoriteButton.tsx:27
-#: src/features/music/TrackActions.tsx:142
+#: src/features/music/TrackActions.tsx:116
 msgid "收藏"
 msgstr "收藏"
 
@@ -6048,7 +6048,7 @@ msgstr "数字从左到右、从上到下递增，最后一格为空位。"
 msgid "数字华容道"
 msgstr "数字华容道"
 
-#: src/lib/errors/messages.ts:331
+#: src/lib/errors/messages.ts:364
 msgid "数字华容道已完成，但成绩尚未保存，请重试。"
 msgstr "数字华容道已完成，但成绩尚未保存，请重试。"
 
@@ -6234,7 +6234,7 @@ msgstr "新建文字待办"
 
 #. 创建音乐歌单
 #: src/features/music/LibraryPanel.tsx:219
-#: src/features/music/MusicNavigation.tsx:77
+#: src/features/music/MusicNavigation.tsx:80
 #: src/features/music/MusicNavigation.tsx:146
 msgid "新建歌单"
 msgstr "新建歌单"
@@ -6293,7 +6293,7 @@ msgstr "无棋可走"
 msgid "无法创建画布上下文"
 msgstr "无法创建画布上下文"
 
-#: src/lib/errors/messages.ts:324
+#: src/lib/errors/messages.ts:357
 msgid "无法删除对局存档，请重试。"
 msgstr "无法删除对局存档，请重试。"
 
@@ -6305,15 +6305,15 @@ msgstr "无法单独计量的共享数据库会话不参与大小筛选。"
 msgid "无法播放，请重试或使用系统应用打开"
 msgstr "无法播放，请重试或使用系统应用打开"
 
-#: src/lib/errors/messages.ts:329
+#: src/lib/errors/messages.ts:362
 msgid "无法显示 3D 魔方。请重新加载画布；已提交的转动进度会保留。"
 msgstr "无法显示 3D 魔方。请重新加载画布；已提交的转动进度会保留。"
 
-#: src/lib/errors/messages.ts:320
+#: src/lib/errors/messages.ts:353
 msgid "无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。"
 msgstr "无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。"
 
-#: src/lib/errors/messages.ts:332
+#: src/lib/errors/messages.ts:365
 msgid "无法检查更新，请稍后重试。"
 msgstr "无法检查更新，请稍后重试。"
 
@@ -6322,7 +6322,7 @@ msgstr "无法检查更新，请稍后重试。"
 msgid "无法检测{side}的 rsync：{detail}"
 msgstr "无法检测{side}的 rsync：{detail}"
 
-#: src/lib/errors/messages.ts:328
+#: src/lib/errors/messages.ts:361
 msgid "无法清理回放数据，请重试。"
 msgstr "无法清理回放数据，请重试。"
 
@@ -6347,11 +6347,11 @@ msgstr "无法识别远端操作系统"
 msgid "无法读取会话目录，请检查访问权限"
 msgstr "无法读取会话目录，请检查访问权限"
 
-#: src/lib/errors/messages.ts:325
+#: src/lib/errors/messages.ts:358
 msgid "无法读取回放，请重试。"
 msgstr "无法读取回放，请重试。"
 
-#: src/lib/errors/messages.ts:321
+#: src/lib/errors/messages.ts:354
 msgid "无法读取对局存档，请重试。原存档未被删除。"
 msgstr "无法读取对局存档，请重试。原存档未被删除。"
 
@@ -6372,7 +6372,7 @@ msgid "无法转换该视频（{detail}）"
 msgstr "无法转换该视频（{detail}）"
 
 #. 音乐来源请求网络错误
-#: src/lib/errors/messages.ts:314
+#: src/lib/errors/messages.ts:332
 msgid "无法连接音源，请检查网络后重试"
 msgstr "无法连接音源，请检查网络后重试"
 
@@ -6463,7 +6463,7 @@ msgstr "显示此分类"
 msgid "显示此功能"
 msgstr "显示此功能"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:254
+#: src/features/games/magic-cube/MagicCubeGame.tsx:252
 msgid "显示面标识"
 msgstr "显示面标识"
 
@@ -6628,7 +6628,7 @@ msgid "暂时无法完成重置"
 msgstr "暂时无法完成重置"
 
 #. 原生音乐播放器或音频设备错误
-#: src/lib/errors/messages.ts:318
+#: src/lib/errors/messages.ts:348
 msgid "暂时无法播放，请检查音频输出后重试"
 msgstr "暂时无法播放，请检查音频输出后重试"
 
@@ -6660,7 +6660,7 @@ msgstr "更多 AI 设置"
 msgid "更多操作"
 msgstr "更多操作"
 
-#: src/features/ssh-sftp/components/sftp/SftpActions.mobile.tsx:29
+#: src/features/ssh-sftp/components/sftp/SftpActions.mobile.tsx:25
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:145
 msgid "更多文件操作"
 msgstr "更多文件操作"
@@ -6698,7 +6698,7 @@ msgstr "更新 AI 服务"
 msgid "更新 AI 流式设置"
 msgstr "更新 AI 流式设置"
 
-#: src/lib/errors/messages.ts:333
+#: src/lib/errors/messages.ts:366
 msgid "更新下载或校验失败，请重试。"
 msgstr "更新下载或校验失败，请重试。"
 
@@ -6711,7 +6711,7 @@ msgstr "更新主机"
 msgid "更新于 {updatedLabel}"
 msgstr "更新于 {updatedLabel}"
 
-#: src/lib/errors/messages.ts:336
+#: src/lib/errors/messages.ts:369
 msgid "更新信息已失效，请重新检查更新"
 msgstr "更新信息已失效，请重新检查更新"
 
@@ -6766,8 +6766,8 @@ msgstr "替换为"
 msgid "月份"
 msgstr "月份"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:328
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:222
+#: src/features/games/magic-cube/MagicCubeGame.tsx:325
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:220
 msgid "有效用时"
 msgstr "有效用时"
 
@@ -6856,7 +6856,7 @@ msgstr "未启动"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:81
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:67
-#: src/features/ai-configuration/AiModelMenu.mobile.tsx:70
+#: src/features/ai-configuration/AiModelMenu.mobile.tsx:66
 msgid "未启用服务地址"
 msgstr "未启用服务地址"
 
@@ -6864,7 +6864,7 @@ msgstr "未启用服务地址"
 msgid "未安排"
 msgstr "未安排"
 
-#: src/features/about/use-about.ts:243
+#: src/features/about/use-about.ts:246
 msgid "未安装"
 msgstr "未安装"
 
@@ -7002,7 +7002,7 @@ msgstr "未验证"
 msgid "本地偏好与启动设置"
 msgstr "本地偏好与启动设置"
 
-#: src/features/export/sections.tsx:24
+#: src/features/export/sections.tsx:28
 msgid "本地收藏、歌单和播放历史"
 msgstr "本地收藏、歌单和播放历史"
 
@@ -7122,11 +7122,11 @@ msgstr "来源"
 msgid "来源未记录 session ID"
 msgstr "来源未记录 session ID"
 
-#: src/features/about/use-about.ts:205
+#: src/features/about/use-about.ts:208
 msgid "构建日期"
 msgstr "构建日期"
 
-#: src/features/about/use-about.ts:204
+#: src/features/about/use-about.ts:207
 msgid "构建编号"
 msgstr "构建编号"
 
@@ -7243,11 +7243,11 @@ msgstr "标题"
 msgid "标题、作者、正文"
 msgstr "标题、作者、正文"
 
-#: src/features/export/sections.tsx:42
+#: src/features/export/sections.tsx:47
 msgid "标题、分类、备注文本、图片、代码块、日期和完成状态"
 msgstr "标题、分类、备注文本、图片、代码块、日期和完成状态"
 
-#: src/features/export/sections.tsx:29
+#: src/features/export/sections.tsx:34
 msgid "标题、网址、账号、密码、分类、备注"
 msgstr "标题、网址、账号、密码、分类、备注"
 
@@ -7365,7 +7365,7 @@ msgid "棋盘加载失败"
 msgstr "棋盘加载失败"
 
 #. 军棋二维棋盘初始化失败
-#: src/lib/errors/messages.ts:338
+#: src/lib/errors/messages.ts:371
 msgid "棋盘加载失败，请重试。"
 msgstr "棋盘加载失败，请重试。"
 
@@ -7378,7 +7378,7 @@ msgid "棋盘大小"
 msgstr "棋盘大小"
 
 #. 军棋 WebGL 上下文丢失，可重建渲染器
-#: src/lib/errors/messages.ts:346
+#: src/lib/errors/messages.ts:379
 msgid "棋盘显示已中断，对局仍保留，请重试。"
 msgstr "棋盘显示已中断，对局仍保留，请重试。"
 
@@ -7456,7 +7456,7 @@ msgid "歌单名称最多 80 个字符"
 msgstr "歌单名称最多 80 个字符"
 
 #. 打开歌曲的播放、收藏和歌单菜单
-#: src/features/music/TrackActions.tsx:166
+#: src/features/music/TrackActions.tsx:140
 msgid "歌曲操作"
 msgstr "歌曲操作"
 
@@ -7506,7 +7506,7 @@ msgstr "正在准备棋盘…"
 msgid "正在准备翻译…"
 msgstr "正在准备翻译…"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:432
+#: src/features/games/magic-cube/MagicCubeGame.tsx:429
 msgid "正在准备魔方…"
 msgstr "正在准备魔方…"
 
@@ -7521,7 +7521,7 @@ msgstr "正在刷新…"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:118
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:45
-#: src/features/ai-configuration/AiModelMenu.mobile.tsx:50
+#: src/features/ai-configuration/AiModelMenu.mobile.tsx:46
 #: src/features/music/MusicPage.tsx:143
 #: src/features/ssh-sftp/components/Sidebar.tsx:346
 #: src/features/ssh-sftp/components/Sidebar.tsx:347
@@ -7744,7 +7744,7 @@ msgstr "正在读取待办"
 msgid "正在读取执行详情…"
 msgstr "正在读取执行详情…"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:290
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:288
 msgid "正在读取进度"
 msgstr "正在读取进度"
 
@@ -7966,7 +7966,7 @@ msgstr "活动，有操作失败"
 msgid "活动，有操作进行中"
 msgstr "活动，有操作进行中"
 
-#: src/features/about/use-about.ts:66
+#: src/features/about/use-about.ts:69
 msgid "活动日志"
 msgstr "活动日志"
 
@@ -8050,8 +8050,8 @@ msgstr "添加信任设备"
 msgid "添加共享目录"
 msgstr "添加共享目录"
 
-#: src/features/music/TrackActions.tsx:151
-#: src/features/music/TrackActions.tsx:231
+#: src/features/music/TrackActions.tsx:125
+#: src/features/music/TrackActions.tsx:199
 msgid "添加到歌单"
 msgstr "添加到歌单"
 
@@ -8230,7 +8230,7 @@ msgstr "游戏历史"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:152
-#: src/lib/errors/messages.ts:286
+#: src/lib/errors/messages.ts:289
 msgid "游戏房间"
 msgstr "游戏房间"
 
@@ -8461,12 +8461,12 @@ msgstr "玩法说明"
 msgid "环境信息"
 msgstr "环境信息"
 
-#: src/features/about/use-about.ts:220
+#: src/features/about/use-about.ts:223
 msgid "环境信息已复制"
 msgstr "环境信息已复制"
 
 #. 台球图形上下文丢失，当前对局已停止；通过已有重开操作恢复
-#: src/lib/errors/messages.ts:350
+#: src/lib/errors/messages.ts:383
 msgid "球桌显示已中断，请重开对局。"
 msgstr "球桌显示已中断，请重开对局。"
 
@@ -8611,7 +8611,7 @@ msgstr "电脑思考中…"
 msgid "电脑获胜"
 msgstr "电脑获胜"
 
-#: src/lib/errors/messages.ts:319
+#: src/lib/errors/messages.ts:352
 msgid "电脑走棋失败，请重新开始或恢复对局后重试。"
 msgstr "电脑走棋失败，请重新开始或恢复对局后重试。"
 
@@ -8791,8 +8791,8 @@ msgid "确定删除共享目录“{pendingName}”？"
 msgstr "确定删除共享目录“{pendingName}”？"
 
 #: src/features/games/engine/GameRestoreDialog.tsx:93
-#: src/features/games/magic-cube/MagicCubeGame.tsx:512
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:341
+#: src/features/games/magic-cube/MagicCubeGame.tsx:509
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:339
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:232
 msgid "确认"
 msgstr "确认"
@@ -8904,7 +8904,7 @@ msgid "离线，无法打开"
 msgstr "离线，无法打开"
 
 #: src/features/logs/use-activity-logs.ts:46
-#: src/lib/errors/messages.ts:284
+#: src/lib/errors/messages.ts:287
 msgid "离线翻译"
 msgstr "离线翻译"
 
@@ -8938,7 +8938,7 @@ msgstr "移动"
 msgid "移动到第 {position} 项"
 msgstr "移动到第 {position} 项"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:217
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:215
 msgid "移动开始计时"
 msgstr "移动开始计时"
 
@@ -9206,7 +9206,7 @@ msgid "算法"
 msgstr "算法"
 
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:131
-#: src/features/ai-configuration/AiModelMenu.mobile.tsx:136
+#: src/features/ai-configuration/AiModelMenu.mobile.tsx:131
 msgid "管理 AI 配置"
 msgstr "管理 AI 配置"
 
@@ -9238,9 +9238,9 @@ msgstr "粘滞位"
 msgid "粘贴或输入 {languageLabel} 内容"
 msgstr "粘贴或输入 {languageLabel} 内容"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:222
-#: src/features/games/magic-cube/MagicCubeGame.tsx:458
-#: src/features/games/magic-cube/MagicCubeGame.tsx:468
+#: src/features/games/magic-cube/MagicCubeGame.tsx:223
+#: src/features/games/magic-cube/MagicCubeGame.tsx:455
+#: src/features/games/magic-cube/MagicCubeGame.tsx:465
 #: src/features/games/magic-cube/MagicCubeHelp.tsx:29
 msgid "精确转动"
 msgstr "精确转动"
@@ -9257,7 +9257,7 @@ msgstr "系统朗读未能开始，请换一个音色或检查中文语音是否
 msgid "系统未能调整朗读状态，请重试"
 msgstr "系统未能调整朗读状态，请重试"
 
-#: src/features/about/use-about.ts:202
+#: src/features/about/use-about.ts:205
 msgid "系统架构"
 msgstr "系统架构"
 
@@ -9476,8 +9476,8 @@ msgstr "绿球"
 msgid "缓冲中…"
 msgstr "缓冲中…"
 
-#: src/features/about/use-about.ts:68
-#: src/features/about/use-about.ts:100
+#: src/features/about/use-about.ts:71
+#: src/features/about/use-about.ts:103
 msgid "缓存与临时"
 msgstr "缓存与临时"
 
@@ -9601,7 +9601,7 @@ msgstr "翻棋"
 msgid "翻译"
 msgstr "翻译"
 
-#: src/features/about/use-about.ts:239
+#: src/features/about/use-about.ts:242
 msgid "翻译中"
 msgstr "翻译中"
 
@@ -9635,8 +9635,8 @@ msgstr "翻译引擎"
 msgid "翻译引擎正在处理其他任务。"
 msgstr "翻译引擎正在处理其他任务。"
 
-#: src/features/about/use-about.ts:67
-#: src/features/about/use-about.ts:93
+#: src/features/about/use-about.ts:70
+#: src/features/about/use-about.ts:96
 msgid "翻译模型"
 msgstr "翻译模型"
 
@@ -9653,7 +9653,7 @@ msgid "翻译选中文字"
 msgstr "翻译选中文字"
 
 #: src/features/games/chess/ChessMatch.tsx:339
-#: src/features/games/junqi/JunqiMatchView.tsx:177
+#: src/features/games/junqi/JunqiMatchView.tsx:176
 #: src/features/games/replay/ReplayPage.tsx:237
 #: src/features/games/xiangqi/XiangqiMatch.tsx:227
 msgid "翻转棋盘"
@@ -9744,7 +9744,7 @@ msgid "自由球：拖动母球放置"
 msgstr "自由球：拖动母球放置"
 
 #. 魔方未开始计时挑战，可自由操作
-#: src/features/games/magic-cube/MagicCubeGame.tsx:323
+#: src/features/games/magic-cube/MagicCubeGame.tsx:320
 msgid "自由练习"
 msgstr "自由练习"
 
@@ -9904,19 +9904,19 @@ msgstr "认证方式"
 #. 斯诺克主动认输本局
 #. 棋类对局主动承认失败
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:51
-#: src/features/games/billiards/BilliardsMatchHeader.tsx:79
-#: src/features/games/junqi/JunqiMatchView.tsx:189
-#: src/features/games/junqi/JunqiMatchView.tsx:276
+#: src/features/games/billiards/BilliardsMatchHeader.tsx:78
+#: src/features/games/junqi/JunqiMatchView.tsx:188
+#: src/features/games/junqi/JunqiMatchView.tsx:275
 #: src/features/games/junqi/labels.tsx:117
 msgid "认输"
 msgstr "认输"
 
-#: src/features/games/junqi/JunqiMatchView.tsx:265
+#: src/features/games/junqi/JunqiMatchView.tsx:264
 msgid "认输后对方获胜，本局将结束。"
 msgstr "认输后对方获胜，本局将结束。"
 
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:40
-#: src/features/games/junqi/JunqiMatchView.tsx:262
+#: src/features/games/junqi/JunqiMatchView.tsx:261
 msgid "认输本局？"
 msgstr "认输本局？"
 
@@ -9936,7 +9936,7 @@ msgstr "设为当前"
 msgid "设备名"
 msgstr "设备名"
 
-#: src/features/navigation/NavigationItems.tsx:46
+#: src/features/navigation/NavigationItems.tsx:51
 #: src/features/settings/SettingsPage.tsx:54
 msgid "设置"
 msgstr "设置"
@@ -10052,7 +10052,7 @@ msgid "诗词同步进度"
 msgstr "诗词同步进度"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/about/use-about.ts:65
+#: src/features/about/use-about.ts:68
 #: src/features/logs/log-labels.ts:157
 #: src/features/logs/log-source.ts:17
 #: src/features/logs/use-activity-logs.ts:45
@@ -10063,7 +10063,7 @@ msgstr "诗词库"
 msgid "诗词库与临时文件"
 msgstr "诗词库与临时文件"
 
-#: src/lib/errors/messages.ts:283
+#: src/lib/errors/messages.ts:286
 msgid "诗词库同步"
 msgstr "诗词库同步"
 
@@ -10071,7 +10071,7 @@ msgstr "诗词库同步"
 msgid "诗词库同步已取消"
 msgstr "诗词库同步已取消"
 
-#: src/features/about/use-about.ts:87
+#: src/features/about/use-about.ts:90
 msgid "诗词数据库"
 msgstr "诗词数据库"
 
@@ -10556,7 +10556,7 @@ msgstr "转动 180 度"
 msgid "转动与观察"
 msgstr "转动与观察"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:320
+#: src/features/games/magic-cube/MagicCubeGame.tsx:317
 msgid "转动开始计时"
 msgstr "转动开始计时"
 
@@ -10577,7 +10577,7 @@ msgstr "轮到 {seatNameValue}"
 msgid "轮到 {sideNameValue}"
 msgstr "轮到 {sideNameValue}"
 
-#: src/features/games/junqi/JunqiMatchView.tsx:185
+#: src/features/games/junqi/JunqiMatchView.tsx:184
 msgid "轮到你时可以认输"
 msgstr "轮到你时可以认输"
 
@@ -10667,7 +10667,7 @@ msgstr "运行中"
 msgid "运行时"
 msgstr "运行时"
 
-#: src/features/about/use-about.ts:200
+#: src/features/about/use-about.ts:203
 msgid "运行模式"
 msgstr "运行模式"
 
@@ -10681,7 +10681,7 @@ msgstr "近 7 天"
 
 #: src/features/activity/ActivityPage.tsx:144
 #: src/features/games/history/GameHistoryPage.tsx:64
-#: src/features/music/TrackActions.tsx:264
+#: src/features/music/TrackActions.tsx:238
 msgid "返回"
 msgstr "返回"
 
@@ -10762,7 +10762,7 @@ msgid "这里还没有音乐"
 msgstr "这里还没有音乐"
 
 #. B站视频没有可匿名播放的独立 AAC 音轨
-#: src/lib/errors/messages.ts:315
+#: src/lib/errors/messages.ts:336
 msgid "这首歌曲暂时无法播放"
 msgstr "这首歌曲暂时无法播放"
 
@@ -10831,7 +10831,7 @@ msgstr "远端服务器未安装 rsync，请安装后重新检测"
 msgid "远端解压中"
 msgstr "远端解压中"
 
-#: src/lib/errors/messages.ts:337
+#: src/lib/errors/messages.ts:370
 msgid "远端连接在终端打开前已关闭"
 msgstr "远端连接在终端打开前已关闭"
 
@@ -10938,7 +10938,7 @@ msgstr "迷你播放器"
 
 #: src/features/games/billiards/BilliardsActionsBar.tsx:66
 #: src/features/games/engine/BoardGameHeader.tsx:141
-#: src/features/games/engine/GameHeaderControls.tsx:108
+#: src/features/games/engine/GameHeaderControls.tsx:99
 msgid "退出"
 msgstr "退出"
 
@@ -10956,16 +10956,16 @@ msgstr "退出代码块"
 msgid "退出信号：{exitSignal}"
 msgstr "退出信号：{exitSignal}"
 
-#: src/features/games/engine/GameHeaderControls.tsx:40
+#: src/features/games/engine/GameHeaderControls.tsx:31
 msgid "退出对局"
 msgstr "退出对局"
 
 #: src/features/games/engine/BoardGameHeader.tsx:130
-#: src/features/games/engine/GameHeaderControls.tsx:97
+#: src/features/games/engine/GameHeaderControls.tsx:88
 msgid "退出当前对局？"
 msgstr "退出当前对局？"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:405
+#: src/features/games/magic-cube/MagicCubeGame.tsx:402
 msgid "退出画布操作"
 msgstr "退出画布操作"
 
@@ -11094,8 +11094,8 @@ msgstr "选择服务地址"
 
 #. 选择 B站视频的分 P 歌曲
 #. 选择 B站视频的分 P 歌曲
-#: src/features/music/TrackActions.tsx:156
-#: src/features/music/TrackActions.tsx:233
+#: src/features/music/TrackActions.tsx:130
+#: src/features/music/TrackActions.tsx:201
 msgid "选择歌曲"
 msgstr "选择歌曲"
 
@@ -11166,7 +11166,7 @@ msgstr "选择输出分辨率"
 msgid "选择输出格式"
 msgstr "选择输出格式"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:471
+#: src/features/games/magic-cube/MagicCubeGame.tsx:468
 msgid "选择面和层，再转动选中层。"
 msgstr "选择面和层，再转动选中层。"
 
@@ -11224,11 +11224,11 @@ msgstr "采集数据…"
 msgid "重做"
 msgstr "重做"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:185
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:183
 msgid "重做移动"
 msgstr "重做移动"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:290
+#: src/features/games/magic-cube/MagicCubeGame.tsx:287
 msgid "重做转动"
 msgstr "重做转动"
 
@@ -11236,7 +11236,7 @@ msgstr "重做转动"
 msgid "重启中"
 msgstr "重启中"
 
-#: src/lib/errors/messages.ts:335
+#: src/lib/errors/messages.ts:368
 msgid "重启失败，请重试或手动重新打开应用。"
 msgstr "重启失败，请重试或手动重新打开应用。"
 
@@ -11273,14 +11273,14 @@ msgstr "重命名文件"
 msgid "重命名歌单"
 msgstr "重命名歌单"
 
-#: src/features/games/engine/GameHeaderControls.tsx:26
-#: src/features/games/engine/GameHeaderControls.tsx:80
+#: src/features/games/engine/GameHeaderControls.tsx:22
+#: src/features/games/engine/GameHeaderControls.tsx:71
 msgid "重开"
 msgstr "重开"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:126
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:61
-#: src/features/ai-configuration/AiModelMenu.mobile.tsx:64
+#: src/features/ai-configuration/AiModelMenu.mobile.tsx:60
 msgid "重新加载"
 msgstr "重新加载"
 
@@ -11288,7 +11288,7 @@ msgstr "重新加载"
 msgid "重新加载棋盘"
 msgstr "重新加载棋盘"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:449
+#: src/features/games/magic-cube/MagicCubeGame.tsx:446
 msgid "重新加载画布"
 msgstr "重新加载画布"
 
@@ -11296,20 +11296,20 @@ msgstr "重新加载画布"
 msgid "重新开始与恢复"
 msgstr "重新开始与恢复"
 
-#: src/features/games/engine/GameHeaderControls.tsx:69
+#: src/features/games/engine/GameHeaderControls.tsx:60
 msgid "重新开始对局？"
 msgstr "重新开始对局？"
 
 #. 恢复数字华容道本局最初排列并清零计时计步
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:150
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:149
 msgid "重新开始本局"
 msgstr "重新开始本局"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:315
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:313
 msgid "重新开始本局？"
 msgstr "重新开始本局？"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:492
+#: src/features/games/magic-cube/MagicCubeGame.tsx:489
 msgid "重新打乱魔方？"
 msgstr "重新打乱魔方？"
 
@@ -11370,7 +11370,7 @@ msgstr "重新读取"
 msgid "重新读取 MCP 设置"
 msgstr "重新读取 MCP 设置"
 
-#: src/features/games/junqi/JunqiMatchView.tsx:296
+#: src/features/games/junqi/JunqiMatchView.tsx:295
 msgid "重新随机布阵？"
 msgstr "重新随机布阵？"
 
@@ -11391,7 +11391,7 @@ msgstr "重置文件传输连接"
 msgid "重置状态已改变，请重新检查状态"
 msgstr "重置状态已改变，请重新检查状态"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:244
+#: src/features/games/magic-cube/MagicCubeGame.tsx:243
 msgid "重置视角"
 msgstr "重置视角"
 
@@ -11399,7 +11399,7 @@ msgstr "重置视角"
 msgid "重置魔方"
 msgstr "重置魔方"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:494
+#: src/features/games/magic-cube/MagicCubeGame.tsx:491
 msgid "重置魔方？"
 msgstr "重置魔方？"
 
@@ -11424,13 +11424,13 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/games/billiards/BilliardsGame.tsx:127
 #: src/features/games/engine/GameSessionNotice.tsx:87
 #: src/features/games/junqi/render/JunqiStage.tsx:224
-#: src/features/games/magic-cube/MagicCubeGame.tsx:372
+#: src/features/games/magic-cube/MagicCubeGame.tsx:369
 #: src/features/games/replay/BilliardsReplayStage.tsx:104
 #: src/features/games/replay/PuzzleReplayStage.tsx:52
 #: src/features/games/replay/ReplayHistoryAction.tsx:83
 #: src/features/games/replay/ReplayPage.tsx:103
 #: src/features/games/reversi/ReversiStage.tsx:67
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:264
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:262
 #: src/features/lan-transfer/LanTransferTool.tsx:52
 #: src/features/music/MusicNotice.tsx:29
 #: src/features/poetry/components/CollectionManagement.tsx:122
@@ -11550,7 +11550,7 @@ msgstr "隐藏密码"
 msgid "隐藏身份"
 msgstr "隐藏身份"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:254
+#: src/features/games/magic-cube/MagicCubeGame.tsx:252
 msgid "隐藏面标识"
 msgstr "隐藏面标识"
 
@@ -11558,7 +11558,7 @@ msgstr "隐藏面标识"
 msgid "随机"
 msgstr "随机"
 
-#: src/features/games/junqi/JunqiMatchView.tsx:314
+#: src/features/games/junqi/JunqiMatchView.tsx:313
 #: src/features/games/junqi/JunqiToolbar.tsx:126
 msgid "随机布阵"
 msgstr "随机布阵"
@@ -11578,7 +11578,7 @@ msgstr "难度"
 msgid "需停止服务后修改。"
 msgstr "需停止服务后修改。"
 
-#: src/features/games/junqi/JunqiMatchView.tsx:208
+#: src/features/games/junqi/JunqiMatchView.tsx:207
 msgid "需先完成自己的一手棋，并等待当前同步或协商结束。"
 msgstr "需先完成自己的一手棋，并等待当前同步或协商结束。"
 
@@ -11605,7 +11605,7 @@ msgstr "霞鹜文楷"
 
 #. 将音乐音量设为零
 #. 游戏音量的静音切换按钮
-#: src/features/games/engine/GameVolumeControl.tsx:53
+#: src/features/games/engine/GameVolumeControl.tsx:50
 #: src/features/music/VolumeControl.tsx:62
 #: src/features/preview/MediaPlayer.tsx:176
 #: src/features/preview/MediaPlayer.tsx:177
@@ -11613,7 +11613,7 @@ msgid "静音"
 msgstr "静音"
 
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:78
-#: src/features/ai-configuration/AiModelMenu.mobile.tsx:81
+#: src/features/ai-configuration/AiModelMenu.mobile.tsx:77
 msgid "非当前地址"
 msgstr "非当前地址"
 
@@ -11635,7 +11635,7 @@ msgid "音乐"
 msgstr "音乐"
 
 #. 音乐发现、收藏与歌单导航
-#: src/features/music/MusicNavigation.tsx:105
+#: src/features/music/MusicNavigation.tsx:110
 msgid "音乐导航"
 msgstr "音乐导航"
 
@@ -11645,30 +11645,30 @@ msgid "音乐播放队列"
 msgstr "音乐播放队列"
 
 #. 音乐队列、收藏或歌单的输入校验失败
-#: src/lib/errors/messages.ts:309
+#: src/lib/errors/messages.ts:312
 msgid "音乐操作无效或已达到容量上限"
 msgstr "音乐操作无效或已达到容量上限"
 
 #. 备份文件中的收藏、歌单与历史
 #. 音乐本地收藏、歌单和历史数据模块
 #: src/features/about/use-about.ts:61
-#: src/features/export/sections.tsx:24
-#: src/lib/errors/messages.ts:297
+#: src/features/export/sections.tsx:27
+#: src/lib/errors/messages.ts:300
 msgid "音乐资料"
 msgstr "音乐资料"
 
 #. 本地音乐数据库迁移版本不支持
-#: src/lib/errors/messages.ts:310
+#: src/lib/errors/messages.ts:316
 msgid "音乐资料版本不兼容，请更新应用"
 msgstr "音乐资料版本不兼容，请更新应用"
 
 #. 音乐来源 HTTP 请求失败
-#: src/lib/errors/messages.ts:312
+#: src/lib/errors/messages.ts:324
 msgid "音源服务暂时不可用，请稍后重试"
 msgstr "音源服务暂时不可用，请稍后重试"
 
 #. 音乐来源 API 响应异常
-#: src/lib/errors/messages.ts:311
+#: src/lib/errors/messages.ts:320
 msgid "音源返回的数据无效，请稍后重试"
 msgstr "音源返回的数据无效，请稍后重试"
 
@@ -11757,7 +11757,7 @@ msgstr "高质量"
 msgid "魔方"
 msgstr "魔方"
 
-#: src/lib/errors/messages.ts:330
+#: src/lib/errors/messages.ts:363
 msgid "魔方已还原，但挑战记录尚未保存，请重试。"
 msgstr "魔方已还原，但挑战记录尚未保存，请重试。"
 

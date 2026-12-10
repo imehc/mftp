@@ -59,6 +59,7 @@ export function GameToolbarAction({
           <Button
             variant="ghost"
             size="sm"
+            density={secondary ? "row" : "auto"}
             aria-label={label}
             {...props}
             onClick={
@@ -92,8 +93,7 @@ export function GameMenuActionButton({
     <Button
       variant="ghost"
       size="sm"
-      density="adaptive"
-      className="w-full justify-start"
+      density="row"
       {...props}
       onClick={
         props.onClick

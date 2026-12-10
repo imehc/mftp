@@ -70,9 +70,8 @@ export function BilliardsMatchHeader({
               <Button
                 variant="ghost"
                 size="sm"
-                density="adaptive"
+                density="row"
                 disabled={!canConcede}
-                className="justify-start"
                 onClick={() => closeThen(onConcede)}
               >
                 <FlagIcon data-icon="inline-start" />

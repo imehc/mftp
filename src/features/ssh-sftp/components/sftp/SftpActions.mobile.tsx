@@ -3,11 +3,7 @@ import { MoreHorizontal } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
-import {
-  DialogLayoutBody,
-  DialogLayoutContent,
-  DialogLayoutHeader,
-} from "~/components/ui/dialog-layout";
+import { ActionListSheetContent } from "~/components/ui/dialog-layout";
 
 import type { SftpAction } from "./sftp-actions";
 
@@ -30,38 +26,25 @@ export default function SftpActionsMobile({
           <MoreHorizontal />
         </Button>
       </DialogTrigger>
-      <DialogLayoutContent
-        placement="responsive-sheet"
-        className="ui-density-adaptive"
-        showCloseButton={false}
+      <ActionListSheetContent
         aria-describedby={undefined}
+        header={<DialogTitle className="truncate">{name}</DialogTitle>}
       >
-        <DialogLayoutHeader showCloseButton>
-          <DialogTitle className="truncate">{name}</DialogTitle>
-        </DialogLayoutHeader>
-        <DialogLayoutBody className="flex flex-col gap-1">
-          {actions.map(({ label, icon: Icon, run, destructive }) => (
-            <Button
-              key={label}
-              fullWidth
-              variant="ghost"
-              density="adaptive"
-              className={
-                destructive
-                  ? "text-destructive mt-2 justify-start border-t"
-                  : "justify-start"
-              }
-              onClick={() => {
-                onOpenChange(false);
-                run();
-              }}
-            >
-              <Icon />
-              {label}
-            </Button>
-          ))}
-        </DialogLayoutBody>
-      </DialogLayoutContent>
+        {actions.map(({ label, icon: Icon, run, destructive }) => (
+          <Button
+            key={label}
+            variant={destructive ? "destructive" : "ghost"}
+            density="row"
+            onClick={() => {
+              onOpenChange(false);
+              run();
+            }}
+          >
+            <Icon />
+            {label}
+          </Button>
+        ))}
+      </ActionListSheetContent>
     </Dialog>
   );
 }

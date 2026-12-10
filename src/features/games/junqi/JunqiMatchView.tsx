@@ -168,8 +168,7 @@ export function JunqiMatchView({
             <Button
               variant="ghost"
               size="sm"
-              density="adaptive"
-              className="w-full justify-start"
+              density="row"
               aria-pressed={flipped}
               onClick={() => closeThen(() => setFlipped((value) => !value))}
             >
@@ -180,7 +179,7 @@ export function JunqiMatchView({
               <Button
                 variant="ghost"
                 size="sm"
-                className="justify-start"
+                density="row"
                 disabled={!interactive}
                 title={!interactive ? t`轮到你时可以认输` : undefined}
                 onClick={() => closeThen(() => setConfirmConcede(true))}

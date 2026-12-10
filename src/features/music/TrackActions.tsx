@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { cn } from "cn";
 import {
   Heart,
   ListPlus,
@@ -13,7 +12,7 @@ import {
   RotateCcw,
   SkipForward,
 } from "lucide-react";
-import { type ComponentProps, useState } from "react";
+import { useState } from "react";
 
 import type { MusicTrack } from "~/bindings";
 import { Button } from "~/components/ui/button";
@@ -23,11 +22,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "~/components/ui/dialog";
-import {
-  DialogLayoutBody,
-  DialogLayoutContent,
-  DialogLayoutHeader,
-} from "~/components/ui/dialog-layout";
+import { ActionListSheetContent } from "~/components/ui/dialog-layout";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,7 +32,6 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Spinner } from "~/components/ui/spinner";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { MusicEmpty, MusicError } from "./MusicNotice";
@@ -52,26 +46,6 @@ export interface MusicRowAction {
   run: () => void;
   disabled?: boolean;
   destructive?: boolean;
-}
-
-/** 歌曲菜单的高亮和触控使用同一个整行区域，图标和文字的留白放在行内。 */
-function TrackActionRow({
-  destructive,
-  ...props
-}: ComponentProps<"button"> & { destructive?: boolean }) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        TOUCH_TARGET_CLASS,
-        "focus-visible:outline-ring flex w-full shrink-0 items-center gap-2 px-4 py-2 text-start text-sm font-medium outline-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-50 md:rounded-lg md:px-2.5 [&_svg]:size-(--ui-icon-size) [&_svg]:shrink-0",
-        destructive
-          ? "text-destructive hover:bg-destructive/10 focus-visible:bg-destructive/10 active:bg-destructive/10"
-          : "hover:bg-accent focus-visible:bg-accent active:bg-accent",
-      )}
-      {...props}
-    />
-  );
 }
 
 export default function TrackActions({
@@ -217,115 +191,120 @@ export default function TrackActions({
             {trigger}
           </DialogTrigger>
         ) : null}
-        <DialogLayoutContent
-          placement="responsive-sheet"
-          showCloseButton={false}
-          className="grid-rows-[auto_minmax(0,1fr)] max-md:gap-0 max-md:px-0 max-md:pt-3 max-md:pb-(--safe-bottom,0px)"
+        <ActionListSheetContent
+          header={
+            <>
+              <DialogTitle>
+                {panel === "playlists" ? (
+                  <Trans>添加到歌单</Trans>
+                ) : panel === "parts" ? (
+                  <Trans comment="选择 B站视频的分 P 歌曲">选择歌曲</Trans>
+                ) : (
+                  track.title
+                )}
+              </DialogTitle>
+              <DialogDescription>{track.creator}</DialogDescription>
+            </>
+          }
         >
-          <DialogLayoutHeader
-            showCloseButton
-            className="max-md:px-4 max-md:pb-2"
-          >
-            <DialogTitle>
-              {panel === "playlists" ? (
-                <Trans>添加到歌单</Trans>
-              ) : panel === "parts" ? (
-                <Trans comment="选择 B站视频的分 P 歌曲">选择歌曲</Trans>
-              ) : (
-                track.title
-              )}
-            </DialogTitle>
-            <DialogDescription>{track.creator}</DialogDescription>
-          </DialogLayoutHeader>
-          <DialogLayoutBody className="flex flex-col gap-2 max-md:gap-0">
-            {panel === "actions" ? (
-              items.map(({ label, icon: Icon, run, disabled, destructive }) => (
-                <TrackActionRow
-                  key={label}
-                  destructive={destructive}
-                  disabled={actions.busy || disabled}
-                  onClick={() => {
-                    if (extra?.some((item) => item.label === label))
-                      setOpen(false);
-                    run();
-                  }}
-                >
-                  <Icon />
-                  {label}
-                </TrackActionRow>
-              ))
-            ) : (
-              <TrackActionRow
+          {panel === "actions" ? (
+            items.map(({ label, icon: Icon, run, disabled, destructive }) => (
+              <Button
+                key={label}
+                type="button"
+                density="row"
+                variant={destructive ? "destructive" : "ghost"}
+                disabled={actions.busy || disabled}
                 onClick={() => {
-                  if (desktop) setOpen(false);
-                  else setPanel("actions");
+                  if (extra?.some((item) => item.label === label))
+                    setOpen(false);
+                  run();
                 }}
               >
-                <Trans>返回</Trans>
-              </TrackActionRow>
-            )}
-            {panel === "playlists" ? (
-              <>
-                {library.data?.playlists.map((playlist) => (
-                  <TrackActionRow
-                    key={playlist.id}
-                    disabled={
-                      actions.busy ||
-                      playlist.tracks.some(
-                        (item) => trackKey(item) === trackKey(track),
-                      )
-                    }
-                    onClick={() =>
-                      void perform(() =>
-                        actions.update({
-                          type: "addToPlaylist",
-                          id: playlist.id,
-                          track,
-                        }),
-                      )
-                    }
-                  >
-                    <span className="truncate">{playlist.name}</span>
-                  </TrackActionRow>
-                ))}
-                {library.data && !library.data.playlists.length ? (
-                  <MusicEmpty local />
-                ) : null}
-              </>
-            ) : null}
-            {panel === "parts" ? (
-              <>
-                {parts.isLoading ? <Spinner className="self-center" /> : null}
-                {parts.error ? (
-                  <MusicError
-                    error={parts.error}
-                    busy={parts.isFetching}
-                    retry={() => void parts.refetch()}
-                  />
-                ) : null}
-                {parts.data?.map((part) => (
-                  <TrackActionRow
-                    key={part.partId}
-                    disabled={actions.busy}
-                    onClick={() => void perform(() => activateTrack(part))}
-                  >
-                    <span className="text-muted-foreground shrink-0 text-xs">
-                      {part.page}
-                    </span>
-                    <span className="truncate">{part.title}</span>
-                  </TrackActionRow>
-                ))}
-              </>
-            ) : null}
-            {library.error ? (
-              <MusicError
-                error={library.error}
-                busy={library.isFetching}
-                retry={() => void library.refetch()}
-              />
-            ) : null}
-          </DialogLayoutBody>
-        </DialogLayoutContent>
+                <Icon />
+                {label}
+              </Button>
+            ))
+          ) : (
+            <Button
+              type="button"
+              density="row"
+              variant="ghost"
+              onClick={() => {
+                if (desktop) setOpen(false);
+                else setPanel("actions");
+              }}
+            >
+              <Trans>返回</Trans>
+            </Button>
+          )}
+          {panel === "playlists" ? (
+            <>
+              {library.data?.playlists.map((playlist) => (
+                <Button
+                  type="button"
+                  density="row"
+                  variant="ghost"
+                  key={playlist.id}
+                  disabled={
+                    actions.busy ||
+                    playlist.tracks.some(
+                      (item) => trackKey(item) === trackKey(track),
+                    )
+                  }
+                  onClick={() =>
+                    void perform(() =>
+                      actions.update({
+                        type: "addToPlaylist",
+                        id: playlist.id,
+                        track,
+                      }),
+                    )
+                  }
+                >
+                  <span className="truncate">{playlist.name}</span>
+                </Button>
+              ))}
+              {library.data && !library.data.playlists.length ? (
+                <MusicEmpty local />
+              ) : null}
+            </>
+          ) : null}
+          {panel === "parts" ? (
+            <>
+              {parts.isLoading ? <Spinner className="self-center" /> : null}
+              {parts.error ? (
+                <MusicError
+                  error={parts.error}
+                  busy={parts.isFetching}
+                  retry={() => void parts.refetch()}
+                />
+              ) : null}
+              {parts.data?.map((part) => (
+                <Button
+                  type="button"
+                  density="row"
+                  variant="ghost"
+                  key={part.partId}
+                  disabled={actions.busy}
+                  onClick={() => void perform(() => activateTrack(part))}
+                >
+                  <span className="text-muted-foreground shrink-0 text-xs">
+                    {part.page}
+                  </span>
+                  <span className="truncate">{part.title}</span>
+                </Button>
+              ))}
+            </>
+          ) : null}
+          {library.error ? (
+            <MusicError
+              error={library.error}
+              busy={library.isFetching}
+              retry={() => void library.refetch()}
+            />
+          ) : null}
+        </ActionListSheetContent>
       </Dialog>
     </>
   );

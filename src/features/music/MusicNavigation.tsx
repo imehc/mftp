@@ -4,12 +4,8 @@ import { useState } from "react";
 
 import type { MusicPlaylist } from "~/bindings";
 import { Button } from "~/components/ui/button";
-import { Dialog, DialogTitle } from "~/components/ui/dialog";
-import {
-  DialogLayoutBody,
-  DialogLayoutContent,
-  DialogLayoutHeader,
-} from "~/components/ui/dialog-layout";
+import { Dialog, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
+import { ActionListSheetContent } from "~/components/ui/dialog-layout";
 import PromptDialog from "~/components/ui/prompt-dialog";
 
 import { useMusicActions } from "./use-music-actions";
@@ -29,6 +25,7 @@ export default function MusicNavigation({
   const [open, setOpen] = useState(false);
   const [create, setCreate] = useState(false);
   const actions = useMusicActions();
+  const density = mobile ? "row" : "auto";
 
   function choose(id: string) {
     select(id);
@@ -38,6 +35,8 @@ export default function MusicNavigation({
   const items = (
     <>
       <Button
+        density={density}
+        aria-current={active === "discover"}
         variant={active === "discover" ? "secondary" : "ghost"}
         className="justify-start"
         onClick={() => choose("discover")}
@@ -45,11 +44,13 @@ export default function MusicNavigation({
         <Compass data-icon="inline-start" />
         <Trans>发现音乐</Trans>
       </Button>
-      <div className="flex flex-col gap-1 pt-4">
-        <span className="text-muted-foreground px-3 pb-1 text-xs">
+      <div className="flex flex-col pt-4 md:gap-1">
+        <span className="text-muted-foreground px-4 pb-1 text-xs md:px-3">
           <Trans>我的音乐</Trans>
         </span>
         <Button
+          density={density}
+          aria-current={active === "favorites"}
           variant={active === "favorites" ? "secondary" : "ghost"}
           className="justify-start"
           onClick={() => choose("favorites")}
@@ -58,6 +59,8 @@ export default function MusicNavigation({
           <Trans>我喜欢的</Trans>
         </Button>
         <Button
+          density={density}
+          aria-current={active === "recent"}
           variant={active === "recent" ? "secondary" : "ghost"}
           className="justify-start"
           onClick={() => choose("recent")}
@@ -66,7 +69,7 @@ export default function MusicNavigation({
           <Trans>最近播放</Trans>
         </Button>
       </div>
-      <div className="flex items-center justify-between gap-2 px-3 pt-4">
+      <div className="flex items-center justify-between gap-2 px-4 pt-2 md:px-3 md:pt-4">
         <span className="text-muted-foreground text-xs">
           <Trans>我的歌单</Trans>
         </span>
@@ -86,6 +89,8 @@ export default function MusicNavigation({
       {playlists.map((playlist) => (
         <Button
           key={playlist.id}
+          density={density}
+          aria-current={active === playlist.id}
           variant={active === playlist.id ? "secondary" : "ghost"}
           className="justify-start"
           onClick={() => choose(playlist.id)}
@@ -110,35 +115,30 @@ export default function MusicNavigation({
           {items}
         </aside>
       ) : null}
-      {mobile ? (
-        <Button
-          variant="outline"
-          className="shrink-0 lg:hidden"
-          onClick={() => setOpen(true)}
-        >
-          <Library data-icon="inline-start" />
-          <span className="hidden sm:inline">
-            <Trans>我的音乐</Trans>
-          </span>
-          <span className="sr-only sm:hidden">
-            <Trans>我的音乐</Trans>
-          </span>
-        </Button>
-      ) : null}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogLayoutContent
-          placement="responsive-sheet"
-          showCloseButton={false}
-        >
-          <DialogLayoutHeader showCloseButton>
+        {mobile ? (
+          <DialogTrigger asChild>
+            <Button variant="outline" className="shrink-0 lg:hidden">
+              <Library data-icon="inline-start" />
+              <span className="hidden sm:inline">
+                <Trans>我的音乐</Trans>
+              </span>
+              <span className="sr-only sm:hidden">
+                <Trans>我的音乐</Trans>
+              </span>
+            </Button>
+          </DialogTrigger>
+        ) : null}
+        <ActionListSheetContent
+          aria-describedby={undefined}
+          header={
             <DialogTitle>
               <Trans>我的音乐</Trans>
             </DialogTitle>
-          </DialogLayoutHeader>
-          <DialogLayoutBody className="flex flex-col gap-1">
-            {items}
-          </DialogLayoutBody>
-        </DialogLayoutContent>
+          }
+        >
+          {items}
+        </ActionListSheetContent>
       </Dialog>
       <PromptDialog
         busy={actions.busy}
