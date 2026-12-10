@@ -116,16 +116,7 @@ export default function VideoCompressPanel() {
         disabled={!codecOk}
         onFile={(next) => void applyFile(next)}
         icon={<FileVideo className="text-muted-foreground size-5" />}
-        title={
-          <>
-            <span className="md:hidden">
-              <Trans>选择一个视频</Trans>
-            </span>
-            <span className="hidden md:inline">
-              <Trans>拖放视频到此处，或选择文件</Trans>
-            </span>
-          </>
-        }
+        title={<Trans>选择一个视频</Trans>}
         description={<Trans>MP4 · MOV · M4V，文件不会上传</Trans>}
         pickLabel={<Trans>选择视频</Trans>}
         footer={

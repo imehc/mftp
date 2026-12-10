@@ -1,4 +1,5 @@
 import { Channel } from "@tauri-apps/api/core";
+import type { PhysicalPosition } from "@tauri-apps/api/dpi";
 
 import type { GamePartyEvent, TranslationOutput } from "~/bindings";
 
@@ -84,13 +85,17 @@ export function translationOutputChannel(
 
 /** 桌面原生拖放的订阅入口；取消订阅由页面生命周期负责。 */
 export async function listenNativeFileDrop(
-  onDrop: (paths: string[]) => void,
-  onHover: (hovering: boolean) => void,
+  onDrop: (paths: string[], position: PhysicalPosition) => void,
+  onHover: (hovering: boolean, position?: PhysicalPosition) => void,
 ) {
   const { getCurrentWebview } = await import("@tauri-apps/api/webview");
   return getCurrentWebview().onDragDropEvent((event) => {
-    onHover(event.payload.type === "enter" || event.payload.type === "over");
-    if (event.payload.type === "drop") onDrop(event.payload.paths);
+    onHover(
+      event.payload.type === "enter" || event.payload.type === "over",
+      event.payload.type === "leave" ? undefined : event.payload.position,
+    );
+    if (event.payload.type === "drop")
+      onDrop(event.payload.paths, event.payload.position);
   });
 }
 
