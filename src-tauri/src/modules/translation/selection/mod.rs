@@ -1,6 +1,8 @@
 use crate::error::AppResult;
 use serde::{Deserialize, Serialize};
 use specta::Type;
+#[cfg(any(target_os = "macos", windows))]
+use tauri::Manager;
 
 #[cfg(any(target_os = "macos", windows))]
 pub(crate) mod native;
@@ -85,6 +87,9 @@ pub enum SelectionAction {
         expanded: bool,
         height: Option<u32>,
     },
+    Exited {
+        id: String,
+    },
     Expand {
         id: String,
     },
@@ -108,7 +113,10 @@ pub async fn selection_action(
 ) -> AppResult<()> {
     #[cfg(target_os = "macos")]
     {
-        native::on_main(&window.clone(), move || native::action(&window, action)).await
+        native::on_main(&window.app_handle().clone(), move || {
+            native::action(&window, action)
+        })
+        .await
     }
     #[cfg(target_os = "windows")]
     {
@@ -129,7 +137,7 @@ pub async fn selection_action(
 pub async fn selection_status(window: tauri::WebviewWindow) -> AppResult<SelectionStatus> {
     #[cfg(any(target_os = "macos", windows))]
     {
-        native::on_main(&window, || Ok(native::status())).await
+        native::on_main(window.app_handle(), || Ok(native::status())).await
     }
 
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]

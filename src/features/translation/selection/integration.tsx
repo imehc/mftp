@@ -26,7 +26,7 @@ import {
 import { ipcQuery } from "~/lib/query-client";
 import { useSettingsStore } from "~/store/settings";
 
-import { selectedPageText } from "./dom";
+import { listenPageSelection } from "./dom";
 
 const statusQuery = ipcQuery(
   ["translation", "selection-status"],
@@ -84,17 +84,11 @@ export function SelectionRuntime() {
   useEffect(() => {
     if (!data?.enabled || !data.trusted || data.paused) return;
 
-    const read = (e: MouseEvent) => {
-      if (e.button !== 0) return;
-      const text = selectedPageText(e.target, window.location.pathname);
-      if (text)
-        void selectionAction({ kind: "offer", text }).catch((error) =>
-          toast.error(describeError(error, t)),
-        );
-    };
-
-    document.addEventListener("mouseup", read);
-    return () => document.removeEventListener("mouseup", read);
+    return listenPageSelection((text) => {
+      void selectionAction({ kind: "offer", text }).catch((error) =>
+        toast.error(describeError(error, t)),
+      );
+    });
   }, [data?.enabled, data?.trusted, data?.paused, t]);
   return null;
 }

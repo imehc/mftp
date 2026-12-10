@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 test(
-  "macOS 读取 Chrome 文档选区并按前台会话启用辅助功能",
+  "macOS 原生划词用内存夹具验证网页选区、鼠标手势和监听生命周期",
   {
     skip: process.platform !== "darwin",
   },

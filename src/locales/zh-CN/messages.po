@@ -1995,7 +1995,7 @@ msgstr "关联 ID"
 #: src/features/ssh-sftp/components/Sidebar.tsx:273
 #: src/features/todo/TodoDetailsDialog.tsx:121
 #: src/features/transfers/TransferControls.tsx:45
-#: src/features/translation/selection/SelectionPanel.tsx:400
+#: src/features/translation/selection/SelectionPanel.tsx:387
 msgid "关闭"
 msgstr "关闭"
 
@@ -2267,7 +2267,7 @@ msgstr "切换魔方阶数？"
 
 #. 翻译历史来源标签，表示从系统划词入口发起
 #: src/features/translation/selection/integration.tsx:143
-#: src/features/translation/selection/SelectionPanel.tsx:312
+#: src/features/translation/selection/SelectionPanel.tsx:299
 #: src/features/translation/TranslationHistory.tsx:416
 msgid "划词翻译"
 msgstr "划词翻译"
@@ -2795,7 +2795,7 @@ msgstr "原文"
 msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "原文超出模型上下文限制，请缩短文本后重试"
 
-#: src/features/translation/selection/SelectionPanel.tsx:449
+#: src/features/translation/selection/SelectionPanel.tsx:436
 #: src/features/translation/TranslationTool.tsx:331
 msgid "去下载"
 msgstr "去下载"
@@ -2973,7 +2973,7 @@ msgid "取消后无法继续本次传输。若要保留当前进度，请选择�
 msgstr "取消后无法继续本次传输。若要保留当前进度，请选择暂停。"
 
 #. Tooltip for releasing the current translation popup so it can dismiss automatically.
-#: src/features/translation/selection/SelectionPanel.tsx:282
+#: src/features/translation/selection/SelectionPanel.tsx:269
 msgid "取消固定显示"
 msgstr "取消固定显示"
 
@@ -3424,7 +3424,7 @@ msgid "固定尺寸"
 msgstr "固定尺寸"
 
 #. Toggle that keeps the current translation popup above other apps.
-#: src/features/translation/selection/SelectionPanel.tsx:277
+#: src/features/translation/selection/SelectionPanel.tsx:264
 msgid "固定显示"
 msgstr "固定显示"
 
@@ -3537,7 +3537,7 @@ msgid "在线"
 msgstr "在线"
 
 #. Open the full translation tool and bring the selected text into its input.
-#: src/features/translation/selection/SelectionPanel.tsx:272
+#: src/features/translation/selection/SelectionPanel.tsx:259
 msgid "在翻译页打开"
 msgstr "在翻译页打开"
 
@@ -7263,7 +7263,7 @@ msgstr "正在准备朗读"
 msgid "正在准备棋盘…"
 msgstr "正在准备棋盘…"
 
-#: src/features/translation/selection/SelectionPanel.tsx:431
+#: src/features/translation/selection/SelectionPanel.tsx:418
 msgid "正在准备翻译…"
 msgstr "正在准备翻译…"
 
@@ -9321,7 +9321,7 @@ msgstr "翻译历史"
 msgid "翻译引擎"
 msgstr "翻译引擎"
 
-#: src/features/translation/selection/SelectionPanel.tsx:454
+#: src/features/translation/selection/SelectionPanel.tsx:441
 msgid "翻译引擎正在处理其他任务。"
 msgstr "翻译引擎正在处理其他任务。"
 
@@ -9338,8 +9338,7 @@ msgstr "翻译输入"
 msgid "翻译输出"
 msgstr "翻译输出"
 
-#: src/features/translation/selection/SelectionPanel.tsx:102
-#: src/features/translation/selection/SelectionPanel.tsx:103
+#: src/features/translation/selection/bubble/SelectionBubble.tsx:191
 msgid "翻译选中文字"
 msgstr "翻译选中文字"
 
@@ -9873,7 +9872,7 @@ msgstr "请先停止 MCP 服务并等待任务完成"
 msgid "请先停止{participant}，稍后再清理数据"
 msgstr "请先停止{participant}，稍后再清理数据"
 
-#: src/features/translation/selection/SelectionPanel.tsx:436
+#: src/features/translation/selection/SelectionPanel.tsx:423
 msgid "请先安装离线翻译模型。"
 msgstr "请先安装离线翻译模型。"
 
@@ -10650,7 +10649,7 @@ msgstr "适应窗口"
 msgid "逆时针转动"
 msgstr "逆时针转动"
 
-#: src/features/translation/selection/SelectionPanel.tsx:418
+#: src/features/translation/selection/SelectionPanel.tsx:405
 msgid "选中文字过长，请缩小选区后重试。"
 msgstr "选中文字过长，请缩小选区后重试。"
 
@@ -10772,7 +10771,7 @@ msgstr "选择源语言"
 msgid "选择目标球"
 msgstr "选择目标球"
 
-#: src/features/translation/selection/SelectionPanel.tsx:323
+#: src/features/translation/selection/SelectionPanel.tsx:310
 #: src/features/translation/TranslationTool.tsx:180
 msgid "选择目标语言"
 msgstr "选择目标语言"
@@ -11100,7 +11099,7 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/transfers/TransferControls.tsx:49
 #: src/features/translation/ModelManager.tsx:120
 #: src/features/translation/ModelManager.tsx:215
-#: src/features/translation/selection/SelectionPanel.tsx:471
+#: src/features/translation/selection/SelectionPanel.tsx:458
 #: src/features/translation/TranslationHistory.tsx:270
 #: src/features/vault/VaultTool.tsx:150
 msgid "重试"

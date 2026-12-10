@@ -1,4 +1,6 @@
 use super::{AppHandle, AppResult, Emitter, Manager, Mutex, WebviewWindow, LABEL, PENDING_LABEL};
+use crate::error::AppError;
+use mftp_windows_selection::PanelMousePassthrough;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindowBuilder};
 
@@ -6,6 +8,8 @@ static ANCHOR: Mutex<(i32, i32)> = Mutex::new((0, 0));
 static FIXED: AtomicBool = AtomicBool::new(false);
 static LAST_CARD: Mutex<Option<(i32, i32)>> = Mutex::new(None);
 static EXPANDED: AtomicBool = AtomicBool::new(false);
+static PANEL_MOUSE: Mutex<PanelMousePassthrough> = Mutex::new(PanelMousePassthrough::new());
+static PENDING_MOUSE: Mutex<PanelMousePassthrough> = Mutex::new(PanelMousePassthrough::new());
 pub(super) fn fixed(value: bool) {
     FIXED.store(value, Ordering::Release);
 }
@@ -59,6 +63,19 @@ pub(super) fn hide(app: &AppHandle, label: &str) {
     }
 }
 
+pub(super) fn mouse_passthrough(app: &AppHandle, label: &str, ignore: bool) -> AppResult<()> {
+    let window = app.get_webview_window(label).ok_or_else(|| {
+        AppError::external("selection:closed", "Selection panel no longer exists")
+    })?;
+    let mouse = if label == PENDING_LABEL {
+        &PENDING_MOUSE
+    } else {
+        &PANEL_MOUSE
+    };
+    mouse.lock().set(window.hwnd()?.0 as isize, ignore)?;
+    Ok(())
+}
+
 pub(crate) fn present(window: &WebviewWindow, expanded: bool, height: u32) -> AppResult<()> {
     let anchor = *ANCHOR.lock();
     let last = *LAST_CARD.lock();
@@ -69,7 +86,10 @@ pub(crate) fn present(window: &WebviewWindow, expanded: bool, height: u32) -> Ap
         .monitor_from_point(point.0.into(), point.1.into())?
         .or(window.primary_monitor()?)
     else {
-        return Ok(());
+        return Err(AppError::external(
+            "selection:display",
+            "Could not present selection panel on a display",
+        ));
     };
     let area = monitor.work_area();
     let scale = monitor.scale_factor();

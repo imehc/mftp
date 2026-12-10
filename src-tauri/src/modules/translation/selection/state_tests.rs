@@ -24,6 +24,7 @@ fn stale_selection_cannot_present_close_or_start_translation() {
     assert!(!state.accepts_translation(Some(&first_id), "first"));
     assert!(!state.accepts_translation(Some(&second_id), "second"));
     assert!(state.expand(&second_id));
+    assert!(!state.expand(&second_id));
     assert!(state.can_present(&second_id, true));
     assert!(!state.can_present(&second_id, false));
     assert!(!state.accepts_translation(Some(&second_id), "first"));
@@ -44,11 +45,11 @@ fn pinned_panel_promotes_only_the_latest_pending_selection() {
 
     assert!(matches!(
         state.offer(old, || panic!("pinned job still owns the panel")),
-        OfferOutcome::Pending { replaced: false }
+        OfferOutcome::Pending
     ));
     assert!(matches!(
         state.offer(latest, || panic!("pinned job still owns the panel")),
-        OfferOutcome::Pending { replaced: true }
+        OfferOutcome::Pending
     ));
     let pending = state.snapshot(SelectionTarget::Pending).unwrap();
     assert_eq!(pending.id, latest_id);
@@ -113,4 +114,65 @@ fn unusable_selection_text_does_not_create_a_candidate() {
     let exact_limit = "x".repeat(MAX_SELECTION_BYTES);
     let candidate = new_candidate(&exact_limit, false, false, SelectionSource::Mouse).unwrap();
     assert_eq!(candidate.text, exact_limit);
+}
+
+#[test]
+fn every_source_rejects_nontext_before_checking_size() {
+    for source in [
+        SelectionSource::Mouse,
+        SelectionSource::Keyboard,
+        SelectionSource::Service,
+    ] {
+        for text in [
+            "",
+            " \n\t",
+            "\u{200b}\u{feff}",
+            "\u{fffc}",
+            "🐱★！？",
+            "\u{1}\u{2}",
+        ] {
+            assert!(new_candidate(text, false, false, source).is_none());
+        }
+        for text in [
+            " ".repeat(MAX_SELECTION_BYTES + 1),
+            "\u{fffc}".repeat(MAX_SELECTION_BYTES),
+            "★".repeat(MAX_SELECTION_BYTES),
+        ] {
+            assert!(new_candidate(&text, false, false, source).is_none());
+            assert!(new_candidate(&text, false, true, source).is_none());
+        }
+        for text in [
+            "Hello",
+            "连接超时",
+            "こんにちは",
+            "مرحبا",
+            "123",
+            "text 🐱\nnext",
+        ] {
+            assert_eq!(
+                new_candidate(text, false, false, source).unwrap().text,
+                text
+            );
+        }
+    }
+}
+
+#[test]
+fn rejected_content_does_not_replace_a_pinned_selection_or_pending_offer() {
+    let mut state = SelectionState::new();
+    let pinned = new_candidate("pinned", true, false, SelectionSource::Mouse).unwrap();
+    let id = pinned.id.clone();
+    state.offer(pinned, || {});
+    state.set_pinned(&id, true);
+    let pending = new_candidate("pending", false, false, SelectionSource::Mouse).unwrap();
+    let pending_id = pending.id.clone();
+    state.offer(pending, || {});
+    if let Some(candidate) = new_candidate("\u{fffc}", false, false, SelectionSource::Mouse) {
+        state.offer(candidate, || {
+            panic!("invalid input cancelled a translation")
+        });
+    }
+    assert!(state.panel_has(&id));
+    assert!(state.pending_has(&pending_id));
+    assert!(state.accepts_translation(Some(&id), "pinned"));
 }

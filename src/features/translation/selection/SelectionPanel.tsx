@@ -38,11 +38,15 @@ import { selectionAction, selectionCurrent } from "~/lib/ipc";
 import { languages } from "../languages";
 import { translationSnapshotQuery } from "../queries";
 import { useTranslation } from "../use-translation";
-import selectionIcon from "./selection-bubble.png";
+import { SelectionBubble } from "./bubble/SelectionBubble";
 
 export function SelectionPanel() {
   const { t } = useLingui();
   const [candidate, setCandidate] = useState<SelectionCandidate | null>(null);
+  const [leaving, setLeaving] = useState<Pick<
+    SelectionCandidate,
+    "id" | "source"
+  > | null>(null);
   const [target, setTarget] = useState("auto");
   const [error, setError] = useState<unknown>(null);
   useEffect(() => {
@@ -58,6 +62,11 @@ export function SelectionPanel() {
           // 隐藏的 WebView 可能错过存储事件，每次出现前与主窗口读取同一组外观偏好。
           if (next) restoreStoredAppearance();
           if (next?.id !== previous?.id && !next?.pinned) setTarget("auto");
+          if (next) setLeaving(null);
+          else if (previous && !previous.expanded) {
+            // 退场只保留图标身份，失效文字不会进入翻译或卡片。
+            setLeaving({ id: previous.id, source: previous.source });
+          }
           previous = next;
           setCandidate(next);
           setError(null);
@@ -81,41 +90,19 @@ export function SelectionPanel() {
       void ready.then((dispose) => dispose()).catch(() => {});
     };
   }, []);
-  useLayoutEffect(() => {
-    if (candidate && !candidate.expanded)
-      void selectionAction({
-        kind: "presented",
-        id: candidate.id,
-        expanded: false,
-        height: null,
-      }).catch(setError);
-  }, [candidate]);
   if (error != null) return <p role="alert">{describeError(error, t)}</p>;
-  if (!candidate) return null;
-  if (!candidate.expanded)
-    return (
-      <button
-        key={candidate.id}
-        type="button"
-        data-selection-source={candidate.source}
-        className="selection-bubble group grid h-dvh w-full cursor-pointer place-items-center bg-transparent outline-none"
-        title={t`翻译选中文字`}
-        aria-label={t`翻译选中文字`}
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() =>
-          void selectionAction({ kind: "expand", id: candidate.id }).catch(
-            setError,
-          )
-        }
-      >
-        <img
-          src={selectionIcon}
-          alt=""
-          aria-hidden
-          className="group-focus-visible:ring-ring size-10 rounded-md object-contain group-focus-visible:ring-2"
-        />
-      </button>
-    );
+  if (!candidate?.expanded) {
+    const icon = candidate ?? leaving;
+    return icon ? (
+      <SelectionBubble
+        key={icon.id}
+        id={icon.id}
+        source={icon.source}
+        exiting={!candidate}
+        onExited={(id) => setLeaving((old) => (old?.id === id ? null : old))}
+      />
+    ) : null;
+  }
   return (
     <ResultCard
       key={candidate.id}

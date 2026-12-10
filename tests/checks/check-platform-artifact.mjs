@@ -62,6 +62,25 @@ assert.equal(
   report.modules.includes("src/features/translation/selection/entry.tsx"),
   hasSelection,
 );
+assert.equal(
+  report.modules.some((name) => name.includes("/lottie-web/build/player/")),
+  hasSelection,
+  "Unexpected selection animation player packaging",
+);
+for (const layer of ["plate", "balloon", "pointer"]) {
+  const asset = `src/features/translation/selection/bubble/selection-${layer}.webp`;
+  assert.equal(report.modules.includes(asset), hasSelection, asset);
+}
+for (const entry of hasSelection
+  ? ["index.html", "selection.html"]
+  : ["index.html"]) {
+  assert.ok(
+    !readFileSync(join(root, entry), "utf8").includes(
+      "vendor-selection-lottie",
+    ),
+    `Selection animation preloaded by ${entry}`,
+  );
+}
 
 for (const file of files(join(projectRoot, "public"))) {
   const name = relative(join(projectRoot, "public"), file).replaceAll(

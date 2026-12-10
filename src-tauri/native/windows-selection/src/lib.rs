@@ -4,6 +4,10 @@ mod capture;
 #[cfg(windows)]
 mod clipboard;
 #[cfg(windows)]
+mod panel;
+#[cfg(windows)]
+pub use panel::PanelMousePassthrough;
+#[cfg(any(test, windows))]
 mod range_anchor;
 #[cfg(windows)]
 mod reader;
@@ -22,8 +26,8 @@ mod select_all;
 
 #[cfg(any(test, windows))]
 mod copy_revision;
-#[cfg(windows)]
-mod shortcut;
+#[cfg(any(test, windows))]
+mod text;
 
 #[cfg(windows)]
 pub fn set_panel_visible(handle: isize, visible: bool) -> std::io::Result<()> {

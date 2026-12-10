@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
+import gsap from "gsap";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +14,12 @@ import { createAppQueryClient } from "~/lib/query-client";
 import { SelectionPanel } from "./SelectionPanel";
 
 const events = vi.hoisted(() => ({ onChange: () => {} }));
+const player = vi.hoisted(() => ({
+  mount: vi.fn(),
+  update: vi.fn(),
+  destroy: vi.fn(),
+}));
+vi.mock("./bubble/player", () => ({ mountBubblePlayer: player.mount }));
 vi.mock("~/lib/events", () => ({
   SELECTION_CHANGED: "selection://changed",
   listenTranslationEvent: vi.fn(async (_name: string, callback: () => void) => {
@@ -52,6 +59,10 @@ let candidate: SelectionCandidate | null;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  player.mount.mockReturnValue({
+    update: player.update,
+    destroy: player.destroy,
+  });
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   i18n.loadAndActivate({ locale: "zh-CN", messages: {} });
   container = document.createElement("div");
@@ -76,7 +87,9 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 async function mount() {
@@ -95,15 +108,7 @@ async function mount() {
 
 describe("划词结果浮窗", () => {
   it("标题栏按钮保持紧凑密度，避免触控热区挤掉标题", async () => {
-    candidate = {
-      id: "density",
-      text: "hello",
-      expanded: true,
-      pinned: false,
-      tooLong: false,
-      waitingForRequestId: null,
-      source: "mouse",
-    };
+    candidate = { ...candidate!, id: "density", expanded: true };
     await mount();
     const header = container.querySelector("header")!;
     const buttons = Array.from(header.querySelectorAll("button"));
@@ -115,20 +120,17 @@ describe("划词结果浮窗", () => {
   it("仅显示图标时不启动引擎，展开只提交一次当前选区", async () => {
     await mount();
     expect(ipc.translationRun).not.toHaveBeenCalled();
-    await act(async () => container.querySelector("button")?.click());
-    expect(ipc.selectionAction).toHaveBeenCalledWith({
-      kind: "expand",
-      id: "first",
+    const icon = container.querySelector("button")!;
+    await act(async () => {
+      icon.click();
+      icon.click();
     });
-    candidate = {
-      id: "first",
-      text: "hello",
-      expanded: true,
-      pinned: false,
-      tooLong: false,
-      waitingForRequestId: null,
-      source: "mouse",
-    };
+    expect(
+      vi
+        .mocked(ipc.selectionAction)
+        .mock.calls.filter(([action]) => action.kind === "expand"),
+    ).toEqual([[{ kind: "expand", id: "first" }]]);
+    candidate = { ...candidate!, expanded: true };
     await act(async () => events.onChange());
     await vi.waitFor(() => expect(ipc.translationRun).toHaveBeenCalledTimes(1));
     expect(ipc.translationRun).toHaveBeenCalledWith(
@@ -396,5 +398,200 @@ describe("划词结果浮窗", () => {
       id: "service",
     });
     expect(ipc.translationRun).not.toHaveBeenCalled();
+  });
+});
+
+function holdFades() {
+  const to = gsap.to;
+  return vi
+    .spyOn(gsap, "to")
+    .mockImplementation((target, vars) =>
+      to(target, { ...vars, paused: true }),
+    );
+}
+
+function acknowledgement() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { resolve, promise };
+}
+
+describe("划词图标动效与原生显隐", () => {
+  beforeEach(() => {
+    vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  });
+
+  it("原生确认后才进场，旧选区的迟到确认不会启动新图标", async () => {
+    const fades = holdFades();
+    const first = acknowledgement();
+    const second = acknowledgement();
+    vi.mocked(ipc.selectionAction)
+      .mockImplementationOnce(() => first.promise)
+      .mockImplementationOnce(() => second.promise);
+    await mount();
+    await vi.dynamicImportSettled();
+    expect(player.mount).toHaveBeenCalledOnce();
+    expect(fades).not.toHaveBeenCalled();
+    expect(player.update).not.toHaveBeenCalledWith(
+      expect.any(Number),
+      expect.anything(),
+    );
+
+    candidate = { ...candidate!, id: "second" };
+    await act(async () => events.onChange());
+    await act(async () => first.resolve());
+    expect(fades).not.toHaveBeenCalled();
+    expect(player.update).not.toHaveBeenCalledWith(
+      expect.any(Number),
+      expect.anything(),
+    );
+    await act(async () => second.resolve());
+    expect(fades).toHaveBeenCalledWith(
+      container.querySelector(".selection-art"),
+      expect.objectContaining({ opacity: 1 }),
+    );
+    expect(player.update).toHaveBeenCalledWith(expect.any(Number), "idle");
+  });
+
+  it("退场图标立即禁用，快选后旧图标的收尾不会关闭新图标", async () => {
+    const fades = holdFades();
+    const second = { ...candidate!, id: "second" };
+    await mount();
+    const first = container.querySelector("button")!;
+    candidate = null;
+    await act(async () => events.onChange());
+    expect(first.disabled).toBe(true);
+    await act(async () => first.click());
+    expect(ipc.selectionAction).not.toHaveBeenCalledWith({
+      kind: "expand",
+      id: "first",
+    });
+    expect(ipc.selectionAction).not.toHaveBeenCalledWith({
+      kind: "exited",
+      id: "first",
+    });
+    const exit = fades.mock.results.at(-1)!.value;
+    const stop = vi.spyOn(exit, "kill");
+
+    candidate = second;
+    await act(async () => events.onChange());
+    const current = container.querySelector("button")!;
+    expect(current).not.toBe(first);
+    expect(stop).toHaveBeenCalledOnce();
+    await act(async () => {
+      exit.vars.onComplete?.();
+    });
+    expect(current.isConnected && !current.disabled).toBe(true);
+    expect(ipc.selectionAction).not.toHaveBeenCalledWith({
+      kind: "exited",
+      id: "second",
+    });
+
+    candidate = null;
+    await act(async () => events.onChange());
+    await act(async () => {
+      fades.mock.results.at(-1)!.value.progress(1);
+    });
+    expect(ipc.selectionAction).toHaveBeenCalledWith({
+      kind: "exited",
+      id: "second",
+    });
+    expect(container.querySelector("button")).toBeNull();
+    expect(ipc.translationRun).not.toHaveBeenCalled();
+  });
+
+  it("播放器初始化失败时保留三层静帧并能展开翻译", async () => {
+    player.mount.mockImplementationOnce(() => {
+      throw new Error("fixture player failure");
+    });
+    await mount();
+    await vi.dynamicImportSettled();
+    expect(player.mount).toHaveBeenCalledOnce();
+    expect(container.querySelector('[role="alert"]')).toBeNull();
+    expect(container.querySelectorAll(".selection-still img")).toHaveLength(3);
+    await act(async () => container.querySelector("button")?.click());
+    expect(ipc.selectionAction).toHaveBeenCalledWith({
+      kind: "expand",
+      id: "first",
+    });
+  });
+
+  it("固定卡片旁的键盘候选直接显示静帧，点击只交付候选 ID", async () => {
+    candidate = {
+      ...candidate!,
+      id: "pending-keyboard",
+      source: "keyboard",
+      text: "",
+    };
+    await mount();
+    await vi.dynamicImportSettled();
+    expect(player.mount).not.toHaveBeenCalled();
+    expect(container.querySelectorAll(".selection-still img")).toHaveLength(3);
+    await act(async () => container.querySelector("button")?.click());
+    expect(ipc.selectionAction).toHaveBeenCalledWith({
+      kind: "expand",
+      id: "pending-keyboard",
+    });
+    expect(ipc.translationRun).not.toHaveBeenCalled();
+  });
+
+  it("连续键盘选词立即换图标，仅停留满 450ms 的候选开始联动", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    candidate = { ...candidate!, source: "keyboard" };
+    await mount();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    candidate = { ...candidate, id: "latest-keyboard" };
+    await act(async () => events.onChange());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(449);
+    });
+    expect(player.update).not.toHaveBeenCalledWith(expect.any(Number), "idle");
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+    vi.useRealTimers();
+    await vi.dynamicImportSettled();
+    expect(player.update).toHaveBeenCalledWith(expect.any(Number), "idle");
+  });
+
+  it("运行中切换减少动态效果或隐藏浮窗会释放播放器", async () => {
+    const query = "(prefers-reduced-motion: reduce)";
+    const original = window.matchMedia.bind(window);
+    const media = original(query);
+    vi.spyOn(window, "matchMedia").mockImplementation((value) =>
+      value === query ? media : original(value),
+    );
+    await mount();
+    await vi.dynamicImportSettled();
+    expect(player.mount).toHaveBeenCalledTimes(1);
+
+    for (const reduced of [true, false]) {
+      Object.defineProperty(media, "matches", {
+        configurable: true,
+        value: reduced,
+      });
+      await act(async () => {
+        media.dispatchEvent(new Event("change"));
+      });
+      await vi.dynamicImportSettled();
+      expect(player.destroy).toHaveBeenCalledTimes(1);
+      expect(player.mount).toHaveBeenCalledTimes(reduced ? 1 : 2);
+    }
+    vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(player.destroy).toHaveBeenCalledTimes(2);
+    candidate = null;
+    await act(async () => events.onChange());
+    expect(ipc.selectionAction).toHaveBeenCalledWith({
+      kind: "exited",
+      id: "first",
+    });
+    expect(container.querySelector("button")).toBeNull();
   });
 });

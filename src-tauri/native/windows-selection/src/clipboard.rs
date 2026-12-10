@@ -16,9 +16,12 @@ use windows::{
         System::{
             DataExchange::*,
             Memory::*,
-            Ole::{CF_DIB, CF_DIBV5, CF_HDROP, CF_LOCALE, CF_OEMTEXT, CF_TEXT, CF_UNICODETEXT},
+            Ole::{
+                CF_BITMAP, CF_DIB, CF_DIBV5, CF_ENHMETAFILE, CF_HDROP, CF_LOCALE, CF_METAFILEPICT,
+                CF_OEMTEXT, CF_TEXT, CF_UNICODETEXT,
+            },
         },
-        UI::WindowsAndMessaging::*,
+        UI::{Controls::EM_GETSEL, WindowsAndMessaging::*},
     },
 };
 
@@ -77,24 +80,37 @@ impl Open {
         }
     }
     fn text(&self, limit: usize) -> Result<Option<Text>> {
-        if unsafe { IsClipboardFormatAvailable(u32::from(CF_UNICODETEXT.0)) }.is_err() {
+        let available =
+            |format: u16| unsafe { IsClipboardFormatAvailable(u32::from(format)) }.is_ok();
+        if !super::text::clipboard_is_text(
+            available(CF_UNICODETEXT.0),
+            [
+                CF_BITMAP,
+                CF_DIB,
+                CF_DIBV5,
+                CF_ENHMETAFILE,
+                CF_METAFILEPICT,
+                CF_HDROP,
+            ]
+            .into_iter()
+            .any(|format| available(format.0)),
+        ) {
             return Ok(None);
         }
         let h = HGLOBAL(unsafe { GetClipboardData(u32::from(CF_UNICODETEXT.0))? }.0);
         let locked = Locked::new(h)?;
         let len = unsafe { GlobalSize(h) } / 2;
         let units = unsafe { slice::from_raw_parts(locked.ptr.cast::<u16>(), len.min(limit + 1)) };
-        let Some(end) = units.iter().position(|unit| *unit == 0) else {
-            return Ok((len > limit).then_some(Text::Oversized));
-        };
-        Ok(String::from_utf16(&units[..end]).ok().map(|s| {
-            if s.len() > limit {
-                Text::Oversized
-            } else {
-                Text::Value(s)
-            }
-        }))
+        let end = units.iter().position(|unit| *unit == 0);
+        if end.is_none() && units.len() <= limit {
+            return Ok(None);
+        }
+        Ok(super::text::decode(
+            &units[..end.unwrap_or(units.len())],
+            limit,
+        ))
     }
+
     fn restore(&self, entries: Vec<(u32, Block)>) -> Result<()> {
         unsafe { EmptyClipboard()? };
         let mut failure = None;
@@ -139,9 +155,10 @@ impl Drop for Locked {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Target {
-    Edit(HWND),
-    Shortcut(HWND),
+struct Target {
+    window: HWND,
+    start: u32,
+    end: u32,
 }
 
 fn class_name(hwnd: HWND) -> Option<String> {
@@ -150,7 +167,7 @@ fn class_name(hwnd: HWND) -> Option<String> {
     (length > 0).then(|| String::from_utf16_lossy(&name[..length as usize]).to_ascii_lowercase())
 }
 
-fn target(ticket: &Ticket, editable: bool) -> Option<Target> {
+fn target(ticket: &Ticket) -> Option<Target> {
     let mut gui = GUITHREADINFO {
         cbSize: mem::size_of::<GUITHREADINFO>() as u32,
         ..Default::default()
@@ -162,36 +179,42 @@ fn target(ticket: &Ticket, editable: bool) -> Option<Target> {
     if focus.is_invalid()
         || unsafe { GetAncestor(focus, GA_ROOT) } != ticket.window()
         || pid(focus) != ticket.pid
-    {
-        return None;
-    }
-    if matches!(
-        class_name(focus)?.as_str(),
-        "edit" | "richedit" | "richedit20a" | "richedit20w" | "richedit50w" | "richeditd2dpt"
-    ) {
-        return (unsafe { GetWindowLongW(focus, GWL_STYLE) } & ES_PASSWORD == 0)
-            .then_some(Target::Edit(focus));
-    }
-    // Ctrl+C can interrupt a shell. Only use a positively identified text editor/document.
-    if !editable
-        || matches!(
-            class_name(ticket.window())?.as_str(),
-            "consolewindowclass" | "cascadia_hosting_window_class" | "pseudoconsolewindow"
+        || !matches!(
+            class_name(focus)?.as_str(),
+            "edit" | "richedit" | "richedit20a" | "richedit20w" | "richedit50w" | "richeditd2dpt"
         )
+        || unsafe { GetWindowLongW(focus, GWL_STYLE) } & ES_PASSWORD != 0
     {
         return None;
     }
-    Some(Target::Shortcut(focus))
+    // Generic document roles cannot prove a selection. Only native edit controls
+    // expose a selection range independently of the unavailable UIA TextPattern.
+    let (mut start, mut end) = (u32::MAX, u32::MAX);
+    let result = unsafe {
+        SendMessageTimeoutW(
+            focus,
+            EM_GETSEL,
+            WPARAM(std::ptr::from_mut(&mut start) as usize),
+            LPARAM(std::ptr::from_mut(&mut end) as isize),
+            SMTO_ABORTIFHUNG | SMTO_BLOCK,
+            200,
+            None,
+        )
+    };
+    super::text::selected_range(result.0 != 0, start, end).then_some(Target {
+        window: focus,
+        start,
+        end,
+    })
 }
 
 pub(super) fn copy(
     ticket: &Ticket,
     owner: isize,
     limit: usize,
-    editable: bool,
     still_focused: impl Fn() -> bool,
 ) -> Result<Option<Text>> {
-    let Some(destination) = target(ticket, editable) else {
+    let Some(destination) = target(ticket) else {
         return Ok(None);
     };
     let owner = HWND(owner as _);
@@ -206,31 +229,24 @@ pub(super) fn copy(
         (saved, unsafe { GetClipboardSequenceNumber() })
     };
     if !still_focused()
-        || target(ticket, editable) != Some(destination)
+        || target(ticket) != Some(destination)
         || unsafe { GetClipboardSequenceNumber() } != before
     {
         return Ok(None);
     }
-    match destination {
-        Target::Edit(edit) => {
-            unsafe {
-                SendMessageTimeoutW(
-                    edit,
-                    WM_COPY,
-                    WPARAM(0),
-                    LPARAM(0),
-                    SMTO_ABORTIFHUNG | SMTO_BLOCK,
-                    200,
-                    None,
-                )
-            };
-        }
-        Target::Shortcut(_) => {
-            if !super::shortcut::available() || !ticket.current() {
-                return Ok(None);
-            }
-            super::shortcut::send_copy()?;
-        }
+    if !ticket.current() {
+        return Ok(None);
+    }
+    unsafe {
+        SendMessageTimeoutW(
+            destination.window,
+            WM_COPY,
+            WPARAM(0),
+            LPARAM(0),
+            SMTO_ABORTIFHUNG | SMTO_BLOCK,
+            200,
+            None,
+        );
     }
     let until = Instant::now() + Duration::from_millis(360);
     let mut observed = super::copy_revision::CopyRevision::new(before);
@@ -246,7 +262,15 @@ pub(super) fn copy(
                     {
                         return Ok(None);
                     }
-                    let result = guard.text(limit);
+                    // Restore our clipboard write even if its selection became stale.
+                    let result = if ticket.current()
+                        && still_focused()
+                        && target(ticket) == Some(destination)
+                    {
+                        guard.text(limit)
+                    } else {
+                        Ok(None)
+                    };
                     if guard.restore(saved).is_err() {
                         eprintln!("Windows selection clipboard restoration failed");
                     }

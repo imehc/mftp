@@ -21,7 +21,7 @@ pub(super) struct Dismissed {
 
 pub(super) enum OfferOutcome {
     Panel(Dismissed),
-    Pending { replaced: bool },
+    Pending,
 }
 
 pub(super) struct SelectionState {
@@ -71,9 +71,8 @@ impl SelectionState {
     ) -> OfferOutcome {
         if self.panel().is_some_and(|item| item.pinned) {
             candidate.expanded = false;
-            return OfferOutcome::Pending {
-                replaced: self.pending.replace(candidate).is_some(),
-            };
+            self.pending = Some(candidate);
+            return OfferOutcome::Pending;
         }
         let dismissed = self.dismiss(cancel);
         self.current = Some(CurrentSelection {
@@ -142,7 +141,7 @@ impl SelectionState {
     }
 
     pub(super) fn expand(&mut self, id: &str) -> bool {
-        let Some(item) = self.panel_mut(id) else {
+        let Some(item) = self.panel_mut(id).filter(|item| !item.expanded) else {
             return false;
         };
         item.expanded = true;
@@ -196,11 +195,15 @@ pub(super) fn new_candidate(
     too_long: bool,
     source: SelectionSource,
 ) -> Option<SelectionCandidate> {
-    let too_long = too_long || text.len() > MAX_SELECTION_BYTES;
-    let text = if too_long { "" } else { text.trim() };
-    if !too_long && (text.is_empty() || text.contains('\0')) {
+    // Native oversized events have already verified text in a bounded read.
+    // Supplied content must pass the same check before it can become an error card.
+    if (!text.is_empty() || !too_long)
+        && (text.contains('\0') || !text.chars().any(char::is_alphanumeric))
+    {
         return None;
     }
+    let too_long = too_long || text.len() > MAX_SELECTION_BYTES;
+    let text = if too_long { "" } else { text.trim() };
     Some(SelectionCandidate {
         id: uuid::Uuid::new_v4().to_string(),
         text: text.into(),

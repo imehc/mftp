@@ -26,6 +26,7 @@ pub struct Ticket {
     hwnd: isize,
     pub(crate) pid: u32,
     pub point: (i32, i32),
+    pub(crate) origin: (i32, i32),
     pub keyboard: bool,
 }
 struct Live {
@@ -157,6 +158,7 @@ impl Capture {
                     let mut gestures = Gestures::default();
                     let mut prev = HWND::default();
                     let mut sampled_left = false;
+                    let mut origin = (0, 0);
                     let double_click =
                         Duration::from_millis(u64::from(unsafe { GetDoubleClickTime() }));
                     let sample_interval = Duration::from_millis(16);
@@ -191,6 +193,9 @@ impl Capture {
                             let gesture = gestures
                                 .update(point, left, nav, Instant::now(), double_click)
                                 .or_else(|| (selected_all && !left).then_some(Gesture::Keyboard));
+                            if gesture == Some(Gesture::Begin) {
+                                origin = point;
+                            }
                             if live.trace.enabled()
                                 && left != std::mem::replace(&mut sampled_left, left)
                             {
@@ -211,6 +216,7 @@ impl Capture {
                                     hwnd: hwnd.0 as isize,
                                     pid,
                                     point,
+                                    origin,
                                     keyboard: gesture == Some(Gesture::Keyboard),
                                 };
                                 if ticket.keyboard {
