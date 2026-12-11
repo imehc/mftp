@@ -12,8 +12,9 @@ export function navigationContext(
       typeof search.category === "string" ? search.category : undefined,
     selectedPoem: typeof search.poem === "string" ? search.poem : undefined,
     settingsDetail:
-      ["ai", "data", "features", "mcp"].includes(String(search.panel)) ||
-      !!search.returnUid,
+      ["ai", "data", "features", "mcp", "translation"].includes(
+        String(search.panel),
+      ) || !!search.returnUid,
     showGames,
   });
 }

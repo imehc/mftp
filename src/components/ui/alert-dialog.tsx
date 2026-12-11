@@ -60,7 +60,7 @@ function AlertDialogContent({
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(
-          "group/alert-dialog-content bg-popover text-popover-foreground ring-foreground/10 motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-2 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-bottom-2 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl p-4 ring-1 outline-none data-closed:duration-150 data-closed:ease-in data-open:duration-250 data-open:ease-[cubic-bezier(0.16,1,0.3,1)] data-[size=default]:max-w-xs data-[size=sm]:max-w-xs motion-reduce:animate-none data-[size=default]:md:max-w-sm",
+          "group/alert-dialog-content bg-popover text-popover-foreground ring-foreground/10 motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-2 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-bottom-2 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(min(100dvh,var(--native-viewport-height,100dvh))-2rem-var(--safe-top,0px)-var(--safe-bottom,0px))] w-[calc(100%-2rem-var(--safe-left,0px)-var(--safe-right,0px))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl p-4 ring-1 outline-none data-closed:duration-150 data-closed:ease-in data-open:duration-250 data-open:ease-[cubic-bezier(0.16,1,0.3,1)] data-[size=default]:max-w-xs data-[size=sm]:max-w-xs motion-reduce:animate-none data-[size=default]:md:max-w-sm",
           adaptiveDensity && "ui-density-adaptive",
           className,
         )}

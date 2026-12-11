@@ -1,10 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { AppError } from "~/bindings";
 import AppPageLayout from "~/components/AppPageLayout";
+import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
+import { BackLink } from "~/features/navigation/BackLink";
 import { toIpcError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
@@ -104,6 +107,14 @@ export default function PlayerPage() {
   return (
     <AppPageLayout
       title={<Trans comment="完整音乐播放页">正在播放</Trans>}
+      showHome={false}
+      leading={
+        <Button variant="ghost" size="icon-sm" className="shrink-0" asChild>
+          <BackLink to="/music" aria-label={t`返回音乐`} title={t`返回音乐`}>
+            <ArrowLeft />
+          </BackLink>
+        </Button>
+      }
       scroll={desktop ? "content" : "page"}
       bottomInset="scroll"
       contentDensity="compact"
@@ -144,9 +155,9 @@ export default function PlayerPage() {
               </div>
               <div className="flex w-full items-center gap-1">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <h1 className="line-clamp-2 text-xl leading-tight font-semibold wrap-anywhere md:text-base">
+                  <h2 className="line-clamp-2 text-xl leading-tight font-semibold wrap-anywhere md:text-base">
                     {title}
-                  </h1>
+                  </h2>
                   <p className="text-muted-foreground truncate text-sm">
                     {track.creator}
                   </p>

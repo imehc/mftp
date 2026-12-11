@@ -75,10 +75,7 @@ export default function LanShareDialog({
 
   return (
     <Dialog open={dialogOpen} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="ui-density-adaptive max-w-lg"
-        showCloseButton={false}
-      >
+      <DialogContent className="md:max-w-lg" showCloseButton={false}>
         <DialogLayoutHeader showCloseButton>
           <DialogTitle>
             <Trans>添加共享目录</Trans>

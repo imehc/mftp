@@ -68,7 +68,9 @@ export default function AboutPage() {
               disabled={c.loading || c.busy}
               onClick={() => void c.reload()}
             >
-              <RefreshCw className={c.loading ? "animate-spin" : undefined} />
+              <RefreshCw
+                className={c.loading ? "motion-safe:animate-spin" : undefined}
+              />
             </Button>
           </div>
         }
@@ -76,14 +78,14 @@ export default function AboutPage() {
       <AppPageContent bottomInset="scroll">
         <div className="flex shrink-0 flex-col items-center gap-2 py-6">
           <AppLogo decorative className="size-10 rounded-xl" />
-          <h1 className="text-lg font-semibold">MFTP</h1>
+          <h2 className="text-lg font-semibold">MFTP</h2>
           <p className="app-description">
             <Trans>本地文件与数据工具</Trans>
           </p>
         </div>
         {c.error || c.versionError ? (
           <div
-            role="status"
+            role="alert"
             className="text-destructive flex shrink-0 items-center justify-between gap-3 text-sm"
           >
             <span>{describeError(c.error ?? c.versionError)}</span>

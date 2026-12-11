@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { navigationContext } from "./navigation-context";
 import { resolveNavigation } from "./resolve-navigation";
 
 const context = { showGames: false, settingsDetail: false };
@@ -85,5 +86,14 @@ describe("导航框架与页面层级", () => {
         primary: false,
       });
     }
+  });
+
+  it("翻译设置面板按详情页处理，不保留移动底栏", () => {
+    expect(
+      navigationContext("/settings", { panel: "translation" }, false),
+    ).toEqual({
+      active: "settings",
+      primary: false,
+    });
   });
 });

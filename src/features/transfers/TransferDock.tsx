@@ -46,28 +46,41 @@ export function hideAt(transfer: TransferState): number {
  *
  * 与全局 `Toaster` 同处右下角，通过 `useDockOffsetStore` 上报高度做避让。
  */
-export default function TransferDock() {
+export default function TransferDock({
+  hidden = false,
+  onOpenActivity,
+}: {
+  hidden?: boolean;
+  onOpenActivity?: () => void;
+} = {}) {
   const transfers = useTransfersStore((state) => state.transfers);
   const dismiss = useTransfersStore((state) => state.dismiss);
   const setOffset = useDockOffsetStore((state) => state.setOffset);
+  const miniPlayerHeight = useDockOffsetStore(
+    (state) => state.miniPlayerHeight,
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(() => performance.now());
   const [expanded, setExpanded] = useState(false);
   const actions = createTransferActions();
 
   // 只有存在会自动过期的任务时才推进时钟；运行中与失败态不启动定时器。
-  const tick = transfers.some((item) => Number.isFinite(hideAt(item)));
+  const tick =
+    !hidden && transfers.some((item) => Number.isFinite(hideAt(item)));
   useEffect(() => {
     if (!tick) return;
     const timer = setInterval(() => setNow(performance.now()), 300);
     return () => clearInterval(timer);
   }, [tick]);
 
-  const visible = transfers
-    .filter((item) => hideAt(item) > now)
-    .sort(
-      (a, b) => RANK[a.status] - RANK[b.status] || b.startedAt - a.startedAt,
-    );
+  const visible = hidden
+    ? []
+    : transfers
+        .filter((item) => hideAt(item) > now)
+        .sort(
+          (a, b) =>
+            RANK[a.status] - RANK[b.status] || b.startedAt - a.startedAt,
+        );
   const hasVisible = visible.length > 0;
 
   useEffect(() => {
@@ -77,7 +90,7 @@ export default function TransferDock() {
       return;
     }
 
-    // 上报"坞顶边到视口底的距离 + 间距"：自动包含坞自身的 bottom 与安全区，
+    // 上报"坞顶边到视口底的距离 + 间距"：自动包含坞自身的 bottom、迷你播放器与安全区，
     // 全局 toast 据此把自己叠在坞正上方，右边缘与坞对齐。
     const report = () => {
       const rect = element.getBoundingClientRect();
@@ -91,7 +104,7 @@ export default function TransferDock() {
       observer.disconnect();
       setOffset(0);
     };
-  }, [hasVisible, setOffset]);
+  }, [hasVisible, miniPlayerHeight, setOffset]);
 
   if (!hasVisible) return null;
 
@@ -103,10 +116,19 @@ export default function TransferDock() {
       ref={containerRef}
       role="status"
       aria-live="polite"
-      className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--safe-bottom,0px))] z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[max(0.75rem,var(--safe-bottom,0px))] md:w-88"
+      style={
+        miniPlayerHeight > 0
+          ? ({
+              "--mini-offset": `${miniPlayerHeight}px`,
+            } as React.CSSProperties)
+          : undefined
+      }
+      className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--mini-offset,0px)+var(--safe-bottom,0px))] z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[calc(max(0.75rem,var(--safe-bottom,0px))+var(--mini-offset,0px))] md:w-88"
     >
       <div className="border-border bg-popover text-popover-foreground pointer-events-auto overflow-hidden rounded-xl border shadow-lg">
-        {visible.length > 1 ? <DockSummary items={visible} /> : null}
+        {visible.length > 1 || onOpenActivity ? (
+          <DockSummary items={visible} onOpenActivity={onOpenActivity} />
+        ) : null}
         <div className="divide-border divide-y">
           {shown.map((item) => (
             <DockItem
@@ -151,7 +173,13 @@ function CollapseButton({
   );
 }
 
-function DockSummary({ items }: { items: TransferState[] }) {
+function DockSummary({
+  items,
+  onOpenActivity,
+}: {
+  items: TransferState[];
+  onOpenActivity?: () => void;
+}) {
   const running = items.filter((item) => item.status === "running").length;
   const failed = items.filter((item) => item.status === "error").length;
   // 总进度只统计运行中的任务；已完成任务计入分母会让百分比倒退。
@@ -177,6 +205,15 @@ function DockSummary({ items }: { items: TransferState[] }) {
       </span>
       {percent !== null ? (
         <span className="text-muted-foreground tabular-nums">{percent}%</span>
+      ) : null}
+      {onOpenActivity ? (
+        <button
+          type="button"
+          onClick={onOpenActivity}
+          className="text-muted-foreground hover:text-foreground ml-auto cursor-pointer transition-colors"
+        >
+          <Trans>全部任务</Trans>
+        </button>
       ) : null}
     </div>
   );

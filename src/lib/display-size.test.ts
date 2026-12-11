@@ -71,7 +71,7 @@ it("设置迁移保留既有用户偏好，手动选择可持久化并重新读�
   expect(migrated).toMatchObject({
     restoreLastTool: true,
     locale: "en",
-    colorTheme: "tiesen",
+    colorTheme: "default",
     cjkFont: "kuaile",
     lastTool: "library",
     displaySize: { mode: "system", scale: 1 },
@@ -93,7 +93,7 @@ it("设置迁移保留既有用户偏好，手动选择可持久化并重新读�
     scale: 1.125,
   });
   store.getState().setLocale("en");
-  store.getState().setColorTheme("tiesen");
+  store.getState().setColorTheme("nordic");
   expect(store.getState().displaySize.scale).toBe(1.125);
 });
 

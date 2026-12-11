@@ -1,36 +1,363 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { cn } from "cn";
+import {
+  Bot,
+  ChevronDown,
+  Gamepad2,
+  Home,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Settings,
+} from "lucide-react";
+import type { ReactNode } from "react";
 
-import AppLogo from "~/components/AppLogo";
 import ActivityEntry from "~/features/activity/ActivityEntry";
+import { useCommandPaletteStore } from "~/features/command-palette/store";
+import {
+  availableHomeEntries,
+  currentHomePlatform,
+} from "~/features/home/entries";
+import {
+  moduleAvailableOn,
+  type ModuleDomain,
+  moduleMetadata,
+} from "~/lib/module-metadata";
+import { isMacosPlatform } from "~/lib/platform";
+import { useSessionsStore } from "~/store/sessions";
+import { useSettingsStore } from "~/store/settings";
 
 import type { NavigationItem, NavigationSection } from "./NavigationItems";
-import NavigationLinks from "./NavigationLinks";
 
+interface SidebarEntry {
+  id: string;
+  label: ReactNode;
+  icon: ReactNode;
+  to: string;
+  search?: Record<string, unknown>;
+  match: (pathname: string, search: Record<string, unknown>) => boolean;
+  badge?: ReactNode;
+}
+
+const DOMAIN_ORDER: readonly ModuleDomain[] = [
+  "connect",
+  "dev",
+  "personal",
+  "leisure",
+];
+
+/** 桌面端可折叠分组工作台侧栏：替代旧窄栏，提供 ⌘K 中枢、4 大心智域与活态状态指示。 */
 export default function NavigationRailDesktop({
-  items,
   active,
 }: {
   items: NavigationItem[];
   active: NavigationSection;
 }) {
   const { t } = useLingui();
-  const primary = items.filter((item) => item.id !== "settings");
-  const settings = items.filter((item) => item.id === "settings");
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const search = useRouterState({
+    select: (state) => state.location.search as Record<string, unknown>,
+  });
+  const navCollapsed = useSettingsStore((state) => state.navCollapsed);
+  const setNavCollapsed = useSettingsStore((state) => state.setNavCollapsed);
+  const collapsedDomains = useSettingsStore((state) => state.collapsedDomains);
+  const toggleDomainCollapsed = useSettingsStore(
+    (state) => state.toggleDomainCollapsed,
+  );
+  const showGames = useSettingsStore((state) => state.showGames);
+  const hiddenCategories = useSettingsStore(
+    (state) => state.hiddenHomeCategories,
+  );
+  const visibility = useSettingsStore((state) => state.homeEntryVisibility);
+  const openPalette = useCommandPaletteStore((state) => state.setOpen);
+  const connectedSshCount = useSessionsStore(
+    (state) =>
+      state.sessions.filter((session) => session.status === "connected").length,
+  );
+  const macos = isMacosPlatform();
+
+  const domainLabels: Record<ModuleDomain, ReactNode> = {
+    connect: <Trans>连接与传输</Trans>,
+    dev: <Trans>开发与工具</Trans>,
+    personal: <Trans>个人空间</Trans>,
+    leisure: <Trans>内容与休闲</Trans>,
+  };
+
+  const mcpModule = moduleMetadata("mcp");
+  const hasMcp =
+    !!mcpModule && moduleAvailableOn(mcpModule, currentHomePlatform);
+
+  const visibleEntries = availableHomeEntries.filter(
+    (entry) =>
+      entry.category !== "games" &&
+      !hiddenCategories.includes(entry.category) &&
+      visibility[entry.id] !== false,
+  );
+
+  const grouped = new Map<ModuleDomain, SidebarEntry[]>(
+    DOMAIN_ORDER.map((domain) => [domain, []]),
+  );
+
+  for (const entry of visibleEntries) {
+    const domain = moduleMetadata(entry.id)?.domain ?? "dev";
+    const Icon = entry.icon;
+    const to = typeof entry.link.to === "string" ? entry.link.to : "/";
+    const linkSearch =
+      entry.link.search && typeof entry.link.search === "object"
+        ? (entry.link.search as Record<string, unknown>)
+        : undefined;
+    grouped.get(domain)?.push({
+      id: entry.id,
+      label: entry.title,
+      icon: <Icon aria-hidden className="size-4 shrink-0" />,
+      to,
+      search: linkSearch,
+      match: (path) =>
+        to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`),
+      badge:
+        entry.id === "ssh-sftp" && connectedSshCount > 0 ? (
+          <span className="text-muted-foreground inline-flex items-center gap-1 text-[11px] tabular-nums">
+            <span className="bg-success size-1.5 rounded-full" />
+            {connectedSshCount}
+          </span>
+        ) : undefined,
+    });
+  }
+
+  if (hasMcp) {
+    grouped.get("dev")?.push({
+      id: "mcp",
+      label: <Trans>MCP 服务</Trans>,
+      icon: <Bot aria-hidden className="size-4 shrink-0" />,
+      to: "/settings",
+      search: { panel: "mcp" },
+      match: (path, query) => path === "/settings" && query.panel === "mcp",
+    });
+  }
+
+  if (showGames && !hiddenCategories.includes("games")) {
+    grouped.get("leisure")?.push({
+      id: "games",
+      label: <Trans>小游戏</Trans>,
+      icon: <Gamepad2 aria-hidden className="size-4 shrink-0" />,
+      to: "/",
+      search: { category: "games" },
+      match: (path, query) =>
+        path.startsWith("/games/") ||
+        (path === "/" && query.category === "games"),
+    });
+  }
+
+  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+  const isHubActive = normalizedPath === "/" && search.category !== "games";
+  const isSettingsActive = active === "settings" && search.panel !== "mcp";
+
   return (
-    <aside className="border-border flex w-23 shrink-0 flex-col items-center gap-5 border-r px-2 pt-4.5 pb-[max(0.75rem,var(--safe-bottom,0px))]">
-      <AppLogo />
+    <aside
+      data-slot="workbench-sidebar"
+      className={cn(
+        "border-sidebar-border bg-sidebar text-sidebar-foreground flex shrink-0 flex-col border-r transition-[width] duration-200 select-none motion-reduce:transition-none",
+        navCollapsed ? "w-14" : "w-56",
+      )}
+    >
+      {/* 顶部集成拖拽区：macOS 启用 Overlay 标题栏时为红黄绿交通灯留出安全空间。 */}
+      <div
+        data-tauri-drag-region
+        className={cn(
+          "flex shrink-0 items-center gap-1 px-2.5",
+          macos && navCollapsed
+            ? "flex-col pt-9 pb-1.5"
+            : macos
+              ? "h-11 justify-end pl-20"
+              : "h-11 justify-between",
+        )}
+      >
+        {!macos && !navCollapsed ? (
+          <span
+            data-tauri-drag-region
+            className="px-1.5 text-xs font-semibold tracking-tight"
+          >
+            MFTP
+          </span>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setNavCollapsed(!navCollapsed)}
+          aria-label={navCollapsed ? t`展开侧栏` : t`折叠侧栏`}
+          title={navCollapsed ? t`展开侧栏` : t`折叠侧栏`}
+          className="text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2"
+        >
+          {navCollapsed ? (
+            <PanelLeftOpen className="size-4" />
+          ) : (
+            <PanelLeftClose className="size-4" />
+          )}
+        </button>
+      </div>
+
+      {/* 全局 ⌘K 命令面板入口 */}
+      <div className="px-2 pb-2">
+        <button
+          type="button"
+          onClick={() => openPalette(true)}
+          aria-label={t`搜索或跳转`}
+          title={t`搜索或跳转`}
+          className={cn(
+            "bg-sidebar-accent/70 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex h-8 w-full cursor-pointer items-center rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2",
+            navCollapsed ? "justify-center px-0" : "justify-between gap-2",
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <Search aria-hidden className="size-3.5 shrink-0" />
+            {!navCollapsed ? (
+              <span className="truncate">
+                <Trans>搜索或跳转…</Trans>
+              </span>
+            ) : null}
+          </span>
+          {!navCollapsed ? (
+            <kbd className="text-muted-foreground/75 shrink-0 font-mono text-[10.5px]">
+              {macos ? "⌘K" : "Ctrl K"}
+            </kbd>
+          ) : null}
+        </button>
+      </div>
+
       <nav
         aria-label={t`应用主导航`}
-        className="flex min-h-0 w-full flex-1 flex-col gap-2.5"
+        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-y-contain px-2 pb-3"
       >
-        <div className="relative flex min-h-0 w-full flex-1 flex-col gap-2.5 overflow-y-auto overscroll-y-contain">
-          <NavigationLinks items={primary} active={active} desktop />
-        </div>
-        <div className="flex w-full shrink-0 flex-col gap-2.5">
-          <ActivityEntry variant="rail" />
-          <NavigationLinks items={settings} active={active} desktop />
-        </div>
+        <Link
+          to="/"
+          search={{ category: "tools" }}
+          aria-current={isHubActive ? "page" : undefined}
+          title={navCollapsed ? t`概览` : undefined}
+          className={cn(
+            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
+            isHubActive
+              ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+              : "text-sidebar-foreground/75",
+            navCollapsed && "justify-center px-0",
+          )}
+        >
+          {isHubActive ? (
+            <span
+              aria-hidden
+              className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
+            />
+          ) : null}
+          <Home aria-hidden className="size-4 shrink-0" />
+          {!navCollapsed ? (
+            <span className="truncate">
+              <Trans>概览</Trans>
+            </span>
+          ) : null}
+        </Link>
+
+        {DOMAIN_ORDER.map((domain) => {
+          const entries = grouped.get(domain) ?? [];
+          if (entries.length === 0) return null;
+          const domainCollapsed = !navCollapsed && !!collapsedDomains[domain];
+          return (
+            <div key={domain} className="flex flex-col gap-0.5">
+              {!navCollapsed ? (
+                <button
+                  type="button"
+                  onClick={() => toggleDomainCollapsed(domain)}
+                  aria-expanded={!domainCollapsed}
+                  className="text-muted-foreground/80 hover:text-sidebar-foreground flex h-6 w-full cursor-pointer items-center justify-between rounded-md px-2 text-[11px] font-medium transition-colors"
+                >
+                  <span className="truncate">{domainLabels[domain]}</span>
+                  <ChevronDown
+                    aria-hidden
+                    className={cn(
+                      "size-3 shrink-0 transition-transform duration-150 motion-reduce:transition-none",
+                      domainCollapsed && "-rotate-90",
+                    )}
+                  />
+                </button>
+              ) : null}
+              {!domainCollapsed ? (
+                <div className="flex flex-col gap-0.5">
+                  {entries.map((entry) => {
+                    const current = entry.match(normalizedPath, search);
+                    return (
+                      <Link
+                        key={entry.id}
+                        to={entry.to}
+                        search={entry.search}
+                        preload="intent"
+                        aria-current={current ? "page" : undefined}
+                        title={
+                          navCollapsed && typeof entry.label === "string"
+                            ? entry.label
+                            : undefined
+                        }
+                        className={cn(
+                          "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
+                          current
+                            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                            : "text-sidebar-foreground/75",
+                          navCollapsed && "justify-center px-0",
+                        )}
+                      >
+                        {current ? (
+                          <span
+                            aria-hidden
+                            className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
+                          />
+                        ) : null}
+                        {entry.icon}
+                        {!navCollapsed ? (
+                          <>
+                            <span className="min-w-0 flex-1 truncate">
+                              {entry.label}
+                            </span>
+                            {entry.badge}
+                          </>
+                        ) : null}
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
       </nav>
+
+      {/* 底部常驻：统一活动/任务胶囊 + 设置 */}
+      <div className="border-sidebar-border flex shrink-0 flex-col gap-0.5 border-t px-2 pt-2 pb-[max(0.5rem,var(--safe-bottom,0px))]">
+        <ActivityEntry variant="sidebar" collapsed={navCollapsed} />
+        <Link
+          to="/settings"
+          aria-current={isSettingsActive ? "page" : undefined}
+          title={navCollapsed ? t`设置` : undefined}
+          className={cn(
+            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
+            isSettingsActive
+              ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+              : "text-sidebar-foreground/75",
+            navCollapsed && "justify-center px-0",
+          )}
+        >
+          {isSettingsActive ? (
+            <span
+              aria-hidden
+              className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
+            />
+          ) : null}
+          <Settings aria-hidden className="size-4 shrink-0" />
+          {!navCollapsed ? (
+            <span className="truncate">
+              <Trans>设置</Trans>
+            </span>
+          ) : null}
+        </Link>
+      </div>
     </aside>
   );
 }

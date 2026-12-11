@@ -1,17 +1,20 @@
 import { create } from "zustand";
 
 /**
- * 传输坞在右下角占用的高度。
- *
- * 全局 `Toaster` 与传输坞同处右下角，靠这个高度把自己往上抬，
- * 不做两套互相遮挡的浮层；坞卸载后归零。
+ * 全局底部浮层协调状态：
+ * - `miniPlayerHeight`：底部迷你播放器实际占用高度，供传输坞与 Toast 向上避让；
+ * - `offset`：传输坞上报的总避让高度，供全局 `Toaster` 叠在正上方，杜绝浮层重叠。
  */
 interface DockOffsetState {
   offset: number;
+  miniPlayerHeight: number;
   setOffset: (offset: number) => void;
+  setMiniPlayerHeight: (height: number) => void;
 }
 
 export const useDockOffsetStore = create<DockOffsetState>((set) => ({
   offset: 0,
+  miniPlayerHeight: 0,
   setOffset: (offset) => set({ offset }),
+  setMiniPlayerHeight: (miniPlayerHeight) => set({ miniPlayerHeight }),
 }));

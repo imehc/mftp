@@ -73,7 +73,7 @@ describe("启动偏好迁移与持久化", () => {
     store.getState().setManualPage("xiangqi");
     store.getState().setLastPage("go");
     const saved = localStorage.getItem("mftp-settings")!;
-    expect(JSON.parse(saved).version).toBe(11);
+    expect(JSON.parse(saved).version).toBe(12);
     store.setState({ startupMode: "home", manualPage: null, lastPage: null });
     localStorage.setItem("mftp-settings", saved);
     await store.persist.rehydrate();
@@ -165,7 +165,7 @@ describe("rsync 目录同步偏好迁移与持久化", () => {
     expect(store.getState().rsyncDeleteExtraneous).toBe(true);
     store.getState().setDirectoryTransferMode("rsync");
     const saved = localStorage.getItem("mftp-settings")!;
-    expect(JSON.parse(saved).version).toBe(11);
+    expect(JSON.parse(saved).version).toBe(12);
     store.setState({
       directoryTransferMode: "archive",
       rsyncDeleteExtraneous: false,

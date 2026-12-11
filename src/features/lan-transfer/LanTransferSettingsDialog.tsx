@@ -93,7 +93,7 @@ export default function LanTransferSettingsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogLayoutContent
         placement="responsive-page"
-        className="max-w-lg"
+        className="md:max-w-lg"
         showCloseButton={false}
       >
         <DialogLayoutHeader showCloseButton>

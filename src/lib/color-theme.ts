@@ -1,9 +1,8 @@
-export type ColorTheme =
-  "default" | "designbyte" | "mx-brutalist" | "cyberpunk" | "tiesen";
+export type ColorTheme = "default" | "paper" | "nordic" | "contrast";
 
 /**
  * 界面字体：只提供含中文字形的预设，西文字形始终由 Geist 承担。
- * 主题仍可覆盖 `--font-latin-token`，但不影响这里选定的汉字体。
+ * 中文字体预设同时联动正文与诗词字族。
  */
 export type CjkFont = "system" | "wenkai" | "kuaile" | "longcang" | "pixel";
 
@@ -21,46 +20,37 @@ export const colorThemes: ReadonlyArray<{
   {
     value: "default",
     swatches: {
-      background: "oklch(1 0 0)",
-      primary: "oklch(0.205 0 0)",
-      accent: "oklch(0.97 0 0)",
-      secondary: "oklch(0.97 0 0)",
+      background: "oklch(0.968 0.004 260)",
+      primary: "oklch(0.515 0.165 268)",
+      accent: "oklch(0.952 0.007 264)",
+      secondary: "oklch(0.955 0.005 260)",
     },
   },
   {
-    value: "designbyte",
+    value: "paper",
     swatches: {
-      background: "oklch(0.9940 0 0)",
-      primary: "oklch(0.8545 0.1675 159.6564)",
-      accent: "oklch(0.9947 0.0074 164.9465)",
-      secondary: "oklch(0.9933 0.0011 197.1390)",
+      background: "oklch(0.955 0.011 82)",
+      primary: "oklch(0.51 0.125 54)",
+      accent: "oklch(0.945 0.012 80)",
+      secondary: "oklch(0.948 0.01 80)",
     },
   },
   {
-    value: "mx-brutalist",
+    value: "nordic",
     swatches: {
-      background: "oklch(0.9923 0.0104 91.4994)",
-      primary: "oklch(0.5687 0.1498 151.9380)",
-      accent: "oklch(0.7721 0.1727 64.1585)",
-      secondary: "oklch(0.6088 0.2498 29.2339)",
+      background: "oklch(0.956 0.01 215)",
+      primary: "oklch(0.51 0.105 208)",
+      accent: "oklch(0.942 0.012 215)",
+      secondary: "oklch(0.948 0.01 215)",
     },
   },
   {
-    value: "cyberpunk",
+    value: "contrast",
     swatches: {
-      background: "oklch(0.9816 0.0017 247.8390)",
-      primary: "oklch(0.6726 0.2904 341.4084)",
-      accent: "oklch(0.8903 0.1739 171.2690)",
-      secondary: "oklch(0.9595 0.0200 286.0164)",
-    },
-  },
-  {
-    value: "tiesen",
-    swatches: {
-      background: "oklch(0.9851 0 0)",
-      primary: "oklch(0.5144 0.1605 267.4400)",
-      accent: "oklch(0.9214 0.0248 257.6500)",
-      secondary: "oklch(0.9400 0 0)",
+      background: "oklch(0.96 0 0)",
+      primary: "oklch(0.38 0.18 264)",
+      accent: "oklch(0.91 0 0)",
+      secondary: "oklch(0.92 0 0)",
     },
   },
 ];
@@ -76,28 +66,33 @@ export const cjkFonts = [
 const colorThemeValues = new Set<string>(colorThemes.map((item) => item.value));
 const cjkFontValues = new Set<string>(cjkFonts);
 
+/** 旧版社区主题与历史别名平滑迁移到 4 套精调主题。 */
 const legacyColorThemes: Record<string, ColorTheme> = {
-  blue: "tiesen",
-  emerald: "designbyte",
-  violet: "cyberpunk",
-  rose: "cyberpunk",
-  amber: "mx-brutalist",
-  cyan: "tiesen",
-  "modern-minimal": "tiesen",
-  "clean-slate": "tiesen",
-  claude: "default",
-  caffeine: "default",
-  corporate: "tiesen",
-  "midnight-bloom": "cyberpunk",
-  "vs-code": "tiesen",
-  spotify: "designbyte",
-  perplexity: "tiesen",
-  nature: "designbyte",
-  "pastel-dreams": "cyberpunk",
-  "neo-brutalism": "mx-brutalist",
-  "sunset-horizon": "mx-brutalist",
+  tiesen: "default",
+  designbyte: "nordic",
+  cyberpunk: "default",
+  "mx-brutalist": "paper",
+  blue: "default",
+  emerald: "nordic",
+  violet: "default",
+  rose: "paper",
+  amber: "paper",
+  cyan: "nordic",
+  "modern-minimal": "default",
+  "clean-slate": "nordic",
+  claude: "paper",
+  caffeine: "paper",
+  corporate: "default",
+  "midnight-bloom": "default",
+  "vs-code": "nordic",
+  spotify: "nordic",
+  perplexity: "nordic",
+  nature: "paper",
+  "pastel-dreams": "paper",
+  "neo-brutalism": "contrast",
+  "sunset-horizon": "paper",
   slack: "default",
-  marshmallow: "cyberpunk",
+  marshmallow: "paper",
 };
 
 export function isColorTheme(value: unknown): value is ColorTheme {

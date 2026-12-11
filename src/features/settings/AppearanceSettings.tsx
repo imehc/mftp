@@ -52,9 +52,11 @@ export default function AppearanceSettings() {
           label:
             value === "default"
               ? t`默认`
-              : value === "cyberpunk"
-                ? t`赛博朋克`
-                : value,
+              : value === "paper"
+                ? t({ message: "暖纸", comment: "暖色纸张配色主题" })
+                : value === "nordic"
+                  ? t({ message: "峡湾", comment: "冷静青灰配色主题" })
+                  : t({ message: "高对比", comment: "高对比无障碍配色主题" }),
         }))}
       />
       <SettingChoice

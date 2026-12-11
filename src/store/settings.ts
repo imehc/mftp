@@ -61,6 +61,10 @@ interface SettingsState {
   locale: AppLocale;
   sidebarSize: number;
   sidebarCollapsed: boolean;
+  /** 桌面端主导航侧栏是否收起为图标条。 */
+  navCollapsed: boolean;
+  /** 桌面端侧栏各心智域分组的折叠状态。 */
+  collapsedDomains: Record<string, boolean>;
   lastTool: ToolRoute | null;
   lastPage: ModuleId | null;
   startupMode: StartupMode;
@@ -82,6 +86,8 @@ interface SettingsState {
   setLocale: (locale: AppLocale) => void;
   setSidebarSize: (size: number) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  setNavCollapsed: (collapsed: boolean) => void;
+  toggleDomainCollapsed: (domain: string) => void;
   setLastTool: (tool: ToolRoute | null) => void;
   setLastPage: (page: ModuleId | null) => void;
   setStartupMode: (mode: StartupMode) => void;
@@ -106,6 +112,8 @@ export const useSettingsStore = create<SettingsState>()(
       locale: "system",
       sidebarSize: 20,
       sidebarCollapsed: false,
+      navCollapsed: false,
+      collapsedDomains: {},
       lastTool: null,
       lastPage: null,
       startupMode: "last",
@@ -126,6 +134,14 @@ export const useSettingsStore = create<SettingsState>()(
       setLocale: (locale) => set({ locale }),
       setSidebarSize: (size) => set({ sidebarSize: size }),
       setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
+      setNavCollapsed: (navCollapsed) => set({ navCollapsed }),
+      toggleDomainCollapsed: (domain) =>
+        set((state) => ({
+          collapsedDomains: {
+            ...state.collapsedDomains,
+            [domain]: !state.collapsedDomains[domain],
+          },
+        })),
       setLastTool: (tool) =>
         set({
           lastTool: tool,
@@ -172,8 +188,8 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "mftp-settings",
-      // v11：增加划词翻译浮窗位置模式。
-      version: 11,
+      // v12：增加桌面工作台侧栏折叠与分组折叠偏好。
+      version: 12,
       migrate: (persisted) => {
         const state = (persisted ?? {}) as Record<string, unknown>;
         delete state.webBrowserDefaultUrl;
@@ -228,6 +244,16 @@ export const useSettingsStore = create<SettingsState>()(
           colorTheme: resolveColorTheme(state.colorTheme),
           cjkFont: resolveCjkFont(state.cjkFont),
           displaySize: resolveDisplaySize(state.displaySize),
+          navCollapsed:
+            typeof state.navCollapsed === "boolean"
+              ? state.navCollapsed
+              : false,
+          collapsedDomains:
+            state.collapsedDomains &&
+            typeof state.collapsedDomains === "object" &&
+            !Array.isArray(state.collapsedDomains)
+              ? (state.collapsedDomains as Record<string, boolean>)
+              : {},
           homeEntryOrder: resolveHomeEntryOrder(state.homeEntryOrder),
           homeEntryVisibility:
             state.homeEntryVisibility &&

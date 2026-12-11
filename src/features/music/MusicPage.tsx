@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Headphones, ListChecks, Play, RefreshCw } from "lucide-react";
-import { useState } from "react";
 
 import AppPageLayout from "~/components/AppPageLayout";
 import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
@@ -33,12 +32,16 @@ import TrackList from "./TrackList";
 import { useMusicActions } from "./use-music-actions";
 import { useMusicBatch } from "./use-music-batch";
 import { useTrackSelection } from "./use-track-selection";
+import { useMusicViewStore } from "./view-state";
 
 export default function MusicPage() {
   const { t } = useLingui();
-  const [section, setSection] = useState("discover");
-  const [keyword, setKeyword] = useState("");
-  const [searchInput, setSearchInput] = useState("");
+  const section = useMusicViewStore((state) => state.section);
+  const keyword = useMusicViewStore((state) => state.keyword);
+  const searchInput = useMusicViewStore((state) => state.searchInput);
+  const setSection = useMusicViewStore((state) => state.setSection);
+  const setKeyword = useMusicViewStore((state) => state.setKeyword);
+  const setSearchInput = useMusicViewStore((state) => state.setSearchInput);
   const snapshot = useMusicSession((state) => state.snapshot);
   const current = snapshot.queue.find(
     (entry) => entry.id === snapshot.currentId,
@@ -103,6 +106,7 @@ export default function MusicPage() {
   return (
     <AppPageLayout
       title={<Trans>音乐</Trans>}
+      showHome={false}
       scroll="content"
       width="full"
       contentDensity="compact"

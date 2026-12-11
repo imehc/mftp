@@ -10,9 +10,13 @@ import platformManifest from "../../config/platform-capabilities.json";
 export type ModulePlatform =
   "desktop" | "macos" | "windows" | "linux" | "android" | "ios" | "mobile";
 
+export type ModuleDomain = "connect" | "dev" | "personal" | "leisure";
+
 export interface ModuleMetadata {
   /** 稳定模块 id：与文件路由、首页入口 id 一致。 */
   id: string;
+  /** 逻辑心智域：桌面分组侧栏、概览页与命令面板共用此单一真相源。 */
+  domain: ModuleDomain;
   /** 参与「上次使用的工具」恢复的路由 id；纯游戏等入口为 null。 */
   tool: string | null;
   /** 可用平台；省略表示全平台。 */
@@ -20,40 +24,43 @@ export interface ModuleMetadata {
 }
 
 export const modules = [
-  { id: "ssh-sftp", tool: "ssh-sftp" },
+  { id: "ssh-sftp", domain: "connect", tool: "ssh-sftp" },
   {
     id: "lan-transfer",
+    domain: "connect",
     tool: "lan-transfer",
     platforms: platformManifest.capabilities.lan.platforms as ModulePlatform[],
   },
-  { id: "crypto", tool: "crypto" },
-  { id: "media-compress", tool: "media-compress" },
-  { id: "formatter", tool: "formatter" },
-  { id: "translation", tool: "translation" },
-  { id: "vault", tool: "vault" },
-  { id: "todo", tool: "todo" },
+  { id: "crypto", domain: "dev", tool: "crypto" },
+  { id: "media-compress", domain: "dev", tool: "media-compress" },
+  { id: "formatter", domain: "dev", tool: "formatter" },
+  { id: "translation", domain: "dev", tool: "translation" },
+  { id: "vault", domain: "personal", tool: "vault" },
+  { id: "todo", domain: "personal", tool: "todo" },
   {
     id: "agent-sessions",
+    domain: "dev",
     tool: "agent-sessions",
     platforms: platformManifest.capabilities.agentSessions
       .platforms as ModulePlatform[],
   },
   {
     id: "mcp",
+    domain: "dev",
     tool: null,
     platforms: platformManifest.capabilities.mcp.platforms as ModulePlatform[],
   },
-  { id: "library", tool: "library" },
-  { id: "music", tool: "music" },
-  { id: "billiards", tool: null },
-  { id: "gomoku", tool: null },
-  { id: "reversi", tool: null },
-  { id: "go", tool: null },
-  { id: "xiangqi", tool: null },
-  { id: "chess", tool: null },
-  { id: "junqi", tool: null },
-  { id: "magic-cube", tool: null },
-  { id: "sliding-puzzle", tool: null },
+  { id: "library", domain: "leisure", tool: "library" },
+  { id: "music", domain: "leisure", tool: "music" },
+  { id: "billiards", domain: "leisure", tool: null },
+  { id: "gomoku", domain: "leisure", tool: null },
+  { id: "reversi", domain: "leisure", tool: null },
+  { id: "go", domain: "leisure", tool: null },
+  { id: "xiangqi", domain: "leisure", tool: null },
+  { id: "chess", domain: "leisure", tool: null },
+  { id: "junqi", domain: "leisure", tool: null },
+  { id: "magic-cube", domain: "leisure", tool: null },
+  { id: "sliding-puzzle", domain: "leisure", tool: null },
 ] as const satisfies readonly ModuleMetadata[];
 
 export type ModuleId = (typeof modules)[number]["id"];

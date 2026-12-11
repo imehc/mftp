@@ -11,7 +11,6 @@ import { Toaster } from "~/components/ui/sonner";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import ResetBoundary from "~/features/about/ResetBoundary";
 import { useDockOffsetStore } from "~/features/transfers/dock-offset";
-import TransferDock from "~/features/transfers/TransferDock";
 import { UpdaterDialog } from "~/features/updater/integration";
 import { AppI18nProvider } from "~/i18n/I18nProvider";
 import { restoreStoredAppearance } from "~/lib/initial-appearance";
@@ -49,7 +48,6 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
               <AppRuntime />
               <RouterProvider router={router} />
               <UpdaterDialog />
-              <TransferDock />
             </QueryProvider>
           </ResetBoundary>
         </TooltipProvider>
@@ -65,8 +63,11 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
  */
 function AppToaster() {
   const offset = useDockOffsetStore((state) => state.offset);
+  const miniPlayerHeight = useDockOffsetStore(
+    (state) => state.miniPlayerHeight,
+  );
   const wide = useMediaQuery("(min-width: 48rem)");
-  const bottom = offset > 0 ? offset : 16;
+  const bottom = offset > 0 ? offset : miniPlayerHeight + 16;
   return (
     <Toaster
       position="bottom-right"
