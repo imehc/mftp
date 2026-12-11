@@ -11,11 +11,13 @@ import MusicArtwork from "./MusicArtwork";
 import PlayerControls from "./PlayerControls";
 import { downloadsQuery } from "./queries";
 import QueueSheet from "./QueueSheet";
-import { useMusicSession } from "./session";
+import { controlMusic, useMusicSession } from "./session";
+import { useMusicActions } from "./use-music-actions";
 
 export default function MiniPlayer() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
+  const actions = useMusicActions();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const state = useMusicSession((store) => store.snapshot);
   const track = state.queue.find(
@@ -27,6 +29,21 @@ export default function MiniPlayer() {
   });
   if (!track || path === "/music/player") return null;
   const title = resolveTrackTitle(track, downloads.data);
+
+  const trackMeta = (
+    <>
+      <span className="size-10 shrink-0">
+        <MusicArtwork url={track.artworkUrl} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="truncate text-sm font-medium">{title}</span>
+        <span className="text-muted-foreground truncate text-xs">
+          {state.error ? <Trans>播放遇到问题，点此重试</Trans> : track.creator}
+        </span>
+      </span>
+    </>
+  );
+
   return (
     <section
       aria-label={t({ message: "迷你播放器", comment: "全局底部音乐控制栏" })}
@@ -50,24 +67,29 @@ export default function MiniPlayer() {
         />
       </div>
       <div className="flex items-center gap-2 px-3 py-2 md:px-4">
-        <Link
-          to="/music/player"
-          className="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2"
-        >
-          <span className="size-10 shrink-0">
-            <MusicArtwork url={track.artworkUrl} />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="truncate text-sm font-medium">{title}</span>
-            <span className="text-muted-foreground truncate text-xs">
-              {state.error ? (
-                <Trans>播放遇到问题，点此重试</Trans>
-              ) : (
-                track.creator
-              )}
-            </span>
-          </span>
-        </Link>
+        {state.error ? (
+          <button
+            type="button"
+            disabled={actions.busy}
+            onClick={() =>
+              void actions.run(() => controlMusic({ type: "play" }))
+            }
+            aria-label={t({
+              message: `重试播放：${title}`,
+              comment: "迷你播放器出错时直接重试播放",
+            })}
+            className="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2"
+          >
+            {trackMeta}
+          </button>
+        ) : (
+          <Link
+            to="/music/player"
+            className="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2"
+          >
+            {trackMeta}
+          </Link>
+        )}
         <PlayerControls compact />
         {desktop ? (
           <Button variant="ghost" size="icon-sm" asChild>

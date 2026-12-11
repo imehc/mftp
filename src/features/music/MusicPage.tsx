@@ -9,6 +9,7 @@ import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 
+import { extractBilibiliVideoId } from "./bilibili-link";
 import DownloadsPanel from "./DownloadsPanel";
 import LibraryPanel from "./LibraryPanel";
 import MusicHighlights from "./MusicHighlights";
@@ -18,6 +19,7 @@ import MusicSearch from "./MusicSearch";
 import {
   downloadsQuery,
   libraryQuery,
+  partsQuery,
   recommendationsQuery,
   searchQuery,
 } from "./queries";
@@ -43,6 +45,7 @@ export default function MusicPage() {
   )?.track;
   const library = useQuery(libraryQuery());
   const downloads = useQuery(downloadsQuery());
+  const directVideoId = keyword ? extractBilibiliVideoId(keyword) : null;
   const discovery = !keyword && section === "discover";
   const recommended = useQuery({
     ...recommendationsQuery(null),
@@ -54,21 +57,32 @@ export default function MusicPage() {
   });
   const search = useInfiniteQuery({
     ...searchQuery(keyword),
-    enabled: !!keyword,
+    enabled: !!keyword && !directVideoId,
+  });
+  const directParts = useQuery({
+    ...partsQuery(directVideoId ?? ""),
+    enabled: !!directVideoId,
   });
   const actions = useMusicActions();
   const tracks = uniqueTracks(
-    keyword
-      ? (search.data?.pages.flatMap((page) => page.tracks) ?? [])
-      : (recommended.data?.tracks ?? []),
+    directVideoId
+      ? (directParts.data ?? [])
+      : keyword
+        ? (search.data?.pages.flatMap((page) => page.tracks) ?? [])
+        : (recommended.data?.tracks ?? []),
   );
-  const searchRemoteError = keyword
-    ? (search.data?.pages[0]?.remoteError ?? null)
-    : null;
-  const reading = keyword ? search : recommended;
+  const searchRemoteError =
+    keyword && !directVideoId
+      ? (search.data?.pages[0]?.remoteError ?? null)
+      : null;
+  const reading = directVideoId ? directParts : keyword ? search : recommended;
   const selection = useTrackSelection(
     tracks.map(trackKey),
-    keyword ? `search:${keyword}` : "discover",
+    directVideoId
+      ? `parts:${directVideoId}`
+      : keyword
+        ? `search:${keyword}`
+        : "discover",
   );
   const batch = useMusicBatch({
     tracks,
@@ -119,13 +133,21 @@ export default function MusicPage() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-col gap-1">
                     <h2 className="truncate text-sm font-semibold">
-                      {keyword ? (
+                      {directVideoId ? (
+                        <Trans comment="通过粘贴 B站链接或 BV号直达的视频分集列表标题">
+                          视频分集
+                        </Trans>
+                      ) : keyword ? (
                         <Trans>搜索结果</Trans>
                       ) : (
                         <Trans>发现音乐</Trans>
                       )}
                     </h2>
-                    {keyword ? (
+                    {directVideoId ? (
+                      <p className="app-description truncate">
+                        {directVideoId}
+                      </p>
+                    ) : keyword ? (
                       <p className="app-description truncate">{keyword}</p>
                     ) : null}
                   </div>
@@ -210,7 +232,7 @@ export default function MusicPage() {
                       ) : undefined
                     }
                     footer={
-                      keyword ? (
+                      keyword && !directVideoId ? (
                         <>
                           <ScrollLoadTrigger
                             enabled={

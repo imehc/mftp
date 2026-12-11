@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ChevronDown,
   ListChecks,
+  LocateFixed,
   Trash2,
   X,
 } from "lucide-react";
@@ -29,9 +30,13 @@ export default function QueuePanel({ inSheet = false }: { inSheet?: boolean }) {
   const actions = useMusicActions();
   const [clear, setClear] = useState(false);
   const [removeId, setRemoveId] = useState<string | null>(null);
+  const [locateTick, setLocateTick] = useState(1);
   const Title = inSheet ? SheetTitle : "h2";
   const queueTracks = state.queue.map((entry) => entry.track);
   const queueIds = state.queue.map((entry) => entry.id);
+  const currentIndex = state.currentId
+    ? state.queue.findIndex((entry) => entry.id === state.currentId)
+    : -1;
   const selection = useTrackSelection(queueIds, "queue");
   const batch = useMusicBatch({
     tracks: queueTracks,
@@ -81,6 +86,19 @@ export default function QueuePanel({ inSheet = false }: { inSheet?: boolean }) {
             {state.queue.length}
           </span>
         </Title>
+        {currentIndex >= 0 ? (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t({
+              message: "定位到当前播放",
+              comment: "在长播放队列中滚动定位到正在播放的歌曲",
+            })}
+            onClick={() => setLocateTick((tick) => tick + 1)}
+          >
+            <LocateFixed />
+          </Button>
+        ) : null}
         <Button
           variant="ghost"
           size="icon-sm"
@@ -115,6 +133,8 @@ export default function QueuePanel({ inSheet = false }: { inSheet?: boolean }) {
               entryIds={queueIds}
               tracks={queueTracks}
               queued
+              scrollToIndex={currentIndex >= 0 ? currentIndex : null}
+              scrollTrigger={locateTick}
               selecting={selection.selecting}
               selectedIds={selection.selectedIds}
               onToggleSelect={selection.toggle}

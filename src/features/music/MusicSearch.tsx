@@ -33,13 +33,16 @@ export default function MusicSearch({
         </InputGroupAddon>
         <InputGroupInput
           value={value}
-          maxLength={100}
+          maxLength={300}
           onChange={(event) => {
             const next = event.target.value;
             change(next);
             if (!next) submit("");
           }}
-          placeholder={t({ message: "搜索歌曲", comment: "音乐搜索输入提示" })}
+          placeholder={t({
+            message: "搜索歌曲或粘贴 B站链接 / BV号",
+            comment: "音乐搜索框提示，同时支持粘贴 B站视频链接或 BV号直达分集",
+          })}
           aria-label={t({ message: "搜索歌曲" })}
         />
         <InputGroupAddon align="inline-end">

@@ -140,6 +140,21 @@ pub struct MusicQueueEntry {
     pub track: MusicTrack,
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize, Type, PartialEq)]
+#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
+pub enum MusicSleepTimer {
+    AfterTrack,
+    Until { ends_at_ms: f64 },
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, Type, PartialEq, Eq)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum MusicSleepTimerOption {
+    Off,
+    Minutes { minutes: u32 },
+    AfterTrack,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct MusicSnapshot {
@@ -152,6 +167,8 @@ pub struct MusicSnapshot {
     pub mode: MusicMode,
     #[serde(default = "default_volume")]
     pub volume: f32,
+    #[serde(default)]
+    pub sleep_timer: Option<MusicSleepTimer>,
     pub error: Option<crate::error::AppError>,
 }
 
@@ -166,6 +183,7 @@ pub enum MusicAction {
     Seek(f64),
     Volume(f32),
     Mode(MusicMode),
+    SleepTimer(MusicSleepTimerOption),
     Jump(String),
     Remove(String),
     RemoveMany(Vec<String>),
@@ -269,6 +287,7 @@ impl Default for MusicSnapshot {
             duration: 0.0,
             mode: MusicMode::Sequential,
             volume: 1.0,
+            sleep_timer: None,
             error: None,
         }
     }

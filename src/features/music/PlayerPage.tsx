@@ -9,12 +9,15 @@ import { toIpcError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { resolveTrackTitle } from "./download-store";
+import FavoriteButton from "./FavoriteButton";
 import MusicArtwork from "./MusicArtwork";
 import { MusicEmpty, MusicError } from "./MusicNotice";
+import { currentPlaybackIntent } from "./playback";
 import PlayerControls from "./PlayerControls";
 import { downloadsQuery } from "./queries";
 import QueuePanel from "./QueuePanel";
 import { controlMusic, refreshSession, useMusicSession } from "./session";
+import SleepTimerButton from "./SleepTimerButton";
 import TrackActions from "./TrackActions";
 import VolumeControl from "./VolumeControl";
 
@@ -56,12 +59,55 @@ export default function PlayerPage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!desktop) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          'input, textarea, select, button, a, [role="slider"], [role="dialog"], [role="alertdialog"], [contenteditable="true"]',
+        )
+      ) {
+        return;
+      }
+      const snapshot = useMusicSession.getState().snapshot;
+      if (!snapshot.currentId) return;
+      if (event.code === "Space") {
+        event.preventDefault();
+        const intent = currentPlaybackIntent(snapshot.status);
+        void controlMusic({
+          type: intent === "pause" ? "pause" : "play",
+        }).catch(() => {});
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        if (!snapshot.duration) return;
+        event.preventDefault();
+        const delta = event.key === "ArrowRight" ? 5 : -5;
+        const next = Math.min(
+          snapshot.duration,
+          Math.max(0, snapshot.position + delta),
+        );
+        void controlMusic({ type: "seek", value: next }).catch(() => {});
+      } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        event.preventDefault();
+        const delta = event.key === "ArrowUp" ? 0.05 : -0.05;
+        const next = Math.min(1, Math.max(0, (snapshot.volume ?? 1) + delta));
+        void controlMusic({ type: "volume", value: next }).catch(() => {});
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [desktop]);
+
   return (
     <AppPageLayout
       title={<Trans comment="完整音乐播放页">正在播放</Trans>}
       scroll={desktop ? "content" : "page"}
       bottomInset="scroll"
       contentDensity="compact"
+      actions={track ? <SleepTimerButton /> : undefined}
     >
       {error || state.error ? (
         <MusicError
@@ -105,6 +151,7 @@ export default function PlayerPage() {
                     {track.creator}
                   </p>
                 </div>
+                <FavoriteButton track={track} />
                 {!desktop ? <VolumeControl /> : null}
                 <TrackActions track={track} />
               </div>

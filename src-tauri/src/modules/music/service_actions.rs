@@ -55,6 +55,8 @@ impl Worker {
                         p.control(&MusicAction::Stop)?;
                     }
                     self.playback_lease = None;
+                    self.sleep_deadline = None;
+                    state.sleep_timer = None;
                     if matches!(action, MusicAction::Clear) {
                         state.queue.clear();
                         state.current_id = None;
@@ -167,6 +169,28 @@ impl Worker {
                     state.volume = volume;
                 }
                 MusicAction::Mode(mode) => state.mode = mode,
+                MusicAction::SleepTimer(option) => match option {
+                    MusicSleepTimerOption::Off => {
+                        self.sleep_deadline = None;
+                        state.sleep_timer = None;
+                    }
+                    MusicSleepTimerOption::AfterTrack => {
+                        self.sleep_deadline = None;
+                        state.sleep_timer = Some(MusicSleepTimer::AfterTrack);
+                    }
+                    MusicSleepTimerOption::Minutes { minutes } => {
+                        if !(1..=480).contains(&minutes) {
+                            return Err(invalid());
+                        }
+                        let secs = u64::from(minutes) * 60;
+                        self.sleep_deadline = Some(Instant::now() + Duration::from_secs(secs));
+                        let ends_at =
+                            crate::storage::now_ms().saturating_add(i64::from(minutes) * 60_000);
+                        state.sleep_timer = Some(MusicSleepTimer::Until {
+                            ends_at_ms: ends_at as f64,
+                        });
+                    }
+                },
             },
         }
         if let Some(entry) = state
@@ -177,6 +201,16 @@ impl Worker {
             state.duration = entry.track.duration_seconds;
         }
         Ok(())
+    }
+
+    pub(super) fn expire_sleep_timer(&mut self) {
+        self.sleep_deadline = None;
+        let mut state = self.state.lock().clone();
+        state.sleep_timer = None;
+        if self.work(Work::Action(MusicAction::Pause), &mut state).is_ok() {
+            self.publish(state.clone());
+            let _ = self.repository.save(&state);
+        }
     }
 
     pub(super) fn resolve(&mut self) -> AppResult<()> {

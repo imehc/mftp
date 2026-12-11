@@ -41,7 +41,7 @@ function PlaybackTimeline() {
   const [scrub, setScrub] = useState<number | null>(null);
   const actions = useMusicActions();
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-2">
       <Slider
         aria-label={t({ message: "播放进度", comment: "音乐歌曲时间轴" })}
         min={0}

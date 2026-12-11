@@ -311,6 +311,7 @@ impl MusicRepository {
             MusicStatus::Paused
         };
         state.error = None;
+        state.sleep_timer = None;
         state.volume = if state.volume.is_finite() {
             state.volume.clamp(0.0, 1.0)
         } else {

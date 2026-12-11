@@ -25,6 +25,7 @@ import {
   useMusicDownloads,
   validateDownloadName,
 } from "./download-store";
+import LocalTrackFilter from "./LocalTrackFilter";
 import MusicConfirm from "./MusicConfirm";
 import { MusicEmpty, MusicError } from "./MusicNotice";
 import { enqueueMusic, trackKey } from "./session";
@@ -44,12 +45,26 @@ export default function DownloadsPanel({
   const activeList = Object.values(activeMap);
   const [renaming, setRenaming] = useState<MusicDownload | null>(null);
   const [deleting, setDeleting] = useState<MusicDownload | null>(null);
+  const [filter, setFilter] = useState("");
 
-  const downloads = read.data?.downloads ?? [];
+  const allDownloads = read.data?.downloads ?? [];
+  const query = filter.trim().toLowerCase();
+  const filtering = query.length > 0;
+  const downloads = filtering
+    ? allDownloads.filter(
+        (item) =>
+          item.displayName.toLowerCase().includes(query) ||
+          item.track.title.toLowerCase().includes(query) ||
+          item.track.creator.toLowerCase().includes(query),
+      )
+    : allDownloads;
   const tracks = downloads.map((item) => item.track);
-  const count = downloads.length;
+  const count = allDownloads.length;
   const totalSize = formatBytes(read.data?.downloadsBytes ?? 0);
-  const selection = useTrackSelection(tracks.map(trackKey), "downloads");
+  const selection = useTrackSelection(
+    tracks.map(trackKey),
+    `downloads:${filter}`,
+  );
   const batch = useMusicBatch({
     tracks,
     selection,
@@ -214,6 +229,9 @@ export default function DownloadsPanel({
           })}
         </section>
       ) : null}
+      {allDownloads.length && !selection.selecting ? (
+        <LocalTrackFilter value={filter} onChange={setFilter} />
+      ) : null}
       {read.isLoading ? (
         <div role="status" className="flex flex-1 items-center justify-center">
           <Spinner />
@@ -261,7 +279,11 @@ export default function DownloadsPanel({
           {batch.dock}
         </>
       ) : !read.error && !activeList.length ? (
-        <MusicEmpty local />
+        filtering ? (
+          <MusicEmpty filtered reset={() => setFilter("")} />
+        ) : (
+          <MusicEmpty local />
+        )
       ) : null}
       {batch.dialogs}
       <PromptDialog

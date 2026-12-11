@@ -53,6 +53,8 @@ export default function TrackList({
   selecting = false,
   selectedIds,
   onToggleSelect,
+  scrollToIndex = null,
+  scrollTrigger = 0,
   reorder,
   rowActions,
 }: {
@@ -66,6 +68,8 @@ export default function TrackList({
   selecting?: boolean;
   selectedIds?: ReadonlySet<string>;
   onToggleSelect?: (id: string) => void;
+  scrollToIndex?: number | null;
+  scrollTrigger?: number;
   reorder?: (active: string, over: string) => void;
   rowActions?: (index: number) => ReactNode;
   identity: string;
@@ -96,6 +100,19 @@ export default function TrackList({
       identity + ":" + index + ":" + trackKey(tracks[index]),
   });
   useVirtualizerFontSize(virtual);
+  useEffect(() => {
+    if (
+      scrollToIndex === null ||
+      scrollToIndex < 0 ||
+      scrollToIndex >= tracks.length
+    ) {
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => {
+      virtual.scrollToIndex(scrollToIndex, { align: "center" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [scrollToIndex, scrollTrigger, tracks.length, virtual]);
   useEffect(() => {
     const element = headerRef.current;
     if (!element) return;

@@ -18,6 +18,7 @@ const initial: MusicSnapshot = {
   duration: 0,
   mode: "sequential",
   volume: 1,
+  sleepTimer: null,
   error: null,
 };
 

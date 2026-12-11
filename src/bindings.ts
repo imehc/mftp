@@ -1192,7 +1192,7 @@ export type ModuleGrant = {
 	delete: boolean,
 };
 
-export type MusicAction = { type: "play" } | { type: "pause" } | { type: "stop" } | { type: "next" } | { type: "previous" } | { type: "seek"; value: number } | { type: "volume"; value: number } | { type: "mode"; value: MusicMode } | { type: "jump"; value: string } | { type: "remove"; value: string } | { type: "removeMany"; value: string[] } | { type: "reorder"; value: string[] } | { type: "clear" };
+export type MusicAction = { type: "play" } | { type: "pause" } | { type: "stop" } | { type: "next" } | { type: "previous" } | { type: "seek"; value: number } | { type: "volume"; value: number } | { type: "mode"; value: MusicMode } | { type: "sleepTimer"; value: MusicSleepTimerOption } | { type: "jump"; value: string } | { type: "remove"; value: string } | { type: "removeMany"; value: string[] } | { type: "reorder"; value: string[] } | { type: "clear" };
 
 export type MusicDownload = {
 	track: MusicTrack,
@@ -1272,6 +1272,10 @@ export type MusicQueueEntry = {
 	track: MusicTrack,
 };
 
+export type MusicSleepTimer = { type: "afterTrack" } | { type: "until"; endsAtMs: number };
+
+export type MusicSleepTimerOption = { type: "off" } | { type: "minutes"; minutes: number } | { type: "afterTrack" };
+
 export type MusicSnapshot = {
 	revision: number,
 	queue: MusicQueueEntry[],
@@ -1281,6 +1285,7 @@ export type MusicSnapshot = {
 	duration: number,
 	mode: MusicMode,
 	volume?: number,
+	sleepTimer?: MusicSleepTimer | null,
 	error: AppError | null,
 };
 

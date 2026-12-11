@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { UseQueryResult } from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowUp,
@@ -16,8 +16,10 @@ import { Button } from "~/components/ui/button";
 import PromptDialog from "~/components/ui/prompt-dialog";
 import { Spinner } from "~/components/ui/spinner";
 
+import LocalTrackFilter, { filterLocalTracks } from "./LocalTrackFilter";
 import MusicConfirm from "./MusicConfirm";
 import { MusicEmpty, MusicError } from "./MusicNotice";
+import { downloadsQuery } from "./queries";
 import { enqueueMusic, trackKey } from "./session";
 import TrackList from "./TrackList";
 import { useMusicActions } from "./use-music-actions";
@@ -35,22 +37,26 @@ export default function LibraryPanel({
 }) {
   const { t } = useLingui();
   const [name, setName] = useState<"create" | "rename" | null>(null);
+  const [filter, setFilter] = useState("");
   const [confirm, setConfirm] = useState<{
     action: MusicLibraryAction;
     title: string;
     description: string;
   } | null>(null);
   const actions = useMusicActions();
+  const downloads = useQuery(downloadsQuery());
   const playlist = read.data?.playlists.find((item) => item.id === selected);
-  const tracks = history
+  const allTracks = history
     ? (read.data?.history.map((entry) => entry.track) ?? [])
     : (playlist?.tracks ?? read.data?.favorites ?? []);
+  const filtering = filter.trim().length > 0;
+  const tracks = filterLocalTracks(allTracks, filter, downloads.data);
 
-  const count = tracks.length;
+  const count = allTracks.length;
   const scope = history ? "recent" : playlist ? "playlist" : "favorites";
   const selection = useTrackSelection(
     tracks.map(trackKey),
-    history ? "history" : selected,
+    `${history ? "history" : selected}:${filter}`,
   );
   const batch = useMusicBatch({
     tracks,
@@ -213,6 +219,9 @@ export default function LibraryPanel({
           retry={() => void read.refetch()}
         />
       ) : null}
+      {allTracks.length && !selection.selecting ? (
+        <LocalTrackFilter value={filter} onChange={setFilter} />
+      ) : null}
       {read.isLoading ? (
         <div className="flex flex-1 items-center justify-center">
           <Spinner />
@@ -226,9 +235,11 @@ export default function LibraryPanel({
             selecting={selection.selecting}
             selectedIds={selection.selectedIds}
             onToggleSelect={selection.toggle}
-            reorder={playlist && !history ? reorderPlaylist : undefined}
+            reorder={
+              playlist && !history && !filtering ? reorderPlaylist : undefined
+            }
             extra={(track, index) => [
-              ...(playlist && !history
+              ...(playlist && !history && !filtering
                 ? [
                     {
                       label: t({
@@ -262,7 +273,11 @@ export default function LibraryPanel({
           {batch.dock}
         </>
       ) : !read.error ? (
-        <MusicEmpty local />
+        filtering ? (
+          <MusicEmpty filtered reset={() => setFilter("")} />
+        ) : (
+          <MusicEmpty local />
+        )
       ) : null}
       {batch.dialogs}
       <PromptDialog

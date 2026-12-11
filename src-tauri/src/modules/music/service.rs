@@ -148,6 +148,7 @@ impl MusicService {
                     playback_lease: None,
                     current_local_kind: None,
                     current_stream: None,
+                    sleep_deadline: None,
                 };
                 worker.run(rx);
             })?;
@@ -271,44 +272,67 @@ struct Worker {
     playback_lease: Option<OperationLease>,
     current_local_kind: Option<LocalAudioKind>,
     current_stream: Option<(String, MusicStream)>,
+    sleep_deadline: Option<Instant>,
 }
 
 impl Worker {
     fn run(&mut self, rx: Receiver<Message>) {
-        while let Ok(message) = rx.recv() {
-            match message {
-                Message::Shutdown => break,
-                Message::Work(work, reply, _lease) => {
-                    let mut state = self.state.lock().clone();
-                    let result = self.work(work, &mut state);
-                    if result.is_ok() {
-                        self.publish(state.clone());
-                        if let Err(error) = self.repository.save(&state) {
-                            state.error = Some(error);
-                            self.publish(state.clone());
-                        }
+        loop {
+            let received = match self.sleep_deadline {
+                Some(deadline) => {
+                    let wait = deadline.saturating_duration_since(Instant::now());
+                    match rx.recv_timeout(wait) {
+                        Ok(message) => Some(message),
+                        Err(mpsc::RecvTimeoutError::Timeout) => None,
+                        Err(mpsc::RecvTimeoutError::Disconnected) => break,
                     }
-                    let _ = reply.send(result.map(|()| self.state.lock().clone()));
                 }
-                Message::Resolved(generation, result, _lease) => {
-                    if let Some(worker) = self.resolver.take() {
-                        let _ = worker.join();
-                    }
-                    if generation == self.generation {
+                None => match rx.recv() {
+                    Ok(message) => Some(message),
+                    Err(_) => break,
+                },
+            };
+            if let Some(message) = received {
+                match message {
+                    Message::Shutdown => break,
+                    Message::Work(work, reply, _lease) => {
                         let mut state = self.state.lock().clone();
-                        match result.and_then(|(track, stream, local_kind)| {
-                            self.load(&mut state, track, stream, local_kind)
-                        }) {
-                            Ok(()) => self.publish(state),
-                            Err(error) => self.fail(error),
+                        let result = self.work(work, &mut state);
+                        if result.is_ok() {
+                            self.publish(state.clone());
+                            if let Err(error) = self.repository.save(&state) {
+                                state.error = Some(error);
+                                self.publish(state.clone());
+                            }
+                        }
+                        let _ = reply.send(result.map(|()| self.state.lock().clone()));
+                    }
+                    Message::Resolved(generation, result, _lease) => {
+                        if let Some(worker) = self.resolver.take() {
+                            let _ = worker.join();
+                        }
+                        if generation == self.generation {
+                            let mut state = self.state.lock().clone();
+                            match result.and_then(|(track, stream, local_kind)| {
+                                self.load(&mut state, track, stream, local_kind)
+                            }) {
+                                Ok(()) => self.publish(state),
+                                Err(error) => self.fail(error),
+                            }
                         }
                     }
+                    Message::ReleaseLocalPlayback(download_keys, reply) => {
+                        self.release_local(download_keys.as_deref());
+                        let _ = reply.send(());
+                    }
+                    Message::NativeWake => {}
                 }
-                Message::ReleaseLocalPlayback(download_keys, reply) => {
-                    self.release_local(download_keys.as_deref());
-                    let _ = reply.send(());
-                }
-                Message::NativeWake => {}
+            }
+            if self
+                .sleep_deadline
+                .is_some_and(|deadline| Instant::now() >= deadline)
+            {
+                self.expire_sleep_timer();
             }
             let events = self.inbox.lock().drain();
             for event in events {
@@ -439,7 +463,14 @@ impl Worker {
                 }
             }
             "ended" => {
-                if let Some(index) = next_index(&state, false, true) {
+                if state.sleep_timer == Some(MusicSleepTimer::AfterTrack) {
+                    state.sleep_timer = None;
+                    self.sleep_deadline = None;
+                    if let Err(error) = self.end(&mut state) {
+                        self.fail(error);
+                        return;
+                    }
+                } else if let Some(index) = next_index(&state, false, true) {
                     state.current_id = Some(state.queue[index].id.clone());
                     state.position = 0.0;
                     if let Err(error) = self.switch(&mut state) {
