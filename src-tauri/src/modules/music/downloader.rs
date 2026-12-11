@@ -176,9 +176,7 @@ impl MusicAssetCoordinator {
                     download: None,
                 });
             }
-            state
-                .cache_queue
-                .retain(|(queued, _)| queued.key() != key);
+            state.cache_queue.retain(|(queued, _)| queued.key() != key);
         }
 
         // Fast path: promote complete cache file locally with zero network I/O.
@@ -228,7 +226,9 @@ impl MusicAssetCoordinator {
                     download: None,
                 });
             }
-            state.download_workers.retain(|worker| !worker.is_finished());
+            state
+                .download_workers
+                .retain(|worker| !worker.is_finished());
             state.tasks.insert(key.clone(), task.clone());
         }
         self.emit_download(&key, &track, MusicDownloadStatus::Queued, 0, None, None);
@@ -466,8 +466,12 @@ impl MusicAssetCoordinator {
                             );
                         }
                     };
-                    self.fetcher
-                        .download_to_part(&fresh_stream, &part, &task.cancel, &mut progress)?;
+                    self.fetcher.download_to_part(
+                        &fresh_stream,
+                        &part,
+                        &task.cancel,
+                        &mut progress,
+                    )?;
                     Ok((fresh_track, part))
                 }
                 Err(error) => Err(error),
@@ -488,9 +492,9 @@ impl MusicAssetCoordinator {
                     paths.ensure_downloads_dir()?;
                     let target = paths.download_path(&file_name)?;
                     let size = finalize_part(&part, &target)?;
-                    let record = self
-                        .repo
-                        .upsert_download(&resolved_track, None, &file_name, size)?;
+                    let record =
+                        self.repo
+                            .upsert_download(&resolved_track, None, &file_name, size)?;
                     // Remove any older cache file if present.
                     if let Ok(cache_path) = paths.cache_path(&file_name) {
                         let _ = fs::remove_file(cache_path);

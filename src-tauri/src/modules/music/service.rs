@@ -37,6 +37,9 @@ enum Work {
     Action(MusicAction),
     Enqueue(Vec<MusicTrack>, MusicEnqueueMode),
 }
+
+type ResolvedTrack = (MusicTrack, MusicStream, Option<LocalAudioKind>);
+
 enum Message {
     Work(
         Work,
@@ -44,11 +47,7 @@ enum Message {
         OperationLease,
     ),
     NativeWake,
-    Resolved(
-        u32,
-        AppResult<(MusicTrack, MusicStream, Option<LocalAudioKind>)>,
-        OperationLease,
-    ),
+    Resolved(u32, Box<AppResult<ResolvedTrack>>, OperationLease),
     ReleaseLocalPlayback(Option<Vec<String>>, mpsc::SyncSender<()>),
     Shutdown,
 }
@@ -166,8 +165,10 @@ impl MusicService {
     }
 
     pub(crate) fn is_busy(&self) -> AppResult<bool> {
-        Ok(!self.state.lock().queue.is_empty()
-            || self.assets.as_ref().is_some_and(|a| a.is_busy()))
+        Ok(
+            !self.state.lock().queue.is_empty()
+                || self.assets.as_ref().is_some_and(|a| a.is_busy()),
+        )
     }
 
     pub(crate) fn assets(&self) -> AppResult<Arc<MusicAssetCoordinator>> {
@@ -313,7 +314,7 @@ impl Worker {
                         }
                         if generation == self.generation {
                             let mut state = self.state.lock().clone();
-                            match result.and_then(|(track, stream, local_kind)| {
+                            match (*result).and_then(|(track, stream, local_kind)| {
                                 self.load(&mut state, track, stream, local_kind)
                             }) {
                                 Ok(()) => self.publish(state),

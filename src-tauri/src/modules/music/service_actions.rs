@@ -207,7 +207,10 @@ impl Worker {
         self.sleep_deadline = None;
         let mut state = self.state.lock().clone();
         state.sleep_timer = None;
-        if self.work(Work::Action(MusicAction::Pause), &mut state).is_ok() {
+        if self
+            .work(Work::Action(MusicAction::Pause), &mut state)
+            .is_ok()
+        {
             self.publish(state.clone());
             let _ = self.repository.save(&state);
         }
@@ -250,7 +253,7 @@ impl Worker {
                             .resolve(&track)
                             .map(|(resolved, stream)| (resolved, stream, None)),
                     };
-                    let _ = tx.send(Message::Resolved(generation, result, lease));
+                    let _ = tx.send(Message::Resolved(generation, Box::new(result), lease));
                 })?,
         );
         Ok(())
@@ -281,9 +284,7 @@ impl Worker {
         }
         state.duration = track.duration_seconds;
         self.current_local_kind = local_kind;
-        self.current_stream = local_kind
-            .is_none()
-            .then(|| (track.key(), stream.clone()));
+        self.current_stream = local_kind.is_none().then(|| (track.key(), stream.clone()));
         let mut player_track = track.clone();
         if let Ok(Some(display_name)) = self.assets.repo().display_name_for(&track.key()) {
             player_track.title = display_name;

@@ -102,12 +102,7 @@ pub async fn app_data_clear(
                 let _ssh_maintenance = ssh_maintenance;
                 let before = storage.app_data_usage();
                 let count = music.clear_cache(&storage)?;
-                Ok(storage.data_clear_result(
-                    AppDataModule::MusicCache,
-                    count,
-                    before,
-                    Vec::new(),
-                ))
+                Ok(storage.data_clear_result(AppDataModule::MusicCache, count, before, Vec::new()))
             })
             .await?
         }

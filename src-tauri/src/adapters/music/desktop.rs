@@ -58,7 +58,7 @@ impl Seek for AudioSource {
 }
 
 enum Command {
-    Load(u32, MusicTrack, MusicStream, f64, f32, bool),
+    Load(u32, Box<MusicTrack>, MusicStream, f64, f32, bool),
     Seek(f64),
     Stop,
     Quit,
@@ -131,7 +131,12 @@ impl Player {
             sink.stop();
         }
         self.send(Command::Load(
-            generation, track, stream, position, volume, playing,
+            generation,
+            Box::new(track),
+            stream,
+            position,
+            volume,
+            playing,
         ))
     }
 
@@ -328,7 +333,7 @@ fn run(
                     *output.lock() = Some(sink.clone());
                     Ok(Active {
                         generation,
-                        track,
+                        track: *track,
                         decoder,
                         sink,
                         _output: stream,

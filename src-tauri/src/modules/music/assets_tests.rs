@@ -20,10 +20,8 @@ struct Fixture {
 
 impl Fixture {
     fn new(name: &str) -> Self {
-        let root = std::env::temp_dir().join(format!(
-            "mftp-music-assets-{name}-{}",
-            uuid::Uuid::new_v4()
-        ));
+        let root =
+            std::env::temp_dir().join(format!("mftp-music-assets-{name}-{}", uuid::Uuid::new_v4()));
         let storage = Storage::new(root.clone()).expect("storage");
         let repo = MusicAssetRepository(storage.clone());
         Self {
@@ -105,9 +103,11 @@ fn schema_migrates_from_v1_to_v2_idempotently_and_preserves_music_data() {
         .expect("version");
     assert_eq!(version, "2");
     let saved: String = conn
-        .query_row("SELECT value FROM music_data WHERE key='library'", [], |r| {
-            r.get(0)
-        })
+        .query_row(
+            "SELECT value FROM music_data WHERE key='library'",
+            [],
+            |r| r.get(0),
+        )
         .expect("preserved library");
     assert!(saved.contains("favorites"));
     let count: i64 = conn
@@ -272,8 +272,19 @@ fn cache_enforces_lru_50_limit_and_promotion_preserves_downloads() {
     let after = f.storage.app_data_usage().expect("usage after");
     assert_eq!(after.music_cache_bytes, 0);
     assert_eq!(after.music_downloads_bytes, before.music_downloads_bytes);
-    assert!(f.repo.get_download(&last.key()).expect("still downloaded").is_some());
-    assert_eq!(music_repo.library().expect("favorites preserved").favorites.len(), 1);
+    assert!(f
+        .repo
+        .get_download(&last.key())
+        .expect("still downloaded")
+        .is_some());
+    assert_eq!(
+        music_repo
+            .library()
+            .expect("favorites preserved")
+            .favorites
+            .len(),
+        1
+    );
 
     // Stale .part cleanup ignores active parts and removes orphans.
     let dl_dir = f.repo.paths().ensure_downloads_dir().expect("dir");

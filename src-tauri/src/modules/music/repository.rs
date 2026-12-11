@@ -176,7 +176,9 @@ impl MusicRepository {
                         validate_track(&track)?;
                         remove_keys.insert(track.key());
                     }
-                    library.favorites.retain(|v| !remove_keys.contains(&v.key()));
+                    library
+                        .favorites
+                        .retain(|v| !remove_keys.contains(&v.key()));
                 }
             }
             MusicLibraryAction::CreatePlaylist { name: value } => {
@@ -242,9 +244,7 @@ impl MusicRepository {
                         }
                         let remove_keys: std::collections::HashSet<String> =
                             keys.into_iter().collect();
-                        playlist
-                            .tracks
-                            .retain(|v| !remove_keys.contains(&v.key()));
+                        playlist.tracks.retain(|v| !remove_keys.contains(&v.key()));
                     }
                     MusicLibraryAction::ReorderPlaylist { keys, .. } => {
                         reorder(&mut playlist.tracks, &keys, MusicTrack::key)?

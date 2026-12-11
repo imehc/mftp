@@ -95,9 +95,7 @@ impl AudioFetcher for BilibiliFetcher {
                     "Audio download cancelled",
                 ));
             }
-            let mut log = self
-                .diagnostics
-                .begin("music", "audioDownload", "bilibili");
+            let mut log = self.diagnostics.begin("music", "audioDownload", "bilibili");
             let mut context = OperationContext::new("music", "audioDownload", "bilibili");
             context.operation_id = log.as_ref().map(|entry| entry.id().to_owned());
             if let Some(log) = &mut log {
