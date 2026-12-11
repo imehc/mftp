@@ -187,6 +187,19 @@ pub async fn music_download_delete(state: State<'_, AppServices>, key: String) -
 
 #[tauri::command]
 #[specta::specta]
+pub async fn music_download_delete_many(
+    state: State<'_, AppServices>,
+    keys: Vec<String>,
+) -> AppResult<()> {
+    let music = state.music.clone();
+    state
+        .executor
+        .blocking_unlogged(move || music.delete_downloads(keys))
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn music_snapshot(state: State<'_, AppServices>) -> MusicSnapshot {
     state.music.snapshot()
 }

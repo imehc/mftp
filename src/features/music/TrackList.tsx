@@ -25,7 +25,11 @@ import { isMobilePlatform } from "~/lib/platform";
 import { useVirtualizerFontSize } from "~/lib/root-font-size";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
-import { findDownload } from "./download-store";
+import {
+  downloadProgressPercent,
+  findDownload,
+  useMusicDownloads,
+} from "./download-store";
 import FavoriteButton from "./FavoriteButton";
 import MusicArtwork from "./MusicArtwork";
 import { activateTrack, playbackLabels, trackPlayback } from "./playback";
@@ -45,6 +49,10 @@ export default function TrackList({
   entryIds,
   queued = false,
   showSize = false,
+  hideDownloadedAction = false,
+  selecting = false,
+  selectedIds,
+  onToggleSelect,
   reorder,
   rowActions,
 }: {
@@ -54,6 +62,10 @@ export default function TrackList({
   extra?: (track: MusicTrack, index: number) => MusicRowAction[];
   queued?: boolean;
   showSize?: boolean;
+  hideDownloadedAction?: boolean;
+  selecting?: boolean;
+  selectedIds?: ReadonlySet<string>;
+  onToggleSelect?: (id: string) => void;
   reorder?: (active: string, over: string) => void;
   rowActions?: (index: number) => ReactNode;
   identity: string;
@@ -65,6 +77,7 @@ export default function TrackList({
   const [headerHeight, setHeaderHeight] = useState(0);
   const snapshot = useMusicSession((state) => state.snapshot);
   const downloads = useQuery(downloadsQuery());
+  const activeDownloads = useMusicDownloads((state) => state.active);
   const actions = useMusicActions();
   const desktop = useDesktopLayout();
   const sensors = useSensors(
@@ -149,7 +162,14 @@ export default function TrackList({
           >
             {virtual.getVirtualItems().map((row) => {
               const track = tracks[row.index];
+              const key = trackKey(track);
+              const rowId = entryIds?.[row.index] ?? key;
+              const isSelected = selecting && !!selectedIds?.has(rowId);
               const downloaded = findDownload(track, downloads.data);
+              const activeDownload = activeDownloads[key];
+              const activeDownloadPercent = activeDownload
+                ? downloadProgressPercent(activeDownload)
+                : null;
               const title = downloaded?.displayName ?? track.title;
               const playback = trackPlayback(snapshot, track);
               const action = t(playbackLabels[playback.intent]);
@@ -173,30 +193,54 @@ export default function TrackList({
                   }}
                   className={cn(
                     "group hover:bg-muted/50 flex min-h-16 items-center gap-2 rounded-lg px-2 py-2",
-                    active && "bg-muted/50",
+                    (active || isSelected) && "bg-muted/60",
                   )}
                 >
                   <SortableTrack
-                    id={entryIds?.[row.index] ?? trackKey(track)}
-                    enabled={!!reorder && desktop && !isMobilePlatform()}
+                    id={rowId}
+                    enabled={
+                      !selecting && !!reorder && desktop && !isMobilePlatform()
+                    }
                   >
                     <button
                       type="button"
+                      role={selecting ? "checkbox" : undefined}
+                      aria-checked={selecting ? isSelected : undefined}
                       className="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2"
-                      disabled={actions.busy}
-                      onClick={() =>
-                        void actions.run(() => activateTrack(track))
+                      disabled={!selecting && actions.busy}
+                      onClick={() => {
+                        if (selecting) {
+                          onToggleSelect?.(rowId);
+                        } else {
+                          void actions.run(() => activateTrack(track));
+                        }
+                      }}
+                      aria-label={
+                        selecting
+                          ? title
+                          : t({
+                              message: `${action}：${title}`,
+                              comment:
+                                "歌曲行的读屏名称，action 是当前可执行的播放动作，title 是歌名",
+                            })
                       }
-                      aria-label={t({
-                        message: `${action}：${title}`,
-                        comment:
-                          "歌曲行的读屏名称，action 是当前可执行的播放动作，title 是歌名",
-                      })}
-                      aria-current={active ? "true" : undefined}
+                      aria-current={!selecting && active ? "true" : undefined}
                     >
+                      {selecting ? (
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "border-input flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                            isSelected &&
+                              "border-primary bg-primary text-primary-foreground",
+                          )}
+                        >
+                          {isSelected ? <Check className="size-3.5" /> : null}
+                        </span>
+                      ) : null}
                       <span className="relative size-11 shrink-0">
                         <MusicArtwork url={track.artworkUrl} />
-                        {queued || active ? (
+                        {!selecting && (queued || active) ? (
                           <span className="bg-background/85 absolute inset-0 flex items-center justify-center rounded-lg opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
                             {playback.active ? (
                               <Pause className="size-4" />
@@ -231,7 +275,17 @@ export default function TrackList({
                               ) : null
                             ) : null}
                             <span className="truncate">{title}</span>
-                            {downloaded && !showSize ? (
+                            {activeDownload ? (
+                              <span
+                                role="status"
+                                className="text-muted-foreground inline-flex shrink-0 items-center gap-1 text-xs tabular-nums"
+                              >
+                                <Spinner className="size-3 shrink-0" />
+                                {activeDownloadPercent !== null
+                                  ? `${activeDownloadPercent}%`
+                                  : null}
+                              </span>
+                            ) : downloaded && !showSize ? (
                               <span
                                 className="text-muted-foreground inline-flex shrink-0 items-center"
                                 title={t({
@@ -261,19 +315,24 @@ export default function TrackList({
                     <span className="text-muted-foreground hidden text-xs tabular-nums sm:inline">
                       {timestamp(track.durationSeconds)}
                     </span>
-                    {queued ? (
-                      <span className="hidden md:contents">
-                        <FavoriteButton track={track} />
-                      </span>
-                    ) : null}
-                    <TrackActions
-                      track={track}
-                      extra={extra?.(track, row.index)}
-                    />
-                    {rowActions ? (
-                      <span className="hidden md:contents">
-                        {rowActions(row.index)}
-                      </span>
+                    {!selecting ? (
+                      <>
+                        {queued ? (
+                          <span className="hidden md:contents">
+                            <FavoriteButton track={track} />
+                          </span>
+                        ) : null}
+                        <TrackActions
+                          track={track}
+                          hideDownloadedAction={hideDownloadedAction}
+                          extra={extra?.(track, row.index)}
+                        />
+                        {rowActions ? (
+                          <span className="hidden md:contents">
+                            {rowActions(row.index)}
+                          </span>
+                        ) : null}
+                      </>
                     ) : null}
                   </SortableTrack>
                 </div>

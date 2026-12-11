@@ -34,7 +34,11 @@ export default function MusicSearch({
         <InputGroupInput
           value={value}
           maxLength={100}
-          onChange={(event) => change(event.target.value)}
+          onChange={(event) => {
+            const next = event.target.value;
+            change(next);
+            if (!next) submit("");
+          }}
           placeholder={t({ message: "搜索歌曲", comment: "音乐搜索输入提示" })}
           aria-label={t({ message: "搜索歌曲" })}
         />

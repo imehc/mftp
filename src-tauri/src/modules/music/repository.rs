@@ -162,6 +162,23 @@ impl MusicRepository {
                     library.favorites.retain(|v| v.key() != track.key());
                 }
             }
+            MusicLibraryAction::FavoriteMany { tracks, favorite } => {
+                if tracks.is_empty() || tracks.len() > MAX_TRACKS {
+                    return Err(invalid());
+                }
+                if favorite {
+                    for track in tracks {
+                        add(&mut library.favorites, track)?;
+                    }
+                } else {
+                    let mut remove_keys = std::collections::HashSet::with_capacity(tracks.len());
+                    for track in tracks {
+                        validate_track(&track)?;
+                        remove_keys.insert(track.key());
+                    }
+                    library.favorites.retain(|v| !remove_keys.contains(&v.key()));
+                }
+            }
             MusicLibraryAction::CreatePlaylist { name: value } => {
                 if library.playlists.len() >= 100 {
                     return Err(invalid());
@@ -175,13 +192,24 @@ impl MusicRepository {
             MusicLibraryAction::RemoveHistory { key } => {
                 library.history.retain(|v| v.track.key() != key)
             }
+            MusicLibraryAction::RemoveManyHistory { keys } => {
+                if keys.is_empty() || keys.len() > MAX_TRACKS {
+                    return Err(invalid());
+                }
+                let remove_keys: std::collections::HashSet<String> = keys.into_iter().collect();
+                library
+                    .history
+                    .retain(|v| !remove_keys.contains(&v.track.key()));
+            }
             MusicLibraryAction::ClearHistory => library.history.clear(),
             MusicLibraryAction::DeletePlaylist { id } => library.playlists.retain(|p| p.id != id),
             action => {
                 let id = match &action {
                     MusicLibraryAction::RenamePlaylist { id, .. }
                     | MusicLibraryAction::AddToPlaylist { id, .. }
+                    | MusicLibraryAction::AddManyToPlaylist { id, .. }
                     | MusicLibraryAction::RemoveFromPlaylist { id, .. }
+                    | MusicLibraryAction::RemoveManyFromPlaylist { id, .. }
                     | MusicLibraryAction::ReorderPlaylist { id, .. } => id,
                     _ => return Err(invalid()),
                 };
@@ -197,8 +225,26 @@ impl MusicRepository {
                     MusicLibraryAction::AddToPlaylist { track, .. } => {
                         add(&mut playlist.tracks, track)?
                     }
+                    MusicLibraryAction::AddManyToPlaylist { tracks, .. } => {
+                        if tracks.is_empty() || tracks.len() > MAX_TRACKS {
+                            return Err(invalid());
+                        }
+                        for track in tracks {
+                            add(&mut playlist.tracks, track)?;
+                        }
+                    }
                     MusicLibraryAction::RemoveFromPlaylist { key, .. } => {
                         playlist.tracks.retain(|v| v.key() != key)
+                    }
+                    MusicLibraryAction::RemoveManyFromPlaylist { keys, .. } => {
+                        if keys.is_empty() || keys.len() > MAX_TRACKS {
+                            return Err(invalid());
+                        }
+                        let remove_keys: std::collections::HashSet<String> =
+                            keys.into_iter().collect();
+                        playlist
+                            .tracks
+                            .retain(|v| !remove_keys.contains(&v.key()));
                     }
                     MusicLibraryAction::ReorderPlaylist { keys, .. } => {
                         reorder(&mut playlist.tracks, &keys, MusicTrack::key)?

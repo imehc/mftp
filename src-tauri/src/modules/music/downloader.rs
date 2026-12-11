@@ -317,15 +317,20 @@ impl MusicAssetCoordinator {
         Ok(updated)
     }
 
-    pub(crate) fn delete_download(
+    pub(crate) fn delete_downloads(
         &self,
-        key: &str,
+        keys: &[String],
         on_before_delete: impl FnOnce(),
     ) -> AppResult<()> {
-        super::assets::validate_track_key(key)?;
-        self.cancel_download(key)?;
+        if keys.is_empty() || keys.len() > super::repository::MAX_TRACKS {
+            return Err(super::invalid());
+        }
+        for key in keys {
+            super::assets::validate_track_key(key)?;
+            self.cancel_download(key)?;
+        }
         on_before_delete();
-        if let Some(path) = self.repo.delete_download(key)? {
+        for path in self.repo.delete_downloads(keys)? {
             match fs::remove_file(&path) {
                 Ok(()) => {}
                 Err(err) if err.kind() == ErrorKind::NotFound => {}

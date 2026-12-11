@@ -185,3 +185,98 @@ fn playlist_add_and_import_preserve_unique_song_order() {
     assert_ne!(appended.playlists[1].id, id);
     assert_eq!(appended.playlists[1].tracks.len(), 2);
 }
+
+#[test]
+fn batch_library_mutations_apply_atomically() {
+    let root = std::env::temp_dir().join(format!("mftp-music-batch-{}", uuid::Uuid::new_v4()));
+    let storage = Storage::new(root.clone()).expect("storage");
+    let repository = MusicRepository(storage.clone());
+    let tracks = vec![track(1), track(2), track(3)];
+
+    repository
+        .mutate(MusicLibraryAction::FavoriteMany {
+            tracks: tracks.clone(),
+            favorite: true,
+        })
+        .expect("favorite many");
+    assert_eq!(repository.library().expect("lib").favorites.len(), 3);
+
+    repository
+        .mutate(MusicLibraryAction::FavoriteMany {
+            tracks: vec![track(1), track(3)],
+            favorite: false,
+        })
+        .expect("unfavorite many");
+    assert_eq!(
+        repository
+            .library()
+            .expect("lib")
+            .favorites
+            .iter()
+            .map(|t| t.page)
+            .collect::<Vec<_>>(),
+        vec![2]
+    );
+
+    repository
+        .mutate(MusicLibraryAction::CreatePlaylist {
+            name: "Batch".into(),
+        })
+        .expect("create");
+    let playlist_id = repository.library().expect("lib").playlists[0].id.clone();
+    repository
+        .mutate(MusicLibraryAction::AddManyToPlaylist {
+            id: playlist_id.clone(),
+            tracks: tracks.clone(),
+        })
+        .expect("add many");
+    assert_eq!(
+        repository.library().expect("lib").playlists[0].tracks.len(),
+        3
+    );
+
+    repository
+        .mutate(MusicLibraryAction::RemoveManyFromPlaylist {
+            id: playlist_id,
+            keys: vec![track(1).key(), track(2).key()],
+        })
+        .expect("remove many");
+    assert_eq!(
+        repository.library().expect("lib").playlists[0]
+            .tracks
+            .iter()
+            .map(|t| t.page)
+            .collect::<Vec<_>>(),
+        vec![3]
+    );
+
+    for item in tracks {
+        repository.played(item).expect("played");
+    }
+    repository
+        .mutate(MusicLibraryAction::RemoveManyHistory {
+            keys: vec![track(2).key(), track(3).key()],
+        })
+        .expect("remove many history");
+    assert_eq!(
+        repository
+            .library()
+            .expect("lib")
+            .history
+            .iter()
+            .map(|h| h.track.page)
+            .collect::<Vec<_>>(),
+        vec![1]
+    );
+
+    assert!(repository
+        .mutate(MusicLibraryAction::FavoriteMany {
+            tracks: vec![],
+            favorite: true,
+        })
+        .is_err());
+
+    drop(repository);
+    drop(storage);
+    std::fs::remove_dir_all(root).expect("cleanup");
+}

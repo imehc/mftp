@@ -327,23 +327,32 @@ impl MusicAssetRepository {
         })
     }
 
-    pub(crate) fn delete_download(&self, key: &str) -> AppResult<Option<PathBuf>> {
-        validate_track_key(key)?;
+    pub(crate) fn delete_downloads(&self, keys: &[String]) -> AppResult<Vec<PathBuf>> {
+        if keys.is_empty() || keys.len() > super::repository::MAX_TRACKS {
+            return Err(invalid());
+        }
+        for key in keys {
+            validate_track_key(key)?;
+        }
         let mut conn = self.0.conn()?;
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let file_name: Option<String> = tx
-            .query_row(
-                "SELECT file_name FROM music_downloads WHERE track_key=?1",
-                [key],
-                |row| row.get(0),
-            )
-            .optional()?;
-        tx.execute("DELETE FROM music_downloads WHERE track_key=?1", [key])?;
+        let asset_paths = self.paths();
+        let mut removed_paths = Vec::new();
+        for key in keys {
+            let file_name: Option<String> = tx
+                .query_row(
+                    "SELECT file_name FROM music_downloads WHERE track_key=?1",
+                    [key],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            tx.execute("DELETE FROM music_downloads WHERE track_key=?1", [key])?;
+            if let Some(file_name) = file_name {
+                removed_paths.push(asset_paths.download_path(&file_name)?);
+            }
+        }
         tx.commit()?;
-        let Some(file_name) = file_name else {
-            return Ok(None);
-        };
-        Ok(Some(self.paths().download_path(&file_name)?))
+        Ok(removed_paths)
     }
 
     pub(crate) fn touch_cache(&self, key: &str) -> AppResult<bool> {

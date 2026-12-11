@@ -1,6 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Pencil, Play, Trash2, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ListChecks,
+  Pencil,
+  Play,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 
 import type { MusicLibrary, MusicLibraryAction, MusicTrack } from "~/bindings";
@@ -13,6 +21,8 @@ import { MusicEmpty, MusicError } from "./MusicNotice";
 import { enqueueMusic, trackKey } from "./session";
 import TrackList from "./TrackList";
 import { useMusicActions } from "./use-music-actions";
+import { useMusicBatch } from "./use-music-batch";
+import { useTrackSelection } from "./use-track-selection";
 
 export default function LibraryPanel({
   history,
@@ -37,6 +47,29 @@ export default function LibraryPanel({
     : (playlist?.tracks ?? read.data?.favorites ?? []);
 
   const count = tracks.length;
+  const scope = history ? "recent" : playlist ? "playlist" : "favorites";
+  const selection = useTrackSelection(
+    tracks.map(trackKey),
+    history ? "history" : selected,
+  );
+  const batch = useMusicBatch({
+    tracks,
+    selection,
+    scope,
+    playlistId: playlist?.id,
+  });
+
+  function reorderPlaylist(active: string, over: string) {
+    if (!playlist) return;
+    const keys = playlist.tracks.map(trackKey);
+    const from = keys.indexOf(active);
+    const to = keys.indexOf(over);
+    if (from < 0 || to < 0) return;
+    keys.splice(to, 0, ...keys.splice(from, 1));
+    void actions.run(() =>
+      actions.update({ type: "reorderPlaylist", id: playlist.id, keys }),
+    );
+  }
 
   function remove(track: MusicTrack) {
     setConfirm({
@@ -73,92 +106,106 @@ export default function LibraryPanel({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="truncate text-sm font-semibold">
-            {history ? (
-              <Trans>最近播放</Trans>
-            ) : playlist ? (
-              playlist.name
-            ) : (
-              <Trans>我喜欢的</Trans>
-            )}
-          </h2>
-          <p className="app-description">
-            <Trans comment="音乐列表中的歌曲数量">{count} 首歌曲</Trans>
-          </p>
-        </div>
-        <div className="flex items-center gap-1">
-          {tracks.length ? (
-            <Button
-              variant="outline"
-              disabled={actions.busy}
-              onClick={() =>
-                void actions.run(() => enqueueMusic(tracks, "replace"))
-              }
-            >
-              <Play data-icon="inline-start" />
-              <Trans>播放列表</Trans>
-            </Button>
-          ) : null}
-          {playlist && !history ? (
-            <>
+      {selection.selecting ? (
+        batch.header
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h2 className="truncate text-sm font-semibold">
+              {history ? (
+                <Trans>最近播放</Trans>
+              ) : playlist ? (
+                playlist.name
+              ) : (
+                <Trans>我喜欢的</Trans>
+              )}
+            </h2>
+            <p className="app-description">
+              <Trans comment="音乐列表中的歌曲数量">{count} 首歌曲</Trans>
+            </p>
+          </div>
+          <div className="flex items-center gap-1">
+            {tracks.length ? (
+              <>
+                <Button
+                  variant="outline"
+                  disabled={actions.busy}
+                  onClick={selection.enter}
+                >
+                  <ListChecks data-icon="inline-start" />
+                  <Trans comment="进入歌曲多选模式进行批量操作">多选</Trans>
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={actions.busy}
+                  onClick={() =>
+                    void actions.run(() => enqueueMusic(tracks, "replace"))
+                  }
+                >
+                  <Play data-icon="inline-start" />
+                  <Trans>播放列表</Trans>
+                </Button>
+              </>
+            ) : null}
+            {playlist && !history ? (
+              <>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t({
+                    message: "重命名歌单",
+                    comment: "修改当前歌单名称",
+                  })}
+                  onClick={() => setName("rename")}
+                >
+                  <Pencil />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t({
+                    message: "删除歌单",
+                    comment: "删除当前本地歌单",
+                  })}
+                  onClick={() =>
+                    setConfirm({
+                      action: { type: "deletePlaylist", id: playlist.id },
+                      title: t({ message: "删除歌单" }),
+                      description: t({
+                        message:
+                          "将删除歌单及其中的记录，收藏和播放队列不受影响。",
+                      }),
+                    })
+                  }
+                >
+                  <Trash2 />
+                </Button>
+              </>
+            ) : null}
+            {history && tracks.length ? (
               <Button
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t({
-                  message: "重命名歌单",
-                  comment: "修改当前歌单名称",
-                })}
-                onClick={() => setName("rename")}
-              >
-                <Pencil />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t({
-                  message: "删除歌单",
-                  comment: "删除当前本地歌单",
+                  message: "清空播放历史",
+                  comment: "删除全部本地音乐播放历史",
                 })}
                 onClick={() =>
                   setConfirm({
-                    action: { type: "deletePlaylist", id: playlist.id },
-                    title: t({ message: "删除歌单" }),
+                    action: { type: "clearHistory" },
+                    title: t({ message: "清空播放历史" }),
                     description: t({
-                      message:
-                        "将删除歌单及其中的记录，收藏和播放队列不受影响。",
+                      message: "将删除本机的全部播放历史，此操作无法撤销。",
                     }),
                   })
                 }
               >
                 <Trash2 />
               </Button>
-            </>
-          ) : null}
-          {history && tracks.length ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t({
-                message: "清空播放历史",
-                comment: "删除全部本地音乐播放历史",
-              })}
-              onClick={() =>
-                setConfirm({
-                  action: { type: "clearHistory" },
-                  title: t({ message: "清空播放历史" }),
-                  description: t({
-                    message: "将删除本机的全部播放历史，此操作无法撤销。",
-                  }),
-                })
-              }
-            >
-              <Trash2 />
-            </Button>
-          ) : null}
+            ) : null}
+          </div>
         </div>
-      </div>
+      )}
       {read.error ? (
         <MusicError
           error={read.error}
@@ -171,45 +218,53 @@ export default function LibraryPanel({
           <Spinner />
         </div>
       ) : tracks.length ? (
-        <TrackList
-          key={history ? "history" : selected}
-          identity={history ? "history" : selected}
-          tracks={tracks}
-          extra={(track, index) => [
-            ...(playlist && !history
-              ? [
-                  {
-                    label: t({
-                      message: "上移",
-                      comment: "将歌单歌曲向前移动一位",
-                    }),
-                    icon: ArrowUp,
-                    disabled: actions.busy || index === 0,
-                    run: () => move(index, -1),
-                  },
-                  {
-                    label: t({
-                      message: "下移",
-                      comment: "将歌单歌曲向后移动一位",
-                    }),
-                    icon: ArrowDown,
-                    disabled: actions.busy || index === tracks.length - 1,
-                    run: () => move(index, 1),
-                  },
-                ]
-              : []),
-            {
-              label: t({ message: "移除歌曲" }),
-              icon: X,
-              disabled: actions.busy,
-              destructive: true,
-              run: () => remove(track),
-            },
-          ]}
-        />
+        <>
+          <TrackList
+            key={history ? "history" : selected}
+            identity={history ? "history" : selected}
+            tracks={tracks}
+            selecting={selection.selecting}
+            selectedIds={selection.selectedIds}
+            onToggleSelect={selection.toggle}
+            reorder={playlist && !history ? reorderPlaylist : undefined}
+            extra={(track, index) => [
+              ...(playlist && !history
+                ? [
+                    {
+                      label: t({
+                        message: "上移",
+                        comment: "将歌单歌曲向前移动一位",
+                      }),
+                      icon: ArrowUp,
+                      disabled: actions.busy || index === 0,
+                      run: () => move(index, -1),
+                    },
+                    {
+                      label: t({
+                        message: "下移",
+                        comment: "将歌单歌曲向后移动一位",
+                      }),
+                      icon: ArrowDown,
+                      disabled: actions.busy || index === tracks.length - 1,
+                      run: () => move(index, 1),
+                    },
+                  ]
+                : []),
+              {
+                label: t({ message: "移除歌曲" }),
+                icon: X,
+                disabled: actions.busy,
+                destructive: true,
+                run: () => remove(track),
+              },
+            ]}
+          />
+          {batch.dock}
+        </>
       ) : !read.error ? (
         <MusicEmpty local />
       ) : null}
+      {batch.dialogs}
       <PromptDialog
         busy={actions.busy}
         open={name !== null}

@@ -125,6 +125,7 @@ common music_download
 common music_download_cancel
 common music_download_rename
 common music_download_delete
+common music_download_delete_many
 common music_snapshot
 common music_control
 common music_enqueue

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { Pencil, Play, Trash2, X } from "lucide-react";
+import { ListChecks, Pencil, Play, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 import type { MusicDownload, MusicDownloadsSnapshot } from "~/bindings";
@@ -30,6 +30,8 @@ import { MusicEmpty, MusicError } from "./MusicNotice";
 import { enqueueMusic, trackKey } from "./session";
 import TrackList from "./TrackList";
 import { useMusicActions } from "./use-music-actions";
+import { useMusicBatch } from "./use-music-batch";
+import { useTrackSelection } from "./use-track-selection";
 
 export default function DownloadsPanel({
   read,
@@ -47,6 +49,12 @@ export default function DownloadsPanel({
   const tracks = downloads.map((item) => item.track);
   const count = downloads.length;
   const totalSize = formatBytes(read.data?.downloadsBytes ?? 0);
+  const selection = useTrackSelection(tracks.map(trackKey), "downloads");
+  const batch = useMusicBatch({
+    tracks,
+    selection,
+    scope: "downloads",
+  });
 
   function validateName(value: string) {
     const issue = validateDownloadName(value);
@@ -97,36 +105,50 @@ export default function DownloadsPanel({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="truncate text-sm font-semibold">
-            <Trans>已下载</Trans>
-          </h2>
-          <p className="app-description tabular-nums">
-            {count ? (
-              <Trans comment="已下载音乐数量与占用空间">
-                {count} 首歌曲 · {totalSize}
-              </Trans>
-            ) : (
-              <Trans comment="音乐列表中的歌曲数量">{count} 首歌曲</Trans>
-            )}
-          </p>
+      {selection.selecting ? (
+        batch.header
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h2 className="truncate text-sm font-semibold">
+              <Trans>已下载</Trans>
+            </h2>
+            <p className="app-description tabular-nums">
+              {count ? (
+                <Trans comment="已下载音乐数量与占用空间">
+                  {count} 首歌曲 · {totalSize}
+                </Trans>
+              ) : (
+                <Trans comment="音乐列表中的歌曲数量">{count} 首歌曲</Trans>
+              )}
+            </p>
+          </div>
+          <div className="flex items-center gap-1">
+            {tracks.length ? (
+              <>
+                <Button
+                  variant="outline"
+                  disabled={actions.busy}
+                  onClick={selection.enter}
+                >
+                  <ListChecks data-icon="inline-start" />
+                  <Trans comment="进入歌曲多选模式进行批量操作">多选</Trans>
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={actions.busy}
+                  onClick={() =>
+                    void actions.run(() => enqueueMusic(tracks, "replace"))
+                  }
+                >
+                  <Play data-icon="inline-start" />
+                  <Trans>播放全部</Trans>
+                </Button>
+              </>
+            ) : null}
+          </div>
         </div>
-        <div className="flex items-center gap-1">
-          {tracks.length ? (
-            <Button
-              variant="outline"
-              disabled={actions.busy}
-              onClick={() =>
-                void actions.run(() => enqueueMusic(tracks, "replace"))
-              }
-            >
-              <Play data-icon="inline-start" />
-              <Trans>播放全部</Trans>
-            </Button>
-          ) : null}
-        </div>
-      </div>
+      )}
       {read.error ? (
         <MusicError
           error={read.error}
@@ -200,40 +222,48 @@ export default function DownloadsPanel({
           </span>
         </div>
       ) : tracks.length ? (
-        <TrackList
-          key="downloads"
-          identity="downloads"
-          tracks={tracks}
-          showSize
-          extra={(_track, index) => {
-            const item = downloads[index];
-            if (!item) return [];
-            return [
-              {
-                label: t({
-                  message: "重命名",
-                  comment: "重命名已下载歌曲的展示名称",
-                }),
-                icon: Pencil,
-                disabled: actions.busy,
-                run: () => setRenaming(item),
-              },
-              {
-                label: t({
-                  message: "删除下载",
-                  comment: "删除已下载到本地的歌曲文件",
-                }),
-                icon: Trash2,
-                disabled: actions.busy,
-                destructive: true,
-                run: () => setDeleting(item),
-              },
-            ];
-          }}
-        />
+        <>
+          <TrackList
+            key="downloads"
+            identity="downloads"
+            tracks={tracks}
+            showSize
+            hideDownloadedAction
+            selecting={selection.selecting}
+            selectedIds={selection.selectedIds}
+            onToggleSelect={selection.toggle}
+            extra={(_track, index) => {
+              const item = downloads[index];
+              if (!item) return [];
+              return [
+                {
+                  label: t({
+                    message: "重命名",
+                    comment: "重命名已下载歌曲的展示名称",
+                  }),
+                  icon: Pencil,
+                  disabled: actions.busy,
+                  run: () => setRenaming(item),
+                },
+                {
+                  label: t({
+                    message: "删除下载",
+                    comment: "删除已下载到本地的歌曲文件",
+                  }),
+                  icon: Trash2,
+                  disabled: actions.busy,
+                  destructive: true,
+                  run: () => setDeleting(item),
+                },
+              ];
+            }}
+          />
+          {batch.dock}
+        </>
       ) : !read.error && !activeList.length ? (
         <MusicEmpty local />
       ) : null}
+      {batch.dialogs}
       <PromptDialog
         busy={actions.busy}
         open={renaming !== null}

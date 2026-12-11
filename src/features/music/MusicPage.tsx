@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Headphones, Play, RefreshCw } from "lucide-react";
+import { Headphones, ListChecks, Play, RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import AppPageLayout from "~/components/AppPageLayout";
@@ -21,9 +21,16 @@ import {
   recommendationsQuery,
   searchQuery,
 } from "./queries";
-import { enqueueMusic, uniqueTracks, useMusicSession } from "./session";
+import {
+  enqueueMusic,
+  trackKey,
+  uniqueTracks,
+  useMusicSession,
+} from "./session";
 import TrackList from "./TrackList";
 import { useMusicActions } from "./use-music-actions";
+import { useMusicBatch } from "./use-music-batch";
+import { useTrackSelection } from "./use-track-selection";
 
 export default function MusicPage() {
   const { t } = useLingui();
@@ -59,6 +66,15 @@ export default function MusicPage() {
     ? (search.data?.pages[0]?.remoteError ?? null)
     : null;
   const reading = keyword ? search : recommended;
+  const selection = useTrackSelection(
+    tracks.map(trackKey),
+    keyword ? `search:${keyword}` : "discover",
+  );
+  const batch = useMusicBatch({
+    tracks,
+    selection,
+    scope: keyword ? "search" : "discover",
+  });
   const active = keyword ? "" : section;
   const navigation = {
     active,
@@ -97,45 +113,63 @@ export default function MusicPage() {
           </div>
           {discovery || keyword ? (
             <>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <h2 className="truncate text-sm font-semibold">
+              {selection.selecting ? (
+                batch.header
+              ) : (
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <h2 className="truncate text-sm font-semibold">
+                      {keyword ? (
+                        <Trans>搜索结果</Trans>
+                      ) : (
+                        <Trans>发现音乐</Trans>
+                      )}
+                    </h2>
                     {keyword ? (
-                      <Trans>搜索结果</Trans>
-                    ) : (
-                      <Trans>发现音乐</Trans>
-                    )}
-                  </h2>
-                  {keyword ? (
-                    <p className="app-description truncate">{keyword}</p>
-                  ) : null}
+                      <p className="app-description truncate">{keyword}</p>
+                    ) : null}
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {tracks.length ? (
+                      <>
+                        <Button
+                          variant="outline"
+                          disabled={actions.busy}
+                          onClick={selection.enter}
+                        >
+                          <ListChecks data-icon="inline-start" />
+                          <Trans comment="进入歌曲多选模式进行批量操作">
+                            多选
+                          </Trans>
+                        </Button>
+                        <Button
+                          variant="outline"
+                          disabled={actions.busy}
+                          onClick={() =>
+                            void actions.run(() =>
+                              enqueueMusic(tracks, "replace"),
+                            )
+                          }
+                        >
+                          <Play data-icon="inline-start" />
+                          <Trans>播放全部</Trans>
+                        </Button>
+                      </>
+                    ) : null}
+                    {!keyword ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={t({ message: "刷新推荐" })}
+                        disabled={reading.isFetching}
+                        onClick={() => void recommended.refetch()}
+                      >
+                        <RefreshCw />
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  {tracks.length ? (
-                    <Button
-                      variant="outline"
-                      disabled={actions.busy}
-                      onClick={() =>
-                        void actions.run(() => enqueueMusic(tracks, "replace"))
-                      }
-                    >
-                      <Play data-icon="inline-start" />
-                      <Trans>播放全部</Trans>
-                    </Button>
-                  ) : null}
-                  {!keyword ? (
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={t({ message: "刷新推荐" })}
-                      disabled={reading.isFetching}
-                      onClick={() => void recommended.refetch()}
-                    >
-                      <RefreshCw />
-                    </Button>
-                  ) : null}
-                </div>
-              </div>
+              )}
               {(reading.error && !search.isFetchNextPageError) ||
               searchRemoteError ? (
                 <MusicError
@@ -155,48 +189,59 @@ export default function MusicPage() {
                   </span>
                 </div>
               ) : tracks.length ? (
-                <TrackList
-                  key={keyword || "discover"}
-                  identity={keyword || "discover"}
-                  tracks={discovery ? tracks.slice(6) : tracks}
-                  header={
-                    discovery ? (
-                      <MusicHighlights
-                        tracks={tracks.slice(0, 6)}
-                        related={related.data?.tracks}
-                      />
-                    ) : undefined
-                  }
-                  footer={
-                    keyword ? (
-                      <>
-                        <ScrollLoadTrigger
-                          enabled={
-                            !!search.hasNextPage &&
-                            !search.isFetching &&
-                            !search.isError
-                          }
-                          cursor={keyword + ":" + search.data?.pages.length}
-                          onLoadMore={() => void search.fetchNextPage()}
+                <>
+                  <TrackList
+                    key={keyword || "discover"}
+                    identity={keyword || "discover"}
+                    tracks={
+                      discovery && !selection.selecting
+                        ? tracks.slice(6)
+                        : tracks
+                    }
+                    selecting={selection.selecting}
+                    selectedIds={selection.selectedIds}
+                    onToggleSelect={selection.toggle}
+                    header={
+                      discovery && !selection.selecting ? (
+                        <MusicHighlights
+                          tracks={tracks.slice(0, 6)}
+                          related={related.data?.tracks}
                         />
-                        {search.isFetchingNextPage ? (
-                          <div className="flex justify-center p-3">
-                            <Spinner />
-                          </div>
-                        ) : null}
-                        {search.isFetchNextPageError ? (
-                          <MusicError
-                            error={search.error}
-                            retry={() => void search.fetchNextPage()}
+                      ) : undefined
+                    }
+                    footer={
+                      keyword ? (
+                        <>
+                          <ScrollLoadTrigger
+                            enabled={
+                              !!search.hasNextPage &&
+                              !search.isFetching &&
+                              !search.isError
+                            }
+                            cursor={keyword + ":" + search.data?.pages.length}
+                            onLoadMore={() => void search.fetchNextPage()}
                           />
-                        ) : null}
-                      </>
-                    ) : undefined
-                  }
-                />
+                          {search.isFetchingNextPage ? (
+                            <div className="flex justify-center p-3">
+                              <Spinner />
+                            </div>
+                          ) : null}
+                          {search.isFetchNextPageError ? (
+                            <MusicError
+                              error={search.error}
+                              retry={() => void search.fetchNextPage()}
+                            />
+                          ) : null}
+                        </>
+                      ) : undefined
+                    }
+                  />
+                  {batch.dock}
+                </>
               ) : !reading.error ? (
                 <MusicEmpty search={!!keyword} />
               ) : null}
+              {batch.dialogs}
             </>
           ) : section === "downloads" ? (
             <DownloadsPanel read={downloads} />

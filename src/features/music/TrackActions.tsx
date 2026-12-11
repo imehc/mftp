@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import {
   Check,
@@ -35,7 +35,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { Spinner } from "~/components/ui/spinner";
 import { musicDownload, musicDownloadCancel } from "~/lib/ipc";
 import {
   invalidateData,
@@ -50,9 +49,11 @@ import {
   isTrackCached,
   useMusicDownloads,
 } from "./download-store";
-import { MusicEmpty, MusicError } from "./MusicNotice";
+import { MusicError } from "./MusicNotice";
+import PartsDialog from "./PartsDialog";
 import { activateTrack, playbackLabels, trackPlayback } from "./playback";
-import { downloadsQuery, libraryQuery, partsQuery } from "./queries";
+import PlaylistPickerDialog from "./PlaylistPickerDialog";
+import { downloadsQuery, libraryQuery } from "./queries";
 import { enqueueMusic, trackKey, useMusicSession } from "./session";
 import { useMusicActions } from "./use-music-actions";
 
@@ -67,25 +68,26 @@ export interface MusicRowAction {
 export default function TrackActions({
   track,
   extra,
+  hideDownloadedAction = false,
 }: {
   track: MusicTrack;
   extra?: MusicRowAction[];
+  hideDownloadedAction?: boolean;
 }) {
   const { t } = useLingui();
-  const [open, setOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const desktop = useDesktopLayout();
-  const [panel, setPanel] = useState<"actions" | "playlists" | "parts">(
-    "actions",
+  const [subDialog, setSubDialog] = useState<"playlists" | "parts" | null>(
+    null,
   );
-  const library = useQuery({ ...libraryQuery(), enabled: open || menuOpen });
+  const desktop = useDesktopLayout();
+  const library = useQuery({
+    ...libraryQuery(),
+    enabled: sheetOpen || menuOpen,
+  });
   const downloads = useQuery({
     ...downloadsQuery(),
-    enabled: open || menuOpen,
-  });
-  const parts = useQuery({
-    ...partsQuery(track.videoId),
-    enabled: open && panel === "parts",
+    enabled: sheetOpen || menuOpen,
   });
   const actions = useMusicActions();
   const snapshot = useMusicSession((store) => store.snapshot);
@@ -97,6 +99,15 @@ export default function TrackActions({
   const playback = trackPlayback(snapshot, track);
   const favorite =
     library.data?.favorites.some((item) => trackKey(item) === key) ?? false;
+
+  async function perform(operation: () => Promise<unknown>) {
+    if (await actions.run(operation)) setSheetOpen(false);
+  }
+
+  function openSub(kind: "playlists" | "parts") {
+    setSheetOpen(false);
+    setSubDialog(kind);
+  }
 
   async function startDownload() {
     const valid = queryScopeGuard(queryClient, "music");
@@ -118,15 +129,22 @@ export default function TrackActions({
                 comment: "歌曲下载完成的短暂提示",
               }),
         );
+      } else {
+        toast.success(
+          t({
+            message: "已开始下载",
+            comment: "点击下载歌曲后任务已启动的短暂提示",
+          }),
+        );
       }
     });
-    if (ok) setOpen(false);
+    if (ok) setSheetOpen(false);
   }
 
   const downloadPercent = activeDownload
     ? downloadProgressPercent(activeDownload)
     : null;
-  const downloadAction: MusicRowAction = activeDownload
+  const downloadAction: MusicRowAction | null = activeDownload
     ? {
         label:
           downloadPercent !== null
@@ -142,15 +160,17 @@ export default function TrackActions({
         run: () => void perform(() => musicDownloadCancel(key)),
       }
     : downloaded
-      ? {
-          label: t({
-            message: "已下载",
-            comment: "歌曲已下载到应用内的状态标识",
-          }),
-          icon: Check,
-          disabled: true,
-          run: () => {},
-        }
+      ? hideDownloadedAction
+        ? null
+        : {
+            label: t({
+              message: "已下载",
+              comment: "歌曲已下载到应用内的状态标识",
+            }),
+            icon: Check,
+            disabled: true,
+            run: () => {},
+          }
       : {
           label: cached
             ? t({
@@ -164,15 +184,6 @@ export default function TrackActions({
           icon: Download,
           run: () => void startDownload(),
         };
-
-  async function perform(operation: () => Promise<unknown>) {
-    if (await actions.run(operation)) setOpen(false);
-  }
-
-  function show(panel: "parts" | "playlists") {
-    setPanel(panel);
-    setOpen(true);
-  }
 
   const items: MusicRowAction[] = [
     {
@@ -214,16 +225,20 @@ export default function TrackActions({
     {
       label: t({ message: "添加到歌单" }),
       icon: Plus,
-      run: () => show("playlists"),
+      run: () => openSub("playlists"),
     },
-    downloadAction,
+    ...(downloadAction ? [downloadAction] : []),
     {
-      label: t({ message: "选择歌曲", comment: "选择 B站视频的分 P 歌曲" }),
+      label: t({
+        message: "查看分集",
+        comment: "查看 B站视频的多 P 分集列表",
+      }),
       icon: ListVideo,
-      run: () => show("parts"),
+      run: () => openSub("parts"),
     },
     ...(extra ?? []),
   ];
+
   const trigger = (
     <Button
       variant="ghost"
@@ -246,7 +261,7 @@ export default function TrackActions({
             align="end"
             className="ui-density-adaptive"
             onCloseAutoFocus={(event) => {
-              if (open) event.preventDefault();
+              if (subDialog) event.preventDefault();
             }}
           >
             <DropdownMenuGroup>
@@ -270,36 +285,25 @@ export default function TrackActions({
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-      ) : null}
-      <Dialog
-        open={open}
-        onOpenChange={(value) => {
-          if (!actions.busy) setOpen(value);
-        }}
-      >
-        {!desktop ? (
-          <DialogTrigger asChild onClick={() => setPanel("actions")}>
-            {trigger}
-          </DialogTrigger>
-        ) : null}
-        <ActionListSheetContent
-          header={
-            <>
-              <DialogTitle>
-                {panel === "playlists" ? (
-                  <Trans>添加到歌单</Trans>
-                ) : panel === "parts" ? (
-                  <Trans comment="选择 B站视频的分 P 歌曲">选择歌曲</Trans>
-                ) : (
-                  displayTitle
-                )}
-              </DialogTitle>
-              <DialogDescription>{track.creator}</DialogDescription>
-            </>
-          }
+      ) : (
+        <Dialog
+          open={sheetOpen}
+          onOpenChange={(value) => {
+            if (!actions.busy) setSheetOpen(value);
+          }}
         >
-          {panel === "actions" ? (
-            items.map(({ label, icon: Icon, run, disabled, destructive }) => (
+          <DialogTrigger asChild>{trigger}</DialogTrigger>
+          <ActionListSheetContent
+            header={
+              <>
+                <DialogTitle className="truncate">{displayTitle}</DialogTitle>
+                <DialogDescription className="truncate">
+                  {track.creator}
+                </DialogDescription>
+              </>
+            }
+          >
+            {items.map(({ label, icon: Icon, run, disabled, destructive }) => (
               <Button
                 key={label}
                 type="button"
@@ -308,95 +312,56 @@ export default function TrackActions({
                 disabled={actions.busy || disabled}
                 onClick={() => {
                   if (extra?.some((item) => item.label === label))
-                    setOpen(false);
+                    setSheetOpen(false);
                   run();
                 }}
               >
                 <Icon />
                 {label}
               </Button>
-            ))
-          ) : (
-            <Button
-              type="button"
-              density="row"
-              variant="ghost"
-              onClick={() => {
-                if (desktop) setOpen(false);
-                else setPanel("actions");
-              }}
-            >
-              <Trans>返回</Trans>
-            </Button>
-          )}
-          {panel === "playlists" ? (
-            <>
-              {library.data?.playlists.map((playlist) => (
-                <Button
-                  type="button"
-                  density="row"
-                  variant="ghost"
-                  key={playlist.id}
-                  disabled={
-                    actions.busy ||
-                    playlist.tracks.some(
-                      (item) => trackKey(item) === trackKey(track),
-                    )
-                  }
-                  onClick={() =>
-                    void perform(() =>
-                      actions.update({
-                        type: "addToPlaylist",
-                        id: playlist.id,
-                        track,
-                      }),
-                    )
-                  }
-                >
-                  <span className="truncate">{playlist.name}</span>
-                </Button>
-              ))}
-              {library.data && !library.data.playlists.length ? (
-                <MusicEmpty local />
-              ) : null}
-            </>
-          ) : null}
-          {panel === "parts" ? (
-            <>
-              {parts.isLoading ? <Spinner className="self-center" /> : null}
-              {parts.error ? (
-                <MusicError
-                  error={parts.error}
-                  busy={parts.isFetching}
-                  retry={() => void parts.refetch()}
-                />
-              ) : null}
-              {parts.data?.map((part) => (
-                <Button
-                  type="button"
-                  density="row"
-                  variant="ghost"
-                  key={part.partId}
-                  disabled={actions.busy}
-                  onClick={() => void perform(() => activateTrack(part))}
-                >
-                  <span className="text-muted-foreground shrink-0 text-xs">
-                    {part.page}
-                  </span>
-                  <span className="truncate">{part.title}</span>
-                </Button>
-              ))}
-            </>
-          ) : null}
-          {library.error ? (
-            <MusicError
-              error={library.error}
-              busy={library.isFetching}
-              retry={() => void library.refetch()}
-            />
-          ) : null}
-        </ActionListSheetContent>
-      </Dialog>
+            ))}
+            {library.error ? (
+              <MusicError
+                error={library.error}
+                busy={library.isFetching}
+                retry={() => void library.refetch()}
+              />
+            ) : null}
+          </ActionListSheetContent>
+        </Dialog>
+      )}
+      <PlaylistPickerDialog
+        open={subDialog === "playlists"}
+        onOpenChange={(value) => {
+          if (!value) setSubDialog(null);
+        }}
+        tracks={[track]}
+        subtitle={displayTitle}
+        onBack={
+          desktop
+            ? undefined
+            : () => {
+                setSubDialog(null);
+                setSheetOpen(true);
+              }
+        }
+      />
+      <PartsDialog
+        open={subDialog === "parts"}
+        onOpenChange={(value) => {
+          if (!value) setSubDialog(null);
+        }}
+        track={track}
+        displayTitle={displayTitle}
+        onBack={
+          desktop
+            ? undefined
+            : () => {
+                setSubDialog(null);
+                setSheetOpen(true);
+              }
+        }
+      />
     </>
   );
 }

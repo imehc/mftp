@@ -113,6 +113,38 @@ impl Worker {
                         }
                     }
                 }
+                MusicAction::RemoveMany(ids) => {
+                    if ids.is_empty() || ids.len() > super::super::repository::MAX_QUEUE {
+                        return Err(invalid());
+                    }
+                    let remove_set: std::collections::HashSet<String> = ids.into_iter().collect();
+                    let current_pos = current_index(state);
+                    let removed_current = state
+                        .current_id
+                        .as_ref()
+                        .is_some_and(|id| remove_set.contains(id));
+                    let before = state.queue.len();
+                    state.queue.retain(|e| !remove_set.contains(&e.id));
+                    if state.queue.len() == before {
+                        return Ok(());
+                    }
+                    if removed_current {
+                        let next_pos = current_pos
+                            .unwrap_or(0)
+                            .min(state.queue.len().saturating_sub(1));
+                        state.current_id = state.queue.get(next_pos).map(|e| e.id.clone());
+                        state.position = 0.0;
+                        if state.current_id.is_none() {
+                            self.playing = false;
+                            state.duration = 0.0;
+                        }
+                        self.switch(state)?;
+                        if state.current_id.is_none() {
+                            state.status = MusicStatus::Idle;
+                            self.playback_lease = None;
+                        }
+                    }
+                }
                 MusicAction::Reorder(ids) => reorder(&mut state.queue, &ids, |e| e.id.clone())?,
                 MusicAction::Seek(position) => {
                     if !position.is_finite() || position < 0.0 || position > state.duration {
@@ -237,18 +269,20 @@ impl Worker {
         Ok(())
     }
 
-    pub(super) fn release_local(&mut self, download_key: Option<&str>) {
+    pub(super) fn release_local(&mut self, download_keys: Option<&[String]>) {
         let state = self.state.lock().clone();
         let current_key = state
             .queue
             .iter()
             .find(|e| Some(&e.id) == state.current_id.as_ref())
             .map(|e| e.track.key());
-        let should_release = match download_key {
+        let should_release = match download_keys {
             None => self.current_local_kind == Some(LocalAudioKind::Cache),
-            Some(key) => {
+            Some(keys) => {
                 self.current_local_kind == Some(LocalAudioKind::Download)
-                    && current_key.as_deref() == Some(key)
+                    && current_key
+                        .as_ref()
+                        .is_some_and(|key| keys.iter().any(|target| target == key))
             }
         };
         if !should_release {

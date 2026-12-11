@@ -180,6 +180,7 @@ export const commands = {
 	musicDownloadCancel: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_cancel", { key })),
 	musicDownloadRename: (key: string, name: string) => typedError<MusicDownload, AppError>(__TAURI_INVOKE("music_download_rename", { key, name })),
 	musicDownloadDelete: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_delete", { key })),
+	musicDownloadDeleteMany: (keys: string[]) => typedError<null, AppError>(__TAURI_INVOKE("music_download_delete_many", { keys })),
 	musicSnapshot: () => __TAURI_INVOKE<MusicSnapshot>("music_snapshot"),
 	musicControl: (action: MusicAction) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_control", { action })),
 	musicEnqueue: (tracks: MusicTrack[], mode: MusicEnqueueMode) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_enqueue", { tracks, mode })),
@@ -1191,7 +1192,7 @@ export type ModuleGrant = {
 	delete: boolean,
 };
 
-export type MusicAction = { type: "play" } | { type: "pause" } | { type: "stop" } | { type: "next" } | { type: "previous" } | { type: "seek"; value: number } | { type: "volume"; value: number } | { type: "mode"; value: MusicMode } | { type: "jump"; value: string } | { type: "remove"; value: string } | { type: "reorder"; value: string[] } | { type: "clear" };
+export type MusicAction = { type: "play" } | { type: "pause" } | { type: "stop" } | { type: "next" } | { type: "previous" } | { type: "seek"; value: number } | { type: "volume"; value: number } | { type: "mode"; value: MusicMode } | { type: "jump"; value: string } | { type: "remove"; value: string } | { type: "removeMany"; value: string[] } | { type: "reorder"; value: string[] } | { type: "clear" };
 
 export type MusicDownload = {
 	track: MusicTrack,
@@ -1240,7 +1241,7 @@ export type MusicLibrary = {
 	history: MusicHistory[],
 };
 
-export type MusicLibraryAction = { type: "favorite"; track: MusicTrack; favorite: boolean } | { type: "createPlaylist"; name: string } | { type: "renamePlaylist"; id: string; name: string } | { type: "deletePlaylist"; id: string } | { type: "addToPlaylist"; id: string; track: MusicTrack } | { type: "removeFromPlaylist"; id: string; key: string } | { type: "reorderPlaylist"; id: string; keys: string[] } | { type: "removeHistory"; key: string } | { type: "clearHistory" };
+export type MusicLibraryAction = { type: "favorite"; track: MusicTrack; favorite: boolean } | { type: "favoriteMany"; tracks: MusicTrack[]; favorite: boolean } | { type: "createPlaylist"; name: string } | { type: "renamePlaylist"; id: string; name: string } | { type: "deletePlaylist"; id: string } | { type: "addToPlaylist"; id: string; track: MusicTrack } | { type: "addManyToPlaylist"; id: string; tracks: MusicTrack[] } | { type: "removeFromPlaylist"; id: string; key: string } | { type: "removeManyFromPlaylist"; id: string; keys: string[] } | { type: "reorderPlaylist"; id: string; keys: string[] } | { type: "removeHistory"; key: string } | { type: "removeManyHistory"; keys: string[] } | { type: "clearHistory" };
 
 export type MusicMode = "sequential" | "loop" | "repeatOne" | "shuffle";
 

@@ -25,6 +25,8 @@ export const musicDownloadRename = (key: string, name: string) =>
   unwrapCommand(commands.musicDownloadRename(key, name));
 export const musicDownloadDelete = (key: string) =>
   unwrapCommand(commands.musicDownloadDelete(key));
+export const musicDownloadDeleteMany = (keys: string[]) =>
+  unwrapCommand(commands.musicDownloadDeleteMany(keys));
 export const musicSnapshot = () => commands.musicSnapshot();
 export const musicControl = (action: MusicAction) =>
   unwrapCommand(commands.musicControl(action));

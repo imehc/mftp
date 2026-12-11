@@ -49,7 +49,7 @@ enum Message {
         AppResult<(MusicTrack, MusicStream, Option<LocalAudioKind>)>,
         OperationLease,
     ),
-    ReleaseLocalPlayback(Option<String>, mpsc::SyncSender<()>),
+    ReleaseLocalPlayback(Option<Vec<String>>, mpsc::SyncSender<()>),
     Shutdown,
 }
 
@@ -182,17 +182,22 @@ impl MusicService {
     }
 
     pub(crate) fn delete_download(&self, key: &str) -> AppResult<()> {
-        let assets = self.assets()?;
-        assets.delete_download(key, || self.release_local_playback(Some(key.to_owned())))
+        self.delete_downloads(vec![key.to_owned()])
     }
 
-    fn release_local_playback(&self, download_key: Option<String>) {
+    pub(crate) fn delete_downloads(&self, keys: Vec<String>) -> AppResult<()> {
+        let assets = self.assets()?;
+        let release_keys = keys.clone();
+        assets.delete_downloads(&keys, || self.release_local_playback(Some(release_keys)))
+    }
+
+    fn release_local_playback(&self, download_keys: Option<Vec<String>>) {
         let Some(tx) = &self.tx else {
             return;
         };
         let (reply_tx, reply_rx) = mpsc::sync_channel(1);
         if tx
-            .send(Message::ReleaseLocalPlayback(download_key, reply_tx))
+            .send(Message::ReleaseLocalPlayback(download_keys, reply_tx))
             .is_ok()
         {
             let _ = reply_rx.recv_timeout(Duration::from_secs(2));
@@ -299,8 +304,8 @@ impl Worker {
                         }
                     }
                 }
-                Message::ReleaseLocalPlayback(download_key, reply) => {
-                    self.release_local(download_key.as_deref());
+                Message::ReleaseLocalPlayback(download_keys, reply) => {
+                    self.release_local(download_keys.as_deref());
                     let _ = reply.send(());
                 }
                 Message::NativeWake => {}

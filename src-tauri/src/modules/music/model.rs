@@ -168,6 +168,7 @@ pub enum MusicAction {
     Mode(MusicMode),
     Jump(String),
     Remove(String),
+    RemoveMany(Vec<String>),
     Reorder(Vec<String>),
     Clear,
 }
@@ -184,14 +185,50 @@ pub enum MusicEnqueueMode {
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum MusicLibraryAction {
-    Favorite { track: MusicTrack, favorite: bool },
-    CreatePlaylist { name: String },
-    RenamePlaylist { id: String, name: String },
-    DeletePlaylist { id: String },
-    AddToPlaylist { id: String, track: MusicTrack },
-    RemoveFromPlaylist { id: String, key: String },
-    ReorderPlaylist { id: String, keys: Vec<String> },
-    RemoveHistory { key: String },
+    Favorite {
+        track: MusicTrack,
+        favorite: bool,
+    },
+    FavoriteMany {
+        tracks: Vec<MusicTrack>,
+        favorite: bool,
+    },
+    CreatePlaylist {
+        name: String,
+    },
+    RenamePlaylist {
+        id: String,
+        name: String,
+    },
+    DeletePlaylist {
+        id: String,
+    },
+    AddToPlaylist {
+        id: String,
+        track: MusicTrack,
+    },
+    AddManyToPlaylist {
+        id: String,
+        tracks: Vec<MusicTrack>,
+    },
+    RemoveFromPlaylist {
+        id: String,
+        key: String,
+    },
+    RemoveManyFromPlaylist {
+        id: String,
+        keys: Vec<String>,
+    },
+    ReorderPlaylist {
+        id: String,
+        keys: Vec<String>,
+    },
+    RemoveHistory {
+        key: String,
+    },
+    RemoveManyHistory {
+        keys: Vec<String>,
+    },
     ClearHistory,
 }
 

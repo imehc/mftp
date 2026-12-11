@@ -287,3 +287,26 @@ fn cache_enforces_lru_50_limit_and_promotion_preserves_downloads() {
     assert!(!stale.exists());
     assert!(active.exists());
 }
+
+#[test]
+fn batch_delete_downloads_removes_only_selected_records_and_files() {
+    let f = Fixture::new("batch-delete");
+    let t1 = sample_track(1, "One", "UP");
+    let t2 = sample_track(2, "Two", "UP");
+    let t3 = sample_track(3, "Three", "UP");
+    f.write_download(&t1, b"a");
+    f.write_download(&t2, b"b");
+    f.write_download(&t3, b"c");
+
+    let paths = f
+        .repo
+        .delete_downloads(&[t1.key(), t3.key()])
+        .expect("batch delete");
+    assert_eq!(paths.len(), 2);
+    for path in paths {
+        fs::remove_file(path).expect("remove file");
+    }
+    let snap = f.repo.downloads_snapshot().expect("snapshot");
+    assert_eq!(snap.downloads.len(), 1);
+    assert_eq!(snap.downloads[0].track.key(), t2.key());
+}
