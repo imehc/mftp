@@ -14,6 +14,7 @@ use super::participants;
 fn participants_for(module: AppDataModule) -> &'static [&'static str] {
     match module {
         AppDataModule::Hosts => &[participants::SSH],
+        AppDataModule::Music => &[participants::MUSIC],
         AppDataModule::Poetry => &[participants::POETRY],
         // The LAN HTTP hot path writes through the shared file writer; drain it
         // before clearing so no request can append into the cleared generation.
@@ -26,7 +27,7 @@ fn participants_for(module: AppDataModule) -> &'static [&'static str] {
         AppDataModule::Todo => &[participants::MCP],
         #[cfg(mobile)]
         AppDataModule::Todo => &[],
-        AppDataModule::Vault | AppDataModule::Cache => &[],
+        AppDataModule::Vault | AppDataModule::Cache | AppDataModule::MusicCache => &[],
     }
 }
 
@@ -57,7 +58,8 @@ pub async fn app_data_clear(
         AppDataModule::Vault
         | AppDataModule::Hosts
         | AppDataModule::Todo
-        | AppDataModule::ActivityLogs => {
+        | AppDataModule::ActivityLogs
+        | AppDataModule::Music => {
             run_blocking(move || {
                 let _maintenance = maintenance;
                 let _ssh_maintenance = ssh_maintenance;
@@ -90,6 +92,17 @@ pub async fn app_data_clear(
                 let before = storage.app_data_usage();
                 let count = storage.clear_cache()?;
                 Ok(storage.data_clear_result(AppDataModule::Cache, count, before, Vec::new()))
+            })
+            .await?
+        }
+        AppDataModule::MusicCache => {
+            let music = state.music.clone();
+            run_blocking(move || {
+                let _maintenance = maintenance;
+                let _ssh_maintenance = ssh_maintenance;
+                let before = storage.app_data_usage();
+                let count = music.clear_cache(&storage)?;
+                Ok(storage.data_clear_result(AppDataModule::MusicCache, count, before, Vec::new()))
             })
             .await?
         }

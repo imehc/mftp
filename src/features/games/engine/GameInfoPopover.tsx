@@ -77,14 +77,16 @@ export function GameInfoPopover({
         </Popover>
       </GameHeaderActions>
       <GameHeaderActions menu>
-        <div className="game-toolbar-menu flex max-w-72 flex-col gap-3 py-2">
-          <div className="game-toolbar-menu-actions flex flex-col gap-1">
+        <div className="game-toolbar-menu flex-col">
+          <div className="game-toolbar-menu-actions flex flex-col">
             {menuLeading}
           </div>
-          <span className="text-muted-foreground text-xs font-medium">
-            {label}
-          </span>
-          {body}
+          <div className="flex max-w-72 flex-col gap-3 px-4 py-2">
+            <span className="text-muted-foreground text-xs font-medium">
+              {label}
+            </span>
+            {body}
+          </div>
         </div>
       </GameHeaderActions>
     </>

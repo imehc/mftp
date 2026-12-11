@@ -225,7 +225,7 @@ function ReplayPlayer({
               ? (closeThen) => (
                   <Button
                     variant="ghost"
-                    className="justify-start"
+                    density="row"
                     onClick={() =>
                       closeThen(() => {
                         controller.seek(state.index, state.time);

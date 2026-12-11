@@ -146,7 +146,6 @@ test("只有整项导航、内容决定高度和固定宽度浮窗允许退出�
     "src/features/navigation/NavigationLinks.tsx",
     "src/features/activity/ActivityEntry.tsx",
     "src/features/settings/SettingMenuTrigger.tsx",
-    "src/features/ai-configuration/AiModelMenu.mobile.tsx",
     "src/features/updater/UpdaterReleaseNotes.tsx",
     "src/features/translation/selection/SelectionPanel.tsx",
   ]);

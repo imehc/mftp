@@ -6,6 +6,7 @@
     "fonts": 8912896
   },
   "lazyChunks": [
+    "MiniPlayer",
     "vendor-three",
     "vendor-pixi",
     "vendor-media",

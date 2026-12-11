@@ -170,6 +170,20 @@ export const commands = {
 } | null, AppError>(__TAURI_INVOKE("app_data_reset_status")),
 	appDataResetResume: (id: string) => typedError<AppDataResetResult, AppError>(__TAURI_INVOKE("app_data_reset_resume", { id })),
 	appDataResetFinish: (id: string) => typedError<null, AppError>(__TAURI_INVOKE("app_data_reset_finish", { id })),
+	musicSearch: (keyword: string, page: number) => typedError<MusicPage, AppError>(__TAURI_INVOKE("music_search", { keyword, page })),
+	musicRecommendations: (videoId: string | null) => typedError<MusicPage, AppError>(__TAURI_INVOKE("music_recommendations", { videoId })),
+	musicParts: (videoId: string) => typedError<MusicTrack[], AppError>(__TAURI_INVOKE("music_parts", { videoId })),
+	musicLibrary: () => typedError<MusicLibrary, AppError>(__TAURI_INVOKE("music_library")),
+	musicLibraryUpdate: (action: MusicLibraryAction) => typedError<MusicLibrary, AppError>(__TAURI_INVOKE("music_library_update", { action })),
+	musicDownloads: () => typedError<MusicDownloadsSnapshot, AppError>(__TAURI_INVOKE("music_downloads")),
+	musicDownload: (track: MusicTrack) => typedError<MusicDownloadResult, AppError>(__TAURI_INVOKE("music_download", { track })),
+	musicDownloadCancel: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_cancel", { key })),
+	musicDownloadRename: (key: string, name: string) => typedError<MusicDownload, AppError>(__TAURI_INVOKE("music_download_rename", { key, name })),
+	musicDownloadDelete: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_delete", { key })),
+	musicDownloadDeleteMany: (keys: string[]) => typedError<null, AppError>(__TAURI_INVOKE("music_download_delete_many", { keys })),
+	musicSnapshot: () => __TAURI_INVOKE<MusicSnapshot>("music_snapshot"),
+	musicControl: (action: MusicAction) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_control", { action })),
+	musicEnqueue: (tracks: MusicTrack[], mode: MusicEnqueueMode) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_enqueue", { tracks, mode })),
 	poetryCollections: () => typedError<PoetryCollectionStatus[], AppError>(__TAURI_INVOKE("poetry_collections")),
 	poetrySyncCheck: () => typedError<PoetrySyncPlan, AppError>(__TAURI_INVOKE("poetry_sync_check")),
 	poetrySyncStart: (collectionIds: string[]) => typedError<null, AppError>(__TAURI_INVOKE("poetry_sync_start", { collectionIds })),
@@ -707,7 +721,7 @@ export type AppDataClearResult = {
 	preserved: string[],
 };
 
-export type AppDataModule = "vault" | "hosts" | "todo" | "poetry" | "activityLogs" | "translationModels" | "cache";
+export type AppDataModule = "music" | "musicCache" | "vault" | "hosts" | "todo" | "poetry" | "activityLogs" | "translationModels" | "cache";
 
 export type AppDataResetFailure = {
 	step: AppDataResetStep,
@@ -729,9 +743,14 @@ export type AppDataResetResult = {
 	preserved: string[],
 };
 
-export type AppDataResetStep = "poetry" | "credentials" | "translation";
+export type AppDataResetStep = "poetry" | "credentials" | "translation" | "music";
 
 export type AppDataUsage = {
+	musicBytes: number,
+	// Downloaded music audio files stored inside the app data directory.
+	musicDownloadsBytes: number,
+	// Recently played music cache files (up to 50 tracks).
+	musicCacheBytes: number,
 	vaultBytes: number,
 	hostsBytes: number,
 	todoBytes: number,
@@ -833,7 +852,7 @@ export type DiagnosticText = {
 export type DirectoryTransferMode = "archive" | "direct";
 
 // A data section that can be exported; add a variant per exportable module.
-export type ExportSection = "vault" | "hosts" | "todo" | "lan" | "aiTranslations";
+export type ExportSection = "music" | "vault" | "hosts" | "todo" | "lan" | "aiTranslations";
 
 export type GamePartyCreateInput = {
 	gameId: string,
@@ -1171,6 +1190,118 @@ export type ModuleGrant = {
 	read: boolean,
 	write: boolean,
 	delete: boolean,
+};
+
+export type MusicAction = { type: "play" } | { type: "pause" } | { type: "stop" } | { type: "next" } | { type: "previous" } | { type: "seek"; value: number } | { type: "volume"; value: number } | { type: "mode"; value: MusicMode } | { type: "sleepTimer"; value: MusicSleepTimerOption } | { type: "jump"; value: string } | { type: "remove"; value: string } | { type: "removeMany"; value: string[] } | { type: "reorder"; value: string[] } | { type: "clear" };
+
+export type MusicDownload = {
+	track: MusicTrack,
+	displayName: string,
+	sizeBytes: number,
+	downloadedAt: number,
+	updatedAt: number,
+};
+
+export type MusicDownloadEvent = {
+	key: string,
+	track: MusicTrack,
+	status: MusicDownloadStatus,
+	downloadedBytes: number,
+	totalBytes: number | null,
+	error: AppError | null,
+};
+
+export type MusicDownloadResult = {
+	status: MusicDownloadStatus,
+	fromCache: boolean,
+	download: MusicDownload | null,
+};
+
+export type MusicDownloadStatus = "queued" | "downloading" | "completed" | "failed" | "cancelled";
+
+export type MusicDownloadsSnapshot = {
+	downloads: MusicDownload[],
+	cachedKeys: string[],
+	cacheCount: number,
+	cacheBytes: number,
+	downloadsBytes: number,
+};
+
+export type MusicEnqueueMode = "play" | "next" | "append" | "replace";
+
+export type MusicHistory = {
+	track: MusicTrack,
+	playedAt: number,
+	playCount: number,
+};
+
+export type MusicLibrary = {
+	favorites: MusicTrack[],
+	playlists: MusicPlaylist[],
+	history: MusicHistory[],
+};
+
+export type MusicLibraryAction = { type: "favorite"; track: MusicTrack; favorite: boolean } | { type: "favoriteMany"; tracks: MusicTrack[]; favorite: boolean } | { type: "createPlaylist"; name: string } | { type: "renamePlaylist"; id: string; name: string } | { type: "deletePlaylist"; id: string } | { type: "addToPlaylist"; id: string; track: MusicTrack } | { type: "addManyToPlaylist"; id: string; tracks: MusicTrack[] } | { type: "removeFromPlaylist"; id: string; key: string } | { type: "removeManyFromPlaylist"; id: string; keys: string[] } | { type: "reorderPlaylist"; id: string; keys: string[] } | { type: "removeHistory"; key: string } | { type: "removeManyHistory"; keys: string[] } | { type: "clearHistory" };
+
+export type MusicMode = "sequential" | "loop" | "repeatOne" | "shuffle";
+
+export type MusicPage = {
+	tracks: MusicTrack[],
+	page: number,
+	hasMore: boolean,
+	remoteError?: AppError | null,
+};
+
+export type MusicPlaylist = {
+	id: string,
+	name: string,
+	tracks: MusicTrack[],
+};
+
+export type MusicProgress = {
+	revision: number,
+	currentId: string | null,
+	status: MusicStatus,
+	position: number,
+	duration: number,
+	error: AppError | null,
+};
+
+export type MusicQueueEntry = {
+	id: string,
+	track: MusicTrack,
+};
+
+export type MusicSleepTimer = { type: "afterTrack" } | { type: "until"; endsAtMs: number };
+
+export type MusicSleepTimerOption = { type: "off" } | { type: "minutes"; minutes: number } | { type: "afterTrack" };
+
+export type MusicSnapshot = {
+	revision: number,
+	queue: MusicQueueEntry[],
+	currentId: string | null,
+	status: MusicStatus,
+	position: number,
+	duration: number,
+	mode: MusicMode,
+	volume?: number,
+	sleepTimer?: MusicSleepTimer | null,
+	error: AppError | null,
+};
+
+export type MusicSource = "bilibili";
+
+export type MusicStatus = "idle" | "loading" | "playing" | "paused" | "ended" | "error";
+
+export type MusicTrack = {
+	source?: MusicSource,
+	videoId: string,
+	partId: string,
+	title: string,
+	creator: string,
+	artworkUrl: string,
+	durationSeconds: number,
+	page: number,
 };
 
 export type PoemAnnotation = {

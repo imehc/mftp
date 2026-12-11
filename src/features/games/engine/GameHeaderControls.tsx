@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { LogOut, RotateCcw } from "lucide-react";
+import type { ComponentProps } from "react";
 
 import {
   AlertDialog,
@@ -14,28 +15,18 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 
-function RestartButton({ onClick }: { onClick?: () => void }) {
+function RestartButton(props: ComponentProps<typeof Button>) {
   return (
-    <Button
-      variant="ghost"
-      density="adaptive"
-      className="w-full justify-start"
-      onClick={onClick}
-    >
+    <Button variant="ghost" density="row" {...props}>
       <RotateCcw data-icon="inline-start" />
       <Trans>重开</Trans>
     </Button>
   );
 }
 
-function ExitButton({ onClick }: { onClick?: () => void }) {
+function ExitButton(props: ComponentProps<typeof Button>) {
   return (
-    <Button
-      variant="ghost"
-      density="adaptive"
-      className="w-full justify-start"
-      onClick={onClick}
-    >
+    <Button variant="ghost" density="row" {...props}>
       <LogOut data-icon="inline-start" />
       <Trans>退出对局</Trans>
     </Button>

@@ -6,8 +6,8 @@ pub(crate) mod mcp;
 #[cfg(desktop)]
 use crate::modules::lan_transfer;
 use crate::modules::{
-    ai, diagnostics, filesystem, game_room, hosts, keys, maintenance, poetry, speech, ssh, todo,
-    translation, updater, vault,
+    ai, diagnostics, filesystem, game_room, hosts, keys, maintenance, music, poetry, speech, ssh,
+    todo, translation, updater, vault,
 };
 use crate::{error, models};
 use tauri_specta::{collect_commands, Builder};
@@ -211,6 +211,17 @@ macro_rules! common_modules {
                     maintenance::reset::app_data_reset_finish,
                 ],
                 types: [],
+            },
+            "music" => {
+                commands: [music::commands::music_search, music::commands::music_recommendations,
+                    music::commands::music_parts, music::commands::music_library,
+                    music::commands::music_library_update, music::commands::music_downloads,
+                    music::commands::music_download, music::commands::music_download_cancel,
+                    music::commands::music_download_rename, music::commands::music_download_delete,
+                    music::commands::music_download_delete_many,
+                    music::commands::music_snapshot,
+                    music::commands::music_control, music::commands::music_enqueue],
+                types: [music::model::MusicProgress, music::model::MusicDownloadEvent],
             },
             "poetry" => {
                 commands: [

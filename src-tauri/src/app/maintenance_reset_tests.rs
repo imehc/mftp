@@ -161,11 +161,18 @@ async fn journal_insert_failure_rolls_back_all_database_deletions() {
 async fn failed_checkpoint_keeps_completed_file_work_safe_to_resume() {
     let f = Fixture::new();
     std::fs::write(f.root.join("poetry.sqlite3"), b"fixture").unwrap();
+    std::fs::create_dir_all(f.root.join("music").join("downloads")).unwrap();
+    std::fs::write(
+        f.root.join("music").join("downloads").join("song.m4a"),
+        b"audio",
+    )
+    .unwrap();
     f.storage.conn().unwrap().execute_batch("CREATE TRIGGER reject_checkpoint BEFORE UPDATE ON app_reset_journal BEGIN SELECT RAISE(ABORT, 'injected'); END;").unwrap();
     let result = app_data_reset(f.state()).await.unwrap();
-    assert_eq!(result.progress.pending.len(), 3);
-    assert_eq!(result.failures.len(), 3);
+    assert_eq!(result.progress.pending.len(), 4);
+    assert_eq!(result.failures.len(), 4);
     assert!(!f.root.join("poetry.sqlite3").exists());
+    assert!(!f.root.join("music").exists());
     f.storage
         .conn()
         .unwrap()

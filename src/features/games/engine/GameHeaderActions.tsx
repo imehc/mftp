@@ -85,7 +85,10 @@ export function GameMenuActionsSlot({
     [registerMenuAction, closeThen],
   );
   return menuRef ? (
-    <div ref={menuRef} className="game-menu-actions-slot empty:hidden" />
+    <div
+      ref={menuRef}
+      className="game-menu-actions-slot flex flex-col empty:hidden"
+    />
   ) : null;
 }
 

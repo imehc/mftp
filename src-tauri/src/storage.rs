@@ -113,6 +113,7 @@ impl Storage {
         crate::modules::lan_transfer::schema::init(&mut conn)?;
         crate::modules::vault::schema::init(&conn)?;
         crate::modules::todo::schema::init(&mut conn)?;
+        crate::modules::music::schema::init(&mut conn)?;
         crate::modules::ai::schema::init(&mut conn)?;
         #[cfg(desktop)]
         crate::modules::mcp::repository::init(&mut conn)?;
@@ -246,7 +247,6 @@ impl Storage {
         &self.db_path
     }
 
-    #[cfg(test)]
     pub(crate) fn root_path(&self) -> &Path {
         &self.root
     }

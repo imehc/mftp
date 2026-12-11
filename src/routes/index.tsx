@@ -10,6 +10,7 @@ export const Route = createFileRoute("/")({
     category:
       search.category === "tools" ||
       search.category === "library" ||
+      search.category === "music" ||
       search.category === "games"
         ? search.category
         : undefined,

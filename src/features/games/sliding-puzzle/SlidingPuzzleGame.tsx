@@ -141,8 +141,7 @@ function SlidingPuzzleGameContent() {
 
             <Button
               variant="ghost"
-              density="adaptive"
-              className="w-full justify-start"
+              density="row"
               disabled={state.status !== "ready" || !!state.saved || state.busy}
               onClick={() => closeThen(() => request({ kind: "restart" }))}
             >
@@ -153,8 +152,7 @@ function SlidingPuzzleGameContent() {
             </Button>
             <Button
               variant="ghost"
-              density="adaptive"
-              className="w-full justify-start"
+              density="row"
               onClick={() => closeThen(() => setHistory(true))}
             >
               <History data-icon="inline-start" />

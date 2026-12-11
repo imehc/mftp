@@ -52,8 +52,9 @@ export default function DataManagementDialogs({
 }) {
   const { t } = useLingui();
   const title = c.target && c.target !== "all" ? c.moduleTitles[c.target] : "";
-  const fileDescriptions = {
+  const fileDescriptions: Partial<Record<AppDataModule, string>> = {
     translationModels: t`将删除已下载的翻译模型，之后需要重新下载。`,
+    musicCache: t`将删除最近播放缓存（最多 50 首），不影响已下载歌曲、收藏、歌单和播放历史。`,
     cache: t`将删除诗词同步产生的临时文件，不影响已导入的诗词数据。`,
   };
   const description: ReactNode = c.target

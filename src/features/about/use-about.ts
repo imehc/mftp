@@ -58,6 +58,14 @@ export function useAbout() {
     generation = useRef(0),
     writing = useRef(false);
   const moduleTitles: Record<AppDataModule, string> = {
+    music: t({
+      message: "音乐资料",
+      comment: "音乐本地收藏、歌单和历史数据模块",
+    }),
+    musicCache: t({
+      message: "音乐播放缓存",
+      comment: "最近播放缓存的音乐音频文件模块",
+    }),
     vault: t`密码本`,
     hosts: t`主机和密钥`,
     todo: t`待办`,
@@ -68,6 +76,8 @@ export function useAbout() {
   };
   const moduleBytes: Record<AppDataModule, number> | null = usage
     ? {
+        music: usage.musicBytes + usage.musicDownloadsBytes,
+        musicCache: usage.musicCacheBytes,
         vault: usage.vaultBytes,
         hosts: usage.hostsBytes,
         todo: usage.todoBytes,
@@ -91,6 +101,23 @@ export function useAbout() {
           label: t`翻译模型`,
           bytes: usage.translationModelBytes,
           module: "translationModels",
+        },
+        {
+          key: "musicDownloads",
+          label: t({
+            message: "已下载音乐",
+            comment: "存储明细中应用内已下载音乐文件的占用行",
+          }),
+          bytes: usage.musicDownloadsBytes,
+        },
+        {
+          key: "musicCache",
+          label: t({
+            message: "音乐播放缓存",
+            comment: "最近播放缓存的音乐音频文件模块",
+          }),
+          bytes: usage.musicCacheBytes,
+          module: "musicCache",
         },
         { key: "keys", label: t`密钥文件`, bytes: usage.keysBytes },
         {

@@ -119,6 +119,7 @@ pub(super) fn decrypt_envelope(doc: &Map<String, Value>, password: &str) -> AppR
 pub(super) fn section_key(section: ExportSection) -> &'static str {
     match section {
         ExportSection::Vault => "vault",
+        ExportSection::Music => "music",
         ExportSection::Hosts => "hosts",
         ExportSection::Todo => "todo",
         ExportSection::Lan => "lan",
@@ -129,6 +130,7 @@ pub(super) fn section_key(section: ExportSection) -> &'static str {
 pub(super) fn section_from_key(key: &str) -> Option<ExportSection> {
     match key {
         "vault" => Some(ExportSection::Vault),
+        "music" => Some(ExportSection::Music),
         "hosts" => Some(ExportSection::Hosts),
         "todo" => Some(ExportSection::Todo),
         "lan" => Some(ExportSection::Lan),
@@ -181,6 +183,10 @@ impl Storage {
         let mut data = Map::new();
         for section in sections {
             let value = match section {
+                ExportSection::Music => json!(crate::modules::music::repository::MusicRepository(
+                    self.clone()
+                )
+                .library()?),
                 ExportSection::Vault => json!(
                     crate::modules::vault::repository::VaultRepository::new(self.clone()).list()?
                 ),

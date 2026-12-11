@@ -115,37 +115,39 @@ export default function StartupPageSettings() {
                   {t`当前没有可用页面，将进入首页。`}
                 </DropdownMenuLabel>
               ) : (
-                (["tools", "library", "games"] as const).map((category) => {
-                  const entries = orderedHomeEntries(
-                    category,
-                    settings.homeEntryOrder[category],
-                    pages,
-                  );
-                  if (!entries.length) return null;
-                  return (
-                    <DropdownMenuGroup key={category}>
-                      <DropdownMenuLabel>
-                        {homeCategoryLabels[category]}
-                      </DropdownMenuLabel>
-                      {entries.map((entry) => (
-                        <DropdownMenuItem
-                          key={entry.id}
-                          onSelect={() => {
-                            settings.setManualPage(entry.id);
-                            settings.setStartupMode("manual");
-                          }}
-                        >
-                          <span className="flex-1 whitespace-nowrap">
-                            {entry.title}
-                          </span>
-                          {entry.id === selected?.id ? (
-                            <Check aria-hidden />
-                          ) : null}
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuGroup>
-                  );
-                })
+                (["tools", "library", "music", "games"] as const).map(
+                  (category) => {
+                    const entries = orderedHomeEntries(
+                      category,
+                      settings.homeEntryOrder[category],
+                      pages,
+                    );
+                    if (!entries.length) return null;
+                    return (
+                      <DropdownMenuGroup key={category}>
+                        <DropdownMenuLabel>
+                          {homeCategoryLabels[category]}
+                        </DropdownMenuLabel>
+                        {entries.map((entry) => (
+                          <DropdownMenuItem
+                            key={entry.id}
+                            onSelect={() => {
+                              settings.setManualPage(entry.id);
+                              settings.setStartupMode("manual");
+                            }}
+                          >
+                            <span className="flex-1 whitespace-nowrap">
+                              {entry.title}
+                            </span>
+                            {entry.id === selected?.id ? (
+                              <Check aria-hidden />
+                            ) : null}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuGroup>
+                    );
+                  },
+                )
               )}
             </DropdownMenuSubContent>
           </DropdownMenuSub>

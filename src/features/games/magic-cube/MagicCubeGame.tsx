@@ -203,10 +203,10 @@ function MagicCubeGameContent() {
                 }),
               }))}
             />
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col md:gap-1">
               <Button
                 variant="ghost"
-                className="justify-start"
+                density="row"
                 aria-pressed={observe}
                 onClick={() => setObserve(!observe)}
               >
@@ -215,7 +215,8 @@ function MagicCubeGameContent() {
               </Button>
               <Button
                 variant="ghost"
-                className="magic-cube-controls-trigger justify-start"
+                density="row"
+                className="magic-cube-controls-trigger"
                 onClick={() => closeThen(() => setControls(true))}
               >
                 <SlidersHorizontal data-icon="inline-start" />
@@ -224,8 +225,7 @@ function MagicCubeGameContent() {
             </div>
             <Button
               variant="ghost"
-              density="adaptive"
-              className="w-full justify-start"
+              density="row"
               disabled={state.status !== "ready" || !!state.saved}
               onClick={() =>
                 closeThen(() => requestNew({ kind: "reset", order }))
@@ -236,8 +236,7 @@ function MagicCubeGameContent() {
             </Button>
             <Button
               variant="ghost"
-              density="adaptive"
-              className="w-full justify-start"
+              density="row"
               onClick={() => closeThen(() => stage.current?.resetCamera())}
             >
               <Scan data-icon="inline-start" />
@@ -245,8 +244,7 @@ function MagicCubeGameContent() {
             </Button>
             <Button
               variant="ghost"
-              density="adaptive"
-              className="w-full justify-start"
+              density="row"
               aria-pressed={labels}
               onClick={() => setLabels(!labels)}
             >
@@ -255,8 +253,7 @@ function MagicCubeGameContent() {
             </Button>
             <Button
               variant="ghost"
-              density="adaptive"
-              className="w-full justify-start"
+              density="row"
               onClick={() => closeThen(() => setHistory(true))}
             >
               <History data-icon="inline-start" />

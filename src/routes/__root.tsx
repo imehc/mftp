@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-router";
 
 import { ActivityProvider } from "~/features/activity/ActivityProvider";
+import MusicRuntime from "~/features/music/MusicRuntime";
 import { MobileBackNavigation } from "~/features/navigation/MobileBackNavigation";
 import ModuleNavigationFrame from "~/features/navigation/ModuleNavigationFrame";
 import { navigationContext } from "~/features/navigation/navigation-context";
@@ -23,6 +24,7 @@ function RootLayout() {
   return (
     <ActivityProvider>
       <SelectionRuntime />
+      <MusicRuntime />
       <MobileBackNavigation />
       <div className="app-shell">
         {navigation ? (

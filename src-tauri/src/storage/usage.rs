@@ -49,6 +49,8 @@ impl Storage {
         let poetry_database_bytes = file_family_size(&poetry)?;
         let translation_model_bytes = self.translation_model_bytes()?;
         let keys_bytes = dir_size(&self.root.join("keys"))?;
+        let music_downloads_bytes = dir_size(&self.root.join("music").join("downloads"))?;
+        let music_cache_bytes = dir_size(&self.root.join("music").join("cache"))?;
         let activity_logs_bytes = self.logs.usage()?;
         // “Total usage” refers to the actual usage of the application data directory. It includes elements like models and caches, which cannot be cleaned up individually.
         // Only adding up cleanable databases will significantly underreport the disk usage seen by the user.
@@ -60,6 +62,8 @@ impl Storage {
                 + poetry_database_bytes
                 + translation_model_bytes
                 + keys_bytes
+                + music_downloads_bytes
+                + music_cache_bytes
                 + activity_logs_bytes,
         );
         // Usage reads must never create a missing database or apply migrations.
@@ -113,6 +117,13 @@ impl Storage {
             )?,
         );
         Ok(AppDataUsage {
+            music_bytes: query_bytes(
+                &conn,
+                "SELECT (SELECT COALESCE(SUM(LENGTH(CAST(value AS BLOB))),0) FROM music_data)
+                      + (SELECT COALESCE(SUM(LENGTH(CAST(track_json AS BLOB)) + LENGTH(CAST(display_name AS BLOB))),0) FROM music_downloads)",
+            )?,
+            music_downloads_bytes,
+            music_cache_bytes,
             vault_bytes,
             hosts_bytes,
             todo_bytes,

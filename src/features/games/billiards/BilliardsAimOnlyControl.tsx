@@ -11,7 +11,7 @@ export function BilliardsAimOnlyControl() {
   const aimOnly = useBilliardsPreferences((state) => state.aimOnly);
   const setAimOnly = useBilliardsPreferences((state) => state.setAimOnly);
   return (
-    <div className="flex items-center justify-between gap-3 px-2 py-1.5">
+    <div className="flex items-center justify-between gap-3 px-4 py-1.5 md:px-2">
       <Label htmlFor={id}>
         <Trans comment="台球更多菜单开关：桌上拖动只瞄准，松手不击球；力度条仍可击球">
           仅瞄准

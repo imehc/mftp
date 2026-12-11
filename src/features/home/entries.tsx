@@ -16,6 +16,7 @@ import {
   ListTodo,
   LockKeyhole,
   MessagesSquare,
+  Music2,
   TerminalSquare,
   Wifi,
 } from "lucide-react";
@@ -37,11 +38,12 @@ import {
 } from "~/lib/platform";
 import type { HomeCategoryId, HomeEntryVisibility } from "~/store/settings";
 
-export type HomeCategory = "tools" | "library" | "games";
+export type HomeCategory = "tools" | "library" | "music" | "games";
 
 export const homeCategoryLabels: Record<HomeCategory, ReactNode> = {
   tools: <Trans>工具</Trans>,
   library: <Trans>文库</Trans>,
+  music: <Trans comment="独立音乐导航分类">音乐</Trans>,
   games: <Trans>小游戏</Trans>,
 };
 
@@ -160,6 +162,13 @@ export const homeEntries: HomeEntry[] = [
     }),
     icon: BookMarked,
     title: <Trans>古诗词</Trans>,
+  },
+  {
+    id: "music",
+    category: "music",
+    link: linkOptions({ to: "/music", preload: "intent" }),
+    icon: Music2,
+    title: <Trans comment="独立音乐导航分类">音乐</Trans>,
   },
   {
     id: "billiards",

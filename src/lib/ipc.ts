@@ -7,6 +7,7 @@ export * from "./ipc/game-room";
 export * from "./ipc/lan-transfer";
 export * from "./ipc/native";
 export * from "./ipc/speech";
+export * from "./ipc/music";
 export * from "./ipc/translation";
 export * from "~/lib/ipc/selection";
 

@@ -32,7 +32,7 @@ const isToolRoute = (value: string): value is ToolRoute =>
 
 export type AppLocale = "system" | "zh-CN" | "en";
 
-export type HomeCategoryId = "tools" | "library" | "games";
+export type HomeCategoryId = "tools" | "library" | "music" | "games";
 
 export type HomeEntryOrder = Partial<Record<HomeCategoryId, string[]>>;
 
@@ -46,7 +46,7 @@ function resolveHomeEntryOrder(value: unknown): HomeEntryOrder {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const source = value as Record<string, unknown>;
   const result: HomeEntryOrder = {};
-  for (const category of ["tools", "library", "games"] as const) {
+  for (const category of ["tools", "library", "music", "games"] as const) {
     const order = source[category];
     if (Array.isArray(order) && order.every((id) => typeof id === "string"))
       result[category] = [...new Set(order)];
@@ -237,7 +237,10 @@ export const useSettingsStore = create<SettingsState>()(
           hiddenHomeCategories: Array.isArray(state.hiddenHomeCategories)
             ? state.hiddenHomeCategories.filter(
                 (item): item is HomeCategoryId =>
-                  item === "tools" || item === "library" || item === "games",
+                  item === "tools" ||
+                  item === "library" ||
+                  item === "music" ||
+                  item === "games",
               )
             : state.showGames === false
               ? ["games"]

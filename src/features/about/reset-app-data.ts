@@ -2,6 +2,7 @@ import type { AppDataResetResult } from "~/bindings";
 import { clearGameCheckpoints } from "~/features/games/engine/checkpoint-storage";
 import { disposeGameResources } from "~/features/games/engine/session-registry";
 import { clearGameReplays } from "~/features/games/replay/repository";
+import { clearActiveDownloads } from "~/features/music/download-store";
 import { toIpcError } from "~/lib/errors";
 import {
   appDataReset,
@@ -30,6 +31,7 @@ async function finishClientReset(
   if (result.progress.pending.length)
     return { result, warnings, finished: false };
   disposeGameResources();
+  clearActiveDownloads();
   try {
     await clearGameReplays();
   } catch {

@@ -15,7 +15,13 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLingui } from "@lingui/react/macro";
-import { Gamepad2, GripVertical, LayoutGrid } from "lucide-react";
+import {
+  BookOpen,
+  Gamepad2,
+  GripVertical,
+  LayoutGrid,
+  Music2,
+} from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -163,10 +169,19 @@ export default function FeatureEntrySettings() {
           <TabsTrigger value="library">
             {homeCategoryLabels.library}
           </TabsTrigger>
+          <TabsTrigger value="music">{homeCategoryLabels.music}</TabsTrigger>
           <TabsTrigger value="games">{homeCategoryLabels.games}</TabsTrigger>
         </TabsList>
         <SettingsControl
-          icon={category === "games" ? Gamepad2 : LayoutGrid}
+          icon={
+            category === "games"
+              ? Gamepad2
+              : category === "music"
+                ? Music2
+                : category === "library"
+                  ? BookOpen
+                  : LayoutGrid
+          }
           title={t`显示此分类`}
           id="settings-feature-category"
           compact
@@ -191,6 +206,9 @@ export default function FeatureEntrySettings() {
         </TabsContent>
         <TabsContent value="library">
           <CategoryOrder category="library" />
+        </TabsContent>
+        <TabsContent value="music">
+          <CategoryOrder category="music" />
         </TabsContent>
         <TabsContent value="games">
           <CategoryOrder category="games" />

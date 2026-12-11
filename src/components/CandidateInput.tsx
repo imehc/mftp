@@ -127,7 +127,7 @@ export default function CandidateInput({
       </PopoverAnchor>
       <PopoverContent
         align="start"
-        className="ui-density-adaptive w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] gap-0 p-1"
+        className="ui-density-adaptive w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] gap-0 overflow-hidden p-0 md:p-1"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => event.preventDefault()}
         onInteractOutside={(event) => {
@@ -139,7 +139,7 @@ export default function CandidateInput({
           id={listId}
           role="listbox"
           aria-labelledby={id}
-          className="max-h-48 overflow-y-auto"
+          className="flex max-h-48 flex-col overflow-y-auto"
         >
           {options.map((candidate, index) => (
             <Button
@@ -148,8 +148,9 @@ export default function CandidateInput({
               type="button"
               role="option"
               aria-selected={active === index}
+              density="row"
               variant={active === index ? "secondary" : "ghost"}
-              className="w-full justify-between"
+              className="justify-between"
               tabIndex={-1}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => choose(candidate)}

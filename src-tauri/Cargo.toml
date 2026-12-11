@@ -70,9 +70,13 @@ tokio = { version = "1", features = ["macros", "sync", "time", "net"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 tauri-plugin-clipboard-manager = "2.2.2"
 zeroize = "1.9"
+md5 = "0.8"
+html-escape = "0.2"
 
 # Desktop-only plugins: updater, autostart and window-state have no mobile support.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+rodio = { version = "=0.21.1", default-features = false, features = ["playback", "symphonia-aac", "symphonia-isomp4"] }
+souvlaki = "0.8"
 arboard = { version = "3.7", default-features = false, features = ["image-data"] }
 rmcp = { version = "=3.6.0", default-features = false, features = ["server", "base64", "transport-streamable-http-server"] }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
@@ -90,12 +94,14 @@ tauri-plugin-window-state = "2"
 # tar.gz path remains a fallback, so reqwest is a shared direct dependency.
 
 [target.'cfg(target_os = "ios")'.dependencies]
+tauri-plugin-native-music = { path = "plugins/native-music" }
 tauri-plugin-native-navigation = { path = "plugins/native-navigation" }
 keyring = { version = "3", default-features = false, features = ["apple-native"] }
 objc2-avf-audio = { version = "0.3", default-features = false, features = ["AVAudioSessionTypes"] }
 objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIApplication"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
+tauri-plugin-native-music = { path = "plugins/native-music" }
 tauri-plugin-native-speech = { path = "plugins/native-speech" }
 tauri-plugin-android-updater = { path = "plugins/android-updater" }
 tauri-plugin-keystore = "=2.1.0-alpha.2"
@@ -125,3 +131,7 @@ tauri = { version = "2", features = ["protocol-asset", "tray-icon"] }
 # cut a little more but roughly tripled release compile time.
 [profile.release]
 strip = true
+
+# souvlaki/cocoa still use block 0.1; keep its extern symbol inhabited on Rust.
+[patch.crates-io]
+block = { path = "vendor/block" }
