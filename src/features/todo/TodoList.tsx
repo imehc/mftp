@@ -4,7 +4,6 @@ import { CalendarDays } from "lucide-react";
 import { useRef, useState } from "react";
 
 import type { TodoNoteSummary } from "~/bindings";
-import { Badge } from "~/components/ui/badge";
 import { useVirtualizerFontSize } from "~/lib/root-font-size";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { TodoItem } from "~/types";
@@ -47,7 +46,7 @@ export default function TodoList({
     count: rows.length,
     getScrollElement: () => parentRef.current,
     getItemKey: (index) => rows[index]?.key ?? index,
-    estimateSize: (index) => (rows[index]?.kind === "header" ? 32 : 70),
+    estimateSize: (index) => (rows[index]?.kind === "header" ? 30 : 54),
     overscan: 8,
   });
   useVirtualizerFontSize(virtualizer);
@@ -59,7 +58,7 @@ export default function TodoList({
     <>
       <div
         ref={parentRef}
-        className="app-scroll-safe-end min-h-0 flex-1 overflow-auto"
+        className="app-scroll-safe-end border-border/80 bg-card/50 min-h-0 flex-1 overflow-auto rounded-xl border"
       >
         <div
           className="relative w-full"
@@ -77,8 +76,8 @@ export default function TodoList({
                 style={{ transform: `translateY(${virtualRow.start}px)` }}
               >
                 {row.kind === "header" ? (
-                  <div className="text-muted-foreground flex h-8 items-center gap-2 px-1.5 text-xs font-medium">
-                    <CalendarDays className="size-3.5" />
+                  <div className="border-border/60 bg-muted/35 text-muted-foreground flex h-8 items-center gap-1.5 border-b px-3 text-xs font-medium">
+                    <CalendarDays className="size-3.5 opacity-75" />
                     <span>
                       {row.date ? (
                         formatTodoDate(row.date, i18n.locale)
@@ -94,7 +93,9 @@ export default function TodoList({
                         <Trans>未安排</Trans>
                       )}
                     </span>
-                    <Badge variant="secondary">{row.count}</Badge>
+                    <span className="text-muted-foreground/70 tabular-nums">
+                      · {row.count}
+                    </span>
                   </div>
                 ) : (
                   <TodoRow

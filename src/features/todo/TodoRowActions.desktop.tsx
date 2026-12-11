@@ -16,7 +16,7 @@ export default function TodoRowActionsDesktop({
   const { t } = useLingui();
   const AbandonIcon = abandoned ? ArchiveRestore : Archive;
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 motion-reduce:transition-none">
       <Button
         variant="ghost"
         size="icon-xs"

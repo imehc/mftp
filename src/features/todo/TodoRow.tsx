@@ -3,7 +3,6 @@ import { cn } from "cn";
 import { ImageOff } from "lucide-react";
 
 import type { TodoNoteSummary } from "~/bindings";
-import { Badge } from "~/components/ui/badge";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Spinner } from "~/components/ui/spinner";
 import { describeError } from "~/lib/errors";
@@ -31,7 +30,7 @@ function NoteThumbnail({
     <button
       type="button"
       onClick={onOpen}
-      className="focus-visible:ring-ring bg-muted relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md outline-none focus-visible:ring-2"
+      className="focus-visible:ring-ring bg-muted relative flex size-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md outline-none focus-visible:ring-2"
       aria-label={t`查看备注图片`}
       title={error ? describeError(error, t) : t`查看备注图片`}
     >
@@ -39,19 +38,19 @@ function NoteThumbnail({
         <img
           src={value.url}
           alt={t`备注首图`}
-          width={56}
-          height={56}
+          width={40}
+          height={40}
           className="size-full object-cover"
         />
       ) : error ? (
-        <ImageOff className="text-muted-foreground size-4" aria-hidden />
+        <ImageOff className="text-muted-foreground size-3.5" aria-hidden />
       ) : (
-        <Spinner className="size-4" />
+        <Spinner className="size-3.5" />
       )}
       {summary.imageCount > 1 ? (
-        <Badge variant="secondary" className="absolute right-0 bottom-0">
+        <span className="bg-background/85 text-foreground absolute right-0.5 bottom-0.5 rounded px-1 text-[10px] font-medium tabular-nums">
           {summary.imageCount}
-        </Badge>
+        </span>
       ) : null}
     </button>
   );
@@ -86,41 +85,40 @@ export default function TodoRow({
       : item.priority === "medium"
         ? t`中`
         : t`低`;
+
   return (
-    <div className="pb-2">
-      <div
-        className="border-border bg-card relative grid min-h-14 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 rounded-lg border px-2.5 py-2"
-        onClick={(event) => {
-          const target = event.target;
-          if (
-            !(target instanceof Element) ||
-            !event.currentTarget.contains(target) ||
-            target.closest('button, input, label, a, [role="checkbox"]') ||
-            !window.getSelection()?.isCollapsed
-          )
-            return;
-          onViewDetails(item);
-        }}
+    <div
+      className="group/row border-border/60 hover:bg-accent/55 relative grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 border-b px-3 py-2 transition-colors"
+      onClick={(event) => {
+        const target = event.target;
+        if (
+          !(target instanceof Element) ||
+          !event.currentTarget.contains(target) ||
+          target.closest('button, input, label, a, [role="checkbox"]') ||
+          !window.getSelection()?.isCollapsed
+        )
+          return;
+        onViewDetails(item);
+      }}
+    >
+      <label
+        data-slot="touch-label"
+        className="flex shrink-0 items-center justify-center self-start pt-0.5"
       >
-        <label
-          data-slot="touch-label"
-          className="flex shrink-0 items-center justify-center self-start pt-0.5"
-        >
-          <Checkbox
-            checked={item.completed}
-            disabled={pending || item.abandoned}
-            onCheckedChange={() => onToggle(item)}
-            aria-label={item.completed ? t`标记为未完成` : t`标记为完成`}
-          />
-        </label>
-        <div className="flex min-w-0 items-start gap-2.5">
-          {summary?.firstImage ? (
-            <NoteThumbnail
-              summary={summary}
-              onOpen={() => onViewDetails(item)}
-            />
-          ) : null}
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <Checkbox
+          checked={item.completed}
+          disabled={pending || item.abandoned}
+          onCheckedChange={() => onToggle(item)}
+          aria-label={item.completed ? t`标记为未完成` : t`标记为完成`}
+        />
+      </label>
+
+      <div className="flex min-w-0 items-start gap-2.5">
+        {summary?.firstImage ? (
+          <NoteThumbnail summary={summary} onOpen={() => onViewDetails(item)} />
+        ) : null}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
             <button
               type="button"
               onClick={() => onViewDetails(item)}
@@ -134,71 +132,79 @@ export default function TodoRow({
                 className={cn(
                   "block min-w-0 text-sm font-medium wrap-break-word",
                   compactActions && "line-clamp-2",
+                  (item.completed || item.abandoned) &&
+                    "text-muted-foreground line-through",
                 )}
               >
-                {item.category ? (
-                  <Badge
-                    variant="outline"
-                    className="mr-1.5 max-w-20 min-w-0 align-text-bottom"
-                    title={item.category}
-                  >
-                    <span className="truncate">{item.category}</span>
-                  </Badge>
-                ) : null}
-                {item.abandoned ? (
-                  <Badge variant="outline" className="mr-1.5 align-text-bottom">
-                    <Trans>已废弃</Trans>
-                  </Badge>
-                ) : null}
-                {item.priority ? (
-                  <Badge
-                    variant={
-                      item.priority === "high"
-                        ? "destructive"
-                        : item.priority === "medium"
-                          ? "default"
-                          : "secondary"
-                    }
-                    className="mr-1.5 align-text-bottom"
-                  >
-                    {priorityLabel}
-                  </Badge>
-                ) : null}
-                <span
-                  className={cn(
-                    (item.completed || item.abandoned) &&
-                      "text-muted-foreground line-through",
-                  )}
-                >
-                  {item.title}
-                </span>
+                {item.title}
               </span>
             </button>
-            {item.notes ? (
-              <p
+            {item.priority ? (
+              <span
                 className={cn(
-                  "text-muted-foreground line-clamp-2 cursor-text text-xs leading-4 wrap-break-word whitespace-pre-wrap select-text",
-                  (item.completed || item.abandoned) && "opacity-70",
+                  "inline-flex shrink-0 items-center gap-1 text-[11px] font-medium",
+                  item.priority === "high"
+                    ? "text-destructive"
+                    : item.priority === "medium"
+                      ? "text-warning"
+                      : "text-muted-foreground",
                 )}
               >
-                {item.notes}
-              </p>
-            ) : summary?.imageCount ? (
-              <span className="sr-only">
-                <Trans>图片备注</Trans>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "size-1.5 rounded-full",
+                    item.priority === "high"
+                      ? "bg-destructive"
+                      : item.priority === "medium"
+                        ? "bg-warning"
+                        : "bg-muted-foreground/60",
+                  )}
+                />
+                {priorityLabel}
               </span>
             ) : null}
-            <TodoTimestamps item={item} />
+            {item.category ? (
+              <span
+                title={item.category}
+                className="bg-muted/75 text-muted-foreground max-w-24 truncate rounded px-1.5 py-0.5 text-[11px]"
+              >
+                {item.category}
+              </span>
+            ) : null}
+            {item.abandoned ? (
+              <span className="bg-muted/75 text-muted-foreground rounded px-1.5 py-0.5 text-[11px]">
+                <Trans>已废弃</Trans>
+              </span>
+            ) : null}
           </div>
+
+          {item.notes ? (
+            <p
+              className={cn(
+                "text-muted-foreground line-clamp-1 cursor-text text-xs leading-4 wrap-break-word whitespace-pre-wrap select-text",
+                (item.completed || item.abandoned) && "opacity-70",
+              )}
+            >
+              {item.notes}
+            </p>
+          ) : summary?.imageCount ? (
+            <span className="sr-only">
+              <Trans>图片备注</Trans>
+            </span>
+          ) : null}
+
+          <TodoTimestamps item={item} />
         </div>
-        <Actions
-          disabled={pending}
-          abandoned={item.abandoned ?? false}
-          onEdit={() => onEdit(item)}
-          onDelete={() => onDelete(item)}
-          onToggleAbandon={() => onToggleAbandon(item)}
-        />
       </div>
+
+      <Actions
+        disabled={pending}
+        abandoned={item.abandoned ?? false}
+        onEdit={() => onEdit(item)}
+        onDelete={() => onDelete(item)}
+        onToggleAbandon={() => onToggleAbandon(item)}
+      />
     </div>
   );
 }

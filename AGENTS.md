@@ -13,12 +13,12 @@
 ```text
 src/
 ├── routes/          # 路由、守卫、参数转交，不写业务逻辑
-├── features/        # 按功能组织页面、组件、hooks、store
-├── components/      # 跨功能组件；ui/ 为 shadcn 基础组件
-├── lib/             # 公共 IPC、事件、错误、平台、文件等工具
+├── features/        # 按功能组织页面、组件、hooks、store（含 command-palette 全局命令中枢）
+├── components/      # 跨功能组件；ui/ 为基础组件，workbench/ 为工作台共享原语
+├── lib/             # 公共 IPC、事件、错误、平台、模块元数据（module-metadata）等工具
 ├── store/           # 全局状态与偏好
 ├── locales/         # 翻译源 messages.po
-├── themes/          # 主题
+├── themes/          # 精调内置主题 presets.css
 ├── bindings.ts      # Rust/Specta 生成的 IPC 类型
 ├── types.ts         # 类型再导出门面
 └── routeTree.gen.ts # 自动生成的路由树
@@ -51,10 +51,10 @@ src-tauri/src/
 - 媒体处理的文件拖放仅桌面端启用，提示统一为「拖放文件到此处或选择文件」；移动端只通过按钮选择文件，不注册拖放监听，也不因宽屏展示拖放提示。
 - 连续浏览的分页列表复用共享触底加载入口，按批追加并保留阅读位置；忙碌、末页和错误时停止自动加载，失败显式重试，筛选或数据代次变化丢弃旧响应。
 - 前端模块导入超过两层 `../` 时优先使用已配置的 `~/` 别名；同目录或就近文件可保留相对导入。
-- 控件按 DESIGN.md 的页面语义、操作频率和信息密度选型；固定选项不等于分段选择。仅在适合直接切换/比较、2–5 项且放得下时使用分段，筛选工具栏和次要参数优先下拉；不得仅按数量替换。
-- 同类辅助说明遵循 DESIGN.md，字段复用 `FieldDescription`，其他说明复用 `app-description`；不在页面另写字号、行高或颜色覆盖。
-- 新增或调整页面、布局和样式前先阅读 [DESIGN.md](DESIGN.md)，按页面类型复用共享骨架；功能完成前检查间距、密度、主题、多语言与响应式，例外写入实施计划。DESIGN.md 用 `例外：` 标注允许偏离、用 `不要：` 标注禁止做法，逐条对照。
-- 页面标题栏统一复用 `ToolPageHeader` 的高度、标题和边距，不再按工具或对局切换高低变体；搜索筛选放内容区，窄屏次要操作收进已有菜单。业务提示放在标题栏下方的内容区或相关面板内，不占导航栏；自动保存等常规后台成功态默认静默，不常驻说明或预留提示行。
+- UI 遵循 [DESIGN.md](DESIGN.md) 的**冷静工程风与紧凑克制**原则：优先复用 `components/workbench/`（`SurfacePanel`、`HairlineList`、`PropertyRow`、`CaptureLine`、`InlineInput`、`StateView`）与 `Button variant="soft"`；同行控件保持统一轻描边（`border-border/80` + `bg-muted/35`）、统一高度与圆角，列表优先单一外框内的紧凑分割线行与柔和微点标签，桌面行操作默认悬停显现；避免卡片套卡片、高饱和徽章堆砌、单选项假下拉与无出口死胡同。功能完成前按 DESIGN.md 核对间距、主题、无障碍、多语言、减动效与双端响应。
+- 页面标题栏统一复用 `ToolPageHeader`（全页仅保留此一处 `<h1>`），桌面端侧栏可见时隐藏默认“返回首页”箭头；全局浮层（`MiniPlayer`、`TransferDock`、`Toaster`）通过 `useDockOffsetStore` 协同避让，不硬编码互挡定位；自动保存等常规后台成功态默认静默。
+- 模块元数据统一在 `src/lib/module-metadata.ts` 声明 `domain`、`tool` 与 `platforms` 作为单一真相源，桌面可折叠分组侧栏、概览页、全局 `⌘K` 命令面板与平台守卫均从此推导；避免在多个文件中重复维护模块白名单。
+- 性能与按需加载：`src/App.css` 仅静态加载默认核心字体，禁止全量静态引入未使用主题字体包；路由启用 `defaultPreload: "intent"`，重型能力与非首屏浮层（如 `MiniPlayer`、`CommandPalette`）保持懒加载；动效统一处理 `prefers-reduced-motion`。
 - TS/TSX/Rust 文件最多 600 行；shadcn `components/ui/`、`bindings.ts`、`routeTree.gen.ts` 除外。
 - 前端注释用中文，Rust 注释用英文；解释非直观逻辑、协议、并发和生命周期的原因。
 - 业务归所属 feature/module，公共层只放共用能力；临时状态留页面，跨页资源按自身生命周期管理。

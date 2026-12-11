@@ -93,6 +93,12 @@ export default function SftpPanel({ session }: Props) {
     },
   });
   const [busy, setBusy] = useState<string | null>(null);
+  const [filter, setFilter] = useState("");
+  const [filterCwd, setFilterCwd] = useState<string | null>(null);
+  if (filterCwd !== cwd) {
+    setFilterCwd(cwd);
+    if (filter) setFilter("");
+  }
   const [sort, setSort] = useState<SortState>({
     key: "name",
     direction: "asc",
@@ -153,7 +159,15 @@ export default function SftpPanel({ session }: Props) {
     setConflict,
     setDirectoryPicker,
   });
-  const sortedEntries = [...entries].sort((a, b) => compareEntries(a, b, sort));
+  const normalizedFilter = filter.trim().toLowerCase();
+  const visibleEntries = normalizedFilter
+    ? entries.filter((entry) =>
+        entry.name.toLowerCase().includes(normalizedFilter),
+      )
+    : entries;
+  const sortedEntries = [...visibleEntries].sort((a, b) =>
+    compareEntries(a, b, sort),
+  );
   const table = useTable({
     data: sortedEntries,
     columns: sftpColumns,
@@ -233,6 +247,9 @@ export default function SftpPanel({ session }: Props) {
         cwd={cwd}
         loading={loading}
         busy={!!busy}
+        filter={filter}
+        onFilterChange={setFilter}
+        onNavigate={(path) => void load(path)}
         onHome={() => void goHome()}
         onParent={() => cwd && void load(parentPath(cwd), "parent")}
         onRefresh={() => cwd && void load(cwd, "refresh")}
@@ -247,7 +264,7 @@ export default function SftpPanel({ session }: Props) {
 
       {busy ? (
         <div className="border-border bg-muted/50 text-muted-foreground flex items-center gap-2 border-b px-3 py-1.5 text-xs">
-          <RefreshCw className="size-3 animate-spin" />
+          <RefreshCw className="size-3 motion-safe:animate-spin" />
           <span className="text-foreground min-w-0 truncate">{busy}</span>
         </div>
       ) : null}
@@ -274,18 +291,27 @@ export default function SftpPanel({ session }: Props) {
       >
         {loading && entries.length === 0 ? (
           <div className="text-muted-foreground flex h-full items-center justify-center gap-2 text-sm">
-            <LoaderCircle className="size-4 animate-spin" />
+            <LoaderCircle className="size-4 motion-safe:animate-spin" />
             <Trans>加载中…</Trans>
           </div>
-        ) : !loading && !loadError && entries.length === 0 ? (
+        ) : !loading && !loadError && sortedEntries.length === 0 ? (
           <Empty className="h-full">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <FolderOpen />
               </EmptyMedia>
               <EmptyTitle>
-                <Trans>空目录</Trans>
+                {normalizedFilter ? (
+                  <Trans>当前筛选无匹配文件</Trans>
+                ) : (
+                  <Trans>空目录</Trans>
+                )}
               </EmptyTitle>
+              {normalizedFilter ? (
+                <Button variant="soft" size="sm" onClick={() => setFilter("")}>
+                  <Trans>清除筛选</Trans>
+                </Button>
+              ) : null}
             </EmptyHeader>
           </Empty>
         ) : (

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
-import { LoaderCircle, PlugZap } from "lucide-react";
+import { KeyRound, LoaderCircle, PlugZap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -38,6 +38,7 @@ import {
   hostFormValuesToInput,
   hostToFormValues,
 } from "~/features/ssh-sftp/components/hosts/HostForm.schema";
+import KeyManager from "~/features/ssh-sftp/components/keys/KeyManager";
 import { describeError } from "~/lib/errors";
 import { firstFormError } from "~/lib/form-errors";
 import * as ipc from "~/lib/ipc";
@@ -58,6 +59,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
   const updateHost = useHostsStore((s) => s.updateHost);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isTesting, setIsTesting] = useState(false);
+  const [keyManagerOpen, setKeyManagerOpen] = useState(false);
   // 口令不进入表单状态与保存载荷，只在测试连接时读取。
   const passphraseRef = useRef<HTMLInputElement>(null);
   const testRequest = useRef(0);
@@ -149,58 +151,30 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogLayoutContent
-        placement="responsive-page"
-        className="md:max-w-md"
-        showCloseButton={false}
-        aria-describedby={undefined}
-      >
-        <DialogLayoutHeader showCloseButton>
-          <DialogTitle>{host ? t`编辑主机` : t`新建主机`}</DialogTitle>
-        </DialogLayoutHeader>
+    <>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogLayoutContent
+          placement="responsive-page"
+          className="md:max-w-md"
+          showCloseButton={false}
+          aria-describedby={undefined}
+        >
+          <DialogLayoutHeader showCloseButton>
+            <DialogTitle>{host ? t`编辑主机` : t`新建主机`}</DialogTitle>
+          </DialogLayoutHeader>
 
-        <DialogLayoutBody className="pr-1">
-          <FieldGroup>
-            <form.Field name="label">
-              {(field) => {
-                const error = firstFormError(field.state.meta.errors);
-                return (
-                  <UiField data-invalid={!!error}>
-                    <FieldLabel htmlFor="host-label">
-                      <Trans>名称</Trans>
-                    </FieldLabel>
-                    <Input
-                      id="host-label"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      autoCapitalize="off"
-                      autoCorrect="off"
-                      autoComplete="off"
-                      spellCheck={false}
-                      aria-invalid={!!error}
-                      aria-describedby={error ? "host-label-error" : undefined}
-                    />
-                    {error ? (
-                      <FieldError id="host-label-error">{error}</FieldError>
-                    ) : null}
-                  </UiField>
-                );
-              }}
-            </form.Field>
-
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_6.25rem]">
-              <form.Field name="host">
+          <DialogLayoutBody className="pr-1">
+            <FieldGroup>
+              <form.Field name="label">
                 {(field) => {
                   const error = firstFormError(field.state.meta.errors);
                   return (
                     <UiField data-invalid={!!error}>
-                      <FieldLabel htmlFor="host-addr">
-                        <Trans>地址</Trans>
+                      <FieldLabel htmlFor="host-label">
+                        <Trans>名称</Trans>
                       </FieldLabel>
                       <Input
-                        id="host-addr"
+                        id="host-label"
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(e) => field.handleChange(e.target.value)}
@@ -209,258 +183,306 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                         autoComplete="off"
                         spellCheck={false}
                         aria-invalid={!!error}
-                        aria-describedby={error ? "host-addr-error" : undefined}
+                        aria-describedby={
+                          error ? "host-label-error" : undefined
+                        }
                       />
                       {error ? (
-                        <FieldError id="host-addr-error">{error}</FieldError>
+                        <FieldError id="host-label-error">{error}</FieldError>
                       ) : null}
                     </UiField>
                   );
                 }}
               </form.Field>
-              <form.Field name="port">
-                {(field) => {
-                  const error = firstFormError(field.state.meta.errors);
-                  return (
-                    <UiField data-invalid={!!error}>
-                      <FieldLabel htmlFor="host-port">
-                        <Trans>端口</Trans>
-                      </FieldLabel>
-                      <Input
-                        id="host-port"
-                        type="number"
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        aria-invalid={!!error}
-                        aria-describedby={error ? "host-port-error" : undefined}
-                      />
-                      {error ? (
-                        <FieldError id="host-port-error">{error}</FieldError>
-                      ) : null}
-                    </UiField>
-                  );
-                }}
-              </form.Field>
-            </div>
 
-            <form.Field name="username">
-              {(field) => (
-                <UiField>
-                  <FieldLabel htmlFor="host-user">
-                    <Trans>用户名</Trans>
-                  </FieldLabel>
-                  <Input
-                    id="host-user"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    autoCapitalize="off"
-                    autoCorrect="off"
-                    autoComplete="off"
-                    spellCheck={false}
-                  />
-                  <FieldDescription>
-                    <Trans comment="主机表单用户名为空时的实际回退顺序">
-                      留空则用 SSH 配置或系统用户
-                    </Trans>
-                  </FieldDescription>
-                </UiField>
-              )}
-            </form.Field>
-
-            <form.Field name="authType">
-              {(field) => (
-                <UiField>
-                  <FieldLabel>
-                    <Trans>认证方式</Trans>
-                  </FieldLabel>
-                  <ToggleGroup
-                    type="single"
-                    value={field.state.value}
-                    onValueChange={(v) => {
-                      if (v === "password" || v === "key")
-                        field.handleChange(v);
-                    }}
-                    variant="outline"
-                    className="w-full"
-                  >
-                    <ToggleGroupItem value="password" className="flex-1">
-                      <Trans>密码</Trans>
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="key" className="flex-1">
-                      <Trans>密钥</Trans>
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-                </UiField>
-              )}
-            </form.Field>
-
-            <form.Subscribe selector={(state) => state.values.authType}>
-              {(authType) =>
-                authType === "password" ? (
-                  <form.Field name="password">
-                    {(field) => (
-                      <UiField>
-                        <FieldLabel htmlFor="host-pw">
-                          <Trans>密码</Trans>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_6.25rem]">
+                <form.Field name="host">
+                  {(field) => {
+                    const error = firstFormError(field.state.meta.errors);
+                    return (
+                      <UiField data-invalid={!!error}>
+                        <FieldLabel htmlFor="host-addr">
+                          <Trans>地址</Trans>
                         </FieldLabel>
-                        <PasswordInput
-                          id="host-pw"
-                          value={field.state.value ?? ""}
+                        <Input
+                          id="host-addr"
+                          value={field.state.value}
                           onBlur={field.handleBlur}
                           onChange={(e) => field.handleChange(e.target.value)}
+                          autoCapitalize="off"
+                          autoCorrect="off"
+                          autoComplete="off"
+                          spellCheck={false}
+                          aria-invalid={!!error}
+                          aria-describedby={
+                            error ? "host-addr-error" : undefined
+                          }
                         />
+                        {error ? (
+                          <FieldError id="host-addr-error">{error}</FieldError>
+                        ) : null}
                       </UiField>
-                    )}
-                  </form.Field>
-                ) : (
-                  <form.Field name="keyId">
-                    {(field) => {
-                      const missingKeys = keys.length === 0;
-                      const error = firstFormError(field.state.meta.errors);
-                      const selectedKey = keys.find(
-                        (key) => key.id === field.state.value,
-                      );
-                      return (
-                        <>
-                          <UiField data-invalid={!!error}>
-                            <FieldLabel htmlFor="host-key">
-                              <Trans>密钥</Trans>
-                            </FieldLabel>
-                            <Select
-                              value={field.state.value ?? ""}
-                              onValueChange={(v) => {
-                                field.handleChange(v || null);
-                                // 换用其它密钥后旧口令不再适用。
-                                if (passphraseRef.current)
-                                  passphraseRef.current.value = "";
-                              }}
-                              disabled={missingKeys}
-                            >
-                              <SelectTrigger
-                                id="host-key"
-                                className="w-full"
-                                aria-invalid={!!error}
-                                aria-describedby={
-                                  error ? "host-key-error" : undefined
-                                }
+                    );
+                  }}
+                </form.Field>
+                <form.Field name="port">
+                  {(field) => {
+                    const error = firstFormError(field.state.meta.errors);
+                    return (
+                      <UiField data-invalid={!!error}>
+                        <FieldLabel htmlFor="host-port">
+                          <Trans>端口</Trans>
+                        </FieldLabel>
+                        <Input
+                          id="host-port"
+                          type="number"
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                          aria-invalid={!!error}
+                          aria-describedby={
+                            error ? "host-port-error" : undefined
+                          }
+                        />
+                        {error ? (
+                          <FieldError id="host-port-error">{error}</FieldError>
+                        ) : null}
+                      </UiField>
+                    );
+                  }}
+                </form.Field>
+              </div>
+
+              <form.Field name="username">
+                {(field) => (
+                  <UiField>
+                    <FieldLabel htmlFor="host-user">
+                      <Trans>用户名</Trans>
+                    </FieldLabel>
+                    <Input
+                      id="host-user"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    <FieldDescription>
+                      <Trans comment="主机表单用户名为空时的实际回退顺序">
+                        留空则用 SSH 配置或系统用户
+                      </Trans>
+                    </FieldDescription>
+                  </UiField>
+                )}
+              </form.Field>
+
+              <form.Field name="authType">
+                {(field) => (
+                  <UiField>
+                    <FieldLabel>
+                      <Trans>认证方式</Trans>
+                    </FieldLabel>
+                    <ToggleGroup
+                      type="single"
+                      value={field.state.value}
+                      onValueChange={(v) => {
+                        if (v === "password" || v === "key")
+                          field.handleChange(v);
+                      }}
+                      variant="outline"
+                      className="w-full"
+                    >
+                      <ToggleGroupItem value="password" className="flex-1">
+                        <Trans>密码</Trans>
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="key" className="flex-1">
+                        <Trans>密钥</Trans>
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  </UiField>
+                )}
+              </form.Field>
+
+              <form.Subscribe selector={(state) => state.values.authType}>
+                {(authType) =>
+                  authType === "password" ? (
+                    <form.Field name="password">
+                      {(field) => (
+                        <UiField>
+                          <FieldLabel htmlFor="host-pw">
+                            <Trans>密码</Trans>
+                          </FieldLabel>
+                          <PasswordInput
+                            id="host-pw"
+                            value={field.state.value ?? ""}
+                            onBlur={field.handleBlur}
+                            onChange={(e) => field.handleChange(e.target.value)}
+                          />
+                        </UiField>
+                      )}
+                    </form.Field>
+                  ) : (
+                    <form.Field name="keyId">
+                      {(field) => {
+                        const missingKeys = keys.length === 0;
+                        const error = firstFormError(field.state.meta.errors);
+                        const selectedKey = keys.find(
+                          (key) => key.id === field.state.value,
+                        );
+                        return (
+                          <>
+                            <UiField data-invalid={!!error}>
+                              <div className="flex items-center justify-between gap-2">
+                                <FieldLabel htmlFor="host-key">
+                                  <Trans>密钥</Trans>
+                                </FieldLabel>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="xs"
+                                  onClick={() => setKeyManagerOpen(true)}
+                                >
+                                  <KeyRound data-icon="inline-start" />
+                                  <Trans>管理 / 导入密钥</Trans>
+                                </Button>
+                              </div>
+                              <Select
+                                value={field.state.value ?? ""}
+                                onValueChange={(v) => {
+                                  field.handleChange(v || null);
+                                  // 换用其它密钥后旧口令不再适用。
+                                  if (passphraseRef.current)
+                                    passphraseRef.current.value = "";
+                                }}
+                                disabled={missingKeys}
                               >
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent className="ui-density-adaptive">
-                                <SelectGroup>
-                                  {keys.map((k) => (
-                                    <SelectItem key={k.id} value={k.id}>
-                                      {k.label}
-                                      {k.hasPassphrase ? (
-                                        <Badge
-                                          variant="secondary"
-                                          className="ml-1.5"
-                                        >
-                                          <Trans>需口令</Trans>
-                                        </Badge>
-                                      ) : null}
-                                    </SelectItem>
-                                  ))}
-                                </SelectGroup>
-                              </SelectContent>
-                            </Select>
-                            {missingKeys ? (
-                              <FieldDescription>
-                                <Trans>暂无密钥，请先导入</Trans>
-                              </FieldDescription>
-                            ) : error ? (
-                              <FieldError id="host-key-error">
-                                {error}
-                              </FieldError>
-                            ) : null}
-                          </UiField>
-                          {selectedKey?.hasPassphrase ? (
-                            <UiField>
-                              <FieldLabel htmlFor="host-key-passphrase">
-                                <Trans comment="主机表单中仅用于测试连接的密钥口令">
-                                  密钥口令（仅用于测试）
-                                </Trans>
-                              </FieldLabel>
-                              <PasswordInput
-                                id="host-key-passphrase"
-                                ref={passphraseRef}
-                                autoComplete="off"
-                                aria-describedby="host-key-passphrase-desc"
-                              />
-                              <FieldDescription id="host-key-passphrase-desc">
-                                <Trans>不会保存，仅在测试连接时使用</Trans>
-                              </FieldDescription>
+                                <SelectTrigger
+                                  id="host-key"
+                                  className="w-full"
+                                  aria-invalid={!!error}
+                                  aria-describedby={
+                                    error ? "host-key-error" : undefined
+                                  }
+                                >
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent className="ui-density-adaptive">
+                                  <SelectGroup>
+                                    {keys.map((k) => (
+                                      <SelectItem key={k.id} value={k.id}>
+                                        {k.label}
+                                        {k.hasPassphrase ? (
+                                          <Badge
+                                            variant="secondary"
+                                            className="ml-1.5"
+                                          >
+                                            <Trans>需口令</Trans>
+                                          </Badge>
+                                        ) : null}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectGroup>
+                                </SelectContent>
+                              </Select>
+                              {missingKeys ? (
+                                <FieldDescription>
+                                  <Trans>暂无密钥，请先导入</Trans>
+                                </FieldDescription>
+                              ) : error ? (
+                                <FieldError id="host-key-error">
+                                  {error}
+                                </FieldError>
+                              ) : null}
                             </UiField>
-                          ) : null}
-                        </>
-                      );
-                    }}
-                  </form.Field>
-                )
-              }
-            </form.Subscribe>
+                            {selectedKey?.hasPassphrase ? (
+                              <UiField>
+                                <FieldLabel htmlFor="host-key-passphrase">
+                                  <Trans comment="主机表单中仅用于测试连接的密钥口令">
+                                    密钥口令（仅用于测试）
+                                  </Trans>
+                                </FieldLabel>
+                                <PasswordInput
+                                  id="host-key-passphrase"
+                                  ref={passphraseRef}
+                                  autoComplete="off"
+                                  aria-describedby="host-key-passphrase-desc"
+                                />
+                                <FieldDescription id="host-key-passphrase-desc">
+                                  <Trans>不会保存，仅在测试连接时使用</Trans>
+                                </FieldDescription>
+                              </UiField>
+                            ) : null}
+                          </>
+                        );
+                      }}
+                    </form.Field>
+                  )
+                }
+              </form.Subscribe>
 
-            <form.Field name="defaultPath">
-              {(field) => (
-                <UiField>
-                  <FieldLabel htmlFor="host-defpath">
-                    <Trans>默认目录</Trans>
-                  </FieldLabel>
-                  <Input
-                    id="host-defpath"
-                    value={field.state.value ?? ""}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                  <FieldDescription>
-                    <Trans comment="默认目录为空或不存在时的回退行为">
-                      留空或目录不存在时使用主目录
-                    </Trans>
-                  </FieldDescription>
-                </UiField>
+              <form.Field name="defaultPath">
+                {(field) => (
+                  <UiField>
+                    <FieldLabel htmlFor="host-defpath">
+                      <Trans>默认目录</Trans>
+                    </FieldLabel>
+                    <Input
+                      id="host-defpath"
+                      value={field.state.value ?? ""}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                    />
+                    <FieldDescription>
+                      <Trans comment="默认目录为空或不存在时的回退行为">
+                        留空或目录不存在时使用主目录
+                      </Trans>
+                    </FieldDescription>
+                  </UiField>
+                )}
+              </form.Field>
+
+              {submitError ? <FieldError>{submitError}</FieldError> : null}
+            </FieldGroup>
+          </DialogLayoutBody>
+
+          <DialogLayoutFooter>
+            <Button
+              type="button"
+              variant="outline"
+              className="md:mr-auto"
+              onClick={() => void testConnection()}
+              disabled={isTesting}
+            >
+              {isTesting ? (
+                <LoaderCircle
+                  data-icon="inline-start"
+                  className="animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <PlugZap data-icon="inline-start" aria-hidden="true" />
               )}
-            </form.Field>
-
-            {submitError ? <FieldError>{submitError}</FieldError> : null}
-          </FieldGroup>
-        </DialogLayoutBody>
-
-        <DialogLayoutFooter>
-          <Button
-            type="button"
-            variant="outline"
-            className="md:mr-auto"
-            onClick={() => void testConnection()}
-            disabled={isTesting}
-          >
-            {isTesting ? (
-              <LoaderCircle
-                data-icon="inline-start"
-                className="animate-spin"
-                aria-hidden="true"
-              />
-            ) : (
-              <PlugZap data-icon="inline-start" aria-hidden="true" />
-            )}
-            {isTesting ? t`测试中…` : t`测试连接`}
-          </Button>
-          <Button variant="ghost" onClick={() => handleOpenChange(false)}>
-            <Trans>取消</Trans>
-          </Button>
-          <form.Subscribe selector={(state) => state.isSubmitting}>
-            {(isSubmitting) => (
-              <Button
-                onClick={() => void form.handleSubmit()}
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? t`保存中…` : t`保存`}
-              </Button>
-            )}
-          </form.Subscribe>
-        </DialogLayoutFooter>
-      </DialogLayoutContent>
-    </Dialog>
+              {isTesting ? t`测试中…` : t`测试连接`}
+            </Button>
+            <Button variant="outline" onClick={() => handleOpenChange(false)}>
+              <Trans>取消</Trans>
+            </Button>
+            <form.Subscribe selector={(state) => state.isSubmitting}>
+              {(isSubmitting) => (
+                <Button
+                  onClick={() => void form.handleSubmit()}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? t`保存中…` : t`保存`}
+                </Button>
+              )}
+            </form.Subscribe>
+          </DialogLayoutFooter>
+        </DialogLayoutContent>
+      </Dialog>
+      <KeyManager open={keyManagerOpen} onOpenChange={setKeyManagerOpen} />
+    </>
   );
 }

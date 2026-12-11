@@ -104,7 +104,7 @@ function Workspace({ onHosts }: { onHosts: () => void }) {
               <Suspense
                 fallback={
                   <div className="text-muted-foreground flex h-full items-center justify-center gap-2 text-sm">
-                    <LoaderCircle className="animate-spin" />
+                    <LoaderCircle className="motion-safe:animate-spin" />
                     <Trans>正在加载系统监控…</Trans>
                   </div>
                 }
@@ -285,7 +285,16 @@ export default function SshSftpTool() {
           minSize="16.25rem"
           className="h-full overflow-hidden"
         >
-          <Workspace onHosts={() => setDrawerOpen(true)} />
+          <Workspace
+            onHosts={() => {
+              if (compact) {
+                setDrawerOpen(true);
+              } else {
+                setSidebarCollapsed(false);
+                sidebarPanelRef.current?.expand();
+              }
+            }}
+          />
         </Panel>
       </Group>
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>

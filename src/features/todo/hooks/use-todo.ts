@@ -4,7 +4,11 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useStore } from "zustand";
 
-import type { TodoNoteSaveInput } from "~/bindings";
+import type {
+  TodoItemInput,
+  TodoNoteSaveInput,
+  TodoPriority,
+} from "~/bindings";
 import { describeError } from "~/lib/errors";
 import type { TodoItem } from "~/types";
 
@@ -56,6 +60,49 @@ export function useTodo() {
   const filteredItems = itemsByView[view].filter((item) =>
     matchesTodoQuery(item, query),
   );
+
+  async function handleQuickCreate(raw: string) {
+    let title = raw.trim();
+    if (!title) return false;
+    let priorityValue: TodoPriority | null = null;
+    if (/(?:^|\s)!(?:高|high)(?=\s|$)/i.test(title)) {
+      priorityValue = "high";
+      title = title.replace(/(?:^|\s)!(?:高|high)(?=\s|$)/gi, " ").trim();
+    } else if (/(?:^|\s)!(?:中|med|medium)(?=\s|$)/i.test(title)) {
+      priorityValue = "medium";
+      title = title.replace(/(?:^|\s)!(?:中|med|medium)(?=\s|$)/gi, " ").trim();
+    } else if (/(?:^|\s)!(?:低|low)(?=\s|$)/i.test(title)) {
+      priorityValue = "low";
+      title = title.replace(/(?:^|\s)!(?:低|low)(?=\s|$)/gi, " ").trim();
+    }
+    let categoryValue: string | null =
+      category !== ALL_TODO_CATEGORIES ? category : null;
+    const tagMatch = title.match(/(?:^|\s)#([^\s#]+)/);
+    if (tagMatch) {
+      categoryValue = tagMatch[1];
+      title = title.replace(tagMatch[0], " ").trim();
+    }
+    if (!title) return false;
+    const input: TodoItemInput = {
+      title,
+      category: categoryValue,
+      priority: priorityValue,
+      completed: false,
+    };
+    const result = await controller.quickCreate(input);
+    if (result?.ok) {
+      setView("active");
+      toast.success(
+        t({ message: "已添加待办", comment: "待办速记创建成功的提示" }),
+      );
+      return true;
+    }
+    if (result)
+      toast.error(t`保存待办失败`, {
+        description: describeError(result.error, t),
+      });
+    return false;
+  }
 
   async function handleSubmit(input: TodoNoteSaveInput) {
     const result = await controller.submit(input);
@@ -109,6 +156,7 @@ export function useTodo() {
     categories,
     itemsByView,
     filteredItems,
+    handleQuickCreate,
     handleSubmit,
     handleToggle,
     handleToggleAbandon,

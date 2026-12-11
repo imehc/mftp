@@ -2,8 +2,8 @@ import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 
 /**
- * 无框速记输入条：仅以底部极细分割线承载，聚焦时切换为主色细线，
- * 弱化传统盒式表单存在感，适合快速录入待办、搜索、路径编辑。
+ * 统一轻边界速记输入条：采用与常规控件一致的圆角、柔和底色和 1px 细描边，
+ * 聚焦时点亮主色细边，既克制紧凑又与周围下拉、列表保持统一视觉语言。
  */
 export function CaptureLine({
   leading,
@@ -19,7 +19,7 @@ export function CaptureLine({
     <div
       data-slot="capture-line"
       className={cn(
-        "border-border focus-within:border-primary flex min-h-10 items-center gap-2.5 border-b py-1.5 transition-colors",
+        "border-border/85 bg-muted/35 hover:border-border focus-within:border-primary/60 focus-within:bg-background focus-within:ring-ring/25 flex min-h-9 items-center gap-2 rounded-lg border px-2.5 transition-colors focus-within:ring-2",
         className,
       )}
     >
@@ -32,7 +32,7 @@ export function CaptureLine({
         data-slot="input"
         autoComplete="off"
         spellCheck={false}
-        className="placeholder:text-muted-foreground/70 min-w-0 flex-1 bg-transparent text-sm outline-none"
+        className="placeholder:text-muted-foreground/70 min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none"
         {...props}
       />
       {trailing ? (
@@ -42,7 +42,7 @@ export function CaptureLine({
   );
 }
 
-/** 行内无框编辑输入：常态融合于背景，悬停或聚焦时才显现轻底色。 */
+/** 行内轻编辑输入：常态柔和融入容器，悬停与聚焦时显露统一细描边。 */
 export function InlineInput({ className, ...props }: ComponentProps<"input">) {
   return (
     <input
@@ -50,7 +50,7 @@ export function InlineInput({ className, ...props }: ComponentProps<"input">) {
       autoComplete="off"
       spellCheck={false}
       className={cn(
-        "placeholder:text-muted-foreground/70 hover:bg-accent/70 focus-visible:bg-accent focus-visible:ring-ring/40 h-8 min-w-0 rounded-md border border-transparent bg-transparent px-2 text-sm transition-colors outline-none focus-visible:ring-2",
+        "placeholder:text-muted-foreground/70 hover:border-border/80 hover:bg-muted/40 focus-visible:border-primary/60 focus-visible:bg-background focus-visible:ring-ring/25 h-8 min-w-0 rounded-lg border border-transparent bg-transparent px-2 text-sm transition-colors outline-none focus-visible:ring-2",
         className,
       )}
       {...props}

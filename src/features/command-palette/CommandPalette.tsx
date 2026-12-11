@@ -255,14 +255,37 @@ export default function CommandPalette() {
       icon: <Gamepad2 className="size-4" />,
       run: () => setShowGames(!showGames),
     },
-    ...colorThemes.map(({ value }) => ({
-      id: `act:palette:${value}`,
-      label: themeActionLabel(value, t),
-      keywords: `palette theme color ${value} 主题 配色 暖纸 峡湾 高对比`,
-      group: t`快捷操作`,
-      icon: <Palette className="size-4" />,
-      run: () => setColorTheme(resolveColorTheme(value)),
-    })),
+    ...colorThemes.map(({ value }) => {
+      const themeMeta: Record<
+        ColorTheme,
+        { label: ReactNode; keywords: string }
+      > = {
+        default: {
+          label: <Trans>主题：默认 Graphite</Trans>,
+          keywords: "theme palette color graphite default 主题 配色 默认 石墨",
+        },
+        paper: {
+          label: <Trans>主题：暖纸 Paper</Trans>,
+          keywords: "theme palette color paper warm 主题 配色 暖纸",
+        },
+        nordic: {
+          label: <Trans>主题：峡湾 Nordic</Trans>,
+          keywords: "theme palette color nordic cyan slate 主题 配色 峡湾",
+        },
+        contrast: {
+          label: <Trans>主题：高对比</Trans>,
+          keywords: "theme palette color contrast high a11y 主题 配色 高对比",
+        },
+      };
+      return {
+        id: `act:palette:${value}`,
+        label: themeMeta[value].label,
+        keywords: themeMeta[value].keywords,
+        group: t`快捷操作`,
+        icon: <Palette className="size-4" />,
+        run: () => setColorTheme(resolveColorTheme(value)),
+      };
+    }),
   ];
 
   const normalized = query.trim().toLowerCase();
@@ -370,14 +393,4 @@ export default function CommandPalette() {
       </DialogContent>
     </Dialog>
   );
-}
-
-function themeActionLabel(
-  theme: ColorTheme,
-  t: ReturnType<typeof useLingui>["t"],
-) {
-  if (theme === "default") return t`主题：切换为默认 Graphite`;
-  if (theme === "paper") return t`主题：切换为暖纸 Paper`;
-  if (theme === "nordic") return t`主题：切换为峡湾 Nordic`;
-  return t`主题：切换为高对比`;
 }
