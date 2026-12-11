@@ -94,6 +94,9 @@ pub(super) async fn run_owned(
                             .cleanup_after_reset(maintenance.clone())
                             .await?
                     }
+                    AppDataResetStep::Music => {
+                        run_blocking(move || storage.clear_music_files()).await?
+                    }
                 }
                 let storage = state.storage.clone();
                 let id = progress.id.clone();

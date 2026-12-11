@@ -12,6 +12,7 @@ private struct Track: Decodable {
 private struct Stream: Decodable {
     let url: String
     let backups: [String]
+    let localPath: String?
 }
 
 private struct Load: Decodable {
@@ -37,6 +38,7 @@ final class NativeMusicPlugin: Plugin {
     private var revision: UInt32 = 0
     private var track: Track?
     private var urls: [String] = []
+    private var localPath: String? = nil
     private var mirror = 0
     private var expectedPlaying = false
     private var observations: [NSKeyValueObservation] = []
@@ -55,7 +57,8 @@ final class NativeMusicPlugin: Plugin {
                 generation = args.generation
                 events = args.events
                 track = args.track
-                urls = Array(([args.stream.url] + args.stream.backups).prefix(5))
+                localPath = args.stream.localPath
+                urls = Array(([args.stream.url] + args.stream.backups).filter { !$0.isEmpty }.prefix(5))
                 mirror = 0
                 player.volume = args.volume
                 expectedPlaying = args.playing
@@ -65,6 +68,17 @@ final class NativeMusicPlugin: Plugin {
         }
     }
 
+    private func safeLocalUrl(_ rawPath: String) -> URL? {
+        let candidate = URL(fileURLWithPath: rawPath).resolvingSymlinksInPath().standardizedFileURL
+        guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .resolvingSymlinksInPath().standardizedFileURL else { return nil }
+        let prefix = support.path.hasSuffix("/") ? support.path : support.path + "/"
+        guard candidate.path.hasPrefix(prefix),
+              candidate.path.contains("/music/"),
+              FileManager.default.fileExists(atPath: candidate.path) else { return nil }
+        return candidate
+    }
+
     private func open(position: Double) {
         revision &+= 1
         let attempt = revision
@@ -72,13 +86,19 @@ final class NativeMusicPlugin: Plugin {
         notifications.forEach { NotificationCenter.default.removeObserver($0) }
         notifications.removeAll()
         player.pause()
-        guard mirror < urls.count, let url = URL(string: urls[mirror]), url.scheme == "https" else { emit("error"); return }
-        // AVFoundation performs bounded byte-range streaming and keeps the audio
-        // asset independent of the WebView; no video item or video layer is used.
-        let asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": [
-            "Referer": "https://www.bilibili.com/",
-            "User-Agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36"
-        ]])
+        let asset: AVURLAsset
+        if let rawPath = localPath, !rawPath.isEmpty {
+            guard let fileUrl = safeLocalUrl(rawPath) else { emit("error"); return }
+            asset = AVURLAsset(url: fileUrl)
+        } else {
+            guard mirror < urls.count, let url = URL(string: urls[mirror]), url.scheme == "https" else { emit("error"); return }
+            // AVFoundation performs bounded byte-range streaming and keeps the audio
+            // asset independent of the WebView; no video item or video layer is used.
+            asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": [
+                "Referer": "https://www.bilibili.com/",
+                "User-Agent": "Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36"
+            ]])
+        }
         let item = AVPlayerItem(asset: asset)
         observations.append(item.observe(\.status, options: [.new]) { [weak self] item, _ in
             DispatchQueue.main.async {
@@ -220,6 +240,7 @@ final class NativeMusicPlugin: Plugin {
         player.pause()
         player.replaceCurrentItem(with: nil)
         urls.removeAll()
+        localPath = nil
         track = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }

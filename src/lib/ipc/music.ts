@@ -16,6 +16,15 @@ export const musicParts = (videoId: string) =>
 export const musicLibrary = () => unwrapCommand(commands.musicLibrary());
 export const musicLibraryUpdate = (action: MusicLibraryAction) =>
   unwrapCommand(commands.musicLibraryUpdate(action));
+export const musicDownloads = () => unwrapCommand(commands.musicDownloads());
+export const musicDownload = (track: MusicTrack) =>
+  unwrapCommand(commands.musicDownload(track));
+export const musicDownloadCancel = (key: string) =>
+  unwrapCommand(commands.musicDownloadCancel(key));
+export const musicDownloadRename = (key: string, name: string) =>
+  unwrapCommand(commands.musicDownloadRename(key, name));
+export const musicDownloadDelete = (key: string) =>
+  unwrapCommand(commands.musicDownloadDelete(key));
 export const musicSnapshot = () => commands.musicSnapshot();
 export const musicControl = (action: MusicAction) =>
   unwrapCommand(commands.musicControl(action));

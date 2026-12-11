@@ -1,6 +1,7 @@
 package com.imehc.music
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Binder
 import android.os.Handler
 import android.os.IBinder
@@ -12,6 +13,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -19,6 +21,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import app.tauri.plugin.Channel
 import app.tauri.plugin.JSObject
+import java.io.File
 
 @androidx.media3.common.util.UnstableApi
 class MusicPlaybackService : MediaSessionService() {
@@ -56,8 +59,9 @@ class MusicPlaybackService : MediaSessionService() {
             .setUserAgent("Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36")
             .setDefaultRequestProperties(mapOf("Referer" to "https://www.bilibili.com/"))
             .setConnectTimeoutMs(6000).setReadTimeoutMs(12000)
+        val dataSource = DefaultDataSource.Factory(this, http)
         val native = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSource)).build()
         native.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
         native.setHandleAudioBecomingNoisy(true)
@@ -80,17 +84,34 @@ class MusicPlaybackService : MediaSessionService() {
         main.post(ticker)
     }
 
+    private fun safeLocalUri(rawPath: String?): String? {
+        if (rawPath.isNullOrBlank()) return null
+        val file = try { File(rawPath).canonicalFile } catch (_: Exception) { return null }
+        val allowedRoot = try { File(filesDir, "music").canonicalPath + File.separator } catch (_: Exception) { return null }
+        if (!file.path.startsWith(allowedRoot) || !file.isFile || file.length() <= 0L) return null
+        return Uri.fromFile(file).toString()
+    }
+
     fun load(args: LoadArgs) {
         preparePlayer()
         generation = args.generation
         events = args.events
-        mirrors = (listOf(args.stream.url) + args.stream.backups).take(5)
+        val localUri = safeLocalUri(args.stream.localPath)
+        mirrors = if (!args.stream.localPath.isNullOrBlank()) {
+            if (localUri != null) listOf(localUri) else emptyList()
+        } else {
+            (listOf(args.stream.url) + args.stream.backups).filter { it.isNotBlank() }.take(5)
+        }
         mirror = 0
         title = args.track.title
         creator = args.track.creator
         expectedDuration = args.track.durationSeconds
         player?.volume = args.volume
         player?.playWhenReady = args.playing
+        if (mirrors.isEmpty()) {
+            emit("error")
+            return
+        }
         open((args.position * 1000).toLong())
     }
 

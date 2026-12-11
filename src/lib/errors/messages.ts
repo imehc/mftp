@@ -349,6 +349,18 @@ export const frontendErrorMessages = {
     message: "暂时无法播放，请检查音频输出后重试",
     comment: "原生音乐播放器或音频设备错误",
   }),
+  "music:download": msg({
+    message: "歌曲下载失败，请稍后重试",
+    comment: "应用内音乐下载写入或完整性校验失败",
+  }),
+  "music:not_found": msg({
+    message: "已下载歌曲不存在或文件已移除",
+    comment: "重命名或读取本地已下载歌曲时记录或文件缺失",
+  }),
+  "music:cache_missing": msg({
+    message: "缓存文件已失效，请重新下载",
+    comment: "尝试将播放缓存保存为已下载时缓存文件不存在",
+  }),
   "chess:ai": msg`电脑走棋失败，请重新开始或恢复对局后重试。`,
   "chess:render": msg`无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。`,
   "games:checkpoint_read": msg`无法读取对局存档，请重试。原存档未被删除。`,

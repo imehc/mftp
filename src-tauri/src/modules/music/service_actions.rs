@@ -146,4 +146,165 @@ impl Worker {
         }
         Ok(())
     }
+
+    pub(super) fn resolve(&mut self) -> AppResult<()> {
+        let state = self.state.lock();
+        let Some(entry) = state
+            .queue
+            .iter()
+            .find(|e| Some(&e.id) == state.current_id.as_ref())
+        else {
+            return Ok(());
+        };
+        let (track, source, assets, tx, generation, lease) = (
+            entry.track.clone(),
+            self.source.clone(),
+            self.assets.clone(),
+            self.tx.clone(),
+            self.generation,
+            self.operations.begin()?,
+        );
+        self.resolver = Some(
+            std::thread::Builder::new()
+                .name("music-resolve".into())
+                .spawn(move || {
+                    let result = match assets.repo().resolve_local_audio(&track.key()) {
+                        Ok(Some(local)) => Ok((
+                            track,
+                            MusicStream {
+                                url: String::new(),
+                                backups: vec![],
+                                initialization: None,
+                                index_range: None,
+                                local_path: Some(local.path.to_string_lossy().into_owned()),
+                            },
+                            Some(local.kind),
+                        )),
+                        Ok(None) | Err(_) => source
+                            .resolve(&track)
+                            .map(|(resolved, stream)| (resolved, stream, None)),
+                    };
+                    let _ = tx.send(Message::Resolved(generation, result, lease));
+                })?,
+        );
+        Ok(())
+    }
+
+    pub(super) fn load(
+        &mut self,
+        state: &mut MusicSnapshot,
+        track: MusicTrack,
+        stream: MusicStream,
+        local_kind: Option<LocalAudioKind>,
+    ) -> AppResult<()> {
+        if self.player.is_none() {
+            self.player = Some(Player::new(
+                &self.app,
+                self.listener.clone(),
+                self.operations.clone(),
+                self.diagnostics.clone(),
+                self.activity.clone(),
+            )?);
+        }
+        if let Some(entry) = state
+            .queue
+            .iter_mut()
+            .find(|e| Some(&e.id) == state.current_id.as_ref())
+        {
+            entry.track = track.clone();
+        }
+        state.duration = track.duration_seconds;
+        self.current_local_kind = local_kind;
+        self.current_stream = local_kind
+            .is_none()
+            .then(|| (track.key(), stream.clone()));
+        let mut player_track = track.clone();
+        if let Ok(Some(display_name)) = self.assets.repo().display_name_for(&track.key()) {
+            player_track.title = display_name;
+        }
+        self.playback_lease = Some(self.operations.begin()?);
+        if let Some(player) = &mut self.player {
+            player.load(
+                self.generation,
+                player_track,
+                stream,
+                state.position,
+                state.volume,
+                self.playing,
+            )?;
+        }
+        self.loaded = true;
+        Ok(())
+    }
+
+    pub(super) fn release_local(&mut self, download_key: Option<&str>) {
+        let state = self.state.lock().clone();
+        let current_key = state
+            .queue
+            .iter()
+            .find(|e| Some(&e.id) == state.current_id.as_ref())
+            .map(|e| e.track.key());
+        let should_release = match download_key {
+            None => self.current_local_kind == Some(LocalAudioKind::Cache),
+            Some(key) => {
+                self.current_local_kind == Some(LocalAudioKind::Download)
+                    && current_key.as_deref() == Some(key)
+            }
+        };
+        if !should_release {
+            return;
+        }
+        self.playing = false;
+        self.loaded = false;
+        self.current_local_kind = None;
+        self.current_stream = None;
+        self.playback_lease = None;
+        self.generation = self.generation.wrapping_add(1);
+        if let Some(player) = &mut self.player {
+            let _ = player.control(&MusicAction::Stop);
+        }
+        let mut next = state;
+        next.status = if next.current_id.is_some() {
+            MusicStatus::Paused
+        } else {
+            MusicStatus::Idle
+        };
+        self.publish(next);
+    }
+}
+
+fn current_index(state: &MusicSnapshot) -> Option<usize> {
+    state
+        .queue
+        .iter()
+        .position(|e| Some(&e.id) == state.current_id.as_ref())
+}
+
+pub(crate) fn next_index(state: &MusicSnapshot, previous: bool, automatic: bool) -> Option<usize> {
+    let current = current_index(state)?;
+    let length = state.queue.len();
+    if automatic && state.mode == MusicMode::RepeatOne {
+        return Some(current);
+    }
+    if state.mode == MusicMode::Shuffle && length > 1 {
+        let bytes = uuid::Uuid::new_v4();
+        let random = usize::from(bytes.as_bytes()[0]) * 256 + usize::from(bytes.as_bytes()[1]);
+        return Some((current + 1 + random % (length - 1)) % length);
+    }
+    if previous {
+        return Some(if current > 0 {
+            current - 1
+        } else if state.mode == MusicMode::Loop {
+            length - 1
+        } else {
+            0
+        });
+    }
+    if current + 1 < length {
+        Some(current + 1)
+    } else if state.mode == MusicMode::Loop {
+        Some(0)
+    } else {
+        None
+    }
 }

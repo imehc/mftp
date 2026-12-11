@@ -247,7 +247,6 @@ impl Storage {
         &self.db_path
     }
 
-    #[cfg(test)]
     pub(crate) fn root_path(&self) -> &Path {
         &self.root
     }

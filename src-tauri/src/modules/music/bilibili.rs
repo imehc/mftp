@@ -217,6 +217,7 @@ impl Bilibili {
             tracks,
             page,
             has_more,
+            remote_error: None,
         })
     }
 
@@ -231,6 +232,7 @@ impl Bilibili {
             tracks: parse::list(&value["data"]["list"]),
             page: 1,
             has_more: false,
+            remote_error: None,
         })
     }
 
@@ -246,6 +248,7 @@ impl Bilibili {
             tracks: parse::list(&value["data"]),
             page: 1,
             has_more: false,
+            remote_error: None,
         })
     }
 

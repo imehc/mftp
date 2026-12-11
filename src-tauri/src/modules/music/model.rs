@@ -34,6 +34,57 @@ pub struct MusicPage {
     pub tracks: Vec<MusicTrack>,
     pub page: u32,
     pub has_more: bool,
+    #[serde(default)]
+    pub remote_error: Option<crate::error::AppError>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct MusicDownload {
+    pub track: MusicTrack,
+    pub display_name: String,
+    pub size_bytes: u64,
+    pub downloaded_at: f64,
+    pub updated_at: f64,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MusicDownloadsSnapshot {
+    pub downloads: Vec<MusicDownload>,
+    pub cached_keys: Vec<String>,
+    pub cache_count: u32,
+    pub cache_bytes: u64,
+    pub downloads_bytes: u64,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, Type, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum MusicDownloadStatus {
+    Queued,
+    Downloading,
+    Completed,
+    Failed,
+    Cancelled,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MusicDownloadEvent {
+    pub key: String,
+    pub track: MusicTrack,
+    pub status: MusicDownloadStatus,
+    pub downloaded_bytes: u64,
+    pub total_bytes: Option<u64>,
+    pub error: Option<crate::error::AppError>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MusicDownloadResult {
+    pub status: MusicDownloadStatus,
+    pub from_cache: bool,
+    pub download: Option<MusicDownload>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, Type)]
@@ -163,6 +214,7 @@ pub(crate) struct MusicStream {
     pub backups: Vec<String>,
     pub initialization: Option<String>,
     pub index_range: Option<String>,
+    pub local_path: Option<String>,
 }
 
 fn default_volume() -> f32 {

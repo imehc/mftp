@@ -12,21 +12,25 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { Check, Pause, Play, RotateCcw } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import type { MusicTrack } from "~/bindings";
 import { Spinner } from "~/components/ui/spinner";
+import { formatBytes } from "~/lib/format";
 import { isMobilePlatform } from "~/lib/platform";
 import { useVirtualizerFontSize } from "~/lib/root-font-size";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
+import { findDownload } from "./download-store";
 import FavoriteButton from "./FavoriteButton";
 import MusicArtwork from "./MusicArtwork";
 import { activateTrack, playbackLabels, trackPlayback } from "./playback";
 import PlayingIndicator from "./PlayingIndicator";
+import { downloadsQuery } from "./queries";
 import { timestamp, trackKey, useMusicSession } from "./session";
 import SortableTrack from "./SortableTrack";
 import TrackActions, { type MusicRowAction } from "./TrackActions";
@@ -40,6 +44,7 @@ export default function TrackList({
   identity,
   entryIds,
   queued = false,
+  showSize = false,
   reorder,
   rowActions,
 }: {
@@ -48,6 +53,7 @@ export default function TrackList({
   header?: ReactNode;
   extra?: (track: MusicTrack, index: number) => MusicRowAction[];
   queued?: boolean;
+  showSize?: boolean;
   reorder?: (active: string, over: string) => void;
   rowActions?: (index: number) => ReactNode;
   identity: string;
@@ -58,6 +64,7 @@ export default function TrackList({
   const headerRef = useRef<HTMLDivElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
   const snapshot = useMusicSession((state) => state.snapshot);
+  const downloads = useQuery(downloadsQuery());
   const actions = useMusicActions();
   const desktop = useDesktopLayout();
   const sensors = useSensors(
@@ -142,10 +149,15 @@ export default function TrackList({
           >
             {virtual.getVirtualItems().map((row) => {
               const track = tracks[row.index];
-              const title = track.title;
+              const downloaded = findDownload(track, downloads.data);
+              const title = downloaded?.displayName ?? track.title;
               const playback = trackPlayback(snapshot, track);
               const action = t(playbackLabels[playback.intent]);
               const active = playback.current;
+              const subtitle =
+                showSize && downloaded
+                  ? `${track.creator} · ${formatBytes(downloaded.sizeBytes)}`
+                  : track.creator;
               return (
                 <div
                   key={row.key}
@@ -218,11 +230,31 @@ export default function TrackList({
                                 />
                               ) : null
                             ) : null}
-                            <span className="truncate">{track.title}</span>
+                            <span className="truncate">{title}</span>
+                            {downloaded && !showSize ? (
+                              <span
+                                className="text-muted-foreground inline-flex shrink-0 items-center"
+                                title={t({
+                                  message: "已下载",
+                                  comment: "歌曲已下载到应用内的状态标识",
+                                })}
+                              >
+                                <Check
+                                  aria-hidden
+                                  className="size-3.5 shrink-0"
+                                />
+                                <span className="sr-only">
+                                  {t({
+                                    message: "已下载",
+                                    comment: "歌曲已下载到应用内的状态标识",
+                                  })}
+                                </span>
+                              </span>
+                            ) : null}
                           </span>
                         </span>
                         <span className="text-muted-foreground truncate text-xs">
-                          {track.creator}
+                          {subtitle}
                         </span>
                       </span>
                     </button>

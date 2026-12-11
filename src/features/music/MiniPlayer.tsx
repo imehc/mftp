@@ -1,12 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ListMusic } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
+import { resolveTrackTitle } from "./download-store";
 import MusicArtwork from "./MusicArtwork";
 import PlayerControls from "./PlayerControls";
+import { downloadsQuery } from "./queries";
 import QueueSheet from "./QueueSheet";
 import { useMusicSession } from "./session";
 
@@ -18,7 +21,12 @@ export default function MiniPlayer() {
   const track = state.queue.find(
     (entry) => entry.id === state.currentId,
   )?.track;
+  const downloads = useQuery({
+    ...downloadsQuery(),
+    enabled: !!track && path !== "/music/player",
+  });
   if (!track || path === "/music/player") return null;
+  const title = resolveTrackTitle(track, downloads.data);
   return (
     <section
       aria-label={t({ message: "迷你播放器", comment: "全局底部音乐控制栏" })}
@@ -50,7 +58,7 @@ export default function MiniPlayer() {
             <MusicArtwork url={track.artworkUrl} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="truncate text-sm font-medium">{track.title}</span>
+            <span className="truncate text-sm font-medium">{title}</span>
             <span className="text-muted-foreground truncate text-xs">
               {state.error ? (
                 <Trans>播放遇到问题，点此重试</Trans>

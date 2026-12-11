@@ -63,6 +63,10 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
     poetry: t`诗词库与临时文件`,
     credentials: t`AI 密钥`,
     translation: t`离线翻译模型`,
+    music: t({
+      message: "音乐音频文件",
+      comment: "应用重置进度中表示已下载和缓存的音乐文件清理步骤",
+    }),
   };
   return (
     <div className="app-shell">

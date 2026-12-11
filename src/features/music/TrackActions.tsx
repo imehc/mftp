@@ -1,6 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import {
+  Check,
+  Download,
   Heart,
   ListPlus,
   ListVideo,
@@ -11,8 +13,10 @@ import {
   Plus,
   RotateCcw,
   SkipForward,
+  X,
 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import type { MusicTrack } from "~/bindings";
 import { Button } from "~/components/ui/button";
@@ -32,11 +36,23 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Spinner } from "~/components/ui/spinner";
+import { musicDownload, musicDownloadCancel } from "~/lib/ipc";
+import {
+  invalidateData,
+  queryClient,
+  queryScopeGuard,
+} from "~/lib/query-client";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
+import {
+  downloadProgressPercent,
+  findDownload,
+  isTrackCached,
+  useMusicDownloads,
+} from "./download-store";
 import { MusicEmpty, MusicError } from "./MusicNotice";
 import { activateTrack, playbackLabels, trackPlayback } from "./playback";
-import { libraryQuery, partsQuery } from "./queries";
+import { downloadsQuery, libraryQuery, partsQuery } from "./queries";
 import { enqueueMusic, trackKey, useMusicSession } from "./session";
 import { useMusicActions } from "./use-music-actions";
 
@@ -63,17 +79,91 @@ export default function TrackActions({
     "actions",
   );
   const library = useQuery({ ...libraryQuery(), enabled: open || menuOpen });
+  const downloads = useQuery({
+    ...downloadsQuery(),
+    enabled: open || menuOpen,
+  });
   const parts = useQuery({
     ...partsQuery(track.videoId),
     enabled: open && panel === "parts",
   });
   const actions = useMusicActions();
   const snapshot = useMusicSession((store) => store.snapshot);
+  const key = trackKey(track);
+  const activeDownload = useMusicDownloads((store) => store.active[key]);
+  const downloaded = findDownload(track, downloads.data);
+  const cached = isTrackCached(track, downloads.data);
+  const displayTitle = downloaded?.displayName ?? track.title;
   const playback = trackPlayback(snapshot, track);
   const favorite =
-    library.data?.favorites.some(
-      (item) => trackKey(item) === trackKey(track),
-    ) ?? false;
+    library.data?.favorites.some((item) => trackKey(item) === key) ?? false;
+
+  async function startDownload() {
+    const valid = queryScopeGuard(queryClient, "music");
+    const ok = await actions.run(async () => {
+      const result = await musicDownload(track);
+      if (result.status === "completed") {
+        if (valid()) {
+          void invalidateData(["music"]);
+          void invalidateData(["about", "usage"]);
+        }
+        toast.success(
+          result.fromCache
+            ? t({
+                message: "已从播放缓存保存到已下载",
+                comment: "已缓存歌曲点击下载后直接本地保存成功的提示",
+              })
+            : t({
+                message: "已保存到已下载",
+                comment: "歌曲下载完成的短暂提示",
+              }),
+        );
+      }
+    });
+    if (ok) setOpen(false);
+  }
+
+  const downloadPercent = activeDownload
+    ? downloadProgressPercent(activeDownload)
+    : null;
+  const downloadAction: MusicRowAction = activeDownload
+    ? {
+        label:
+          downloadPercent !== null
+            ? t({
+                message: `取消下载（${downloadPercent}%）`,
+                comment: "取消进行中的音乐下载，括号内是当前进度百分比",
+              })
+            : t({
+                message: "取消下载",
+                comment: "取消正在排队或下载中的音乐任务",
+              }),
+        icon: X,
+        run: () => void perform(() => musicDownloadCancel(key)),
+      }
+    : downloaded
+      ? {
+          label: t({
+            message: "已下载",
+            comment: "歌曲已下载到应用内的状态标识",
+          }),
+          icon: Check,
+          disabled: true,
+          run: () => {},
+        }
+      : {
+          label: cached
+            ? t({
+                message: "保存到已下载",
+                comment: "该歌曲已有完整播放缓存，可直接保存为已下载",
+              })
+            : t({
+                message: "下载",
+                comment: "将歌曲下载到应用内",
+              }),
+          icon: Download,
+          run: () => void startDownload(),
+        };
 
   async function perform(operation: () => Promise<unknown>) {
     if (await actions.run(operation)) setOpen(false);
@@ -126,6 +216,7 @@ export default function TrackActions({
       icon: Plus,
       run: () => show("playlists"),
     },
+    downloadAction,
     {
       label: t({ message: "选择歌曲", comment: "选择 B站视频的分 P 歌曲" }),
       icon: ListVideo,
@@ -200,7 +291,7 @@ export default function TrackActions({
                 ) : panel === "parts" ? (
                   <Trans comment="选择 B站视频的分 P 歌曲">选择歌曲</Trans>
                 ) : (
-                  track.title
+                  displayTitle
                 )}
               </DialogTitle>
               <DialogDescription>{track.creator}</DialogDescription>

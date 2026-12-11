@@ -1,5 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Clock3, Compass, Heart, Library, ListMusic, Plus } from "lucide-react";
+import {
+  Clock3,
+  Compass,
+  Download,
+  Heart,
+  Library,
+  ListMusic,
+  Plus,
+} from "lucide-react";
 import { useState } from "react";
 
 import type { MusicPlaylist } from "~/bindings";
@@ -67,6 +75,16 @@ export default function MusicNavigation({
         >
           <Clock3 data-icon="inline-start" />
           <Trans>最近播放</Trans>
+        </Button>
+        <Button
+          density={density}
+          aria-current={active === "downloads"}
+          variant={active === "downloads" ? "secondary" : "ghost"}
+          className="justify-start"
+          onClick={() => choose("downloads")}
+        >
+          <Download data-icon="inline-start" />
+          <Trans>已下载</Trans>
         </Button>
       </div>
       <div className="flex items-center justify-between gap-2 px-4 pt-2 md:px-3 md:pt-4">

@@ -9,12 +9,18 @@ import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 
+import DownloadsPanel from "./DownloadsPanel";
 import LibraryPanel from "./LibraryPanel";
 import MusicHighlights from "./MusicHighlights";
 import MusicNavigation from "./MusicNavigation";
 import { MusicEmpty, MusicError } from "./MusicNotice";
 import MusicSearch from "./MusicSearch";
-import { libraryQuery, recommendationsQuery, searchQuery } from "./queries";
+import {
+  downloadsQuery,
+  libraryQuery,
+  recommendationsQuery,
+  searchQuery,
+} from "./queries";
 import { enqueueMusic, uniqueTracks, useMusicSession } from "./session";
 import TrackList from "./TrackList";
 import { useMusicActions } from "./use-music-actions";
@@ -29,6 +35,7 @@ export default function MusicPage() {
     (entry) => entry.id === snapshot.currentId,
   )?.track;
   const library = useQuery(libraryQuery());
+  const downloads = useQuery(downloadsQuery());
   const discovery = !keyword && section === "discover";
   const recommended = useQuery({
     ...recommendationsQuery(null),
@@ -48,6 +55,9 @@ export default function MusicPage() {
       ? (search.data?.pages.flatMap((page) => page.tracks) ?? [])
       : (recommended.data?.tracks ?? []),
   );
+  const searchRemoteError = keyword
+    ? (search.data?.pages[0]?.remoteError ?? null)
+    : null;
   const reading = keyword ? search : recommended;
   const active = keyword ? "" : section;
   const navigation = {
@@ -126,9 +136,10 @@ export default function MusicPage() {
                   ) : null}
                 </div>
               </div>
-              {reading.error && !search.isFetchNextPageError ? (
+              {(reading.error && !search.isFetchNextPageError) ||
+              searchRemoteError ? (
                 <MusicError
-                  error={reading.error}
+                  error={reading.error ?? searchRemoteError}
                   busy={reading.isFetching}
                   retry={() => void reading.refetch()}
                 />
@@ -187,6 +198,8 @@ export default function MusicPage() {
                 <MusicEmpty search={!!keyword} />
               ) : null}
             </>
+          ) : section === "downloads" ? (
+            <DownloadsPanel read={downloads} />
           ) : (
             <LibraryPanel
               key={section}

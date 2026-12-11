@@ -175,6 +175,11 @@ export const commands = {
 	musicParts: (videoId: string) => typedError<MusicTrack[], AppError>(__TAURI_INVOKE("music_parts", { videoId })),
 	musicLibrary: () => typedError<MusicLibrary, AppError>(__TAURI_INVOKE("music_library")),
 	musicLibraryUpdate: (action: MusicLibraryAction) => typedError<MusicLibrary, AppError>(__TAURI_INVOKE("music_library_update", { action })),
+	musicDownloads: () => typedError<MusicDownloadsSnapshot, AppError>(__TAURI_INVOKE("music_downloads")),
+	musicDownload: (track: MusicTrack) => typedError<MusicDownloadResult, AppError>(__TAURI_INVOKE("music_download", { track })),
+	musicDownloadCancel: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_cancel", { key })),
+	musicDownloadRename: (key: string, name: string) => typedError<MusicDownload, AppError>(__TAURI_INVOKE("music_download_rename", { key, name })),
+	musicDownloadDelete: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_delete", { key })),
 	musicSnapshot: () => __TAURI_INVOKE<MusicSnapshot>("music_snapshot"),
 	musicControl: (action: MusicAction) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_control", { action })),
 	musicEnqueue: (tracks: MusicTrack[], mode: MusicEnqueueMode) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_enqueue", { tracks, mode })),
@@ -715,7 +720,7 @@ export type AppDataClearResult = {
 	preserved: string[],
 };
 
-export type AppDataModule = "music" | "vault" | "hosts" | "todo" | "poetry" | "activityLogs" | "translationModels" | "cache";
+export type AppDataModule = "music" | "musicCache" | "vault" | "hosts" | "todo" | "poetry" | "activityLogs" | "translationModels" | "cache";
 
 export type AppDataResetFailure = {
 	step: AppDataResetStep,
@@ -737,10 +742,14 @@ export type AppDataResetResult = {
 	preserved: string[],
 };
 
-export type AppDataResetStep = "poetry" | "credentials" | "translation";
+export type AppDataResetStep = "poetry" | "credentials" | "translation" | "music";
 
 export type AppDataUsage = {
 	musicBytes: number,
+	// Downloaded music audio files stored inside the app data directory.
+	musicDownloadsBytes: number,
+	// Recently played music cache files (up to 50 tracks).
+	musicCacheBytes: number,
 	vaultBytes: number,
 	hostsBytes: number,
 	todoBytes: number,
@@ -1184,6 +1193,39 @@ export type ModuleGrant = {
 
 export type MusicAction = { type: "play" } | { type: "pause" } | { type: "stop" } | { type: "next" } | { type: "previous" } | { type: "seek"; value: number } | { type: "volume"; value: number } | { type: "mode"; value: MusicMode } | { type: "jump"; value: string } | { type: "remove"; value: string } | { type: "reorder"; value: string[] } | { type: "clear" };
 
+export type MusicDownload = {
+	track: MusicTrack,
+	displayName: string,
+	sizeBytes: number,
+	downloadedAt: number,
+	updatedAt: number,
+};
+
+export type MusicDownloadEvent = {
+	key: string,
+	track: MusicTrack,
+	status: MusicDownloadStatus,
+	downloadedBytes: number,
+	totalBytes: number | null,
+	error: AppError | null,
+};
+
+export type MusicDownloadResult = {
+	status: MusicDownloadStatus,
+	fromCache: boolean,
+	download: MusicDownload | null,
+};
+
+export type MusicDownloadStatus = "queued" | "downloading" | "completed" | "failed" | "cancelled";
+
+export type MusicDownloadsSnapshot = {
+	downloads: MusicDownload[],
+	cachedKeys: string[],
+	cacheCount: number,
+	cacheBytes: number,
+	downloadsBytes: number,
+};
+
 export type MusicEnqueueMode = "play" | "next" | "append" | "replace";
 
 export type MusicHistory = {
@@ -1206,6 +1248,7 @@ export type MusicPage = {
 	tracks: MusicTrack[],
 	page: number,
 	hasMore: boolean,
+	remoteError?: AppError | null,
 };
 
 export type MusicPlaylist = {

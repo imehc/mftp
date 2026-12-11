@@ -91,6 +91,7 @@ impl Storage {
                 AppDataResetStep::Poetry,
                 AppDataResetStep::Credentials,
                 AppDataResetStep::Translation,
+                AppDataResetStep::Music,
             ],
         };
         tx.execute(

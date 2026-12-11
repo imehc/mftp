@@ -27,7 +27,7 @@ fn participants_for(module: AppDataModule) -> &'static [&'static str] {
         AppDataModule::Todo => &[participants::MCP],
         #[cfg(mobile)]
         AppDataModule::Todo => &[],
-        AppDataModule::Vault | AppDataModule::Cache => &[],
+        AppDataModule::Vault | AppDataModule::Cache | AppDataModule::MusicCache => &[],
     }
 }
 
@@ -92,6 +92,22 @@ pub async fn app_data_clear(
                 let before = storage.app_data_usage();
                 let count = storage.clear_cache()?;
                 Ok(storage.data_clear_result(AppDataModule::Cache, count, before, Vec::new()))
+            })
+            .await?
+        }
+        AppDataModule::MusicCache => {
+            let music = state.music.clone();
+            run_blocking(move || {
+                let _maintenance = maintenance;
+                let _ssh_maintenance = ssh_maintenance;
+                let before = storage.app_data_usage();
+                let count = music.clear_cache(&storage)?;
+                Ok(storage.data_clear_result(
+                    AppDataModule::MusicCache,
+                    count,
+                    before,
+                    Vec::new(),
+                ))
             })
             .await?
         }

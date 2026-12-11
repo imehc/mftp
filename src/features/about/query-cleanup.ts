@@ -4,6 +4,7 @@ import type { AppDataModule } from "~/types";
 const scopes: Record<AppDataModule, string[]> = {
   vault: ["vault"],
   music: ["music"],
+  musicCache: ["music"],
   hosts: ["hosts", "ssh-keys"],
   todo: ["todo"],
   poetry: ["poetry"],

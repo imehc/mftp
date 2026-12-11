@@ -24,6 +24,7 @@ class MusicTrack {
 class MusicStream {
     var url = ""
     var backups: List<String> = emptyList()
+    var localPath: String? = null
 }
 
 @InvokeArg

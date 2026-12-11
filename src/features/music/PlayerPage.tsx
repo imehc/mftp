@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import type { AppError } from "~/bindings";
@@ -7,9 +8,11 @@ import { Spinner } from "~/components/ui/spinner";
 import { toIpcError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
+import { resolveTrackTitle } from "./download-store";
 import MusicArtwork from "./MusicArtwork";
 import { MusicEmpty, MusicError } from "./MusicNotice";
 import PlayerControls from "./PlayerControls";
+import { downloadsQuery } from "./queries";
 import QueuePanel from "./QueuePanel";
 import { controlMusic, refreshSession, useMusicSession } from "./session";
 import TrackActions from "./TrackActions";
@@ -21,6 +24,8 @@ export default function PlayerPage() {
   const track = state.queue.find(
     (entry) => entry.id === state.currentId,
   )?.track;
+  const downloads = useQuery({ ...downloadsQuery(), enabled: !!track });
+  const title = track ? resolveTrackTitle(track, downloads.data) : "";
   const [error, setError] = useState<AppError | null>(null);
   const [loading, setLoading] = useState(true);
   const desktop = useDesktopLayout();
@@ -94,7 +99,7 @@ export default function PlayerPage() {
               <div className="flex w-full items-center gap-1">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <h1 className="line-clamp-2 text-xl leading-tight font-semibold wrap-anywhere md:text-base">
-                    {track.title}
+                    {title}
                   </h1>
                   <p className="text-muted-foreground truncate text-sm">
                     {track.creator}

@@ -2,6 +2,7 @@ import { infiniteQueryOptions } from "@tanstack/react-query";
 
 import { toIpcError } from "~/lib/errors";
 import {
+  musicDownloads,
   musicLibrary,
   musicParts,
   musicRecommendations,
@@ -10,6 +11,8 @@ import {
 import { ipcQuery } from "~/lib/query-client";
 
 export const libraryQuery = () => ipcQuery(["music", "library"], musicLibrary);
+export const downloadsQuery = () =>
+  ipcQuery(["music", "downloads"], musicDownloads);
 export const recommendationsQuery = (videoId: string | null) =>
   ipcQuery(["music", "recommendations", "bilibili", videoId], () =>
     musicRecommendations(videoId),

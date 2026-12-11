@@ -1,9 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 
 import type { MusicTrack } from "~/bindings";
 
+import { resolveTrackTitle } from "./download-store";
 import MusicArtwork from "./MusicArtwork";
+import { downloadsQuery } from "./queries";
 import { enqueueMusic, trackKey } from "./session";
 import { useMusicActions } from "./use-music-actions";
 
@@ -16,12 +19,13 @@ export default function MusicHighlights({
 }) {
   const { t } = useLingui();
   const actions = useMusicActions();
+  const downloads = useQuery(downloadsQuery());
 
   function covers(items: MusicTrack[]) {
     return (
       <div className="grid grid-cols-3 gap-x-3 gap-y-4 xl:grid-cols-6">
         {items.slice(0, 6).map((track) => {
-          const title = track.title;
+          const title = resolveTrackTitle(track, downloads.data);
           return (
             <button
               key={trackKey(track)}
@@ -42,7 +46,7 @@ export default function MusicHighlights({
                 <MusicArtwork url={track.artworkUrl} />
               </span>
               <span className="line-clamp-2 text-sm font-medium group-hover:underline">
-                {track.title}
+                {title}
               </span>
               <span className="text-muted-foreground w-full truncate text-xs">
                 {track.creator}

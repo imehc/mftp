@@ -11,6 +11,8 @@ use crate::{
 use parking_lot::Mutex;
 use rodio::{Decoder, OutputStream, OutputStreamBuilder, Sink, Source};
 use std::{
+    fs::File,
+    io::{self, BufReader, Read, Seek, SeekFrom},
     sync::{
         atomic::{AtomicU32, AtomicU64, Ordering},
         mpsc::{self, Receiver, SyncSender},
@@ -19,6 +21,41 @@ use std::{
     thread::JoinHandle,
     time::{Duration, Instant},
 };
+
+enum AudioSource {
+    Remote(RangeReader),
+    Local {
+        reader: BufReader<File>,
+        length: u64,
+    },
+}
+
+impl AudioSource {
+    fn length(&self) -> u64 {
+        match self {
+            Self::Remote(reader) => reader.length(),
+            Self::Local { length, .. } => *length,
+        }
+    }
+}
+
+impl Read for AudioSource {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        match self {
+            Self::Remote(reader) => reader.read(buf),
+            Self::Local { reader, .. } => reader.read(buf),
+        }
+    }
+}
+
+impl Seek for AudioSource {
+    fn seek(&mut self, pos: SeekFrom) -> io::Result<u64> {
+        match self {
+            Self::Remote(reader) => reader.seek(pos),
+            Self::Local { reader, .. } => reader.seek(pos),
+        }
+    }
+}
 
 enum Command {
     Load(u32, MusicTrack, MusicStream, f64, f32, bool),
@@ -151,7 +188,7 @@ impl Drop for Player {
 struct Active {
     generation: u32,
     track: MusicTrack,
-    decoder: Decoder<RangeReader>,
+    decoder: Decoder<AudioSource>,
     sink: Arc<Sink>,
     _output: OutputStream,
     _lease: OperationLease,
@@ -240,14 +277,29 @@ fn run(
                 active = None;
                 let result = (|| -> AppResult<Active> {
                     let lease = operations.begin()?;
-                    let urls = std::iter::once(stream.url).chain(stream.backups).collect();
-                    let reader = RangeReader::new(
-                        urls,
-                        generation,
-                        current.clone(),
-                        diagnostics.clone(),
-                        activity.clone(),
-                    )?;
+                    let reader = if let Some(path) = stream.local_path.as_deref() {
+                        let file = File::open(path)?;
+                        let length = file.metadata()?.len();
+                        if length == 0 {
+                            return Err(AppError::external(
+                                "music:player",
+                                "Local audio file is empty",
+                            ));
+                        }
+                        AudioSource::Local {
+                            reader: BufReader::new(file),
+                            length,
+                        }
+                    } else {
+                        let urls = std::iter::once(stream.url).chain(stream.backups).collect();
+                        AudioSource::Remote(RangeReader::new(
+                            urls,
+                            generation,
+                            current.clone(),
+                            diagnostics.clone(),
+                            activity.clone(),
+                        )?)
+                    };
                     let length = reader.length();
                     let mut decoder = Decoder::builder()
                         .with_data(reader)

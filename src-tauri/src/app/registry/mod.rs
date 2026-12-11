@@ -215,9 +215,12 @@ macro_rules! common_modules {
             "music" => {
                 commands: [music::commands::music_search, music::commands::music_recommendations,
                     music::commands::music_parts, music::commands::music_library,
-                    music::commands::music_library_update, music::commands::music_snapshot,
+                    music::commands::music_library_update, music::commands::music_downloads,
+                    music::commands::music_download, music::commands::music_download_cancel,
+                    music::commands::music_download_rename, music::commands::music_download_delete,
+                    music::commands::music_snapshot,
                     music::commands::music_control, music::commands::music_enqueue],
-                types: [music::model::MusicProgress],
+                types: [music::model::MusicProgress, music::model::MusicDownloadEvent],
             },
             "poetry" => {
                 commands: [

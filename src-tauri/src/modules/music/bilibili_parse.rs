@@ -143,6 +143,7 @@ pub(super) fn stream(data: &Value) -> AppResult<MusicStream> {
             .as_str()
             .or_else(|| base["index_range"].as_str())
             .map(str::to_owned),
+        local_path: None,
     })
 }
 

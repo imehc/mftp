@@ -1,5 +1,7 @@
 use super::{
+    assets_repo::LocalAudioKind,
     bilibili::Bilibili,
+    downloader::{MusicAssetCoordinator, DOWNLOAD_EVENT},
     invalid,
     model::*,
     repository::{reorder, MusicRepository},
@@ -42,7 +44,12 @@ enum Message {
         OperationLease,
     ),
     NativeWake,
-    Resolved(u32, AppResult<(MusicTrack, MusicStream)>, OperationLease),
+    Resolved(
+        u32,
+        AppResult<(MusicTrack, MusicStream, Option<LocalAudioKind>)>,
+        OperationLease,
+    ),
+    ReleaseLocalPlayback(Option<String>, mpsc::SyncSender<()>),
     Shutdown,
 }
 
@@ -52,6 +59,7 @@ pub(crate) struct MusicService {
     tx: Option<SyncSender<Message>>,
     worker: Mutex<Option<JoinHandle<()>>>,
     operations: Option<Arc<Operations>>,
+    assets: Option<Arc<MusicAssetCoordinator>>,
 }
 
 impl MusicService {
@@ -68,13 +76,37 @@ impl MusicService {
             repository.restore()?
         };
         let state = Arc::new(Mutex::new(snapshot));
+        let activity_shared = Arc::new(StorageActivityLog(storage.clone()));
+        let assets = MusicAssetCoordinator::install(
+            storage.clone(),
+            operations.clone(),
+            diagnostics.clone(),
+            activity_shared.clone(),
+            {
+                let app = app.clone();
+                Arc::new(move |event| {
+                    let _ = app.emit(DOWNLOAD_EVENT, &event);
+                })
+            },
+            {
+                let app = app.clone();
+                Arc::new(move || {
+                    let _ = app.emit(LIBRARY_EVENT, ());
+                })
+            },
+        )?;
         let (tx, rx) = mpsc::sync_channel(64);
-        let (sender, shared, app, ops) =
-            (tx.clone(), state.clone(), app.clone(), operations.clone());
+        let (sender, shared, app, ops, assets_worker) = (
+            tx.clone(),
+            state.clone(),
+            app.clone(),
+            operations.clone(),
+            assets.clone(),
+        );
         let worker = std::thread::Builder::new()
             .name("music-session".into())
             .spawn(move || {
-                let activity = Arc::new(StorageActivityLog(storage));
+                let activity = activity_shared;
                 let source = match Bilibili::new(diagnostics.clone(), activity.clone()) {
                     Ok(source) => source,
                     Err(error) => {
@@ -97,6 +129,7 @@ impl MusicService {
                     tx: sender,
                     repository,
                     source,
+                    assets: assets_worker,
                     operations: ops,
                     diagnostics,
                     activity,
@@ -113,6 +146,8 @@ impl MusicService {
                     retried: false,
                     saved: Instant::now(),
                     playback_lease: None,
+                    current_local_kind: None,
+                    current_stream: None,
                 };
                 worker.run(rx);
             })?;
@@ -121,6 +156,7 @@ impl MusicService {
             tx: Some(tx),
             worker: Mutex::new(Some(worker)),
             operations: Some(operations),
+            assets: Some(assets),
         }))
     }
 
@@ -129,7 +165,38 @@ impl MusicService {
     }
 
     pub(crate) fn is_busy(&self) -> AppResult<bool> {
-        Ok(!self.state.lock().queue.is_empty())
+        Ok(!self.state.lock().queue.is_empty()
+            || self.assets.as_ref().is_some_and(|a| a.is_busy()))
+    }
+
+    pub(crate) fn assets(&self) -> AppResult<Arc<MusicAssetCoordinator>> {
+        self.assets.clone().ok_or_else(unavailable)
+    }
+
+    pub(crate) fn clear_cache(&self, storage: &Storage) -> AppResult<u32> {
+        if let Some(assets) = &self.assets {
+            assets.clear_cache(|| self.release_local_playback(None))
+        } else {
+            storage.clear_music_cache()
+        }
+    }
+
+    pub(crate) fn delete_download(&self, key: &str) -> AppResult<()> {
+        let assets = self.assets()?;
+        assets.delete_download(key, || self.release_local_playback(Some(key.to_owned())))
+    }
+
+    fn release_local_playback(&self, download_key: Option<String>) {
+        let Some(tx) = &self.tx else {
+            return;
+        };
+        let (reply_tx, reply_rx) = mpsc::sync_channel(1);
+        if tx
+            .send(Message::ReleaseLocalPlayback(download_key, reply_tx))
+            .is_ok()
+        {
+            let _ = reply_rx.recv_timeout(Duration::from_secs(2));
+        }
     }
 
     async fn request(&self, work: Work) -> AppResult<MusicSnapshot> {
@@ -156,6 +223,9 @@ impl MusicService {
     }
 
     pub(crate) fn shutdown(&self) {
+        if let Some(assets) = &self.assets {
+            assets.shutdown();
+        }
         if let Some(tx) = &self.tx {
             let _ = tx.send(Message::Shutdown);
         }
@@ -177,6 +247,7 @@ struct Worker {
     tx: SyncSender<Message>,
     repository: MusicRepository,
     source: Bilibili,
+    assets: Arc<MusicAssetCoordinator>,
     operations: Arc<Operations>,
     diagnostics: Arc<Diagnostics>,
     activity: Arc<StorageActivityLog>,
@@ -193,6 +264,8 @@ struct Worker {
     retried: bool,
     saved: Instant,
     playback_lease: Option<OperationLease>,
+    current_local_kind: Option<LocalAudioKind>,
+    current_stream: Option<(String, MusicStream)>,
 }
 
 impl Worker {
@@ -218,13 +291,17 @@ impl Worker {
                     }
                     if generation == self.generation {
                         let mut state = self.state.lock().clone();
-                        match result
-                            .and_then(|(track, stream)| self.load(&mut state, track, stream))
-                        {
+                        match result.and_then(|(track, stream, local_kind)| {
+                            self.load(&mut state, track, stream, local_kind)
+                        }) {
                             Ok(()) => self.publish(state),
                             Err(error) => self.fail(error),
                         }
                     }
+                }
+                Message::ReleaseLocalPlayback(download_key, reply) => {
+                    self.release_local(download_key.as_deref());
+                    let _ = reply.send(());
                 }
                 Message::NativeWake => {}
             }
@@ -277,6 +354,8 @@ impl Worker {
         self.loaded = false;
         self.counted = false;
         self.retried = false;
+        self.current_local_kind = None;
+        self.current_stream = None;
         self.initial_position = state.position;
         state.error = None;
         state.status = if self.playing {
@@ -285,71 +364,6 @@ impl Worker {
             MusicStatus::Paused
         };
         self.pending = state.current_id.is_some() && self.playing;
-        Ok(())
-    }
-
-    fn resolve(&mut self) -> AppResult<()> {
-        let state = self.state.lock();
-        let Some(entry) = state
-            .queue
-            .iter()
-            .find(|e| Some(&e.id) == state.current_id.as_ref())
-        else {
-            return Ok(());
-        };
-        let (track, source, tx, generation, lease) = (
-            entry.track.clone(),
-            self.source.clone(),
-            self.tx.clone(),
-            self.generation,
-            self.operations.begin()?,
-        );
-        self.resolver = Some(
-            std::thread::Builder::new()
-                .name("music-resolve".into())
-                .spawn(move || {
-                    let result = source.resolve(&track);
-                    let _ = tx.send(Message::Resolved(generation, result, lease));
-                })?,
-        );
-        Ok(())
-    }
-
-    fn load(
-        &mut self,
-        state: &mut MusicSnapshot,
-        track: MusicTrack,
-        stream: MusicStream,
-    ) -> AppResult<()> {
-        if self.player.is_none() {
-            self.player = Some(Player::new(
-                &self.app,
-                self.listener.clone(),
-                self.operations.clone(),
-                self.diagnostics.clone(),
-                self.activity.clone(),
-            )?);
-        }
-        if let Some(entry) = state
-            .queue
-            .iter_mut()
-            .find(|e| Some(&e.id) == state.current_id.as_ref())
-        {
-            entry.track = track.clone();
-        }
-        state.duration = track.duration_seconds;
-        self.playback_lease = Some(self.operations.begin()?);
-        if let Some(player) = &mut self.player {
-            player.load(
-                self.generation,
-                track,
-                stream,
-                state.position,
-                state.volume,
-                self.playing,
-            )?;
-        }
-        self.loaded = true;
         Ok(())
     }
 
@@ -407,6 +421,14 @@ impl Worker {
                         if let Err(error) = self.repository.played(entry.track.clone()) {
                             state.error = Some(error);
                         }
+                        if self.current_local_kind.is_none() {
+                            let prefetched = self
+                                .current_stream
+                                .as_ref()
+                                .filter(|(key, _)| *key == entry.track.key())
+                                .map(|(_, stream)| stream.clone());
+                            self.assets.enqueue_cache(entry.track.clone(), prefetched);
+                        }
                         let _ = self.app.emit(LIBRARY_EVENT, ());
                     }
                 }
@@ -428,8 +450,23 @@ impl Worker {
             }
             "error" => {
                 if !self.retried && self.playing {
+                    if self.current_local_kind == Some(LocalAudioKind::Cache) {
+                        if let Some(entry) = state
+                            .queue
+                            .iter()
+                            .find(|e| Some(&e.id) == state.current_id.as_ref())
+                        {
+                            if let Ok(Some(path)) =
+                                self.assets.repo().remove_cache_entry(&entry.track.key())
+                            {
+                                let _ = std::fs::remove_file(path);
+                            }
+                        }
+                    }
                     self.retried = true;
                     self.loaded = false;
+                    self.current_local_kind = None;
+                    self.current_stream = None;
                     self.generation = self.generation.wrapping_add(1);
                     self.pending = true;
                     if let Some(p) = &mut self.player {
@@ -491,41 +528,7 @@ impl Worker {
     }
 }
 
-fn current_index(state: &MusicSnapshot) -> Option<usize> {
-    state
-        .queue
-        .iter()
-        .position(|e| Some(&e.id) == state.current_id.as_ref())
-}
-
-pub(crate) fn next_index(state: &MusicSnapshot, previous: bool, automatic: bool) -> Option<usize> {
-    let current = current_index(state)?;
-    let length = state.queue.len();
-    if automatic && state.mode == MusicMode::RepeatOne {
-        return Some(current);
-    }
-    if state.mode == MusicMode::Shuffle && length > 1 {
-        let bytes = uuid::Uuid::new_v4();
-        let random = usize::from(bytes.as_bytes()[0]) * 256 + usize::from(bytes.as_bytes()[1]);
-        return Some((current + 1 + random % (length - 1)) % length);
-    }
-    if previous {
-        return Some(if current > 0 {
-            current - 1
-        } else if state.mode == MusicMode::Loop {
-            length - 1
-        } else {
-            0
-        });
-    }
-    if current + 1 < length {
-        Some(current + 1)
-    } else if state.mode == MusicMode::Loop {
-        Some(0)
-    } else {
-        None
-    }
-}
+pub(crate) use actions::next_index;
 
 #[cfg(test)]
 #[path = "service_tests.rs"]

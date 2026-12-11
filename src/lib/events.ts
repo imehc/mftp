@@ -119,6 +119,7 @@ export async function listenMusic(
   receive: (snapshot: import("~/bindings").MusicSnapshot) => void,
   progress: (event: import("~/bindings").MusicProgress) => void,
   library: () => void,
+  download?: (event: import("~/bindings").MusicDownloadEvent) => void,
 ) {
   const { listen } = await import("@tauri-apps/api/event");
   const listeners: (() => void)[] = [];
@@ -136,6 +137,14 @@ export async function listenMusic(
       ),
     );
     listeners.push(await listen("music://library", library));
+    if (download) {
+      listeners.push(
+        await listen<import("~/bindings").MusicDownloadEvent>(
+          "music://download",
+          (event) => download(event.payload),
+        ),
+      );
+    }
     return () => listeners.forEach((unlisten) => unlisten());
   } catch (error) {
     listeners.forEach((unlisten) => unlisten());

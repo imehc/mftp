@@ -18,6 +18,7 @@ import { UpdateSettingsEntry } from "~/features/updater/integration";
 import { isDesktopPlatform } from "~/lib/platform";
 
 import AppearanceSettings from "./AppearanceSettings";
+import MusicCacheSetting from "./MusicCacheSetting";
 import { SettingsEntry, SettingsGroup } from "./SettingsEntry";
 import TransferSetting from "./TransferSetting";
 
@@ -61,6 +62,7 @@ export default function SettingsOverview({ onAi }: { onAi: () => void }) {
           }
         />
         <TransferSetting />
+        <MusicCacheSetting />
         <DesktopAutostartSettings />
       </SettingsGroup>
       <SettingsGroup title={t`应用`}>

@@ -11,7 +11,7 @@ impl Storage {
         // means a caller bypassed that routing.
         if matches!(
             module,
-            AppDataModule::TranslationModels | AppDataModule::Cache
+            AppDataModule::TranslationModels | AppDataModule::Cache | AppDataModule::MusicCache
         ) {
             return Err(AppError::custom(
                 CustomErrorCode::AppDataModuleSeparateStore,
@@ -23,7 +23,11 @@ impl Storage {
         let mut conn = self.conn()?;
         let tx = conn.transaction()?;
         let changed = match module {
-            AppDataModule::Music => tx.execute("DELETE FROM music_data", [])?,
+            AppDataModule::Music => {
+                tx.execute("DELETE FROM music_data", [])?
+                    + tx.execute("DELETE FROM music_downloads", [])?
+                    + tx.execute("DELETE FROM music_cache", [])?
+            }
             AppDataModule::Vault => tx.execute("DELETE FROM vault_entries", [])?,
             AppDataModule::Hosts => {
                 tx.execute("DELETE FROM hosts", [])? + tx.execute("DELETE FROM ssh_keys", [])?
@@ -33,7 +37,10 @@ impl Storage {
                 tx.execute("DELETE FROM todo_items", [])?
             }
             AppDataModule::ActivityLogs => return self.clear_activity_logs(None),
-            AppDataModule::Poetry | AppDataModule::TranslationModels | AppDataModule::Cache => {
+            AppDataModule::Poetry
+            | AppDataModule::TranslationModels
+            | AppDataModule::Cache
+            | AppDataModule::MusicCache => {
                 // The entry layer routes poetry clears to its own database and
                 // file-backed modules to filesystem deletes; reaching here means
                 // a caller bypassed that routing.
@@ -43,6 +50,9 @@ impl Storage {
             }
         };
         tx.commit()?;
+        if module == AppDataModule::Music {
+            self.clear_music_files()?;
+        }
         Ok(changed as u32)
     }
 
@@ -55,6 +65,24 @@ impl Storage {
         }
         fs::remove_dir_all(temp)?;
         Ok(1)
+    }
+
+    /// Removes only recently played music cache entries and files, never touching
+    /// downloaded tracks, playlists, favorites or playback history.
+    pub fn clear_music_cache(&self) -> AppResult<u32> {
+        let mut conn = self.conn()?;
+        let tx = conn.transaction()?;
+        let rows = tx.execute("DELETE FROM music_cache", [])? as u32;
+        tx.commit()?;
+        let files = crate::modules::music::assets::MusicAssetPaths::new(self.root.clone())
+            .clear_cache_dir()?;
+        Ok(rows.max(files))
+    }
+
+    /// Removes all in-app music audio files (`downloads/` and `cache/`).
+    pub fn clear_music_files(&self) -> AppResult<()> {
+        crate::modules::music::assets::MusicAssetPaths::new(self.root.clone())
+            .clear_all_music_files()
     }
 
     pub fn clear_poetry_database(&self) -> AppResult<()> {
@@ -92,6 +120,8 @@ impl Storage {
         ];
         let mut changed = tx.execute("DELETE FROM translation_history", [])?;
         changed += tx.execute("DELETE FROM music_data", [])?;
+        changed += tx.execute("DELETE FROM music_downloads", [])?;
+        changed += tx.execute("DELETE FROM music_cache", [])?;
         tx.execute("UPDATE translation_preferences SET chinese='en',english='zh-CN',save=1,generation=generation+1 WHERE id=1", [])?;
         #[cfg(desktop)]
         {
