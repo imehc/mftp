@@ -77,6 +77,24 @@ export function useBackup() {
     });
   }
 
+  function toggleAll() {
+    if (selected.size === available.length) {
+      setSelected(new Set());
+    } else {
+      setSelected(new Set(available.map((section) => section.id)));
+    }
+  }
+
+  function clearFile() {
+    if (working.current) return;
+    pickGeneration.current++;
+    setPicking(false);
+    setFile(null);
+    setImportPassword("");
+    setReport(null);
+    setError(null);
+  }
+
   const passwordInvalid =
     encrypted && (!password || password !== confirmPassword);
 
@@ -191,6 +209,8 @@ export function useBackup() {
     changeTab,
     selected,
     toggle,
+    toggleAll,
+    clearFile,
     encrypted,
     setEncrypted,
     password,

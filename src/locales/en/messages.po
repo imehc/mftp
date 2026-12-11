@@ -17,10 +17,8 @@ msgstr ""
 #. 翻译输入文本的字符数
 #. placeholder {0}: input.length
 #. placeholder {0}: output.length
-#. placeholder {0}: value.length
-#: src/features/crypto/CryptoTextPanel.tsx:30
-#: src/features/translation/TranslationTool.tsx:209
-#: src/features/translation/TranslationTool.tsx:266
+#: src/features/translation/TranslationTool.tsx:220
+#: src/features/translation/TranslationTool.tsx:277
 msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# character} other {# characters}}"
 
@@ -80,12 +78,12 @@ msgstr "{action}: {title}"
 msgid "{ballName}，{points} 分"
 msgstr "{ballName}, {points} pts"
 
-#: src/features/formatter/FormatterTool.tsx:171
+#: src/features/formatter/FormatterTool.tsx:214
 msgid "{characterCount, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{characterCount, plural, one {# character} other {# characters}}"
 
 #. 客户端授权总数，不是模块工具数量
-#: src/features/mcp/McpCredentialsTable.tsx:51
+#: src/features/mcp/McpCredentialsTable.tsx:58
 msgid "{clientCount} 个客户端"
 msgstr "{clientCount} clients"
 
@@ -148,7 +146,7 @@ msgstr "{failed} failed"
 #. 设置页音乐播放缓存当前占用大小与曲目数量
 #. 设置页音乐播放缓存当前占用大小与曲目数量
 #: src/features/settings/MusicCacheSetting.tsx:45
-#: src/features/settings/MusicCacheSetting.tsx:150
+#: src/features/settings/MusicCacheSetting.tsx:148
 msgid "{formattedBytes} · {count} 首"
 msgstr "{formattedBytes} · {count} songs"
 
@@ -193,7 +191,7 @@ msgstr "{incomingLabel} Name"
 msgid "{languageLabel2} 格式有效"
 msgstr "{languageLabel2} format valid"
 
-#: src/features/formatter/FormatterTool.tsx:165
+#: src/features/formatter/FormatterTool.tsx:208
 msgid "{lineCount, plural, one {# 行} other {# 行}}"
 msgstr "{lineCount, plural, one {# line} other {# lines}}"
 
@@ -277,7 +275,7 @@ msgstr "{offender} has missed four consecutive times from the restored position.
 msgid "{offender}犯规：{reason}"
 msgstr "Foul by {offender}: {reason}"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:79
+#: src/features/lan-transfer/LanServiceCard.tsx:54
 msgid "{onlineConnections} 个在线连接"
 msgstr "{onlineConnections} active connections"
 
@@ -406,6 +404,10 @@ msgstr "{points} pts"
 msgid "{proposer} 提议僵持重摆，由 {decisionSeat} 决定是否接受。接受后由本局原开球者开球。"
 msgstr "Re-rack proposed by {proposer}. Decision for {decisionSeat}: accept or continue the rack. If accepted, the original breaker breaks again."
 
+#: src/features/ai-configuration/ProviderDetails.tsx:66
+msgid "{providerName} · 模型与密钥"
+msgstr "{providerName} · Models & Keys"
+
 #: src/features/games/billiards/BilliardsInfo.tsx:43
 msgid "{redCount, plural, one {剩余 # 颗红球} other {剩余 # 颗红球}}"
 msgstr "{redCount, plural, one {# red left} other {# reds left}}"
@@ -492,8 +494,8 @@ msgstr "{side} {pieceName}"
 msgid "{sideNameValue} 获胜"
 msgstr "{sideNameValue} wins"
 
-#: src/features/formatter/FormatterTool.tsx:148
-#: src/features/formatter/FormatterTool.tsx:151
+#: src/features/formatter/FormatterTool.tsx:156
+#: src/features/formatter/FormatterTool.tsx:159
 msgid "{spaces, plural, one {# 空格} other {# 空格}}"
 msgstr "{spaces, plural, one {# space} other {# spaces}}"
 
@@ -577,6 +579,7 @@ msgstr "9-ball re-spotted"
 #. 本机 AI agent 历史对话工具的名称
 #: src/features/agent-sessions/AgentSessionsTool.tsx:31
 #: src/features/home/entries.tsx:71
+#: src/features/navigation/NavigationRail.desktop.tsx:89
 msgid "Agent 会话"
 msgstr "Agent sessions"
 
@@ -614,17 +617,14 @@ msgstr "The AI database is newer than this app. Please update the app."
 #: src/features/logs/log-labels.ts:130
 #: src/features/logs/use-activity-logs.ts:35
 #: src/features/settings/SettingsOverview.tsx:34
-#: src/features/settings/SettingsPage.tsx:51
+#: src/features/settings/SettingsPage.tsx:83
+#: src/features/settings/SettingsPage.tsx:127
 msgid "AI 服务"
 msgstr "AI Service"
 
 #: src/lib/errors/messages.ts:199
 msgid "AI 服务名称须为 1–80 个字符，且不能包含控制字符"
 msgstr "AI service names must contain 1–80 characters and no control characters."
-
-#: src/features/ai-configuration/ProviderNavigation.desktop.tsx:19
-msgid "AI 服务地址"
-msgstr "AI service addresses"
 
 #. 404；自建网关常见于地址少了 /v1。
 #: src/lib/errors/ai-provider.ts:28
@@ -664,7 +664,7 @@ msgstr "The AI service returned an HTTP error. Check the service configuration."
 msgid "AI 服务返回内容超出大小限制"
 msgstr "The AI service response exceeds the size limit"
 
-#: src/features/command-palette/CommandPalette.tsx:176
+#: src/features/command-palette/CommandPalette.tsx:161
 msgid "AI 服务配置"
 msgstr "AI Providers"
 
@@ -802,7 +802,7 @@ msgstr "IP address"
 msgid "IP:端口 直连"
 msgstr "IP:port direct"
 
-#: src/features/mcp/McpCredentialsTable.tsx:68
+#: src/features/mcp/McpCredentialsTable.tsx:77
 msgid "MCP 客户端授权列表"
 msgstr "MCP client permissions"
 
@@ -817,14 +817,13 @@ msgstr "MCP authorization was revoked or is unavailable. Check your credential."
 
 #. 本地数据维护被 MCP 工具的编辑草稿或在途操作阻止时显示的任务名称。
 #: src/features/mcp/integration.tsx:17
-#: src/features/navigation/NavigationRail.desktop.tsx:133
-#: src/features/settings/SettingsPage.tsx:49
 #: src/lib/errors/messages.ts:290
 msgid "MCP 服务"
 msgstr "MCP service"
 
 #: src/features/mcp/McpHelpDialog.tsx:23
-#: src/features/mcp/McpServiceBar.tsx:157
+#: src/features/mcp/McpServiceBar.tsx:92
+#: src/features/mcp/McpServiceBar.tsx:93
 msgid "MCP 服务帮助"
 msgstr "MCP service help"
 
@@ -894,7 +893,7 @@ msgstr "SSH / SFTP"
 msgid "SSH / SFTP 主机连接配置"
 msgstr "SSH / SFTP host connection profiles"
 
-#: src/features/command-palette/CommandPalette.tsx:151
+#: src/features/command-palette/CommandPalette.tsx:136
 msgid "SSH 主机"
 msgstr "SSH Hosts"
 
@@ -907,7 +906,7 @@ msgstr "SSH session"
 msgid "SSH 会话不存在，请重新连接"
 msgstr "The SSH session no longer exists. Please reconnect."
 
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:115
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:120
 msgid "SSH 会话已断开"
 msgstr "SSH session disconnected"
 
@@ -939,6 +938,10 @@ msgstr "Tauri version"
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:153
 msgid "Top 进程"
 msgstr "Top Processes"
+
+#: src/features/crypto/CryptoTool.tsx:111
+msgid "URL 安全字符（-_ 替代 +/）"
+msgstr "URL-safe (-_ instead of +/)"
 
 #: src/features/games/reversi/ReversiHelp.tsx:23
 msgid "一方没有合法落点时自动跳过，由另一方继续。双方都无法落子时结束，即使棋盘尚未填满。"
@@ -994,7 +997,7 @@ msgstr "Previous month"
 #. 传输图标的无障碍名称，表示上传方向
 #: src/features/lan-transfer/LanTransferActivity.tsx:29
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:296
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:265
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:267
 #: src/features/transfers/TransferStatusIcon.tsx:13
 msgid "上传"
 msgstr "Upload"
@@ -1017,14 +1020,14 @@ msgstr "Uploading archive"
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:63
 #: src/features/logs/log-labels.ts:102
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:274
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:276
 msgid "上传文件"
 msgstr "Upload File"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:64
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:429
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:278
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:425
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:280
 msgid "上传文件夹"
 msgstr "Upload Folder"
 
@@ -1164,7 +1167,7 @@ msgstr "Downloaded files"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:65
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:442
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:438
 msgid "下载文件夹"
 msgstr "Download Folder"
 
@@ -1192,7 +1195,7 @@ msgstr "Download progress"
 msgid "下面 D"
 msgstr "Down D"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:407
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:413
 msgid "不会保存，仅在测试连接时使用"
 msgstr "Not saved; used only for the connection test"
 
@@ -1276,21 +1279,25 @@ msgstr "Discard saved cube?"
 msgid "两个名称不能相同。"
 msgstr "The two names cannot be the same."
 
-#: src/features/export/ExportPanel.tsx:101
+#: src/features/export/ExportPanel.tsx:118
 msgid "两次输入的密码不一致"
 msgstr "Passwords do not match"
 
 #: src/features/home/HomePage.tsx:87
-#: src/features/navigation/NavigationRail.desktop.tsx:85
+#: src/features/navigation/NavigationRail.desktop.tsx:82
 msgid "个人空间"
 msgstr "Personal"
 
 #: src/features/todo/TodoDetailsDialog.tsx:77
 #: src/features/todo/TodoItemDialog.tsx:238
-#: src/features/todo/TodoRow.tsx:86
-#: src/features/todo/TodoTool.tsx:209
+#: src/features/todo/TodoRow.tsx:88
+#: src/features/todo/TodoTool.tsx:216
 msgid "中"
 msgstr "Medium"
+
+#: src/features/todo/TodoInspectorPane.tsx:67
+msgid "中优先级"
+msgstr "Medium priority"
 
 #: src/features/games/xiangqi/XiangqiGame.tsx:49
 #: src/features/games/xiangqi/XiangqiHelp.tsx:9
@@ -1316,7 +1323,7 @@ msgstr "Chinese eight-ball"
 msgid "中文（简体）"
 msgstr "Chinese (Simplified)"
 
-#: src/features/translation/TranslationSettings.tsx:60
+#: src/features/translation/TranslationSettings.tsx:76
 msgid "中文译为"
 msgstr "Translate Chinese into"
 
@@ -1336,11 +1343,16 @@ msgstr "Center"
 msgid "中等"
 msgstr "Medium"
 
+#: src/features/vault/VaultInlineEditor.tsx:323
+#: src/features/vault/VaultInspector.tsx:208
+msgid "中等强度"
+msgstr "Medium strength"
+
 #: src/features/about/use-about.ts:92
 msgid "主数据库"
 msgstr "Main database"
 
-#: src/features/about/DataManagementDialogs.tsx:127
+#: src/features/about/AboutPanel.tsx:197
 msgid "主数据库和密钥文件包含正在使用的记录，请在对应模块内清理。"
 msgstr "The main database and key files are managed inside their own modules."
 
@@ -1373,28 +1385,28 @@ msgstr "Host actions"
 
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:155
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:99
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:132
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:134
 msgid "主目录"
 msgstr "Home Directory"
 
 #. 应用配色主题选择
-#: src/features/settings/AppearanceSettings.tsx:47
+#: src/features/settings/AppearanceSettings.tsx:76
 msgid "主题"
 msgstr "Theme"
 
-#: src/features/command-palette/CommandPalette.tsx:272
+#: src/features/command-palette/CommandPalette.tsx:257
 msgid "主题：峡湾 Nordic"
 msgstr "Theme: Nordic"
 
-#: src/features/command-palette/CommandPalette.tsx:268
+#: src/features/command-palette/CommandPalette.tsx:253
 msgid "主题：暖纸 Paper"
 msgstr "Theme: Paper"
 
-#: src/features/command-palette/CommandPalette.tsx:276
+#: src/features/command-palette/CommandPalette.tsx:261
 msgid "主题：高对比"
 msgstr "Theme: High Contrast"
 
-#: src/features/command-palette/CommandPalette.tsx:264
+#: src/features/command-palette/CommandPalette.tsx:249
 msgid "主题：默认 Graphite"
 msgstr "Theme: Graphite (Default)"
 
@@ -1402,12 +1414,12 @@ msgstr "Theme: Graphite (Default)"
 msgid "九颗球紧排成菱形，9 号在脚点。开球需落袋球数与越过开球线的球数合计不少于三颗，否则视为违规开球，由对手决定重摆或继续。"
 msgstr "The nine balls are racked in a tight diamond with the 9 on the foot spot. A break is legal when potted balls plus balls driven past the head string total at least three; otherwise it is an illegal break and the opponent chooses between a re-rack and playing on."
 
-#: src/features/crypto/CryptoTool.tsx:115
+#: src/features/crypto/CryptoTool.tsx:48
 msgid "互换"
 msgstr "Swap"
 
-#: src/features/translation/TranslationTool.tsx:162
-#: src/features/translation/TranslationTool.tsx:163
+#: src/features/translation/TranslationTool.tsx:173
+#: src/features/translation/TranslationTool.tsx:174
 msgid "互换语言"
 msgstr "Swap languages"
 
@@ -1563,9 +1575,13 @@ msgstr "Task progress sync is unavailable"
 
 #. 按优先级筛选待办列表
 #: src/features/todo/TodoItemDialog.tsx:216
-#: src/features/todo/TodoTool.tsx:192
+#: src/features/todo/TodoTool.tsx:199
 msgid "优先级"
 msgstr "Priority"
+
+#: src/features/export/ImportPanel.tsx:44
+msgid "会删除备份涉及模块中的现有记录，再写入新数据。"
+msgstr "Deletes existing records in included modules before importing."
 
 #. 会话检索结果列表标题
 #: src/features/agent-sessions/SessionResults.tsx:73
@@ -1613,6 +1629,10 @@ msgstr "Session read cancelled"
 msgid "传输"
 msgstr "Transfer"
 
+#: src/features/settings/SettingsPage.tsx:328
+msgid "传输与缓存"
+msgstr "Transfer & Cache"
+
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:147
@@ -1635,6 +1655,8 @@ msgid "传输已取消"
 msgstr "Transfer canceled"
 
 #: src/features/lan-transfer/LanTransferActivity.tsx:73
+#: src/features/lan-transfer/LanTransferTool.tsx:158
+#: src/features/lan-transfer/LanTransferTool.tsx:208
 msgid "传输活动"
 msgstr "Transfer activity"
 
@@ -1647,7 +1669,7 @@ msgstr "Transfer settings, shared folders, and trusted devices"
 msgid "传输进度"
 msgstr "Transfer progress"
 
-#: src/features/settings/TransferSetting.tsx:65
+#: src/features/settings/TransferSetting.tsx:66
 msgid "传输进行中，暂不可修改。"
 msgstr "A transfer is in progress and cannot be changed right now."
 
@@ -1658,10 +1680,14 @@ msgstr "Location"
 
 #: src/features/todo/TodoDetailsDialog.tsx:79
 #: src/features/todo/TodoItemDialog.tsx:241
-#: src/features/todo/TodoRow.tsx:87
-#: src/features/todo/TodoTool.tsx:211
+#: src/features/todo/TodoRow.tsx:89
+#: src/features/todo/TodoTool.tsx:218
 msgid "低"
 msgstr "Low"
+
+#: src/features/todo/TodoInspectorPane.tsx:68
+msgid "低优先级"
+msgstr "Low priority"
 
 #: src/features/poetry/components/SearchBar.tsx:47
 msgid "作者"
@@ -1719,15 +1745,7 @@ msgstr "You win"
 msgid "你输了"
 msgstr "You lose"
 
-#: src/features/crypto/CryptoTool.tsx:141
-msgid "使用 -_ 替换 +/，并省略填充"
-msgstr "Replace +/ with -_ and omit padding"
-
-#: src/features/crypto/CryptoTool.tsx:138
-msgid "使用 URL 安全字符"
-msgstr "Use URL-safe characters"
-
-#: src/features/ai-configuration/AiEditorDialog.tsx:279
+#: src/features/ai-configuration/AiEditorDialog.tsx:325
 msgid "使用最新版本继续编辑"
 msgstr "Continue with the latest version"
 
@@ -1735,12 +1753,20 @@ msgstr "Continue with the latest version"
 msgid "使用最新版本重新确认"
 msgstr "Review the latest version"
 
+#: src/features/export/ExportPanel.tsx:65
+msgid "使用密码加密备份文件，请妥善保管密码，导入时需要使用。"
+msgstr "Encrypt with a password; keep it safe for importing later."
+
 #: src/features/games/history/history-summary.tsx:158
 #: src/features/games/history/history-summary.tsx:169
 #: src/features/games/magic-cube/MagicCubeGame.tsx:336
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:231
 msgid "使用过撤销"
 msgstr "Undo used"
+
+#: src/features/vault/VaultInlineEditor.tsx:198
+msgid "例如：GitHub / 公司邮箱"
+msgstr "e.g. GitHub / Work Email"
 
 #: src/features/mcp/McpHelpDialog.tsx:26
 msgid "供可信的本机客户端调用应用模块。"
@@ -1750,12 +1776,12 @@ msgstr "Let trusted local clients access application modules."
 msgid "依次首碰台面最低号球，合法打进 9 号球获胜。"
 msgstr "Always contact the lowest-numbered ball first; pot the 9 legally to win."
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:296
+#: src/features/ai-configuration/AiEditorDialog.tsx:342
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:424
 #: src/features/poetry/components/PoetryTranslationSection.tsx:360
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:472
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:478
 #: src/features/todo/TodoItemDialog.tsx:338
-#: src/features/vault/VaultEntryDialog.tsx:251
+#: src/features/vault/VaultInlineEditor.tsx:166
 msgid "保存"
 msgstr "Save"
 
@@ -1769,7 +1795,7 @@ msgstr "Save AI API key"
 msgid "保存 AI 模型"
 msgstr "Save AI model"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:472
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:478
 msgid "保存中…"
 msgstr "Saving..."
 
@@ -1799,8 +1825,8 @@ msgstr "Saving invalidates this client’s previous requests and interrupts unfi
 msgid "保存完整图文"
 msgstr "Save full text and images"
 
-#: src/features/todo/hooks/use-todo.ts:99
-#: src/features/todo/hooks/use-todo.ts:112
+#: src/features/todo/hooks/use-todo.ts:101
+#: src/features/todo/hooks/use-todo.ts:114
 msgid "保存待办失败"
 msgstr "Failed to save todo"
 
@@ -1808,11 +1834,11 @@ msgstr "Failed to save todo"
 msgid "保存权限"
 msgstr "Save permissions"
 
-#: src/features/mcp/McpServiceBar.tsx:118
+#: src/features/mcp/McpServiceBar.tsx:199
 msgid "保存端口"
 msgstr "Save port"
 
-#: src/features/translation/TranslationSettings.tsx:78
+#: src/features/translation/TranslationSettings.tsx:94
 msgid "保存翻译历史"
 msgstr "Save translation history"
 
@@ -1820,12 +1846,12 @@ msgstr "Save translation history"
 msgid "保存连接凭据"
 msgstr "Save your connection credential"
 
-#: src/features/export/ExportPanel.tsx:43
+#: src/features/export/ExportPanel.tsx:58
 msgid "保护备份"
 msgstr "Protect backup"
 
 #. 增量同步删除策略：目标多余文件不删除
-#: src/features/settings/TransferSetting.tsx:52
+#: src/features/settings/TransferSetting.tsx:53
 msgid "保留"
 msgstr "Keep"
 
@@ -1859,6 +1885,10 @@ msgstr "Modified Date"
 msgid "修改时间"
 msgstr "Modified Time"
 
+#: src/features/settings/SettingsPage.tsx:108
+msgid "偏好"
+msgstr "Preferences"
+
 #: src/features/games/go/GoMatch.tsx:255
 msgid "停一手"
 msgstr "Pass"
@@ -1867,7 +1897,7 @@ msgstr "Pass"
 msgid "停手与终局"
 msgstr "Passing and the end of the game"
 
-#: src/features/translation/TranslationTool.tsx:245
+#: src/features/translation/TranslationTool.tsx:256
 msgid "停止"
 msgstr "Stop"
 
@@ -1875,9 +1905,9 @@ msgstr "Stop"
 msgid "停止 MCP 服务？"
 msgstr "Stop the MCP service?"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:147
+#: src/features/lan-transfer/LanTransferTool.tsx:289
 msgid "停止后，进行中的传输会被中断，已连接设备会断开。"
-msgstr "Stopping the service interrupts transfers in progress and disconnects connected devices."
+msgstr "Active transfers will be interrupted and connected devices disconnected."
 
 #: src/features/media-compress/MediaProcessingGuard.tsx:109
 msgid "停止处理"
@@ -1906,17 +1936,21 @@ msgstr "Stop and leave"
 msgid "停止当前处理？"
 msgstr "Stop the current process?"
 
-#: src/features/lan-transfer/LanHeaderActions.tsx:35
-#: src/features/lan-transfer/LanTransferTool.tsx:145
-#: src/features/lan-transfer/LanTransferTool.tsx:149
+#: src/features/lan-transfer/LanHeaderActions.tsx:34
+#: src/features/lan-transfer/LanTransferTool.tsx:287
+#: src/features/lan-transfer/LanTransferTool.tsx:291
 #: src/features/mcp/McpCredentialDialogs.tsx:64
-#: src/features/mcp/McpServiceBar.tsx:142
+#: src/features/mcp/McpServiceBar.tsx:134
 msgid "停止服务"
 msgstr "Stop service"
 
 #: src/features/mcp/McpHelpDialog.tsx:66
 msgid "停止服务会断开客户端并中断未完成的操作。请求和响应可在活动页的执行日志中查看；连接失败时检查端口、凭据和执行日志。"
 msgstr "Stopping the service disconnects clients and interrupts unfinished operations. View requests and responses in the Activity execution log. If connection fails, check the port, credential, and execution log."
+
+#: src/features/mcp/McpServiceBar.tsx:166
+msgid "停止服务后可修改监听端口"
+msgstr "Stop the service to change the listening port"
 
 #. 结束当前诗词朗读或音色试听
 #: src/features/poetry/components/PoetrySpeech.tsx:97
@@ -1983,7 +2017,7 @@ msgstr "Ball in hand anywhere"
 msgid "全字匹配"
 msgstr "By word"
 
-#: src/features/command-palette/CommandPalette.tsx:317
+#: src/features/command-palette/CommandPalette.tsx:302
 msgid "全局命令面板"
 msgstr "Command Palette"
 
@@ -2014,6 +2048,7 @@ msgid "全色球"
 msgstr "Solids"
 
 #. 全选当前列表歌曲
+#: src/features/export/ExportPanel.tsx:35
 #: src/features/music/use-music-batch.tsx:371
 #: src/features/music/use-music-batch.tsx:374
 msgid "全选"
@@ -2021,7 +2056,8 @@ msgstr "Select all"
 
 #: src/features/formatter/use-formatter.ts:59
 #: src/features/poetry/components/SearchBar.tsx:39
-#: src/features/poetry/LibraryPage.tsx:201
+#: src/features/poetry/LibraryPage.tsx:209
+#: src/features/vault/VaultTool.tsx:190
 msgid "全部"
 msgstr "All"
 
@@ -2034,7 +2070,7 @@ msgstr "All agents"
 msgid "全部任务"
 msgstr "All tasks"
 
-#: src/features/todo/TodoTool.tsx:202
+#: src/features/todo/TodoTool.tsx:209
 msgid "全部优先级"
 msgstr "All priorities"
 
@@ -2043,8 +2079,11 @@ msgstr "All priorities"
 msgid "全部会话"
 msgstr "All sessions"
 
-#: src/features/todo/TodoTool.tsx:229
-#: src/features/vault/VaultTool.tsx:114
+#: src/features/export/ImportPanel.tsx:43
+msgid "全部作为新记录插入，保留原有数据。"
+msgstr "Insert all records as new items while keeping existing data."
+
+#: src/features/todo/TodoTool.tsx:236
 msgid "全部分类"
 msgstr "All categories"
 
@@ -2107,6 +2146,8 @@ msgstr "Shared storage cannot be measured per session."
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:36
 #: src/features/lan-transfer/LanShareDialog.tsx:98
+#: src/features/lan-transfer/LanTransferTool.tsx:149
+#: src/features/lan-transfer/LanTransferTool.tsx:202
 #: src/features/logs/log-labels.ts:169
 msgid "共享目录"
 msgstr "Shared Folders"
@@ -2120,11 +2161,16 @@ msgstr "The shared folder does not exist or was removed: {share}"
 msgid "共享目录不存在或无法访问，请检查共享设置"
 msgstr "The shared folder does not exist or cannot be accessed. Check the sharing settings."
 
-#: src/features/about/AboutPage.tsx:43
+#: src/features/about/AboutPanel.tsx:91
 msgid "关于"
 msgstr "About"
 
-#: src/features/command-palette/CommandPalette.tsx:210
+#: src/features/settings/SettingsPage.tsx:88
+#: src/features/settings/SettingsPage.tsx:156
+msgid "关于与存储"
+msgstr "About & Storage"
+
+#: src/features/command-palette/CommandPalette.tsx:195
 msgid "关于与存储明细"
 msgstr "About & Storage"
 
@@ -2173,7 +2219,7 @@ msgstr "Turn off to further reduce size"
 msgid "关闭同步失败提示"
 msgstr "Dismiss sync failure"
 
-#: src/features/vault/VaultEntryDialog.tsx:265
+#: src/features/vault/VaultInlineEditor.tsx:361
 msgid "关闭后，本次修改不会保存。"
 msgstr "Your changes will not be saved if you close."
 
@@ -2231,10 +2277,6 @@ msgstr "Other ending"
 msgid "内存"
 msgstr "Memory"
 
-#: src/features/formatter/FormatterTool.tsx:162
-msgid "内容"
-msgstr "Content"
-
 #: src/features/formatter/use-formatter.ts:47
 msgid "内容不是有效的 {languageLabel}"
 msgstr "Content is not a valid {languageLabel}"
@@ -2244,7 +2286,7 @@ msgid "内容不是有效的转义字符串"
 msgstr "Content is not a valid escaped string"
 
 #: src/features/home/HomePage.tsx:88
-#: src/features/navigation/NavigationRail.desktop.tsx:86
+#: src/features/navigation/NavigationRail.desktop.tsx:83
 msgid "内容与休闲"
 msgstr "Media & Leisure"
 
@@ -2252,9 +2294,15 @@ msgstr "Media & Leisure"
 msgid "内容已截断"
 msgstr "Content truncated"
 
-#: src/features/crypto/use-crypto.ts:19
+#: src/features/crypto/use-crypto.ts:55
+#: src/features/crypto/use-crypto.ts:64
+#: src/features/crypto/use-crypto.ts:71
 msgid "内容无效，无法解码"
 msgstr "Invalid content, cannot decode"
+
+#: src/features/settings/FeatureEntrySettings.tsx:231
+msgid "内容模块"
+msgstr "Content Modules"
 
 #: src/features/games/billiards/BilliardsActionsBar.tsx:63
 #: src/features/games/engine/GameResultBar.tsx:84
@@ -2271,7 +2319,7 @@ msgstr "Lowest ball"
 msgid "最多保存 5 个 AI 服务地址"
 msgstr "You can save up to 5 AI service addresses."
 
-#: src/features/mcp/McpCredentialsTable.tsx:60
+#: src/features/mcp/McpCredentialsTable.tsx:69
 msgid "最多授权 16 个客户端"
 msgstr "Up to 16 clients can be authorized"
 
@@ -2327,7 +2375,7 @@ msgstr "Highest break {highestBreak}"
 #. MCP 全部模块的新建和编辑权限，不包含删除，复选框与授权表头共用
 #. MCP 全部模块的新建和编辑权限，不包含删除，复选框与授权表头共用
 #: src/features/mcp/McpCredentialEditor.tsx:69
-#: src/features/mcp/McpCredentialsTable.tsx:111
+#: src/features/mcp/McpCredentialsTable.tsx:91
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:316
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:114
 msgid "写入"
@@ -2410,8 +2458,8 @@ msgid "击球顺序"
 msgstr "Order of play"
 
 #: src/features/todo/TodoItemDialog.tsx:200
-#: src/features/todo/TodoTool.tsx:222
-#: src/features/vault/VaultEntryDialog.tsx:215
+#: src/features/todo/TodoTool.tsx:229
+#: src/features/vault/VaultInlineEditor.tsx:218
 msgid "分类"
 msgstr "Category"
 
@@ -2433,11 +2481,11 @@ msgstr "Minute"
 msgid "切换 AI 模型"
 msgstr "Switch AI model"
 
-#: src/features/command-palette/CommandPalette.tsx:220
+#: src/features/command-palette/CommandPalette.tsx:205
 msgid "切换为浅色外观"
 msgstr "Switch to Light Mode"
 
-#: src/features/command-palette/CommandPalette.tsx:222
+#: src/features/command-palette/CommandPalette.tsx:207
 msgid "切换为深色外观"
 msgstr "Switch to Dark Mode"
 
@@ -2449,6 +2497,7 @@ msgstr "Change cube size?"
 #: src/features/translation/selection/integration.tsx:137
 #: src/features/translation/selection/SelectionPanel.tsx:299
 #: src/features/translation/TranslationHistory.tsx:420
+#: src/features/translation/TranslationSettings.tsx:132
 msgid "划词翻译"
 msgstr "Selection translation"
 
@@ -2466,7 +2515,7 @@ msgstr "Repeat all"
 msgid "刚刚"
 msgstr "Just now"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:411
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:407
 msgid "创建"
 msgstr "Create"
 
@@ -2507,17 +2556,17 @@ msgstr "Creating folders"
 #. 增量同步删除策略：删除目标多余文件（--delete）
 #. 打开单条翻译历史的删除确认
 #. 确认永久删除翻译历史的按钮
-#: src/features/ai-configuration/RowActions.desktop.tsx:39
-#: src/features/ai-configuration/RowActions.desktop.tsx:40
-#: src/features/ai-configuration/RowActions.mobile.tsx:58
+#: src/features/ai-configuration/RowActions.desktop.tsx:37
+#: src/features/ai-configuration/RowActions.desktop.tsx:38
+#: src/features/ai-configuration/RowActions.mobile.tsx:56
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:122
 #: src/features/lan-transfer/LanTrustedDevices.tsx:200
 #: src/features/mcp/McpCredentialEditor.tsx:78
-#: src/features/mcp/McpCredentialsTable.tsx:120
-#: src/features/mcp/McpToolsTable.tsx:171
+#: src/features/mcp/McpCredentialsTable.tsx:96
+#: src/features/mcp/McpToolsTable.tsx:132
 #: src/features/poetry/components/PoetryLocalManagement.tsx:125
 #: src/features/poetry/components/PoetryTranslationSection.tsx:382
-#: src/features/settings/TransferSetting.tsx:56
+#: src/features/settings/TransferSetting.tsx:57
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:91
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:166
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:291
@@ -2526,12 +2575,13 @@ msgstr "Creating folders"
 #: src/features/ssh-sftp/components/Sidebar.tsx:425
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:75
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:134
-#: src/features/todo/TodoTool.tsx:386
+#: src/features/todo/TodoTool.tsx:435
 #: src/features/transfers/TransferStatusIcon.tsx:22
 #: src/features/translation/TranslationHistory.tsx:328
 #: src/features/translation/TranslationHistory.tsx:484
-#: src/features/vault/VaultEntryCard.tsx:101
-#: src/features/vault/VaultTool.tsx:212
+#: src/features/vault/VaultInspector.tsx:147
+#: src/features/vault/VaultInspector.tsx:148
+#: src/features/vault/VaultTool.tsx:295
 msgid "删除"
 msgstr "Delete"
 
@@ -2589,7 +2639,7 @@ msgstr "Remove trusted device"
 msgid "删除共享目录"
 msgstr "Remove shared folder"
 
-#: src/features/todo/TodoTool.tsx:365
+#: src/features/todo/TodoTool.tsx:414
 #: src/features/translation/TranslationHistory.tsx:313
 msgid "删除后无法恢复。"
 msgstr "This cannot be undone."
@@ -2628,13 +2678,15 @@ msgstr "Before deleting the current key or model, select another one under this 
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:37
+#: src/features/todo/TodoInspectorPane.tsx:111
+#: src/features/todo/TodoInspectorPane.tsx:112
 #: src/features/todo/TodoRowActions.desktop.tsx:45
 #: src/features/todo/TodoRowActions.desktop.tsx:46
 #: src/features/todo/TodoRowActions.mobile.tsx:59
 msgid "删除待办"
 msgstr "Delete todo"
 
-#: src/features/todo/TodoTool.tsx:362
+#: src/features/todo/TodoTool.tsx:411
 msgid "删除待办？"
 msgstr "Delete todo?"
 
@@ -2652,7 +2704,8 @@ msgstr "Delete File"
 msgid "删除文件夹"
 msgstr "Delete Folder"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:130
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:290
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:291
 msgid "删除服务地址"
 msgstr "Delete service address"
 
@@ -2696,7 +2749,7 @@ msgstr "Delete translation pack"
 msgid "删除诗词集"
 msgstr "Delete poetry collection"
 
-#: src/features/vault/VaultTool.tsx:197
+#: src/features/vault/VaultTool.tsx:279
 msgid "删除该账号？"
 msgstr "Delete this account?"
 
@@ -2707,7 +2760,7 @@ msgstr "Delete this translation?"
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:88
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:44
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:45
-#: src/features/lan-transfer/LanHeaderActions.tsx:41
+#: src/features/lan-transfer/LanHeaderActions.tsx:45
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:120
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:121
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:122
@@ -2717,11 +2770,12 @@ msgstr "Delete this translation?"
 msgid "刷新"
 msgstr "Refresh"
 
-#: src/features/ai-configuration/AiWorkspaceMenu.tsx:43
+#: src/features/ai-configuration/AiWorkspaceMenu.tsx:38
 msgid "刷新 AI 配置"
 msgstr "Refresh AI configuration"
 
-#: src/features/mcp/McpServiceBar.tsx:149
+#: src/features/mcp/McpServiceBar.tsx:83
+#: src/features/mcp/McpServiceBar.tsx:84
 msgid "刷新 MCP 状态"
 msgstr "Refresh MCP status"
 
@@ -2733,7 +2787,8 @@ msgstr "Refresh rooms"
 msgid "刷新推荐"
 msgstr "Refresh recommendations"
 
-#: src/features/about/AboutPage.tsx:67
+#: src/features/about/AboutPanel.tsx:74
+#: src/features/about/AboutPanel.tsx:75
 msgid "刷新状态"
 msgstr "Refresh status"
 
@@ -2753,6 +2808,14 @@ msgstr "Refresh interval"
 #: src/features/poetry/components/PoetrySpeech.tsx:297
 msgid "刷新音色"
 msgstr "Refresh voices"
+
+#: src/features/poetry/LibraryPage.tsx:174
+msgid "前往下载合集"
+msgstr "Download Collections"
+
+#: src/features/translation/TranslationSettings.tsx:142
+msgid "前往翻译页下载、切换或管理本机离线模型"
+msgstr "Download, switch, or manage local offline models"
 
 #. 魔方固定坐标中的前面，F 是标准转面符号
 #: src/features/games/magic-cube/labels.ts:20
@@ -2778,13 +2841,13 @@ msgstr "Power"
 msgid "功能"
 msgstr "Features"
 
-#: src/features/settings/FeatureEntrySettings.tsx:160
 #: src/features/settings/SettingsOverview.tsx:40
-#: src/features/settings/SettingsPage.tsx:53
+#: src/features/settings/SettingsPage.tsx:86
+#: src/features/settings/SettingsPage.tsx:117
 msgid "功能入口"
 msgstr "Feature entries"
 
-#: src/features/command-palette/CommandPalette.tsx:201
+#: src/features/command-palette/CommandPalette.tsx:186
 msgid "功能入口管理"
 msgstr "Manage Feature Entries"
 
@@ -2814,20 +2877,21 @@ msgstr "Joining the game room was rejected"
 msgid "加入队列"
 msgstr "Add to queue"
 
-#: src/features/export/ImportPanel.tsx:52
+#: src/features/export/ImportPanel.tsx:59
 msgid "加密备份将在导入时解密，当前无法预览数据范围。"
 msgstr "Encrypted backups are decrypted during import. Their contents cannot be previewed yet."
 
-#: src/features/export/ExportPanel.tsx:47
+#: src/features/export/ExportPanel.tsx:62
 msgid "加密导出"
 msgstr "Encrypt export"
 
-#: src/features/crypto/CryptoTool.tsx:31
+#: src/features/crypto/CryptoTool.tsx:28
 #: src/features/home/entries.tsx:100
+#: src/features/navigation/NavigationRail.desktop.tsx:90
 msgid "加解密"
 msgstr "Encode / Decode"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:120
+#: src/features/lan-transfer/LanTransferTool.tsx:261
 msgid "加载中"
 msgstr "Loading"
 
@@ -2844,7 +2908,7 @@ msgstr "Loading"
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:323
 #: src/features/translation/TranslationHistory.tsx:211
 #: src/features/translation/TranslationHistory.tsx:280
-#: src/features/translation/TranslationSettings.tsx:93
+#: src/features/translation/TranslationSettings.tsx:126
 msgid "加载中…"
 msgstr "Loading..."
 
@@ -2852,6 +2916,14 @@ msgstr "Loading..."
 #: src/features/agent-sessions/SessionConversation.tsx:20
 msgid "助手"
 msgstr "Assistant"
+
+#: src/features/export/ImportPanel.tsx:97
+msgid "包含"
+msgstr "Included"
+
+#: src/features/export/ImportPanel.tsx:61
+msgid "包含 {previewCount} 个数据模块，可在下方核对范围。"
+msgstr "Contains {previewCount} data modules. Review below."
 
 #: src/features/formatter/use-formatter.ts:60
 msgid "区分大小写"
@@ -2873,7 +2945,7 @@ msgstr "hex"
 msgid "十红球变体"
 msgstr "Ten-red variant"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:141
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:143
 msgid "升序"
 msgstr "Ascending"
 
@@ -2932,7 +3004,7 @@ msgid "压缩中"
 msgstr "Compressing"
 
 #. 文件传输模式：打包传输
-#: src/features/settings/TransferSetting.tsx:42
+#: src/features/settings/TransferSetting.tsx:43
 msgid "压缩包"
 msgstr "Archive"
 
@@ -3021,7 +3093,7 @@ msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "The input exceeds the model context limit. Shorten the text and try again."
 
 #: src/features/translation/selection/SelectionPanel.tsx:436
-#: src/features/translation/TranslationTool.tsx:331
+#: src/features/translation/TranslationTool.tsx:342
 msgid "去下载"
 msgstr "Download it"
 
@@ -3116,13 +3188,12 @@ msgstr "Send request"
 
 #. Stop this transfer and discard its temporary progress
 #: src/components/ui/prompt-dialog.tsx:123
-#: src/features/about/DataManagementDialogs.tsx:168
+#: src/features/about/DataManagementDialogs.tsx:92
 #: src/features/activity/TransferActivityToolbar.tsx:156
 #: src/features/ai-configuration/AiDeleteDialog.tsx:123
-#: src/features/ai-configuration/AiEditorDialog.tsx:289
+#: src/features/ai-configuration/AiEditorDialog.tsx:335
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:177
-#: src/features/export/BackupPage.tsx:121
-#: src/features/export/BackupPage.tsx:161
+#: src/features/export/BackupPage.tsx:201
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:48
 #: src/features/games/engine/BoardGameHeader.tsx:138
 #: src/features/games/engine/GameHeaderControls.tsx:68
@@ -3147,8 +3218,8 @@ msgstr "Send request"
 #: src/features/poetry/components/PoetryTranslationSection.tsx:377
 #: src/features/poetry/components/PoetryTranslationSection.tsx:409
 #: src/features/poetry/LibraryManagePage.tsx:105
-#: src/features/settings/MusicCacheSetting.tsx:165
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:464
+#: src/features/settings/MusicCacheSetting.tsx:163
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:470
 #: src/features/ssh-sftp/components/hosts/PassphrasePrompt.tsx:91
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:281
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:211
@@ -3159,12 +3230,13 @@ msgstr "Send request"
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:215
 #: src/features/todo/TodoItemDialog.tsx:96
 #: src/features/todo/TodoItemDialog.tsx:327
-#: src/features/todo/TodoTool.tsx:379
+#: src/features/todo/TodoTool.tsx:428
 #: src/features/transfers/TransferControls.tsx:41
 #: src/features/translation/ModelManager.tsx:323
 #: src/features/translation/TranslationHistory.tsx:318
-#: src/features/vault/VaultEntryDialog.tsx:242
-#: src/features/vault/VaultTool.tsx:203
+#: src/features/vault/VaultInlineEditor.tsx:138
+#: src/features/vault/VaultInlineEditor.tsx:156
+#: src/features/vault/VaultTool.tsx:285
 msgid "取消"
 msgstr "Cancel"
 
@@ -3202,6 +3274,10 @@ msgstr "Cancel transfer"
 #: src/features/logs/log-labels.ts:94
 msgid "取消传输任务"
 msgstr "Cancel transfer task"
+
+#: src/features/export/ExportPanel.tsx:35
+msgid "取消全选"
+msgstr "Deselect All"
 
 #: src/features/poetry/components/PoetrySyncStatus.tsx:139
 msgid "取消同步"
@@ -3274,8 +3350,9 @@ msgid "口令保护"
 msgstr "Passphrase Protected"
 
 #: src/features/home/entries.tsx:164
-#: src/features/poetry/LibraryPage.tsx:151
-#: src/features/poetry/LibraryPage.tsx:316
+#: src/features/navigation/NavigationRail.desktop.tsx:96
+#: src/features/poetry/LibraryPage.tsx:154
+#: src/features/poetry/LibraryPage.tsx:324
 #: src/features/poetry/PoemDetailPage.tsx:44
 msgid "古诗词"
 msgstr "Classical Poetry"
@@ -3315,7 +3392,7 @@ msgstr "Re-enable modules anytime in Feature Entries settings."
 msgid "可用 {formatBytesValue}"
 msgstr "Available {formatBytesValue}"
 
-#: src/features/mcp/McpToolsTable.tsx:43
+#: src/features/mcp/McpToolsTable.tsx:44
 msgid "可用工具"
 msgstr "Available tools"
 
@@ -3380,9 +3457,9 @@ msgstr "Each side has 1 commander, 1 army commander, 2 each of division, brigade
 msgid "各自布阵，己方棋子可见，对方身份隐藏。通过走棋和交战推断身份，夺取对方军旗即获胜。"
 msgstr "Deploy your pieces with your own identities visible and the opponent’s hidden. Infer enemy identities from moves and combat. Capture the enemy flag to win."
 
-#: src/features/export/ImportPanel.tsx:27
-msgid "合并：相同记录更新，其余插入"
-msgstr "Merge: update matching records and insert the rest"
+#: src/features/export/ImportPanel.tsx:37
+msgid "合并"
+msgstr "Merge"
 
 #: src/features/games/billiards/BilliardsHelp.tsx:53
 msgid "合法开球后对手可以选择推杆：推杆那一杆不计犯规，只需碰到任意球，之后恢复正常判定。"
@@ -3484,12 +3561,12 @@ msgid "同网段设备"
 msgstr "Devices on the same subnet"
 
 #. MCP 工具的可读名称，而非协议调用名
-#: src/features/ai-configuration/AiEditorDialog.tsx:111
+#: src/features/ai-configuration/AiEditorDialog.tsx:157
 #: src/features/lan-transfer/LanShareDialog.tsx:91
 #: src/features/lan-transfer/LanTrustedDevices.tsx:86
 #: src/features/lan-transfer/LanTrustedDevices.tsx:94
 #: src/features/lan-transfer/LanTrustedDevices.tsx:95
-#: src/features/mcp/McpToolsTable.tsx:98
+#: src/features/mcp/McpToolsTable.tsx:78
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:174
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:185
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:72
@@ -3548,19 +3625,31 @@ msgstr "Reveal second"
 msgid "后面 B"
 msgstr "Back B"
 
+#: src/features/settings/SettingsPage.tsx:323
+msgid "启动与系统"
+msgstr "Startup & System"
+
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:95
 msgid "启动局域网传输"
 msgstr "Start LAN transfer"
 
-#: src/features/lan-transfer/LanHeaderActions.tsx:35
-#: src/features/mcp/McpServiceBar.tsx:142
+#: src/features/lan-transfer/LanHeaderActions.tsx:34
+#: src/features/mcp/McpServiceBar.tsx:134
 msgid "启动服务"
 msgstr "Start service"
 
-#: src/features/settings/StartupPageSettings.tsx:37
+#: src/features/lan-transfer/LanServiceCard.tsx:63
+msgid "启动服务后自动生成局域网访问地址与二维码"
+msgstr "Start service to generate local URL and QR code"
+
+#: src/features/settings/StartupPageSettings.tsx:38
 msgid "启动页面"
 msgstr "Startup page"
+
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:255
+msgid "启用"
+msgstr "Enable"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:25
@@ -3573,7 +3662,7 @@ msgstr "Activate AI service"
 msgid "命令"
 msgstr "Command"
 
-#: src/features/command-palette/CommandPalette.tsx:357
+#: src/features/command-palette/CommandPalette.tsx:342
 msgid "命令结果"
 msgstr "Command results"
 
@@ -3672,7 +3761,7 @@ msgid "围棋"
 msgstr "Go"
 
 #. macOS translation panel position mode, using the last dragged position.
-#: src/features/translation/selection/integration.tsx:172
+#: src/features/translation/selection/integration.tsx:173
 msgid "固定位置"
 msgstr "Fixed position"
 
@@ -3730,7 +3819,7 @@ msgstr "The image exceeds the 8192 pixel edge limit. Resize it before adding it.
 msgid "图片压缩"
 msgstr "Image Compress"
 
-#: src/features/todo/TodoRow.tsx:196
+#: src/features/todo/TodoRow.tsx:204
 msgid "图片备注"
 msgstr "Image note"
 
@@ -3771,7 +3860,7 @@ msgstr "The image exceeds the 12 million pixel limit. Resize it before adding it
 msgid "图片预览区域"
 msgstr "Image preview area"
 
-#: src/features/todo/TodoTool.tsx:317
+#: src/features/todo/TodoTool.tsx:346
 msgid "在上方直接输入并按回车即可快速记录"
 msgstr "Type above and press Enter to add a task quickly"
 
@@ -3781,11 +3870,11 @@ msgid "在全台合法位置摆放母球，由 {player} 击球。"
 msgstr "Place the cue ball anywhere legal on the table. Next shot: {player}."
 
 #. 指向标题栏的数据管理入口
-#: src/features/poetry/LibraryPage.tsx:165
+#: src/features/poetry/LibraryPage.tsx:168
 msgid "在数据管理页下载合集。"
 msgstr "Download collections on the Data Management page."
 
-#: src/features/translation/TranslationSettings.tsx:79
+#: src/features/translation/TranslationSettings.tsx:95
 msgid "在本机保存成功翻译的原文和译文。"
 msgstr "Save completed translations and their original text on this device."
 
@@ -3827,7 +3916,7 @@ msgid "在远端服务器上执行对应命令。"
 msgstr "Run the matching command on the remote server."
 
 #: src/features/games/engine/online/OnlineLobby.tsx:324
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:203
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:205
 msgid "地址"
 msgstr "Address"
 
@@ -3851,11 +3940,11 @@ msgid "地雷"
 msgstr "Mine"
 
 #. 文件传输模式：增量同步
-#: src/features/settings/TransferSetting.tsx:48
+#: src/features/settings/TransferSetting.tsx:49
 msgid "增量同步(rsync)"
 msgstr "Incremental sync (rsync)"
 
-#: src/features/settings/TransferSetting.tsx:49
+#: src/features/settings/TransferSetting.tsx:50
 msgid "增量同步(当前平台不可用)"
 msgstr "Incremental sync (unavailable on this platform)"
 
@@ -3884,18 +3973,22 @@ msgstr "Result"
 msgid "处理结果预览"
 msgstr "Result preview"
 
-#: src/features/export/ImportPanel.tsx:35
-msgid "备份内容"
-msgstr "Backup contents"
-
-#: src/features/export/ExportPanel.tsx:67
-#: src/features/export/ImportPanel.tsx:70
+#: src/features/export/ExportPanel.tsx:92
+#: src/features/export/ImportPanel.tsx:110
 msgid "备份密码"
 msgstr "Backup password"
+
+#: src/features/export/BackupPage.tsx:131
+msgid "备份数据已写入本机"
+msgstr "Backup data has been imported"
 
 #: src/lib/errors/messages.ts:85
 msgid "备份数据超过当前支持的大小，请减少导出内容"
 msgstr "The backup exceeds the supported size. Please export less data"
+
+#: src/features/export/ImportPanel.tsx:51
+msgid "备份文件"
+msgstr "Backup File"
 
 #: src/lib/errors/messages.ts:50
 msgid "备份文件中没有可导入的数据"
@@ -3926,7 +4019,8 @@ msgstr "Could not decrypt the backup: the password is incorrect or the file is d
 #: src/features/todo/notes/TodoNoteEditor.tsx:81
 #: src/features/todo/TodoDetailsDialog.tsx:107
 #: src/features/todo/TodoItemDialog.tsx:288
-#: src/features/vault/VaultEntryDialog.tsx:220
+#: src/features/vault/VaultInlineEditor.tsx:337
+#: src/features/vault/VaultInspector.tsx:266
 msgid "备注"
 msgstr "Notes"
 
@@ -3989,7 +4083,7 @@ msgid "复制图片到草稿"
 msgstr "Copy image into draft"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:122
-#: src/features/lan-transfer/LanServiceCard.tsx:55
+#: src/features/lan-transfer/LanServiceCard.tsx:86
 msgid "复制地址"
 msgstr "Copy address"
 
@@ -4005,7 +4099,8 @@ msgstr "Copy failed. Select the command manually."
 msgid "复制安装命令"
 msgstr "Copy install command"
 
-#: src/features/vault/VaultEntryCard.tsx:161
+#: src/features/vault/VaultInspector.tsx:231
+#: src/features/vault/VaultMasterList.tsx:116
 msgid "复制密码"
 msgstr "Copy password"
 
@@ -4018,14 +4113,19 @@ msgstr "Copy room code"
 msgid "复制日志"
 msgstr "Copy log"
 
-#: src/features/about/AboutPage.tsx:57
+#: src/features/about/AboutPanel.tsx:64
+#: src/features/about/AboutPanel.tsx:65
 msgid "复制环境信息"
 msgstr "Copy environment info"
 
-#: src/features/crypto/CryptoTool.tsx:123
-#: src/features/translation/TranslationTool.tsx:292
+#: src/features/crypto/CryptoTool.tsx:56
+#: src/features/translation/TranslationTool.tsx:302
 msgid "复制结果"
 msgstr "Copy result"
+
+#: src/features/vault/VaultInspector.tsx:255
+msgid "复制网址"
+msgstr "Copy URL"
 
 #. 复制当前历史记录的译文
 #: src/features/translation/TranslationHistory.tsx:477
@@ -4033,23 +4133,23 @@ msgid "复制译文"
 msgstr "Copy translation"
 
 #. 复制 MCP 工具协议调用名，name 是工具名
-#: src/features/mcp/McpToolsTable.tsx:157
+#: src/features/mcp/McpToolsTable.tsx:121
 msgid "复制调用名 {name}"
 msgstr "Copy tool name {name}"
 
-#: src/features/vault/VaultEntryCard.tsx:127
+#: src/features/vault/VaultInspector.tsx:173
 msgid "复制账号"
 msgstr "Copy username"
 
-#: src/features/mcp/McpServiceBar.tsx:129
+#: src/features/mcp/McpServiceBar.tsx:156
 msgid "复制连接配置模板"
 msgstr "Copy connection config template"
 
-#: src/features/settings/AppearanceSettings.tsx:28
+#: src/features/settings/AppearanceSettings.tsx:37
 msgid "外观"
 msgstr "Appearance"
 
-#: src/features/settings/AppearanceSettings.tsx:24
+#: src/features/settings/AppearanceSettings.tsx:33
 msgid "外观与语言"
 msgstr "Appearance and language"
 
@@ -4102,12 +4202,13 @@ msgstr "Failed"
 msgid "头部已截断"
 msgstr "Headers truncated"
 
-#: src/features/about/DataManagementDialogs.tsx:159
+#: src/features/about/DataManagementDialogs.tsx:83
 msgid "如果相关任务仍在运行，请先完成任务后再清理。"
 msgstr "Finish any related tasks before clearing this data."
 
 #: src/features/home/entries.tsx:113
 #: src/features/media-compress/MediaCompressTool.tsx:46
+#: src/features/navigation/NavigationRail.desktop.tsx:91
 msgid "媒体处理"
 msgstr "Media Tools"
 
@@ -4121,7 +4222,7 @@ msgid "子力不足"
 msgstr "Insufficient material"
 
 #. 应用界面字体选择（中文字体）
-#: src/features/settings/AppearanceSettings.tsx:65
+#: src/features/settings/AppearanceSettings.tsx:101
 msgid "字体"
 msgstr "Font"
 
@@ -4129,21 +4230,17 @@ msgstr "Font"
 msgid "字号"
 msgstr "Font size"
 
-#: src/features/about/AboutPage.tsx:116
-msgid "存储"
-msgstr "Storage"
-
 #: src/features/agent-sessions/AgentSessionsTool.tsx:120
 msgid "存储占用统计失败"
 msgstr "Storage usage could not be measured."
 
-#: src/features/about/DataManagementDialogs.tsx:77
-msgid "存储明细"
-msgstr "Storage details"
-
 #: src/lib/errors/messages.ts:239
 msgid "存储空间不足，请清理空间后重试"
 msgstr "Not enough storage space. Free up space and try again."
+
+#: src/features/vault/VaultTool.tsx:228
+msgid "安全整理常用登录账号、网址与密码"
+msgstr "Organize accounts, URLs, and passwords locally"
 
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:243
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:246
@@ -4177,14 +4274,12 @@ msgid "安装注释库"
 msgstr "Install annotation library"
 
 #. Status of a successfully completed transfer
-#: src/features/export/BackupPage.tsx:112
 #: src/features/lan-transfer/LanTransferActivity.tsx:22
 #: src/features/media-compress/image/ImageCompressPanel.tsx:175
 #: src/features/media-compress/video/use-video-compress.ts:191
 #: src/features/music/use-music-batch.tsx:404
 #: src/features/transfers/transfer-phase.ts:60
 #: src/features/updater/UpdaterDialog.tsx:124
-#: src/features/vault/VaultTool.tsx:63
 #: src/store/transfers.ts:171
 msgid "完成"
 msgstr "Completed"
@@ -4194,6 +4289,10 @@ msgstr "Completed"
 msgctxt "timestamp label"
 msgid "完成"
 msgstr "Done"
+
+#: src/features/vault/VaultTool.tsx:94
+msgid "完成排序"
+msgstr "Done Reordering"
 
 #: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:58
 msgid "完成数字华容道后，成绩会显示在这里。"
@@ -4218,6 +4317,10 @@ msgstr "Scroll to current song"
 msgid "定时停止"
 msgstr "Sleep timer"
 
+#: src/features/crypto/CryptoTool.tsx:169
+msgid "实时转换就绪"
+msgstr "Live transform ready"
+
 #: src/features/connection-diagnostics/execution-log-stream.ts:164
 msgid "实际执行命令"
 msgstr "Executed command"
@@ -4226,7 +4329,7 @@ msgstr "Executed command"
 msgid "实际请求"
 msgstr "Actual request"
 
-#: src/features/mcp/McpCredentialsTable.tsx:49
+#: src/features/mcp/McpCredentialsTable.tsx:56
 msgid "客户端授权"
 msgstr "Client permissions"
 
@@ -4239,10 +4342,10 @@ msgstr "Width"
 msgid "宽高比例不同会拉伸变形"
 msgstr "A different aspect ratio stretches the image."
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:292
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:309
-#: src/features/vault/VaultEntryCard.tsx:134
-#: src/features/vault/VaultEntryDialog.tsx:209
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:298
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:315
+#: src/features/vault/VaultInlineEditor.tsx:284
+#: src/features/vault/VaultInspector.tsx:179
 msgid "密码"
 msgstr "Password"
 
@@ -4256,7 +4359,8 @@ msgstr "Vault"
 #: src/features/home/entries.tsx:143
 #: src/features/logs/log-labels.ts:137
 #: src/features/logs/use-activity-logs.ts:43
-#: src/features/vault/VaultTool.tsx:49
+#: src/features/navigation/NavigationRail.desktop.tsx:94
+#: src/features/vault/VaultTool.tsx:85
 msgid "密码本"
 msgstr "Passwords"
 
@@ -4265,19 +4369,18 @@ msgstr "Passwords"
 msgid "密码条目"
 msgstr "Password entry"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:163
-#: src/features/ai-configuration/ProviderDetails.tsx:178
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:295
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:333
+#: src/features/ai-configuration/ProviderDetails.tsx:99
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:301
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:339
 msgid "密钥"
 msgstr "Key"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:181
+#: src/features/ai-configuration/AiEditorDialog.tsx:227
 msgid "密钥值"
 msgstr "Key value"
 
 #. 主机表单中仅用于测试连接的密钥口令
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:396
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:402
 msgid "密钥口令（仅用于测试）"
 msgstr "Key passphrase (test only)"
 
@@ -4417,7 +4520,7 @@ msgstr "Player order"
 msgid "寻找喜欢的声音"
 msgstr "Find your next favorite"
 
-#: src/features/export/BackupPage.tsx:81
+#: src/features/export/BackupPage.tsx:85
 #: src/features/poetry/components/TranslationPackManager.tsx:89
 msgid "导入"
 msgstr "Import"
@@ -4427,13 +4530,18 @@ msgstr "Import"
 msgid "导入 SSH 密钥"
 msgstr "Import SSH key"
 
+#: src/features/settings/SettingsPage.tsx:87
+#: src/features/settings/SettingsPage.tsx:151
+msgid "导入与导出"
+msgstr "Import & Export"
+
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:260
 msgid "导入中…"
 msgstr "Importing..."
 
-#: src/features/export/ImportPanel.tsx:112
-msgid "导入前请核对数据范围，覆盖模式会删除对应模块中的现有记录。"
-msgstr "Review the backup contents before importing. Overwrite mode deletes existing records in the included modules."
+#: src/features/export/BackupPage.tsx:139
+msgid "导入其他文件"
+msgstr "Import Another File"
 
 #: src/features/todo/mcp-presentation.ts:18
 msgid "导入图片"
@@ -4443,7 +4551,7 @@ msgstr "Import image"
 msgid "导入失败"
 msgstr "Import failed"
 
-#: src/features/export/ImportPanel.tsx:120
+#: src/features/export/ImportPanel.tsx:160
 msgid "导入完成"
 msgstr "Import complete"
 
@@ -4456,7 +4564,8 @@ msgstr "Import Key"
 msgid "导入应用数据"
 msgstr "Import app data"
 
-#: src/features/export/ImportPanel.tsx:83
+#: src/features/export/ImportPanel.tsx:127
+#: src/features/export/ImportPanel.tsx:141
 msgid "导入模式"
 msgstr "Import mode"
 
@@ -4470,15 +4579,15 @@ msgstr "Import translation pack"
 msgid "导入诗词库"
 msgstr "Import poetry library"
 
-#: src/features/export/ImportPanel.tsx:65
+#: src/features/export/ImportPanel.tsx:105
 msgid "导入选项"
 msgstr "Import options"
 
-#: src/features/export/BackupPage.tsx:78
+#: src/features/export/BackupPage.tsx:82
 msgid "导出"
 msgstr "Export"
 
-#: src/features/export/ExportPanel.tsx:110
+#: src/features/export/ExportPanel.tsx:69
 msgid "导出为明文 JSON 文件，请妥善保管。"
 msgstr "Exports a plaintext JSON file; keep it safe."
 
@@ -4487,12 +4596,12 @@ msgstr "Exports a plaintext JSON file; keep it safe."
 msgid "导出应用数据"
 msgstr "Export app data"
 
-#: src/features/export/BackupPage.tsx:106
+#: src/features/export/BackupPage.tsx:124
 msgid "导出所选数据"
 msgstr "Export selected data"
 
-#: src/features/command-palette/CommandPalette.tsx:117
-#: src/features/command-palette/CommandPalette.tsx:162
+#: src/features/command-palette/CommandPalette.tsx:102
+#: src/features/command-palette/CommandPalette.tsx:147
 msgid "导航"
 msgstr "Navigation"
 
@@ -4523,16 +4632,16 @@ msgstr "Check · {player} to play"
 msgid "将删除「{pendingDeleteName}」的全部本地数据（{toLocaleStringValue4} 篇）。此操作不可撤销。"
 msgstr "This will delete all local data of \"{pendingDeleteName}\" ({toLocaleStringValue4} entries). This action cannot be undone."
 
-#: src/features/about/DataManagementDialogs.tsx:57
-#: src/features/settings/MusicCacheSetting.tsx:139
+#: src/features/about/DataManagementDialogs.tsx:51
+#: src/features/settings/MusicCacheSetting.tsx:137
 msgid "将删除最近播放缓存（最多 50 首），不影响已下载歌曲、收藏、歌单和播放历史。"
 msgstr "Deletes recently played cache (up to 50 songs). Downloaded songs, favorites, playlists, and playback history are kept."
 
-#: src/features/export/BackupPage.tsx:149
+#: src/features/export/BackupPage.tsx:189
 msgid "将删除备份所涉及模块中的现有记录，再写入备份内容。此操作无法撤销，请确认已保留需要的数据。"
 msgstr "Existing records in the included modules will be deleted and replaced with the backup contents. This cannot be undone. Make sure you have saved any data you need."
 
-#: src/features/about/DataManagementDialogs.tsx:56
+#: src/features/about/DataManagementDialogs.tsx:50
 msgid "将删除已下载的翻译模型，之后需要重新下载。"
 msgstr "Downloaded translation models will be deleted and must be downloaded again."
 
@@ -4545,7 +4654,7 @@ msgstr "Deletes in-app audio files for {count} selected songs. This cannot be un
 msgid "将删除应用内保存的音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。"
 msgstr "Deletes the audio file saved in the app. This cannot be undone. Favorites, playlists, and playback history are kept."
 
-#: src/features/about/DataManagementDialogs.tsx:35
+#: src/features/about/DataManagementDialogs.tsx:28
 msgid "将删除所有应用内数据、缓存、日志和设置，并恢复首次打开状态。下载目录和共享目录中的文件会保留。"
 msgstr "This deletes all app data, cache, logs, and settings, then restores the first-launch state. Download and shared-folder files are preserved."
 
@@ -4561,7 +4670,7 @@ msgstr "This playlist and its entries will be deleted. Your favorites and queue 
 msgid "将删除此地址及其 {keyCount} 个密钥和 {modelCount} 个模型。删除当前地址后，不会自动启用其他地址。"
 msgstr "This deletes the address and its keys ({keyCount}) and models ({modelCount}). Deleting the active address will not activate another address."
 
-#: src/features/about/DataManagementDialogs.tsx:42
+#: src/features/about/DataManagementDialogs.tsx:35
 msgid "将删除此设备上该模块的全部记录，此操作无法撤销。其他模块数据、下载文件和共享目录中的文件会保留。"
 msgstr "All records for this module on this device will be permanently deleted. Other modules, downloaded files, and shared files will be kept."
 
@@ -4569,7 +4678,7 @@ msgstr "All records for this module on this device will be permanently deleted. 
 msgid "将删除目标中的多余内容"
 msgstr "Extraneous target content will be deleted"
 
-#: src/features/about/DataManagementDialogs.tsx:58
+#: src/features/about/DataManagementDialogs.tsx:52
 msgid "将删除诗词同步产生的临时文件，不影响已导入的诗词数据。"
 msgstr "Temporary files from poetry sync are deleted; imported poetry data is untouched."
 
@@ -4627,7 +4736,7 @@ msgstr "Removes {count} selected history items. Favorites, playlists, and downlo
 msgid "将移除此队列条目，正在播放的条目移除后会切换到下一首。"
 msgstr "This song will be removed from the queue. If it is playing, playback will move to the next song."
 
-#: src/features/crypto/CryptoTool.tsx:112
+#: src/features/crypto/CryptoTool.tsx:45
 msgid "将结果写回输入并切换模式"
 msgstr "Write result back to input and switch mode"
 
@@ -4636,27 +4745,37 @@ msgstr "Write result back to input and switch mode"
 msgid "小时"
 msgstr "Hour"
 
-#: src/features/command-palette/CommandPalette.tsx:129
+#: src/features/command-palette/CommandPalette.tsx:114
 #: src/features/home/entries.tsx:47
-#: src/features/navigation/NavigationRail.desktop.tsx:144
+#: src/features/navigation/NavigationRail.desktop.tsx:141
+#: src/features/navigation/NavigationRail.desktop.tsx:142
+#: src/features/settings/FeatureEntrySettings.tsx:258
 msgid "小游戏"
 msgstr "Games"
+
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:83
+msgid "尚未启用任何服务地址"
+msgstr "No active provider configured"
 
 #: src/features/poetry/components/CollectionManagement.tsx:151
 msgid "尚未安装合集"
 msgstr "No collections installed"
 
-#: src/features/mcp/McpCredentialsTable.tsx:227
+#: src/features/mcp/McpCredentialsTable.tsx:209
 msgid "尚未授权客户端，添加授权后可连接服务。"
 msgstr "No authorizations yet. Add one to connect a client."
 
-#: src/features/mcp/McpToolsTable.tsx:216
+#: src/features/mcp/McpToolsTable.tsx:177
 msgid "尚未注册工具"
 msgstr "No tools registered"
 
 #: src/features/poetry/components/PoemDetail.tsx:133
 msgid "尚未选择作品"
 msgstr "No poem selected"
+
+#: src/features/export/BackupPage.tsx:145
+msgid "尚未选择备份文件"
+msgstr "No backup file selected"
 
 #: src/features/poetry/components/PoetryTranslationSection.tsx:164
 msgid "尚未配置 AI 服务"
@@ -4681,8 +4800,9 @@ msgid "局域网互传、二维码与共享目录"
 msgstr "LAN file sharing, QR & folders"
 
 #: src/features/home/entries.tsx:90
-#: src/features/lan-transfer/LanServiceCard.tsx:40
-#: src/features/lan-transfer/LanTransferTool.tsx:31
+#: src/features/lan-transfer/LanServiceCard.tsx:41
+#: src/features/lan-transfer/LanTransferTool.tsx:46
+#: src/features/navigation/NavigationRail.desktop.tsx:88
 #: src/lib/errors/messages.ts:304
 msgid "局域网传输"
 msgstr "LAN Transfer"
@@ -4705,13 +4825,13 @@ msgid "局域网传输服务"
 msgstr "LAN transfer service"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/lan-transfer/LanHeaderActions.tsx:47
+#: src/features/lan-transfer/LanHeaderActions.tsx:51
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:101
 #: src/features/logs/log-labels.ts:161
 msgid "局域网传输设置"
 msgstr "LAN Transfer Settings"
 
-#: src/features/about/AboutPage.tsx:152
+#: src/features/about/AboutPanel.tsx:166
 #: src/lib/errors/messages.ts:288
 msgid "局域网服务"
 msgstr "LAN service"
@@ -4742,8 +4862,8 @@ msgstr "The position has changed. Please choose your move again."
 msgid "层"
 msgstr "Layer"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:189
-#: src/features/navigation/NavigationRail.desktop.tsx:190
+#: src/features/navigation/NavigationRail.desktop.tsx:192
+#: src/features/navigation/NavigationRail.desktop.tsx:193
 msgid "展开侧栏"
 msgstr "Expand sidebar"
 
@@ -4761,12 +4881,12 @@ msgstr "{hiddenCount, plural, one {Show # more task} other {Show # more tasks}}"
 msgid "展开工具"
 msgstr "Expand tools"
 
-#: src/features/command-palette/CommandPalette.tsx:237
+#: src/features/command-palette/CommandPalette.tsx:222
 msgid "展开桌面侧栏"
 msgstr "Expand sidebar"
 
 #. 冷静青灰配色主题
-#: src/features/settings/AppearanceSettings.tsx:58
+#: src/features/settings/AppearanceSettings.tsx:28
 msgid "峡湾"
 msgstr "Nordic"
 
@@ -4790,11 +4910,11 @@ msgstr "Engineers remove mines and survive; other ranked pieces attacking a mine
 msgid "工具"
 msgstr "Tools"
 
-#: src/features/mcp/McpToolsTable.tsx:81
-msgid "工具信息"
-msgstr "Tool information"
+#: src/features/settings/FeatureEntrySettings.tsx:211
+msgid "工具模块"
+msgstr "Tool Modules"
 
-#: src/features/mcp/McpToolsTable.tsx:200
+#: src/features/mcp/McpToolsTable.tsx:161
 msgid "工具目录暂不可用，请重新读取设置。"
 msgstr "Tool catalog unavailable. Refresh settings."
 
@@ -4846,12 +4966,12 @@ msgstr "Saved from playback cache to downloads"
 #. 待办新增或编辑保存成功的提示
 #: src/features/media-compress/components/CompressResultCard.tsx:43
 #: src/features/poetry/hooks/use-poetry-translations.ts:178
-#: src/features/todo/hooks/use-todo.ts:109
-#: src/features/vault/use-vault.ts:96
+#: src/features/todo/hooks/use-todo.ts:111
+#: src/features/vault/use-vault.ts:98
 msgid "已保存"
 msgstr "Saved"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:273
+#: src/features/ai-configuration/ProviderDetails.tsx:174
 msgid "已保存 · 未验证"
 msgstr "Saved · Unverified"
 
@@ -4864,7 +4984,7 @@ msgstr "Saved to downloads"
 msgid "已保存的 AI 翻译记录无效"
 msgstr "The saved AI translation record is invalid"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:200
+#: src/features/ai-configuration/AiEditorDialog.tsx:246
 msgid "已保存的密钥不会回显，只能输入新值覆盖。"
 msgstr "Saved keys are never shown. Enter a new value to replace one."
 
@@ -4872,7 +4992,7 @@ msgstr "Saved keys are never shown. Enter a new value to replace one."
 msgid "已保存配置"
 msgstr "Settings saved"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:32
+#: src/features/lan-transfer/LanServiceCard.tsx:51
 msgid "已停止"
 msgstr "Stopped"
 
@@ -4886,7 +5006,7 @@ msgstr "Unavailable mode"
 msgid "已允许访问"
 msgstr "Access allowed"
 
-#: src/features/mcp/McpServiceBar.tsx:64
+#: src/features/mcp/McpServiceBar.tsx:67
 msgid "已关闭"
 msgstr "Stopped"
 
@@ -4907,8 +5027,8 @@ msgstr "Created {trimmed}"
 #: src/features/poetry/components/TranslationPackManager.tsx:60
 #: src/features/poetry/hooks/use-poetry-local-data.ts:115
 #: src/features/poetry/hooks/use-poetry-translations.ts:201
-#: src/features/todo/hooks/use-todo.ts:136
-#: src/features/vault/use-vault.ts:108
+#: src/features/todo/hooks/use-todo.ts:138
+#: src/features/vault/use-vault.ts:111
 msgid "已删除"
 msgstr "Deleted"
 
@@ -4960,7 +5080,6 @@ msgid "已取消同步"
 msgstr "Sync cancelled"
 
 #: src/features/music/TrackList.tsx:159
-#: src/features/vault/VaultEntryList.tsx:66
 msgid "已取消排序"
 msgstr "Reordering canceled"
 
@@ -4979,7 +5098,7 @@ msgid "已复制"
 msgstr "Copied"
 
 #. AI 服务地址下已有同名标签或模型
-#: src/features/ai-configuration/AiEditorDialog.tsx:238
+#: src/features/ai-configuration/AiEditorDialog.tsx:284
 msgid "已存在相同的标签或模型。"
 msgstr "The same label or model already exists."
 
@@ -4996,7 +5115,8 @@ msgstr "Installed {toLocaleStringValue3} items, about 14MB"
 #: src/features/about/ResetBoundary.tsx:152
 #: src/features/games/history/history-summary.tsx:142
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:210
-#: src/features/todo/TodoTool.tsx:157
+#: src/features/todo/TodoInspectorPane.tsx:84
+#: src/features/todo/TodoTool.tsx:163
 #: src/features/transfers/TransferDock.tsx:203
 msgid "已完成"
 msgstr "Completed"
@@ -5017,7 +5137,7 @@ msgstr "{packCount} translation packs imported"
 msgid "已导入密钥 {trimValue}"
 msgstr "Imported key {trimValue}"
 
-#: src/features/export/use-backup.ts:101
+#: src/features/export/use-backup.ts:119
 msgid "已导出"
 msgstr "Exported"
 
@@ -5032,8 +5152,9 @@ msgid "已将 {count} 首歌曲添加到歌单"
 msgstr "Added {count} songs to playlist"
 
 #: src/features/todo/TodoDetailsDialog.tsx:61
-#: src/features/todo/TodoRow.tsx:180
-#: src/features/todo/TodoTool.tsx:163
+#: src/features/todo/TodoInspectorPane.tsx:165
+#: src/features/todo/TodoRow.tsx:188
+#: src/features/todo/TodoTool.tsx:169
 msgid "已废弃"
 msgstr "Abandoned"
 
@@ -5056,10 +5177,6 @@ msgstr "Started downloading {total} songs"
 msgid "已开始调整歌曲顺序"
 msgstr "Reordering songs"
 
-#: src/features/vault/VaultEntryList.tsx:58
-msgid "已开始调整账号顺序"
-msgstr "Account reordering started"
-
 #: src/features/agent-sessions/SessionDetail.tsx:127
 #: src/features/agent-sessions/SessionFilters.tsx:138
 #: src/features/agent-sessions/SessionResults.tsx:115
@@ -5080,7 +5197,7 @@ msgid "已捕获 {captured} / 已读取 {received} 字节"
 msgstr "Captured {captured} / read {received} bytes"
 
 #. MCP 授权表中勾号的无障碍说明，表示此项权限已开启
-#: src/features/mcp/McpCredentialsTable.tsx:154
+#: src/features/mcp/McpCredentialsTable.tsx:130
 msgid "已授权"
 msgstr "Allowed"
 
@@ -5163,7 +5280,7 @@ msgid "已添加到歌单"
 msgstr "Added to playlist"
 
 #. 待办速记创建成功的提示
-#: src/features/todo/hooks/use-todo.ts:94
+#: src/features/todo/hooks/use-todo.ts:96
 msgid "已添加待办"
 msgstr "Task added"
 
@@ -5220,12 +5337,16 @@ msgstr "{count} selected"
 msgid "已选 {count} 首歌曲"
 msgstr "{count} songs selected"
 
+#: src/features/export/BackupPage.tsx:113
+msgid "已选 {selectedCount} 项模块"
+msgstr "{selectedCount} selected"
+
 #: src/features/agent-sessions/SessionDateFilter.tsx:116
 #: src/features/todo/TodoSchedulePicker.tsx:101
 msgid "已选择"
 msgstr "Selected"
 
-#: src/features/todo/TodoTool.tsx:151
+#: src/features/todo/TodoTool.tsx:157
 msgid "已逾期"
 msgstr "Overdue"
 
@@ -5250,6 +5371,10 @@ msgctxt "棋面简称"
 msgid "师长"
 msgstr "Div"
 
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:73
+msgid "常规"
+msgstr "General"
+
 #: src/features/poetry/components/PoemAnnotations.tsx:59
 msgid "平仄"
 msgstr "Tonal pattern"
@@ -5269,7 +5394,7 @@ msgid "应用"
 msgstr "Application"
 
 #: src/features/navigation/BottomNavigation.mobile.tsx:17
-#: src/features/navigation/NavigationRail.desktop.tsx:230
+#: src/features/navigation/NavigationRail.desktop.tsx:233
 msgid "应用主导航"
 msgstr "Main navigation"
 
@@ -5329,14 +5454,23 @@ msgstr "Abandoned"
 msgid "废弃时间"
 msgstr "Abandoned at"
 
+#: src/features/vault/VaultInlineEditor.tsx:324
+#: src/features/vault/VaultInspector.tsx:209
+msgid "建议增强"
+msgstr "Weak password"
+
 #: src/features/home/HomePage.tsx:86
-#: src/features/navigation/NavigationRail.desktop.tsx:84
+#: src/features/navigation/NavigationRail.desktop.tsx:81
 msgid "开发与工具"
 msgstr "Developer & Tools"
 
 #: src/features/poetry/components/PoetryLocalManagement.tsx:102
 msgid "开启"
 msgstr "On"
+
+#: src/features/settings/FeatureEntrySettings.tsx:277
+msgid "开启后在侧栏与首页显示小游戏，并可单独控制每款游戏"
+msgstr "Show Games in sidebar and home, and manage individual games"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:179
 #: src/features/media-compress/video/VideoCompressPanel.tsx:245
@@ -5402,14 +5536,18 @@ msgstr "Place the cue ball behind the head string. You may adjust it until you s
 msgid "开球结束后，第一颗合法落袋的球决定双方组别：一方全色 1–7，另一方花色 9–15。分组前台面处于未分组状态，此时首碰 8 号算犯规。"
 msgstr "After the break, the first ball legally potted sets the groups: one side takes solids 1-7 and the other stripes 9-15. Until then the table is open, and contacting the 8 first is a foul."
 
+#: src/features/vault/VaultInlineEditor.tsx:321
+#: src/features/vault/VaultInspector.tsx:206
+msgid "强密码"
+msgstr "Strong password"
+
 #: src/features/agent-sessions/SessionFilters.tsx:114
 msgid "归档状态"
 msgstr "Archive status"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:226
-#: src/features/ai-configuration/ProviderDetails.tsx:267
-#: src/features/ai-configuration/ProviderNavigation.desktop.tsx:57
-#: src/features/ai-configuration/ProviderNavigation.mobile.tsx:42
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:231
+#: src/features/ai-configuration/ProviderDetails.tsx:125
+#: src/features/ai-configuration/ProviderDetails.tsx:168
 msgid "当前"
 msgstr "Current"
 
@@ -5438,7 +5576,6 @@ msgid "当前传输阶段无法暂停"
 msgstr "The transfer cannot be paused at this stage"
 
 #: src/features/music/TrackList.tsx:156
-#: src/features/vault/VaultEntryList.tsx:63
 msgid "当前位置不可放置"
 msgstr "Cannot drop here"
 
@@ -5462,13 +5599,8 @@ msgstr "Current break {currentBreak}"
 
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:82
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:75
-#: src/features/ai-configuration/ProviderDetails.tsx:71
 msgid "当前地址"
 msgstr "Active address"
-
-#: src/features/ai-configuration/ProviderDetails.tsx:140
-msgid "当前密钥"
-msgstr "Current key"
 
 #: src/features/games/engine/BoardGameHeader.tsx:133
 #: src/features/games/engine/GameHeaderControls.tsx:63
@@ -5485,7 +5617,7 @@ msgstr "rsync is not supported on this platform. Choose archive or direct transf
 msgid "当前平台不支持创建本地符号链接"
 msgstr "Creating local symbolic links is not supported on this platform"
 
-#: src/features/settings/TransferSetting.tsx:63
+#: src/features/settings/TransferSetting.tsx:64
 msgid "当前平台不支持增量同步。"
 msgstr "Incremental sync is unavailable on this platform."
 
@@ -5522,7 +5654,6 @@ msgstr "Execution details are no longer available here. The saved summary is sti
 msgid "当前棋盘进度和移动记录将被替换，无法恢复。"
 msgstr "Your current board and move history will be replaced. This cannot be undone."
 
-#: src/features/ai-configuration/ProviderDetails.tsx:148
 #: src/features/translation/ModelManager.tsx:174
 #: src/features/translation/ModelManager.tsx:184
 msgid "当前模型"
@@ -5534,12 +5665,12 @@ msgid "当前歌曲"
 msgstr "Current song"
 
 #. 显示旧版本保存的界面比例；新选项不包含此历史值
-#: src/features/settings/DisplaySizeSettings.tsx:34
+#: src/features/settings/DisplaySizeSettings.tsx:33
 msgid "当前比例：{percent}"
 msgstr "Current scale: {percent}"
 
-#: src/features/settings/StartupPageSettings.tsx:53
-#: src/features/settings/StartupPageSettings.tsx:115
+#: src/features/settings/StartupPageSettings.tsx:54
+#: src/features/settings/StartupPageSettings.tsx:116
 msgid "当前没有可用页面，将进入首页。"
 msgstr "No pages are available. The app will open the home page."
 
@@ -5572,12 +5703,16 @@ msgstr "AVIF export is unavailable. Use WebP or JPG instead."
 msgid "当前环境缺少视频编码能力。"
 msgstr "This environment lacks video encoding support."
 
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:77
+msgid "当前生效服务"
+msgstr "Active Provider"
+
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:305
 msgid "当前筛选无匹配文件"
 msgstr "No files match current filter"
 
 #. 待办在分类、优先级或状态筛选下无结果
-#: src/features/todo/TodoTool.tsx:308
+#: src/features/todo/TodoTool.tsx:337
 msgid "当前筛选暂无待办"
 msgstr "No todos match the current filter"
 
@@ -5593,7 +5728,7 @@ msgstr "Fullscreen playback is unavailable on this device"
 msgid "当前设备不支持视频压缩"
 msgstr "Video compression is unavailable on this device"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:67
+#: src/features/lan-transfer/LanTransferTool.tsx:91
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 msgstr "The configured address {bindHost} is not on an available network interface. The access URL may not work."
 
@@ -5612,8 +5747,9 @@ msgstr "Todos"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/home/entries.tsx:153
 #: src/features/logs/log-labels.ts:132
+#: src/features/navigation/NavigationRail.desktop.tsx:95
 #: src/features/todo/mcp-presentation.ts:4
-#: src/features/todo/TodoTool.tsx:108
+#: src/features/todo/TodoTool.tsx:119
 msgid "待办事项"
 msgstr "Todo"
 
@@ -5635,7 +5771,7 @@ msgid "待办标题不能为空"
 msgstr "The task title cannot be empty"
 
 #. 切换进行中、逾期、已完成和已废弃待办的标签栏
-#: src/features/todo/TodoTool.tsx:138
+#: src/features/todo/TodoTool.tsx:144
 msgid "待办状态"
 msgstr "Task status"
 
@@ -5644,6 +5780,7 @@ msgid "待办计划时间无效"
 msgstr "Invalid scheduled time for this task"
 
 #: src/features/todo/TodoDetailsDialog.tsx:43
+#: src/features/todo/TodoTool.tsx:380
 msgid "待办详情"
 msgstr "Task details"
 
@@ -5673,28 +5810,28 @@ msgstr "Score {score}"
 msgid "德语"
 msgstr "German"
 
-#: src/features/command-palette/CommandPalette.tsx:225
-#: src/features/command-palette/CommandPalette.tsx:242
-#: src/features/command-palette/CommandPalette.tsx:254
-#: src/features/command-palette/CommandPalette.tsx:284
+#: src/features/command-palette/CommandPalette.tsx:210
+#: src/features/command-palette/CommandPalette.tsx:227
+#: src/features/command-palette/CommandPalette.tsx:239
+#: src/features/command-palette/CommandPalette.tsx:269
 msgid "快捷操作"
 msgstr "Quick Actions"
 
-#: src/features/todo/TodoTool.tsx:256
+#: src/features/todo/TodoTool.tsx:266
 msgid "快速添加待办"
 msgstr "Quick add task"
 
-#: src/features/todo/TodoTool.tsx:255
+#: src/features/todo/TodoTool.tsx:265
 msgid "快速添加待办，回车即建（支持 #分类 !高）"
 msgstr "Quick add task, press Enter (#category !high)"
+
+#: src/features/ai-configuration/AiEditorDialog.tsx:112
+msgid "快速预设"
+msgstr "Quick Presets"
 
 #: src/features/agent-sessions/SessionConversation.tsx:22
 msgid "思考"
 msgstr "Thinking"
-
-#: src/features/about/AboutPage.tsx:119
-msgid "总占用"
-msgstr "Total usage"
 
 #: src/features/games/history/history-summary.tsx:278
 #: src/features/games/history/history-summary.tsx:401
@@ -5711,7 +5848,7 @@ msgid "恢复上一杆前的球位，由犯规方重打，罚分保留。"
 msgstr "Restore the positions before the last shot and have the offender replay. Penalty points remain."
 
 #. 启动模式选项，恢复上次访问的工具、文库或小游戏页面
-#: src/features/settings/StartupPageSettings.tsx:44
+#: src/features/settings/StartupPageSettings.tsx:45
 msgid "恢复上次页面"
 msgstr "Restore last page"
 
@@ -5719,6 +5856,8 @@ msgstr "Restore last page"
 msgid "恢复划词翻译"
 msgstr "Resume selection translation"
 
+#: src/features/todo/TodoInspectorPane.tsx:101
+#: src/features/todo/TodoInspectorPane.tsx:102
 #: src/features/todo/TodoRowActions.desktop.tsx:35
 #: src/features/todo/TodoRowActions.desktop.tsx:36
 #: src/features/todo/TodoRowActions.mobile.tsx:55
@@ -5729,9 +5868,14 @@ msgstr "Restore todo"
 msgid "恢复本局最初的打乱排列，用时与步数清零，当前移动记录无法恢复。"
 msgstr "Return to the original arrangement and reset time and moves. Your current move history will be lost."
 
-#: src/features/about/AboutPage.tsx:127
-msgid "恢复首次打开状态"
-msgstr "Restore the initial state"
+#: src/features/about/AboutPanel.tsx:244
+msgid "恢复首次打开状态，下载目录与共享目录中的文件会保留。"
+msgstr "Restore initial state. Files in download and shared folders are kept."
+
+#: src/features/settings/FeatureEntrySettings.tsx:222
+#: src/features/settings/FeatureEntrySettings.tsx:268
+msgid "恢复默认顺序"
+msgstr "Reset Order"
 
 #. 联机棋局的操作按钮，向对方申请撤销最近的走棋
 #: src/features/games/chess/ChessMatch.tsx:261
@@ -5788,7 +5932,7 @@ msgstr "My playlists"
 msgid "我的音乐"
 msgstr "My music"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:154
+#: src/features/ai-configuration/AiEditorDialog.tsx:200
 msgid "我确认将密钥和生成请求发送到新的服务地址。"
 msgstr "I confirm that keys and generation requests will be sent to the new service address."
 
@@ -5852,11 +5996,11 @@ msgstr "The selected file is not a backup exported by this app"
 msgid "所选歌曲均已下载"
 msgstr "All selected songs are already downloaded"
 
-#: src/features/settings/StartupPageSettings.tsx:55
+#: src/features/settings/StartupPageSettings.tsx:56
 msgid "所选页面已隐藏或当前平台不支持，将进入首页。"
 msgstr "The selected page is hidden or unavailable on this platform. The app will open the home page."
 
-#: src/features/mcp/McpToolsTable.tsx:114
+#: src/features/mcp/McpToolsTable.tsx:87
 msgid "所需权限"
 msgstr "Permission required"
 
@@ -5894,7 +6038,7 @@ msgid "打开主机列表"
 msgstr "Open host list"
 
 #. 打开当前 AI 服务地址中已存在的密钥或模型编辑表单，不启用该项
-#: src/features/ai-configuration/AiEditorDialog.tsx:253
+#: src/features/ai-configuration/AiEditorDialog.tsx:299
 msgid "打开已有项"
 msgstr "Open existing item"
 
@@ -5923,10 +6067,6 @@ msgstr "Failed to open the terminal: {failure}"
 #: src/features/todo/mcp-presentation.ts:16
 msgid "打开编辑草稿"
 msgstr "Open editing draft"
-
-#: src/features/vault/VaultEntryCard.tsx:97
-msgid "打开网址"
-msgstr "Open URL"
 
 #. 台球犯规原因，用于犯规者之后，不含犯规前缀
 #: src/features/games/billiards/BilliardsFoulFeedback.tsx:10
@@ -5961,8 +6101,9 @@ msgstr "Only recent execution details are retained. Saved summaries remain acces
 msgid "扫描中"
 msgstr "Scanning"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:61
-#: src/features/lan-transfer/LanServiceCard.tsx:90
+#: src/features/lan-transfer/LanServiceCard.tsx:92
+#: src/features/lan-transfer/LanServiceCard.tsx:93
+#: src/features/lan-transfer/LanServiceCard.tsx:105
 msgid "扫码访问"
 msgstr "Scan to Access"
 
@@ -5978,8 +6119,8 @@ msgstr "Approve access request"
 msgid "批量操作"
 msgstr "Batch actions"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:189
-#: src/features/navigation/NavigationRail.desktop.tsx:190
+#: src/features/navigation/NavigationRail.desktop.tsx:192
+#: src/features/navigation/NavigationRail.desktop.tsx:193
 msgid "折叠侧栏"
 msgstr "Collapse sidebar"
 
@@ -5988,7 +6129,7 @@ msgstr "Collapse sidebar"
 msgid "折叠侧边栏"
 msgstr "Collapse Sidebar"
 
-#: src/features/command-palette/CommandPalette.tsx:239
+#: src/features/command-palette/CommandPalette.tsx:224
 msgid "折叠桌面侧栏"
 msgstr "Collapse sidebar"
 
@@ -6015,12 +6156,16 @@ msgstr "Reject access request"
 msgid "拖动力度条，松手击球。方向键调整力度，回车或空格击球，Esc 取消。"
 msgstr "Drag the power bar and release to shoot. Use the arrow keys to adjust power, Enter or Space to shoot, and Esc to cancel."
 
+#: src/features/settings/FeatureEntrySettings.tsx:212
+msgid "拖动左侧手柄可调整顺序，关闭后将从侧栏与首页隐藏"
+msgstr "Drag handles to reorder; toggle off to hide from sidebar and home"
+
 #. 拖动歌曲调整播放顺序，也支持键盘空格和方向键
 #: src/features/music/SortableTrack.tsx:42
-#: src/features/settings/FeatureEntrySettings.tsx:77
-#: src/features/settings/FeatureEntrySettings.tsx:78
+#: src/features/settings/FeatureEntrySettings.tsx:79
+#: src/features/settings/FeatureEntrySettings.tsx:80
 #: src/features/ssh-sftp/components/hosts/SortableHostRow.tsx:39
-#: src/features/vault/VaultEntryCard.tsx:70
+#: src/features/vault/VaultMasterList.tsx:106
 msgid "拖动排序"
 msgstr "Drag to reorder"
 
@@ -6044,8 +6189,8 @@ msgstr "Filter by last activity date"
 msgid "按分类与优先级管理待办"
 msgstr "Tasks with categories & priorities"
 
-#: src/features/poetry/LibraryPage.tsx:185
-#: src/features/poetry/LibraryPage.tsx:186
+#: src/features/poetry/LibraryPage.tsx:193
+#: src/features/poetry/LibraryPage.tsx:194
 msgid "按合集筛选"
 msgstr "Filter by collection"
 
@@ -6062,7 +6207,7 @@ msgstr "Filter by archive status"
 msgid "按月份"
 msgstr "By month"
 
-#: src/features/mcp/McpToolsTable.tsx:62
+#: src/features/mcp/McpToolsTable.tsx:74
 msgid "按模块分组的 MCP 工具目录"
 msgstr "MCP tool catalog grouped by module"
 
@@ -6073,8 +6218,7 @@ msgstr "By ratio"
 #. 歌曲队列的键盘排序操作说明
 #. 键盘用户在功能入口拖拽排序时听到的操作说明
 #: src/features/music/TrackList.tsx:134
-#: src/features/settings/FeatureEntrySettings.tsx:109
-#: src/features/vault/VaultEntryList.tsx:55
+#: src/features/settings/FeatureEntrySettings.tsx:129
 msgid "按空格开始排序，用方向键移动，再按空格确认，按 Escape 取消。"
 msgstr "Press Space to start sorting, use the arrow keys to move, press Space to confirm, or Escape to cancel."
 
@@ -6103,7 +6247,7 @@ msgstr "Try a different keyword"
 #. MCP 授权记录名称，用来区分外部客户端，不是密钥本身
 #. MCP 授权记录名称，用来区分外部客户端，不是密钥本身
 #: src/features/mcp/McpCredentialEditor.tsx:118
-#: src/features/mcp/McpCredentialsTable.tsx:76
+#: src/features/mcp/McpCredentialsTable.tsx:81
 msgid "授权名称"
 msgstr "Authorization name"
 
@@ -6115,16 +6259,15 @@ msgstr "Allow local models to access application modules"
 msgid "授权管理"
 msgstr "Client authorization"
 
-#: src/features/mcp/McpCredentialsTable.tsx:228
+#: src/features/mcp/McpCredentialsTable.tsx:210
 msgid "授权记录暂不可用，请重新读取设置。"
 msgstr "Client permissions unavailable. Refresh settings."
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:135
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:137
 msgid "排序"
 msgstr "Sort"
 
 #: src/features/music/TrackList.tsx:158
-#: src/features/vault/VaultEntryList.tsx:65
 msgid "排序操作结束"
 msgstr "Reordering ended"
 
@@ -6148,6 +6291,10 @@ msgstr "Plt"
 #: src/features/logs/log-labels.ts:77
 msgid "探测局域网房间"
 msgstr "Discover LAN rooms"
+
+#: src/features/mcp/McpServiceBar.tsx:142
+msgid "接入地址"
+msgstr "Endpoint"
 
 #. 九球推杆或违规开球后，接受当前球位并自己击球
 #: src/features/games/billiards/NineBallHud.tsx:139
@@ -6224,7 +6371,7 @@ msgstr "Insert image"
 
 #: src/features/formatter/FormatterActions.tsx:109
 #: src/features/music/MusicSearch.tsx:65
-#: src/features/vault/VaultTool.tsx:91
+#: src/features/vault/VaultTool.tsx:150
 msgid "搜索"
 msgstr "Search"
 
@@ -6245,7 +6392,7 @@ msgstr "Search history"
 msgid "搜索原文或译文"
 msgstr "Search original text or translations"
 
-#: src/features/mcp/McpToolsTable.tsx:57
+#: src/features/mcp/McpToolsTable.tsx:67
 msgid "搜索名称或调用名称"
 msgstr "Search tool or invocation name"
 
@@ -6255,25 +6402,25 @@ msgstr "Search tool or invocation name"
 msgid "搜索对话、项目或 session ID"
 msgstr "Search conversations, projects, or session IDs"
 
-#: src/features/mcp/McpToolsTable.tsx:56
+#: src/features/mcp/McpToolsTable.tsx:66
 msgid "搜索工具名称或调用名称"
 msgstr "Search tool name or invocation name"
 
-#: src/features/command-palette/CommandPalette.tsx:320
+#: src/features/command-palette/CommandPalette.tsx:305
 msgid "搜索并跳转模块、主机、设置或执行快捷操作"
 msgstr "Jump to modules, SSH hosts, settings, or quick actions"
 
-#: src/features/todo/TodoTool.tsx:180
-#: src/features/todo/TodoTool.tsx:181
+#: src/features/todo/TodoTool.tsx:187
+#: src/features/todo/TodoTool.tsx:188
 msgid "搜索待办"
 msgstr "Search tasks"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:206
-#: src/features/navigation/NavigationRail.desktop.tsx:207
+#: src/features/navigation/NavigationRail.desktop.tsx:209
+#: src/features/navigation/NavigationRail.desktop.tsx:210
 msgid "搜索或跳转"
 msgstr "Search or jump"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:217
+#: src/features/navigation/NavigationRail.desktop.tsx:220
 msgid "搜索或跳转…"
 msgstr "Search or jump…"
 
@@ -6286,11 +6433,11 @@ msgstr "Search logs"
 msgid "搜索条件无效，请检查日期范围或缩短搜索内容"
 msgstr "Check the date range or shorten your search."
 
-#: src/features/vault/VaultTool.tsx:90
+#: src/features/vault/VaultTool.tsx:149
 msgid "搜索标题、账号、网址"
 msgstr "Search title, username, URL"
 
-#: src/features/command-palette/CommandPalette.tsx:348
+#: src/features/command-palette/CommandPalette.tsx:333
 msgid "搜索模块、SSH 主机、设置或快捷操作…"
 msgstr "Search modules, SSH hosts, settings, or actions…"
 
@@ -6340,7 +6487,7 @@ msgid "撤销和重做不跨越打乱起点；撤销后转动会清除重做分�
 msgstr "Undo and redo stop at the scrambled starting position. A new turn after undo clears the redo branch. Up to 500 recent moves can be undone; earlier moves still count toward the total. Challenges that use undo are marked."
 
 #: src/features/mcp/McpCredentialDialogs.tsx:125
-#: src/features/mcp/McpCredentialsTable.tsx:212
+#: src/features/mcp/McpCredentialsTable.tsx:194
 msgid "撤销授权"
 msgstr "Revoke access"
 
@@ -6418,13 +6565,12 @@ msgid "播放队列"
 msgstr "Queue"
 
 #. 客户端授权表的行操作列
-#: src/features/ai-configuration/ProviderDetails.tsx:207
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:178
 #: src/features/games/billiards/BilliardsHelp.tsx:9
 #: src/features/games/billiards/BilliardsRuleControl.tsx:60
 #: src/features/games/chess/ChessHelp.tsx:13
 #: src/features/games/reversi/ReversiHelp.tsx:29
-#: src/features/mcp/McpCredentialsTable.tsx:93
+#: src/features/mcp/McpCredentialsTable.tsx:101
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:232
 msgid "操作"
 msgstr "Actions"
@@ -6472,6 +6618,10 @@ msgstr "Operating system"
 msgid "操作魔方"
 msgstr "Interact with cube"
 
+#: src/features/export/ImportPanel.tsx:66
+msgid "支持本应用导出的 JSON 明文或加密备份文件。"
+msgstr "Supports plain JSON or encrypted backups exported by MFTP."
+
 #: src/features/games/chess/ChessHelp.tsx:26
 msgid "支持王车易位、吃过路兵和兵的升变。易位不能穿过受攻击的格子；升变可选择后、车、象或马。"
 msgstr "Castling, en passant, and pawn promotion are supported. Castling cannot pass through an attacked square. A pawn may promote to a queen, rook, bishop, or knight."
@@ -6495,7 +6645,7 @@ msgstr "Hide"
 msgid "收起播放条"
 msgstr "Hide mini player"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:76
+#: src/features/lan-transfer/LanTransferTool.tsx:102
 msgid "改为自动选择"
 msgstr "Use Automatic Selection"
 
@@ -6504,15 +6654,15 @@ msgstr "Use Automatic Selection"
 msgid "放大"
 msgstr "Larger"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:323
+#: src/features/ai-configuration/AiEditorDialog.tsx:370
 #: src/features/todo/TodoItemDialog.tsx:360
-#: src/features/vault/VaultEntryDialog.tsx:278
+#: src/features/vault/VaultInlineEditor.tsx:375
 msgid "放弃修改"
 msgstr "Discard changes"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:305
+#: src/features/ai-configuration/AiEditorDialog.tsx:351
 #: src/features/todo/TodoItemDialog.tsx:349
-#: src/features/vault/VaultEntryDialog.tsx:262
+#: src/features/vault/VaultInlineEditor.tsx:358
 msgid "放弃未保存的修改？"
 msgstr "Discard unsaved changes?"
 
@@ -6553,15 +6703,19 @@ msgstr "Sliding puzzle board"
 msgid "数据"
 msgstr "Data"
 
+#: src/features/settings/SettingsPage.tsx:147
+msgid "数据与系统"
+msgstr "Data & System"
+
 #: src/features/settings/SettingsOverview.tsx:56
 msgid "数据与运行"
 msgstr "Data and runtime"
 
-#: src/features/command-palette/CommandPalette.tsx:184
+#: src/features/command-palette/CommandPalette.tsx:169
 msgid "数据备份与导入导出"
 msgstr "Backup & Import/Export"
 
-#: src/features/export/BackupPage.tsx:49
+#: src/features/export/BackupPage.tsx:56
 #: src/features/settings/SettingsOverview.tsx:59
 msgid "数据导入与导出"
 msgstr "Import and export data"
@@ -6583,8 +6737,8 @@ msgstr "Organize local accounts & secrets"
 msgid "文件"
 msgstr "File"
 
-#: src/features/about/AboutPage.tsx:143
-#: src/features/settings/TransferSetting.tsx:39
+#: src/features/about/AboutPanel.tsx:155
+#: src/features/settings/TransferSetting.tsx:40
 msgid "文件传输"
 msgstr "File transfer"
 
@@ -6598,14 +6752,14 @@ msgstr "Transfer verification failed: received {actual} bytes, expected {expecte
 msgid "文件信息"
 msgstr "File information"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:475
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:471
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:77
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:115
 msgid "文件夹"
 msgstr "Folder"
 
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:90
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:410
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:406
 msgid "文件夹名称"
 msgstr "Folder Name"
 
@@ -6659,13 +6813,14 @@ msgstr "Disconnect"
 msgid "斯诺克"
 msgstr "Snooker"
 
+#: src/features/export/ImportPanel.tsx:38
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:73
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:132
 msgid "新增"
 msgstr "Added"
 
 #. 导入结果行的新增和更新数量
-#: src/features/export/ImportPanel.tsx:128
+#: src/features/export/ImportPanel.tsx:168
 msgid "新增 {inserted}，更新 {updated}"
 msgstr "Added {inserted}, updated {updated}"
 
@@ -6673,10 +6828,6 @@ msgstr "Added {inserted}, updated {updated}"
 #: src/features/logs/log-labels.ts:18
 msgid "新增 AI 服务"
 msgstr "Add AI service"
-
-#: src/features/export/ImportPanel.tsx:28
-msgid "新增：全部作为新记录插入"
-msgstr "Append: insert all records as new"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:38
@@ -6693,8 +6844,8 @@ msgstr "Add password entry"
 msgid "新增待办"
 msgstr "Add task"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:254
-#: src/features/todo/TodoTool.tsx:125
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:256
+#: src/features/todo/TodoTool.tsx:130
 msgid "新建"
 msgstr "New"
 
@@ -6710,15 +6861,15 @@ msgstr "New Host"
 
 #: src/features/todo/TodoItemDialog.tsx:76
 #: src/features/todo/TodoItemDialog.tsx:147
-#: src/features/todo/TodoTool.tsx:119
-#: src/features/todo/TodoTool.tsx:120
-#: src/features/todo/TodoTool.tsx:328
+#: src/features/todo/TodoTool.tsx:124
+#: src/features/todo/TodoTool.tsx:125
+#: src/features/todo/TodoTool.tsx:357
 msgid "新建待办"
 msgstr "New Todo"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:59
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:409
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:405
 msgid "新建文件夹"
 msgstr "New Folder"
 
@@ -6741,8 +6892,12 @@ msgstr "Create text task"
 msgid "新建歌单"
 msgstr "New playlist"
 
-#: src/features/vault/VaultEntryDialog.tsx:191
-#: src/features/vault/VaultTool.tsx:70
+#: src/features/vault/VaultInlineEditor.tsx:145
+#: src/features/vault/VaultInspector.tsx:90
+#: src/features/vault/VaultTool.tsx:100
+#: src/features/vault/VaultTool.tsx:101
+#: src/features/vault/VaultTool.tsx:106
+#: src/features/vault/VaultTool.tsx:239
 msgid "新建账号"
 msgstr "New Account"
 
@@ -6763,7 +6918,7 @@ msgstr "Bde"
 
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:244
 #: src/features/ssh-sftp/components/Sidebar.tsx:361
-#: src/features/vault/VaultTool.tsx:165
+#: src/features/vault/VaultTool.tsx:219
 msgid "无匹配结果"
 msgstr "No Matches"
 
@@ -6921,7 +7076,7 @@ msgstr "Date"
 msgid "日语"
 msgstr "Japanese"
 
-#: src/features/mcp/McpCredentialsTable.tsx:140
+#: src/features/mcp/McpCredentialsTable.tsx:119
 msgid "旧版授权（需更新）"
 msgstr "Legacy authorization (update required)"
 
@@ -6940,7 +7095,7 @@ msgstr "Nickname"
 msgid "显示全部"
 msgstr "Show all"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:225
+#: src/features/ai-configuration/AiEditorDialog.tsx:271
 msgid "显示名称（可选）"
 msgstr "Display name (optional)"
 
@@ -6949,11 +7104,12 @@ msgid "显示大小"
 msgstr "Display size"
 
 #: src/components/ui/password-input.tsx:15
-#: src/features/vault/VaultEntryCard.tsx:150
+#: src/features/vault/VaultInspector.tsx:221
 msgid "显示密码"
 msgstr "Show password"
 
-#: src/features/command-palette/CommandPalette.tsx:251
+#: src/features/command-palette/CommandPalette.tsx:236
+#: src/features/settings/FeatureEntrySettings.tsx:276
 msgid "显示小游戏区"
 msgstr "Show Games"
 
@@ -6961,11 +7117,7 @@ msgstr "Show Games"
 msgid "显示棋子名称"
 msgstr "Show piece names"
 
-#: src/features/settings/FeatureEntrySettings.tsx:185
-msgid "显示此分类"
-msgstr "Show this category"
-
-#: src/features/settings/FeatureEntrySettings.tsx:85
+#: src/features/settings/FeatureEntrySettings.tsx:95
 msgid "显示此功能"
 msgstr "Show this feature"
 
@@ -7041,6 +7193,10 @@ msgstr "No readable records"
 msgid "暂无回放数据"
 msgstr "No replay data"
 
+#: src/features/todo/TodoInspectorPane.tsx:196
+msgid "暂无备注，点击右上角编辑可添加图文备注"
+msgstr "No notes yet. Click Edit above to add text or images."
+
 #. 活动页失败筛选的空状态
 #: src/features/activity/TransferActivity.tsx:128
 msgid "暂无失败任务"
@@ -7050,12 +7206,12 @@ msgstr "No failed tasks"
 msgid "暂无密钥"
 msgstr "No keys"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:385
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:391
 msgid "暂无密钥，请先导入"
 msgstr "No keys yet. Import a key first."
 
 #. 诗词库在未下载任何语料合集时的空状态
-#: src/features/poetry/LibraryPage.tsx:160
+#: src/features/poetry/LibraryPage.tsx:163
 msgid "暂无已下载语料"
 msgstr "No downloaded collections"
 
@@ -7064,7 +7220,7 @@ msgstr "No downloaded collections"
 msgid "暂无已结束任务"
 msgstr "No finished tasks"
 
-#: src/features/todo/TodoTool.tsx:306
+#: src/features/todo/TodoTool.tsx:335
 msgid "暂无待办"
 msgstr "No todos"
 
@@ -7086,7 +7242,7 @@ msgid "暂无日志"
 msgstr "No logs"
 
 #. AI 配置页无服务地址时的空状态标题
-#: src/features/ai-configuration/AiConfigurationSettings.tsx:133
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:165
 msgid "暂无服务地址"
 msgstr "No service endpoints"
 
@@ -7125,7 +7281,7 @@ msgstr "No devices"
 msgid "暂无译文"
 msgstr "No translation"
 
-#: src/features/vault/VaultTool.tsx:167
+#: src/features/vault/VaultTool.tsx:221
 msgid "暂无账号"
 msgstr "No accounts"
 
@@ -7153,7 +7309,7 @@ msgid "暂时没有可用内容"
 msgstr "Nothing available right now"
 
 #. 暖色纸张配色主题
-#: src/features/settings/AppearanceSettings.tsx:56
+#: src/features/settings/AppearanceSettings.tsx:27
 msgid "暖纸"
 msgstr "Paper"
 
@@ -7167,7 +7323,7 @@ msgstr "Strategy board & LAN play"
 msgid "更多"
 msgstr "More"
 
-#: src/features/ai-configuration/AiWorkspaceMenu.tsx:28
+#: src/features/ai-configuration/AiWorkspaceMenu.tsx:24
 msgid "更多 AI 设置"
 msgstr "More AI settings"
 
@@ -7176,12 +7332,11 @@ msgstr "More AI settings"
 msgid "更多批量操作"
 msgstr "More batch actions"
 
-#: src/features/ai-configuration/RowActions.mobile.tsx:37
+#: src/features/ai-configuration/RowActions.mobile.tsx:35
 #: src/features/formatter/FormatterActions.tsx:47
 #: src/features/formatter/FormatterActions.tsx:48
 #: src/features/games/engine/GameActionsMenu.tsx:43
-#: src/features/lan-transfer/LanHeaderActions.tsx:74
-#: src/features/vault/VaultEntryCard.tsx:81
+#: src/features/lan-transfer/LanHeaderActions.tsx:96
 msgid "更多操作"
 msgstr "More actions"
 
@@ -7201,6 +7356,10 @@ msgstr "Smaller"
 #: src/features/media-compress/components/CompressDropzone.tsx:210
 msgid "更换"
 msgstr "Replace"
+
+#: src/features/export/ImportPanel.tsx:81
+msgid "更换文件"
+msgstr "Change File"
 
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:205
 msgid "更改过多，预览不完整，执行仍处理全部"
@@ -7261,8 +7420,8 @@ msgstr "Update installed"
 msgid "更新待办"
 msgstr "Update task"
 
-#: src/features/todo/hooks/use-todo.ts:120
-#: src/features/todo/hooks/use-todo.ts:128
+#: src/features/todo/hooks/use-todo.ts:122
+#: src/features/todo/hooks/use-todo.ts:130
 msgid "更新待办失败"
 msgstr "Failed to update todo"
 
@@ -7296,21 +7455,29 @@ msgstr "Month"
 msgid "有效用时"
 msgstr "Active time"
 
+#: src/features/mcp/McpServiceBar.tsx:166
+msgid "有效范围 1024 – 65535"
+msgstr "Valid range: 1024 – 65535"
+
 #: src/features/poetry/components/PoemDetail.tsx:239
 msgid "有朗诵"
 msgstr "Audio available"
+
+#: src/features/settings/SettingsPage.tsx:123
+msgid "服务与能力"
+msgstr "Services & Capabilities"
 
 #: src/features/mcp/McpHelpDialog.tsx:46
 msgid "服务只监听本机回环地址，云端模型不能直接访问。重启应用后需手动启动。客户端权限统一适用于全部模块，删除权限需单独开启。"
 msgstr "The service listens on loopback only; cloud-hosted models cannot access it directly. Start it manually after restarting the app. Permissions apply to all modules; Delete must be enabled separately."
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:129
-#: src/features/ai-configuration/ProviderNavigation.desktop.tsx:22
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:144
+#: src/features/ai-configuration/AiEditorDialog.tsx:175
 msgid "服务地址"
 msgstr "Service URL"
 
 #. AI 服务地址处于需要修复的状态
-#: src/features/ai-configuration/ProviderDetails.tsx:88
+#: src/features/ai-configuration/ProviderDetails.tsx:49
 msgid "服务地址需要修复。"
 msgstr "This service endpoint needs to be fixed."
 
@@ -7321,6 +7488,10 @@ msgstr "Service stopped"
 #: src/features/lan-transfer/use-lan-transfer.ts:195
 msgid "服务已启动"
 msgstr "Service started"
+
+#: src/features/mcp/McpServiceBar.tsx:103
+msgid "服务状态"
+msgstr "Service Status"
 
 #: src/features/mcp/McpHelpDialog.tsx:63
 msgid "服务生命周期"
@@ -7353,7 +7524,7 @@ msgstr "Reading voice settings"
 msgid "未使用撤销"
 msgstr "No undo used"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:275
+#: src/features/ai-configuration/ProviderDetails.tsx:176
 msgid "未保存密钥"
 msgstr "No key saved"
 
@@ -7375,17 +7546,20 @@ msgstr "Open table"
 msgid "未发现房间，可输入地址加入"
 msgstr "No rooms found. Enter an address to join."
 
-#: src/features/about/AboutPage.tsx:159
+#: src/features/about/AboutPanel.tsx:173
 msgid "未启动"
 msgstr "Stopped"
 
-#: src/features/ai-configuration/AiConfigurationSettings.tsx:81
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:97
+msgid "未启用"
+msgstr "Inactive"
+
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:67
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:66
 msgid "未启用服务地址"
 msgstr "No active service address"
 
-#: src/features/todo/TodoList.tsx:93
+#: src/features/todo/TodoList.tsx:97
 msgid "未安排"
 msgstr "Unscheduled"
 
@@ -7447,7 +7621,7 @@ msgid "未找到该诗词：{uid}"
 msgstr "The poem was not found: {uid}"
 
 #. MCP 授权表中横线的无障碍说明，表示此项权限未开启
-#: src/features/mcp/McpCredentialsTable.tsx:159
+#: src/features/mcp/McpCredentialsTable.tsx:135
 msgid "未授权"
 msgstr "Not allowed"
 
@@ -7483,12 +7657,12 @@ msgid "未记录 session ID"
 msgstr "Session ID not recorded"
 
 #. 已完成待办缺少完成时间时单独成组
-#: src/features/todo/TodoList.tsx:85
+#: src/features/todo/TodoList.tsx:89
 msgid "未记录完成时间"
 msgstr "Completed time not recorded"
 
 #. 已废弃待办缺少废弃时间时单独成组
-#: src/features/todo/TodoList.tsx:89
+#: src/features/todo/TodoList.tsx:93
 msgid "未记录废弃时间"
 msgstr "Abandoned time not recorded"
 
@@ -7497,19 +7671,17 @@ msgstr "Abandoned time not recorded"
 msgid "未进球且首碰后无球碰库"
 msgstr "no ball potted and no cushion contact after the first contact"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:143
-#: src/features/ai-configuration/ProviderDetails.tsx:151
 #: src/features/lan-transfer/LanShareDialog.tsx:124
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:222
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:216
 msgid "未选择"
 msgstr "Not selected"
 
-#: src/features/settings/StartupPageSettings.tsx:56
+#: src/features/settings/StartupPageSettings.tsx:57
 msgid "未选择页面时将进入首页。"
 msgstr "If no page is selected, the app will open the home page."
 
-#: src/features/translation/TranslationTool.tsx:323
+#: src/features/translation/TranslationTool.tsx:334
 msgid "未配置驱动模型，"
 msgstr "No driver model configured,"
 
@@ -7523,15 +7695,19 @@ msgstr "Unverified"
 msgid "本地偏好与启动设置"
 msgstr "Preferences and startup settings"
 
+#: src/features/about/AboutPanel.tsx:196
+msgid "本地存储"
+msgstr "Local Storage"
+
 #: src/features/export/sections.tsx:28
 msgid "本地收藏、歌单和播放历史"
 msgstr "Local favorites, playlists, and listening history"
 
-#: src/features/about/AboutPage.tsx:83
+#: src/features/about/AboutPanel.tsx:112
 msgid "本地文件与数据工具"
 msgstr "Local file and data tools"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:444
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:440
 msgid "本地文件夹名称"
 msgstr "Local Folder Name"
 
@@ -7571,7 +7747,12 @@ msgstr "Simplifications in this app"
 msgid "本机"
 msgstr "Local"
 
-#: src/features/command-palette/CommandPalette.tsx:138
+#: src/features/settings/SettingsPage.tsx:139
+msgid "本机 MCP"
+msgstr "Local MCP"
+
+#: src/features/command-palette/CommandPalette.tsx:123
+#: src/features/settings/SettingsPage.tsx:85
 msgid "本机 MCP 服务"
 msgstr "Local MCP Server"
 
@@ -7583,8 +7764,7 @@ msgstr "Local rsync exited unexpectedly (code {exitCode})"
 msgid "本机 rsync 版本不受支持，需要 3.1 或更高版本"
 msgstr "The local rsync version is not supported. Version 3.1 or later is required."
 
-#: src/features/lan-transfer/LanServiceCard.tsx:29
-#: src/features/mcp/McpServiceBar.tsx:77
+#: src/features/mcp/McpServiceBar.tsx:75
 msgid "本机服务"
 msgstr "Local service"
 
@@ -7617,19 +7797,17 @@ msgstr "No writes have been performed yet."
 msgid "本次更新"
 msgstr "What's new"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:308
+#: src/features/ai-configuration/AiEditorDialog.tsx:354
 msgid "本次输入的内容将被清除。"
 msgstr "The content entered in this form will be cleared."
 
 #. MCP 授权表与编辑弹窗的权限组标题
-#. MCP 授权表与编辑弹窗的权限组标题
 #: src/features/mcp/McpCredentialEditor.tsx:133
-#: src/features/mcp/McpCredentialsTable.tsx:86
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:83
 msgid "权限"
 msgstr "Permissions"
 
-#: src/features/mcp/McpCredentialsTable.tsx:152
+#: src/features/mcp/McpCredentialsTable.tsx:128
 msgid "权限不一致，需更新授权"
 msgstr "Permissions vary; update the authorization"
 
@@ -7729,17 +7907,13 @@ msgstr "View log: {action}"
 msgid "查看更新"
 msgstr "View Update"
 
-#: src/features/ai-configuration/ProviderNavigation.mobile.tsx:30
-msgid "查看服务地址"
-msgstr "View service address"
-
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:98
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:137
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:103
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:142
 msgid "查看诊断日志"
 msgstr "View Logs"
 
 #. 打开待办的完整内容和时间信息
-#: src/features/todo/TodoRow.tsx:128
+#: src/features/todo/TodoRow.tsx:136
 msgid "查看详情"
 msgstr "View details"
 
@@ -7757,28 +7931,33 @@ msgid "标准国际象棋规则与回放"
 msgstr "Classic chess & match replay"
 
 #. AI 密钥的可复用名称，不是密钥值
-#: src/features/ai-configuration/AiEditorDialog.tsx:166
-#: src/features/ai-configuration/ProviderDetails.tsx:203
+#: src/features/ai-configuration/AiEditorDialog.tsx:212
 msgid "标签"
 msgstr "Label"
 
-#: src/features/todo/TodoRow.tsx:112
+#: src/features/todo/TodoRow.tsx:123
 msgid "标记为完成"
 msgstr "Mark as completed"
 
+#: src/features/todo/TodoInspectorPane.tsx:101
+#: src/features/todo/TodoInspectorPane.tsx:102
 #: src/features/todo/TodoRowActions.desktop.tsx:35
 #: src/features/todo/TodoRowActions.desktop.tsx:36
 #: src/features/todo/TodoRowActions.mobile.tsx:55
 msgid "标记为已废弃"
 msgstr "Mark as abandoned"
 
-#: src/features/todo/TodoRow.tsx:112
+#: src/features/todo/TodoRow.tsx:123
 msgid "标记为未完成"
 msgstr "Mark as incomplete"
 
+#: src/features/todo/TodoInspectorPane.tsx:84
+msgid "标记完成"
+msgstr "Mark Complete"
+
 #: src/features/poetry/components/SearchBar.tsx:43
 #: src/features/todo/TodoItemDialog.tsx:167
-#: src/features/vault/VaultEntryDialog.tsx:207
+#: src/features/vault/VaultInlineEditor.tsx:191
 msgid "标题"
 msgstr "Title"
 
@@ -7814,8 +7993,9 @@ msgstr "Verify save result"
 #: src/features/formatter/FormatterActions.tsx:31
 #: src/features/formatter/FormatterActions.tsx:32
 #: src/features/formatter/FormatterActions.tsx:38
-#: src/features/formatter/FormatterTool.tsx:86
+#: src/features/formatter/FormatterTool.tsx:95
 #: src/features/home/entries.tsx:123
+#: src/features/navigation/NavigationRail.desktop.tsx:92
 msgid "格式化"
 msgstr "Formatter"
 
@@ -7950,25 +8130,23 @@ msgstr "楚 河"
 msgid "楚河汉界棋盘与 AI 博弈"
 msgstr "Chinese chess vs AI or LAN"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:237
-#: src/features/navigation/NavigationRail.desktop.tsx:255
+#: src/features/navigation/NavigationRail.desktop.tsx:240
+#: src/features/navigation/NavigationRail.desktop.tsx:261
 msgid "概览"
 msgstr "Overview"
 
-#: src/features/command-palette/CommandPalette.tsx:115
+#: src/features/command-palette/CommandPalette.tsx:100
 msgid "概览工作台"
 msgstr "Workbench Overview"
 
-#. MCP 工具目录第一列，工具所属业务模块
-#: src/features/command-palette/CommandPalette.tsx:129
-#: src/features/command-palette/CommandPalette.tsx:140
-#: src/features/mcp/McpToolsTable.tsx:71
+#: src/features/command-palette/CommandPalette.tsx:114
+#: src/features/command-palette/CommandPalette.tsx:125
 msgid "模块"
 msgstr "Module"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:210
-#: src/features/ai-configuration/ProviderDetails.tsx:159
-#: src/features/ai-configuration/ProviderDetails.tsx:178
+#: src/features/ai-configuration/AiEditorDialog.tsx:256
+#: src/features/ai-configuration/ProviderDetails.tsx:93
+#: src/features/translation/TranslationSettings.tsx:138
 msgid "模型"
 msgstr "Model"
 
@@ -7984,10 +8162,6 @@ msgstr "Model download progress"
 msgid "模型列表加载失败"
 msgstr "Couldn't load the model list"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:201
-msgid "模型名称 / ID"
-msgstr "Model name / ID"
-
 #: src/lib/errors/messages.ts:229
 msgid "模型文件或安装记录无效，请移除后重新下载"
 msgstr "The model file or installation record is invalid. Remove it and download again."
@@ -8000,7 +8174,7 @@ msgstr "Model display names must not exceed 80 characters or contain control cha
 msgid "模型校验失败，请移除未完成的下载后重试"
 msgstr "Model verification failed. Remove the incomplete download and try again."
 
-#: src/features/crypto/CryptoTool.tsx:62
+#: src/features/crypto/CryptoTool.tsx:84
 msgid "模式"
 msgstr "Mode"
 
@@ -8052,16 +8226,16 @@ msgstr "Regexp"
 msgid "正在下载"
 msgstr "Downloading"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:296
+#: src/features/ai-configuration/AiEditorDialog.tsx:342
 msgid "正在保存"
 msgstr "Saving"
 
-#: src/features/mcp/McpServiceBar.tsx:61
+#: src/features/mcp/McpServiceBar.tsx:64
 msgid "正在停止"
 msgstr "Stopping"
 
 #: src/features/translation/ModelManager.tsx:63
-#: src/features/translation/TranslationTool.tsx:245
+#: src/features/translation/TranslationTool.tsx:256
 msgid "正在停止…"
 msgstr "Stopping…"
 
@@ -8104,7 +8278,7 @@ msgstr "Deleting {name}…"
 msgid "正在刷新…"
 msgstr "Refreshing..."
 
-#: src/features/ai-configuration/AiConfigurationSettings.tsx:118
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:125
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:45
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:46
 #: src/features/music/DownloadsPanel.tsx:239
@@ -8132,7 +8306,7 @@ msgstr "Loading system monitor…"
 msgid "正在加载编辑器"
 msgstr "Loading editor"
 
-#: src/features/vault/VaultTool.tsx:156
+#: src/features/vault/VaultTool.tsx:199
 msgid "正在加载账号…"
 msgstr "Loading accounts\\u2026"
 
@@ -8152,7 +8326,7 @@ msgstr "Syncing"
 msgid "正在同步对局…"
 msgstr "Syncing game…"
 
-#: src/features/mcp/McpServiceBar.tsx:59
+#: src/features/mcp/McpServiceBar.tsx:62
 #: src/features/poetry/components/PoetrySyncStatus.tsx:46
 msgid "正在启动"
 msgstr "Starting"
@@ -8165,7 +8339,7 @@ msgstr "Processing"
 msgid "正在处理图片"
 msgstr "Processing image"
 
-#: src/features/export/BackupPage.tsx:37
+#: src/features/export/BackupPage.tsx:45
 msgid "正在处理备份，请稍候"
 msgstr "Processing backup, please wait"
 
@@ -8177,11 +8351,11 @@ msgstr "Installing and restarting…"
 msgid "正在导入"
 msgstr "Importing"
 
-#: src/features/export/BackupPage.tsx:132
+#: src/features/export/BackupPage.tsx:169
 msgid "正在导入…"
 msgstr "Importing…"
 
-#: src/features/export/BackupPage.tsx:106
+#: src/features/export/BackupPage.tsx:122
 msgid "正在导出…"
 msgstr "Exporting…"
 
@@ -8201,7 +8375,7 @@ msgstr "Opening home directory..."
 msgid "正在打开文件夹…"
 msgstr "Opening folder..."
 
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:152
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:157
 msgid "正在打开终端…"
 msgstr "Opening terminal..."
 
@@ -8244,7 +8418,7 @@ msgstr "Checking reset status"
 msgid "正在检测 rsync 并生成同步预览…"
 msgstr "Detecting rsync and generating a sync preview…"
 
-#: src/features/poetry/LibraryPage.tsx:241
+#: src/features/poetry/LibraryPage.tsx:249
 msgid "正在检索…"
 msgstr "Searching…"
 
@@ -8252,8 +8426,8 @@ msgstr "Searching…"
 msgid "正在检索会话"
 msgstr "Searching sessions"
 
-#: src/features/about/DataManagementDialogs.tsx:178
-#: src/features/settings/MusicCacheSetting.tsx:175
+#: src/features/about/DataManagementDialogs.tsx:102
+#: src/features/settings/MusicCacheSetting.tsx:173
 msgid "正在清理…"
 msgstr "Clearing…"
 
@@ -8291,11 +8465,11 @@ msgstr "Extracting {name}…"
 msgid "正在试听"
 msgstr "Previewing voice"
 
-#: src/features/mcp/McpServiceBar.tsx:55
+#: src/features/mcp/McpServiceBar.tsx:58
 msgid "正在读取"
 msgstr "Reading"
 
-#: src/features/export/ImportPanel.tsx:44
+#: src/features/export/ImportPanel.tsx:79
 msgid "正在读取…"
 msgstr "Reading…"
 
@@ -8317,6 +8491,10 @@ msgstr "Loading image"
 msgid "正在读取备注"
 msgstr "Loading note"
 
+#: src/features/todo/TodoInspectorPane.tsx:192
+msgid "正在读取备注…"
+msgstr "Loading notes…"
+
 #: src/features/games/engine/GameSessionNotice.tsx:47
 msgid "正在读取对局存档…"
 msgstr "Reading saved game…"
@@ -8325,7 +8503,7 @@ msgstr "Reading saved game…"
 msgid "正在读取对话"
 msgstr "Reading conversation"
 
-#: src/features/todo/TodoTool.tsx:297
+#: src/features/todo/TodoTool.tsx:324
 msgid "正在读取待办"
 msgstr "Loading todos"
 
@@ -8341,7 +8519,7 @@ msgstr "Loading progress"
 msgid "正在进行的操作会被中断。"
 msgstr "Operations in progress will be interrupted."
 
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:61
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:66
 msgid "正在连接 {sessionTitle}…"
 msgstr "Connecting to {sessionTitle}…"
 
@@ -8462,7 +8640,7 @@ msgstr "汉 界"
 msgid "没有匹配的会话"
 msgstr "No matching sessions"
 
-#: src/features/mcp/McpToolsTable.tsx:203
+#: src/features/mcp/McpToolsTable.tsx:164
 msgid "没有匹配的工具"
 msgstr "No matching tools"
 
@@ -8471,7 +8649,7 @@ msgstr "No matching tools"
 msgid "没有匹配的翻译"
 msgstr "No matching translations"
 
-#: src/features/command-palette/CommandPalette.tsx:362
+#: src/features/command-palette/CommandPalette.tsx:347
 msgid "没有匹配项"
 msgstr "No matches"
 
@@ -8488,13 +8666,13 @@ msgid "没有子文件夹"
 msgstr "No child folders"
 
 #: src/features/poetry/components/PoemList.tsx:158
-#: src/features/poetry/LibraryPage.tsx:255
-#: src/features/poetry/LibraryPage.tsx:290
+#: src/features/poetry/LibraryPage.tsx:263
+#: src/features/poetry/LibraryPage.tsx:298
 #: src/features/poetry/PoemDetailPage.tsx:84
 msgid "没有找到作品"
 msgstr "No poems found"
 
-#: src/features/todo/TodoTool.tsx:304
+#: src/features/todo/TodoTool.tsx:333
 msgid "没有找到相关待办"
 msgstr "No matching tasks"
 
@@ -8560,7 +8738,7 @@ msgid "活动，有操作进行中"
 msgstr "Activity, an operation is running"
 
 #: src/features/activity/ActivityEntry.tsx:102
-#: src/features/command-palette/CommandPalette.tsx:160
+#: src/features/command-palette/CommandPalette.tsx:145
 msgid "活动与日志"
 msgstr "Activity & Logs"
 
@@ -8572,12 +8750,12 @@ msgstr "Activity logs"
 msgid "活跃 SSH：{activeSsh}"
 msgstr "Active SSH: {activeSsh}"
 
-#: src/features/ai-configuration/AiConfigurationSettings.tsx:96
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:104
 msgid "流式输出"
 msgstr "Streaming output"
 
 #. 应用外观模式
-#: src/features/settings/AppearanceSettings.tsx:36
+#: src/features/settings/AppearanceSettings.tsx:58
 msgid "浅色"
 msgstr "Light"
 
@@ -8591,7 +8769,7 @@ msgstr "Test AI service"
 msgid "测试 AI 流式服务"
 msgstr "Test AI streaming service"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:461
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:467
 msgid "测试中…"
 msgstr "Testing…"
 
@@ -8604,11 +8782,12 @@ msgstr "Test host connection"
 msgid "测试失败"
 msgstr "Test failed"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:122
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:263
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:264
 msgid "测试服务"
 msgstr "Test service"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:461
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:467
 msgid "测试连接"
 msgstr "Test connection"
 
@@ -8634,15 +8813,14 @@ msgid "消息发送失败，连接可能已断开。"
 msgstr "The message could not be sent. The connection may have closed."
 
 #. 应用外观模式
-#: src/features/settings/AppearanceSettings.tsx:40
+#: src/features/settings/AppearanceSettings.tsx:67
 msgid "深色"
 msgstr "Dark"
 
-#: src/features/ai-configuration/ProviderNavigation.desktop.tsx:32
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:60
 #: src/features/lan-transfer/LanShareDialog.tsx:158
 #: src/features/lan-transfer/LanTrustedDevices.tsx:136
-#: src/features/todo/TodoTool.tsx:265
+#: src/features/todo/TodoTool.tsx:275
 msgid "添加"
 msgstr "Add"
 
@@ -8664,9 +8842,9 @@ msgstr "Add Shared Folder"
 msgid "添加到歌单"
 msgstr "Add to playlist"
 
-#: src/features/ai-configuration/AiConfigurationSettings.tsx:145
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:156
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:178
 #: src/features/ai-configuration/AiEditorDialog.tsx:61
-#: src/features/ai-configuration/ProviderNavigation.mobile.tsx:54
 msgid "添加地址"
 msgstr "Add address"
 
@@ -8675,17 +8853,21 @@ msgid "添加客户端授权并保存一次性凭据，再启动服务。将连�
 msgstr "Authorize a client and save its one-time credential, then start the service. Replace the placeholder in the connection config with that credential. The client must support Streamable HTTP and Bearer authentication."
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:66
-#: src/features/ai-configuration/ProviderDetails.tsx:194
+#: src/features/ai-configuration/ProviderDetails.tsx:84
 msgid "添加密钥"
 msgstr "Add key"
 
 #: src/features/mcp/McpCredentialEditor.tsx:99
-#: src/features/mcp/McpCredentialsTable.tsx:64
+#: src/features/mcp/McpCredentialsTable.tsx:73
 msgid "添加授权"
 msgstr "Add client"
 
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:169
+msgid "添加服务商后，可在古诗词译文等 AI 能力中使用"
+msgstr "Add a provider to use AI features across the app"
+
 #: src/features/ai-configuration/AiEditorDialog.tsx:69
-#: src/features/ai-configuration/ProviderDetails.tsx:194
+#: src/features/ai-configuration/ProviderDetails.tsx:82
 msgid "添加模型"
 msgstr "Add model"
 
@@ -8706,17 +8888,17 @@ msgstr "Table cleared!"
 msgid "清完己方组别后合法打进 8 号球获胜。提前打进 8 号，或打进 8 号时同时犯规，判负。"
 msgstr "Pot the 8 legally after clearing your group to win. Potting the 8 early, or potting it while fouling, loses the rack."
 
-#: src/features/about/DataManagementDialogs.tsx:120
-#: src/features/settings/MusicCacheSetting.tsx:123
+#: src/features/about/AboutPanel.tsx:232
+#: src/features/settings/MusicCacheSetting.tsx:121
 msgid "清理"
 msgstr "Clear"
 
 #. 存储明细行的清理按钮，label 是分类名
-#: src/features/about/DataManagementDialogs.tsx:115
+#: src/features/about/AboutPanel.tsx:227
 msgid "清理{label}"
 msgstr "Clear {label}"
 
-#: src/features/about/DataManagementDialogs.tsx:143
+#: src/features/about/DataManagementDialogs.tsx:67
 msgid "清理{title}？"
 msgstr "Clear {title}?"
 
@@ -8724,22 +8906,23 @@ msgstr "Clear {title}?"
 msgid "清理备注草稿失败"
 msgstr "Could not clean up the note draft"
 
-#: src/features/about/DataManagementDialogs.tsx:150
-#: src/features/settings/MusicCacheSetting.tsx:147
+#: src/features/about/DataManagementDialogs.tsx:74
+#: src/features/settings/MusicCacheSetting.tsx:145
 msgid "清理范围"
 msgstr "Scope"
 
-#: src/features/settings/MusicCacheSetting.tsx:136
+#: src/features/settings/MusicCacheSetting.tsx:134
 msgid "清理音乐播放缓存？"
 msgstr "Clear music playback cache?"
 
 #. 确认清空当前运行期日志的按钮
+#: src/features/about/AboutPanel.tsx:254
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:186
-#: src/features/crypto/CryptoTool.tsx:96
+#: src/features/crypto/CryptoTool.tsx:38
 #: src/features/formatter/FormatterActions.tsx:115
 #: src/features/media-compress/components/CompressDropzone.tsx:222
 #: src/features/poetry/components/SearchBar.tsx:149
-#: src/features/translation/TranslationTool.tsx:235
+#: src/features/translation/TranslationTool.tsx:246
 msgid "清空"
 msgstr "Clear"
 
@@ -8756,11 +8939,11 @@ msgstr "Clear all translation history?"
 msgid "清空历史"
 msgstr "Clear history"
 
-#: src/features/about/AboutPage.tsx:126
+#: src/features/about/AboutPanel.tsx:243
 msgid "清空所有数据"
 msgstr "Clear all data"
 
-#: src/features/about/DataManagementDialogs.tsx:143
+#: src/features/about/DataManagementDialogs.tsx:67
 msgid "清空所有数据？"
 msgstr "Clear all data?"
 
@@ -8799,6 +8982,10 @@ msgstr "Clear records"
 msgid "清空队列"
 msgstr "Clear queue"
 
+#: src/features/export/BackupPage.tsx:155
+msgid "清除"
+msgstr "Clear"
+
 #: src/features/activity/TransferActivityToolbar.tsx:134
 #: src/features/activity/TransferActivityToolbar.tsx:159
 msgid "清除已结束"
@@ -8819,11 +9006,12 @@ msgstr "Clear search"
 #. 清除面板中的来源、日期、归档条件与搜索词
 #: src/features/agent-sessions/SessionFilters.tsx:242
 #: src/features/agent-sessions/SessionResults.tsx:184
-#: src/features/mcp/McpToolsTable.tsx:212
+#: src/features/mcp/McpToolsTable.tsx:173
 #: src/features/music/LocalTrackFilter.tsx:62
 #: src/features/music/MusicNotice.tsx:80
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:316
-#: src/features/todo/TodoTool.tsx:323
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:312
+#: src/features/todo/TodoTool.tsx:352
+#: src/features/vault/VaultTool.tsx:234
 msgid "清除筛选"
 msgstr "Clear filters"
 
@@ -8897,7 +9085,7 @@ msgstr "Source notes"
 msgid "源视频没有音轨"
 msgstr "Source video has no audio track"
 
-#: src/features/translation/TranslationTool.tsx:131
+#: src/features/translation/TranslationTool.tsx:142
 msgid "源语言"
 msgstr "Source language"
 
@@ -8919,6 +9107,14 @@ msgstr "Bomb"
 #: src/features/games/go/GoHelp.tsx:42
 msgid "点击交叉点落子，被占据的点与禁着点不响应。悔棋在标题栏右侧：同屏撤回一手，人机和联机回到你最近一次落子之前，联机需要对方同意。"
 msgstr "Tap an intersection to play; occupied points and ko points do not respond. Undo sits on the right of the title bar: one move in hotseat, and back before your last move against the computer or online, where the opponent must agree."
+
+#: src/features/todo/TodoInspectorPane.tsx:57
+msgid "点击左侧任意任务查看备注与图片"
+msgstr "Select any task on the left to inspect notes & images"
+
+#: src/features/vault/VaultInspector.tsx:85
+msgid "点击左侧任意条目查看与复制，或直接新建账号"
+msgstr "Select an item on the left to inspect & copy, or create a new one"
 
 #: src/features/games/junqi/JunqiHelp.tsx:141
 msgid "点击己方棋子，再点击标记位置移动。方向键选择位置，Enter 或空格确认，Esc 取消选择。更多菜单可以翻转棋盘、认输或退出，翻转只改变显示方向。"
@@ -8948,7 +9144,7 @@ msgstr "Tap an empty intersection to play; occupied points do not respond. Undo 
 msgid "点击空位上下左右的数字块，将它滑入空位。每次只能移动相邻的一块，不能跨格或斜向移动。"
 msgstr "Select a tile next to the empty space to slide it in. Only one adjacent tile can move at a time; tiles cannot jump or move diagonally."
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:201
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:203
 msgid "点击编辑路径"
 msgstr "Click to edit path"
 
@@ -9010,11 +9206,11 @@ msgstr "Foul options"
 msgid "犯规待处理"
 msgstr "Foul decision"
 
-#: src/features/mcp/McpServiceBar.tsx:57
+#: src/features/mcp/McpServiceBar.tsx:60
 msgid "状态不可用"
 msgstr "Status unavailable"
 
-#: src/features/about/AboutPage.tsx:155
+#: src/features/about/AboutPanel.tsx:169
 msgid "状态读取失败"
 msgstr "Status unavailable"
 
@@ -9080,7 +9276,7 @@ msgstr "Discipline"
 msgid "玩法说明"
 msgstr "How to play"
 
-#: src/features/about/AboutPage.tsx:103
+#: src/features/about/AboutPanel.tsx:135
 msgid "环境信息"
 msgstr "Environment"
 
@@ -9102,14 +9298,26 @@ msgstr "Generate"
 msgid "生成凭据"
 msgstr "Generate credential"
 
+#: src/features/vault/VaultInlineEditor.tsx:295
+msgid "生成强密码"
+msgstr "Generate Password"
+
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:105
+msgid "生成时实时逐字展示内容"
+msgstr "Stream generated tokens in real time"
+
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:34
 msgid "生成诗词译文"
 msgstr "Generate poem translation"
 
-#: src/features/ai-configuration/AiWorkspaceMenu.tsx:47
+#: src/features/ai-configuration/AiWorkspaceMenu.tsx:42
 msgid "生成请求会发送到你配置的第三方服务，可能产生服务费用。"
 msgstr "Generation requests are sent to the third-party service you configure and may incur service fees."
+
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:93
+msgid "生效中"
+msgstr "Active"
 
 #: src/features/games/sliding-puzzle/SlidingPuzzleHelp.tsx:51
 msgid "用 Tab 进入棋盘，方向键移动焦点，Enter 或空格移动当前数字块。方向键只改变焦点，不直接移动数字。"
@@ -9123,7 +9331,7 @@ msgstr "User"
 msgid "用户 {pctValue} · 系统 {pctValue2} · 空闲 {pctValue3}"
 msgstr "User {pctValue} · System {pctValue2} · Idle {pctValue3}"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:254
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:260
 msgid "用户名"
 msgstr "Username"
 
@@ -9160,7 +9368,7 @@ msgid "由 {player} 选择接打，或要求 {offender} 从留下位置重打。
 msgstr "Decision for {player}: play next or ask {offender} to play from the position left."
 
 #. 翻译区域下方的模型来源说明；链接文字是当前所选模型名称
-#: src/features/translation/TranslationTool.tsx:299
+#: src/features/translation/TranslationTool.tsx:310
 msgid "由 <0>{modelName}<1/></0> 驱动"
 msgstr "Powered by <0>{modelName}<1/></0>"
 
@@ -9238,17 +9446,17 @@ msgstr "Computer wins"
 msgid "电脑走棋失败，请重新开始或恢复对局后重试。"
 msgstr "The computer could not make a move. Restart or restore the game and try again."
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:195
+#: src/features/ai-configuration/AiEditorDialog.tsx:241
 msgid "留空则保留现有密钥"
 msgstr "Leave blank to keep the current key"
 
 #. 主机表单用户名为空时的实际回退顺序
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:267
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:273
 msgid "留空则用 SSH 配置或系统用户"
 msgstr "Leave blank to use the SSH config or system user"
 
 #. 默认目录为空或不存在时的回退行为
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:432
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:438
 msgid "留空或目录不存在时使用主目录"
 msgstr "Uses the home directory when blank or the folder is missing"
 
@@ -9294,7 +9502,7 @@ msgstr "White"
 msgid "白棋胜"
 msgstr "White wins"
 
-#: src/features/mcp/McpServiceBar.tsx:108
+#: src/features/mcp/McpServiceBar.tsx:189
 msgid "监听端口，范围 1024 至 65535"
 msgstr "Listening port, from 1024 to 65535"
 
@@ -9310,7 +9518,7 @@ msgstr "Monitor sampling timed out"
 msgid "目录中缺少所需的诗词数据来源"
 msgstr "The folder is missing required poetry sources"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:120
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:122
 msgid "目录操作"
 msgstr "Directory actions"
 
@@ -9329,7 +9537,7 @@ msgstr "Target longest side"
 msgid "目标最小边长"
 msgstr "Target shortest side"
 
-#: src/features/settings/TransferSetting.tsx:135
+#: src/features/settings/TransferSetting.tsx:136
 msgid "目标多余文件"
 msgstr "Extraneous target files"
 
@@ -9369,7 +9577,7 @@ msgstr "Target arrangement"
 msgid "目标文件正在上传，请稍后重试"
 msgstr "The destination file is being uploaded. Try again later."
 
-#: src/features/translation/TranslationTool.tsx:197
+#: src/features/translation/TranslationTool.tsx:208
 msgid "目标语言"
 msgstr "Target language"
 
@@ -9378,7 +9586,7 @@ msgid "目标高度"
 msgstr "Target height"
 
 #. 文件传输模式：逐文件直接传输
-#: src/features/settings/TransferSetting.tsx:43
+#: src/features/settings/TransferSetting.tsx:44
 msgid "直连"
 msgstr "Direct"
 
@@ -9389,6 +9597,10 @@ msgstr "More like this"
 #: src/lib/errors/messages.ts:216
 msgid "相同的 AI 任务正在执行中"
 msgstr "The same AI task is already running"
+
+#: src/features/export/ImportPanel.tsx:42
+msgid "相同记录更新，其余插入。"
+msgstr "Update matching records and insert the rest."
 
 #. 关闭 MCP 使用帮助弹窗
 #: src/features/mcp/McpHelpDialog.tsx:74
@@ -9444,11 +9656,11 @@ msgstr "This will delete {deletedCount} items from the local target that do not 
 msgid "确认后将删除远端目标中源端不存在的 {deletedCount} 项内容。"
 msgstr "This will delete {deletedCount} items from the remote target that do not exist in the source."
 
-#: src/features/export/ExportPanel.tsx:83
+#: src/features/export/ExportPanel.tsx:104
 msgid "确认密码"
 msgstr "Confirm password"
 
-#: src/features/export/BackupPage.tsx:132
+#: src/features/export/BackupPage.tsx:169
 msgid "确认导入"
 msgstr "Import backup"
 
@@ -9456,8 +9668,8 @@ msgstr "Import backup"
 msgid "确认布阵"
 msgstr "Confirm deployment"
 
-#: src/features/about/DataManagementDialogs.tsx:178
-#: src/features/settings/MusicCacheSetting.tsx:175
+#: src/features/about/DataManagementDialogs.tsx:102
+#: src/features/settings/MusicCacheSetting.tsx:173
 msgid "确认清理"
 msgstr "Confirm clear"
 
@@ -9466,11 +9678,12 @@ msgstr "Confirm clear"
 msgid "确认清空"
 msgstr "Confirm clear"
 
+#: src/features/lan-transfer/LanServiceCard.tsx:73
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:264
 msgid "确认码"
 msgstr "Confirmation Code"
 
-#: src/features/export/BackupPage.tsx:171
+#: src/features/export/BackupPage.tsx:211
 msgid "确认覆盖"
 msgstr "Overwrite data"
 
@@ -9543,6 +9756,7 @@ msgstr "Offline translation"
 
 #: src/features/about/ResetBoundary.tsx:65
 #: src/features/translation/ModelManager.tsx:163
+#: src/features/translation/TranslationSettings.tsx:141
 msgid "离线翻译模型"
 msgstr "Offline translation models"
 
@@ -9580,7 +9794,6 @@ msgstr "Move"
 
 #. 拖动排序的位置提示
 #: src/features/music/TrackList.tsx:152
-#: src/features/vault/VaultEntryList.tsx:63
 msgid "移动到第 {position} 项"
 msgstr "Moved to position {position}"
 
@@ -9670,9 +9883,9 @@ msgstr "Empty square"
 msgid "空目录"
 msgstr "Empty Directory"
 
-#: src/features/about/AboutPage.tsx:140
-#: src/features/about/AboutPage.tsx:144
-#: src/features/about/AboutPage.tsx:167
+#: src/features/about/AboutPanel.tsx:151
+#: src/features/about/AboutPanel.tsx:156
+#: src/features/about/AboutPanel.tsx:182
 msgid "空闲"
 msgstr "Idle"
 
@@ -9695,8 +9908,8 @@ msgstr "ZCOOL KuaiLe"
 
 #. MCP HTTP 服务监听端口
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:128
-#: src/features/mcp/McpServiceBar.tsx:94
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:230
+#: src/features/mcp/McpServiceBar.tsx:164
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:234
 msgid "端口"
 msgstr "Port"
 
@@ -9809,7 +10022,7 @@ msgstr "Waiting for the opponent's move..."
 msgid "等待监控数据"
 msgstr "Waiting for monitor data"
 
-#: src/features/about/AboutPage.tsx:167
+#: src/features/about/AboutPanel.tsx:182
 #: src/features/poetry/components/PoetrySyncStatus.tsx:44
 msgid "等待确认"
 msgstr "Awaiting confirmation"
@@ -9833,10 +10046,6 @@ msgstr "Filter tasks"
 msgid "筛选会话"
 msgstr "Filter sessions"
 
-#: src/features/vault/VaultTool.tsx:100
-msgid "筛选和排序"
-msgstr "Filter and sort"
-
 #. 在本地音乐列表内按歌名或作者筛选的输入提示
 #. 在本地音乐列表内按歌名或作者筛选的输入提示
 #: src/features/music/LocalTrackFilter.tsx:49
@@ -9844,8 +10053,8 @@ msgstr "Filter and sort"
 msgid "筛选当前列表"
 msgstr "Filter this list"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:243
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:244
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:245
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:246
 msgid "筛选当前目录"
 msgstr "Filter folder…"
 
@@ -9865,11 +10074,7 @@ msgstr "Simplified Chinese"
 msgid "简单"
 msgstr "Easy"
 
-#: src/features/crypto/CryptoTool.tsx:37
-msgid "算法"
-msgstr "Algorithm"
-
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:342
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:348
 msgid "管理 / 导入密钥"
 msgstr "Manage / Import Keys"
 
@@ -9883,7 +10088,7 @@ msgid "管理功能入口"
 msgstr "Manage Entries"
 
 #. 客户端授权表的行菜单名称，name 是客户端授权名称
-#: src/features/mcp/McpCredentialsTable.tsx:185
+#: src/features/mcp/McpCredentialsTable.tsx:164
 msgid "管理授权 {name}"
 msgstr "Manage access for {name}"
 
@@ -10044,7 +10249,7 @@ msgstr "Classic sliding number puzzle"
 msgid "绑定 IP"
 msgstr "Bind IP"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:64
+#: src/features/lan-transfer/LanTransferTool.tsx:87
 msgid "绑定 IP 不可用"
 msgstr "Bind IP Unavailable"
 
@@ -10064,7 +10269,7 @@ msgid "结束本局"
 msgstr "End frame"
 
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:184
-#: src/features/crypto/CryptoTool.tsx:102
+#: src/features/crypto/CryptoTool.tsx:144
 #: src/features/logs/LogFilters.tsx:98
 msgid "结果"
 msgstr "Result"
@@ -10074,8 +10279,8 @@ msgid "结果摘要"
 msgstr "Result summary"
 
 #. Resume a paused file transfer
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:432
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:445
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:428
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:441
 #: src/features/transfers/TransferControls.tsx:36
 #: src/features/translation/ModelManager.tsx:128
 msgid "继续"
@@ -10129,9 +10334,9 @@ msgstr "Resume reading"
 msgid "继续游戏"
 msgstr "Continue game"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:313
+#: src/features/ai-configuration/AiEditorDialog.tsx:359
 #: src/features/todo/TodoItemDialog.tsx:357
-#: src/features/vault/VaultEntryDialog.tsx:270
+#: src/features/vault/VaultInlineEditor.tsx:366
 msgid "继续编辑"
 msgstr "Keep editing"
 
@@ -10162,7 +10367,7 @@ msgstr "Cache and temporary files"
 msgid "缓存文件已失效，请重新下载"
 msgstr "Cached file is no longer available. Please download again."
 
-#: src/features/crypto/CryptoTool.tsx:68
+#: src/features/crypto/CryptoTool.tsx:92
 msgid "编码"
 msgstr "Encode"
 
@@ -10170,16 +10375,17 @@ msgstr "Encode"
 msgid "编码中"
 msgstr "Encoding"
 
-#: src/features/crypto/use-crypto.ts:20
+#: src/features/crypto/use-crypto.ts:56
 msgid "编码失败"
 msgstr "Encoding failed"
 
 #. MCP 工具需要读取、新建和编辑权限，不包含删除
-#: src/features/ai-configuration/RowActions.desktop.tsx:29
-#: src/features/ai-configuration/RowActions.mobile.tsx:49
-#: src/features/mcp/McpToolsTable.tsx:176
+#: src/features/ai-configuration/RowActions.desktop.tsx:27
+#: src/features/ai-configuration/RowActions.desktop.tsx:28
+#: src/features/ai-configuration/RowActions.mobile.tsx:47
+#: src/features/mcp/McpToolsTable.tsx:137
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:87
-#: src/features/vault/VaultEntryCard.tsx:188
+#: src/features/vault/VaultInspector.tsx:141
 msgid "编辑"
 msgstr "Edit"
 
@@ -10187,8 +10393,10 @@ msgstr "Edit"
 msgid "编辑主机"
 msgstr "Edit Host"
 
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:278
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:279
 #: src/features/ai-configuration/AiEditorDialog.tsx:62
-#: src/features/ai-configuration/ProviderDetails.tsx:103
+#: src/features/ai-configuration/ProviderDetails.tsx:59
 msgid "编辑地址"
 msgstr "Edit address"
 
@@ -10196,6 +10404,8 @@ msgstr "Edit address"
 msgid "编辑密钥"
 msgstr "Edit key"
 
+#: src/features/todo/TodoInspectorPane.tsx:91
+#: src/features/todo/TodoInspectorPane.tsx:92
 #: src/features/todo/TodoItemDialog.tsx:76
 #: src/features/todo/TodoItemDialog.tsx:147
 #: src/features/todo/TodoRowActions.desktop.tsx:25
@@ -10208,7 +10418,7 @@ msgstr "Edit Todo"
 msgid "编辑授权"
 msgstr "Edit authorization"
 
-#: src/features/mcp/McpCredentialsTable.tsx:196
+#: src/features/mcp/McpCredentialsTable.tsx:176
 msgid "编辑权限"
 msgstr "Edit permissions"
 
@@ -10222,12 +10432,12 @@ msgstr "Edit model"
 msgid "编辑译文"
 msgstr "Edit translation"
 
-#: src/features/vault/VaultEntryDialog.tsx:191
+#: src/features/vault/VaultInlineEditor.tsx:145
 msgid "编辑账号"
 msgstr "Edit account"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:218
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:219
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:220
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:221
 msgid "编辑路径"
 msgstr "Edit path"
 
@@ -10245,13 +10455,18 @@ msgstr "Resize method"
 msgid "缩放比例"
 msgstr "Scale"
 
-#: src/features/formatter/FormatterTool.tsx:129
+#: src/features/formatter/FormatterTool.tsx:136
 msgid "缩进"
 msgstr "Indent"
 
-#: src/features/vault/VaultEntryDialog.tsx:212
+#: src/features/vault/VaultInlineEditor.tsx:255
+#: src/features/vault/VaultInspector.tsx:239
 msgid "网址"
 msgstr "URL"
+
+#: src/features/vault/VaultInlineEditor.tsx:98
+msgid "网址需以 http:// 或 https:// 开头"
+msgstr "URL must start with http:// or https://"
 
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:284
 msgid "网络"
@@ -10280,14 +10495,19 @@ msgid "翻棋"
 msgstr "Flip Junqi"
 
 #: src/features/home/entries.tsx:133
+#: src/features/navigation/NavigationRail.desktop.tsx:93
 #: src/features/settings/SettingsOverview.tsx:48
-#: src/features/settings/SettingsPage.tsx:47
-#: src/features/translation/TranslationTool.tsx:113
-#: src/features/translation/TranslationTool.tsx:254
+#: src/features/translation/TranslationTool.tsx:114
+#: src/features/translation/TranslationTool.tsx:265
 msgid "翻译"
 msgstr "Translate"
 
-#: src/features/command-palette/CommandPalette.tsx:192
+#: src/features/settings/SettingsPage.tsx:84
+#: src/features/settings/SettingsPage.tsx:132
+msgid "翻译与划词"
+msgstr "Translation & Selection"
+
+#: src/features/command-palette/CommandPalette.tsx:177
 msgid "翻译与划词设置"
 msgstr "Translation & Selection"
 
@@ -10299,7 +10519,7 @@ msgstr "Translating"
 msgid "翻译任务已取消"
 msgstr "Translation task cancelled"
 
-#: src/features/translation/TranslationSettings.tsx:54
+#: src/features/translation/TranslationSettings.tsx:70
 msgid "翻译偏好"
 msgstr "Translation preferences"
 
@@ -10317,7 +10537,7 @@ msgstr "The translation is too long"
 msgid "翻译历史"
 msgstr "Translation history"
 
-#: src/features/about/AboutPage.tsx:147
+#: src/features/about/AboutPanel.tsx:160
 msgid "翻译引擎"
 msgstr "Translation engine"
 
@@ -10330,11 +10550,16 @@ msgstr "The translation engine is busy with another task."
 msgid "翻译模型"
 msgstr "Translation models"
 
-#: src/features/translation/TranslationTool.tsx:223
+#: src/features/translation/TranslationTool.tsx:130
+#: src/features/translation/TranslationTool.tsx:131
+msgid "翻译设置"
+msgstr "Translation Settings"
+
+#: src/features/translation/TranslationTool.tsx:234
 msgid "翻译输入"
 msgstr "Translation input"
 
-#: src/features/translation/TranslationTool.tsx:278
+#: src/features/translation/TranslationTool.tsx:289
 msgid "翻译输出"
 msgstr "Translation output"
 
@@ -10413,7 +10638,7 @@ msgid "自定义日期"
 msgstr "Custom dates"
 
 #. 启动模式选项，每次启动打开用户指定的功能页面
-#: src/features/settings/StartupPageSettings.tsx:40
+#: src/features/settings/StartupPageSettings.tsx:41
 msgid "自定义页面"
 msgstr "Custom page"
 
@@ -10442,8 +10667,8 @@ msgstr "Practice, AI & online billiards"
 msgid "自由练习"
 msgstr "Free practice"
 
-#: src/features/ai-configuration/RowActions.desktop.tsx:40
-#: src/features/ai-configuration/RowActions.mobile.tsx:60
+#: src/features/ai-configuration/RowActions.desktop.tsx:38
+#: src/features/ai-configuration/RowActions.mobile.tsx:58
 msgid "至少保留一项"
 msgstr "Keep at least one item"
 
@@ -10468,7 +10693,7 @@ msgstr "Str"
 msgid "花色球"
 msgstr "Stripes"
 
-#: src/features/translation/TranslationSettings.tsx:69
+#: src/features/translation/TranslationSettings.tsx:85
 msgid "英文译为"
 msgstr "Translate English into"
 
@@ -10525,11 +10750,11 @@ msgstr "File to Move"
 msgid "要移动的文件夹"
 msgstr "Folder to Move"
 
-#: src/features/export/ImportPanel.tsx:29
-msgid "覆盖：替换备份涉及的模块数据"
-msgstr "Overwrite: replace data in the included modules"
+#: src/features/export/ImportPanel.tsx:39
+msgid "覆盖"
+msgstr "Overwrite"
 
-#: src/features/export/BackupPage.tsx:146
+#: src/features/export/BackupPage.tsx:186
 msgid "覆盖已有数据？"
 msgstr "Overwrite existing data?"
 
@@ -10566,7 +10791,7 @@ msgstr "Demuxing"
 msgid "解析起始目录"
 msgstr "Resolve start directory"
 
-#: src/features/crypto/CryptoTool.tsx:71
+#: src/features/crypto/CryptoTool.tsx:95
 msgid "解码"
 msgstr "Decode"
 
@@ -10591,7 +10816,7 @@ msgstr "Scheduled for"
 msgid "计时与撤销"
 msgstr "Timing and undo"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:279
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:285
 msgid "认证方式"
 msgstr "Authentication"
 
@@ -10622,27 +10847,31 @@ msgstr "Restore each of the six faces to a single color."
 msgid "记录中的 session ID 冲突，暂时无法读取"
 msgstr "Conflicting session IDs were found. This record cannot be read."
 
-#: src/features/ai-configuration/ProviderDetails.tsx:81
-msgid "设为当前"
-msgstr "Set as active"
+#: src/features/lan-transfer/LanTransferTool.tsx:196
+msgid "设备"
+msgstr "Devices"
 
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:110
 msgid "设备名"
 msgstr "Device Name"
 
-#: src/features/command-palette/CommandPalette.tsx:168
-#: src/features/command-palette/CommandPalette.tsx:170
-#: src/features/command-palette/CommandPalette.tsx:178
-#: src/features/command-palette/CommandPalette.tsx:186
-#: src/features/command-palette/CommandPalette.tsx:194
-#: src/features/command-palette/CommandPalette.tsx:203
-#: src/features/command-palette/CommandPalette.tsx:212
+#: src/features/command-palette/CommandPalette.tsx:153
+#: src/features/command-palette/CommandPalette.tsx:155
+#: src/features/command-palette/CommandPalette.tsx:163
+#: src/features/command-palette/CommandPalette.tsx:171
+#: src/features/command-palette/CommandPalette.tsx:179
+#: src/features/command-palette/CommandPalette.tsx:188
+#: src/features/command-palette/CommandPalette.tsx:197
 #: src/features/navigation/NavigationItems.tsx:51
-#: src/features/navigation/NavigationRail.desktop.tsx:338
-#: src/features/navigation/NavigationRail.desktop.tsx:356
-#: src/features/settings/SettingsPage.tsx:54
+#: src/features/navigation/NavigationRail.desktop.tsx:350
+#: src/features/navigation/NavigationRail.desktop.tsx:374
+#: src/features/settings/SettingsPage.tsx:82
 msgid "设置"
 msgstr "Settings"
+
+#: src/features/settings/SettingsPage.tsx:253
+msgid "设置分类"
+msgstr "Settings sections"
 
 #: src/features/todo/mcp-presentation.ts:13
 msgid "设置完成状态"
@@ -10717,7 +10946,7 @@ msgid "译文包已导入"
 msgstr "Translation pack imported"
 
 #. Setting for the expanded panel that displays the translation. The small selection icon always follows the selection.
-#: src/features/translation/selection/integration.tsx:183
+#: src/features/translation/selection/integration.tsx:184
 msgid "译文浮窗位置"
 msgstr "Translation panel position"
 
@@ -10730,7 +10959,7 @@ msgstr "The translation reached the output limit and is incomplete. Translate th
 msgid "试听音色"
 msgstr "Preview voice"
 
-#: src/features/todo/TodoTool.tsx:315
+#: src/features/todo/TodoTool.tsx:344
 msgid "试试其他关键词或清除筛选"
 msgstr "Try another keyword or clear the filters"
 
@@ -10746,7 +10975,7 @@ msgstr "The poem is too large to translate with AI"
 msgid "诗词列表"
 msgstr "Poem list"
 
-#: src/features/about/AboutPage.tsx:165
+#: src/features/about/AboutPanel.tsx:180
 msgid "诗词同步"
 msgstr "Poetry sync"
 
@@ -10854,8 +11083,7 @@ msgstr "The device must reconnect to continue accessing this share."
 msgid "该诗词没有可翻译的正文"
 msgstr "This poem has no content to translate"
 
-#: src/features/formatter/FormatterTool.tsx:98
-#: src/features/settings/AppearanceSettings.tsx:77
+#: src/features/settings/AppearanceSettings.tsx:113
 msgid "语言"
 msgstr "Language"
 
@@ -10884,6 +11112,10 @@ msgstr "Save the AI service address and model first"
 #: src/lib/errors/messages.ts:208
 msgid "请先保存 API Key"
 msgstr "Save an API key first"
+
+#: src/features/mcp/McpServiceBar.tsx:105
+msgid "请先保存新端口后再启动服务"
+msgstr "Save the updated port before starting the service"
 
 #: src/lib/errors/messages.ts:67
 msgid "请先停止 MCP 服务并等待任务完成"
@@ -10935,9 +11167,9 @@ msgstr "The AI model name is empty or too long"
 msgid "请填写必填字段"
 msgstr "Complete the required fields"
 
-#: src/features/export/ExportPanel.tsx:105
-msgid "请妥善保管密码，导入时需要使用。"
-msgstr "Keep this password safe. You will need it to import the backup."
+#: src/features/vault/VaultInlineEditor.tsx:90
+msgid "请填写标题"
+msgstr "Title is required"
 
 #: src/features/about/ResetBoundary.tsx:105
 msgid "请检查重置状态后再继续，避免重复清理。"
@@ -10966,7 +11198,6 @@ msgid "请输入共享目录名称"
 msgstr "Enter a shared folder name"
 
 #: src/components/ui/prompt-dialog.tsx:55
-#: src/features/vault/VaultEntryDialog.tsx:81
 msgid "请输入内容"
 msgstr "Enter content"
 
@@ -11029,8 +11260,8 @@ msgstr "Read/Write"
 #. MCP 全部模块的读取权限，复选框与授权表头共用
 #. MCP 工具仅需要读取权限
 #: src/features/mcp/McpCredentialEditor.tsx:61
-#: src/features/mcp/McpCredentialsTable.tsx:102
-#: src/features/mcp/McpToolsTable.tsx:181
+#: src/features/mcp/McpCredentialsTable.tsx:86
+#: src/features/mcp/McpToolsTable.tsx:142
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:310
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:118
 msgid "读取"
@@ -11070,7 +11301,7 @@ msgstr "Failed to load saved summaries"
 msgid "读取图片"
 msgstr "Read image"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:40
+#: src/features/lan-transfer/LanTransferTool.tsx:56
 #: src/features/poetry/components/CollectionManagement.tsx:110
 #: src/features/poetry/components/PoetryReadError.tsx:20
 msgid "读取失败"
@@ -11080,7 +11311,7 @@ msgstr "Failed to load"
 msgid "读取完整图文"
 msgstr "Read full text and images"
 
-#: src/features/todo/TodoTool.tsx:284
+#: src/features/todo/TodoTool.tsx:305
 msgid "读取待办失败"
 msgstr "Failed to load todos"
 
@@ -11113,9 +11344,17 @@ msgstr "Read system metrics"
 msgid "读取编辑草稿"
 msgstr "Read editing draft"
 
+#: src/features/translation/TranslationSettings.tsx:110
+msgid "读取翻译偏好失败"
+msgstr "Failed to load translation preferences"
+
 #: src/lib/errors/messages.ts:14
 msgid "读取达到大小或时间上限，部分历史尚未检索"
 msgstr "The read reached a size or time limit. Some history has not been searched."
+
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:129
+msgid "读取配置失败"
+msgstr "Failed to load configuration"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:41
@@ -11127,7 +11366,7 @@ msgstr "Reorder hosts"
 msgid "调整全文索引"
 msgstr "Configure full-text index"
 
-#: src/features/poetry/LibraryPage.tsx:376
+#: src/features/poetry/LibraryPage.tsx:384
 msgid "调整双栏宽度"
 msgstr "Resize columns"
 
@@ -11148,7 +11387,7 @@ msgstr "Resize left panel"
 msgid "调整搜索内容后重试"
 msgstr "Adjust your search and try again."
 
-#: src/features/vault/VaultTool.tsx:172
+#: src/features/vault/VaultTool.tsx:226
 msgid "调整搜索内容或分类后重试"
 msgstr "Try changing the search or category"
 
@@ -11159,7 +11398,8 @@ msgstr "Try changing the search or category"
 msgid "调整母球"
 msgstr "Reposition cue ball"
 
-#: src/features/vault/VaultTool.tsx:132
+#: src/features/vault/VaultTool.tsx:158
+#: src/features/vault/VaultTool.tsx:159
 msgid "调整顺序"
 msgstr "Reorder"
 
@@ -11167,13 +11407,9 @@ msgstr "Reorder"
 msgid "调整首页功能的显示顺序"
 msgstr "Adjust the order of features on the home page"
 
-#: src/features/mcp/McpToolsTable.tsx:106
+#: src/features/mcp/McpToolsTable.tsx:81
 msgid "调用名称"
 msgstr "Invocation name"
-
-#: src/features/mcp/McpToolsTable.tsx:88
-msgid "调用要求"
-msgstr "Invocation requirements"
 
 #. 国际象棋 Bishop 棋子
 #: src/features/games/chess/labels.tsx:22
@@ -11200,8 +11436,8 @@ msgstr "Loss"
 msgid "负载 {toFixedValue} / {toFixedValue2} / {toFixedValue3}"
 msgstr "Load {toFixedValue} / {toFixedValue2} / {toFixedValue3}"
 
-#: src/features/vault/VaultEntryCard.tsx:112
-#: src/features/vault/VaultEntryDialog.tsx:208
+#: src/features/vault/VaultInlineEditor.tsx:238
+#: src/features/vault/VaultInspector.tsx:161
 msgid "账号"
 msgstr "Username"
 
@@ -11218,14 +11454,14 @@ msgstr "To move"
 msgid "跟随最新"
 msgstr "Follow latest"
 
-#: src/features/settings/AppearanceSettings.tsx:33
-#: src/features/settings/DisplaySizeSettings.tsx:48
+#: src/features/settings/AppearanceSettings.tsx:49
+#: src/features/settings/DisplaySizeSettings.tsx:47
 #: src/i18n/locales.ts:7
 msgid "跟随系统"
 msgstr "Follow System"
 
 #. macOS translation panel position mode, anchored to each new text selection.
-#: src/features/translation/selection/integration.tsx:164
+#: src/features/translation/selection/integration.tsx:165
 msgid "跟随选区"
 msgstr "Follow selection"
 
@@ -11297,18 +11533,22 @@ msgstr "Earlier records"
 msgid "辅助"
 msgstr "Assistance"
 
-#: src/features/crypto/CryptoTool.tsx:80
-#: src/features/translation/TranslationTool.tsx:206
+#: src/features/crypto/CryptoTool.tsx:122
+#: src/features/translation/TranslationTool.tsx:217
 msgid "输入"
 msgstr "Input"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:196
+#: src/features/ai-configuration/AiEditorDialog.tsx:242
 msgid "输入 API Key"
 msgstr "Enter API Key"
 
-#: src/features/translation/TranslationTool.tsx:283
+#: src/features/translation/TranslationTool.tsx:294
 msgid "输入、语言或模型已更改，请重新翻译。"
 msgstr "The text, language, or model has changed. Translate again."
+
+#: src/features/crypto/CryptoTool.tsx:171
+msgid "输入内容即时转换"
+msgstr "Type to transform live"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:211
 msgid "输入地址"
@@ -11318,27 +11558,31 @@ msgstr "Enter address"
 msgid "输入密钥口令"
 msgstr "Enter Key Passphrase"
 
+#: src/features/export/ImportPanel.tsx:111
+msgid "输入导出此备份时设置的密码。"
+msgstr "Enter the password used when exporting this backup."
+
 #: src/features/music/MusicNotice.tsx:66
 msgid "输入歌名，找到喜欢的音乐"
 msgstr "Search for a song to find music you love"
 
-#: src/features/crypto/CryptoTool.tsx:84
+#: src/features/crypto/CryptoTool.tsx:132
 msgid "输入要编码的文本"
 msgstr "Enter text to encode"
 
-#: src/features/translation/TranslationTool.tsx:222
+#: src/features/translation/TranslationTool.tsx:233
 msgid "输入要翻译的文本"
 msgstr "Enter text to translate"
 
-#: src/features/crypto/CryptoTool.tsx:84
+#: src/features/crypto/CryptoTool.tsx:133
 msgid "输入要解码的内容"
 msgstr "Enter content to decode"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:155
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:157
 msgid "输入远端路径"
 msgstr "Enter remote path"
 
-#: src/features/translation/TranslationTool.tsx:263
+#: src/features/translation/TranslationTool.tsx:274
 msgid "输出"
 msgstr "Output"
 
@@ -11364,10 +11608,10 @@ msgstr "Output settings"
 msgid "运行 {formatUptimeValue}"
 msgstr "Uptime {formatUptimeValue}"
 
-#: src/features/about/AboutPage.tsx:158
-#: src/features/about/AboutPage.tsx:167
-#: src/features/lan-transfer/LanServiceCard.tsx:32
-#: src/features/mcp/McpServiceBar.tsx:63
+#: src/features/about/AboutPanel.tsx:172
+#: src/features/about/AboutPanel.tsx:182
+#: src/features/lan-transfer/LanServiceCard.tsx:51
+#: src/features/mcp/McpServiceBar.tsx:66
 msgid "运行中"
 msgstr "Running"
 
@@ -11379,7 +11623,7 @@ msgstr "Runtime"
 msgid "运行模式"
 msgstr "Build mode"
 
-#: src/features/about/AboutPage.tsx:136
+#: src/features/about/AboutPanel.tsx:147
 msgid "运行状态"
 msgstr "Runtime status"
 
@@ -11398,7 +11642,8 @@ msgstr "Back"
 msgid "返回会话列表"
 msgstr "Back to sessions"
 
-#: src/features/poetry/LibraryPage.tsx:356
+#: src/features/poetry/LibraryPage.tsx:364
+#: src/features/vault/VaultInspector.tsx:113
 msgid "返回列表"
 msgstr "Back to list"
 
@@ -11436,13 +11681,13 @@ msgstr "Return to source"
 msgid "返回模式选择"
 msgstr "Back to modes"
 
-#: src/features/about/AboutPage.tsx:46
-#: src/features/export/BackupPage.tsx:61
-#: src/features/settings/SettingsPage.tsx:59
+#: src/features/about/AboutPanel.tsx:94
+#: src/features/export/BackupPage.tsx:62
+#: src/features/settings/SettingsPage.tsx:199
 msgid "返回设置"
 msgstr "Back to settings"
 
-#: src/features/settings/SettingsPage.tsx:77
+#: src/features/settings/SettingsPage.tsx:172
 msgid "返回诗词"
 msgstr "Back to poem"
 
@@ -11491,7 +11736,7 @@ msgstr "Attacking piece wins"
 
 #: src/features/activity/TransferActivityToolbar.tsx:52
 #: src/features/lan-transfer/LanTransferActivity.tsx:21
-#: src/features/todo/TodoTool.tsx:145
+#: src/features/todo/TodoTool.tsx:151
 msgid "进行中"
 msgstr "In Progress"
 
@@ -11541,7 +11786,7 @@ msgstr "The remote server rejected the rsync command. Check the server settings.
 msgid "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
 msgstr "The remote result is unconfirmed. Check the destination before retrying."
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:431
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:427
 msgid "远端文件夹名称"
 msgstr "Remote Folder Name"
 
@@ -11569,7 +11814,7 @@ msgid "连接 AI 服务超时"
 msgstr "The connection to the AI service timed out"
 
 #: src/features/home/HomePage.tsx:85
-#: src/features/navigation/NavigationRail.desktop.tsx:83
+#: src/features/navigation/NavigationRail.desktop.tsx:80
 msgid "连接与传输"
 msgstr "Connect & Transfer"
 
@@ -11597,7 +11842,7 @@ msgid "连接凭据"
 msgstr "Connection credential"
 
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:147
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:73
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:78
 msgid "连接失败"
 msgstr "Connection Failed"
 
@@ -11617,10 +11862,6 @@ msgstr "Connect to the service"
 #: src/features/logs/log-labels.ts:76
 msgid "连接游戏房间"
 msgstr "Connect to game room"
-
-#: src/features/lan-transfer/LanServiceCard.tsx:72
-msgid "连接确认码"
-msgstr "Connection code"
 
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:54
 msgid "连接视图"
@@ -11782,12 +12023,12 @@ msgstr "Select compression level"
 msgid "选择图片"
 msgstr "Choose image"
 
-#: src/features/export/ImportPanel.tsx:44
-#: src/features/export/use-backup.ts:120
+#: src/features/export/ImportPanel.tsx:55
+#: src/features/export/use-backup.ts:138
 msgid "选择备份文件"
 msgstr "Choose backup file"
 
-#: src/features/export/ExportPanel.tsx:25
+#: src/features/export/ExportPanel.tsx:26
 msgid "选择导出数据"
 msgstr "Select data to export"
 
@@ -11803,10 +12044,15 @@ msgstr "Choose a saved value"
 msgid "选择当前文件夹"
 msgstr "Select Current Folder"
 
+#: src/features/todo/TodoInspectorPane.tsx:56
+msgid "选择待办查看详情"
+msgstr "Select a task"
+
 #: src/features/lan-transfer/use-lan-transfer.ts:300
 msgid "选择接收目录"
 msgstr "Select Receive Directory"
 
+#: src/features/export/ImportPanel.tsx:83
 #: src/features/media-compress/components/CompressDropzone.tsx:245
 msgid "选择文件"
 msgstr "Choose file"
@@ -11816,15 +12062,11 @@ msgstr "Choose file"
 msgid "选择月份"
 msgstr "Choose month"
 
-#: src/features/ai-configuration/ProviderNavigation.mobile.tsx:32
-msgid "选择服务地址"
-msgstr "Choose a service address"
-
 #: src/features/games/history/GameHistoryPage.tsx:141
 msgid "选择游戏"
 msgstr "Choose a game"
 
-#: src/features/translation/TranslationTool.tsx:141
+#: src/features/translation/TranslationTool.tsx:152
 msgid "选择源语言"
 msgstr "Choose source language"
 
@@ -11834,7 +12076,7 @@ msgid "选择目标球"
 msgstr "Choose target ball"
 
 #: src/features/translation/selection/SelectionPanel.tsx:310
-#: src/features/translation/TranslationTool.tsx:180
+#: src/features/translation/TranslationTool.tsx:191
 msgid "选择目标语言"
 msgstr "Choose target language"
 
@@ -11851,7 +12093,7 @@ msgstr "Select Private Key File"
 msgid "选择移动位置"
 msgstr "Select Move Location"
 
-#: src/features/crypto/CryptoTool.tsx:43
+#: src/features/crypto/CryptoTool.tsx:69
 msgid "选择算法"
 msgstr "Select algorithm"
 
@@ -11859,7 +12101,7 @@ msgstr "Select algorithm"
 msgid "选择缩放比例"
 msgstr "Select scale"
 
-#: src/features/formatter/FormatterTool.tsx:141
+#: src/features/formatter/FormatterTool.tsx:149
 msgid "选择缩进"
 msgstr "Select indent"
 
@@ -11875,9 +12117,13 @@ msgstr "Select Extract Location"
 msgid "选择计划时间"
 msgstr "Choose date and time"
 
-#: src/features/formatter/FormatterTool.tsx:109
+#: src/features/formatter/FormatterTool.tsx:112
 msgid "选择语言"
 msgstr "Select language"
+
+#: src/features/vault/VaultInspector.tsx:83
+msgid "选择账号查看详情"
+msgstr "Select an account"
 
 #: src/features/media-compress/video/VideoCompressPanel.tsx:174
 msgid "选择输出分辨率"
@@ -11891,10 +12137,15 @@ msgstr "Select output format"
 msgid "选择面和层，再转动选中层。"
 msgstr "Choose a face and layer, then turn the selected layer."
 
-#: src/features/ai-configuration/RowActions.desktop.tsx:20
-#: src/features/ai-configuration/RowActions.mobile.tsx:27
+#: src/features/ai-configuration/RowActions.desktop.tsx:19
+#: src/features/ai-configuration/RowActions.mobile.tsx:26
 msgid "选用"
 msgstr "Use"
+
+#: src/features/settings/SettingsPage.tsx:82
+#: src/features/settings/SettingsPage.tsx:112
+msgid "通用与外观"
+msgstr "General & Appearance"
 
 #: src/features/games/magic-cube/MagicCubeHelp.tsx:31
 msgid "通过「精确转动」选择一个面和层号，再点击转动按钮。层号从所选面向内数，第一层是最外层。方向以正对所选面为准，镜头旋转不会改变面名称；可在更多菜单开启面标识。"
@@ -11932,7 +12183,7 @@ msgstr "Timing was not recorded for some steps; those steps use fixed intervals.
 msgid "部分记录损坏、不完整或超过读取上限"
 msgstr "Some records are damaged, incomplete, or exceed the read limit."
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:269
+#: src/features/ai-configuration/AiEditorDialog.tsx:315
 msgid "配置已更新，草稿已保留。请核对最新配置后再保存。"
 msgstr "The configuration has changed. Your draft is preserved. Review the latest configuration before saving."
 
@@ -11975,8 +12226,8 @@ msgstr "Installed on restart. Save your work first"
 
 #. 重命名已下载歌曲的展示名称
 #: src/features/music/DownloadsPanel.tsx:258
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:418
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:420
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:414
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:416
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:81
 msgid "重命名"
 msgstr "Rename"
@@ -12006,7 +12257,7 @@ msgstr "Rename song"
 msgid "重开"
 msgstr "Restart"
 
-#: src/features/ai-configuration/AiConfigurationSettings.tsx:126
+#: src/features/ai-configuration/AiConfigurationSettings.tsx:136
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:61
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:60
 msgid "重新加载"
@@ -12069,7 +12320,7 @@ msgstr "Detect again"
 msgid "重新生成"
 msgstr "Regenerate"
 
-#: src/features/mcp/McpCredentialsTable.tsx:203
+#: src/features/mcp/McpCredentialsTable.tsx:184
 msgid "重新生成凭据"
 msgstr "Regenerate credential"
 
@@ -12094,12 +12345,13 @@ msgstr "Generate the translation again?"
 msgid "重新读取"
 msgstr "Reload file"
 
-#: src/features/mcp/McpServiceBar.tsx:149
+#: src/features/mcp/McpServiceBar.tsx:83
+#: src/features/mcp/McpServiceBar.tsx:84
 msgid "重新读取 MCP 设置"
 msgstr "Reload MCP settings"
 
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:92
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:131
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:97
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:136
 msgid "重新连接"
 msgstr "Reconnect"
 
@@ -12110,6 +12362,10 @@ msgstr "Randomize deployment again?"
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:219
 msgid "重新预览"
 msgstr "Preview again"
+
+#: src/features/about/AboutPanel.tsx:239
+msgid "重置"
+msgstr "Reset"
 
 #: src/features/games/magic-cube/MagicCubeHelp.tsx:62
 msgid "重置与恢复"
@@ -12147,8 +12403,7 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #. 重新读取桌面开机自启状态
 #. 重新读取诗词合集列表
 #. 重新连接传输进度事件监听
-#: src/features/about/AboutPage.tsx:98
-#: src/features/about/DataManagementDialogs.tsx:91
+#: src/features/about/AboutPanel.tsx:129
 #: src/features/activity/TransferActivity.tsx:49
 #: src/features/agent-sessions/AgentSessionsTool.tsx:93
 #: src/features/agent-sessions/AgentSessionsTool.tsx:127
@@ -12164,7 +12419,7 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/games/replay/ReplayPage.tsx:103
 #: src/features/games/reversi/ReversiStage.tsx:67
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:262
-#: src/features/lan-transfer/LanTransferTool.tsx:52
+#: src/features/lan-transfer/LanTransferTool.tsx:71
 #: src/features/music/MusicNotice.tsx:29
 #: src/features/poetry/components/CollectionManagement.tsx:122
 #: src/features/poetry/components/PoemList.tsx:152
@@ -12172,7 +12427,7 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/poetry/components/PoetryReadError.tsx:26
 #: src/features/preview/PreviewSurface.tsx:156
 #: src/features/settings/AutostartSetting.desktop.tsx:31
-#: src/features/settings/MusicCacheSetting.tsx:108
+#: src/features/settings/MusicCacheSetting.tsx:107
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:188
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:189
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:283
@@ -12180,15 +12435,17 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/todo/notes/NoteEditorNodes.tsx:97
 #: src/features/todo/notes/TodoNoteImage.tsx:115
 #: src/features/todo/TodoDetailsDialog.tsx:96
+#: src/features/todo/TodoInspectorPane.tsx:182
 #: src/features/todo/TodoItemDialog.tsx:84
-#: src/features/todo/TodoTool.tsx:277
-#: src/features/todo/TodoTool.tsx:293
+#: src/features/todo/TodoTool.tsx:294
+#: src/features/todo/TodoTool.tsx:316
 #: src/features/transfers/TransferControls.tsx:49
 #: src/features/translation/ModelManager.tsx:120
 #: src/features/translation/ModelManager.tsx:215
 #: src/features/translation/selection/SelectionPanel.tsx:458
 #: src/features/translation/TranslationHistory.tsx:270
-#: src/features/vault/VaultTool.tsx:150
+#: src/features/translation/TranslationSettings.tsx:118
+#: src/features/vault/VaultTool.tsx:123
 msgid "重试"
 msgstr "Retry"
 
@@ -12272,16 +12529,16 @@ msgstr "Land Battle Chess room"
 msgid "陆战棋棋盘"
 msgstr "Junqi board"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:141
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:143
 msgid "降序"
 msgstr "Descending"
 
 #: src/components/ui/password-input.tsx:15
-#: src/features/vault/VaultEntryCard.tsx:150
+#: src/features/vault/VaultInspector.tsx:221
 msgid "隐藏密码"
 msgstr "Hide password"
 
-#: src/features/command-palette/CommandPalette.tsx:249
+#: src/features/command-palette/CommandPalette.tsx:234
 msgid "隐藏小游戏区"
 msgstr "Hide Games"
 
@@ -12293,7 +12550,7 @@ msgstr "Hidden identities"
 msgid "隐藏面标识"
 msgstr "Hide face labels"
 
-#: src/features/poetry/LibraryPage.tsx:331
+#: src/features/poetry/LibraryPage.tsx:339
 msgid "随机"
 msgstr "Random"
 
@@ -12321,7 +12578,7 @@ msgstr "Stop the service to change this."
 msgid "需先完成自己的一手棋，并等待当前同步或协商结束。"
 msgstr "Play a move first and wait for any current synchronization or negotiation to finish."
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:375
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:381
 msgid "需口令"
 msgstr "Passphrase required"
 
@@ -12370,6 +12627,7 @@ msgstr "Korean"
 #: src/features/home/entries.tsx:46
 #: src/features/home/entries.tsx:171
 #: src/features/music/MusicPage.tsx:108
+#: src/features/navigation/NavigationRail.desktop.tsx:97
 msgid "音乐"
 msgstr "Music"
 
@@ -12479,7 +12737,7 @@ msgid "首碰与犯规"
 msgstr "First contact and fouls"
 
 #: src/components/ToolPageHeader.tsx:59
-#: src/features/settings/StartupPageSettings.tsx:39
+#: src/features/settings/StartupPageSettings.tsx:40
 msgid "首页"
 msgstr "Home"
 
@@ -12496,13 +12754,17 @@ msgstr "Verify access"
 
 #: src/features/todo/TodoDetailsDialog.tsx:75
 #: src/features/todo/TodoItemDialog.tsx:235
-#: src/features/todo/TodoRow.tsx:84
-#: src/features/todo/TodoTool.tsx:207
+#: src/features/todo/TodoRow.tsx:86
+#: src/features/todo/TodoTool.tsx:214
 msgid "高"
 msgstr "High"
 
+#: src/features/todo/TodoInspectorPane.tsx:65
+msgid "高优先级"
+msgstr "High priority"
+
 #. 高对比无障碍配色主题
-#: src/features/settings/AppearanceSettings.tsx:59
+#: src/features/settings/AppearanceSettings.tsx:29
 msgid "高对比"
 msgstr "High Contrast"
 
@@ -12622,7 +12884,7 @@ msgid "黑胜"
 msgstr "Black wins"
 
 #: src/features/poetry/components/CollectionManagement.tsx:48
-#: src/features/settings/AppearanceSettings.tsx:54
+#: src/features/settings/AppearanceSettings.tsx:26
 msgid "默认"
 msgstr "Default"
 
@@ -12631,7 +12893,7 @@ msgstr "Default"
 msgid "默认权限"
 msgstr "Default Permission"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:423
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:429
 msgid "默认目录"
 msgstr "Default Directory"
 

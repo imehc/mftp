@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { ListTodo, Plus, Search } from "lucide-react";
 import { useState } from "react";
 
-import AppPageLayout from "~/components/AppPageLayout";
+import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import {
   AlertDialog,
@@ -36,6 +36,7 @@ import {
   type TodoPriorityFilter,
   type TodoView,
 } from "./todo-utils";
+import TodoInspectorPane from "./TodoInspectorPane";
 import TodoItemDialog from "./TodoItemDialog";
 import TodoList from "./TodoList";
 
@@ -49,8 +50,9 @@ export default function TodoTool() {
 
 function TodoWorkspace() {
   const { t } = useLingui();
-  const desktopActions = useDesktopLayout();
+  const desktop = useDesktopLayout();
   const [quickTitle, setQuickTitle] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const {
     items,
     summaries,
@@ -91,6 +93,11 @@ function TodoWorkspace() {
     category !== ALL_TODO_CATEGORIES ||
     priority !== ALL_TODO_PRIORITIES;
 
+  const selectedItem =
+    filteredItems.find((item) => item.id === selectedId) ??
+    filteredItems[0] ??
+    null;
+
   function clearFilters() {
     setQuery("");
     setCategory(ALL_TODO_CATEGORIES);
@@ -104,62 +111,61 @@ function TodoWorkspace() {
   }
 
   return (
-    <AppPageLayout
-      title={<Trans>待办事项</Trans>}
-      adaptiveDensity
-      scroll="content"
-      bottomInset={
-        !loading && !loadError && filteredItems.length > 0 ? "scroll" : "page"
-      }
-      contentDensity="compact"
-      actions={
-        <Button
-          variant={desktopActions ? "soft" : "ghost"}
-          size={desktopActions ? "sm" : "icon-sm"}
-          aria-label={t`新建待办`}
-          title={t`新建待办`}
-          disabled={loading || !!loadError || saving}
-          onClick={() => edit(null)}
-        >
-          <Plus data-icon={desktopActions ? "inline-start" : undefined} />
-          {desktopActions ? <Trans>新建</Trans> : null}
-        </Button>
-      }
+    <main
+      data-bottom-inset="scroll"
+      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
-      {/* 紧凑统一工具带：视图切换、搜索与筛选共用同一高度与轻描边语言。 */}
-      <div className="flex shrink-0 flex-col gap-2 md:flex-row md:items-center">
+      <ToolPageHeader
+        title={<Trans>待办事项</Trans>}
+        trailing={
+          <Button
+            variant={desktop ? "soft" : "ghost"}
+            size={desktop ? "sm" : "icon-sm"}
+            aria-label={t`新建待办`}
+            title={t`新建待办`}
+            disabled={loading || !!loadError || saving}
+            onClick={() => edit(null)}
+          >
+            <Plus data-icon={desktop ? "inline-start" : undefined} />
+            {desktop ? <Trans>新建</Trans> : null}
+          </Button>
+        }
+      />
+
+      {/* 极细底线页签 + 紧凑同高筛选带 */}
+      <div className="border-border/80 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 md:flex-row md:items-center md:px-4 md:py-0">
         <Tabs
           value={view}
           onValueChange={(value) => setView(value as TodoView)}
           className="max-w-full min-w-0 gap-0"
         >
           <TabsList
-            density="adaptive"
+            variant="line"
             aria-label={t({
               message: "待办状态",
               comment: "切换进行中、逾期、已完成和已废弃待办的标签栏",
             })}
-            className="w-full md:w-auto"
+            className="h-10 w-full md:w-auto"
           >
-            <TabsTrigger value="active" className="gap-1.5 text-xs">
+            <TabsTrigger value="active" className="gap-1.5 px-2.5 text-xs">
               <Trans>进行中</Trans>
               <span className="text-muted-foreground tabular-nums">
                 {itemsByView.active.length}
               </span>
             </TabsTrigger>
-            <TabsTrigger value="overdue" className="gap-1.5 text-xs">
+            <TabsTrigger value="overdue" className="gap-1.5 px-2.5 text-xs">
               <Trans>已逾期</Trans>
               <span className="text-muted-foreground tabular-nums">
                 {itemsByView.overdue.length}
               </span>
             </TabsTrigger>
-            <TabsTrigger value="completed" className="gap-1.5 text-xs">
+            <TabsTrigger value="completed" className="gap-1.5 px-2.5 text-xs">
               <Trans>已完成</Trans>
               <span className="text-muted-foreground tabular-nums">
                 {itemsByView.completed.length}
               </span>
             </TabsTrigger>
-            <TabsTrigger value="abandoned" className="gap-1.5 text-xs">
+            <TabsTrigger value="abandoned" className="gap-1.5 px-2.5 text-xs">
               <Trans>已废弃</Trans>
               <span className="text-muted-foreground tabular-nums">
                 {itemsByView.abandoned.length}
@@ -167,7 +173,8 @@ function TodoWorkspace() {
             </TabsTrigger>
           </TabsList>
         </Tabs>
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 md:justify-end">
+
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 md:justify-end md:py-1.5">
           <div className="relative min-w-0 flex-1 md:max-w-52">
             <Search
               aria-hidden
@@ -179,7 +186,7 @@ function TodoWorkspace() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t`搜索待办`}
               aria-label={t`搜索待办`}
-              className="bg-muted/35 focus-visible:bg-background h-8 pl-8 text-xs"
+              className="h-7.5 pl-8 text-xs"
             />
           </div>
           <Select
@@ -187,8 +194,8 @@ function TodoWorkspace() {
             onValueChange={(value) => setPriority(value as TodoPriorityFilter)}
           >
             <SelectTrigger
-              density="adaptive"
-              className="bg-muted/35 w-24 shrink-0 text-xs"
+              size="sm"
+              className="w-24 shrink-0 text-xs"
               aria-label={t({
                 message: "优先级",
                 comment: "按优先级筛选待办列表",
@@ -217,8 +224,8 @@ function TodoWorkspace() {
           </Select>
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger
-              density="adaptive"
-              className="bg-muted/35 w-28 shrink-0 text-xs"
+              size="sm"
+              className="w-28 shrink-0 text-xs"
               aria-label={t`分类`}
             >
               <SelectValue />
@@ -239,109 +246,151 @@ function TodoWorkspace() {
         </div>
       </div>
 
-      {/* 统一轻描边速记框：与上方控件视觉统一，回车直建，支持 #分类 与 !高/!中/!低。 */}
-      {!loading && !loadError ? (
-        <CaptureLine
-          value={quickTitle}
-          disabled={saving}
-          onChange={(event) => setQuickTitle(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              void submitQuickCapture();
-            }
-          }}
-          leading={<Plus className="size-3.5" />}
-          placeholder={t`快速添加待办，回车即建（支持 #分类 !高）`}
-          aria-label={t`快速添加待办`}
-          trailing={
-            quickTitle.trim() ? (
-              <Button
-                variant="soft"
-                size="xs"
+      {/* 主从工作区：桌面端左列表 + 右常驻检视面板；移动端保持单列与详情弹窗。 */}
+      <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {!loading && !loadError ? (
+            <div className="border-border/60 shrink-0 border-b px-3 py-2 md:px-4">
+              <CaptureLine
+                value={quickTitle}
                 disabled={saving}
-                onClick={() => void submitQuickCapture()}
-              >
-                <Trans>添加</Trans>
-              </Button>
-            ) : null
-          }
-          className="shrink-0"
-        />
-      ) : null}
+                onChange={(event) => setQuickTitle(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    void submitQuickCapture();
+                  }
+                }}
+                leading={<Plus className="size-3.5" />}
+                placeholder={t`快速添加待办，回车即建（支持 #分类 !高）`}
+                aria-label={t`快速添加待办`}
+                trailing={
+                  quickTitle.trim() ? (
+                    <Button
+                      variant="soft"
+                      size="xs"
+                      disabled={saving}
+                      onClick={() => void submitQuickCapture()}
+                    >
+                      <Trans>添加</Trans>
+                    </Button>
+                  ) : null
+                }
+              />
+            </div>
+          ) : null}
 
-      {summaryError ? (
-        <Alert variant="destructive">
-          <AlertDescription>{describeError(summaryError, t)}</AlertDescription>
-          <Button variant="outline" onClick={retry} disabled={saving}>
-            <Trans>重试</Trans>
-          </Button>
-        </Alert>
-      ) : null}
-      {loadError ? (
-        <Alert variant="destructive">
-          <AlertTitle>
-            <Trans>读取待办失败</Trans>
-          </AlertTitle>
-          <AlertDescription>{describeError(loadError, t)}</AlertDescription>
-          <Button
-            fullWidth
-            variant="outline"
-            onClick={retry}
-            className="mt-2 justify-self-start"
+          {summaryError ? (
+            <div className="shrink-0 px-3 pt-2 md:px-4">
+              <Alert variant="destructive">
+                <AlertDescription className="flex items-center justify-between gap-2">
+                  <span>{describeError(summaryError, t)}</span>
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={retry}
+                    disabled={saving}
+                  >
+                    <Trans>重试</Trans>
+                  </Button>
+                </AlertDescription>
+              </Alert>
+            </div>
+          ) : null}
+
+          {loadError ? (
+            <div className="p-4">
+              <Alert variant="destructive">
+                <AlertTitle>
+                  <Trans>读取待办失败</Trans>
+                </AlertTitle>
+                <AlertDescription>
+                  {describeError(loadError, t)}
+                </AlertDescription>
+                <Button
+                  fullWidth
+                  variant="outline"
+                  onClick={retry}
+                  className="mt-2 justify-self-start"
+                >
+                  <Trans comment="待办列表读取失败后重新加载">重试</Trans>
+                </Button>
+              </Alert>
+            </div>
+          ) : loading ? (
+            <StateView
+              kind="loading"
+              className="flex-1"
+              title={<Trans>正在读取待办</Trans>}
+            />
+          ) : filteredItems.length === 0 ? (
+            <StateView
+              kind="empty"
+              className="flex-1"
+              icon={<ListTodo className="size-4" />}
+              title={
+                query.trim() ? (
+                  <Trans>没有找到相关待办</Trans>
+                ) : items.length === 0 ? (
+                  <Trans>暂无待办</Trans>
+                ) : (
+                  <Trans comment="待办在分类、优先级或状态筛选下无结果">
+                    当前筛选暂无待办
+                  </Trans>
+                )
+              }
+              description={
+                hasFilters ? (
+                  <Trans>试试其他关键词或清除筛选</Trans>
+                ) : items.length === 0 ? (
+                  <Trans>在上方直接输入并按回车即可快速记录</Trans>
+                ) : undefined
+              }
+              action={
+                hasFilters ? (
+                  <Button variant="soft" size="sm" onClick={clearFilters}>
+                    <Trans>清除筛选</Trans>
+                  </Button>
+                ) : items.length === 0 ? (
+                  <Button variant="soft" size="sm" onClick={() => edit(null)}>
+                    <Plus data-icon="inline-start" />
+                    <Trans>新建待办</Trans>
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <TodoList
+              items={filteredItems}
+              view={view}
+              summaries={summaries}
+              pendingIds={pendingIds}
+              selectedId={desktop ? (selectedItem?.id ?? null) : null}
+              onSelect={desktop ? (item) => setSelectedId(item.id) : undefined}
+              onToggle={(item) => void handleToggle(item)}
+              onToggleAbandon={(item) => void handleToggleAbandon(item)}
+              onEdit={edit}
+              onDelete={setDeleting}
+            />
+          )}
+        </div>
+
+        {desktop ? (
+          <aside
+            aria-label={t`待办详情`}
+            className="border-border bg-canvas/50 flex w-88 shrink-0 flex-col border-l lg:w-96"
           >
-            <Trans comment="待办列表读取失败后重新加载">重试</Trans>
-          </Button>
-        </Alert>
-      ) : loading ? (
-        <StateView kind="loading" title={<Trans>正在读取待办</Trans>} />
-      ) : filteredItems.length === 0 ? (
-        <StateView
-          kind="empty"
-          icon={<ListTodo className="size-4" />}
-          title={
-            query.trim() ? (
-              <Trans>没有找到相关待办</Trans>
-            ) : items.length === 0 ? (
-              <Trans>暂无待办</Trans>
-            ) : (
-              <Trans comment="待办在分类、优先级或状态筛选下无结果">
-                当前筛选暂无待办
-              </Trans>
-            )
-          }
-          description={
-            hasFilters ? (
-              <Trans>试试其他关键词或清除筛选</Trans>
-            ) : items.length === 0 ? (
-              <Trans>在上方直接输入并按回车即可快速记录</Trans>
-            ) : undefined
-          }
-          action={
-            hasFilters ? (
-              <Button variant="soft" size="sm" onClick={clearFilters}>
-                <Trans>清除筛选</Trans>
-              </Button>
-            ) : items.length === 0 ? (
-              <Button variant="soft" size="sm" onClick={() => edit(null)}>
-                <Plus data-icon="inline-start" />
-                <Trans>新建待办</Trans>
-              </Button>
-            ) : undefined
-          }
-        />
-      ) : (
-        <TodoList
-          items={filteredItems}
-          view={view}
-          summaries={summaries}
-          pendingIds={pendingIds}
-          onToggle={(item) => void handleToggle(item)}
-          onToggleAbandon={(item) => void handleToggleAbandon(item)}
-          onEdit={edit}
-          onDelete={setDeleting}
-        />
-      )}
+            <TodoInspectorPane
+              item={selectedItem}
+              pending={!!selectedItem && pendingIds.has(selectedItem.id)}
+              onToggle={(item) => void handleToggle(item)}
+              onToggleAbandon={(item) => void handleToggleAbandon(item)}
+              onEdit={edit}
+              onDelete={setDeleting}
+            />
+          </aside>
+        ) : null}
+      </div>
 
       <TodoItemDialog
         open={dialogOpen}
@@ -388,6 +437,6 @@ function TodoWorkspace() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </AppPageLayout>
+    </main>
   );
 }

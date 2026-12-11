@@ -86,7 +86,7 @@ export default function AiEditorDialog({
       >
         <DialogLayoutContent
           placement="responsive-page"
-          className="ui-density-adaptive md:max-w-lg"
+          className="md:max-w-lg"
           showCloseButton={false}
           aria-describedby={undefined}
         >
@@ -106,6 +106,52 @@ export default function AiEditorDialog({
                 <FieldGroup density="compact">
                   {target.kind === "provider" ? (
                     <>
+                      {creating ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-muted-foreground text-xs">
+                            <Trans>快速预设</Trans>
+                          </span>
+                          {(
+                            [
+                              {
+                                name: "Anthropic",
+                                protocol: "anthropicMessages",
+                                url: "https://api.anthropic.com",
+                              },
+                              {
+                                name: "OpenAI",
+                                protocol: "responses",
+                                url: "https://api.openai.com/v1",
+                              },
+                              {
+                                name: "DeepSeek",
+                                protocol: "chatCompletions",
+                                url: "https://api.deepseek.com/v1",
+                              },
+                              {
+                                name: "Ollama",
+                                protocol: "chatCompletions",
+                                url: "http://127.0.0.1:11434/v1",
+                              },
+                            ] as const
+                          ).map((preset) => (
+                            <Button
+                              key={preset.name}
+                              type="button"
+                              variant="outline"
+                              size="xs"
+                              onClick={() => {
+                                form.setName(preset.name);
+                                form.setProtocol(preset.protocol);
+                                form.setBaseUrl(preset.url);
+                                form.setAddressConfirmed(false);
+                              }}
+                            >
+                              {preset.name}
+                            </Button>
+                          ))}
+                        </div>
+                      ) : null}
                       <Field>
                         <FieldLabel htmlFor="ai-name">
                           <Trans>名称</Trans>
@@ -299,7 +345,7 @@ export default function AiEditorDialog({
         </DialogLayoutContent>
       </Dialog>
       <AlertDialog open={discard} onOpenChange={setDiscard}>
-        <AlertDialogContent className="ui-density-adaptive">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               <Trans>放弃未保存的修改？</Trans>
@@ -313,6 +359,7 @@ export default function AiEditorDialog({
               <Trans>继续编辑</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               onClick={() => {
                 if (locating) {
                   if (form.existing) onLocate(form.existing);

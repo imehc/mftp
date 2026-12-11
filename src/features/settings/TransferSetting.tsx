@@ -7,6 +7,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -133,9 +134,11 @@ export default function TransferSetting() {
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="ui-density-adaptive min-w-40">
                 <DropdownMenuLabel>{t`目标多余文件`}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
                 {(["keep", "delete"] as const).map((policy) => (
                   <DropdownMenuItem
                     key={policy}
+                    className="pl-3"
                     disabled={running}
                     onSelect={() => {
                       setDeleteExtraneous(policy === "delete");

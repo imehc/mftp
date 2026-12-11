@@ -1,10 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
-import { Languages, Monitor, Palette, Type } from "lucide-react";
+import { Languages, Monitor, Moon, Palette, Sun, Type } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import { localeLabels, localeOptions } from "~/i18n/locales";
 import {
   cjkFonts,
+  type ColorTheme,
   colorThemes,
   resolveCjkFont,
   resolveColorTheme,
@@ -20,24 +21,52 @@ export default function AppearanceSettings() {
   const { t, i18n } = useLingui();
   const { theme, setTheme } = useTheme();
   const settings = useSettingsStore();
+
+  const themeLabels: Record<ColorTheme, string> = {
+    default: t`默认`,
+    paper: t({ message: "暖纸", comment: "暖色纸张配色主题" }),
+    nordic: t({ message: "峡湾", comment: "冷静青灰配色主题" }),
+    contrast: t({ message: "高对比", comment: "高对比无障碍配色主题" }),
+  };
+
   return (
     <SettingsGroup title={t`外观与语言`}>
       <SettingChoice
         id="settings-appearance"
         icon={Monitor}
         title={t`外观`}
-        segmented
         value={theme ?? "system"}
         onChange={setTheme}
         options={[
-          { value: "system", label: t`跟随系统` },
+          {
+            value: "system",
+            label: (
+              <span className="inline-flex items-center gap-2">
+                <Monitor
+                  aria-hidden
+                  className="text-muted-foreground size-3.5"
+                />
+                <span>{t`跟随系统`}</span>
+              </span>
+            ),
+          },
           {
             value: "light",
-            label: t({ message: "浅色", comment: "应用外观模式" }),
+            label: (
+              <span className="inline-flex items-center gap-2">
+                <Sun aria-hidden className="text-muted-foreground size-3.5" />
+                <span>{t({ message: "浅色", comment: "应用外观模式" })}</span>
+              </span>
+            ),
           },
           {
             value: "dark",
-            label: t({ message: "深色", comment: "应用外观模式" }),
+            label: (
+              <span className="inline-flex items-center gap-2">
+                <Moon aria-hidden className="text-muted-foreground size-3.5" />
+                <span>{t({ message: "深色", comment: "应用外观模式" })}</span>
+              </span>
+            ),
           },
         ]}
       />
@@ -47,16 +76,23 @@ export default function AppearanceSettings() {
         title={t({ message: "主题", comment: "应用配色主题选择" })}
         value={settings.colorTheme}
         onChange={(value) => settings.setColorTheme(resolveColorTheme(value))}
-        options={colorThemes.map(({ value }) => ({
+        options={colorThemes.map(({ value, swatches }) => ({
           value,
-          label:
-            value === "default"
-              ? t`默认`
-              : value === "paper"
-                ? t({ message: "暖纸", comment: "暖色纸张配色主题" })
-                : value === "nordic"
-                  ? t({ message: "峡湾", comment: "冷静青灰配色主题" })
-                  : t({ message: "高对比", comment: "高对比无障碍配色主题" }),
+          label: (
+            <span className="inline-flex items-center gap-2">
+              <span
+                aria-hidden
+                className="border-border inline-flex size-3.5 shrink-0 items-center justify-center rounded-full border"
+                style={{ backgroundColor: swatches.background }}
+              >
+                <span
+                  className="size-1.5 rounded-full"
+                  style={{ backgroundColor: swatches.primary }}
+                />
+              </span>
+              <span>{themeLabels[value]}</span>
+            </span>
+          ),
         }))}
       />
       <SettingChoice

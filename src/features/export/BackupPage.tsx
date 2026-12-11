@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useBlocker, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Download } from "lucide-react";
+import { useBlocker } from "@tanstack/react-router";
+import { ArrowLeft, Download, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import AppPageContent from "~/components/AppPageContent";
@@ -17,7 +17,6 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
-import { DialogFooter } from "~/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { BackLink } from "~/features/navigation/BackLink";
 import { useNativeBackGuard } from "~/features/navigation/native-back-guard";
@@ -27,10 +26,19 @@ import ExportPanel from "./ExportPanel";
 import ImportPanel from "./ImportPanel";
 import { useBackup } from "./use-backup";
 
-export default function BackupPage() {
-  const { t } = useLingui(),
-    navigate = useNavigate();
+/**
+ * 数据导入与导出页：
+ * 与其余设置子页共用 max-w-2xl 单列 + SettingsGroup + 极细下划线页签语言，
+ * 去掉借用弹窗页脚的负边距补丁，操作条与正文保持同一视觉轴线。
+ */
+export default function BackupPage({
+  embedded = false,
+}: {
+  embedded?: boolean;
+} = {}) {
+  const { t } = useLingui();
   const c = useBackup();
+  const selectedCount = c.selected.size;
   useNativeBackGuard(c.busy);
   useBlocker({
     shouldBlockFn: () => {
@@ -39,108 +47,140 @@ export default function BackupPage() {
     },
     enableBeforeUnload: c.busy,
   });
-  return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background flex h-full min-h-0 flex-col overflow-hidden"
-    >
-      <ToolPageHeader
-        showHome={false}
-        title={<Trans>数据导入与导出</Trans>}
-        leading={
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            density="adaptive"
-            disabled={c.busy}
-            asChild
-          >
-            <BackLink
-              to="/settings"
-              search={{}}
-              aria-label={t`返回设置`}
-              aria-disabled={c.busy}
-              tabIndex={c.busy ? -1 : undefined}
-            >
-              <ArrowLeft />
-            </BackLink>
-          </Button>
-        }
-      />
+
+  const inner = (
+    <>
+      {!embedded ? (
+        <ToolPageHeader
+          showHome={false}
+          title={<Trans>数据导入与导出</Trans>}
+          leading={
+            <Button variant="ghost" size="icon-sm" disabled={c.busy} asChild>
+              <BackLink
+                to="/settings"
+                search={{}}
+                aria-label={t`返回设置`}
+                aria-disabled={c.busy}
+                tabIndex={c.busy ? -1 : undefined}
+              >
+                <ArrowLeft />
+              </BackLink>
+            </Button>
+          }
+        />
+      ) : null}
+
       <Tabs
         value={c.tab}
         onValueChange={c.changeTab}
         className="min-h-0 flex-1 gap-0"
       >
-        <div className="shrink-0 border-b px-3 py-2 md:px-4">
-          <TabsList density="adaptive">
-            <TabsTrigger value="export" disabled={c.busy}>
-              <Trans>导出</Trans>
-            </TabsTrigger>
-            <TabsTrigger value="import" disabled={c.busy}>
-              <Trans>导入</Trans>
-            </TabsTrigger>
-          </TabsList>
+        <div className="border-border/80 shrink-0 border-b px-3 md:px-4">
+          <div className="mx-auto w-full max-w-2xl">
+            <TabsList variant="line" className="h-10">
+              <TabsTrigger value="export" disabled={c.busy} className="text-xs">
+                <Trans>导出</Trans>
+              </TabsTrigger>
+              <TabsTrigger value="import" disabled={c.busy} className="text-xs">
+                <Trans>导入</Trans>
+              </TabsTrigger>
+            </TabsList>
+          </div>
         </div>
+
         <AppPageContent bottomInset="scroll">
-          {c.error ? (
-            <Alert variant="destructive">
-              <AlertDescription>{describeError(c.error)}</AlertDescription>
-            </Alert>
-          ) : null}
-          <TabsContent value="export">
-            <ExportPanel controller={c} />
-          </TabsContent>
-          <TabsContent value="import">
-            <ImportPanel controller={c} />
-          </TabsContent>
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+            {c.error && !c.confirmOverwrite ? (
+              <Alert variant="destructive">
+                <AlertDescription>{describeError(c.error, t)}</AlertDescription>
+              </Alert>
+            ) : null}
+            <TabsContent value="export">
+              <ExportPanel controller={c} />
+            </TabsContent>
+            <TabsContent value="import">
+              <ImportPanel controller={c} />
+            </TabsContent>
+          </div>
         </AppPageContent>
       </Tabs>
-      <DialogFooter className="mx-0 mb-0 shrink-0 rounded-none border-t px-3 pt-3 pb-[max(0.75rem,var(--safe-bottom,0px))] md:px-4">
-        {c.tab === "export" ? (
-          <Button
-            disabled={c.busy || !c.selected.size || c.passwordInvalid}
-            onClick={() => void c.exportBackup()}
-          >
-            <Download data-icon="inline-start" />
-            {c.busy ? <Trans>正在导出…</Trans> : <Trans>导出所选数据</Trans>}
-          </Button>
-        ) : c.report ? (
-          <Button
-            onClick={() => void navigate({ to: "/settings", search: {} })}
-          >
-            <Trans>完成</Trans>
-          </Button>
-        ) : (
-          <>
-            <Button
-              variant="outline"
-              disabled={c.busy}
-              onClick={() => c.changeTab("export")}
-            >
-              <Trans>取消</Trans>
-            </Button>
-            <Button
-              disabled={
-                c.busy ||
-                c.picking ||
-                !c.file ||
-                (c.file.preview.encrypted && !c.importPassword)
-              }
-              onClick={c.submitImport}
-            >
-              {c.busy ? <Trans>正在导入…</Trans> : <Trans>确认导入</Trans>}
-            </Button>
-          </>
-        )}
-      </DialogFooter>
+
+      <footer className="border-border/80 bg-canvas/55 shrink-0 border-t px-3 py-2.5 pb-[max(0.625rem,var(--safe-bottom,0px))] md:px-4">
+        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
+          {c.tab === "export" ? (
+            <>
+              <span className="text-muted-foreground text-xs tabular-nums">
+                <Trans>已选 {selectedCount} 项模块</Trans>
+              </span>
+              <Button
+                size="sm"
+                disabled={c.busy || !c.selected.size || c.passwordInvalid}
+                onClick={() => void c.exportBackup()}
+              >
+                <Download data-icon="inline-start" />
+                {c.busy ? (
+                  <Trans>正在导出…</Trans>
+                ) : (
+                  <Trans>导出所选数据</Trans>
+                )}
+              </Button>
+            </>
+          ) : c.report ? (
+            <>
+              <span className="text-muted-foreground text-xs">
+                <Trans>备份数据已写入本机</Trans>
+              </span>
+              <Button
+                variant="soft"
+                size="sm"
+                disabled={c.busy}
+                onClick={c.clearFile}
+              >
+                <Trans>导入其他文件</Trans>
+              </Button>
+            </>
+          ) : (
+            <>
+              <span className="text-muted-foreground min-w-0 truncate text-xs">
+                {c.file ? c.file.name : <Trans>尚未选择备份文件</Trans>}
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {c.file ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={c.busy}
+                    onClick={c.clearFile}
+                  >
+                    <Trans>清除</Trans>
+                  </Button>
+                ) : null}
+                <Button
+                  size="sm"
+                  disabled={
+                    c.busy ||
+                    c.picking ||
+                    !c.file ||
+                    (c.file.preview.encrypted && !c.importPassword)
+                  }
+                  onClick={c.submitImport}
+                >
+                  <Upload data-icon="inline-start" />
+                  {c.busy ? <Trans>正在导入…</Trans> : <Trans>确认导入</Trans>}
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </footer>
+
       <AlertDialog
         open={c.confirmOverwrite}
         onOpenChange={(open) => {
           if (!c.busy) c.setConfirmOverwrite(open);
         }}
       >
-        <AlertDialogContent className="ui-density-adaptive">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               <Trans>覆盖已有数据？</Trans>
@@ -153,7 +193,7 @@ export default function BackupPage() {
           </AlertDialogHeader>
           {c.error ? (
             <Alert variant="destructive">
-              <AlertDescription>{describeError(c.error)}</AlertDescription>
+              <AlertDescription>{describeError(c.error, t)}</AlertDescription>
             </Alert>
           ) : null}
           <AlertDialogFooter>
@@ -173,6 +213,23 @@ export default function BackupPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        {inner}
+      </div>
+    );
+  }
+
+  return (
+    <main
+      data-bottom-inset="scroll"
+      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
+    >
+      {inner}
     </main>
   );
 }

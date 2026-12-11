@@ -4,21 +4,65 @@ import {
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 
 import { ActivityProvider } from "~/features/activity/ActivityProvider";
+import { useCommandPaletteStore } from "~/features/command-palette/store";
 import MusicRuntime from "~/features/music/MusicRuntime";
 import { MobileBackNavigation } from "~/features/navigation/MobileBackNavigation";
 import ModuleNavigationFrame from "~/features/navigation/ModuleNavigationFrame";
 import { navigationContext } from "~/features/navigation/navigation-context";
 import { useStartupNavigation } from "~/features/navigation/use-startup-navigation";
-import TransferDock from "~/features/transfers/TransferDock";
 import { SelectionRuntime } from "~/features/translation/selection/integration";
 import { useSettingsStore } from "~/store/settings";
+import { useTransfersStore } from "~/store/transfers";
 
 const CommandPalette = lazy(
   () => import("~/features/command-palette/CommandPalette"),
 );
+const TransferDock = lazy(() => import("~/features/transfers/TransferDock"));
+
+/** 仅在存在传输记录时按需加载传输坞与动画依赖，避免首屏预加载 GSAP。 */
+function ActiveTransferDock({
+  hidden,
+  onOpenActivity,
+}: {
+  hidden: boolean;
+  onOpenActivity: () => void;
+}) {
+  const hasTransfers = useTransfersStore((state) => state.transfers.length > 0);
+  if (hidden || !hasTransfers) return null;
+  return (
+    <Suspense fallback={null}>
+      <TransferDock onOpenActivity={onOpenActivity} />
+    </Suspense>
+  );
+}
+
+/** 全局监听 ⌘K / Ctrl+K，仅在首次打开命令面板时按需加载面板分包。 */
+function ActiveCommandPalette() {
+  const open = useCommandPaletteStore((state) => state.open);
+  const toggle = useCommandPaletteStore((state) => state.toggle);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        toggle();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toggle]);
+
+  if (!open) return null;
+  return (
+    <Suspense fallback={null}>
+      <CommandPalette />
+    </Suspense>
+  );
+}
 
 function RootLayout() {
   useStartupNavigation();
@@ -51,15 +95,13 @@ function RootLayout() {
           </div>
         )}
       </div>
-      <TransferDock
+      <ActiveTransferDock
         hidden={isActivityPage}
         onOpenActivity={() =>
           void navigate({ to: "/activity", search: { tab: "tasks" } })
         }
       />
-      <Suspense fallback={null}>
-        <CommandPalette />
-      </Suspense>
+      <ActiveCommandPalette />
     </ActivityProvider>
   );
 }

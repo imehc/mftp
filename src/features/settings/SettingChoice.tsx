@@ -57,7 +57,7 @@ export default function SettingChoice({
           aria-label={title}
           aria-invalid={error || undefined}
           aria-describedby={description ? `${id}-description` : undefined}
-          className="w-40 max-w-full"
+          className="w-44 max-w-full text-xs"
         >
           <SelectValue />
         </SelectTrigger>

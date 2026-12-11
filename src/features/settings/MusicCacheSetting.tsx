@@ -101,7 +101,6 @@ export default function MusicCacheSetting() {
             id="settings-music-cache"
             variant="outline"
             size="sm"
-            density="adaptive"
             disabled={read.isFetching || busy}
             onClick={() => void read.refetch()}
           >
@@ -112,7 +111,6 @@ export default function MusicCacheSetting() {
             id="settings-music-cache"
             variant="outline"
             size="sm"
-            density="adaptive"
             aria-describedby="settings-music-cache-description"
             disabled={read.isLoading || busy || !hasCache}
             onClick={() => {
@@ -130,7 +128,7 @@ export default function MusicCacheSetting() {
           if (!busy) setConfirmOpen(open);
         }}
       >
-        <AlertDialogContent className="ui-density-adaptive md:max-w-md">
+        <AlertDialogContent className="md:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle>
               <Trans>清理音乐播放缓存？</Trans>

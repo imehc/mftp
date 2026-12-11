@@ -145,7 +145,10 @@ export default function LibraryPage({
   );
   if (loadedOnce && installedCount === 0) {
     return (
-      <main className="bg-background text-foreground flex h-full flex-col">
+      <main
+        data-bottom-inset="scroll"
+        className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
+      >
         <ToolPageHeader
           showHome={false}
           title={<Trans>古诗词</Trans>}
@@ -166,6 +169,11 @@ export default function LibraryPage({
                 在数据管理页下载合集。
               </Trans>
             </EmptyDescription>
+            <Button variant="soft" size="sm" asChild className="mt-2">
+              <Link to="/library/manage">
+                <Trans>前往下载合集</Trans>
+              </Link>
+            </Button>
           </EmptyHeader>
         </Empty>
       </main>

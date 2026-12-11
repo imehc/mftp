@@ -17,6 +17,8 @@ interface TodoListProps {
   view: TodoView;
   summaries: TodoNoteSummary[];
   pendingIds: Set<string>;
+  selectedId?: string | null;
+  onSelect?: (item: TodoItem) => void;
   onToggle: (item: TodoItem) => void;
   onToggleAbandon: (item: TodoItem) => void;
   onEdit: (item: TodoItem) => void;
@@ -28,6 +30,8 @@ export default function TodoList({
   view,
   summaries,
   pendingIds,
+  selectedId = null,
+  onSelect,
   onToggle,
   onToggleAbandon,
   onEdit,
@@ -58,7 +62,7 @@ export default function TodoList({
     <>
       <div
         ref={parentRef}
-        className="app-scroll-safe-end border-border/80 bg-card/50 min-h-0 flex-1 overflow-auto rounded-xl border"
+        className="app-scroll-safe-end min-h-0 flex-1 overflow-auto"
       >
         <div
           className="relative w-full"
@@ -76,8 +80,8 @@ export default function TodoList({
                 style={{ transform: `translateY(${virtualRow.start}px)` }}
               >
                 {row.kind === "header" ? (
-                  <div className="border-border/60 bg-muted/35 text-muted-foreground flex h-8 items-center gap-1.5 border-b px-3 text-xs font-medium">
-                    <CalendarDays className="size-3.5 opacity-75" />
+                  <div className="border-border/60 bg-canvas/55 text-muted-foreground flex h-7.5 items-center gap-1.5 border-b px-3 text-[11px] font-medium md:px-4">
+                    <CalendarDays className="size-3 opacity-75" />
                     <span>
                       {row.date ? (
                         formatTodoDate(row.date, i18n.locale)
@@ -101,13 +105,17 @@ export default function TodoList({
                   <TodoRow
                     item={row.item}
                     summary={summaryById.get(row.item.id)}
+                    selected={row.item.id === selectedId}
                     compactActions={!desktopActions}
                     pending={pendingIds.has(row.item.id)}
                     onToggle={onToggle}
                     onToggleAbandon={onToggleAbandon}
                     onEdit={onEdit}
                     onDelete={onDelete}
-                    onViewDetails={(item) => setDetailsId(item.id)}
+                    onViewDetails={(item) => {
+                      if (onSelect) onSelect(item);
+                      else setDetailsId(item.id);
+                    }}
                   />
                 )}
               </div>
@@ -116,10 +124,12 @@ export default function TodoList({
         </div>
       </div>
 
-      <TodoDetailsDialog
-        item={detailsItem}
-        onClose={() => setDetailsId(null)}
-      />
+      {!onSelect ? (
+        <TodoDetailsDialog
+          item={detailsItem}
+          onClose={() => setDetailsId(null)}
+        />
+      ) : null}
     </>
   );
 }

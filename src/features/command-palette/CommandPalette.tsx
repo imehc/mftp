@@ -63,7 +63,6 @@ export default function CommandPalette() {
   const navigate = useNavigate();
   const open = useCommandPaletteStore((state) => state.open);
   const setOpen = useCommandPaletteStore((state) => state.setOpen);
-  const toggle = useCommandPaletteStore((state) => state.toggle);
   const { resolvedTheme, setTheme } = useTheme();
   const navCollapsed = useSettingsStore((state) => state.navCollapsed);
   const setNavCollapsed = useSettingsStore((state) => state.setNavCollapsed);
@@ -83,20 +82,6 @@ export default function CommandPalette() {
     }
     setOpen(nextOpen);
   }
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setQuery("");
-        setActiveIndex(0);
-        toggle();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toggle]);
 
   useEffect(() => {
     if (!open) return;
@@ -211,7 +196,7 @@ export default function CommandPalette() {
       keywords: "about storage version update 关于 版本 存储",
       group: t`设置`,
       icon: <Info className="size-4" />,
-      run: () => void navigate({ to: "/about" }),
+      run: () => void navigate({ to: "/settings", search: { panel: "about" } }),
     },
     {
       id: "act:theme-mode",

@@ -30,13 +30,17 @@ export function LanHeaderActions({
   const { t } = useLingui();
   const desktop = useDesktopLayout();
   const pendingAction = useRef<(() => void) | null>(null);
-  const actions = [
-    {
-      label: lan.running ? t`停止服务` : t`启动服务`,
-      icon: lan.busy ? <LoaderCircle className="animate-spin" /> : <Power />,
-      disabled: lan.busy || lan.loading || !!lan.coreError,
-      onClick: lan.running ? onStop : lan.start,
-    },
+  const toggleAction = {
+    label: lan.running ? t`停止服务` : t`启动服务`,
+    icon: lan.busy ? (
+      <LoaderCircle className="motion-safe:animate-spin" />
+    ) : (
+      <Power />
+    ),
+    disabled: lan.busy || lan.loading || !!lan.coreError,
+    onClick: lan.running ? onStop : lan.start,
+  };
+  const secondaryActions = [
     {
       label: t`刷新`,
       icon: <RefreshCw />,
@@ -50,63 +54,81 @@ export function LanHeaderActions({
       onClick: lan.openSettings,
     },
   ];
+  const toggleButton = (
+    <Button
+      variant={lan.running ? "destructive" : "soft"}
+      size="sm"
+      aria-label={toggleAction.label}
+      disabled={toggleAction.disabled}
+      onClick={toggleAction.onClick}
+    >
+      {toggleAction.icon}
+      {toggleAction.label}
+    </Button>
+  );
+
   if (desktop) {
-    return actions.map((action, index) => (
-      <Button
-        key={action.label}
-        density="adaptive"
-        variant={
-          index === 0 ? (lan.running ? "destructive" : "default") : "ghost"
-        }
-        size={index === 0 ? "sm" : "icon-sm"}
-        aria-label={action.label}
-        disabled={action.disabled}
-        onClick={action.onClick}
-      >
-        {action.icon}
-        {index === 0 && action.label}
-      </Button>
-    ));
+    return (
+      <>
+        {toggleButton}
+        {secondaryActions.map((action) => (
+          <Button
+            key={action.label}
+            variant="ghost"
+            size="icon-sm"
+            aria-label={action.label}
+            title={action.label}
+            disabled={action.disabled}
+            onClick={action.onClick}
+          >
+            {action.icon}
+          </Button>
+        ))}
+      </>
+    );
   }
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={t`更多操作`}>
-          <Ellipsis />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="ui-density-adaptive"
-        onCloseAutoFocus={(event) => {
-          const action = pendingAction.current;
-          pendingAction.current = null;
-          if (!action) return;
-          // 先关闭菜单再打开设置或停止确认，避免两个浮层互相抢焦点。
-          event.preventDefault();
-          action();
-        }}
-      >
-        <DropdownMenuGroup>
-          {actions.map((action, index) => (
-            <DropdownMenuItem
-              key={action.label}
-              disabled={action.disabled}
-              variant={index === 0 && lan.running ? "destructive" : "default"}
-              onSelect={() => {
-                if (index === 2 || (index === 0 && lan.running)) {
-                  pendingAction.current = action.onClick;
-                } else {
-                  void action.onClick();
-                }
-              }}
-            >
-              {action.icon}
-              {action.label}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center gap-1">
+      {toggleButton}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon-sm" aria-label={t`更多操作`}>
+            <Ellipsis />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          className="ui-density-adaptive"
+          onCloseAutoFocus={(event) => {
+            const action = pendingAction.current;
+            pendingAction.current = null;
+            if (!action) return;
+            // 先关闭菜单再打开设置弹窗，避免两个浮层互相抢焦点。
+            event.preventDefault();
+            action();
+          }}
+        >
+          <DropdownMenuGroup>
+            {secondaryActions.map((action, index) => (
+              <DropdownMenuItem
+                key={action.label}
+                disabled={action.disabled}
+                onSelect={() => {
+                  if (index === 1) {
+                    pendingAction.current = action.onClick;
+                  } else {
+                    void action.onClick();
+                  }
+                }}
+              >
+                {action.icon}
+                {action.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

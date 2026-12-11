@@ -8,7 +8,7 @@ import SettingsPage from "~/features/settings/SettingsPage";
 import { desktopOnlyGuard } from "~/lib/platform";
 
 interface SettingsSearch {
-  panel?: "ai" | "data" | "features" | "mcp" | "translation";
+  panel?: "ai" | "data" | "features" | "mcp" | "translation" | "about";
   returnUid?: string;
   returnQ?: string;
   returnView?: PoetryReadingView;
@@ -26,7 +26,8 @@ export const Route = createFileRoute("/settings")({
       search.panel === "translation" ||
       search.panel === "data" ||
       search.panel === "mcp" ||
-      search.panel === "features"
+      search.panel === "features" ||
+      search.panel === "about"
         ? search.panel
         : undefined,
     returnUid:

@@ -51,12 +51,13 @@ export function useAiConfigurationPanel() {
     setEditor(null);
   }
 
-  function activate() {
-    if (view && provider)
+  function activate(providerId?: string) {
+    const targetId = providerId ?? provider?.id;
+    if (view && targetId)
       void execute(() =>
         aiProviderActivate({
           expectedRevision: view.revision,
-          providerId: provider.id,
+          providerId: targetId,
         }),
       );
   }

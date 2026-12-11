@@ -2,8 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { cn } from "cn";
 import {
-  Bot,
-  ChevronDown,
+  ChevronRight,
   Gamepad2,
   Home,
   PanelLeftClose,
@@ -15,13 +14,10 @@ import type { ReactNode } from "react";
 
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
+import { availableHomeEntries } from "~/features/home/entries";
 import {
-  availableHomeEntries,
-  currentHomePlatform,
-} from "~/features/home/entries";
-import {
-  moduleAvailableOn,
   type ModuleDomain,
+  type ModuleId,
   moduleMetadata,
 } from "~/lib/module-metadata";
 import { isMacosPlatform } from "~/lib/platform";
@@ -33,6 +29,7 @@ import type { NavigationItem, NavigationSection } from "./NavigationItems";
 interface SidebarEntry {
   id: string;
   label: ReactNode;
+  tooltip: string;
   icon: ReactNode;
   to: string;
   search?: Record<string, unknown>;
@@ -47,7 +44,7 @@ const DOMAIN_ORDER: readonly ModuleDomain[] = [
   "leisure",
 ];
 
-/** 桌面端可折叠分组工作台侧栏：替代旧窄栏，提供 ⌘K 中枢、4 大心智域与活态状态指示。 */
+/** 桌面端可折叠分组主侧边栏：只放一级工作模块，设置子项统一归属设置二级侧栏。 */
 export default function NavigationRailDesktop({
   active,
 }: {
@@ -86,9 +83,19 @@ export default function NavigationRailDesktop({
     leisure: <Trans>内容与休闲</Trans>,
   };
 
-  const mcpModule = moduleMetadata("mcp");
-  const hasMcp =
-    !!mcpModule && moduleAvailableOn(mcpModule, currentHomePlatform);
+  const tooltipMap: Partial<Record<ModuleId, string>> = {
+    "ssh-sftp": "SSH / SFTP",
+    "lan-transfer": t`局域网传输`,
+    "agent-sessions": t`Agent 会话`,
+    crypto: t`加解密`,
+    "media-compress": t`媒体处理`,
+    formatter: t`格式化`,
+    translation: t`翻译`,
+    vault: t`密码本`,
+    todo: t`待办事项`,
+    library: t`古诗词`,
+    music: t`音乐`,
+  };
 
   const visibleEntries = availableHomeEntries.filter(
     (entry) =>
@@ -112,6 +119,7 @@ export default function NavigationRailDesktop({
     grouped.get(domain)?.push({
       id: entry.id,
       label: entry.title,
+      tooltip: tooltipMap[entry.id] ?? entry.id,
       icon: <Icon aria-hidden className="size-4 shrink-0" />,
       to,
       search: linkSearch,
@@ -127,21 +135,11 @@ export default function NavigationRailDesktop({
     });
   }
 
-  if (hasMcp) {
-    grouped.get("dev")?.push({
-      id: "mcp",
-      label: <Trans>MCP 服务</Trans>,
-      icon: <Bot aria-hidden className="size-4 shrink-0" />,
-      to: "/settings",
-      search: { panel: "mcp" },
-      match: (path, query) => path === "/settings" && query.panel === "mcp",
-    });
-  }
-
   if (showGames && !hiddenCategories.includes("games")) {
     grouped.get("leisure")?.push({
       id: "games",
       label: <Trans>小游戏</Trans>,
+      tooltip: t`小游戏`,
       icon: <Gamepad2 aria-hidden className="size-4 shrink-0" />,
       to: "/",
       search: { category: "games" },
@@ -153,17 +151,22 @@ export default function NavigationRailDesktop({
 
   const normalizedPath = pathname.replace(/\/+$/, "") || "/";
   const isHubActive = normalizedPath === "/" && search.category !== "games";
-  const isSettingsActive = active === "settings" && search.panel !== "mcp";
+  const isSettingsActive = active === "settings";
+
+  const activeGroups = DOMAIN_ORDER.map((domain) => ({
+    domain,
+    entries: grouped.get(domain) ?? [],
+  })).filter((group) => group.entries.length > 0);
 
   return (
     <aside
       data-slot="workbench-sidebar"
       className={cn(
         "border-sidebar-border bg-sidebar text-sidebar-foreground flex shrink-0 flex-col border-r transition-[width] duration-200 select-none motion-reduce:transition-none",
-        navCollapsed ? "w-14" : "w-56",
+        navCollapsed ? "w-14" : "w-52",
       )}
     >
-      {/* 顶部集成拖拽区：macOS 启用 Overlay 标题栏时为红黄绿交通灯留出安全空间。 */}
+      {/* 顶部集成拖拽区：macOS Overlay 标题栏下为红黄绿交通灯留出安全空间。 */}
       <div
         data-tauri-drag-region
         className={cn(
@@ -198,7 +201,7 @@ export default function NavigationRailDesktop({
         </button>
       </div>
 
-      {/* 全局 ⌘K 命令面板入口 */}
+      {/* 全局 ⌘K 命令面板入口：与全站输入控件保持统一轻描边语言。 */}
       <div className="px-2 pb-2">
         <button
           type="button"
@@ -206,7 +209,7 @@ export default function NavigationRailDesktop({
           aria-label={t`搜索或跳转`}
           title={t`搜索或跳转`}
           className={cn(
-            "bg-sidebar-accent/70 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex h-8 w-full cursor-pointer items-center rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2",
+            "border-sidebar-border bg-background/70 text-muted-foreground hover:bg-background hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex h-8 w-full cursor-pointer items-center rounded-lg border px-2 text-xs transition-colors outline-none focus-visible:ring-2",
             navCollapsed ? "justify-center px-0" : "justify-between gap-2",
           )}
         >
@@ -228,7 +231,7 @@ export default function NavigationRailDesktop({
 
       <nav
         aria-label={t`应用主导航`}
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-y-contain px-2 pb-3"
+        className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-y-contain px-2 pb-3"
       >
         <Link
           to="/"
@@ -249,7 +252,10 @@ export default function NavigationRailDesktop({
               className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
             />
           ) : null}
-          <Home aria-hidden className="size-4 shrink-0" />
+          <Home
+            aria-hidden
+            className={cn("size-4 shrink-0", isHubActive && "text-primary")}
+          />
           {!navCollapsed ? (
             <span className="truncate">
               <Trans>概览</Trans>
@@ -257,13 +263,16 @@ export default function NavigationRailDesktop({
           ) : null}
         </Link>
 
-        {DOMAIN_ORDER.map((domain) => {
-          const entries = grouped.get(domain) ?? [];
-          if (entries.length === 0) return null;
+        {activeGroups.map(({ domain, entries }) => {
           const domainCollapsed = !navCollapsed && !!collapsedDomains[domain];
           return (
-            <div key={domain} className="flex flex-col gap-0.5">
-              {!navCollapsed ? (
+            <div key={domain} className="flex shrink-0 flex-col gap-0.5">
+              {navCollapsed ? (
+                <div
+                  aria-hidden
+                  className="bg-sidebar-border mx-1.5 my-1 h-px"
+                />
+              ) : (
                 <button
                   type="button"
                   onClick={() => toggleDomainCollapsed(domain)}
@@ -271,15 +280,15 @@ export default function NavigationRailDesktop({
                   className="text-muted-foreground/80 hover:text-sidebar-foreground flex h-6 w-full cursor-pointer items-center justify-between rounded-md px-2 text-[11px] font-medium transition-colors"
                 >
                   <span className="truncate">{domainLabels[domain]}</span>
-                  <ChevronDown
+                  <ChevronRight
                     aria-hidden
                     className={cn(
                       "size-3 shrink-0 transition-transform duration-150 motion-reduce:transition-none",
-                      domainCollapsed && "-rotate-90",
+                      !domainCollapsed && "rotate-90",
                     )}
                   />
                 </button>
-              ) : null}
+              )}
               {!domainCollapsed ? (
                 <div className="flex flex-col gap-0.5">
                   {entries.map((entry) => {
@@ -291,13 +300,9 @@ export default function NavigationRailDesktop({
                         search={entry.search}
                         preload="intent"
                         aria-current={current ? "page" : undefined}
-                        title={
-                          navCollapsed && typeof entry.label === "string"
-                            ? entry.label
-                            : undefined
-                        }
+                        title={navCollapsed ? entry.tooltip : undefined}
                         className={cn(
-                          "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
+                          "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
                           current
                             ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
                             : "text-sidebar-foreground/75",
@@ -310,7 +315,14 @@ export default function NavigationRailDesktop({
                             className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
                           />
                         ) : null}
-                        {entry.icon}
+                        <span
+                          className={cn(
+                            "flex shrink-0 items-center",
+                            current && "text-primary",
+                          )}
+                        >
+                          {entry.icon}
+                        </span>
                         {!navCollapsed ? (
                           <>
                             <span className="min-w-0 flex-1 truncate">
@@ -329,7 +341,7 @@ export default function NavigationRailDesktop({
         })}
       </nav>
 
-      {/* 底部常驻：统一活动/任务胶囊 + 设置 */}
+      {/* 底部常驻：统一活动/任务入口 + 设置 */}
       <div className="border-sidebar-border flex shrink-0 flex-col gap-0.5 border-t px-2 pt-2 pb-[max(0.5rem,var(--safe-bottom,0px))]">
         <ActivityEntry variant="sidebar" collapsed={navCollapsed} />
         <Link
@@ -337,7 +349,7 @@ export default function NavigationRailDesktop({
           aria-current={isSettingsActive ? "page" : undefined}
           title={navCollapsed ? t`设置` : undefined}
           className={cn(
-            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
+            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
             isSettingsActive
               ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
               : "text-sidebar-foreground/75",
@@ -350,7 +362,13 @@ export default function NavigationRailDesktop({
               className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
             />
           ) : null}
-          <Settings aria-hidden className="size-4 shrink-0" />
+          <Settings
+            aria-hidden
+            className={cn(
+              "size-4 shrink-0",
+              isSettingsActive && "text-primary",
+            )}
+          />
           {!navCollapsed ? (
             <span className="truncate">
               <Trans>设置</Trans>

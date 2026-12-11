@@ -88,7 +88,7 @@ function DialogContent({
         <DialogPrimitive.Content
           data-slot="dialog-content"
           className={cn(
-            "bg-popover text-popover-foreground ring-foreground/10 motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-2 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-bottom-2 pointer-events-auto relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-xl p-4 text-sm ring-1 outline-none data-closed:duration-150 data-closed:ease-in data-open:duration-250 data-open:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none md:max-w-sm",
+            "bg-popover text-popover-foreground border-border/90 motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-2 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-bottom-2 pointer-events-auto relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-2xl border p-5 text-sm shadow-2xl outline-none data-closed:duration-150 data-closed:ease-in data-open:duration-220 data-open:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none md:max-w-sm",
             focusMode &&
               "data-open:zoom-in-100 data-open:slide-in-from-bottom-0 data-closed:zoom-out-100 data-closed:slide-out-to-bottom-0 data-closed:duration-100 data-closed:ease-out data-open:duration-150",
             !animate &&
@@ -96,7 +96,7 @@ function DialogContent({
             placement === "responsive-sheet" &&
               "max-md:rounded-b-none max-md:pb-[calc(1rem+var(--safe-bottom,0px))]",
             placement === "responsive-page" &&
-              "max-md:h-full max-md:rounded-none",
+              "max-md:h-full max-md:rounded-none max-md:border-0",
             adaptiveDensity && "ui-density-adaptive",
             className,
           )}
@@ -147,9 +147,9 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-row gap-2 border-t md:justify-end max-md:[&>button]:min-w-0 max-md:[&>button]:flex-1",
+        "border-border/80 flex flex-row gap-2 border-t md:justify-end max-md:[&>button]:min-w-0 max-md:[&>button]:flex-1",
         surface === "muted"
-          ? "bg-muted/50 -mx-4 -mb-4 rounded-b-xl p-4"
+          ? "bg-canvas/75 -mx-5 -mb-5 rounded-b-2xl px-5 py-3.5"
           : "pt-4",
         className,
       )}

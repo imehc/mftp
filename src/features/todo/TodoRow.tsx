@@ -59,6 +59,7 @@ function NoteThumbnail({
 export default function TodoRow({
   item,
   summary,
+  selected = false,
   pending,
   compactActions,
   onToggle,
@@ -69,6 +70,7 @@ export default function TodoRow({
 }: {
   item: TodoItem;
   summary?: TodoNoteSummary;
+  selected?: boolean;
   pending: boolean;
   compactActions: boolean;
   onToggle: (item: TodoItem) => void;
@@ -88,7 +90,10 @@ export default function TodoRow({
 
   return (
     <div
-      className="group/row border-border/60 hover:bg-accent/55 relative grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 border-b px-3 py-2 transition-colors"
+      className={cn(
+        "group/row border-border/60 relative grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 border-b px-3 py-2 transition-colors md:px-4",
+        selected ? "bg-accent-soft/65" : "hover:bg-accent/55",
+      )}
       onClick={(event) => {
         const target = event.target;
         if (
@@ -101,6 +106,12 @@ export default function TodoRow({
         onViewDetails(item);
       }}
     >
+      {selected ? (
+        <span
+          aria-hidden
+          className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"
+        />
+      ) : null}
       <label
         data-slot="touch-label"
         className="flex shrink-0 items-center justify-center self-start pt-0.5"

@@ -3,42 +3,43 @@ import {
   DndContext,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
 import {
   arrayMove,
-  rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
+  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useLingui } from "@lingui/react/macro";
-import {
-  BookOpen,
-  Gamepad2,
-  GripVertical,
-  LayoutGrid,
-  Music2,
-} from "lucide-react";
-import { useState } from "react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
+import { Gamepad2, GripVertical, RotateCcw } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import {
   availableHomeEntries,
   type HomeCategory,
-  homeCategoryLabels,
   type HomeEntry,
   orderedHomeEntries,
 } from "~/features/home/entries";
+import { homeDescriptions } from "~/features/home/home-descriptions";
 import { useSettingsStore } from "~/store/settings";
 
 import SettingsControl from "./SettingsControl";
+import { SettingsGroup } from "./SettingsEntry";
 
-function SortableFeatureEntry({ entry }: { entry: HomeEntry }) {
+function SortableEntryRow({
+  entry,
+  disabled = false,
+}: {
+  entry: HomeEntry;
+  disabled?: boolean;
+}) {
   const { t } = useLingui();
   const visible = useSettingsStore(
     (state) => state.homeEntryVisibility[entry.id] !== false,
@@ -51,36 +52,45 @@ function SortableFeatureEntry({ entry }: { entry: HomeEntry }) {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: entry.id });
+  } = useSortable({ id: entry.id, disabled });
   const Icon = entry.icon;
+  const description = homeDescriptions[entry.id];
+
   return (
     <div
       ref={setNodeRef}
-      className="bg-background flex min-h-12 items-center gap-3 rounded-lg border px-2"
       style={{
         transform: CSS.Translate.toString(transform),
         transition,
         zIndex: isDragging ? 1 : undefined,
       }}
+      className={cn(
+        "flex min-h-12 items-center gap-3 px-3.5 py-2.5 transition-colors",
+        isDragging ? "bg-popover shadow-md" : "bg-transparent",
+        !visible && "opacity-60",
+      )}
     >
-      <span className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-md">
-        <Icon aria-hidden className="size-4" />
-      </span>
-      <span className="min-w-0 flex-1 truncate text-sm">{entry.title}</span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        density="adaptive"
-        className="touch-none"
+      <button
+        type="button"
+        disabled={disabled}
+        className="text-muted-foreground/60 hover:text-foreground focus-visible:ring-ring -ml-1 flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded transition-colors outline-none focus-visible:ring-2 active:cursor-grabbing disabled:pointer-events-none disabled:opacity-40"
         {...attributes}
         {...listeners}
         aria-label={t`拖动排序`}
         title={t`拖动排序`}
       >
-        <GripVertical />
-      </Button>
+        <GripVertical aria-hidden className="size-3.5" />
+      </button>
+      <Icon aria-hidden className="text-muted-foreground size-4 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm font-medium">{entry.title}</div>
+        {description ? (
+          <div className="app-description mt-0.5 truncate">{description}</div>
+        ) : null}
+      </div>
       <Switch
         checked={visible}
+        disabled={disabled}
         onCheckedChange={(value) => setVisible(entry.id, value)}
         aria-label={t`显示此功能`}
       />
@@ -88,7 +98,13 @@ function SortableFeatureEntry({ entry }: { entry: HomeEntry }) {
   );
 }
 
-function CategoryOrder({ category }: { category: HomeCategory }) {
+function SortableCategoryList({
+  category,
+  disabled = false,
+}: {
+  category: HomeCategory;
+  disabled?: boolean;
+}) {
   const { t } = useLingui();
   const saved = useSettingsStore((state) => state.homeEntryOrder[category]);
   const setOrder = useSettingsStore((state) => state.setHomeEntryOrder);
@@ -96,10 +112,14 @@ function CategoryOrder({ category }: { category: HomeCategory }) {
   const ids: string[] = entries.map((entry) => entry.id);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 180, tolerance: 5 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
+
   return (
     <DndContext
       sensors={sensors}
@@ -118,102 +138,154 @@ function CategoryOrder({ category }: { category: HomeCategory }) {
         const from = ids.indexOf(String(active.id));
         const to = ids.indexOf(String(over.id));
         if (from < 0 || to < 0) return;
-        const next = arrayMove(ids, from, to);
-        setOrder(category, next);
+        setOrder(category, arrayMove(ids, from, to));
       }}
     >
-      <SortableContext items={ids} strategy={rectSortingStrategy}>
-        <div className="@container/feature-entries">
-          <div className="grid grid-cols-1 gap-2 @min-[32rem]/feature-entries:grid-cols-2">
-            {entries.map((entry) => (
-              <SortableFeatureEntry key={entry.id} entry={entry} />
-            ))}
-          </div>
+      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+        <div className="divide-border/70 divide-y">
+          {entries.map((entry) => (
+            <SortableEntryRow
+              key={entry.id}
+              entry={entry}
+              disabled={disabled}
+            />
+          ))}
         </div>
       </SortableContext>
     </DndContext>
   );
 }
 
+/**
+ * 功能入口管理：
+ * 与“通用与外观”保持同一 SettingsGroup + 线性图标 + 紧凑分割线行语言；
+ * 消除单条目假分类和重复开关，小游戏采用总开关按需展开。
+ */
 export default function FeatureEntrySettings() {
   const { t } = useLingui();
   const hiddenCategories = useSettingsStore(
     (state) => state.hiddenHomeCategories,
   );
-  const setCategoryVisible = useSettingsStore(
-    (state) => state.setHomeCategoryVisible,
-  );
-  const [category, setCategory] = useState<HomeCategory>("tools");
   const homeEntryVisibility = useSettingsStore(
     (state) => state.homeEntryVisibility,
   );
-  const categoryEntries = availableHomeEntries.filter(
-    (entry) => entry.category === category,
+  const homeEntryOrder = useSettingsStore((state) => state.homeEntryOrder);
+  const setCategoryVisible = useSettingsStore(
+    (state) => state.setHomeCategoryVisible,
   );
-  const hasVisibleEntries = categoryEntries.some(
-    (entry) => homeEntryVisibility[entry.id] !== false,
+  const setEntryVisible = useSettingsStore(
+    (state) => state.setHomeEntryVisible,
   );
-  const categoryVisible =
-    !hiddenCategories.includes(category) && hasVisibleEntries;
+  const setOrder = useSettingsStore((state) => state.setHomeEntryOrder);
+
+  const standaloneEntries = availableHomeEntries.filter(
+    (entry) => entry.category === "library" || entry.category === "music",
+  );
+  const gameEntries = availableHomeEntries.filter(
+    (entry) => entry.category === "games",
+  );
+  const hasToolsOrder = (homeEntryOrder.tools?.length ?? 0) > 0;
+  const hasGamesOrder = (homeEntryOrder.games?.length ?? 0) > 0;
+
+  const gamesEnabled =
+    !hiddenCategories.includes("games") &&
+    gameEntries.some((entry) => homeEntryVisibility[entry.id] !== false);
+
+  function toggleStandalone(entry: HomeEntry, next: boolean) {
+    setEntryVisible(entry.id, next);
+    setCategoryVisible(entry.category, next);
+  }
+
+  function toggleGamesCategory(next: boolean) {
+    if (next) {
+      for (const entry of gameEntries) {
+        setEntryVisible(entry.id, true);
+      }
+    }
+    setCategoryVisible("games", next);
+  }
+
   return (
-    <section
-      aria-label={t`功能入口`}
-      className="bg-card min-w-0 rounded-xl border p-3"
-    >
-      <Tabs
-        value={category}
-        onValueChange={(value) => setCategory(value as HomeCategory)}
+    <div className="flex flex-col gap-5">
+      <SettingsGroup
+        title={t`工具模块`}
+        description={t`拖动左侧手柄可调整顺序，关闭后将从侧栏与首页隐藏`}
+        action={
+          hasToolsOrder ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => setOrder("tools", [])}
+            >
+              <RotateCcw data-icon="inline-start" />
+              <Trans>恢复默认顺序</Trans>
+            </Button>
+          ) : undefined
+        }
       >
-        <TabsList className="w-full" density="adaptive">
-          <TabsTrigger value="tools">{homeCategoryLabels.tools}</TabsTrigger>
-          <TabsTrigger value="library">
-            {homeCategoryLabels.library}
-          </TabsTrigger>
-          <TabsTrigger value="music">{homeCategoryLabels.music}</TabsTrigger>
-          <TabsTrigger value="games">{homeCategoryLabels.games}</TabsTrigger>
-        </TabsList>
-        <SettingsControl
-          icon={
-            category === "games"
-              ? Gamepad2
-              : category === "music"
-                ? Music2
-                : category === "library"
-                  ? BookOpen
-                  : LayoutGrid
+        <SortableCategoryList category="tools" />
+      </SettingsGroup>
+
+      {standaloneEntries.length > 0 ? (
+        <SettingsGroup title={t`内容模块`}>
+          {standaloneEntries.map((entry) => {
+            const visible =
+              !hiddenCategories.includes(entry.category) &&
+              homeEntryVisibility[entry.id] !== false;
+            return (
+              <SettingsControl
+                key={entry.id}
+                id={`settings-feature-${entry.id}`}
+                icon={entry.icon}
+                title={entry.title}
+                description={homeDescriptions[entry.id]}
+                compact
+              >
+                <Switch
+                  id={`settings-feature-${entry.id}`}
+                  checked={visible}
+                  onCheckedChange={(value) => toggleStandalone(entry, value)}
+                />
+              </SettingsControl>
+            );
+          })}
+        </SettingsGroup>
+      ) : null}
+
+      {gameEntries.length > 0 ? (
+        <SettingsGroup
+          title={t`小游戏`}
+          action={
+            gamesEnabled && hasGamesOrder ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={() => setOrder("games", [])}
+              >
+                <RotateCcw data-icon="inline-start" />
+                <Trans>恢复默认顺序</Trans>
+              </Button>
+            ) : undefined
           }
-          title={t`显示此分类`}
-          id="settings-feature-category"
-          compact
         >
-          <Switch
-            id="settings-feature-category"
-            checked={categoryVisible}
-            onCheckedChange={(value) => {
-              if (value) {
-                categoryEntries.forEach((entry) =>
-                  useSettingsStore
-                    .getState()
-                    .setHomeEntryVisible(entry.id, true),
-                );
-              }
-              setCategoryVisible(category, value);
-            }}
-          />
-        </SettingsControl>
-        <TabsContent value="tools">
-          <CategoryOrder category="tools" />
-        </TabsContent>
-        <TabsContent value="library">
-          <CategoryOrder category="library" />
-        </TabsContent>
-        <TabsContent value="music">
-          <CategoryOrder category="music" />
-        </TabsContent>
-        <TabsContent value="games">
-          <CategoryOrder category="games" />
-        </TabsContent>
-      </Tabs>
-    </section>
+          <SettingsControl
+            id="settings-feature-games"
+            icon={Gamepad2}
+            title={t`显示小游戏区`}
+            description={t`开启后在侧栏与首页显示小游戏，并可单独控制每款游戏`}
+            compact
+          >
+            <Switch
+              id="settings-feature-games"
+              checked={gamesEnabled}
+              onCheckedChange={toggleGamesCategory}
+            />
+          </SettingsControl>
+          {gamesEnabled ? <SortableCategoryList category="games" /> : null}
+        </SettingsGroup>
+      ) : null}
+    </div>
   );
 }

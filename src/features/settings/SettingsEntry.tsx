@@ -1,10 +1,10 @@
 import { cn } from "cn";
-import { ChevronRight, type LucideIcon } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
+import { ChevronRight } from "lucide-react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 
-import { Badge } from "~/components/ui/badge";
+type SettingsIcon = ComponentType<{ className?: string }>;
 
-/** 设置入口的图标、两行文案、分隔与触控尺寸统一在此处。 */
+/** 统一设置导航行：去除厚重灰底图标块，与 SettingsControl 共享紧凑行高、留白与分割线。 */
 export function SettingsEntry({
   icon: Icon,
   title,
@@ -12,7 +12,7 @@ export function SettingsEntry({
   className,
   ...props
 }: Omit<ComponentProps<"button">, "title"> & {
-  icon: LucideIcon;
+  icon: SettingsIcon;
   title: ReactNode;
   description?: ReactNode;
 }) {
@@ -20,14 +20,12 @@ export function SettingsEntry({
     <button
       type="button"
       className={cn(
-        "hover:bg-accent focus-visible:ring-ring flex min-h-[max(44px,3.5rem)] w-full cursor-pointer items-center gap-3 border-b px-2 py-2 text-left transition-colors last:border-0 focus-visible:ring-2 disabled:opacity-50",
+        "hover:bg-accent/60 focus-visible:ring-ring flex min-h-12 w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:opacity-50",
         className,
       )}
       {...props}
     >
-      <span className="bg-muted/80 text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
-        <Icon aria-hidden className="size-4" />
-      </span>
+      <Icon aria-hidden className="text-muted-foreground size-4 shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium">{title}</span>
         {description ? (
@@ -39,44 +37,55 @@ export function SettingsEntry({
   );
 }
 
-/** 只读信息行；与导航行、配置行共享图标槽、文字层级和最小行高。 */
+/** 只读信息行：与导航行、配置行共享紧凑行高与线性图标语言。 */
 export function SettingsInfoRow({
   icon: Icon,
   title,
   value,
 }: {
-  icon: LucideIcon;
+  icon: SettingsIcon;
   title: ReactNode;
   value: ReactNode;
 }) {
   return (
-    <div className="flex min-h-[max(44px,3.5rem)] items-center gap-3 border-b px-2 py-2 last:border-0">
-      <span className="bg-muted/80 text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
-        <Icon aria-hidden className="size-4" />
-      </span>
+    <div className="flex min-h-12 items-center gap-3 px-3.5 py-2.5">
+      <Icon aria-hidden className="text-muted-foreground size-4 shrink-0" />
       <span className="min-w-0 flex-1 text-sm">{title}</span>
-      <Badge variant="secondary" className="shrink-0">
+      <span className="text-muted-foreground shrink-0 text-xs font-medium tabular-nums">
         {value}
-      </Badge>
+      </span>
     </div>
   );
 }
 
+/** 设置分组容器：统一分组标题、可选说明与内部 1px 柔和分割线。 */
 export function SettingsGroup({
   title,
+  description,
+  action,
   children,
   className,
 }: {
   title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <section className={cn("@container/settings min-w-0", className)}>
-      <h2 className="text-muted-foreground mb-1.5 px-1 text-xs font-medium tracking-wide">
-        {title}
-      </h2>
-      <div className="border-border bg-card/70 rounded-xl border px-2 py-1">
+      <div className="mb-1.5 flex items-end justify-between gap-2 px-1">
+        <div className="min-w-0">
+          <h2 className="text-muted-foreground text-xs font-medium tracking-wide">
+            {title}
+          </h2>
+          {description ? (
+            <p className="app-description mt-0.5">{description}</p>
+          ) : null}
+        </div>
+        {action ? <div className="shrink-0">{action}</div> : null}
+      </div>
+      <div className="border-border/80 bg-card/70 divide-border/70 divide-y overflow-hidden rounded-xl border">
         {children}
       </div>
     </section>

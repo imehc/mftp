@@ -1,7 +1,8 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Link } from "@tanstack/react-router";
 import { isTauri } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { ArrowLeftRight, Eraser, ExternalLink } from "lucide-react";
+import { ArrowLeftRight, Eraser, ExternalLink, Settings } from "lucide-react";
 import { type ClipboardEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -122,6 +123,16 @@ export default function TranslationTool({
             open={modelManagerOpen}
             onOpenChange={setModelManagerOpen}
           />
+          <Button variant="ghost" size="icon-sm" asChild>
+            <Link
+              to="/settings"
+              search={{ panel: "translation" }}
+              aria-label={t`翻译设置`}
+              title={t`翻译设置`}
+            >
+              <Settings />
+            </Link>
+          </Button>
         </>
       }
     >
@@ -285,11 +296,11 @@ export default function TranslationTool({
             <CopyButton
               variant="ghost"
               size="sm"
-              density="adaptive"
               value={output}
               disabled={!output}
               showLabel
               label={t`复制结果`}
+              onError={(error) => toast.error(describeError(error, t))}
             />
           </div>
         </section>

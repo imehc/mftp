@@ -1,8 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FileInput } from "lucide-react";
+import {
+  CheckCircle2,
+  FileCheck2,
+  FileInput,
+  KeyRound,
+  Layers,
+} from "lucide-react";
 
 import { Button } from "~/components/ui/button";
-import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import { PasswordInput } from "~/components/ui/password-input";
 import {
   Select,
@@ -12,7 +17,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { SettingsGroup } from "~/features/settings/SettingsEntry";
+import SettingsControl from "~/features/settings/SettingsControl";
+import {
+  SettingsGroup,
+  SettingsInfoRow,
+} from "~/features/settings/SettingsEntry";
+import type { ImportMode } from "~/types";
 
 import { exportSections } from "./sections";
 import type { BackupController } from "./use-backup";
@@ -23,115 +33,145 @@ export default function ImportPanel({
   controller: BackupController;
 }) {
   const { t } = useLingui();
-  const modes = {
-    merge: t`合并：相同记录更新，其余插入`,
-    append: t`新增：全部作为新记录插入`,
-    overwrite: t`覆盖：替换备份涉及的模块数据`,
+  const modeLabels: Record<ImportMode, string> = {
+    merge: t`合并`,
+    append: t`新增`,
+    overwrite: t`覆盖`,
   };
-  const title = (id: string) =>
-    exportSections.find((s) => s.id === id)?.title ?? id;
+  const modeDescriptions: Record<ImportMode, string> = {
+    merge: t`相同记录更新，其余插入。`,
+    append: t`全部作为新记录插入，保留原有数据。`,
+    overwrite: t`会删除备份涉及模块中的现有记录，再写入新数据。`,
+  };
+  const findSection = (id: string) => exportSections.find((s) => s.id === id);
+  const previewCount = c.file?.preview.sections.length ?? 0;
+
   return (
-    <div className="flex flex-col gap-3">
-      <SettingsGroup title={<Trans>备份内容</Trans>}>
-        <Button
-          variant="outline"
-          fullWidth
-          disabled={c.busy || c.picking}
-          onClick={() => void c.pick()}
-        >
-          <FileInput data-icon="inline-start" />
-          <span className="truncate">
-            {c.picking ? <Trans>正在读取…</Trans> : <Trans>选择备份文件</Trans>}
-          </span>
-        </Button>
-        {c.file ? (
-          <div className="mt-3 flex flex-col gap-2">
-            <p className="text-sm font-medium break-all">{c.file.name}</p>
-            {c.file.preview.encrypted ? (
-              <p className="app-description">
+    <div className="flex flex-col gap-5">
+      <SettingsGroup title={<Trans>备份文件</Trans>}>
+        <SettingsControl
+          id="import-pick-file"
+          icon={c.file ? FileCheck2 : FileInput}
+          title={c.file ? c.file.name : <Trans>选择备份文件</Trans>}
+          description={
+            c.file ? (
+              c.file.preview.encrypted ? (
                 <Trans>加密备份将在导入时解密，当前无法预览数据范围。</Trans>
-              </p>
+              ) : (
+                <Trans>
+                  包含 {previewCount} 个数据模块，可在下方核对范围。
+                </Trans>
+              )
             ) : (
-              c.file.preview.sections.map((id) => (
-                <div className="border-b py-2 text-sm last:border-0" key={id}>
-                  {title(id)}
-                </div>
-              ))
+              <Trans>支持本应用导出的 JSON 明文或加密备份文件。</Trans>
+            )
+          }
+          compact
+        >
+          <Button
+            id="import-pick-file"
+            variant={c.file ? "outline" : "soft"}
+            size="sm"
+            disabled={c.busy || c.picking}
+            onClick={() => void c.pick()}
+          >
+            {c.picking ? (
+              <Trans>正在读取…</Trans>
+            ) : c.file ? (
+              <Trans>更换文件</Trans>
+            ) : (
+              <Trans>选择文件</Trans>
             )}
-          </div>
-        ) : null}
+          </Button>
+        </SettingsControl>
+
+        {c.file && !c.file.preview.encrypted
+          ? c.file.preview.sections.map((id) => {
+              const section = findSection(id);
+              const Icon = section?.icon ?? CheckCircle2;
+              return (
+                <SettingsInfoRow
+                  key={id}
+                  icon={Icon}
+                  title={section?.title ?? id}
+                  value={t`包含`}
+                />
+              );
+            })
+          : null}
       </SettingsGroup>
+
       {c.file && !c.report ? (
         <SettingsGroup title={<Trans>导入选项</Trans>}>
-          <FieldGroup>
-            {c.file.preview.encrypted ? (
-              <Field>
-                <FieldLabel htmlFor="import-password">
-                  <Trans>备份密码</Trans>
-                </FieldLabel>
-                <PasswordInput
-                  id="import-password"
-                  value={c.importPassword}
-                  disabled={c.busy}
-                  onChange={(e) => c.setImportPassword(e.target.value)}
-                  autoComplete="off"
-                />
-              </Field>
-            ) : null}
-            <Field>
-              <FieldLabel htmlFor="import-mode">
-                <Trans>导入模式</Trans>
-              </FieldLabel>
-              <Select
-                value={c.mode}
-                disabled={c.busy || c.picking}
-                onValueChange={(v) => {
-                  if (v === "merge" || v === "append" || v === "overwrite")
-                    c.setMode(v);
-                }}
+          {c.file.preview.encrypted ? (
+            <SettingsControl
+              id="import-password"
+              icon={KeyRound}
+              title={<Trans>备份密码</Trans>}
+              description={t`输入导出此备份时设置的密码。`}
+            >
+              <PasswordInput
+                id="import-password"
+                value={c.importPassword}
+                disabled={c.busy}
+                onChange={(e) => c.setImportPassword(e.target.value)}
+                autoComplete="off"
+                className="w-48 max-w-full"
+              />
+            </SettingsControl>
+          ) : null}
+
+          <SettingsControl
+            id="import-mode"
+            icon={Layers}
+            title={<Trans>导入模式</Trans>}
+            description={modeDescriptions[c.mode]}
+          >
+            <Select
+              value={c.mode}
+              disabled={c.busy || c.picking}
+              onValueChange={(v) => {
+                if (v === "merge" || v === "append" || v === "overwrite")
+                  c.setMode(v);
+              }}
+            >
+              <SelectTrigger
+                id="import-mode"
+                className="w-44 max-w-full text-xs"
+                aria-label={t`导入模式`}
               >
-                <SelectTrigger
-                  wrapValue
-                  id="import-mode"
-                  className="w-full min-w-0"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {Object.entries(modes).map(([id, label]) => (
-                      <SelectItem key={id} value={id}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
-            <p className="app-description">
-              <Trans>
-                导入前请核对数据范围，覆盖模式会删除对应模块中的现有记录。
-              </Trans>
-            </p>
-          </FieldGroup>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {(["merge", "append", "overwrite"] as const).map((id) => (
+                    <SelectItem key={id} value={id}>
+                      {modeLabels[id]}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </SettingsControl>
         </SettingsGroup>
       ) : null}
+
       {c.report ? (
         <SettingsGroup title={<Trans>导入完成</Trans>}>
-          {c.report.sections.map(({ section, inserted, updated }) => (
-            <div
-              key={section}
-              className="flex flex-wrap items-center justify-between gap-2 border-b py-2 text-sm last:border-0"
-            >
-              <span>{title(section)}</span>
-              <span className="text-muted-foreground">
-                {t({
+          {c.report.sections.map(({ section, inserted, updated }) => {
+            const meta = findSection(section);
+            return (
+              <SettingsInfoRow
+                key={section}
+                icon={meta?.icon ?? CheckCircle2}
+                title={meta?.title ?? section}
+                value={t({
                   comment: "导入结果行的新增和更新数量",
                   message: `新增 ${inserted}，更新 ${updated}`,
                 })}
-              </span>
-            </div>
-          ))}
+              />
+            );
+          })}
         </SettingsGroup>
       ) : null}
     </div>

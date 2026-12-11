@@ -12,7 +12,7 @@ export function navigationContext(
       typeof search.category === "string" ? search.category : undefined,
     selectedPoem: typeof search.poem === "string" ? search.poem : undefined,
     settingsDetail:
-      ["ai", "data", "features", "mcp", "translation"].includes(
+      ["ai", "data", "features", "mcp", "translation", "about"].includes(
         String(search.panel),
       ) || !!search.returnUid,
     showGames,

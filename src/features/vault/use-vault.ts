@@ -80,11 +80,13 @@ export function useVault() {
     }
   }
 
-  async function submit(input: VaultEntryInput) {
+  async function submit(input: VaultEntryInput): Promise<VaultEntry | null> {
+    let savedEntry: VaultEntry | null = null;
     await mutate(async () => {
       const entry = editing
         ? await vaultEntryUpdate(editing.id, input)
         : await vaultEntryCreate(input);
+      savedEntry = entry;
       if (!mounted.current) return;
       setEntries((previous) =>
         editing
@@ -95,6 +97,7 @@ export function useVault() {
       setEditing(null);
       toast.success(t`已保存`);
     });
+    return savedEntry;
   }
 
   async function remove() {

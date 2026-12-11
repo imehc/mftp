@@ -1,28 +1,38 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Plus, Sparkles } from "lucide-react";
+import { cn } from "cn";
+import {
+  Check,
+  Pencil,
+  PlugZap,
+  Plus,
+  Sparkles,
+  Trash2,
+  Zap,
+} from "lucide-react";
 
 import AppPageContent from "~/components/AppPageContent";
 import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyTitle,
-} from "~/components/ui/empty";
-import { Field, FieldLabel } from "~/components/ui/field";
-import { Separator } from "~/components/ui/separator";
+import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";
+import { StateView } from "~/components/workbench";
+import SettingsControl from "~/features/settings/SettingsControl";
+import { SettingsGroup } from "~/features/settings/SettingsEntry";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import AiDeleteDialog from "./AiDeleteDialog";
 import AiEditorDialog from "./AiEditorDialog";
 import { useAiConfigurationPanel } from "./hooks/use-ai-configuration-panel";
+import { protocolLabels } from "./protocol-labels";
 import ProviderDetails from "./ProviderDetails";
-import ProviderNavigationDesktop from "./ProviderNavigation.desktop";
-import ProviderNavigationMobile from "./ProviderNavigation.mobile";
+import { AI_LIMITS } from "./types";
 
+/**
+ * AI 服务设置页：
+ * 与“通用与外观”“功能入口”共享统一的 max-w-2xl + SettingsGroup 单列节奏，
+ * 消除桌面端第三层侧边栏挤压，点击服务商行即切换下方模型与密钥管理。
+ */
 export default function AiConfigurationSettings() {
   const { t } = useLingui();
   const {
@@ -50,149 +60,281 @@ export default function AiConfigurationSettings() {
     saved,
   } = useAiConfigurationPanel();
   const wide = useDesktopLayout();
+  const activeModelId = active?.models.find(
+    (model) => model.id === active.currentModelId,
+  )?.modelId;
+
   return (
-    <>
-      <AppPageContent bottomInset="scroll">
-        <section
-          className="flex min-w-0 flex-col gap-3"
-          aria-busy={busy || loading}
-        >
-          <div className="flex min-w-0 items-center justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              {view && provider && !wide ? (
-                <ProviderNavigationMobile
-                  view={view}
-                  selectedId={provider.id}
-                  onSelect={setSelectedId}
-                  onAdd={() => edit({ kind: "provider" })}
-                  disabled={busy}
+    <AppPageContent bottomInset="scroll">
+      <div
+        className="mx-auto flex w-full max-w-2xl flex-col gap-5"
+        aria-busy={busy || loading}
+      >
+        <SettingsGroup title={t`常规`}>
+          <SettingsControl
+            id="ai-active-summary"
+            icon={Sparkles}
+            title={t`当前生效服务`}
+            description={
+              active
+                ? activeModelId
+                  ? `${active.name} · ${activeModelId}`
+                  : active.name
+                : t`尚未启用任何服务地址`
+            }
+            compact
+          >
+            {active ? (
+              <span className="bg-accent-soft text-primary inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium">
+                <span
+                  aria-hidden
+                  className="bg-success size-1.5 rounded-full"
                 />
-              ) : (
-                <Button
-                  variant="ghost"
-                  density="adaptive"
-                  disabled={!active}
-                  onClick={() => active && setSelectedId(active.id)}
-                  className="max-w-full justify-start"
-                >
-                  <Sparkles />
-                  <span className="min-w-0 text-left">
-                    <span className="block truncate">
-                      {active ? active.name : t`未启用服务地址`}
-                    </span>
-                    <span className="text-muted-foreground block truncate text-xs">
-                      {
-                        active?.models.find(
-                          (model) => model.id === active.currentModelId,
-                        )?.modelId
-                      }
-                    </span>
-                  </span>
-                </Button>
-              )}
-            </div>
-            <Field orientation="horizontal" className="w-auto shrink-0 gap-2">
-              <FieldLabel htmlFor="ai-global-streaming">
-                <Trans>流式输出</Trans>
-              </FieldLabel>
-              <Switch
-                id="ai-global-streaming"
-                checked={view?.streamingEnabled ?? true}
-                disabled={!view || busy}
-                onCheckedChange={streaming}
-              />
-            </Field>
-          </div>
-          <Separator />
-          {error && !editor && !deleting ? (
-            <Alert variant="destructive">
-              <AlertDescription>{describeError(error, t)}</AlertDescription>
-            </Alert>
-          ) : null}
-          {!view ? (
-            loading ? (
-              <p
-                role="status"
-                className="text-muted-foreground py-8 text-center text-sm"
-              >
-                <Trans>正在加载</Trans>
-              </p>
+                <Trans>生效中</Trans>
+              </span>
             ) : (
-              <Button
-                variant="outline"
-                fullWidth
-                onClick={() => void refresh()}
-              >
-                <Trans>重新加载</Trans>
-              </Button>
-            )
-          ) : view.providers.length === 0 ? (
-            <Empty>
-              <EmptyHeader>
-                <EmptyTitle>
-                  <Trans comment="AI 配置页无服务地址时的空状态标题">
-                    暂无服务地址
-                  </Trans>
-                </EmptyTitle>
-              </EmptyHeader>
-              <EmptyContent>
+              <span className="text-muted-foreground text-xs">
+                <Trans>未启用</Trans>
+              </span>
+            )}
+          </SettingsControl>
+          <SettingsControl
+            id="ai-global-streaming"
+            icon={Zap}
+            title={<Trans>流式输出</Trans>}
+            description={t`生成时实时逐字展示内容`}
+            compact
+          >
+            <Switch
+              id="ai-global-streaming"
+              checked={view?.streamingEnabled ?? true}
+              disabled={!view || busy}
+              onCheckedChange={streaming}
+            />
+          </SettingsControl>
+        </SettingsGroup>
+
+        {error && !editor && !deleting ? (
+          <Alert variant="destructive">
+            <AlertDescription>{describeError(error, t)}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        {!view ? (
+          loading ? (
+            <StateView kind="loading" title={<Trans>正在加载</Trans>} />
+          ) : (
+            <StateView
+              kind="error"
+              title={<Trans>读取配置失败</Trans>}
+              action={
                 <Button
-                  fullWidth
-                  disabled={busy}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void refresh()}
+                >
+                  <Trans>重新加载</Trans>
+                </Button>
+              }
+            />
+          )
+        ) : (
+          <>
+            <SettingsGroup
+              title={t`服务地址`}
+              description={`${view.providers.length} / ${AI_LIMITS.providers}`}
+              action={
+                <Button
+                  variant="soft"
+                  size="xs"
+                  disabled={
+                    busy || view.providers.length >= AI_LIMITS.providers
+                  }
                   onClick={() => edit({ kind: "provider" })}
                 >
                   <Plus data-icon="inline-start" />
                   <Trans>添加地址</Trans>
                 </Button>
-              </EmptyContent>
-            </Empty>
-          ) : (
-            <div className="grid min-w-0 gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-              {wide ? (
-                <ProviderNavigationDesktop
-                  view={view}
-                  selectedId={provider!.id}
-                  onSelect={setSelectedId}
-                  onAdd={() => edit({ kind: "provider" })}
-                  disabled={busy}
+              }
+            >
+              {view.providers.length === 0 ? (
+                <StateView
+                  kind="empty"
+                  icon={<Sparkles className="size-4" />}
+                  title={
+                    <Trans comment="AI 配置页无服务地址时的空状态标题">
+                      暂无服务地址
+                    </Trans>
+                  }
+                  description={t`添加服务商后，可在古诗词译文等 AI 能力中使用`}
+                  action={
+                    <Button
+                      variant="soft"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => edit({ kind: "provider" })}
+                    >
+                      <Plus data-icon="inline-start" />
+                      <Trans>添加地址</Trans>
+                    </Button>
+                  }
                 />
-              ) : null}
-              {provider ? (
-                <ProviderDetails
-                  provider={provider}
-                  active={provider.id === view.activeProviderId}
-                  busy={busy}
-                  wide={wide}
-                  tab={tab}
-                  onTab={setTab}
-                  onEdit={edit}
-                  onDelete={remove}
-                  onActivate={activate}
-                  onTest={() => void test()}
-                  testing={testing}
-                  onSelect={select}
-                />
-              ) : null}
-            </div>
-          )}
-          {editor && view ? (
-            <AiEditorDialog
-              key={`${editor.kind}:${editor.provider?.id ?? "new"}:${editor.kind === "provider" ? "provider" : (editor.item?.id ?? "new")}`}
-              target={editor}
-              onLocate={edit}
-              onClose={() => setEditor(null)}
-              onSaved={saved}
-            />
-          ) : null}
-          {deleting && view ? (
-            <AiDeleteDialog
-              view={view}
-              target={deleting}
-              onClose={() => setDeleting(null)}
-            />
-          ) : null}
-        </section>
-      </AppPageContent>
-    </>
+              ) : (
+                view.providers.map((item) => {
+                  const selected = provider?.id === item.id;
+                  const isActive = view.activeProviderId === item.id;
+                  const currentKey = item.keys.find(
+                    (k) => k.id === item.currentKeyId,
+                  );
+                  const currentModel = item.models.find(
+                    (m) => m.id === item.currentModelId,
+                  );
+                  const canTest =
+                    !busy &&
+                    !item.requiresAddressRepair &&
+                    currentKey?.state === "savedUnverified" &&
+                    !!currentModel;
+                  return (
+                    <div
+                      key={item.id}
+                      className={cn(
+                        "group/provider relative flex min-h-14 items-center gap-3 px-3.5 py-2.5 transition-colors",
+                        selected ? "bg-accent/70" : "hover:bg-accent/40",
+                      )}
+                    >
+                      {selected ? (
+                        <span
+                          aria-hidden
+                          className="bg-primary absolute top-2 bottom-2 left-0 w-0.5 rounded-r-full"
+                        />
+                      ) : null}
+                      <button
+                        type="button"
+                        disabled={busy}
+                        aria-pressed={selected}
+                        onClick={() => setSelectedId(item.id)}
+                        className="min-w-0 flex-1 cursor-pointer text-left outline-none"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="truncate text-sm font-medium">
+                            {item.name}
+                          </span>
+                          <span className="text-muted-foreground shrink-0 text-[11px]">
+                            {t(protocolLabels[item.protocol])}
+                          </span>
+                          {isActive ? (
+                            <span className="bg-accent-soft text-primary inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium">
+                              <span
+                                aria-hidden
+                                className="bg-success size-1.5 rounded-full"
+                              />
+                              <Trans>当前</Trans>
+                            </span>
+                          ) : null}
+                        </div>
+                        <div
+                          className="app-description mt-0.5 truncate font-mono"
+                          title={item.baseUrl}
+                        >
+                          {item.baseUrl}
+                        </div>
+                      </button>
+
+                      <div className="flex shrink-0 items-center gap-1">
+                        {!isActive ? (
+                          <Button
+                            variant="ghost"
+                            size="xs"
+                            disabled={busy || item.requiresAddressRepair}
+                            onClick={() => {
+                              setSelectedId(item.id);
+                              activate(item.id);
+                            }}
+                          >
+                            <Check data-icon="inline-start" />
+                            <Trans>启用</Trans>
+                          </Button>
+                        ) : null}
+                        {selected ? (
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            disabled={!canTest || testing}
+                            aria-label={t`测试服务`}
+                            title={t`测试服务`}
+                            onClick={() => void test()}
+                          >
+                            {testing ? (
+                              <Spinner className="size-3.5" />
+                            ) : (
+                              <PlugZap />
+                            )}
+                          </Button>
+                        ) : null}
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          disabled={busy}
+                          aria-label={t`编辑地址`}
+                          title={t`编辑地址`}
+                          onClick={() =>
+                            edit({ kind: "provider", provider: item })
+                          }
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          disabled={busy}
+                          aria-label={t`删除服务地址`}
+                          title={t`删除服务地址`}
+                          className="hover:text-destructive"
+                          onClick={() =>
+                            remove({ kind: "provider", provider: item })
+                          }
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </SettingsGroup>
+
+            {provider ? (
+              <ProviderDetails
+                provider={provider}
+                busy={busy}
+                wide={wide}
+                tab={tab}
+                onTab={setTab}
+                onEdit={edit}
+                onDelete={remove}
+                onSelect={select}
+              />
+            ) : null}
+          </>
+        )}
+
+        {editor && view ? (
+          <AiEditorDialog
+            key={`${editor.kind}:${editor.provider?.id ?? "new"}:${editor.kind === "provider" ? "provider" : (editor.item?.id ?? "new")}`}
+            target={editor}
+            onLocate={edit}
+            onClose={() => setEditor(null)}
+            onSaved={saved}
+          />
+        ) : null}
+        {deleting && view ? (
+          <AiDeleteDialog
+            view={view}
+            target={deleting}
+            onClose={() => setDeleting(null)}
+          />
+        ) : null}
+      </div>
+    </AppPageContent>
   );
 }

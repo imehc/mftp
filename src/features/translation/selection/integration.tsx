@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { isTauri } from "@tauri-apps/api/core";
-import { MousePointer2 } from "lucide-react";
+import { MousePointer2, Pin } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -136,6 +136,7 @@ export function SelectionSetting() {
       icon={MousePointer2}
       title={t`划词翻译`}
       description={query.error ? describeError(query.error, t) : undefined}
+      compact
       error={!!query.error}
     >
       <Switch
@@ -179,7 +180,7 @@ export function SelectionPositionSetting() {
   return (
     <SettingChoice
       id="selection-position-mode"
-      icon={MousePointer2}
+      icon={Pin}
       title={t({
         message: "译文浮窗位置",
         comment:

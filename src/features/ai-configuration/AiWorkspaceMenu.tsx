@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { MoreHorizontal, RefreshCw } from "lucide-react";
+import { Ellipsis, RefreshCw } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -21,13 +21,8 @@ export default function AiWorkspaceMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          density="adaptive"
-          size="icon-sm"
-          aria-label={t`更多 AI 设置`}
-        >
-          <MoreHorizontal />
+        <Button variant="ghost" size="icon-sm" aria-label={t`更多 AI 设置`}>
+          <Ellipsis />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

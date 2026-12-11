@@ -8,12 +8,11 @@ import type { RowActionsProps } from "./types";
 export default function RowActionsDesktop(props: RowActionsProps) {
   const { t } = useLingui();
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="flex shrink-0 items-center gap-0.5">
       {!props.current ? (
         <Button
-          density="adaptive"
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="xs"
           disabled={props.disabled}
           onClick={props.onSelect}
         >
@@ -21,23 +20,23 @@ export default function RowActionsDesktop(props: RowActionsProps) {
         </Button>
       ) : null}
       <Button
-        density="adaptive"
         variant="ghost"
-        size="icon-sm"
+        size="icon-xs"
         disabled={props.disabled}
         onClick={props.onEdit}
         aria-label={t`编辑`}
+        title={t`编辑`}
       >
         <Pencil />
       </Button>
       <Button
-        density="adaptive"
         variant="ghost"
-        size="icon-sm"
+        size="icon-xs"
         disabled={props.disabled || !props.canDelete}
         onClick={props.onDelete}
         aria-label={t`删除`}
         title={!props.canDelete ? t`至少保留一项` : t`删除`}
+        className="hover:text-destructive"
       >
         <Trash2 />
       </Button>

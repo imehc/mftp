@@ -27,7 +27,6 @@ export default function DisplaySizeSettings() {
       id="settings-display"
       icon={Scaling}
       title={t`显示大小`}
-      segmented
       value={selected}
       description={
         legacy

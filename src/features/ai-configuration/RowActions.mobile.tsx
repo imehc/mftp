@@ -18,9 +18,8 @@ export default function RowActionsMobile(props: RowActionsProps) {
     <div className="flex shrink-0 items-center gap-1">
       {!props.current ? (
         <Button
-          variant="outline"
-          density="adaptive"
-          size="sm"
+          variant="ghost"
+          size="xs"
           disabled={props.disabled}
           onClick={props.onSelect}
         >
@@ -30,9 +29,8 @@ export default function RowActionsMobile(props: RowActionsProps) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
-            density="adaptive"
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             disabled={props.disabled}
             aria-label={t`更多操作`}
           >

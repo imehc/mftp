@@ -8,6 +8,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -115,22 +116,35 @@ export default function StartupPageSettings() {
                   {t`当前没有可用页面，将进入首页。`}
                 </DropdownMenuLabel>
               ) : (
-                (["tools", "library", "music", "games"] as const).map(
-                  (category) => {
-                    const entries = orderedHomeEntries(
+                (["tools", "library", "music", "games"] as const)
+                  .map((category) => ({
+                    category,
+                    entries: orderedHomeEntries(
                       category,
                       settings.homeEntryOrder[category],
                       pages,
-                    );
-                    if (!entries.length) return null;
+                    ),
+                  }))
+                  .filter((group) => group.entries.length > 0)
+                  .map(({ category, entries }, index, list) => {
+                    const showLabel = entries.length > 1;
+                    const prevShowLabel =
+                      index > 0 ? list[index - 1].entries.length > 1 : false;
+                    // 单条目分类不重复显示分类标题，相邻单条目合在同一段内。
+                    const showSeparator =
+                      index > 0 && (showLabel || prevShowLabel);
                     return (
                       <DropdownMenuGroup key={category}>
-                        <DropdownMenuLabel>
-                          {homeCategoryLabels[category]}
-                        </DropdownMenuLabel>
+                        {showSeparator ? <DropdownMenuSeparator /> : null}
+                        {showLabel ? (
+                          <DropdownMenuLabel>
+                            {homeCategoryLabels[category]}
+                          </DropdownMenuLabel>
+                        ) : null}
                         {entries.map((entry) => (
                           <DropdownMenuItem
                             key={entry.id}
+                            className={showLabel ? "pl-3" : undefined}
                             onSelect={() => {
                               settings.setManualPage(entry.id);
                               settings.setStartupMode("manual");
@@ -146,8 +160,7 @@ export default function StartupPageSettings() {
                         ))}
                       </DropdownMenuGroup>
                     );
-                  },
-                )
+                  })
               )}
             </DropdownMenuSubContent>
           </DropdownMenuSub>

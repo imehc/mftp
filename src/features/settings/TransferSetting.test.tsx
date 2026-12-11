@@ -17,6 +17,7 @@ vi.mock("~/components/ui/dropdown-menu", () => {
   return {
     DropdownMenu: Container,
     DropdownMenuLabel: Container,
+    DropdownMenuSeparator: () => <hr />,
     DropdownMenuSub: Container,
     DropdownMenuSubContent: Container,
     DropdownMenuTrigger: Container,
