@@ -291,6 +291,7 @@ export const commands = {
 	lanTransferTrustedDevices: () => typedError<LanTrustedDevice[], AppError>(__TAURI_INVOKE("lan_transfer_trusted_devices")),
 	lanTransferAddTrustedDevice: (input: LanTrustedDeviceInput) => typedError<LanTrustedDevice, AppError>(__TAURI_INVOKE("lan_transfer_add_trusted_device", { input })),
 	lanTransferDeleteTrustedDevice: (id: string) => typedError<null, AppError>(__TAURI_INVOKE("lan_transfer_delete_trusted_device", { id })),
+	lanTransferSyncAppearance: (theme: string, mode: string) => typedError<null, AppError>(__TAURI_INVOKE("lan_transfer_sync_appearance", { theme, mode })),
 	mobileNavigationConfigure: (input: MobileNavigationConfig) => typedError<null, AppError>(__TAURI_INVOKE("mobile_navigation_configure", { input })),
 	selectionAction: (action: SelectionAction) => typedError<null, AppError>(__TAURI_INVOKE("selection_action", { action })),
 	selectionStatus: () => typedError<SelectionStatus, AppError>(__TAURI_INVOKE("selection_status")),

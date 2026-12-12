@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -46,6 +47,7 @@ const discovery: QueryResource<LanDiscoveredDevice[]> = createQueryResource(
 );
 
 export function useLanDiscovery(active: boolean) {
+  const { t } = useLingui();
   const [devices] = useQueryState(discovery, []);
   const request = useRef({ generation: 0, pending: false });
   const [discoveryError, setDiscoveryError] = useState<AppError | null>(null);
@@ -98,7 +100,7 @@ export function useLanDiscovery(active: boolean) {
     try {
       await openUrl(device.url);
     } catch (error) {
-      toast.error(describeError(error));
+      toast.error(describeError(error, t));
     }
   };
 

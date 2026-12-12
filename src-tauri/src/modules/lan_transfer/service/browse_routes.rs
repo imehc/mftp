@@ -74,10 +74,11 @@ pub(super) fn handle(
         &permission,
         action,
     );
+    let shares = context.shares.lock().clone();
     let body = if action == "shares" {
-        shares_json(&context.shares)
+        shares_json(&shares)
     } else {
-        match browse_json(first_line, &context.shares) {
+        match browse_json(first_line, &shares) {
             Ok(body) => {
                 record_access(&context.db_path, peer_ip, action, "success", None);
                 let _ = write_response(

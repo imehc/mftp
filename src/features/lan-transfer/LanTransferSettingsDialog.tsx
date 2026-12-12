@@ -1,20 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
-import { FolderOpen, ShieldAlert } from "lucide-react";
+import { FolderOpen, Info, TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
 
 import ToggleGroup from "~/components/FixedToggleGroup";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Checkbox } from "~/components/ui/checkbox";
-import { Dialog, DialogTitle } from "~/components/ui/dialog";
-import {
-  DialogLayoutBody,
-  DialogLayoutContent,
-  DialogLayoutFooter,
-  DialogLayoutHeader,
-} from "~/components/ui/dialog-layout";
 import {
   Field as UiField,
   FieldError,
@@ -30,7 +21,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "~/components/ui/sheet";
+import { Switch } from "~/components/ui/switch";
 import { ToggleGroupItem } from "~/components/ui/toggle-group";
+import { PropertyRow } from "~/components/workbench";
 import { createLanSettingsSchema } from "~/features/lan-transfer/lanTransferForms.schema";
 import { firstFormError } from "~/lib/form-errors";
 import type {
@@ -56,6 +57,11 @@ interface LanTransferSettingsDialogProps {
   saveSettings: (values: LanTransferSettings) => Promise<void>;
 }
 
+/**
+ * 局域网传输设置抽屉：
+ * 右侧滑出 Sheet，按「网络与目录 / 安全与权限 / 传输行为」清晰分区，
+ * 固定项使用分段切换与 Switch 开关，消除旧式重弹窗与下拉堆叠。
+ */
 export default function LanTransferSettingsDialog({
   open,
   onOpenChange,
@@ -79,6 +85,7 @@ export default function LanTransferSettingsDialog({
       await saveSettings(value);
     },
   });
+
   useEffect(() => {
     if (!open) return;
     form.reset(settings);
@@ -90,65 +97,92 @@ export default function LanTransferSettingsDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogLayoutContent
-        placement="responsive-page"
-        className="md:max-w-lg"
-        showCloseButton={false}
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="ui-density-adaptive flex w-full max-w-full flex-col gap-0 p-0 md:max-w-lg"
       >
-        <DialogLayoutHeader showCloseButton>
-          <DialogTitle>
+        <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
+          <SheetTitle>
             <Trans>局域网传输设置</Trans>
-          </DialogTitle>
-        </DialogLayoutHeader>
-        <DialogLayoutBody>
-          <FieldGroup density="compact">
-            <form.Field name="deviceName">
-              {(field) => (
-                <UiField>
-                  <FieldLabel htmlFor="lan-device-name">
-                    <Trans>设备名</Trans>
-                  </FieldLabel>
-                  <Input
-                    id="lan-device-name"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                  />
-                </UiField>
-              )}
-            </form.Field>
+          </SheetTitle>
+          <SheetDescription>
+            <Trans>配置监听地址、接收目录与局域网访问策略</Trans>
+          </SheetDescription>
+        </SheetHeader>
 
-            <form.Field name="port">
-              {(field) => {
-                const error = firstFormError(field.state.meta.errors);
-                return (
-                  <UiField data-invalid={!!error}>
-                    <FieldLabel htmlFor="lan-port">
-                      <Trans>端口</Trans>
+        <form
+          id="lan-settings-form"
+          autoComplete="off"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+          className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-4"
+        >
+          {running ? (
+            <div className="bg-muted/50 text-muted-foreground flex items-center gap-2 rounded-lg px-3 py-2 text-xs">
+              <Info aria-hidden className="size-3.5 shrink-0" />
+              <span>
+                <Trans comment="服务运行时受限字段需要停止服务才能改">
+                  需停止服务后修改。
+                </Trans>
+              </span>
+            </div>
+          ) : null}
+
+          <FieldGroup density="compact">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_6.5rem]">
+              <form.Field name="deviceName">
+                {(field) => (
+                  <UiField>
+                    <FieldLabel htmlFor="lan-device-name">
+                      <Trans>设备名</Trans>
                     </FieldLabel>
                     <Input
-                      id="lan-port"
-                      type="number"
-                      min={1}
-                      max={65535}
+                      id="lan-device-name"
                       value={field.state.value}
-                      inputMode="numeric"
-                      disabled={running}
                       onBlur={field.handleBlur}
                       onChange={(event) =>
-                        field.handleChange(Number(event.target.value))
+                        field.handleChange(event.target.value)
                       }
-                      aria-invalid={!!error}
-                      aria-describedby={error ? "lan-port-error" : undefined}
                     />
-                    {error ? (
-                      <FieldError id="lan-port-error">{error}</FieldError>
-                    ) : null}
                   </UiField>
-                );
-              }}
-            </form.Field>
+                )}
+              </form.Field>
+
+              <form.Field name="port">
+                {(field) => {
+                  const error = firstFormError(field.state.meta.errors);
+                  return (
+                    <UiField data-invalid={!!error}>
+                      <FieldLabel htmlFor="lan-port">
+                        <Trans>端口</Trans>
+                      </FieldLabel>
+                      <Input
+                        id="lan-port"
+                        type="number"
+                        min={1}
+                        max={65535}
+                        value={field.state.value}
+                        inputMode="numeric"
+                        disabled={running}
+                        className="font-mono tabular-nums"
+                        onBlur={field.handleBlur}
+                        onChange={(event) =>
+                          field.handleChange(Number(event.target.value))
+                        }
+                        aria-invalid={!!error}
+                        aria-describedby={error ? "lan-port-error" : undefined}
+                      />
+                      {error ? (
+                        <FieldError id="lan-port-error">{error}</FieldError>
+                      ) : null}
+                    </UiField>
+                  );
+                }}
+              </form.Field>
+            </div>
 
             <form.Field name="bindHost">
               {(field) => {
@@ -220,7 +254,7 @@ export default function LanTransferSettingsDialog({
                       readOnly
                       value={field.state.value}
                       placeholder={t`未选择`}
-                      className="flex-1"
+                      className="min-w-0 flex-1 font-mono text-xs"
                     />
                     <Button
                       type="button"
@@ -235,198 +269,209 @@ export default function LanTransferSettingsDialog({
                 </UiField>
               )}
             </form.Field>
-
-            <form.Field name="securityMode">
-              {(field) => (
-                <UiField>
-                  <FieldLabel>
-                    <Trans>安全模式</Trans>
-                  </FieldLabel>
-                  <ToggleGroup
-                    aria-label={t`安全模式`}
-                    type="single"
-                    value={field.state.value}
-                    onValueChange={(value) => {
-                      if (!value || running) return;
-                      if (
-                        value === "code" ||
-                        value === "trusted" ||
-                        value === "open"
-                      ) {
-                        field.handleChange(value);
-                      }
-                    }}
-                    variant="outline"
-                    disabled={running}
-                    className="justify-start"
-                  >
-                    <ToggleGroupItem value="code">
-                      <Trans>确认码</Trans>
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="trusted">
-                      <Trans>白名单</Trans>
-                    </ToggleGroupItem>
-                    <ToggleGroupItem value="open">
-                      <Trans
-                        context="LAN security mode"
-                        comment="Security mode that allows LAN access without authentication"
-                      >
-                        开放
-                      </Trans>
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-                </UiField>
-              )}
-            </form.Field>
-
-            <form.Subscribe selector={(state) => state.values.securityMode}>
-              {(securityMode) => (
-                <LanTrustedDevices
-                  visible={securityMode === "trusted"}
-                  open={open}
-                  settings={settings}
-                  trustedDevices={trustedDevices}
-                  addTrustedDevice={addTrustedDevice}
-                  deleteTrustedDevice={deleteTrustedDevice}
-                />
-              )}
-            </form.Subscribe>
-
-            <form.Subscribe selector={(state) => state.values.securityMode}>
-              {(securityMode) =>
-                securityMode === "open" ? (
-                  <Alert variant="destructive">
-                    <ShieldAlert />
-                    <AlertTitle>
-                      <Trans>开放模式会跳过确认码</Trans>
-                    </AlertTitle>
-                    <AlertDescription>
-                      <Trans>
-                        同一局域网内设备可直接访问。仅在可信网络中使用，并配合默认权限限制访问范围。
-                      </Trans>
-                    </AlertDescription>
-                  </Alert>
-                ) : null
-              }
-            </form.Subscribe>
-
-            <form.Field name="defaultPermission">
-              {(field) => (
-                <UiField>
-                  <FieldLabel>
-                    <Trans>默认权限</Trans>
-                  </FieldLabel>
-                  <Select
-                    value={field.state.value}
-                    onValueChange={(value) => {
-                      if (!value || running) return;
-                      if (
-                        value === "readOnly" ||
-                        value === "readWrite" ||
-                        value === "uploadOnly"
-                      ) {
-                        field.handleChange(value);
-                      }
-                    }}
-                    disabled={running}
-                  >
-                    <SelectTrigger aria-label={t`默认权限`} className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="ui-density-adaptive">
-                      <SelectGroup>
-                        <SelectItem value="readOnly">
-                          <Trans>只读</Trans>
-                        </SelectItem>
-                        <SelectItem value="readWrite">
-                          <Trans>读写</Trans>
-                        </SelectItem>
-                        <SelectItem value="uploadOnly">
-                          <Trans>仅上传</Trans>
-                        </SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </UiField>
-              )}
-            </form.Field>
-
-            <form.Field name="maxConcurrentTransfers">
-              {(field) => {
-                const error = firstFormError(field.state.meta.errors);
-                return (
-                  <UiField data-invalid={!!error}>
-                    <FieldLabel htmlFor="lan-max-concurrent">
-                      <Trans>同时传输数</Trans>
-                    </FieldLabel>
-                    <Input
-                      id="lan-max-concurrent"
-                      type="number"
-                      min={1}
-                      max={16}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(event) =>
-                        field.handleChange(Number(event.target.value))
-                      }
-                      disabled={running}
-                      className="max-w-32"
-                      aria-invalid={!!error}
-                      aria-describedby={
-                        error ? "lan-max-concurrent-error" : undefined
-                      }
-                    />
-                    {error ? (
-                      <FieldError id="lan-max-concurrent-error">
-                        {error}
-                      </FieldError>
-                    ) : null}
-                  </UiField>
-                );
-              }}
-            </form.Field>
-
-            <form.Field name="autoStart">
-              {(field) => (
-                <UiField orientation="horizontal">
-                  <Checkbox
-                    id="lan-auto-start"
-                    checked={field.state.value}
-                    onCheckedChange={(checked) =>
-                      field.handleChange(checked === true)
-                    }
-                  />
-                  <FieldLabel htmlFor="lan-auto-start">
-                    <Trans>应用启动后自动开启服务</Trans>
-                  </FieldLabel>
-                </UiField>
-              )}
-            </form.Field>
           </FieldGroup>
-          {running ? (
-            <p className="app-description mt-3">
-              <Trans comment="服务运行时受限字段需要停止服务才能改">
-                需停止服务后修改。
-              </Trans>
-            </p>
-          ) : null}
-        </DialogLayoutBody>
-        <DialogLayoutFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+
+          <div className="border-border/70 border-t pt-4">
+            <FieldGroup density="compact">
+              <form.Field name="securityMode">
+                {(field) => (
+                  <UiField>
+                    <FieldLabel>
+                      <Trans>安全模式</Trans>
+                    </FieldLabel>
+                    <ToggleGroup
+                      aria-label={t`安全模式`}
+                      type="single"
+                      value={field.state.value}
+                      onValueChange={(value) => {
+                        if (!value || running) return;
+                        if (
+                          value === "code" ||
+                          value === "trusted" ||
+                          value === "open"
+                        ) {
+                          field.handleChange(value);
+                        }
+                      }}
+                      variant="outline"
+                      disabled={running}
+                      className="w-full"
+                    >
+                      <ToggleGroupItem value="code" className="flex-1">
+                        <Trans>确认码</Trans>
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="trusted" className="flex-1">
+                        <Trans>白名单</Trans>
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="open" className="flex-1">
+                        <Trans
+                          context="LAN security mode"
+                          comment="Security mode that allows LAN access without authentication"
+                        >
+                          开放
+                        </Trans>
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  </UiField>
+                )}
+              </form.Field>
+
+              <form.Subscribe selector={(state) => state.values.securityMode}>
+                {(securityMode) => (
+                  <LanTrustedDevices
+                    visible={securityMode === "trusted"}
+                    open={open}
+                    settings={settings}
+                    trustedDevices={trustedDevices}
+                    addTrustedDevice={addTrustedDevice}
+                    deleteTrustedDevice={deleteTrustedDevice}
+                  />
+                )}
+              </form.Subscribe>
+
+              <form.Subscribe selector={(state) => state.values.securityMode}>
+                {(securityMode) =>
+                  securityMode === "open" ? (
+                    <div
+                      role="status"
+                      className="border-warning/35 bg-warning/8 text-foreground flex items-start gap-2 rounded-lg border px-2.5 py-2 text-xs"
+                    >
+                      <TriangleAlert
+                        aria-hidden
+                        className="text-warning mt-0.5 size-3.5 shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <strong className="font-medium">
+                          <Trans>开放模式会跳过确认码</Trans>
+                        </strong>
+                        <p className="text-muted-foreground mt-0.5">
+                          <Trans>
+                            同一局域网内设备可直接访问。仅在可信网络中使用，并配合默认权限限制访问范围。
+                          </Trans>
+                        </p>
+                      </div>
+                    </div>
+                  ) : null
+                }
+              </form.Subscribe>
+
+              <form.Field name="defaultPermission">
+                {(field) => (
+                  <UiField>
+                    <FieldLabel>
+                      <Trans>默认权限</Trans>
+                    </FieldLabel>
+                    <ToggleGroup
+                      aria-label={t`默认权限`}
+                      type="single"
+                      value={field.state.value}
+                      onValueChange={(value) => {
+                        if (!value || running) return;
+                        if (
+                          value === "readOnly" ||
+                          value === "readWrite" ||
+                          value === "uploadOnly"
+                        ) {
+                          field.handleChange(value);
+                        }
+                      }}
+                      variant="outline"
+                      disabled={running}
+                      className="w-full"
+                    >
+                      <ToggleGroupItem value="readOnly" className="flex-1">
+                        <Trans>只读</Trans>
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="readWrite" className="flex-1">
+                        <Trans>读写</Trans>
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="uploadOnly" className="flex-1">
+                        <Trans>仅上传</Trans>
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  </UiField>
+                )}
+              </form.Field>
+            </FieldGroup>
+          </div>
+
+          <div className="border-border/70 border-t pt-4">
+            <FieldGroup density="compact">
+              <form.Field name="maxConcurrentTransfers">
+                {(field) => {
+                  const error = firstFormError(field.state.meta.errors);
+                  return (
+                    <UiField data-invalid={!!error}>
+                      <FieldLabel htmlFor="lan-max-concurrent">
+                        <Trans>同时传输数</Trans>
+                      </FieldLabel>
+                      <Input
+                        id="lan-max-concurrent"
+                        type="number"
+                        min={1}
+                        max={16}
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(event) =>
+                          field.handleChange(Number(event.target.value))
+                        }
+                        disabled={running}
+                        className="max-w-32 font-mono tabular-nums"
+                        aria-invalid={!!error}
+                        aria-describedby={
+                          error ? "lan-max-concurrent-error" : undefined
+                        }
+                      />
+                      {error ? (
+                        <FieldError id="lan-max-concurrent-error">
+                          {error}
+                        </FieldError>
+                      ) : null}
+                    </UiField>
+                  );
+                }}
+              </form.Field>
+
+              <form.Field name="autoStart">
+                {(field) => (
+                  <PropertyRow
+                    label={<Trans>应用启动后自动开启服务</Trans>}
+                    className="py-1"
+                  >
+                    <Switch
+                      id="lan-auto-start"
+                      aria-label={t`应用启动后自动开启服务`}
+                      checked={field.state.value}
+                      onCheckedChange={(checked) => field.handleChange(checked)}
+                    />
+                  </PropertyRow>
+                )}
+              </form.Field>
+            </FieldGroup>
+          </div>
+        </form>
+
+        <SheetFooter className="border-border/80 flex shrink-0 flex-row justify-end gap-2 border-t px-4 py-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
             <Trans>取消</Trans>
           </Button>
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
               <Button
-                onClick={() => void form.handleSubmit()}
+                type="submit"
+                form="lan-settings-form"
                 disabled={busy || isSubmitting}
               >
                 <Trans>保存</Trans>
               </Button>
             )}
           </form.Subscribe>
-        </DialogLayoutFooter>
-      </DialogLayoutContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

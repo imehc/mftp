@@ -195,6 +195,7 @@ desktop lan_transfer_delete_shared_dir
 desktop lan_transfer_trusted_devices
 desktop lan_transfer_add_trusted_device
 desktop lan_transfer_delete_trusted_device
+desktop lan_transfer_sync_appearance
 mobile mobile_navigation_configure
 macos,windows selection_action
 macos,windows selection_status

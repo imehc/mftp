@@ -1,17 +1,26 @@
 import { msg } from "@lingui/core/macro";
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { useVirtualizer } from "@tanstack/react-virtual";
-import { XCircle } from "lucide-react";
-import { useRef, useState } from "react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  CircleCheck,
+  XCircle,
+} from "lucide-react";
+import { useState } from "react";
 
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Empty, EmptyHeader, EmptyTitle } from "~/components/ui/empty";
 import { Progress } from "~/components/ui/progress";
+import {
+  HairlineList,
+  InlineErrorBanner,
+  StateView,
+  SurfacePanel,
+} from "~/components/workbench";
 import { translate } from "~/i18n/translate";
 import { describeError } from "~/lib/errors";
 import { formatBytes, formatDuration } from "~/lib/format";
-import { useVirtualizerFontSize } from "~/lib/root-font-size";
 import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import type { LanTransferTask } from "~/types";
 
@@ -22,12 +31,6 @@ function taskStatusLabel(value: string) {
   if (value === "success") return translate(msg`完成`);
   if (value === "failed") return translate(msg`失败`);
   if (value === "canceled") return translate(msg`已取消`);
-  return value;
-}
-
-function taskDirectionLabel(value: string) {
-  if (value === "upload") return translate(msg`上传`);
-  if (value === "download") return translate(msg`下载`);
   return value;
 }
 
@@ -56,126 +59,143 @@ export default function LanTransferActivity({
   const { t } = useLingui();
   const [pending, setPending] = useState<LanTransferTask | null>(null);
   const pendingName = pending?.fileName ?? "";
-  const scroller = useRef<HTMLDivElement>(null);
-  const virtualizer = useVirtualizer({
-    count: tasks.length,
-    getScrollElement: () => scroller.current,
-    getItemKey: (index) => tasks[index].id,
-    estimateSize: () => 112,
-    overscan: 3,
-  });
-  useVirtualizerFontSize(virtualizer);
+
   return (
     <>
-      <section className="border-border bg-card shrink-0 rounded-xl border p-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">
-            <Trans>传输活动</Trans>
-          </h2>
-          <Badge variant="outline">
-            <Plural
-              value={{
-                taskCount: tasks.length,
-              }}
-              one="# 任务"
-              other="# 任务"
-            />
-          </Badge>
-        </div>
-        {tasks.length === 0 ? (
-          <Empty className="min-h-20 gap-0 border border-dashed p-3">
-            <EmptyHeader>
-              <EmptyTitle className="text-muted-foreground text-xs font-normal">
-                <Trans>暂无任务</Trans>
-              </EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        ) : (
-          <div ref={scroller} className="max-h-80 overflow-auto">
-            <div
-              className="relative w-full"
-              style={{ height: virtualizer.getTotalSize() }}
-            >
-              {virtualizer.getVirtualItems().map((row) => {
-                const task = tasks[row.index];
-                const percent =
-                  task.total > 0
+      {tasks.length === 0 ? (
+        <StateView
+          kind="empty"
+          className="py-14"
+          icon={<ArrowUpDown className="size-4" />}
+          title={<Trans>暂无任务</Trans>}
+          description={
+            <Trans>局域网设备的上传与下载进度会实时显示在这里</Trans>
+          }
+        />
+      ) : (
+        <SurfacePanel variant="inset">
+          <HairlineList>
+            {tasks.map((task) => {
+              const percent =
+                task.status === "success"
+                  ? 100
+                  : task.total > 0
                     ? Math.min(
                         100,
                         Math.round((task.transferred / task.total) * 100),
                       )
                     : null;
-                const speed = taskSpeed(task);
-                const taskEtaValue = taskEta(task);
-                return (
-                  <div
-                    key={task.id}
-                    data-index={row.index}
-                    ref={virtualizer.measureElement}
-                    style={{ transform: `translateY(${row.start}px)` }}
-                    className="border-border absolute top-0 left-0 w-full border-b px-1 py-3"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="truncate font-medium">
-                        {taskDirectionLabel(task.direction)} · {task.fileName}
-                      </span>
-                      <div className="flex shrink-0 items-center gap-1">
-                        <span className="text-muted-foreground">
-                          {taskStatusLabel(task.status)}
-                        </span>
-                        {task.status === "running" ? (
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            title={t`取消传输`}
-                            aria-label={t`取消传输`}
-                            className={TOUCH_TARGET_CLASS}
-                            onClick={() => setPending(task)}
-                          >
-                            <XCircle className="text-destructive" />
-                          </Button>
-                        ) : null}
-                      </div>
-                    </div>
+              const speed = taskSpeed(task);
+              const taskEtaValue = taskEta(task);
+              const isSuccess = task.status === "success";
+              const isFailed = task.status === "failed";
+              const isRunning = task.status === "running";
+              const indicatorTone = isSuccess
+                ? "**:data-[slot=progress-indicator]:bg-success"
+                : isFailed
+                  ? "**:data-[slot=progress-indicator]:bg-destructive/80"
+                  : undefined;
+
+              return (
+                <div
+                  key={task.id}
+                  className="flex flex-col gap-1.5 py-2.5 first:pt-0.5 last:pb-0.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        "flex size-6 shrink-0 items-center justify-center rounded-md",
+                        isSuccess
+                          ? "bg-success/12 text-success"
+                          : isFailed
+                            ? "bg-destructive/10 text-destructive"
+                            : "bg-primary/10 text-primary",
+                      )}
+                    >
+                      {isSuccess ? (
+                        <CircleCheck aria-hidden className="size-3.5" />
+                      ) : task.direction === "upload" ? (
+                        <ArrowUp aria-hidden className="size-3.5" />
+                      ) : (
+                        <ArrowDown aria-hidden className="size-3.5" />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                      {task.fileName}
+                    </span>
+                    <span
+                      className={cn(
+                        "shrink-0 text-xs font-medium",
+                        isSuccess
+                          ? "text-success"
+                          : isFailed
+                            ? "text-destructive"
+                            : "text-muted-foreground",
+                      )}
+                    >
+                      {taskStatusLabel(task.status)}
+                    </span>
+                    {isRunning ? (
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        title={t`取消传输`}
+                        aria-label={t`取消传输`}
+                        className={`${TOUCH_TARGET_CLASS} text-muted-foreground hover:text-destructive shrink-0`}
+                        onClick={() => setPending(task)}
+                      >
+                        <XCircle />
+                      </Button>
+                    ) : null}
+                  </div>
+
+                  <div className="flex items-center gap-2">
                     <Progress
-                      className={
-                        percent === null ? "mt-1 animate-pulse" : "mt-1"
-                      }
+                      className={cn(
+                        "h-1.5 flex-1",
+                        percent === null && "motion-safe:animate-pulse",
+                        indicatorTone,
+                      )}
                       value={percent ?? undefined}
                       aria-label={t`传输进度`}
                     />
-                    <div className="text-muted-foreground mt-1 flex items-center justify-between gap-2 text-xs">
-                      <span>{task.ip}</span>
-                      <span className="shrink-0 tabular-nums">
+                    <span className="text-muted-foreground min-w-9 text-right font-mono text-[11px] tabular-nums">
+                      {percent !== null ? `${percent}%` : "—"}
+                    </span>
+                  </div>
+
+                  <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] tabular-nums">
+                    <span className="font-mono">{task.ip}</span>
+                    <div className="flex items-center gap-2.5">
+                      <span>
                         {formatBytes(task.transferred)} /{" "}
                         {formatBytes(task.total)}
                       </span>
-                    </div>
-                    <div className="text-muted-foreground mt-0.5 flex items-center justify-between gap-2 text-xs">
-                      <span className="tabular-nums">
-                        {speed > 0 ? `${formatBytes(speed)}/s` : "-"}
-                      </span>
-                      <span className="shrink-0 tabular-nums">
-                        {task.status === "running"
+                      {speed > 0 && isRunning ? (
+                        <span className="font-mono">
+                          {formatBytes(speed)}/s
+                        </span>
+                      ) : null}
+                      <span>
+                        {isRunning
                           ? t`剩余 ${taskEtaValue}`
                           : t`耗时 ${taskEtaValue}`}
                       </span>
                     </div>
-                    {task.error ? (
-                      <p
-                        role="alert"
-                        className="text-destructive mt-1 text-xs wrap-anywhere"
-                      >
-                        {describeError(task.error, t)}
-                      </p>
-                    ) : null}
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </section>
+
+                  {task.error ? (
+                    <InlineErrorBanner className="mt-0.5">
+                      {describeError(task.error, t)}
+                    </InlineErrorBanner>
+                  ) : null}
+                </div>
+              );
+            })}
+          </HairlineList>
+        </SurfacePanel>
+      )}
+
       <LanConfirmDialog
         open={pending !== null}
         onOpenChange={(open) => !open && setPending(null)}

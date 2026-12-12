@@ -26,7 +26,9 @@ impl Harness {
         let context = ServerContext {
             device_name: "test".into(),
             download_dir: fixture.root.join("uploads").to_string_lossy().into(),
-            shares: vec![],
+            shares: Arc::new(Mutex::new(vec![])),
+            shares_version: Arc::new(AtomicU64::new(0)),
+            appearance: Arc::new(Mutex::new(LanAppearance::default())),
             security_mode: "open".into(),
             default_permission: "readWrite".into(),
             max_concurrent_transfers: 2,
@@ -184,9 +186,9 @@ fn metadata_errors_are_not_successful_empty_queries() {
 
 #[test]
 fn segmented_range_is_applied_before_download_starts() {
-    let mut harness = Harness::new();
+    let harness = Harness::new();
     std::fs::write(harness.fixture.root.join("sample"), b"0123456789").unwrap();
-    harness.context.shares.push(LanSharedDir {
+    harness.context.shares.lock().push(LanSharedDir {
         id: "share".into(),
         name: "test".into(),
         path: harness.fixture.root.to_string_lossy().into(),
@@ -203,13 +205,13 @@ fn segmented_range_is_applied_before_download_starts() {
 
 #[test]
 fn cancelling_a_backpressured_download_finishes_its_worker_without_stopping_other_clients() {
-    let mut harness = Harness::new();
+    let harness = Harness::new();
     let file = std::fs::File::create(harness.fixture.root.join("large")).unwrap();
     // A sparse file exceeds TCP buffering without allocating a large fixture in memory.
     let total = 256 * 1024 * 1024;
     file.set_len(total).unwrap();
     drop(file);
-    harness.context.shares.push(LanSharedDir {
+    harness.context.shares.lock().push(LanSharedDir {
         id: "share".into(),
         name: "test".into(),
         path: harness.fixture.root.to_string_lossy().into(),
@@ -311,10 +313,10 @@ fn upload_conflicts_return_409_without_rewriting_the_existing_file() {
 
 #[test]
 fn browse_and_download_pre_errors_use_mapped_status_not_ok_200() {
-    let mut harness = Harness::new();
+    let harness = Harness::new();
     std::fs::create_dir_all(harness.fixture.root.join("share")).unwrap();
     std::fs::write(harness.fixture.root.join("share/file.txt"), b"content").unwrap();
-    harness.context.shares.push(LanSharedDir {
+    harness.context.shares.lock().push(LanSharedDir {
         id: "share".into(),
         name: "share".into(),
         path: harness.fixture.root.join("share").to_string_lossy().into(),
@@ -341,4 +343,137 @@ fn browse_and_download_pre_errors_use_mapped_status_not_ok_200() {
     let response = harness.exchange(&[b"GET /download?share=share&path=file.txt HTTP/1.1\r\n\r\n"]);
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");
     assert!(response.ends_with("content"));
+}
+
+#[test]
+fn hot_reloading_shares_is_visible_without_restarting() {
+    let harness = Harness::new();
+    let dir = harness.fixture.root.join("hot");
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let empty = harness.exchange(&[b"GET /api/shares HTTP/1.1\r\n\r\n"]);
+    assert!(empty.ends_with("\r\n\r\n[]"), "{empty}");
+
+    harness.context.shares.lock().push(LanSharedDir {
+        id: "hot-1".into(),
+        name: "HotShare".into(),
+        path: dir.to_string_lossy().into(),
+        created_at: 0,
+    });
+    let added = harness.exchange(&[b"GET /api/shares HTTP/1.1\r\n\r\n"]);
+    assert!(added.contains("\"HotShare\""), "{added}");
+
+    harness.context.shares.lock().clear();
+    let cleared = harness.exchange(&[b"GET /api/shares HTTP/1.1\r\n\r\n"]);
+    assert!(cleared.ends_with("\r\n\r\n[]"), "{cleared}");
+}
+
+#[test]
+fn status_exposes_shares_version_and_live_appearance() {
+    let harness = Harness::new();
+    harness.context.shares_version.store(4, Ordering::SeqCst);
+    {
+        let mut appearance = harness.context.appearance.lock();
+        appearance.theme = "nordic".into();
+        appearance.mode = "dark".into();
+        appearance.version = 7;
+    }
+
+    let status = harness.exchange(&[b"GET /api/status HTTP/1.1\r\n\r\n"]);
+    assert!(status.contains("\"sharesVersion\":4"), "{status}");
+    assert!(status.contains("\"theme\":\"nordic\""), "{status}");
+    assert!(status.contains("\"colorMode\":\"dark\""), "{status}");
+    assert!(status.contains("\"appearanceVersion\":7"), "{status}");
+}
+
+#[test]
+fn tasks_endpoint_returns_only_peer_downloads() {
+    let harness = Harness::new();
+    let now = crate::modules::lan_transfer::service::now_ms();
+    crate::modules::lan_transfer::service::tasks::upsert_task(
+        &harness.context.tasks,
+        crate::modules::lan_transfer::LanTransferTask {
+            id: "mine".into(),
+            direction: "download".into(),
+            file_name: "movie.mp4".into(),
+            ip: "127.0.0.1".into(),
+            status: "running".into(),
+            transferred: 50,
+            total: 100,
+            started_at: now,
+            updated_at: now,
+            error: None,
+        },
+    );
+    crate::modules::lan_transfer::service::tasks::upsert_task(
+        &harness.context.tasks,
+        crate::modules::lan_transfer::LanTransferTask {
+            id: "other-peer".into(),
+            direction: "download".into(),
+            file_name: "secret.zip".into(),
+            ip: "192.168.1.99".into(),
+            status: "running".into(),
+            transferred: 10,
+            total: 100,
+            started_at: now,
+            updated_at: now,
+            error: None,
+        },
+    );
+
+    let response = harness.exchange(&[b"GET /api/tasks HTTP/1.1\r\n\r\n"]);
+    assert!(response.contains("\"movie.mp4\""), "{response}");
+    assert!(!response.contains("\"secret.zip\""), "{response}");
+}
+
+#[test]
+fn removing_a_share_cancels_active_downloads_for_that_share_only() {
+    let fixture = Fixture::new();
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let client_a = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (server_a, _) = listener.accept().unwrap();
+    let client_b = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (server_b, _) = listener.accept().unwrap();
+
+    let tasks: SharedTasks = Arc::default();
+    let _guard_a = crate::modules::lan_transfer::service::tasks::start_task_with_share(
+        &tasks,
+        crate::modules::lan_transfer::LanTransferTask {
+            id: "task-a".into(),
+            direction: "download".into(),
+            file_name: "a.bin".into(),
+            ip: "127.0.0.1".into(),
+            status: "running".into(),
+            transferred: 0,
+            total: 100,
+            started_at: 1,
+            updated_at: 1,
+            error: None,
+        },
+        Some(server_a),
+        Some("share-a".into()),
+    );
+    let _guard_b = crate::modules::lan_transfer::service::tasks::start_task_with_share(
+        &tasks,
+        crate::modules::lan_transfer::LanTransferTask {
+            id: "task-b".into(),
+            direction: "download".into(),
+            file_name: "b.bin".into(),
+            ip: "127.0.0.1".into(),
+            status: "running".into(),
+            transferred: 0,
+            total: 100,
+            started_at: 1,
+            updated_at: 1,
+            error: None,
+        },
+        Some(server_b),
+        Some("share-b".into()),
+    );
+
+    crate::modules::lan_transfer::service::tasks::cancel_tasks_for_share(&tasks, "share-a");
+    let rows = &tasks.lock().rows;
+    assert_eq!(rows["task-a"].status, "canceled");
+    assert_eq!(rows["task-b"].status, "running");
+    drop((client_a, client_b, fixture));
 }

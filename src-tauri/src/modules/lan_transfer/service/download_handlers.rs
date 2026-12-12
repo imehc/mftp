@@ -11,7 +11,7 @@ use super::auth::{
     can_read, effective_permission, is_authorized, normalize_permission, touch_device_from_request,
     AuthorizedSession,
 };
-use super::file_ops::resolve_request_path;
+use super::file_ops::{request_query_param, resolve_request_path};
 use super::http_io::{
     reject_transfer_limit, write_file_range_response, write_head_response, write_response,
     write_response_with_headers, FileResponseMetadata,
@@ -20,7 +20,7 @@ use super::logging::{
     record_access, record_access_error, record_transfer_failure, record_transfer_history,
 };
 use super::now_ms;
-use super::tasks::{finish_task, start_task, try_acquire_transfer};
+use super::tasks::{finish_task, start_task_with_share, try_acquire_transfer};
 
 pub(super) struct DownloadContext<'a> {
     pub request: &'a str,
@@ -117,7 +117,8 @@ pub(super) fn handle_download(stream: &mut TcpStream, ctx: DownloadContext<'_>) 
                     };
                     let range_total = range.length;
                     let task_id = uuid::Uuid::new_v4().to_string();
-                    _connection = start_task(
+                    let share_id = request_query_param(ctx.first_line, "share");
+                    _connection = start_task_with_share(
                         ctx.tasks,
                         LanTransferTask {
                             id: task_id.clone(),
@@ -132,6 +133,7 @@ pub(super) fn handle_download(stream: &mut TcpStream, ctx: DownloadContext<'_>) 
                             error: None,
                         },
                         Some(connection),
+                        share_id,
                     );
                     let result = write_file_range_response(
                         stream,

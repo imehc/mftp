@@ -143,7 +143,13 @@ pub(super) fn handle(
         Ok(file_name) => {
             // Saving has completed before responding. A failed acknowledgement
             // must not append a second HTTP response or turn durable bytes into failure.
-            let _ = write_response(stream, "200 OK", "application/json", br#"{"ok":true}"#);
+            let body = serde_json::json!({ "ok": true, "name": file_name }).to_string();
+            let _ = write_response(
+                stream,
+                "200 OK",
+                "application/json; charset=utf-8",
+                body.as_bytes(),
+            );
             record_access(
                 &context.db_path,
                 peer_ip,

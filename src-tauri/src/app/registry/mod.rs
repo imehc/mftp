@@ -306,6 +306,7 @@ macro_rules! lan_module {
                     lan_transfer::commands::lan_transfer_trusted_devices,
                     lan_transfer::commands::lan_transfer_add_trusted_device,
                     lan_transfer::commands::lan_transfer_delete_trusted_device,
+                    lan_transfer::commands::lan_transfer_sync_appearance,
                 ],
                 types: [],
             },

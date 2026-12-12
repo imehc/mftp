@@ -1,9 +1,10 @@
 use super::tasks::SharedTasks;
+use super::LanAppearance;
 use crate::modules::lan_transfer::{LanConnectedDevice, LanSharedDir};
 use parking_lot::Mutex;
 use std::collections::{HashMap, HashSet};
 use std::net::{TcpListener, TcpStream};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
@@ -21,7 +22,9 @@ use crate::core::connections::Connections;
 pub(super) struct ServerContext {
     pub(super) device_name: String,
     pub(super) download_dir: String,
-    pub(super) shares: Vec<LanSharedDir>,
+    pub(super) shares: Arc<Mutex<Vec<LanSharedDir>>>,
+    pub(super) shares_version: Arc<AtomicU64>,
+    pub(super) appearance: Arc<Mutex<LanAppearance>>,
     pub(super) security_mode: String,
     pub(super) default_permission: String,
     pub(super) max_concurrent_transfers: usize,
@@ -107,7 +110,9 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
         }
     }
     if first_line.starts_with("GET / ") || first_line.starts_with("GET /index.html ") {
-        let html = browser_page::browser_home(&context.device_name, &context.security_mode);
+        let appearance = context.appearance.lock().clone();
+        let html =
+            browser_page::browser_home(&context.device_name, &context.security_mode, &appearance);
         let _ = write_response_with_headers(
             &mut stream,
             "200 OK",
@@ -135,13 +140,14 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
         || super::browse_routes::handle(&mut stream, &request, first_line, &peer_ip, context)
     {
     } else if first_line.starts_with("HEAD /download?") {
+        let shares = context.shares.lock().clone();
         super::download_handlers::handle_download_head(
             &mut stream,
             super::download_handlers::DownloadContext {
                 request: &request,
                 first_line,
                 peer_ip: &peer_ip,
-                shares: &context.shares,
+                shares: &shares,
                 security_mode: &context.security_mode,
                 default_permission: &context.default_permission,
                 trusted_ips: &context.trusted_ips,
@@ -154,13 +160,14 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
             },
         );
     } else if first_line.starts_with("GET /download?") {
+        let shares = context.shares.lock().clone();
         super::download_handlers::handle_download(
             &mut stream,
             super::download_handlers::DownloadContext {
                 request: &request,
                 first_line,
                 peer_ip: &peer_ip,
-                shares: &context.shares,
+                shares: &shares,
                 security_mode: &context.security_mode,
                 default_permission: &context.default_permission,
                 trusted_ips: &context.trusted_ips,

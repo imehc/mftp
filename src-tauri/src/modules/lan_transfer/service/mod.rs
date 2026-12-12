@@ -1,13 +1,14 @@
 use crate::core::operations::Operations;
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use crate::modules::lan_transfer::{
-    LanAuthRequest, LanConnectedDevice, LanNetworkAddress, LanTransferStatus, LanTransferTask,
+    LanAuthRequest, LanConnectedDevice, LanNetworkAddress, LanSharedDir, LanTransferStatus,
+    LanTransferTask,
 };
 use local_ip_address::list_afinet_netifas;
 use parking_lot::Mutex;
 use std::collections::{HashMap, HashSet};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tasks::SharedTasks;
@@ -36,12 +37,48 @@ mod upload_routes;
 use auth::{is_lan_ipv4, prune_devices, AuthorizedSession, PendingAuthRequest};
 use tasks::prune_tasks;
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct LanAppearance {
+    pub theme: String,
+    pub mode: String,
+    pub version: u64,
+}
+
+impl Default for LanAppearance {
+    fn default() -> Self {
+        Self {
+            theme: "default".to_string(),
+            mode: "light".to_string(),
+            version: 0,
+        }
+    }
+}
+
+fn normalize_theme(value: &str) -> &'static str {
+    match value {
+        "paper" => "paper",
+        "nordic" => "nordic",
+        "contrast" => "contrast",
+        _ => "default",
+    }
+}
+
+fn normalize_mode(value: &str) -> &'static str {
+    if value == "dark" {
+        "dark"
+    } else {
+        "light"
+    }
+}
+
 struct LanServerRuntime {
     host: String,
     port: u16,
     bind_host: String,
     security_mode: String,
     confirmation_code: Option<String>,
+    shares: Arc<Mutex<Vec<LanSharedDir>>>,
+    shares_version: Arc<AtomicU64>,
     authorized_tokens: Arc<Mutex<HashMap<String, AuthorizedSession>>>,
     blocked_sessions: Arc<Mutex<HashSet<String>>>,
     pending_auth: Arc<Mutex<HashMap<String, PendingAuthRequest>>>,
@@ -55,6 +92,7 @@ pub struct LanTransferManager {
     // Serialize installation and complete teardown without blocking status reads.
     lifecycle: Mutex<()>,
     closed: AtomicBool,
+    appearance: Arc<Mutex<LanAppearance>>,
     operations: Arc<Operations>,
     browser: crate::core::mdns_browser::MdnsBrowser,
 }
@@ -65,6 +103,7 @@ impl LanTransferManager {
             runtime: Mutex::new(None),
             lifecycle: Mutex::new(()),
             closed: AtomicBool::new(false),
+            appearance: Arc::new(Mutex::new(LanAppearance::default())),
             operations,
             browser: crate::core::mdns_browser::MdnsBrowser::new(discovery::SERVICE_TYPE),
         }
@@ -181,6 +220,42 @@ impl LanTransferManager {
         // The discovery probe is independent of the advertised HTTP runtime.
         let _lease = self.operations.begin()?;
         Ok(discovery::discover(&self.browser, self.status()))
+    }
+
+    pub fn update_shares(&self, shares: Vec<LanSharedDir>) {
+        let (removed_ids, tasks) = {
+            let runtime = self.runtime.lock();
+            let Some(runtime) = runtime.as_ref() else {
+                return;
+            };
+            let next_ids: HashSet<&str> = shares.iter().map(|dir| dir.id.as_str()).collect();
+            let mut guard = runtime.shares.lock();
+            let removed_ids: Vec<String> = guard
+                .iter()
+                .filter(|dir| !next_ids.contains(dir.id.as_str()))
+                .map(|dir| dir.id.clone())
+                .collect();
+            *guard = shares;
+            drop(guard);
+            runtime.shares_version.fetch_add(1, Ordering::SeqCst);
+            (removed_ids, runtime.tasks.clone())
+        };
+        // Revoke active downloads for removed shares outside the runtime lock.
+        for share_id in removed_ids {
+            tasks::cancel_tasks_for_share(&tasks, &share_id);
+        }
+    }
+
+    pub fn sync_appearance(&self, theme: &str, mode: &str) {
+        let next_theme = normalize_theme(theme);
+        let next_mode = normalize_mode(mode);
+        let mut guard = self.appearance.lock();
+        if guard.theme == next_theme && guard.mode == next_mode {
+            return;
+        }
+        guard.theme = next_theme.to_string();
+        guard.mode = next_mode.to_string();
+        guard.version = guard.version.saturating_add(1);
     }
 
     pub fn cancel_task(&self, id: &str) {

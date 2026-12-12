@@ -11,7 +11,7 @@ use parking_lot::Mutex;
 use std::collections::{HashMap, HashSet};
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 
@@ -82,6 +82,11 @@ impl LanTransferManager {
             _lease: lease,
         };
         let thread_stop = stop.clone();
+        let shared_dirs = Arc::new(Mutex::new(shares));
+        let thread_shares = shared_dirs.clone();
+        let shares_version = Arc::new(AtomicU64::new(0));
+        let thread_shares_version = shares_version.clone();
+        let thread_appearance = self.appearance.clone();
         let authorized_tokens = Arc::new(Mutex::new(HashMap::<String, AuthorizedSession>::new()));
         let thread_tokens = authorized_tokens.clone();
         let blocked_sessions = Arc::new(Mutex::new(HashSet::<String>::new()));
@@ -115,7 +120,9 @@ impl LanTransferManager {
                         server::ServerContext {
                             device_name,
                             download_dir,
-                            shares,
+                            shares: thread_shares,
+                            shares_version: thread_shares_version,
+                            appearance: thread_appearance,
                             security_mode,
                             default_permission,
                             max_concurrent_transfers,
@@ -154,6 +161,8 @@ impl LanTransferManager {
             bind_host: settings.bind_host,
             security_mode: runtime_security_mode,
             confirmation_code,
+            shares: shared_dirs,
+            shares_version,
             authorized_tokens,
             blocked_sessions,
             pending_auth,

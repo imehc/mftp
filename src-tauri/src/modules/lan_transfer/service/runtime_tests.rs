@@ -19,6 +19,8 @@ fn stopping_generation_remains_visible_and_blocks_restart_until_worker_finishes(
         bind_host: "127.0.0.1".into(),
         security_mode: "open".into(),
         confirmation_code: None,
+        shares: Arc::new(Mutex::new(Vec::new())),
+        shares_version: Arc::new(std::sync::atomic::AtomicU64::new(0)),
         authorized_tokens: Arc::new(Mutex::new(HashMap::new())),
         blocked_sessions: Arc::new(Mutex::new(HashSet::new())),
         pending_auth: Arc::new(Mutex::new(HashMap::new())),

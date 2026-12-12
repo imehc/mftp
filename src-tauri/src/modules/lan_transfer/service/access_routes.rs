@@ -1,4 +1,5 @@
 use std::net::TcpStream;
+use std::sync::atomic::Ordering;
 
 use super::auth::{
     auth_decision_json, authorize, can_read, can_upload, client_name_from_request,
@@ -44,15 +45,75 @@ pub(super) fn handle(
                 "status",
             );
         }
+        let shares_version = context.shares_version.load(Ordering::SeqCst);
+        let appearance = context.appearance.lock().clone();
         let body = format!(
-            r#"{{"deviceName":"{}","status":"running","authorized":{},"authMode":"{}","permission":"{}","canRead":{},"canUpload":{}}}"#,
+            r#"{{"deviceName":"{}","status":"running","authorized":{},"authMode":"{}","permission":"{}","canRead":{},"canUpload":{},"sharesVersion":{},"theme":"{}","colorMode":"{}","appearanceVersion":{}}}"#,
             escape_json(&context.device_name),
             authorized,
             escape_json(&context.security_mode),
             escape_json(normalize_permission(&permission)),
             can_read(&permission),
-            can_upload(&permission)
+            can_upload(&permission),
+            shares_version,
+            escape_json(&appearance.theme),
+            escape_json(&appearance.mode),
+            appearance.version,
         );
+        let _ = write_response(
+            stream,
+            "200 OK",
+            "application/json; charset=utf-8",
+            body.as_bytes(),
+        );
+        return true;
+    }
+
+    if first_line.starts_with("GET /api/tasks ") {
+        let authorized = is_authorized(
+            request,
+            &context.security_mode,
+            &context.authorized_tokens,
+            &context.trusted_ips,
+            peer_ip,
+        );
+        if !authorized {
+            let _ = write_response(
+                stream,
+                "403 Forbidden",
+                "application/json; charset=utf-8",
+                br#"{"error":"unauthorized"}"#,
+            );
+            return true;
+        }
+        super::tasks::prune_tasks(&context.tasks);
+        // Only expose download tasks initiated by the requesting peer IP.
+        let mut items: Vec<_> = context
+            .tasks
+            .lock()
+            .rows
+            .values()
+            .filter(|task| task.ip == peer_ip && task.direction == "download")
+            .cloned()
+            .collect();
+        items.sort_by_key(|task| std::cmp::Reverse(task.started_at));
+        let payload: Vec<_> = items
+            .into_iter()
+            .take(50)
+            .map(|task| {
+                serde_json::json!({
+                    "id": task.id,
+                    "direction": task.direction,
+                    "fileName": task.file_name,
+                    "status": task.status,
+                    "transferred": task.transferred,
+                    "total": task.total,
+                    "startedAt": task.started_at,
+                    "updatedAt": task.updated_at,
+                })
+            })
+            .collect();
+        let body = serde_json::Value::Array(payload).to_string();
         let _ = write_response(
             stream,
             "200 OK",

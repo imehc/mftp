@@ -1,10 +1,9 @@
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Monitor, Unplug } from "lucide-react";
 import { useState } from "react";
 
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Empty, EmptyHeader, EmptyTitle } from "~/components/ui/empty";
+import { HairlineList, SurfacePanel } from "~/components/workbench";
 import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import type { LanConnectedDevice } from "~/types";
 
@@ -21,49 +20,47 @@ export default function LanConnectedDevices({
   const { t } = useLingui();
   const [pending, setPending] = useState<LanConnectedDevice | null>(null);
   const pendingName = pending?.deviceName ?? "";
+
   return (
     <>
-      <section className="border-border bg-card rounded-xl border p-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">
-            <Trans>连接设备</Trans>
-          </h2>
-          <Badge variant="outline">
-            <Plural
-              value={{
-                deviceCount: devices.length,
-              }}
-              one="# 设备"
-              other="# 设备"
-            />
-          </Badge>
-        </div>
+      <SurfacePanel
+        variant="inset"
+        title={<Trans>连接设备</Trans>}
+        action={
+          <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+            {devices.length}
+          </span>
+        }
+      >
         {devices.length === 0 ? (
-          <Empty className="min-h-20 gap-0 border border-dashed p-3">
-            <EmptyHeader>
-              <EmptyTitle className="text-muted-foreground text-xs font-normal">
-                <Trans>暂无设备</Trans>
-              </EmptyTitle>
-            </EmptyHeader>
-          </Empty>
+          <p className="text-muted-foreground py-4 text-center text-xs">
+            <Trans>暂无设备</Trans>
+          </p>
         ) : (
-          <div className="flex max-h-44 flex-col gap-1 overflow-auto">
+          <HairlineList>
             {devices.map((device) => (
               <div
                 key={device.id}
-                className="border-border grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border px-2 py-1.5"
+                className="group/lan-dev flex items-center gap-2.5 py-2 first:pt-0.5 last:pb-0.5"
               >
-                <div className="min-w-0">
+                <span className="bg-success/12 text-success relative flex size-7 shrink-0 items-center justify-center rounded-md">
+                  <Monitor aria-hidden className="size-3.5" />
+                  <span className="bg-success ring-card absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2" />
+                </span>
+                <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <Monitor className="text-muted-foreground size-3.5 shrink-0" />
-                    <span className="truncate text-sm font-medium">
+                    <span className="truncate text-[13px] font-medium">
                       {device.deviceName}
                     </span>
+                    <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.25 text-[10.5px]">
+                      {lanPermissionLabel(device.permission)}
+                    </span>
                   </div>
-                  <div className="text-muted-foreground mt-0.5 truncate text-xs">
-                    {device.ip} · {lanPermissionLabel(device.permission)}
-                    {device.currentOperation ? " · " : ""}
-                    {device.currentOperation}
+                  <div className="text-muted-foreground mt-0.5 truncate text-[11px]">
+                    <span className="font-mono">{device.ip}</span>
+                    {device.currentOperation
+                      ? ` · ${device.currentOperation}`
+                      : ""}
                   </div>
                 </div>
                 <Button
@@ -71,16 +68,17 @@ export default function LanConnectedDevices({
                   size="icon-xs"
                   title={t`断开连接`}
                   aria-label={t`断开连接`}
-                  className={TOUCH_TARGET_CLASS}
+                  className={`${TOUCH_TARGET_CLASS} text-muted-foreground hover:text-destructive shrink-0 md:opacity-0 md:group-focus-within/lan-dev:opacity-100 md:group-hover/lan-dev:opacity-100`}
                   onClick={() => setPending(device)}
                 >
-                  <Unplug className="text-destructive" />
+                  <Unplug />
                 </Button>
               </div>
             ))}
-          </div>
+          </HairlineList>
         )}
-      </section>
+      </SurfacePanel>
+
       <LanConfirmDialog
         open={pending !== null}
         onOpenChange={(open) => !open && setPending(null)}

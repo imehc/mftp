@@ -12,6 +12,8 @@ pub(super) struct TaskRegistry {
     pub rows: HashMap<String, LanTransferTask>,
     // The socket is a wake-up handle, not another source of task status.
     connections: HashMap<String, Arc<TcpStream>>,
+    // Maps running download task ids to their originating share id for revocation.
+    share_ids: HashMap<String, String>,
 }
 
 pub(super) struct TaskConnection {
@@ -33,6 +35,7 @@ impl Drop for TaskConnection {
             .is_some_and(|current| Arc::ptr_eq(current, connection))
         {
             tasks.connections.remove(&self.id);
+            tasks.share_ids.remove(&self.id);
             if let Some(task) = tasks.rows.get_mut(&self.id) {
                 // Unwinding or an early return must not leave a phantom running task.
                 if task.status == "running" {
@@ -50,6 +53,15 @@ pub(super) fn start_task(
     task: LanTransferTask,
     connection: Option<TcpStream>,
 ) -> TaskConnection {
+    start_task_with_share(tasks, task, connection, None)
+}
+
+pub(super) fn start_task_with_share(
+    tasks: &SharedTasks,
+    task: LanTransferTask,
+    connection: Option<TcpStream>,
+    share_id: Option<String>,
+) -> TaskConnection {
     let connection = connection.map(Arc::new);
     let id = task.id.clone();
     let mut registry = tasks.lock();
@@ -60,11 +72,46 @@ pub(super) fn start_task(
     } else {
         registry.connections.remove(&id);
     }
+    if let Some(share_id) = share_id {
+        registry.share_ids.insert(id.clone(), share_id);
+    } else {
+        registry.share_ids.remove(&id);
+    }
     registry.rows.insert(id.clone(), task);
     TaskConnection {
         tasks: tasks.clone(),
         id,
         connection,
+    }
+}
+
+pub(super) fn cancel_tasks_for_share(tasks: &SharedTasks, share_id: &str) {
+    let connections = {
+        let mut registry = tasks.lock();
+        let matching_ids: Vec<String> = registry
+            .share_ids
+            .iter()
+            .filter_map(|(task_id, current_share)| {
+                (current_share == share_id).then(|| task_id.clone())
+            })
+            .collect();
+        let mut handles = Vec::new();
+        for id in matching_ids {
+            if let Some(task) = registry.rows.get_mut(&id) {
+                if task.status == "running" {
+                    task.status = "canceled".into();
+                    task.error = Some(AppError::custom(CustomErrorCode::LanTransferCancelled));
+                    task.updated_at = super::now_ms();
+                    if let Some(conn) = registry.connections.get(&id).cloned() {
+                        handles.push(conn);
+                    }
+                }
+            }
+        }
+        handles
+    };
+    for connection in connections {
+        let _ = connection.shutdown(Shutdown::Both);
     }
 }
 
@@ -103,11 +150,16 @@ impl Drop for TransferPermit {
 pub(super) fn prune_tasks(tasks: &SharedTasks) {
     let cutoff = super::now_ms().saturating_sub(30 * 60 * 1000);
     let mut tasks = tasks.lock();
-    let TaskRegistry { rows, connections } = &mut *tasks;
+    let TaskRegistry {
+        rows,
+        connections,
+        share_ids,
+    } = &mut *tasks;
     // Cancellation is not completion; keep its flag while real IO still owns a guard.
     rows.retain(|id, task| {
         connections.contains_key(id) || task.status == "running" || task.updated_at >= cutoff
     });
+    share_ids.retain(|id, _| rows.contains_key(id));
 }
 
 #[cfg(test)]
