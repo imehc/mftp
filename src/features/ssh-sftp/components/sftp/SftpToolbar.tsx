@@ -26,13 +26,13 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Input } from "~/components/ui/input";
-import { copyPlainText } from "~/features/ssh-sftp/components/hosts/use-host-actions";
 import {
   sftpColumnLabel,
   type SortKey,
   type SortState,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
 import SftpPathBreadcrumb from "~/features/ssh-sftp/components/sftp/SftpPathBreadcrumb";
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 
 export default function SftpToolbar({

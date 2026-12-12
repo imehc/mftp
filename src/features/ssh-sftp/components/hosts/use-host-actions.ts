@@ -1,9 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
-import { isTauri } from "@tauri-apps/api/core";
-import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import { useHostsStore } from "~/store/hosts";
 import { useSessionsStore } from "~/store/sessions";
@@ -12,14 +11,6 @@ import type { Host, Session } from "~/types";
 export function formatHostTarget(host: Host): string {
   const target = `${host.host}:${host.port}`;
   return host.username ? `${host.username}@${target}` : target;
-}
-
-export async function copyPlainText(text: string): Promise<void> {
-  if (isTauri()) {
-    await writeText(text);
-  } else {
-    await navigator.clipboard.writeText(text);
-  }
 }
 
 export function useHostActions(singleSession: boolean) {

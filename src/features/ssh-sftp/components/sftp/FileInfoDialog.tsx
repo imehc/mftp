@@ -13,7 +13,6 @@ import {
   SheetTitle,
 } from "~/components/ui/sheet";
 import { SurfacePanel } from "~/components/workbench";
-import { copyPlainText } from "~/features/ssh-sftp/components/hosts/use-host-actions";
 import type { InfoState } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
 import {
   entryType,
@@ -23,6 +22,7 @@ import {
   parentPath,
   parseFileMode,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 
 interface FileInfoDialogProps {

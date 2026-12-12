@@ -33,7 +33,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { copyPlainText } from "~/features/ssh-sftp/components/hosts/use-host-actions";
 import { useRecentPath } from "~/features/ssh-sftp/components/sftp/recent-paths";
 import {
   entryType,
@@ -41,6 +40,7 @@ import {
   formatSize,
   isArchive,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";

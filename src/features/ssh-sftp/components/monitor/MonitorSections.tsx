@@ -15,7 +15,7 @@ import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { SurfacePanel } from "~/components/workbench";
-import { copyPlainText } from "~/features/ssh-sftp/components/hosts/use-host-actions";
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import type { SystemStats } from "~/types";
