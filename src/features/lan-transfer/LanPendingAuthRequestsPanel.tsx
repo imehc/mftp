@@ -3,9 +3,8 @@ import { useForm } from "@tanstack/react-form";
 import { CheckCircle2, RefreshCw, ShieldAlert, ShieldOff } from "lucide-react";
 import { z } from "zod";
 
-import ToggleGroup from "~/components/FixedToggleGroup";
 import { Button } from "~/components/ui/button";
-import { ToggleGroupItem } from "~/components/ui/toggle-group";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { HairlineList } from "~/components/workbench";
 import { lanPermissionLabel } from "~/features/lan-transfer/labels";
 import { formatRelativeTime } from "~/lib/relative-time";
@@ -48,8 +47,7 @@ function LanAuthRequestPermissionForm({
     <div className="flex flex-wrap items-center justify-between gap-2">
       <form.Field name="permission">
         {(field) => (
-          <ToggleGroup
-            type="single"
+          <Tabs
             value={field.state.value}
             onValueChange={(value) => {
               if (
@@ -60,20 +58,20 @@ function LanAuthRequestPermissionForm({
                 field.handleChange(value);
               }
             }}
-            variant="outline"
-            size="sm"
-            aria-label={t`访问权限`}
+            className="gap-0"
           >
-            <ToggleGroupItem value="readOnly" className="h-7 px-2 text-xs">
-              <Trans>只读</Trans>
-            </ToggleGroupItem>
-            <ToggleGroupItem value="readWrite" className="h-7 px-2 text-xs">
-              <Trans>读写</Trans>
-            </ToggleGroupItem>
-            <ToggleGroupItem value="uploadOnly" className="h-7 px-2 text-xs">
-              <Trans>仅上传</Trans>
-            </ToggleGroupItem>
-          </ToggleGroup>
+            <TabsList aria-label={t`访问权限`} className="h-7.5 p-0.5">
+              <TabsTrigger value="readOnly" className="px-2 text-xs">
+                <Trans>只读</Trans>
+              </TabsTrigger>
+              <TabsTrigger value="readWrite" className="px-2 text-xs">
+                <Trans>读写</Trans>
+              </TabsTrigger>
+              <TabsTrigger value="uploadOnly" className="px-2 text-xs">
+                <Trans>仅上传</Trans>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         )}
       </form.Field>
       <Button variant="soft" size="xs" onClick={() => void form.handleSubmit()}>

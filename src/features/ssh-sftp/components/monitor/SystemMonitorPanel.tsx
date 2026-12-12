@@ -13,9 +13,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import ToggleGroup from "~/components/FixedToggleGroup";
 import { Button } from "~/components/ui/button";
-import { ToggleGroupItem } from "~/components/ui/toggle-group";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
 import { TimeSeriesCard } from "~/features/ssh-sftp/components/monitor/MonitorCharts";
 import {
@@ -187,34 +186,33 @@ export default function SystemMonitorPanel({ session }: Props) {
           >
             {lastUpdated ? updatedLabel : "—"}
           </span>
-          <ToggleGroup
-            type="single"
+          <Tabs
             value={String(intervalMs)}
             onValueChange={(value) => {
               if (!value) return;
               setIntervalMs(Number(value) as RefreshIntervalMs);
             }}
-            variant="outline"
-            size="sm"
-            aria-label={t`刷新间隔`}
+            className="gap-0"
           >
-            {INTERVAL_OPTIONS.map((ms) => (
-              <ToggleGroupItem
-                key={ms}
-                value={String(ms)}
-                className="h-7 px-2 text-xs whitespace-nowrap tabular-nums"
-              >
-                {ms === 0
-                  ? t({
-                      context: "state",
-                      comment:
-                        "Option that turns automatic monitor refresh off",
-                      message: "关闭",
-                    })
-                  : formatSeconds(ms / 1000)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            <TabsList aria-label={t`刷新间隔`} className="h-7.5 p-0.5">
+              {INTERVAL_OPTIONS.map((ms) => (
+                <TabsTrigger
+                  key={ms}
+                  value={String(ms)}
+                  className="px-2 text-xs whitespace-nowrap tabular-nums"
+                >
+                  {ms === 0
+                    ? t({
+                        context: "state",
+                        comment:
+                          "Option that turns automatic monitor refresh off",
+                        message: "关闭",
+                      })
+                    : formatSeconds(ms / 1000)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
           <Button
             variant="ghost"
             size="icon-sm"
