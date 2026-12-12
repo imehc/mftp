@@ -16,9 +16,7 @@
         "width": 1120,
         "height": 740,
         "minWidth": 760,
-        "minHeight": 520,
-        "titleBarStyle": "Overlay",
-        "hiddenTitle": true
+        "minHeight": 520
       }
     ],
     "security": {
