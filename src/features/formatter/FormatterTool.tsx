@@ -5,24 +5,17 @@ import CodeMirror, {
   EditorView,
   type ReactCodeMirrorRef,
 } from "@uiw/react-codemirror";
+import { cn } from "cn";
+import { Crosshair } from "lucide-react";
 import { useRef } from "react";
-import { toast } from "sonner";
 
-import { CopyButton } from "~/components/CopyButton";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
-import { describeError } from "~/lib/errors";
+import { Button } from "~/components/ui/button";
+import { InlineErrorBanner } from "~/components/workbench";
 
 import { FormatterActions } from "./FormatterActions";
 import { formatterLanguages } from "./languages";
-import { useFormatter } from "./use-formatter";
+import { type IndentId, useFormatter } from "./use-formatter";
 
 // 编辑器文字随根级显示比例变化；内容保留自身滚动与光标定位，不做 transform 缩放。
 const editorLayout = EditorView.theme({
@@ -79,7 +72,17 @@ const editorLayout = EditorView.theme({
 // 显式保留搜索扩展，避免受控内容变化触发重新配置时移除动态添加的搜索面板。
 const editorSearch = search();
 
-/** 格式化（全画布 IDE 编辑器布局）：满宽满高编辑器 + 顶部轻量工具带 + 底部状态条。 */
+const INDENT_OPTIONS: ReadonlyArray<{ id: IndentId; spaces?: number }> = [
+  { id: "2", spaces: 2 },
+  { id: "4", spaces: 4 },
+  { id: "tab" },
+];
+
+/**
+ * 格式化（全画布 IDE 编辑器布局）：
+ * 唯一融合顶栏承载高频直操作，取消第二层工具横带，将缩进切换融入底部状态栏，
+ * 语法错误时按需展示带一键定位的 InlineErrorBanner。
+ */
 export default function FormatterTool() {
   const { t } = useLingui();
   const editorRef = useRef<ReactCodeMirrorRef>(null);
@@ -94,86 +97,30 @@ export default function FormatterTool() {
       <ToolPageHeader
         title={<Trans>格式化</Trans>}
         trailing={<FormatterActions controller={c} />}
-      />
+      >
+        {formatterLanguages.length === 1 ? (
+          <span className="bg-muted/75 text-muted-foreground ml-1 inline-flex h-5 items-center rounded px-1.5 font-mono text-[11px] font-medium">
+            {languageLabel}
+          </span>
+        ) : null}
+      </ToolPageHeader>
 
-      <div className="border-border/80 bg-canvas/45 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 md:px-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          {formatterLanguages.length > 1 ? (
-            <Select
-              value={c.languageId}
-              onValueChange={(next) => {
-                if (next === "json") c.setLanguageId(next);
-              }}
-            >
-              <SelectTrigger
-                id="formatter-language"
-                size="sm"
-                className="text-xs"
-                aria-label={t`选择语言`}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {formatterLanguages.map((l) => (
-                    <SelectItem key={l.id} value={l.id}>
-                      {l.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          ) : (
-            <span className="bg-muted/75 text-muted-foreground inline-flex h-7 items-center rounded-md px-2 font-mono text-xs font-medium">
-              {languageLabel}
-            </span>
-          )}
-          <div className="flex items-center gap-1.5">
-            <label
-              htmlFor="formatter-indent"
-              className="text-muted-foreground text-xs whitespace-nowrap"
-            >
-              <Trans>缩进</Trans>
-            </label>
-            <Select
-              value={c.indent}
-              onValueChange={(next) => {
-                if (next === "2" || next === "4" || next === "tab")
-                  c.setIndent(next);
-              }}
-            >
-              <SelectTrigger
-                id="formatter-indent"
-                size="sm"
-                className="text-xs"
-                aria-label={t`选择缩进`}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="2">
-                    <Plural value={{ spaces: 2 }} one="# 空格" other="# 空格" />
-                  </SelectItem>
-                  <SelectItem value="4">
-                    <Plural value={{ spaces: 4 }} one="# 空格" other="# 空格" />
-                  </SelectItem>
-                  <SelectItem value="tab">Tab</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+      {c.errorMessage ? (
+        <div className="border-border/70 shrink-0 border-b px-3 py-2 md:px-4">
+          <InlineErrorBanner
+            action={
+              c.errorLocation ? (
+                <Button variant="outline" size="xs" onClick={c.jumpToError}>
+                  <Crosshair data-icon="inline-start" />
+                  <Trans>定位错误</Trans>
+                </Button>
+              ) : undefined
+            }
+          >
+            {c.errorMessage}
+          </InlineErrorBanner>
         </div>
-
-        <CopyButton
-          variant="soft"
-          size="xs"
-          value={c.value}
-          disabled={!c.value}
-          showLabel
-          onError={(error) => toast.error(describeError(error))}
-        />
-      </div>
+      ) : null}
 
       <div className="min-h-0 flex-1 overflow-hidden">
         <CodeMirror
@@ -197,26 +144,78 @@ export default function FormatterTool() {
         />
       </div>
 
-      <footer className="border-border/80 bg-canvas/55 flex min-h-7 shrink-0 items-center justify-between gap-3 border-t px-3 py-1 text-xs md:px-4">
-        <p
-          role={c.isDocValid ? "status" : "alert"}
-          className={`min-w-0 truncate ${c.isDocValid ? "text-muted-foreground" : "text-destructive"}`}
-        >
-          {c.status}
-        </p>
-        <span className="text-muted-foreground shrink-0 tabular-nums">
-          <Plural
-            value={{ lineCount: c.value ? c.value.split("\n").length : 0 }}
-            one="# 行"
-            other="# 行"
-          />{" "}
-          ·{" "}
-          <Plural
-            value={{ characterCount: c.value.length }}
-            one="# 个字符"
-            other="# 个字符"
-          />
-        </span>
+      {/* IDE 风格底部状态栏：左实时语法状态，右行列计数 + 紧凑缩进微切换。 */}
+      <footer className="border-border/80 bg-canvas/55 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-3 py-1 text-[11px] md:px-4">
+        <div className="flex min-w-0 items-center gap-1.5">
+          {c.status ? (
+            <span
+              aria-hidden
+              className={cn(
+                "size-1.5 shrink-0 rounded-full",
+                c.isDocValid ? "bg-success" : "bg-destructive",
+              )}
+            />
+          ) : null}
+          <p
+            role={c.isDocValid ? "status" : "alert"}
+            className={cn(
+              "min-w-0 truncate",
+              c.isDocValid ? "text-muted-foreground" : "text-destructive",
+            )}
+          >
+            {c.status ?? <Trans>粘贴或输入 {languageLabel} 内容</Trans>}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="text-muted-foreground font-mono tabular-nums">
+            <Plural
+              value={{ lineCount: c.value ? c.value.split("\n").length : 0 }}
+              one="# 行"
+              other="# 行"
+            />{" "}
+            ·{" "}
+            <Plural
+              value={{ characterCount: c.value.length }}
+              one="# 个字符"
+              other="# 个字符"
+            />
+          </span>
+
+          <div
+            role="group"
+            aria-label={t`选择缩进`}
+            className="border-border/70 flex items-center gap-0.5 border-l pl-2.5"
+          >
+            {INDENT_OPTIONS.map((option) => {
+              const active = c.indent === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => c.setIndent(option.id)}
+                  className={cn(
+                    "focus-visible:ring-ring/50 cursor-pointer rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors outline-none focus-visible:ring-2",
+                    active
+                      ? "bg-accent-soft text-primary font-medium"
+                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  )}
+                >
+                  {option.spaces ? (
+                    <Plural
+                      value={{ spaces: option.spaces }}
+                      one="# 空格"
+                      other="# 空格"
+                    />
+                  ) : (
+                    "Tab"
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </footer>
     </main>
   );

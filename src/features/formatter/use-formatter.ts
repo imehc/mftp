@@ -1,7 +1,7 @@
 import { openSearchPanel } from "@codemirror/search";
 import { EditorState } from "@codemirror/state";
 import { useLingui } from "@lingui/react/macro";
-import type { ReactCodeMirrorRef } from "@uiw/react-codemirror";
+import { EditorView, type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import { useTheme } from "next-themes";
 import { type RefObject, useState } from "react";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import type { FormatResult, SortDirection } from "./json";
 import { type FormatterLanguageId, getFormatterLanguage } from "./languages";
 
-type IndentId = "2" | "4" | "tab";
+export type IndentId = "2" | "4" | "tab";
 
 const indentValues: Record<IndentId, string> = {
   "2": "  ",
@@ -28,6 +28,10 @@ export function useFormatter(editorRef: RefObject<ReactCodeMirrorRef | null>) {
   const validation =
     value.trim() && language.validate ? language.validate(value) : null;
   const isDocValid = validation?.ok !== false;
+  const errorLocation =
+    validation && !validation.ok && validation.line !== undefined
+      ? { line: validation.line, column: validation.column ?? 1 }
+      : null;
 
   function describeFormatError(
     result: Extract<
@@ -40,8 +44,6 @@ export function useFormatter(editorRef: RefObject<ReactCodeMirrorRef | null>) {
     const resultLine = result.line;
     const resultColumn = result.column;
     const languageLabel = language.label;
-    // 引擎报错（如 "Unrecognized token"）对用户难以理解；
-    // 用本地化的提示文案替换。
     return result.line !== undefined && result.column !== undefined
       ? t`第 ${resultLine} 行第 ${resultColumn} 列附近有语法错误`
       : t`内容不是有效的 ${languageLabel}`;
@@ -180,12 +182,34 @@ export function useFormatter(editorRef: RefObject<ReactCodeMirrorRef | null>) {
     }
   }
 
+  function jumpToError() {
+    const view = editorRef.current?.view;
+    if (!view || !errorLocation) return;
+    const lineNum = Math.min(
+      Math.max(1, errorLocation.line),
+      view.state.doc.lines,
+    );
+    const line = view.state.doc.line(lineNum);
+    const pos = Math.min(
+      line.from + Math.max(0, errorLocation.column - 1),
+      line.to,
+    );
+    view.dispatch({
+      selection: { anchor: pos },
+      effects: EditorView.scrollIntoView(pos, { y: "center" }),
+    });
+    view.focus();
+  }
+
   const statusLanguage = language.label;
   const status = !validation
     ? null
     : validation.ok
       ? t`${statusLanguage} 格式有效`
       : describeFormatError(validation);
+  const errorMessage =
+    validation && !validation.ok ? describeFormatError(validation) : null;
+
   return {
     languageId,
     setLanguageId,
@@ -199,6 +223,8 @@ export function useFormatter(editorRef: RefObject<ReactCodeMirrorRef | null>) {
     resolvedTheme,
     isDocValid,
     status,
+    errorMessage,
+    errorLocation,
     replaceDoc,
     handleFormat,
     handleMinify,
@@ -207,6 +233,7 @@ export function useFormatter(editorRef: RefObject<ReactCodeMirrorRef | null>) {
     handleEscape,
     handleUnescape,
     handleSearch,
+    jumpToError,
   };
 }
 

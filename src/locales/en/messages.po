@@ -28,7 +28,7 @@ msgid "{0, plural, one {# 个结果} other {# 个结果}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
 #. placeholder {0}: session.messageCount
-#: src/features/agent-sessions/SessionDetail.tsx:245
+#: src/features/agent-sessions/SessionDetail.tsx:239
 msgid "{0, plural, one {# 条对话} other {# 条对话}}"
 msgstr "{0, plural, one {# message} other {# messages}}"
 
@@ -78,9 +78,13 @@ msgstr "{action}: {title}"
 msgid "{ballName}，{points} 分"
 msgstr "{ballName}, {points} pts"
 
-#: src/features/formatter/FormatterTool.tsx:214
+#: src/features/formatter/FormatterTool.tsx:178
 msgid "{characterCount, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{characterCount, plural, one {# character} other {# characters}}"
+
+#: src/features/crypto/CryptoTool.tsx:72
+msgid "{chars} 字符 / {size}"
+msgstr "{chars} chars / {size}"
 
 #. 客户端授权总数，不是模块工具数量
 #: src/features/mcp/McpCredentialsTable.tsx:58
@@ -118,11 +122,11 @@ msgstr "{count} songs"
 msgid "{count} 首歌曲 · {totalSize}"
 msgstr "{count} songs · {totalSize}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:161
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:160
 msgid "{cpuCoreCount, plural, one {# 核} other {# 核}}"
 msgstr "{cpuCoreCount, plural, one {# core} other {# cores}}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:558
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:556
 msgid "{days, plural, one {# 天 {hours} 小时} other {# 天 {hours} 小时}}"
 msgstr "{days, plural, one {# day {hours} hr} other {# days {hours} hr}}"
 
@@ -150,7 +154,7 @@ msgstr "{formattedBytes} · {count} songs"
 msgid "{foulCount, plural, one {犯规 # 次} other {犯规 # 次}}"
 msgstr "{foulCount, plural, one {# foul} other {# fouls}}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:571
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:569
 msgid "{hours, plural, one {# 小时 {minutes} 分钟} other {# 小时 {minutes} 分钟}}"
 msgstr "{hours, plural, one {# hour {minutes} min} other {# hours {minutes} min}}"
 
@@ -183,11 +187,11 @@ msgstr "{importedKeyCount, plural, one {# key imported} other {# keys imported}}
 msgid "{incomingLabel}名称"
 msgstr "{incomingLabel} Name"
 
-#: src/features/formatter/use-formatter.ts:140
+#: src/features/formatter/use-formatter.ts:142
 msgid "{languageLabel2} 格式有效"
 msgstr "{languageLabel2} format valid"
 
-#: src/features/formatter/FormatterTool.tsx:208
+#: src/features/formatter/FormatterTool.tsx:172
 msgid "{lineCount, plural, one {# 行} other {# 行}}"
 msgstr "{lineCount, plural, one {# line} other {# lines}}"
 
@@ -199,7 +203,7 @@ msgstr "{minutes, plural, one {# min {remainingSeconds} sec} other {# min {remai
 msgid "{minutes, plural, one {# 分} other {# 分}}"
 msgstr "{minutes, plural, one {# min} other {# min}}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:583
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:581
 msgid "{minutes, plural, one {# 分钟} other {# 分钟}}"
 msgstr "{minutes, plural, one {# minute} other {# minutes}}"
 
@@ -440,7 +444,7 @@ msgid "{seatNameValue} 获胜"
 msgstr "{seatNameValue} wins"
 
 #. Refresh interval duration in seconds
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:82
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:81
 msgid "{seconds, plural, one {# 秒} other {# 秒}}"
 msgstr "{seconds, plural, one {# second} other {# seconds}}"
 
@@ -482,8 +486,7 @@ msgstr "{side} {pieceName}"
 msgid "{sideNameValue} 获胜"
 msgstr "{sideNameValue} wins"
 
-#: src/features/formatter/FormatterTool.tsx:156
-#: src/features/formatter/FormatterTool.tsx:159
+#: src/features/formatter/FormatterTool.tsx:206
 msgid "{spaces, plural, one {# 空格} other {# 空格}}"
 msgstr "{spaces, plural, one {# space} other {# spaces}}"
 
@@ -495,7 +498,7 @@ msgstr "{square}, {description}"
 msgid "{square}，{description}，可走位置"
 msgstr "{square}, {description}, legal destination"
 
-#: src/features/formatter/use-formatter.ts:187
+#: src/features/formatter/use-formatter.ts:202
 msgid "{statusLanguage} 格式有效"
 msgstr "Valid {statusLanguage}"
 
@@ -761,9 +764,9 @@ msgid "Chat Completions"
 msgstr "Chat Completions"
 
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:382
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:275
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:449
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:456
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:273
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:447
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:454
 msgid "CPU"
 msgstr "CPU"
 
@@ -787,6 +790,10 @@ msgstr "IP address"
 #: src/features/games/engine/online/OnlineLobby.tsx:330
 msgid "IP:端口 直连"
 msgstr "IP:port direct"
+
+#: src/features/crypto/use-crypto.ts:112
+msgid "JWT 格式无效，无法解析"
+msgstr "Invalid JWT format"
 
 #: src/features/mcp/McpCredentialsTable.tsx:77
 msgid "MCP 客户端授权列表"
@@ -821,7 +828,7 @@ msgstr "MCP connection failed. Check the port and execution log."
 msgid "MCP 端口、授权名称或模块权限无效"
 msgstr "Invalid MCP port, authorization name, or module permissions."
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:120
+#: src/features/media-compress/video/VideoCompressPanel.tsx:129
 msgid "MP4 · MOV · M4V，文件不会上传"
 msgstr "MP4 · MOV · M4V — files stay on device"
 
@@ -829,15 +836,15 @@ msgstr "MP4 · MOV · M4V — files stay on device"
 msgid "PID"
 msgstr "PID"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:89
+#: src/features/media-compress/image/ImageCompressPanel.tsx:88
 msgid "PNG · JPG · WebP"
 msgstr "PNG · JPG · WebP"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:103
+#: src/features/media-compress/resize/ImageResizePanel.tsx:107
 msgid "PNG · JPG · WebP，保持原格式输出"
 msgstr "PNG · JPG · WebP — keeps source format"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:160
+#: src/features/media-compress/image/ImageCompressPanel.tsx:183
 msgid "PNG 为无损格式，压缩程度影响有限"
 msgstr "PNG is lossless; quality has limited effect"
 
@@ -930,7 +937,11 @@ msgstr "Tauri version"
 msgid "Top 进程"
 msgstr "Top Processes"
 
-#: src/features/crypto/CryptoTool.tsx:111
+#: src/features/crypto/CryptoTool.tsx:248
+msgid "URL 安全"
+msgstr "URL-safe"
+
+#: src/features/crypto/CryptoTool.tsx:246
 msgid "URL 安全字符（-_ 替代 +/）"
 msgstr "URL-safe (-_ instead of +/)"
 
@@ -957,7 +968,7 @@ msgstr "A draw may be claimed after threefold repetition or fifty moves by each 
 msgid "三维魔方。拖拽面片转层，拖拽空白旋转视角，滚轮缩放。键盘 R、L、U、D、F、B 转面，Shift 反向，方向键旋转视角。"
 msgstr "3D cube. Drag a tile to turn a layer, drag empty space to orbit, and scroll to zoom. R, L, U, D, F, B turn faces; Shift reverses direction. Arrow keys orbit."
 
-#: src/features/formatter/use-formatter.ts:58
+#: src/features/formatter/use-formatter.ts:60
 msgid "上一个"
 msgstr "Previous"
 
@@ -986,8 +997,8 @@ msgid "上个月"
 msgstr "Previous month"
 
 #. 传输图标的无障碍名称，表示上传方向
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:370
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:499
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:368
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:497
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:294
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:295
 #: src/features/transfers/TransferStatusIcon.tsx:13
@@ -1087,7 +1098,7 @@ msgstr "Parent Directory"
 msgid "上面 U"
 msgstr "Up U"
 
-#: src/features/formatter/use-formatter.ts:57
+#: src/features/formatter/use-formatter.ts:59
 msgid "下一个"
 msgstr "Next"
 
@@ -1123,11 +1134,11 @@ msgstr "Move down"
 
 #. 传输图标的无障碍名称，表示下载方向
 #. 将歌曲下载到应用内
-#: src/features/media-compress/components/CompressResultCard.tsx:81
+#: src/features/media-compress/components/CompressResultCard.tsx:80
 #: src/features/music/TrackActions.tsx:180
 #: src/features/music/use-music-batch.tsx:319
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:361
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:493
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:359
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:491
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:97
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:167
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:168
@@ -1419,7 +1430,7 @@ msgstr "The nine balls are racked in a tight diamond with the 9 on the foot spot
 msgid "二维码已附带确认码，扫码后自动授权"
 msgstr "QR code includes the confirmation code for automatic authorization"
 
-#: src/features/crypto/CryptoTool.tsx:48
+#: src/features/crypto/CryptoTool.tsx:283
 msgid "互换"
 msgstr "Swap"
 
@@ -1460,7 +1471,7 @@ msgstr "Combat"
 msgid "交战只公开进攻方存活、防守方存活或同归于尽，不直接揭示存活敌子的身份。司令阵亡后己方军旗位置公开，终局后才公开剩余身份。"
 msgstr "Combat reveals only whether the attacker survives, the defender survives, or both are removed. A surviving enemy piece keeps its identity hidden. When a Commander is removed, that side’s flag is revealed. All remaining identities are revealed only when the game ends."
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:339
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:337
 msgid "交换 {swapUsed} / {swapTotal}"
 msgstr "Swap {swapUsed} / {swapTotal}"
 
@@ -1477,7 +1488,7 @@ msgid "人机对弈与局域网房间"
 msgstr "Play vs AI or LAN room"
 
 #: src/features/lan-transfer/labels.ts:7
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:74
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:71
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:389
 msgid "仅上传"
 msgstr "Upload Only"
@@ -1565,7 +1576,7 @@ msgstr "Code block"
 msgid "任务"
 msgstr "Tasks"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:205
+#: src/features/lan-transfer/LanTransferActivity.tsx:207
 msgid "任务会立即停止，之后需要重新发起。"
 msgstr "The task stops immediately and must be restarted afterward."
 
@@ -1593,8 +1604,8 @@ msgstr "Deletes existing records in included modules before importing."
 msgid "会话"
 msgstr "Sessions"
 
-#: src/features/agent-sessions/SessionDetail.tsx:167
-#: src/features/agent-sessions/SessionDetail.tsx:168
+#: src/features/agent-sessions/SessionDetail.tsx:161
+#: src/features/agent-sessions/SessionDetail.tsx:162
 msgid "会话信息"
 msgstr "Session info"
 
@@ -1669,7 +1680,7 @@ msgstr "Transfer activity"
 msgid "传输设置、共享目录和信任设备"
 msgstr "Transfer settings, shared folders, and trusted devices"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:158
+#: src/features/lan-transfer/LanTransferActivity.tsx:160
 #: src/features/transfers/TransferProgress.tsx:72
 msgid "传输进度"
 msgstr "Transfer progress"
@@ -1678,7 +1689,7 @@ msgstr "Transfer progress"
 msgid "传输进行中，暂不可修改。"
 msgstr "A transfer is in progress and cannot be changed right now."
 
-#: src/features/agent-sessions/SessionDetail.tsx:191
+#: src/features/agent-sessions/SessionDetail.tsx:185
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:123
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:92
 msgid "位置"
@@ -1870,7 +1881,8 @@ msgstr "Keep"
 msgid "保留任务"
 msgstr "Keep task"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:211
+#: src/features/media-compress/video/VideoCompressPanel.tsx:232
+#: src/features/media-compress/video/VideoCompressPanel.tsx:246
 msgid "保留音频"
 msgstr "Keep audio"
 
@@ -1976,7 +1988,7 @@ msgstr "Stop preview"
 msgid "像素字体"
 msgstr "Pixel font"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:85
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:79
 msgid "允许"
 msgstr "Allow"
 
@@ -2026,7 +2038,7 @@ msgstr "Reveal first"
 msgid "全台手中球"
 msgstr "Ball in hand anywhere"
 
-#: src/features/formatter/use-formatter.ts:61
+#: src/features/formatter/use-formatter.ts:63
 msgid "全字匹配"
 msgstr "By word"
 
@@ -2067,10 +2079,10 @@ msgstr "Solids"
 msgid "全选"
 msgstr "Select all"
 
-#: src/features/formatter/use-formatter.ts:59
+#: src/features/formatter/use-formatter.ts:61
 #: src/features/poetry/components/SearchBar.tsx:39
 #: src/features/poetry/LibraryPage.tsx:209
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:423
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:421
 #: src/features/ssh-sftp/components/Sidebar.tsx:210
 #: src/features/vault/VaultTool.tsx:190
 msgid "全部"
@@ -2118,7 +2130,7 @@ msgstr "All dates"
 msgid "全部时间"
 msgstr "All Time"
 
-#: src/features/formatter/use-formatter.ts:64
+#: src/features/formatter/use-formatter.ts:66
 msgid "全部替换"
 msgstr "Replace all"
 
@@ -2222,14 +2234,14 @@ msgid "关闭"
 msgstr "Close"
 
 #. Button that closes the CodeMirror search panel
-#: src/features/formatter/use-formatter.ts:65
+#: src/features/formatter/use-formatter.ts:67
 #: src/features/poetry/components/SearchBar.tsx:156
 msgctxt "action"
 msgid "关闭"
 msgstr "Close"
 
 #. Option that turns automatic monitor refresh off
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:208
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:205
 msgctxt "state"
 msgid "关闭"
 msgstr "Off"
@@ -2238,7 +2250,7 @@ msgstr "Off"
 msgid "关闭其他连接"
 msgstr "Close other connections"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:219
+#: src/features/media-compress/video/VideoCompressPanel.tsx:239
 msgid "关闭可进一步减小体积"
 msgstr "Turn off to further reduce size"
 
@@ -2301,17 +2313,17 @@ msgid "其他结束原因"
 msgstr "Other ending"
 
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:389
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:314
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:464
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:473
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:312
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:462
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:471
 msgid "内存"
 msgstr "Memory"
 
-#: src/features/formatter/use-formatter.ts:47
+#: src/features/formatter/use-formatter.ts:49
 msgid "内容不是有效的 {languageLabel}"
 msgstr "Content is not a valid {languageLabel}"
 
-#: src/features/formatter/use-formatter.ts:170
+#: src/features/formatter/use-formatter.ts:172
 msgid "内容不是有效的转义字符串"
 msgstr "Content is not a valid escaped string"
 
@@ -2324,9 +2336,9 @@ msgstr "Media & Leisure"
 msgid "内容已截断"
 msgstr "Content truncated"
 
-#: src/features/crypto/use-crypto.ts:55
-#: src/features/crypto/use-crypto.ts:64
-#: src/features/crypto/use-crypto.ts:71
+#: src/features/crypto/use-crypto.ts:84
+#: src/features/crypto/use-crypto.ts:93
+#: src/features/crypto/use-crypto.ts:101
 msgid "内容无效，无法解码"
 msgstr "Invalid content, cannot decode"
 
@@ -2353,7 +2365,7 @@ msgstr "You can save up to 5 AI service addresses."
 msgid "最多授权 16 个客户端"
 msgstr "Up to 16 clients can be authorized"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:229
+#: src/features/media-compress/resize/ImageResizePanel.tsx:252
 msgid "最大边长"
 msgstr "Longest side"
 
@@ -2362,7 +2374,7 @@ msgstr "Longest side"
 msgid "最小占用"
 msgstr "Minimum size"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:238
+#: src/features/media-compress/resize/ImageResizePanel.tsx:261
 msgid "最小边长"
 msgstr "Shortest side"
 
@@ -2408,8 +2420,8 @@ msgstr "Highest break {highestBreak}"
 #. MCP 全部模块的新建和编辑权限，不包含删除，复选框与授权表头共用
 #: src/features/mcp/McpCredentialEditor.tsx:69
 #: src/features/mcp/McpCredentialsTable.tsx:91
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:404
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:524
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:402
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:522
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:152
 msgid "写入"
 msgstr "Write"
@@ -2460,7 +2472,7 @@ msgstr "Army"
 #. File transfer execution stage
 #. 日志操作准备阶段的短状态
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:52
-#: src/features/media-compress/image/ImageCompressPanel.tsx:175
+#: src/features/media-compress/image/ImageCompressPanel.tsx:198
 #: src/features/media-compress/video/use-video-compress.ts:196
 #: src/features/transfers/transfer-phase.ts:6
 #: src/features/translation/ModelManager.tsx:65
@@ -2468,7 +2480,7 @@ msgstr "Army"
 msgid "准备中"
 msgstr "Preparing"
 
-#: src/features/media-compress/components/CompressResultCard.tsx:64
+#: src/features/media-compress/components/CompressResultCard.tsx:67
 msgid "减小 {delta}%"
 msgstr "Reduced {delta}%"
 
@@ -2525,6 +2537,11 @@ msgstr "Switch to Dark Mode"
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:97
 msgid "切换到连接"
 msgstr "Switch to connection"
+
+#: src/features/crypto/CryptoTool.tsx:175
+#: src/features/crypto/CryptoTool.tsx:176
+msgid "切换编码与解码"
+msgstr "Toggle encode / decode"
 
 #: src/features/games/magic-cube/MagicCubeGame.tsx:487
 msgid "切换魔方阶数？"
@@ -2800,10 +2817,10 @@ msgstr "Delete this translation?"
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:40
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:41
 #: src/features/lan-transfer/LanHeaderActions.tsx:45
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:119
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:120
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:221
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:222
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:113
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:114
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:219
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:220
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:161
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:144
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:145
@@ -2839,7 +2856,7 @@ msgstr "Refresh status"
 msgid "刷新记录"
 msgstr "Refresh history"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:199
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:197
 msgid "刷新间隔"
 msgstr "Refresh interval"
 
@@ -2866,7 +2883,7 @@ msgstr "Front F"
 msgid "剩余 {eta}"
 msgstr "Remaining {eta}"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:179
+#: src/features/lan-transfer/LanTransferActivity.tsx:181
 msgid "剩余 {taskEtaValue}"
 msgstr "Remaining {taskEtaValue}"
 
@@ -2924,7 +2941,7 @@ msgstr "Encrypted backups are decrypted during import. Their contents cannot be 
 msgid "加密导出"
 msgstr "Encrypt export"
 
-#: src/features/crypto/CryptoTool.tsx:28
+#: src/features/crypto/CryptoTool.tsx:135
 #: src/features/home/entries.tsx:100
 #: src/features/navigation/NavigationRail.desktop.tsx:90
 msgid "加解密"
@@ -2966,7 +2983,7 @@ msgstr "Included"
 msgid "包含 {previewCount} 个数据模块，可在下方核对范围。"
 msgstr "Contains {previewCount} data modules. Review below."
 
-#: src/features/formatter/use-formatter.ts:60
+#: src/features/formatter/use-formatter.ts:62
 msgid "区分大小写"
 msgstr "Match case"
 
@@ -3037,7 +3054,10 @@ msgstr "Uninstall collection"
 msgid "历史摘要"
 msgstr "Saved summary"
 
-#: src/features/formatter/FormatterActions.tsx:68
+#: src/features/formatter/FormatterActions.tsx:59
+#: src/features/formatter/FormatterActions.tsx:60
+#: src/features/formatter/FormatterActions.tsx:66
+#: src/features/formatter/FormatterActions.tsx:119
 msgid "压缩"
 msgstr "Compress"
 
@@ -3082,15 +3102,15 @@ msgstr "Compression canceled"
 msgid "压缩未生成输出数据"
 msgstr "Compression produced no output"
 
-#: src/features/media-compress/components/CompressQualityField.tsx:36
+#: src/features/media-compress/components/CompressQualityField.tsx:44
 msgid "压缩程度"
 msgstr "Compression level"
 
-#: src/features/media-compress/components/CompressResultCard.tsx:55
+#: src/features/media-compress/components/CompressResultCard.tsx:56
 msgid "压缩结果"
 msgstr "Compressed result"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:202
+#: src/features/media-compress/image/ImageCompressPanel.tsx:230
 msgid "压缩结果预览"
 msgstr "Compressed preview"
 
@@ -3099,22 +3119,18 @@ msgstr "Compressed preview"
 msgid "原位重打"
 msgstr "Replay from original position"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:267
-msgid "原图 {metaWidth} × {metaHeight} px"
-msgstr "Original {metaWidth} × {metaHeight} px"
-
-#: src/features/media-compress/image/ImageCompressPanel.tsx:72
-#: src/features/media-compress/resize/ImageResizePanel.tsx:86
+#: src/features/media-compress/image/ImageCompressPanel.tsx:71
+#: src/features/media-compress/resize/ImageResizePanel.tsx:90
 msgid "原图预览"
 msgstr "Original preview"
+
+#: src/features/media-compress/video/VideoCompressPanel.tsx:186
+msgid "原始"
+msgstr "Original"
 
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:179
 msgid "原始值"
 msgstr "Raw value"
-
-#: src/features/media-compress/video/VideoCompressPanel.tsx:181
-msgid "原始分辨率"
-msgstr "Original resolution"
 
 #: src/features/connection-diagnostics/execution-log-stream.ts:111
 msgid "原始响应"
@@ -3283,7 +3299,7 @@ msgstr "Send request"
 msgid "取消"
 msgstr "Cancel"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:203
+#: src/features/lan-transfer/LanTransferActivity.tsx:205
 msgid "取消“{pendingName}”的传输？"
 msgstr "Cancel the transfer of “{pendingName}”?"
 
@@ -3304,10 +3320,10 @@ msgstr "Cancel download ({downloadPercent}%)"
 
 #. Confirm discarding temporary transfer progress
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/lan-transfer/LanTransferActivity.tsx:140
-#: src/features/lan-transfer/LanTransferActivity.tsx:141
-#: src/features/lan-transfer/LanTransferActivity.tsx:200
-#: src/features/lan-transfer/LanTransferActivity.tsx:209
+#: src/features/lan-transfer/LanTransferActivity.tsx:142
+#: src/features/lan-transfer/LanTransferActivity.tsx:143
+#: src/features/lan-transfer/LanTransferActivity.tsx:202
+#: src/features/lan-transfer/LanTransferActivity.tsx:211
 #: src/features/logs/log-labels.ts:66
 #: src/features/transfers/TransferControls.tsx:162
 msgid "取消传输"
@@ -3410,7 +3426,7 @@ msgid "只能在桌面应用中检查更新"
 msgstr "Updates can only be checked in the desktop app"
 
 #: src/features/lan-transfer/labels.ts:6
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:68
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:65
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:383
 msgid "只读"
 msgstr "Read Only"
@@ -3663,7 +3679,7 @@ msgstr "Reveal second"
 msgid "后面 B"
 msgstr "Back B"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:425
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:423
 msgid "吞吐"
 msgstr "I/O"
 
@@ -3803,19 +3819,19 @@ msgstr "Go"
 msgid "固定位置"
 msgstr "Fixed position"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:40
+#: src/features/media-compress/resize/ResizeControls.tsx:39
 msgid "固定最大边"
 msgstr "Fixed longest side"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:42
+#: src/features/media-compress/resize/ResizeControls.tsx:41
 msgid "固定最小边"
 msgstr "Fixed shortest side"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:36
+#: src/features/media-compress/resize/ResizeControls.tsx:35
 msgid "固定宽度"
 msgstr "Fixed width"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:34
+#: src/features/media-compress/resize/ResizeControls.tsx:33
 msgid "固定尺寸"
 msgstr "Exact size"
 
@@ -3824,7 +3840,7 @@ msgstr "Exact size"
 msgid "固定显示"
 msgstr "Pin translation popup"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:38
+#: src/features/media-compress/resize/ResizeControls.tsx:37
 msgid "固定高度"
 msgstr "Fixed height"
 
@@ -3852,8 +3868,8 @@ msgstr "Image unavailable or unsupported format"
 msgid "图片单边超过 8192 像素限制，请先缩小后再添加"
 msgstr "The image exceeds the 8192 pixel edge limit. Resize it before adding it."
 
-#: src/features/media-compress/components/CompressModeTabs.tsx:36
-#: src/features/media-compress/video/VideoCompressPanel.tsx:83
+#: src/features/media-compress/components/CompressModeTabs.tsx:34
+#: src/features/media-compress/video/VideoCompressPanel.tsx:89
 msgid "图片压缩"
 msgstr "Image Compress"
 
@@ -3881,8 +3897,8 @@ msgstr "The image is damaged or cannot be processed. Please choose another image
 msgid "图片操作失败"
 msgstr "Image action failed"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:82
-#: src/features/media-compress/resize/ImageResizePanel.tsx:96
+#: src/features/media-compress/image/ImageCompressPanel.tsx:81
+#: src/features/media-compress/resize/ImageResizePanel.tsx:100
 msgid "图片文件"
 msgstr "Image files"
 
@@ -3911,7 +3927,7 @@ msgstr "Choose a local private key file below to import"
 msgid "在全台合法位置摆放母球，由 {player} 击球。"
 msgstr "Place the cue ball anywhere legal on the table. Next shot: {player}."
 
-#: src/features/agent-sessions/SessionDetail.tsx:381
+#: src/features/agent-sessions/SessionDetail.tsx:375
 msgid "在左侧列表选择任意会话以浏览对话记录"
 msgstr "Select any session on the left to read the conversation"
 
@@ -3989,6 +4005,11 @@ msgctxt "棋面简称"
 msgid "地雷"
 msgstr "Mine"
 
+#: src/features/media-compress/image/ImageCompressPanel.tsx:53
+#: src/features/media-compress/video/VideoCompressPanel.tsx:65
+msgid "均衡"
+msgstr "Balanced"
+
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:86
 msgid "基本信息"
 msgstr "General"
@@ -4007,7 +4028,7 @@ msgstr "Incremental sync (unavailable on this platform)"
 msgid "声明推杆"
 msgstr "Declare push-out"
 
-#: src/features/media-compress/components/MediaProgress.tsx:28
+#: src/features/media-compress/components/MediaProgress.tsx:41
 msgid "处理中"
 msgstr "Processing"
 
@@ -4019,11 +4040,11 @@ msgstr "Processing complete"
 msgid "处理已取消"
 msgstr "Processing cancelled"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:303
+#: src/features/media-compress/resize/ImageResizePanel.tsx:330
 msgid "处理结果"
 msgstr "Result"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:320
+#: src/features/media-compress/resize/ImageResizePanel.tsx:347
 msgid "处理结果预览"
 msgstr "Result preview"
 
@@ -4111,9 +4132,11 @@ msgstr "First note image"
 #: src/components/CopyButton.tsx:54
 #: src/features/agent-sessions/SessionConversation.tsx:233
 #: src/features/agent-sessions/SessionConversation.tsx:234
-#: src/features/agent-sessions/SessionDetail.tsx:66
-#: src/features/agent-sessions/SessionDetail.tsx:67
+#: src/features/agent-sessions/SessionDetail.tsx:60
+#: src/features/agent-sessions/SessionDetail.tsx:61
 #: src/features/connection-diagnostics/ExecutionLogDetails.tsx:56
+#: src/features/crypto/CryptoResults.tsx:44
+#: src/features/crypto/CryptoResults.tsx:45
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:252
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:253
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:235
@@ -4121,10 +4144,14 @@ msgstr "First note image"
 msgid "复制"
 msgstr "Copy"
 
-#: src/features/agent-sessions/SessionDetail.tsx:228
-#: src/features/agent-sessions/SessionDetail.tsx:229
+#: src/features/agent-sessions/SessionDetail.tsx:222
+#: src/features/agent-sessions/SessionDetail.tsx:223
 msgid "复制 session ID"
 msgstr "Copy session ID"
+
+#: src/features/crypto/CryptoTool.tsx:298
+msgid "复制 SHA-256"
+msgstr "Copy SHA-256"
 
 #: src/features/todo/notes/TodoNoteContent.tsx:53
 msgid "复制代码"
@@ -4192,7 +4219,7 @@ msgstr "Copy environment info"
 msgid "复制确认码"
 msgstr "Copy confirmation code"
 
-#: src/features/crypto/CryptoTool.tsx:56
+#: src/features/crypto/CryptoTool.tsx:298
 #: src/features/translation/TranslationTool.tsx:302
 msgid "复制结果"
 msgstr "Copy result"
@@ -4259,6 +4286,10 @@ msgstr "Select"
 msgid "多阶三维魔方自由转动"
 msgstr "Interactive 3D cube puzzle"
 
+#: src/features/crypto/CryptoTool.tsx:258
+msgid "大写"
+msgstr "Uppercase"
+
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:90
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:231
 msgid "大小"
@@ -4291,12 +4322,12 @@ msgid "如果相关任务仍在运行，请先完成任务后再清理。"
 msgstr "Finish any related tasks before clearing this data."
 
 #: src/features/home/entries.tsx:113
-#: src/features/media-compress/MediaCompressTool.tsx:46
+#: src/features/media-compress/MediaCompressTool.tsx:67
 #: src/features/navigation/NavigationRail.desktop.tsx:91
 msgid "媒体处理"
 msgstr "Media Tools"
 
-#: src/features/media-compress/components/CompressModeTabs.tsx:27
+#: src/features/media-compress/components/CompressModeTabs.tsx:26
 msgid "媒体处理模式"
 msgstr "Media processing mode"
 
@@ -4363,7 +4394,7 @@ msgstr "Install annotation library"
 
 #. Status of a successfully completed transfer
 #: src/features/lan-transfer/LanTransferActivity.tsx:31
-#: src/features/media-compress/image/ImageCompressPanel.tsx:175
+#: src/features/media-compress/image/ImageCompressPanel.tsx:198
 #: src/features/media-compress/video/use-video-compress.ts:191
 #: src/features/music/use-music-batch.tsx:404
 #: src/features/transfers/transfer-phase.ts:60
@@ -4390,7 +4421,7 @@ msgstr "Complete a sliding puzzle to see your results here."
 msgid "完成时间"
 msgstr "Completed at"
 
-#: src/features/agent-sessions/SessionDetail.tsx:193
+#: src/features/agent-sessions/SessionDetail.tsx:187
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:97
 msgid "完整路径"
 msgstr "Full Path"
@@ -4400,19 +4431,23 @@ msgstr "Full Path"
 msgid "定位到当前播放"
 msgstr "Scroll to current song"
 
+#: src/features/formatter/FormatterTool.tsx:115
+msgid "定位错误"
+msgstr "Jump to error"
+
 #. 音乐睡眠定时器菜单入口
 #: src/features/music/SleepTimerButton.tsx:125
 #: src/features/music/SleepTimerButton.tsx:179
 msgid "定时停止"
 msgstr "Sleep timer"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:418
+#: src/features/crypto/CryptoResults.tsx:66
+msgid "实时计算 SHA-256、SHA-512、SHA-384 与 SHA-1 摘要"
+msgstr "Compute SHA-256, SHA-512, SHA-384, and SHA-1 digests live"
+
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:416
 msgid "实时趋势"
 msgstr "Live trends"
-
-#: src/features/crypto/CryptoTool.tsx:169
-msgid "实时转换就绪"
-msgstr "Live transform ready"
 
 #: src/features/connection-diagnostics/execution-log-stream.ts:164
 msgid "实际执行命令"
@@ -4426,12 +4461,12 @@ msgstr "Actual request"
 msgid "客户端授权"
 msgstr "Client permissions"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:211
+#: src/features/media-compress/resize/ImageResizePanel.tsx:234
 msgid "宽度"
 msgstr "Width"
 
 #. 固定宽高与原图比例不同时的后果
-#: src/features/media-compress/resize/ImageResizePanel.tsx:248
+#: src/features/media-compress/resize/ImageResizePanel.tsx:271
 msgid "宽高比例不同会拉伸变形"
 msgstr "A different aspect ratio stretches the image."
 
@@ -4589,7 +4624,7 @@ msgstr "The other player did not respond in time. The game has ended."
 msgid "对话图片"
 msgstr "Conversation image"
 
-#: src/features/agent-sessions/SessionDetail.tsx:292
+#: src/features/agent-sessions/SessionDetail.tsx:286
 msgid "对话正文已加密"
 msgstr "Conversation text is encrypted"
 
@@ -4837,7 +4872,7 @@ msgstr "Removes {count} selected history items. Favorites, playlists, and downlo
 msgid "将移除此队列条目，正在播放的条目移除后会切换到下一首。"
 msgstr "This song will be removed from the queue. If it is playing, playback will move to the next song."
 
-#: src/features/crypto/CryptoTool.tsx:45
+#: src/features/crypto/CryptoTool.tsx:284
 msgid "将结果写回输入并切换模式"
 msgstr "Write result back to input and switch mode"
 
@@ -4886,7 +4921,7 @@ msgstr "AI service is not configured"
 msgid "就绪"
 msgstr "Ready"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:177
+#: src/features/media-compress/resize/ImageResizePanel.tsx:200
 msgid "尺寸模式"
 msgstr "Size mode"
 
@@ -4942,7 +4977,7 @@ msgstr "LAN service"
 msgid "局域网联机"
 msgstr "LAN multiplayer"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:71
+#: src/features/lan-transfer/LanTransferActivity.tsx:72
 msgid "局域网设备的上传与下载进度会实时显示在这里"
 msgstr "Uploads and downloads from LAN devices appear here in real time"
 
@@ -5077,7 +5112,7 @@ msgid "已从播放缓存保存到已下载"
 msgstr "Saved from playback cache to downloads"
 
 #. 待办新增或编辑保存成功的提示
-#: src/features/media-compress/components/CompressResultCard.tsx:43
+#: src/features/media-compress/components/CompressResultCard.tsx:42
 #: src/features/poetry/hooks/use-poetry-translations.ts:178
 #: src/features/todo/hooks/use-todo.ts:111
 #: src/features/vault/use-vault.ts:98
@@ -5297,7 +5332,7 @@ msgstr "Started downloading {total} songs"
 msgid "已开始调整歌曲顺序"
 msgstr "Reordering songs"
 
-#: src/features/agent-sessions/SessionDetail.tsx:221
+#: src/features/agent-sessions/SessionDetail.tsx:215
 #: src/features/agent-sessions/SessionFilters.tsx:157
 #: src/features/agent-sessions/SessionResults.tsx:114
 msgid "已归档"
@@ -5366,7 +5401,7 @@ msgstr "Created playlist and added song"
 msgid "已是最新版本"
 msgstr "You're up to date"
 
-#: src/features/agent-sessions/SessionDetail.tsx:313
+#: src/features/agent-sessions/SessionDetail.tsx:307
 msgid "已显示命中的工具、思考或系统记录。"
 msgstr "Matching tool, reasoning, or system records are shown."
 
@@ -5378,12 +5413,12 @@ msgid "已暂停"
 msgstr "Paused"
 
 #. $ 由 CodeMirror 替换为匹配数量，须保留。
-#: src/features/formatter/use-formatter.ts:72
+#: src/features/formatter/use-formatter.ts:74
 msgid "已替换 $ 处匹配"
 msgstr "replaced $ matches"
 
 #. $ 由 CodeMirror 替换为行号，须保留。
-#: src/features/formatter/use-formatter.ts:76
+#: src/features/formatter/use-formatter.ts:78
 msgid "已替换第 $ 行的匹配"
 msgstr "replaced match on line $"
 
@@ -5440,6 +5475,10 @@ msgstr "Finished"
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:177
 msgid "已解压到 {outName}"
 msgstr "Extracted to {outName}"
+
+#: src/features/crypto/CryptoResults.tsx:138
+msgid "已过期"
+msgstr "Expired"
 
 #: src/features/games/magic-cube/MagicCubeGame.tsx:311
 msgid "已还原"
@@ -5599,8 +5638,8 @@ msgstr "On"
 msgid "开启后在侧栏与首页显示小游戏，并可单独控制每款游戏"
 msgstr "Show Games in sidebar and home, and manage individual games"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:179
-#: src/features/media-compress/video/VideoCompressPanel.tsx:245
+#: src/features/media-compress/image/ImageCompressPanel.tsx:207
+#: src/features/media-compress/video/VideoCompressPanel.tsx:275
 msgid "开始压缩"
 msgstr "Start compression"
 
@@ -5608,7 +5647,7 @@ msgstr "Start compression"
 msgid "开始同步"
 msgstr "Start sync"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:284
+#: src/features/media-compress/resize/ImageResizePanel.tsx:311
 msgid "开始处理"
 msgstr "Start"
 
@@ -5684,7 +5723,7 @@ msgstr "Current"
 msgid "当前 AI 服务地址已变更，请重新打开模型菜单"
 msgstr "The current AI service address has changed. Reopen the model menu."
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:217
+#: src/features/media-compress/video/VideoCompressPanel.tsx:237
 msgid "当前 WebView 不支持音频转码"
 msgstr "Audio transcoding is not supported in this WebView"
 
@@ -5717,7 +5756,7 @@ msgstr "No visible modules in this category"
 msgid "当前列表中未找到这条记录"
 msgstr "This record was not found in the current list"
 
-#: src/features/formatter/use-formatter.ts:70
+#: src/features/formatter/use-formatter.ts:72
 msgid "当前匹配"
 msgstr "Current match"
 
@@ -5767,7 +5806,7 @@ msgstr "This action could not be completed. Restore the game or start again."
 msgid "当前日志文件和活动日志会被移除，正在运行的任务不受影响。"
 msgstr "Current log files and activity logs will be removed. Running tasks are not affected."
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:251
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:249
 msgid "当前显示上次采样"
 msgstr "Showing the previous sample"
 
@@ -5828,7 +5867,7 @@ msgid "当前环境不支持导出 AVIF，请改用 WebP 或 JPG"
 msgstr "AVIF export is unavailable. Use WebP or JPG instead."
 
 #. WebView 缺少视频编码能力
-#: src/features/media-compress/video/VideoCompressPanel.tsx:77
+#: src/features/media-compress/video/VideoCompressPanel.tsx:78
 msgid "当前环境缺少视频编码能力。"
 msgstr "This environment lacks video encoding support."
 
@@ -5853,7 +5892,7 @@ msgstr "This session is missing from the index. Refresh and try again."
 msgid "当前设备不支持全屏播放"
 msgstr "Fullscreen playback is unavailable on this device"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:74
+#: src/features/media-compress/video/VideoCompressPanel.tsx:76
 msgid "当前设备不支持视频压缩"
 msgstr "Video compression is unavailable on this device"
 
@@ -5925,8 +5964,8 @@ msgstr "Task details"
 msgid "待处理"
 msgstr "Pending"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:103
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:110
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:97
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:104
 msgid "待授权请求"
 msgstr "Pending Authorization Requests"
 
@@ -6104,7 +6143,7 @@ msgstr "Room code"
 msgid "房间码（可选）"
 msgstr "Room code (optional)"
 
-#: src/features/formatter/use-formatter.ts:71
+#: src/features/formatter/use-formatter.ts:73
 msgid "所在行"
 msgstr "on line"
 
@@ -6284,8 +6323,8 @@ msgstr "Draw"
 msgid "拒绝"
 msgstr "Decline"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:154
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:155
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:148
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:149
 msgid "拒绝访问"
 msgstr "Deny access"
 
@@ -6315,7 +6354,7 @@ msgstr "Drag to reorder"
 msgid "拖拽彩色面片转动一层，松手后吸附到位；小幅拖动不会走步。拖拽空白旋转视角，滚轮或双指捏合缩放。「观察模式」下也可以拖拽魔方旋转视角。"
 msgstr "Drag a colored tile to turn a layer. It snaps into place when released; a small drag does not make a move. Drag empty space to orbit and scroll or pinch to zoom. In Observe mode, dragging the cube also orbits the view."
 
-#: src/features/media-compress/components/CompressDropzone.tsx:234
+#: src/features/media-compress/components/CompressDropzone.tsx:243
 msgid "拖放文件到此处或选择文件"
 msgstr "Drop a file here or choose a file"
 
@@ -6340,7 +6379,7 @@ msgstr "Tasks with categories & priorities"
 msgid "按合集筛选"
 msgstr "Filter by collection"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:80
+#: src/features/media-compress/resize/ResizeControls.tsx:81
 msgid "按尺寸"
 msgstr "By size"
 
@@ -6357,7 +6396,7 @@ msgstr "By month"
 msgid "按模块分组的 MCP 工具目录"
 msgstr "MCP tool catalog grouped by module"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:77
+#: src/features/media-compress/resize/ResizeControls.tsx:74
 msgid "按比例"
 msgstr "By ratio"
 
@@ -6516,7 +6555,9 @@ msgstr "Propose re-rack"
 msgid "插入图片"
 msgstr "Insert image"
 
-#: src/features/formatter/FormatterActions.tsx:109
+#: src/features/formatter/FormatterActions.tsx:73
+#: src/features/formatter/FormatterActions.tsx:74
+#: src/features/formatter/FormatterActions.tsx:167
 #: src/features/music/MusicSearch.tsx:65
 #: src/features/vault/VaultTool.tsx:150
 msgid "搜索"
@@ -6806,7 +6847,7 @@ msgstr "Hide mini player"
 msgid "改为自动选择"
 msgstr "Use Automatic Selection"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:170
+#: src/features/media-compress/resize/ImageResizePanel.tsx:193
 #: src/features/preview/ImagePreview.tsx:118
 msgid "放大"
 msgstr "Larger"
@@ -7102,7 +7143,7 @@ msgstr "Invalid IP address: {ip}"
 msgid "无权限"
 msgstr "No access"
 
-#: src/features/agent-sessions/SessionDetail.tsx:160
+#: src/features/agent-sessions/SessionDetail.tsx:154
 #: src/features/agent-sessions/SessionResults.tsx:125
 msgid "无标题会话"
 msgstr "Untitled session"
@@ -7257,6 +7298,11 @@ msgstr "Time"
 msgid "时间记录"
 msgstr "Timestamps"
 
+#: src/features/crypto/CryptoTool.tsx:156
+#: src/features/crypto/CryptoTool.tsx:235
+msgid "明文"
+msgstr "Plaintext"
+
 #: src/features/games/engine/online/OnlineLobby.tsx:230
 #: src/features/games/engine/online/OnlineLobby.tsx:347
 msgid "昵称"
@@ -7357,7 +7403,7 @@ msgstr "No shared folders"
 msgid "暂无发现设备"
 msgstr "No discovered devices"
 
-#: src/features/agent-sessions/SessionDetail.tsx:321
+#: src/features/agent-sessions/SessionDetail.tsx:315
 msgid "暂无可读记录"
 msgstr "No readable records"
 
@@ -7505,8 +7551,8 @@ msgid "更多批量操作"
 msgstr "More batch actions"
 
 #: src/features/ai-configuration/RowActions.mobile.tsx:35
-#: src/features/formatter/FormatterActions.tsx:47
-#: src/features/formatter/FormatterActions.tsx:48
+#: src/features/formatter/FormatterActions.tsx:96
+#: src/features/formatter/FormatterActions.tsx:97
 #: src/features/games/engine/GameActionsMenu.tsx:43
 #: src/features/lan-transfer/LanHeaderActions.tsx:96
 msgid "更多操作"
@@ -7521,11 +7567,11 @@ msgstr "More file actions"
 msgid "更多菜单可以翻转棋盘，翻转只改变显示方向，不影响走棋。游戏信息里可以切换立体视角与正上方俯视。"
 msgstr "The more menu flips the board, which only changes the display and never the moves. Game information switches between the 3D view and top-down."
 
-#: src/features/media-compress/components/CompressQualityField.tsx:57
+#: src/features/media-compress/components/CompressQualityField.tsx:86
 msgid "更小"
 msgstr "Smaller"
 
-#: src/features/media-compress/components/CompressDropzone.tsx:210
+#: src/features/media-compress/components/CompressDropzone.tsx:207
 msgid "更换"
 msgstr "Replace"
 
@@ -7604,11 +7650,11 @@ msgstr "Update incomplete"
 msgid "替代项"
 msgstr "Replacement"
 
-#: src/features/formatter/use-formatter.ts:63
+#: src/features/formatter/use-formatter.ts:65
 msgid "替换"
 msgstr "Replace"
 
-#: src/features/formatter/use-formatter.ts:56
+#: src/features/formatter/use-formatter.ts:58
 msgid "替换为"
 msgstr "Replace with"
 
@@ -7617,6 +7663,10 @@ msgstr "Replace with"
 #: src/features/agent-sessions/SessionDateFilter.tsx:110
 msgid "月份"
 msgstr "Month"
+
+#: src/features/crypto/CryptoResults.tsx:138
+msgid "有效期内"
+msgstr "Active"
 
 #: src/features/games/magic-cube/MagicCubeGame.tsx:325
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:220
@@ -7900,6 +7950,10 @@ msgstr "The local destination is a folder and cannot be overwritten"
 msgid "本地解压中"
 msgstr "Extracting locally"
 
+#: src/features/crypto/CryptoResults.tsx:111
+msgid "本地解析 Header、Payload 与时间声明，不发送网络请求"
+msgstr "Decode Header, Payload, and time claims locally without network calls"
+
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:43
 msgid "本局将结束，对手获胜并保存当前比分。"
 msgstr "This frame will end; the opponent wins and the current score is saved."
@@ -7988,9 +8042,14 @@ msgstr "Spin"
 msgid "来源"
 msgstr "Source"
 
-#: src/features/agent-sessions/SessionDetail.tsx:241
+#: src/features/agent-sessions/SessionDetail.tsx:235
 msgid "来源未记录 session ID"
 msgstr "The source did not record a session ID."
+
+#: src/features/media-compress/image/ImageCompressPanel.tsx:52
+#: src/features/media-compress/video/VideoCompressPanel.tsx:64
+msgid "极限"
+msgstr "Compact"
 
 #: src/features/about/use-about.ts:230
 msgid "构建日期"
@@ -8000,7 +8059,7 @@ msgstr "Build date"
 msgid "构建编号"
 msgstr "Build number"
 
-#: src/features/formatter/use-formatter.ts:55
+#: src/features/formatter/use-formatter.ts:57
 msgid "查找"
 msgstr "Find"
 
@@ -8037,7 +8096,7 @@ msgid "查看原因"
 msgstr "View details"
 
 #. 关闭只看对话，展示此加密会话中可读的工具和记忆
-#: src/features/agent-sessions/SessionDetail.tsx:301
+#: src/features/agent-sessions/SessionDetail.tsx:295
 msgid "查看可读记录"
 msgstr "View readable records"
 
@@ -8144,7 +8203,7 @@ msgstr "Title, URL, username, password, category, notes"
 msgid "标题栏可以「停一手」。双方连续各停一手即结束并立即数子；停手会清除劫的禁着点，也不写入局面历史。落子后连停计数从头开始。"
 msgstr "The title bar has Pass. Two consecutive passes end the game and score immediately; a pass clears the ko point and is not written to the position history, and playing a stone resets the pass count."
 
-#: src/features/formatter/FormatterActions.tsx:74
+#: src/features/formatter/FormatterActions.tsx:126
 msgid "校验"
 msgstr "Validate"
 
@@ -8157,14 +8216,14 @@ msgstr "Verifying"
 msgid "核实保存结果"
 msgstr "Verify save result"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:267
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:265
 msgid "核心指标"
 msgstr "Key metrics"
 
-#: src/features/formatter/FormatterActions.tsx:31
-#: src/features/formatter/FormatterActions.tsx:32
-#: src/features/formatter/FormatterActions.tsx:38
-#: src/features/formatter/FormatterTool.tsx:95
+#: src/features/formatter/FormatterActions.tsx:44
+#: src/features/formatter/FormatterActions.tsx:45
+#: src/features/formatter/FormatterActions.tsx:51
+#: src/features/formatter/FormatterTool.tsx:98
 #: src/features/home/entries.tsx:123
 #: src/features/navigation/NavigationRail.desktop.tsx:92
 msgid "格式化"
@@ -8174,8 +8233,8 @@ msgstr "Formatter"
 msgid "格式化、校验与整理文本"
 msgstr "Format, validate & inspect text"
 
-#: src/features/formatter/FormatterTool.tsx:188
-#: src/features/formatter/FormatterTool.tsx:195
+#: src/features/formatter/FormatterTool.tsx:135
+#: src/features/formatter/FormatterTool.tsx:142
 msgid "格式化内容编辑器"
 msgstr "Formatter content editor"
 
@@ -8315,7 +8374,7 @@ msgstr "Workbench Overview"
 msgid "模块"
 msgstr "Module"
 
-#: src/features/agent-sessions/SessionDetail.tsx:182
+#: src/features/agent-sessions/SessionDetail.tsx:176
 #: src/features/ai-configuration/AiEditorDialog.tsx:256
 #: src/features/ai-configuration/ProviderDetails.tsx:93
 #: src/features/translation/TranslationSettings.tsx:138
@@ -8345,10 +8404,6 @@ msgstr "Model display names must not exceed 80 characters or contain control cha
 #: src/lib/errors/messages.ts:230
 msgid "模型校验失败，请移除未完成的下载后重试"
 msgstr "Model verification failed. Remove the incomplete download and try again."
-
-#: src/features/crypto/CryptoTool.tsx:84
-msgid "模式"
-msgstr "Mode"
 
 #: src/features/games/gomoku/GomokuHelp.tsx:21
 msgid "横、竖或斜向连成五子即获胜。超过五子的长连同样算胜，本应用不设三三、四四或长连禁手。"
@@ -8388,7 +8443,7 @@ msgstr "Song actions"
 msgid "正上方俯视"
 msgstr "Top view"
 
-#: src/features/formatter/use-formatter.ts:62
+#: src/features/formatter/use-formatter.ts:64
 msgid "正则"
 msgstr "Regexp"
 
@@ -8464,7 +8519,7 @@ msgstr "Refreshing..."
 msgid "正在加载"
 msgstr "Loading"
 
-#: src/features/media-compress/MediaCompressTool.tsx:68
+#: src/features/media-compress/MediaCompressTool.tsx:81
 msgid "正在加载处理工具…"
 msgstr "Loading media tool…"
 
@@ -8505,7 +8560,7 @@ msgstr "Syncing game…"
 msgid "正在启动"
 msgstr "Starting"
 
-#: src/features/media-compress/components/MediaProgress.tsx:24
+#: src/features/media-compress/components/MediaProgress.tsx:26
 msgid "正在处理"
 msgstr "Processing"
 
@@ -8673,7 +8728,7 @@ msgstr "Loading notes…"
 msgid "正在读取对局存档…"
 msgstr "Reading saved game…"
 
-#: src/features/agent-sessions/SessionDetail.tsx:283
+#: src/features/agent-sessions/SessionDetail.tsx:277
 msgid "正在读取对话"
 msgstr "Reading conversation"
 
@@ -8736,7 +8791,7 @@ msgstr "Only a summary is available for this operation."
 msgid "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgstr "This will delete the save for this game. You will not be able to continue the previous match."
 
-#: src/features/agent-sessions/SessionDetail.tsx:293
+#: src/features/agent-sessions/SessionDetail.tsx:287
 msgid "此来源的用户与助手正文无法读取。"
 msgstr "User and assistant text cannot be read from this source."
 
@@ -9055,7 +9110,7 @@ msgstr "Add model"
 msgid "添加第一台 SSH 主机，即可打开终端、管理文件与监控系统"
 msgstr "Add your first SSH host to use Terminal, SFTP, and System Monitor"
 
-#: src/features/formatter/FormatterActions.tsx:92
+#: src/features/formatter/FormatterActions.tsx:147
 msgid "添加转义"
 msgstr "Escape"
 
@@ -9102,9 +9157,10 @@ msgstr "Clear music playback cache?"
 #. 确认清空当前运行期日志的按钮
 #: src/features/about/AboutPanel.tsx:254
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:192
-#: src/features/crypto/CryptoTool.tsx:38
-#: src/features/formatter/FormatterActions.tsx:115
-#: src/features/media-compress/components/CompressDropzone.tsx:222
+#: src/features/crypto/CryptoTool.tsx:201
+#: src/features/crypto/CryptoTool.tsx:202
+#: src/features/formatter/FormatterActions.tsx:174
+#: src/features/media-compress/components/CompressDropzone.tsx:218
 #: src/features/poetry/components/SearchBar.tsx:149
 #: src/features/translation/TranslationTool.tsx:246
 msgid "清空"
@@ -9263,7 +9319,7 @@ msgstr "The game room connection has ended. Please rejoin."
 msgid "游戏音量"
 msgstr "Game volume"
 
-#: src/features/media-compress/components/CompressDropzone.tsx:195
+#: src/features/media-compress/components/CompressDropzone.tsx:198
 msgid "源文件"
 msgstr "Source file"
 
@@ -9271,7 +9327,7 @@ msgstr "Source file"
 msgid "源注释"
 msgstr "Source notes"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:215
+#: src/features/media-compress/video/VideoCompressPanel.tsx:235
 msgid "源视频没有音轨"
 msgstr "Source video has no audio track"
 
@@ -9517,7 +9573,7 @@ msgstr "Press Tab to enter the board, arrow keys to move focus, and Enter or Spa
 msgid "用户"
 msgstr "User"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:300
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:298
 msgid "用户 {cpuUserPct} · 系统 {cpuSysPct}"
 msgstr "User {cpuUserPct} · Sys {cpuSysPct}"
 
@@ -9525,7 +9581,7 @@ msgstr "User {cpuUserPct} · Sys {cpuSysPct}"
 msgid "用户名"
 msgstr "Username"
 
-#: src/features/agent-sessions/SessionDetail.tsx:196
+#: src/features/agent-sessions/SessionDetail.tsx:190
 msgid "用户和助手正文已加密，仅能读取工具与记忆。"
 msgstr "User and assistant text is encrypted. Only tools and memories can be read."
 
@@ -9721,11 +9777,11 @@ msgstr "Directory actions"
 msgid "目标"
 msgstr "Target"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:232
+#: src/features/media-compress/resize/ImageResizePanel.tsx:255
 msgid "目标最大边长"
 msgstr "Target longest side"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:241
+#: src/features/media-compress/resize/ImageResizePanel.tsx:264
 msgid "目标最小边长"
 msgstr "Target shortest side"
 
@@ -9741,11 +9797,11 @@ msgstr "Extraneous target files: keep"
 msgid "目标多余文件：删除"
 msgstr "Extraneous target files: delete"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:214
+#: src/features/media-compress/resize/ImageResizePanel.tsx:237
 msgid "目标宽度"
 msgstr "Target width"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:291
+#: src/features/media-compress/resize/ImageResizePanel.tsx:318
 #: src/features/media-compress/resize/resize.ts:169
 #: src/features/media-compress/resize/use-image-resize.ts:144
 msgid "目标尺寸需在 1–10000 像素之间"
@@ -9773,7 +9829,7 @@ msgstr "The destination file is being uploaded. Try again later."
 msgid "目标语言"
 msgstr "Target language"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:223
+#: src/features/media-compress/resize/ImageResizePanel.tsx:246
 msgid "目标高度"
 msgstr "Target height"
 
@@ -9893,8 +9949,8 @@ msgstr "Acknowledge warning"
 msgid "确认远端解压结果"
 msgstr "Checking remote extraction"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:383
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:508
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:381
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:506
 msgid "磁盘 I/O"
 msgstr "Disk I/O"
 
@@ -9915,11 +9971,11 @@ msgstr "View and flipping"
 msgid "视频分集"
 msgstr "Video parts"
 
-#: src/features/media-compress/components/CompressModeTabs.tsx:45
+#: src/features/media-compress/components/CompressModeTabs.tsx:43
 msgid "视频压缩"
 msgstr "Video Compress"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:113
+#: src/features/media-compress/video/VideoCompressPanel.tsx:122
 msgid "视频文件"
 msgstr "Video files"
 
@@ -10037,7 +10093,7 @@ msgstr "Remove song"
 msgid "移除草稿图片"
 msgstr "Remove draft image"
 
-#: src/features/formatter/FormatterActions.tsx:98
+#: src/features/formatter/FormatterActions.tsx:154
 msgid "移除转义"
 msgstr "Unescape"
 
@@ -10069,6 +10125,10 @@ msgstr "Empty space, row {row}, column {column}"
 #: src/features/games/reversi/ReversiStage.tsx:108
 msgid "空格"
 msgstr "Empty square"
+
+#: src/features/crypto/CryptoTool.tsx:267
+msgid "空格分隔"
+msgstr "Spaced"
 
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:302
 msgid "空目录"
@@ -10145,7 +10205,7 @@ msgstr "Layer {layer}"
 msgid "第 {paragraph} / {paragraphCount} 段"
 msgstr "Paragraph {paragraph} / {paragraphCount}"
 
-#: src/features/formatter/use-formatter.ts:46
+#: src/features/formatter/use-formatter.ts:48
 msgid "第 {resultLine} 行第 {resultColumn} 列附近有语法错误"
 msgstr "Syntax error near line {resultLine}, column {resultColumn}"
 
@@ -10215,7 +10275,7 @@ msgstr "Waiting for the opponent's move..."
 msgid "等待更多采样点…"
 msgstr "Waiting for more samples…"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:304
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:302
 msgid "等待监控数据"
 msgstr "Waiting for monitor data"
 
@@ -10223,6 +10283,14 @@ msgstr "Waiting for monitor data"
 #: src/features/poetry/components/PoetrySyncStatus.tsx:44
 msgid "等待确认"
 msgstr "Awaiting confirmation"
+
+#: src/features/crypto/CryptoResults.tsx:110
+msgid "等待输入 JWT"
+msgstr "Waiting for a JWT"
+
+#: src/features/crypto/CryptoResults.tsx:65
+msgid "等待输入文本"
+msgstr "Waiting for input"
 
 #. 更新包已准备好，等待用户确认安装并重启
 #: src/features/updater/UpdaterActivity.tsx:45
@@ -10316,7 +10384,12 @@ msgstr "Pink"
 msgid "粘滞位"
 msgstr "Sticky bit"
 
-#: src/features/formatter/FormatterTool.tsx:194
+#: src/features/crypto/CryptoTool.tsx:94
+msgid "粘贴 JWT 令牌（支持含 Bearer 前缀）"
+msgstr "Paste a JWT token (Bearer prefix supported)"
+
+#: src/features/formatter/FormatterTool.tsx:141
+#: src/features/formatter/FormatterTool.tsx:166
 msgid "粘贴或输入 {languageLabel} 内容"
 msgstr "Paste or type {languageLabel} content"
 
@@ -10403,7 +10476,7 @@ msgstr "Once the reds are gone, colours are cleared in the order yellow, green, 
 msgid "红胜"
 msgstr "Red wins"
 
-#: src/features/media-compress/components/CompressEstimateBar.tsx:63
+#: src/features/media-compress/components/CompressEstimateBar.tsx:59
 msgid "约原体积的 {ratioPercent}%"
 msgstr "About {ratioPercent}% of original size"
 
@@ -10472,7 +10545,7 @@ msgid "结束本局"
 msgstr "End frame"
 
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:186
-#: src/features/crypto/CryptoTool.tsx:144
+#: src/features/crypto/CryptoTool.tsx:238
 #: src/features/logs/LogFilters.tsx:110
 msgid "结果"
 msgstr "Result"
@@ -10574,7 +10647,7 @@ msgstr "Cache and temporary files"
 msgid "缓存文件已失效，请重新下载"
 msgstr "Cached file is no longer available. Please download again."
 
-#: src/features/crypto/CryptoTool.tsx:92
+#: src/features/crypto/CryptoTool.tsx:182
 msgid "编码"
 msgstr "Encode"
 
@@ -10582,7 +10655,7 @@ msgstr "Encode"
 msgid "编码中"
 msgstr "Encoding"
 
-#: src/features/crypto/use-crypto.ts:56
+#: src/features/crypto/use-crypto.ts:85
 msgid "编码失败"
 msgstr "Encoding failed"
 
@@ -10649,23 +10722,19 @@ msgstr "Edit account"
 msgid "编辑路径"
 msgstr "Edit path"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:167
+#: src/features/media-compress/resize/ImageResizePanel.tsx:190
 #: src/features/preview/ImagePreview.tsx:98
 msgid "缩小"
 msgstr "Smaller"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:133
-#: src/features/media-compress/resize/ResizeControls.tsx:74
+#: src/features/media-compress/resize/ImageResizePanel.tsx:136
+#: src/features/media-compress/resize/ResizeControls.tsx:72
 msgid "缩放方式"
 msgstr "Resize method"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:146
+#: src/features/media-compress/resize/ImageResizePanel.tsx:149
 msgid "缩放比例"
 msgstr "Scale"
-
-#: src/features/formatter/FormatterTool.tsx:136
-msgid "缩进"
-msgstr "Indent"
 
 #: src/features/vault/VaultInlineEditor.tsx:255
 #: src/features/vault/VaultInspector.tsx:239
@@ -10676,8 +10745,8 @@ msgstr "URL"
 msgid "网址需以 http:// 或 https:// 开头"
 msgstr "URL must start with http:// or https://"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:355
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:485
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:353
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:483
 msgid "网络"
 msgstr "Network"
 
@@ -10788,7 +10857,7 @@ msgstr "Flip board"
 msgid "耗时"
 msgstr "Duration"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:180
+#: src/features/lan-transfer/LanTransferActivity.tsx:182
 msgid "耗时 {taskEtaValue}"
 msgstr "Elapsed {taskEtaValue}"
 
@@ -11002,7 +11071,7 @@ msgstr "Demuxing"
 msgid "解析起始目录"
 msgstr "Resolve start directory"
 
-#: src/features/crypto/CryptoTool.tsx:95
+#: src/features/crypto/CryptoTool.tsx:184
 msgid "解码"
 msgstr "Decode"
 
@@ -11027,9 +11096,13 @@ msgstr "Scheduled for"
 msgid "计时与撤销"
 msgstr "Timing and undo"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:424
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:422
 msgid "计算"
 msgstr "Compute"
+
+#: src/features/crypto/use-crypto.ts:52
+msgid "计算摘要失败"
+msgstr "Failed to compute digest"
 
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:326
 msgid "认证方式"
@@ -11117,7 +11190,7 @@ msgstr "Access LAN service"
 msgid "访问时间"
 msgstr "Accessed Time"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:65
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:63
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:125
 msgid "访问权限"
 msgstr "Access permission"
@@ -11370,7 +11443,7 @@ msgid "请先配置 AI 服务。"
 msgstr "Set up an AI service first."
 
 #. 媒体处理进行中，关闭应用会中断处理
-#: src/features/media-compress/components/MediaProgress.tsx:44
+#: src/features/media-compress/components/MediaProgress.tsx:62
 msgid "请勿关闭应用"
 msgstr "Keep the app open"
 
@@ -11442,7 +11515,7 @@ msgstr "Enter a todo title"
 msgid "请输入有效文本并选择支持的语言"
 msgstr "Enter valid text and choose a supported language."
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:275
+#: src/features/media-compress/resize/ImageResizePanel.tsx:300
 msgid "请输入有效的目标尺寸"
 msgstr "Enter a valid target size"
 
@@ -11471,7 +11544,7 @@ msgid "请选择静态 PNG、JPEG 或 WebP 图片"
 msgstr "Please choose a static PNG, JPEG, or WebP image"
 
 #: src/features/lan-transfer/labels.ts:8
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:71
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:68
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:386
 msgid "读写"
 msgstr "Read/Write"
@@ -11482,8 +11555,8 @@ msgstr "Read/Write"
 #: src/features/mcp/McpCredentialEditor.tsx:61
 #: src/features/mcp/McpCredentialsTable.tsx:86
 #: src/features/mcp/McpToolsTable.tsx:142
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:392
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:516
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:390
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:514
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:156
 msgid "读取"
 msgstr "Read"
@@ -11595,7 +11668,7 @@ msgstr "Resize columns"
 msgid "调整密码条目顺序"
 msgstr "Reorder password entries"
 
-#: src/features/media-compress/components/CompressModeTabs.tsx:54
+#: src/features/media-compress/components/CompressModeTabs.tsx:52
 msgid "调整尺寸"
 msgstr "Resize"
 
@@ -11652,7 +11725,7 @@ msgstr "Xiangqi"
 msgid "负"
 msgstr "Loss"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:175
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:174
 msgid "负载 {load1} / {load5} / {load15}"
 msgstr "Load {load1} / {load5} / {load15}"
 
@@ -11690,11 +11763,11 @@ msgstr "Follow selection"
 msgid "跳到终局"
 msgstr "Go to end"
 
-#: src/features/formatter/use-formatter.ts:81
+#: src/features/formatter/use-formatter.ts:83
 msgid "跳转"
 msgstr "Go"
 
-#: src/features/formatter/use-formatter.ts:80
+#: src/features/formatter/use-formatter.ts:82
 msgid "跳转到行"
 msgstr "Go to line"
 
@@ -11719,6 +11792,10 @@ msgstr "Turning and viewing"
 #: src/features/games/magic-cube/MagicCubeGame.tsx:317
 msgid "转动开始计时"
 msgstr "Turn to start the timer"
+
+#: src/features/crypto/CryptoTool.tsx:318
+msgid "转换结果将实时显示在这里"
+msgstr "Converted output appears here live"
 
 #: src/features/games/reversi/ReversiMatch.tsx:209
 msgid "轮到 {currentPlayer}"
@@ -11745,7 +11822,7 @@ msgstr "You can concede on your turn"
 msgid "轮次与终局"
 msgstr "Turns and the end"
 
-#: src/features/agent-sessions/SessionDetail.tsx:347
+#: src/features/agent-sessions/SessionDetail.tsx:341
 msgid "较早记录"
 msgstr "Earlier records"
 
@@ -11753,7 +11830,7 @@ msgstr "Earlier records"
 msgid "辅助"
 msgstr "Assistance"
 
-#: src/features/crypto/CryptoTool.tsx:122
+#: src/features/crypto/CryptoTool.tsx:163
 #: src/features/translation/TranslationTool.tsx:217
 msgid "输入"
 msgstr "Input"
@@ -11765,10 +11842,6 @@ msgstr "Enter API Key"
 #: src/features/translation/TranslationTool.tsx:294
 msgid "输入、语言或模型已更改，请重新翻译。"
 msgstr "The text, language, or model has changed. Translate again."
-
-#: src/features/crypto/CryptoTool.tsx:171
-msgid "输入内容即时转换"
-msgstr "Type to transform live"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:211
 msgid "输入地址"
@@ -11786,7 +11859,7 @@ msgstr "Enter the password used when exporting this backup."
 msgid "输入歌名，找到喜欢的音乐"
 msgstr "Search for a song to find music you love"
 
-#: src/features/crypto/CryptoTool.tsx:132
+#: src/features/crypto/CryptoTool.tsx:96
 msgid "输入要编码的文本"
 msgstr "Enter text to encode"
 
@@ -11794,9 +11867,13 @@ msgstr "Enter text to encode"
 msgid "输入要翻译的文本"
 msgstr "Enter text to translate"
 
-#: src/features/crypto/CryptoTool.tsx:133
+#: src/features/crypto/CryptoTool.tsx:97
 msgid "输入要解码的内容"
 msgstr "Enter content to decode"
+
+#: src/features/crypto/CryptoTool.tsx:92
+msgid "输入要计算哈希摘要的文本"
+msgstr "Enter text to hash"
 
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:203
 msgid "输入远端路径"
@@ -11806,25 +11883,21 @@ msgstr "Enter remote path"
 msgid "输出"
 msgstr "Output"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:261
-msgid "输出 {targetWidth} × {targetHeight} px"
-msgstr "Output {targetWidth} × {targetHeight} px"
-
-#: src/features/media-compress/video/VideoCompressPanel.tsx:155
+#: src/features/media-compress/video/VideoCompressPanel.tsx:160
 msgid "输出分辨率"
 msgstr "Output resolution"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:119
+#: src/features/media-compress/image/ImageCompressPanel.tsx:117
 msgid "输出格式"
 msgstr "Output format"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:114
-#: src/features/media-compress/resize/ImageResizePanel.tsx:128
-#: src/features/media-compress/video/VideoCompressPanel.tsx:150
+#: src/features/media-compress/image/ImageCompressPanel.tsx:111
+#: src/features/media-compress/resize/ImageResizePanel.tsx:130
+#: src/features/media-compress/video/VideoCompressPanel.tsx:154
 msgid "输出设置"
 msgstr "Output settings"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:170
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:169
 msgid "运行 {formatUptimeValue}"
 msgstr "Uptime {formatUptimeValue}"
 
@@ -11858,7 +11931,7 @@ msgstr "Last 7 Days"
 msgid "返回"
 msgstr "Back"
 
-#: src/features/agent-sessions/SessionDetail.tsx:154
+#: src/features/agent-sessions/SessionDetail.tsx:148
 msgid "返回会话列表"
 msgstr "Back to sessions"
 
@@ -12114,7 +12187,7 @@ msgstr "100 moves without a capture"
 msgid "连续六十回合未吃子"
 msgstr "No capture for sixty rounds"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:256
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:254
 msgid "连续失败，已暂停刷新"
 msgstr "Repeated failures, refresh paused"
 
@@ -12202,16 +12275,16 @@ msgstr "Choose"
 msgid "选择 AI 服务配置"
 msgstr "Select AI service configuration"
 
-#: src/features/agent-sessions/SessionDetail.tsx:380
+#: src/features/agent-sessions/SessionDetail.tsx:374
 msgid "选择一个会话"
 msgstr "Select a session"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:119
+#: src/features/media-compress/video/VideoCompressPanel.tsx:128
 msgid "选择一个视频"
 msgstr "Choose a video"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:88
-#: src/features/media-compress/resize/ImageResizePanel.tsx:102
+#: src/features/media-compress/image/ImageCompressPanel.tsx:87
+#: src/features/media-compress/resize/ImageResizePanel.tsx:106
 msgid "选择一张图片"
 msgstr "Choose an image"
 
@@ -12244,15 +12317,15 @@ msgstr "Select Shared Folder"
 msgid "选择升变棋子后完成这一步。"
 msgstr "Choose a piece to complete the promotion."
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:155
-#: src/features/media-compress/video/VideoCompressPanel.tsx:198
+#: src/features/media-compress/image/ImageCompressPanel.tsx:177
+#: src/features/media-compress/video/VideoCompressPanel.tsx:226
 msgid "选择压缩程度"
 msgstr "Select compression level"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:81
-#: src/features/media-compress/image/ImageCompressPanel.tsx:90
-#: src/features/media-compress/resize/ImageResizePanel.tsx:95
-#: src/features/media-compress/resize/ImageResizePanel.tsx:104
+#: src/features/media-compress/image/ImageCompressPanel.tsx:80
+#: src/features/media-compress/image/ImageCompressPanel.tsx:89
+#: src/features/media-compress/resize/ImageResizePanel.tsx:99
+#: src/features/media-compress/resize/ImageResizePanel.tsx:108
 msgid "选择图片"
 msgstr "Choose image"
 
@@ -12265,7 +12338,7 @@ msgstr "Choose backup file"
 msgid "选择导出数据"
 msgstr "Select data to export"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:188
+#: src/features/media-compress/resize/ImageResizePanel.tsx:211
 msgid "选择尺寸模式"
 msgstr "Select size mode"
 
@@ -12286,7 +12359,7 @@ msgid "选择接收目录"
 msgstr "Select Receive Directory"
 
 #: src/features/export/ImportPanel.tsx:83
-#: src/features/media-compress/components/CompressDropzone.tsx:245
+#: src/features/media-compress/components/CompressDropzone.tsx:265
 msgid "选择文件"
 msgstr "Choose file"
 
@@ -12313,8 +12386,8 @@ msgstr "Choose target ball"
 msgid "选择目标语言"
 msgstr "Choose target language"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:112
 #: src/features/media-compress/video/VideoCompressPanel.tsx:121
+#: src/features/media-compress/video/VideoCompressPanel.tsx:130
 msgid "选择视频"
 msgstr "Choose video"
 
@@ -12330,15 +12403,15 @@ msgstr "Select Private Key File"
 msgid "选择移动位置"
 msgstr "Select Move Location"
 
-#: src/features/crypto/CryptoTool.tsx:69
+#: src/features/crypto/CryptoTool.tsx:115
 msgid "选择算法"
 msgstr "Select algorithm"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:162
+#: src/features/media-compress/resize/ImageResizePanel.tsx:185
 msgid "选择缩放比例"
 msgstr "Select scale"
 
-#: src/features/formatter/FormatterTool.tsx:149
+#: src/features/formatter/FormatterTool.tsx:187
 msgid "选择缩进"
 msgstr "Select indent"
 
@@ -12354,19 +12427,15 @@ msgstr "Select Extract Location"
 msgid "选择计划时间"
 msgstr "Choose date and time"
 
-#: src/features/formatter/FormatterTool.tsx:112
-msgid "选择语言"
-msgstr "Select language"
-
 #: src/features/vault/VaultInspector.tsx:83
 msgid "选择账号查看详情"
 msgstr "Select an account"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:174
+#: src/features/media-compress/video/VideoCompressPanel.tsx:178
 msgid "选择输出分辨率"
 msgstr "Select output resolution"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:135
+#: src/features/media-compress/image/ImageCompressPanel.tsx:134
 msgid "选择输出格式"
 msgstr "Select output format"
 
@@ -12428,7 +12497,7 @@ msgstr "The configuration has changed. Your draft is preserved. Review the lates
 msgid "配置监听地址、接收目录与局域网访问策略"
 msgstr "Configure listen address, download folder, and LAN access policy"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:185
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:184
 msgid "采集数据…"
 msgstr "Collecting…"
 
@@ -12648,7 +12717,7 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/activity/TransferActivity.tsx:51
 #: src/features/agent-sessions/AgentSessionsTool.tsx:92
 #: src/features/agent-sessions/AgentSessionsTool.tsx:108
-#: src/features/agent-sessions/SessionDetail.tsx:259
+#: src/features/agent-sessions/SessionDetail.tsx:253
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:144
 #: src/features/games/billiards/BilliardsGame.tsx:127
 #: src/features/games/engine/GameSessionNotice.tsx:87
@@ -12669,7 +12738,7 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/preview/PreviewSurface.tsx:156
 #: src/features/settings/AutostartSetting.desktop.tsx:31
 #: src/features/settings/MusicCacheSetting.tsx:107
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:244
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:242
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:268
 #: src/features/ssh-sftp/components/Sidebar.tsx:240
 #: src/features/todo/notes/NoteEditorNodes.tsx:97
@@ -12711,7 +12780,7 @@ msgstr "Retry restart"
 msgid "链接"
 msgstr "Link"
 
-#: src/features/formatter/FormatterActions.tsx:80
+#: src/features/formatter/FormatterActions.tsx:133
 msgid "键升序"
 msgstr "Keys A→Z"
 
@@ -12720,7 +12789,7 @@ msgstr "Keys A→Z"
 msgid "键盘操作"
 msgstr "Keyboard controls"
 
-#: src/features/formatter/FormatterActions.tsx:86
+#: src/features/formatter/FormatterActions.tsx:140
 msgid "键降序"
 msgstr "Keys Z→A"
 
@@ -12955,11 +13024,11 @@ msgstr "Play in order"
 msgid "顺时针转动"
 msgstr "Turn clockwise"
 
-#: src/features/media-compress/components/CompressEstimateBar.tsx:57
+#: src/features/media-compress/components/CompressEstimateBar.tsx:53
 msgid "预估 {estimatedBytesLabel}"
 msgstr "Estimated {estimatedBytesLabel}"
 
-#: src/features/media-compress/components/CompressEstimateBar.tsx:51
+#: src/features/media-compress/components/CompressEstimateBar.tsx:49
 msgid "预估 {estimatedMinLabel} ~ {estimatedMaxLabel}"
 msgstr "Estimated {estimatedMinLabel} ~ {estimatedMaxLabel}"
 
@@ -13003,12 +13072,17 @@ msgstr "High priority"
 msgid "高对比"
 msgstr "High Contrast"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:220
+#: src/features/media-compress/resize/ImageResizePanel.tsx:243
 msgid "高度"
 msgstr "Height"
 
+#: src/features/media-compress/image/ImageCompressPanel.tsx:54
+#: src/features/media-compress/video/VideoCompressPanel.tsx:66
+msgid "高清"
+msgstr "High"
+
 #. 系统标记为增强或优质的语音音色
-#: src/features/media-compress/components/CompressQualityField.tsx:61
+#: src/features/media-compress/components/CompressQualityField.tsx:90
 #: src/features/poetry/components/PoetrySpeech.tsx:234
 msgid "高质量"
 msgstr "High quality"
