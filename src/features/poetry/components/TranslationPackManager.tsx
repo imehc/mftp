@@ -148,7 +148,7 @@ export default function TranslationPackManager({
                   disabled={busy || disabled}
                   aria-label={t`删除 ${packName}`}
                   title={t`删除 ${packName}`}
-                  className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity focus-visible:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+                  className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity focus-visible:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"
                   onClick={() => setPendingDelete(pack)}
                 >
                   <Trash2 aria-hidden />

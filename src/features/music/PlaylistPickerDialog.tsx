@@ -129,7 +129,7 @@ export default function PlaylistPickerDialog({
         <StateView
           kind="loading"
           className="py-8"
-          title={<Trans>正在加载</Trans>}
+          title={<Trans>加载中…</Trans>}
         />
       ) : null}
       {library.error ? (

@@ -13,7 +13,6 @@ import {
 import { Input } from "~/components/ui/input";
 import { HairlineList, SurfacePanel } from "~/components/workbench";
 import { firstFormError } from "~/lib/form-errors";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import type {
   LanTransferSettings,
   LanTrustedDevice,
@@ -165,7 +164,7 @@ export default function LanTrustedDevices({
                     size="icon-xs"
                     title={t`删除白名单`}
                     aria-label={t`删除白名单`}
-                    className={`${TOUCH_TARGET_CLASS} text-muted-foreground hover:text-destructive shrink-0 md:opacity-0 md:group-focus-within/trusted:opacity-100 md:group-hover/trusted:opacity-100`}
+                    className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/trusted:opacity-100 md:group-hover/trusted:opacity-100 pointer-coarse:opacity-100"
                     onClick={(event) => {
                       removeTrigger.current = event.currentTarget;
                       setPendingTrusted(device);

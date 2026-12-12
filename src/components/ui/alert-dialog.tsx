@@ -36,7 +36,7 @@ function AlertDialogOverlay({
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        "motion-safe:data-open:animate-in data-open:fade-in-0 motion-safe:data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-black/10 data-closed:duration-150 data-closed:ease-in data-open:duration-200 data-open:ease-out supports-backdrop-filter:backdrop-blur-xs motion-reduce:animate-none",
+        "motion-safe:data-open:animate-in data-open:fade-in-0 motion-safe:data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-(--scrim) data-closed:duration-150 data-closed:ease-in data-open:duration-200 data-open:ease-out supports-backdrop-filter:backdrop-blur-xs motion-reduce:animate-none",
         className,
       )}
       {...props}

@@ -112,7 +112,7 @@ export default function MusicSearch({
             comment: "音乐搜索框提示，同时支持粘贴 B站视频链接或 BV号直达分集",
           })}
           aria-label={t({ message: "搜索歌曲" })}
-          className="text-xs"
+          className="text-base md:text-xs"
         />
         <InputGroupAddon align="inline-end">
           {detectedBv ? (

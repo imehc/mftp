@@ -123,9 +123,12 @@ function Workspace({
             {session.view === "monitor" && !session.id.startsWith("tab-") && (
               <Suspense
                 fallback={
-                  <div className="text-muted-foreground flex h-full items-center justify-center gap-2 text-sm">
+                  <div
+                    role="status"
+                    className="text-muted-foreground flex h-full items-center justify-center gap-2 text-xs"
+                  >
                     <LoaderCircle className="size-4 motion-safe:animate-spin" />
-                    <Trans>正在加载系统监控…</Trans>
+                    <Trans>加载中…</Trans>
                   </div>
                 }
               >
@@ -406,7 +409,7 @@ export default function SshSftpTool() {
           }}
           side="left"
           showCloseButton={false}
-          className="ui-density-adaptive w-full max-w-full gap-0 p-0 md:max-w-md"
+          className="w-full max-w-full gap-0 md:max-w-md"
         >
           <SheetTitle className="sr-only">
             <Trans>主机列表</Trans>

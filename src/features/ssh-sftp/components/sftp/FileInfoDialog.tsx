@@ -42,7 +42,7 @@ export default function FileInfoDialog({
     <Sheet open={!!info} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="ui-density-adaptive flex w-full max-w-full flex-col gap-0 p-0 md:max-w-md"
+        className="flex w-full max-w-full flex-col gap-0 md:max-w-md"
       >
         <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
           <SheetTitle>

@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { HairlineList, SurfacePanel } from "~/components/workbench";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import type { LanConnectedDevice } from "~/types";
 
 import { lanPermissionLabel } from "./labels";
@@ -68,7 +67,7 @@ export default function LanConnectedDevices({
                   size="icon-xs"
                   title={t`断开连接`}
                   aria-label={t`断开连接`}
-                  className={`${TOUCH_TARGET_CLASS} text-muted-foreground hover:text-destructive shrink-0 md:opacity-0 md:group-focus-within/lan-dev:opacity-100 md:group-hover/lan-dev:opacity-100`}
+                  className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/lan-dev:opacity-100 md:group-hover/lan-dev:opacity-100 pointer-coarse:opacity-100"
                   onClick={() => setPending(device)}
                 >
                   <Unplug />

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ChevronDown, History, Search, X } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   DropdownMenu,
@@ -64,13 +64,40 @@ export default function SearchBar({
   onClearHistory,
 }: SearchBarProps) {
   const { t } = useLingui();
+  const containerRef = useRef<HTMLDivElement>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+
+  useEffect(() => {
+    if (!historyOpen) return;
+
+    function handlePointerDown(event: PointerEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setHistoryOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [historyOpen]);
+
   return (
     <div className="border-border/80 flex shrink-0 items-center gap-1.5 border-b px-3 py-2">
-      <div className="relative min-w-0 flex-1">
-        <InputGroup className="h-8 pointer-coarse:h-10">
+      <div
+        ref={containerRef}
+        className="relative min-w-0 flex-1"
+        onBlur={(event) => {
+          const next = event.relatedTarget as Node | null;
+          if (next && !containerRef.current?.contains(next)) {
+            setHistoryOpen(false);
+          }
+        }}
+      >
+        <InputGroup className="border-border/80 bg-muted/35 h-8 rounded-lg pointer-coarse:h-10">
           <InputGroupAddon>
-            <Search aria-hidden />
+            <Search aria-hidden className="size-3.5" />
           </InputGroupAddon>
           <InputGroupInput
             value={input}
@@ -80,6 +107,9 @@ export default function SearchBar({
             }}
             onFocus={() => setHistoryOpen(history.length > 0)}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.key === "Process") {
+                return;
+              }
               if (event.key === "Enter" && input.trim()) {
                 onSubmit?.(input.trim());
                 setHistoryOpen(false);
@@ -88,19 +118,20 @@ export default function SearchBar({
             }}
             placeholder={t`标题、作者、正文`}
             aria-label={t`搜索诗词`}
-            className="text-xs"
+            className="text-base md:text-xs"
           />
           {input ? (
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label={t`清空搜索`}
+                aria-label={t`清除搜索`}
+                title={t`清除搜索`}
                 onClick={() => {
                   onInputChange("");
                   setHistoryOpen(false);
                 }}
               >
-                <X />
+                <X className="size-3.5" />
               </InputGroupButton>
             </InputGroupAddon>
           ) : null}
@@ -132,7 +163,10 @@ export default function SearchBar({
           </InputGroupAddon>
         </InputGroup>
         {historyOpen && history.length > 0 ? (
-          <div className="border-border bg-popover absolute inset-x-0 top-full z-20 mt-1 rounded-md border p-1 shadow-md">
+          <div
+            onMouseDown={(event) => event.preventDefault()}
+            className="border-border bg-popover absolute inset-x-0 top-full z-20 mt-1 rounded-lg border p-1 shadow-md"
+          >
             <div className="text-muted-foreground flex items-center justify-between px-2 py-1 text-[11px]">
               <span className="flex items-center gap-1">
                 <History className="size-3" aria-hidden />

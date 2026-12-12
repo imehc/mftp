@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
+import { copyPlainText } from "~/lib/clipboard";
 
 type CopyButtonProps = Omit<
   ComponentProps<typeof Button>,
@@ -11,7 +12,6 @@ type CopyButtonProps = Omit<
 > & {
   value: string;
   label?: string;
-  copiedLabel?: string;
   writeText?: (value: string) => Promise<void>;
   showLabel?: boolean;
   onError?: (error: unknown) => void;
@@ -20,7 +20,6 @@ type CopyButtonProps = Omit<
 export function CopyButton({
   value,
   label,
-  copiedLabel,
   writeText,
   showLabel = false,
   onError,
@@ -42,7 +41,7 @@ export function CopyButton({
     if (!value) return;
     try {
       if (writeText) await writeText(value);
-      else await navigator.clipboard.writeText(value);
+      else await copyPlainText(value);
       setCopied(true);
       if (resetTimer.current) clearTimeout(resetTimer.current);
       resetTimer.current = setTimeout(() => setCopied(false), 1600);
@@ -54,7 +53,7 @@ export function CopyButton({
   const defaultLabel = t`复制`;
   const defaultCopiedLabel = t`已复制`;
   const currentTitle = copied
-    ? (copiedLabel ?? defaultCopiedLabel)
+    ? defaultCopiedLabel
     : (label ?? title ?? defaultLabel);
 
   return (

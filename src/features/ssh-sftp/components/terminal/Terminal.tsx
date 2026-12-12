@@ -174,7 +174,7 @@ export default function Terminal({ session }: Props) {
           </InlineErrorBanner>
         </div>
       ) : null}
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1 pb-[max(0.25rem,var(--safe-bottom,0px))] md:pb-0">
         <div ref={containerRef} className="h-full w-full p-1" />
         {session.status === "connecting" || shellOpening ? (
           <div

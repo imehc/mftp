@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { LoaderCircle, TriangleAlert } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import {
@@ -10,6 +9,7 @@ import {
   DialogLayoutFooter,
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import type { AppError, RsyncDirection, RsyncPreview } from "~/types";
 
@@ -112,15 +112,14 @@ export default function RsyncSyncDialog({
               ) : null}
               {state.error ? (
                 <>
-                  <Alert variant="destructive">
-                    <TriangleAlert />
-                    <AlertTitle>
+                  <InlineErrorBanner>
+                    <span className="font-medium">
                       <Trans>无法生成同步预览</Trans>
-                    </AlertTitle>
-                    <AlertDescription>
+                    </span>
+                    <span className="text-muted-foreground mt-0.5 block">
                       {describeError(state.error, t)}
-                    </AlertDescription>
-                  </Alert>
+                    </span>
+                  </InlineErrorBanner>
                   <p className="app-description">
                     <Trans>本次操作尚未执行任何写入。</Trans>
                   </p>
@@ -139,12 +138,11 @@ export default function RsyncSyncDialog({
                       : t`目标多余文件：保留`}
                   </p>
                   {state.deleteExtraneous && preview.deleted > 0 ? (
-                    <Alert variant="destructive">
-                      <TriangleAlert />
-                      <AlertTitle>
+                    <InlineErrorBanner>
+                      <span className="font-medium">
                         <Trans>将删除目标中的多余内容</Trans>
-                      </AlertTitle>
-                      <AlertDescription>
+                      </span>
+                      <span className="text-muted-foreground mt-0.5 block">
                         {state.direction === "upload" ? (
                           <Trans>
                             确认后将删除远端目标中源端不存在的 {deletedCount}{" "}
@@ -156,8 +154,8 @@ export default function RsyncSyncDialog({
                             项内容。
                           </Trans>
                         )}
-                      </AlertDescription>
-                    </Alert>
+                      </span>
+                    </InlineErrorBanner>
                   ) : null}
                   {changes === 0 ? (
                     <div
@@ -220,6 +218,11 @@ export default function RsyncSyncDialog({
             </Button>
           ) : (
             <Button
+              variant={
+                state?.deleteExtraneous && preview && preview.deleted > 0
+                  ? "destructive"
+                  : "default"
+              }
               onClick={onConfirm}
               disabled={!preview || state?.loading === true || changes === 0}
             >

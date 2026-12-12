@@ -140,7 +140,7 @@ function TodoWorkspace() {
       />
 
       {/* 极细底线页签 + 紧凑同高（h-8）筛选带 */}
-      <div className="border-border/80 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 md:flex-row md:items-center md:px-4 md:py-0">
+      <div className="border-border/80 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 lg:flex-row lg:items-center lg:px-4 lg:py-0">
         <Tabs
           value={view}
           onValueChange={(value) => setView(value as TodoView)}
@@ -188,8 +188,8 @@ function TodoWorkspace() {
           </TabsList>
         </Tabs>
 
-        <div className="flex min-w-0 flex-1 items-center gap-1.5 md:justify-end md:py-1.5">
-          <div className="relative min-w-0 flex-1 md:max-w-52">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 lg:flex-nowrap lg:justify-end lg:py-1.5">
+          <div className="relative min-w-36 flex-1 lg:max-w-52">
             <Search
               aria-hidden
               className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
@@ -200,7 +200,7 @@ function TodoWorkspace() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t`搜索待办`}
               aria-label={t`搜索待办`}
-              className="h-8 pl-8 text-xs"
+              className="border-border/80 bg-muted/35 h-8 pl-8 text-base md:text-xs"
             />
           </div>
           <Select
@@ -341,7 +341,7 @@ function TodoWorkspace() {
             <StateView
               kind="loading"
               className="flex-1"
-              title={<Trans>正在读取待办</Trans>}
+              title={<Trans>加载中…</Trans>}
             />
           ) : filteredItems.length === 0 ? (
             <StateView
@@ -358,13 +358,6 @@ function TodoWorkspace() {
                     当前筛选暂无待办
                   </Trans>
                 )
-              }
-              description={
-                hasFilters ? (
-                  <Trans>试试其他关键词或清除筛选</Trans>
-                ) : items.length === 0 ? (
-                  <Trans>在上方直接输入并按回车即可快速记录</Trans>
-                ) : undefined
               }
               action={
                 hasFilters ? (
@@ -398,7 +391,7 @@ function TodoWorkspace() {
         {showInspector ? (
           <aside
             aria-label={t`待办详情`}
-            className="border-border bg-canvas/50 flex w-[42%] max-w-[30rem] min-w-84 shrink-0 flex-col border-l"
+            className="border-border bg-canvas/50 flex w-[42%] max-w-[30rem] min-w-64 shrink-0 flex-col border-l lg:min-w-84"
           >
             <TodoInspectorPane
               item={selectedItem}

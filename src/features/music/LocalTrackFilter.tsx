@@ -54,7 +54,7 @@ export default function LocalTrackFilter({
             message: "筛选当前列表",
             comment: "在本地音乐列表内按歌名或作者筛选的输入提示",
           })}
-          className="text-xs"
+          className="text-base md:text-xs"
         />
         {value ? (
           <InputGroupAddon align="inline-end">

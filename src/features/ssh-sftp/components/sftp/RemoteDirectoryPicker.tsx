@@ -140,6 +140,7 @@ export default function RemoteDirectoryPicker({
             <Button
               variant="ghost"
               size="icon-sm"
+              aria-label={t`主目录`}
               title={t`主目录`}
               onClick={goHome}
               disabled={loading}
@@ -149,6 +150,7 @@ export default function RemoteDirectoryPicker({
             <Button
               variant="ghost"
               size="icon-sm"
+              aria-label={t`上级目录`}
               title={t`上级目录`}
               onClick={() => void loadPath(parentPath(path))}
               disabled={loading || path === "/"}
@@ -158,6 +160,7 @@ export default function RemoteDirectoryPicker({
             <Button
               variant="ghost"
               size="icon-sm"
+              aria-label={t`刷新`}
               title={t`刷新`}
               onClick={() => void loadPath(path)}
               disabled={loading}
@@ -181,7 +184,7 @@ export default function RemoteDirectoryPicker({
                     <div className="min-w-0 flex-1">
                       <Input
                         id="remote-dir-path"
-                        className="font-mono text-xs"
+                        className="font-mono text-base md:text-xs"
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(event) =>

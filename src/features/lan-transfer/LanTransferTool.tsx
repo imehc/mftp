@@ -128,7 +128,7 @@ export default function LanTransferTool() {
               }
               detail={
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                  <div className="border-border/80 flex min-h-10 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
+                  <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
                     <Tabs
                       value={rightTab}
                       onValueChange={(value) =>
@@ -136,7 +136,7 @@ export default function LanTransferTool() {
                       }
                       className="gap-0"
                     >
-                      <TabsList variant="line" className="h-10">
+                      <TabsList variant="line" className="h-11">
                         <TabsTrigger value="shares" className="gap-1.5 text-xs">
                           <Trans>共享目录</Trans>
                           <span className="text-muted-foreground font-mono text-[11px] tabular-nums">

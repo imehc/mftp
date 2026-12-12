@@ -73,7 +73,7 @@ export function useVault() {
     try {
       await action();
     } catch (cause) {
-      if (mounted.current) toast.error(describeError(cause));
+      if (mounted.current) toast.error(describeError(cause, t));
     } finally {
       writing.current = false;
       if (mounted.current) setBusy(false);

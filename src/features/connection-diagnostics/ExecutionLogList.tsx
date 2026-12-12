@@ -1,10 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
+import { ScrollText } from "lucide-react";
 import { useDeferredValue, useLayoutEffect, useRef } from "react";
 
 import { Button } from "~/components/ui/button";
-import { Empty, EmptyHeader, EmptyTitle } from "~/components/ui/empty";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { useActivityViewStore } from "~/features/activity/activity-view-store";
 import { filterUnifiedLogs, mergeLogs } from "~/features/logs/unified-logs";
 import type { ActivityLogsController } from "~/features/logs/use-activity-logs";
@@ -128,30 +129,29 @@ export default function ExecutionLogList({
   return (
     <>
       {history.error ? (
-        <div
-          role="alert"
-          className="text-destructive border-border/70 flex items-center gap-2 border-b px-3 py-2 text-sm md:px-4"
-        >
-          <span className="min-w-0 flex-1 wrap-break-word">
-            <Trans>读取历史摘要失败</Trans> · {describeError(history.error, t)}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={history.loading || history.busy}
-            onClick={() => void history.reload()}
+        <div className="border-border/70 border-b px-3 py-2 md:px-4">
+          <InlineErrorBanner
+            action={
+              <Button
+                variant="outline"
+                size="xs"
+                disabled={history.loading || history.busy}
+                onClick={() => void history.reload()}
+              >
+                <Trans>重试</Trans>
+              </Button>
+            }
           >
-            <Trans>重试</Trans>
-          </Button>
+            <Trans>读取历史摘要失败</Trans> · {describeError(history.error, t)}
+          </InlineErrorBanner>
         </div>
       ) : null}
       {logs.error ? (
-        <p
-          role="alert"
-          className="text-destructive border-border/70 border-b px-3 py-2 text-sm wrap-break-word md:px-4"
-        >
-          <Trans>读取执行详情失败</Trans> · {describeError(logs.error, t)}
-        </p>
+        <div className="border-border/70 border-b px-3 py-2 md:px-4">
+          <InlineErrorBanner>
+            <Trans>读取执行详情失败</Trans> · {describeError(logs.error, t)}
+          </InlineErrorBanner>
+        </div>
       ) : null}
       {logs.discarded ? (
         <p className="app-description border-border/70 border-b px-3 py-1.5 md:px-4">
@@ -232,43 +232,40 @@ export default function ExecutionLogList({
             ))}
           </div>
         ) : logs.loading || history.loading ? (
-          <p
-            role="status"
-            className="text-muted-foreground py-8 text-center text-sm"
-          >
-            <Trans>加载中…</Trans>
-          </p>
+          <StateView
+            kind="loading"
+            className="min-h-40"
+            title={<Trans>加载中…</Trans>}
+          />
         ) : !logs.error && !history.error ? (
-          <Empty className="min-h-40">
-            <EmptyHeader>
-              <EmptyTitle>
-                {activeFilter ? (
-                  <Trans>无匹配结果</Trans>
-                ) : (
-                  <Trans>暂无日志</Trans>
-                )}
-              </EmptyTitle>
-            </EmptyHeader>
-            {activeFilter ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                density="adaptive"
-                onClick={() =>
-                  useActivityViewStore.setState({
-                    query: "",
-                    source: "all",
-                    filter: "all",
-                    range: "all",
-                    scrollTop: 0,
-                    following: true,
-                  })
-                }
-              >
-                <Trans>显示全部</Trans>
-              </Button>
-            ) : null}
-          </Empty>
+          <StateView
+            kind="empty"
+            className="min-h-40"
+            icon={<ScrollText className="size-4" />}
+            title={
+              activeFilter ? <Trans>无匹配结果</Trans> : <Trans>暂无日志</Trans>
+            }
+            action={
+              activeFilter ? (
+                <Button
+                  variant="soft"
+                  size="sm"
+                  onClick={() =>
+                    useActivityViewStore.setState({
+                      query: "",
+                      source: "all",
+                      filter: "all",
+                      range: "all",
+                      scrollTop: 0,
+                      following: true,
+                    })
+                  }
+                >
+                  <Trans>显示全部</Trans>
+                </Button>
+              ) : undefined
+            }
+          />
         ) : null}
       </div>
     </>

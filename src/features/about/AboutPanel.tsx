@@ -15,8 +15,8 @@ import {
 import AppLogo from "~/components/AppLogo";
 import AppPageContent from "~/components/AppPageContent";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import { InlineErrorBanner } from "~/components/workbench";
 import { BackLink } from "~/features/navigation/BackLink";
 import { usePoetrySyncProgress } from "~/features/poetry/sync-progress";
 import SettingsControl from "~/features/settings/SettingsControl";
@@ -117,9 +117,8 @@ export default function AboutPanel({
           </div>
 
           {c.error || c.versionError ? (
-            <Alert variant="destructive">
-              <AlertDescription className="flex items-center justify-between gap-3">
-                <span>{describeError(c.error ?? c.versionError, t)}</span>
+            <InlineErrorBanner
+              action={
                 <Button
                   variant="outline"
                   size="xs"
@@ -128,12 +127,14 @@ export default function AboutPanel({
                 >
                   <Trans>重试</Trans>
                 </Button>
-              </AlertDescription>
-            </Alert>
+              }
+            >
+              {describeError(c.error ?? c.versionError, t)}
+            </InlineErrorBanner>
           ) : null}
 
           <SettingsGroup title={<Trans>环境信息</Trans>}>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3.5 px-4 py-3.5 sm:grid-cols-3">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3.5 px-3.5 py-3.5 sm:grid-cols-3">
               {c.environmentFields.map((field) => (
                 <EnvironmentField
                   key={field.label}
@@ -183,11 +184,10 @@ export default function AboutPanel({
               }
             />
             {c.lanError ? (
-              <div
-                role="alert"
-                className="text-destructive px-3.5 py-2.5 text-xs wrap-break-word"
-              >
-                {describeError(c.lanError, t)}
+              <div className="p-3">
+                <InlineErrorBanner>
+                  {describeError(c.lanError, t)}
+                </InlineErrorBanner>
               </div>
             ) : null}
           </SettingsGroup>

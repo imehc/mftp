@@ -192,7 +192,7 @@ export default function Sidebar({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t`搜索…`}
             aria-label={t`搜索主机`}
-            className="h-8 pl-8 text-xs"
+            className="h-8 pl-8 text-base md:text-xs"
           />
         </div>
         {connectedCount > 0 ? (

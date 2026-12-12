@@ -105,7 +105,7 @@ export function useSftpRemoteActions({
         return;
       }
     } catch (e) {
-      toast.error(describeError(e));
+      toast.error(describeError(e, t));
       return;
     }
     await runExtract(entry, remoteParent, outName);
@@ -179,7 +179,7 @@ export function useSftpRemoteActions({
       });
       if (cwd) await load(cwd);
     } catch (e) {
-      toast.error(describeError(e), {
+      toast.error(describeError(e, t), {
         id: tid,
       });
     } finally {
@@ -226,7 +226,7 @@ export function useSftpRemoteActions({
         return;
       }
     } catch (e) {
-      toast.error(describeError(e));
+      toast.error(describeError(e, t));
       return;
     }
     await runMoveEntry(entry, target);
@@ -298,7 +298,7 @@ export function useSftpRemoteActions({
       });
       await load(cwd);
     } catch (e) {
-      toast.error(describeError(e), {
+      toast.error(describeError(e, t), {
         id: tid,
       });
     } finally {
@@ -322,7 +322,7 @@ export function useSftpRemoteActions({
       toast.success(t`已创建 ${trimmed}`);
       await load(cwd);
     } catch (e) {
-      toast.error(t`新建文件夹失败`, { description: describeError(e) });
+      toast.error(t`新建文件夹失败`, { description: describeError(e, t) });
     }
   }
 
@@ -344,7 +344,7 @@ export function useSftpRemoteActions({
       toast.success(t`已重命名为 ${trimmed}`);
       await load(cwd);
     } catch (e) {
-      toast.error(t`重命名失败`, { description: describeError(e) });
+      toast.error(t`重命名失败`, { description: describeError(e, t) });
     }
   }
 
@@ -372,7 +372,7 @@ export function useSftpRemoteActions({
       });
       await load(cwd);
     } catch (e) {
-      const message = describeError(e);
+      const message = describeError(e, t);
       if (transferId) finishTransfer(transferId, "error", message);
       toast.error(message, {
         id: tid,

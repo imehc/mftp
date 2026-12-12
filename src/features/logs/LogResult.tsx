@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { Check, CircleX, Minus } from "lucide-react";
+import { Check, CircleAlert, Minus } from "lucide-react";
 
 import type { ActivityLog } from "~/types";
 
@@ -12,14 +12,14 @@ export function LogResult({
 }) {
   const Icon =
     log.result === "failed"
-      ? CircleX
+      ? CircleAlert
       : log.result === "success"
         ? Check
         : Minus;
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 text-xs",
+        "inline-flex shrink-0 items-center gap-1.5 text-xs",
         log.result === "failed" ? "text-destructive" : "text-muted-foreground",
       )}
     >

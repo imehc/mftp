@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { MoreHorizontal } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
@@ -23,7 +23,7 @@ export default function SftpActionsMobile({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" aria-label={t`更多文件操作`}>
-          <MoreHorizontal />
+          <Ellipsis />
         </Button>
       </DialogTrigger>
       <ActionListSheetContent

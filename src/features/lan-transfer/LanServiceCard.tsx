@@ -115,7 +115,7 @@ export default function LanServiceCard({
               onClick={() => void copyCode()}
               title={t`点击复制确认码`}
               aria-label={t`复制确认码`}
-              className="border-border/80 bg-background hover:bg-accent/70 focus-visible:ring-ring/50 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors outline-none focus-visible:ring-2"
+              className="border-border/80 bg-background hover:bg-accent/70 focus-visible:ring-ring/50 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors outline-none focus-visible:ring-2"
             >
               <span className="text-muted-foreground">
                 <Trans>确认码</Trans>

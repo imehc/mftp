@@ -11,11 +11,10 @@ import {
 } from "lucide-react";
 
 import AppPageContent from "~/components/AppPageContent";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";
-import { StateView } from "~/components/workbench";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import SettingsControl from "~/features/settings/SettingsControl";
 import { SettingsGroup } from "~/features/settings/SettingsEntry";
 import { describeError } from "~/lib/errors";
@@ -114,26 +113,21 @@ export default function AiConfigurationSettings() {
           </SettingsControl>
         </SettingsGroup>
 
-        {error && !editor && !deleting ? (
-          <Alert variant="destructive">
-            <AlertDescription>{describeError(error, t)}</AlertDescription>
-          </Alert>
+        {error && view && !editor && !deleting ? (
+          <InlineErrorBanner>{describeError(error, t)}</InlineErrorBanner>
         ) : null}
 
         {!view ? (
           loading ? (
-            <StateView kind="loading" title={<Trans>正在加载</Trans>} />
+            <StateView kind="loading" title={<Trans>加载中…</Trans>} />
           ) : (
             <StateView
               kind="error"
               title={<Trans>读取配置失败</Trans>}
+              description={error ? describeError(error, t) : undefined}
               action={
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => void refresh()}
-                >
-                  <Trans>重新加载</Trans>
+                <Button variant="soft" size="sm" onClick={() => void refresh()}>
+                  <Trans>重试</Trans>
                 </Button>
               }
             />

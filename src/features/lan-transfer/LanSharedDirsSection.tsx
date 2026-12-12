@@ -7,7 +7,6 @@ import { Button } from "~/components/ui/button";
 import { HairlineList, StateView, SurfacePanel } from "~/components/workbench";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import type { LanSharedDir } from "~/types";
 
 import LanConfirmDialog from "./LanConfirmDialog";
@@ -92,7 +91,7 @@ export default function LanSharedDirsSection({
                     size="icon-xs"
                     title={t`复制路径`}
                     aria-label={t`复制路径`}
-                    className="text-muted-foreground hover:text-foreground shrink-0 md:opacity-0 md:group-focus-within/share:opacity-100 md:group-hover/share:opacity-100"
+                    className="text-muted-foreground hover:text-foreground shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/share:opacity-100 md:group-hover/share:opacity-100 pointer-coarse:opacity-100"
                     onClick={() => void copyPath(share)}
                   >
                     {copiedId === share.id ? (
@@ -106,7 +105,7 @@ export default function LanSharedDirsSection({
                     size="icon-xs"
                     title={t`删除共享目录`}
                     aria-label={t`删除共享目录`}
-                    className={`${TOUCH_TARGET_CLASS} text-muted-foreground hover:text-destructive shrink-0 md:opacity-0 md:group-focus-within/share:opacity-100 md:group-hover/share:opacity-100`}
+                    className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/share:opacity-100 md:group-hover/share:opacity-100 pointer-coarse:opacity-100"
                     onClick={() => setPending(share)}
                   >
                     <Trash2 />

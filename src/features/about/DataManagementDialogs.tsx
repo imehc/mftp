@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import type { AppDataModule } from "~/types";
@@ -83,11 +83,9 @@ export default function DataManagementDialogs({
           <Trans>如果相关任务仍在运行，请先完成任务后再清理。</Trans>
         </p>
         {c.writeError ? (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {describeError(c.writeError, t)}
-            </AlertDescription>
-          </Alert>
+          <InlineErrorBanner>
+            {describeError(c.writeError, t)}
+          </InlineErrorBanner>
         ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={c.busy}>

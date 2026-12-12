@@ -242,7 +242,7 @@ function ProcessRow({
           type="button"
           onClick={onToggleExpand}
           title={proc.command}
-          className="text-muted-foreground hover:text-foreground min-w-0 cursor-pointer truncate text-left font-mono transition-colors outline-none"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring min-w-0 cursor-pointer truncate rounded-sm text-left font-mono transition-colors outline-none focus-visible:ring-2"
         >
           {proc.command}
         </button>
@@ -251,7 +251,7 @@ function ProcessRow({
           size="icon-xs"
           aria-label={t`复制`}
           title={t`复制`}
-          className="size-6 shrink-0 md:opacity-0 md:group-focus-within/proc:opacity-100 md:group-hover/proc:opacity-100"
+          className="size-6 shrink-0 md:opacity-0 md:group-focus-within/proc:opacity-100 md:group-hover/proc:opacity-100 pointer-coarse:opacity-100"
           onClick={onCopyCommand}
         >
           {copied ? (
@@ -346,7 +346,7 @@ export function ProcessesSection({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t`筛选进程…`}
               aria-label={t`筛选进程`}
-              className="h-7 pl-7 text-xs"
+              className="h-7 pl-7 text-base md:text-xs"
             />
           </div>
         ) : null

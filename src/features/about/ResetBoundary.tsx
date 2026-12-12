@@ -3,7 +3,6 @@ import { Check, RotateCcw } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import type { AppDataResetStep } from "~/bindings";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -15,6 +14,7 @@ import {
   EmptyTitle,
 } from "~/components/ui/empty";
 import { Spinner } from "~/components/ui/spinner";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 
 import {
@@ -155,18 +155,14 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
               </div>
             ) : null}
             {failures.map(({ step, error }) => (
-              <Alert key={step} variant="destructive">
-                <AlertDescription className="text-left wrap-anywhere">
-                  {labels[step]}：{describeError(error, t)}
-                </AlertDescription>
-              </Alert>
+              <InlineErrorBanner key={step} className="text-left wrap-anywhere">
+                {labels[step]}：{describeError(error, t)}
+              </InlineErrorBanner>
             ))}
             {errors.map((error, i) => (
-              <Alert key={i} variant="destructive">
-                <AlertDescription className="text-left wrap-anywhere">
-                  {describeError(error, t)}
-                </AlertDescription>
-              </Alert>
+              <InlineErrorBanner key={i} className="text-left wrap-anywhere">
+                {describeError(error, t)}
+              </InlineErrorBanner>
             ))}
             {!busy ? (
               <div className="mt-2 flex flex-wrap justify-center gap-2">

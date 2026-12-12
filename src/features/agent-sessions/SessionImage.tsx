@@ -87,7 +87,7 @@ export function SessionImage({
           <DialogTrigger asChild>
             <button
               type="button"
-              className="focus-visible:ring-ring max-w-full rounded-lg outline-none focus-visible:ring-2"
+              className="focus-visible:ring-ring max-w-full cursor-pointer rounded-lg outline-none focus-visible:ring-2"
               aria-label={t`查看图片`}
             >
               <img
@@ -98,8 +98,12 @@ export function SessionImage({
               />
             </button>
           </DialogTrigger>
-          <DialogLayoutContent className="sm:max-w-2xl">
-            <DialogLayoutHeader>
+          <DialogLayoutContent
+            className="md:max-w-2xl"
+            aria-describedby={undefined}
+            showCloseButton={false}
+          >
+            <DialogLayoutHeader showCloseButton>
               <DialogTitle>
                 {image.name === "image" ? t`对话图片` : image.name}
               </DialogTitle>

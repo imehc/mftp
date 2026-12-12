@@ -135,6 +135,7 @@ export default function TranslationTool({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.nativeEvent.isComposing || event.key === "Process") return;
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
       event.preventDefault();
       if (!busy && !running && model?.installed && input.trim()) {
@@ -405,12 +406,12 @@ export default function TranslationTool({
                 readOnly
                 placeholder={t`译文将显示在这里`}
                 aria-label={t`翻译输出`}
-                className="placeholder:text-muted-foreground/50 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 text-[15px] leading-relaxed outline-none md:p-4"
+                className="placeholder:text-muted-foreground/70 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 text-base leading-relaxed outline-none md:p-4 md:text-[15px]"
               />
             )}
           </div>
 
-          <div className="border-border/60 flex h-11 shrink-0 items-center justify-between gap-2 border-t px-3 text-xs md:px-4">
+          <div className="border-border/60 flex min-h-11 shrink-0 items-center justify-between gap-2 border-t px-3 pb-[var(--safe-bottom,0px)] text-xs md:px-4 md:pb-0">
             {model?.installed ? (
               <p className="app-description truncate">
                 <Trans comment="翻译区域下方的模型来源说明；链接文字是当前所选模型名称">

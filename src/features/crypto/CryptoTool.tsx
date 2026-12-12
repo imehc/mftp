@@ -212,13 +212,13 @@ export default function CryptoTool() {
             placeholder={inputPlaceholder}
             spellCheck={false}
             aria-invalid={!!crypto.error}
-            className="placeholder:text-muted-foreground/55 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 font-mono text-[13.5px] leading-relaxed outline-none md:p-4"
+            className="placeholder:text-muted-foreground/70 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 font-mono text-base leading-relaxed outline-none md:p-4 md:text-[13.5px]"
           />
         </section>
 
         {/* 右栏：结果、轻选项开关与就近操作 */}
         <section className="bg-canvas/40 flex min-h-0 min-w-0 flex-col">
-          <div className="border-border/70 flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
+          <div className="border-border/70 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
             <div className="flex min-w-0 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto">
               <label
                 htmlFor="crypto-output"
@@ -313,7 +313,7 @@ export default function CryptoTool() {
               readOnly
               placeholder={t`转换结果将实时显示在这里`}
               spellCheck={false}
-              className="placeholder:text-muted-foreground/50 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 font-mono text-[13.5px] leading-relaxed outline-none md:p-4"
+              className="placeholder:text-muted-foreground/70 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 font-mono text-base leading-relaxed outline-none md:p-4 md:text-[13.5px]"
             />
           )}
         </section>

@@ -4,7 +4,6 @@ import { ArrowUpDown, KeyRound, Plus, Search } from "lucide-react";
 import { useState } from "react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,7 +16,11 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
-import { SplitWorkbench, StateView } from "~/components/workbench";
+import {
+  InlineErrorBanner,
+  SplitWorkbench,
+  StateView,
+} from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { VaultEntry, VaultEntryInput } from "~/types";
@@ -110,20 +113,21 @@ export default function VaultTool() {
       />
 
       {c.error ? (
-        <div className="border-border shrink-0 border-b px-3 py-2 md:px-4">
-          <Alert variant="destructive">
-            <AlertDescription className="flex items-center justify-between gap-3">
-              <span>{describeError(c.error, t)}</span>
+        <div className="border-border/80 shrink-0 border-b px-3 py-2 md:px-4">
+          <InlineErrorBanner
+            action={
               <Button
                 variant="outline"
-                size="sm"
+                size="xs"
                 onClick={() => void c.reload()}
                 disabled={c.loading}
               >
                 <Trans>重试</Trans>
               </Button>
-            </AlertDescription>
-          </Alert>
+            }
+          >
+            {describeError(c.error, t)}
+          </InlineErrorBanner>
         </div>
       ) : null}
 
@@ -148,7 +152,7 @@ export default function VaultTool() {
                     }}
                     placeholder={t`搜索标题、账号、网址`}
                     aria-label={t`搜索`}
-                    className="h-8 pl-8 text-xs"
+                    className="border-border/80 bg-muted/35 h-8 pl-8 text-base md:text-xs"
                   />
                 </div>
                 <Button
@@ -196,7 +200,7 @@ export default function VaultTool() {
             </div>
 
             {c.loading && c.entries.length === 0 ? (
-              <StateView kind="loading" title={<Trans>正在加载账号…</Trans>} />
+              <StateView kind="loading" title={<Trans>加载中…</Trans>} />
             ) : c.filtered.length > 0 ? (
               <VaultMasterList
                 entries={c.filtered}
@@ -219,13 +223,6 @@ export default function VaultTool() {
                     <Trans>无匹配结果</Trans>
                   ) : (
                     <Trans>暂无账号</Trans>
-                  )
-                }
-                description={
-                  c.entries.length ? (
-                    <Trans>调整搜索内容或分类后重试</Trans>
-                  ) : (
-                    <Trans>安全整理常用登录账号、网址与密码</Trans>
                   )
                 }
                 action={

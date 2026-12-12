@@ -8,7 +8,6 @@ import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { HairlineList } from "~/components/workbench";
 import { lanPermissionLabel } from "~/features/lan-transfer/labels";
 import { formatRelativeTime } from "~/lib/relative-time";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import type { LanAuthRequest } from "~/types";
 
 interface Props {
@@ -147,10 +146,10 @@ export default function LanPendingAuthRequestsPanel({
                 size="icon-xs"
                 title={t`拒绝访问`}
                 aria-label={t`拒绝访问`}
-                className={TOUCH_TARGET_CLASS}
+                className="text-muted-foreground hover:text-destructive"
                 onClick={() => void reject(request.id)}
               >
-                <ShieldOff className="text-destructive" />
+                <ShieldOff />
               </Button>
             </div>
             <LanAuthRequestPermissionForm request={request} approve={approve} />

@@ -78,7 +78,7 @@ export function ActivityCenter({
 
       <TabsContent
         value="tasks"
-        className="group/activity-tasks flex min-h-0 flex-1 flex-col gap-0"
+        className="group/activity-tasks flex min-h-0 flex-1 flex-col gap-2.5 [&>section]:mx-3 [&>section]:first:mt-3 md:[&>section]:mx-4 md:[&>section]:first:mt-4"
       >
         <UpdaterActivity />
         <PoetrySyncActivity />

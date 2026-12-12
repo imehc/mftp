@@ -62,7 +62,7 @@ export default function UpdaterReleaseNotes({
         className="h-auto self-start p-0 text-left whitespace-normal"
         onClick={() =>
           void openUrl(RELEASES_URL).catch((error: unknown) =>
-            toast.error(describeError(error)),
+            toast.error(describeError(error, t)),
           )
         }
       >

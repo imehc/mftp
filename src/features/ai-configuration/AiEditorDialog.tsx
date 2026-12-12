@@ -306,7 +306,7 @@ export default function AiEditorDialog({
                     <FieldError role="alert">
                       {typeof form.error === "string"
                         ? form.error
-                        : describeError(form.error)}
+                        : describeError(form.error, t)}
                     </FieldError>
                   ) : null}
                   {form.stale ? (

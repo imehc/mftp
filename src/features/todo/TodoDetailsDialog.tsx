@@ -81,11 +81,11 @@ export default function TodoDetailsDialog({
                         )}
                       />
                       {item.priority === "high" ? (
-                        <Trans>高</Trans>
+                        <Trans>高优先级</Trans>
                       ) : item.priority === "medium" ? (
-                        <Trans>中</Trans>
+                        <Trans>中优先级</Trans>
                       ) : (
-                        <Trans>低</Trans>
+                        <Trans>低优先级</Trans>
                       )}
                     </span>
                   ) : null}
@@ -125,7 +125,7 @@ export default function TodoDetailsDialog({
                   role="status"
                 >
                   <Spinner className="size-3.5" />
-                  <Trans>正在读取备注</Trans>
+                  <Trans>加载中…</Trans>
                 </div>
               ) : details.document.blocks.length ? (
                 <section className="border-border/70 flex flex-col gap-1.5 border-t pt-3">

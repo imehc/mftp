@@ -98,7 +98,8 @@ describe("更新弹窗", () => {
       dialog.querySelector('[data-slot="dialog-footer"] [role="status"]'),
     ).toBeNull();
     expect(dialog.querySelector('[data-slot="separator"]')).toBeNull();
-    expect(button("收起").dataset.density).toBe("adaptive");
+    expect(dialog.className).toContain("ui-density-adaptive");
+    expect(button("收起").dataset.density).toBe("auto");
     await act(async () => button("收起").click());
     expect(closeUpdaterDialog).toHaveBeenCalledOnce();
     expect(startUpdateDownload).not.toHaveBeenCalled();

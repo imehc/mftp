@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import AppPageContent from "~/components/AppPageContent";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,6 +17,7 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { InlineErrorBanner } from "~/components/workbench";
 import { BackLink } from "~/features/navigation/BackLink";
 import { useNativeBackGuard } from "~/features/navigation/native-back-guard";
 import { describeError } from "~/lib/errors";
@@ -91,9 +91,7 @@ export default function BackupPage({
         <AppPageContent bottomInset="scroll">
           <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
             {c.error && !c.confirmOverwrite ? (
-              <Alert variant="destructive">
-                <AlertDescription>{describeError(c.error, t)}</AlertDescription>
-              </Alert>
+              <InlineErrorBanner>{describeError(c.error, t)}</InlineErrorBanner>
             ) : null}
             <TabsContent value="export">
               <ExportPanel controller={c} />
@@ -192,9 +190,7 @@ export default function BackupPage({
             </AlertDialogDescription>
           </AlertDialogHeader>
           {c.error ? (
-            <Alert variant="destructive">
-              <AlertDescription>{describeError(c.error, t)}</AlertDescription>
-            </Alert>
+            <InlineErrorBanner>{describeError(c.error, t)}</InlineErrorBanner>
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={c.busy}>

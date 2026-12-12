@@ -143,7 +143,6 @@ export default function MediaPlayer({
           <Button
             variant="ghost"
             size="icon-sm"
-            density="adaptive"
             title={playing ? t`暂停` : t`播放`}
             aria-label={playing ? t`暂停` : t`播放`}
             onClick={() => void togglePlay()}
@@ -172,7 +171,6 @@ export default function MediaPlayer({
           <Button
             variant="ghost"
             size="icon-sm"
-            density="adaptive"
             title={muted ? t`取消静音` : t`静音`}
             aria-label={muted ? t`取消静音` : t`静音`}
             aria-pressed={muted}
@@ -200,7 +198,6 @@ export default function MediaPlayer({
             <Button
               variant="ghost"
               size="icon-sm"
-              density="adaptive"
               title={t`全屏`}
               aria-label={t`全屏`}
               onClick={async () => {
@@ -218,7 +215,7 @@ export default function MediaPlayer({
                     native.webkitEnterFullscreen();
                   else setFullscreenError(t`当前设备不支持全屏播放`);
                 } catch (error) {
-                  setFullscreenError(describeError(error));
+                  setFullscreenError(describeError(error, t));
                 }
               }}
             >
@@ -227,12 +224,12 @@ export default function MediaPlayer({
           ) : null}
         </div>
         {fullscreenError ? (
-          <p role="status" className="text-destructive text-xs">
+          <p role="alert" className="text-destructive text-xs">
             {fullscreenError}
           </p>
         ) : null}
         {playError ? (
-          <p className="text-destructive text-xs">
+          <p role="alert" className="text-destructive text-xs">
             <Trans>无法播放，请重试或使用系统应用打开</Trans>
           </p>
         ) : null}

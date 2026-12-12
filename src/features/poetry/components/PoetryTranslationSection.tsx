@@ -198,7 +198,10 @@ export default function PoetryTranslationSection({
           aria-label={t`加载中…`}
           className="text-muted-foreground flex items-center"
         >
-          <LoaderCircle className="size-4 animate-spin" aria-hidden />
+          <LoaderCircle
+            className="size-4 motion-safe:animate-spin"
+            aria-hidden
+          />
         </div>
       ) : generating ? (
         // 首字出现后只保留加载图标，并把它内联在正文末尾跟随光标位置：
@@ -218,7 +221,10 @@ export default function PoetryTranslationSection({
               title={t`正在生成，点击取消`}
               onClick={cancelGeneration}
             >
-              <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
+              <LoaderCircle
+                className="size-3.5 motion-safe:animate-spin"
+                aria-hidden
+              />
             </Button>
           </p>
         ) : (
@@ -234,15 +240,15 @@ export default function PoetryTranslationSection({
             >
               <LoaderCircle
                 data-icon="inline-start"
-                className="size-3.5 animate-spin"
+                className="size-3.5 motion-safe:animate-spin"
                 aria-hidden
               />
-              {/* 两个文案叠在同一格：宽度取较长的一个，hover 时只换字不跳宽。 */}
+              {/* 两个文案叠在同一格：宽度取较长的一个，hover 时只换字不跳宽；触控端直接提示可取消。 */}
               <span className="grid">
-                <span className="col-start-1 row-start-1 group-hover:invisible group-focus-visible:invisible">
+                <span className="col-start-1 row-start-1 group-hover:invisible group-focus-visible:invisible pointer-coarse:invisible">
                   <Trans>正在生成</Trans>
                 </span>
-                <span className="invisible col-start-1 row-start-1 group-hover:visible group-focus-visible:visible">
+                <span className="invisible col-start-1 row-start-1 group-hover:visible group-focus-visible:visible pointer-coarse:visible">
                   <Trans>取消生成</Trans>
                 </span>
               </span>
@@ -360,7 +366,7 @@ export default function PoetryTranslationSection({
               {savingEdit ? (
                 <LoaderCircle
                   data-icon="inline-start"
-                  className="animate-spin"
+                  className="motion-safe:animate-spin"
                 />
               ) : null}
               <Trans>保存</Trans>

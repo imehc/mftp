@@ -77,7 +77,10 @@ export function CollapsibleStrains({
       >
         <ChevronRight
           data-icon="inline-start"
-          className={cn("transition-transform", open && "rotate-90")}
+          className={cn(
+            "transition-transform motion-reduce:transition-none",
+            open && "rotate-90",
+          )}
           aria-hidden
         />
         <Trans>平仄</Trans>

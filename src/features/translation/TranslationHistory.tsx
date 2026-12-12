@@ -153,7 +153,7 @@ function HistoryContents({
   return (
     <SheetContent
       side="right"
-      className="ui-density-adaptive flex w-full max-w-full flex-col gap-0 p-0 md:max-w-lg"
+      className="flex w-full max-w-full flex-col gap-0 md:max-w-lg"
     >
       <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
         <div className="flex items-center justify-between gap-2 pr-7">
@@ -191,7 +191,7 @@ function HistoryContents({
               value={search}
               aria-label={searchLabel}
               placeholder={searchLabel}
-              className="h-8 pl-8 text-xs [&::-webkit-search-cancel-button]:hidden"
+              className="h-8 pl-8 text-base md:text-xs [&::-webkit-search-cancel-button]:hidden"
               onChange={(event) => changeSearch(event.target.value)}
             />
           </div>

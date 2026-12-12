@@ -23,7 +23,8 @@ export default function TodoScheduleDialogMobile({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogLayoutContent
-        className="ui-density-adaptive max-w-sm"
+        placement="responsive-sheet"
+        className="md:max-w-sm"
         aria-describedby={undefined}
         showCloseButton={false}
       >

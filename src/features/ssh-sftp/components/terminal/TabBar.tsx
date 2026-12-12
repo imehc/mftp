@@ -202,6 +202,7 @@ function DesktopSessionTabs({
               </ContextMenuItem>
               {sessions.length > 1 ? (
                 <ContextMenuItem
+                  variant="destructive"
                   disabled={closingId !== null}
                   onSelect={() => onCloseOthers(session.id)}
                 >

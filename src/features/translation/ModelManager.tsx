@@ -40,7 +40,6 @@ import {
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -170,17 +169,13 @@ export function ModelManager({
 
         <SheetContent
           side="right"
-          className="ui-density-adaptive flex w-full max-w-full flex-col gap-0 p-0 md:max-w-lg"
+          aria-describedby={undefined}
+          className="flex w-full max-w-full flex-col gap-0 md:max-w-lg"
         >
           <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
             <SheetTitle>
               <Trans>离线翻译模型</Trans>
             </SheetTitle>
-            <SheetDescription>
-              <Trans comment="离线翻译模型弹窗：下载并安装后才能离线使用">
-                安装后即可离线翻译。
-              </Trans>
-            </SheetDescription>
           </SheetHeader>
 
           <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">

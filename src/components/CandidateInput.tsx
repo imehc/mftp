@@ -86,6 +86,9 @@ export default function CandidateInput({
               setOpen(true);
             }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.key === "Process") {
+                return;
+              }
               if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                 if (!options.length) return;
                 event.preventDefault();

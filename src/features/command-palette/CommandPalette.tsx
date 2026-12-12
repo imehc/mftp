@@ -312,11 +312,15 @@ export default function CommandPalette() {
           <input
             ref={inputRef}
             value={query}
+            data-slot="input"
             onChange={(event) => {
               setQuery(event.target.value);
               setActiveIndex(0);
             }}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.key === "Process") {
+                return;
+              }
               if (event.key === "ArrowDown" && filtered.length > 0) {
                 event.preventDefault();
                 setActiveIndex((clampedIndex + 1) % filtered.length);
@@ -331,7 +335,7 @@ export default function CommandPalette() {
               }
             }}
             placeholder={t`搜索模块、SSH 主机、设置或快捷操作…`}
-            className="placeholder:text-muted-foreground/75 min-w-0 flex-1 bg-transparent text-sm outline-none"
+            className="placeholder:text-muted-foreground/75 min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
           />
           <kbd className="text-muted-foreground/75 hidden font-mono text-[11px] sm:inline">
             ESC
@@ -343,8 +347,22 @@ export default function CommandPalette() {
           className="max-h-80 overflow-y-auto p-1.5"
         >
           {filtered.length === 0 ? (
-            <div className="text-muted-foreground py-8 text-center text-xs">
-              <Trans>没有匹配项</Trans>
+            <div className="flex flex-col items-center gap-2 py-8 text-center text-xs">
+              <span className="text-muted-foreground">
+                <Trans>无匹配结果</Trans>
+              </span>
+              {query.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setActiveIndex(0);
+                  }}
+                  className="text-primary cursor-pointer text-xs hover:underline"
+                >
+                  <Trans>清除搜索</Trans>
+                </button>
+              ) : null}
             </div>
           ) : (
             filtered.map((item, index) => (

@@ -1,49 +1,25 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { Check, Copy, KeyRound, ShieldCheck } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { KeyRound, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "~/components/ui/button";
+import { CopyButton } from "~/components/CopyButton";
 import { HairlineList, StateView, SurfacePanel } from "~/components/workbench";
-import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 
 import { type JwtDecoded, SHA_VARIANTS, type ShaVariant } from "./algorithms";
 
 function InlineCopyButton({ value, label }: { value: string; label?: string }) {
   const { t } = useLingui();
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  async function handleCopy() {
-    try {
-      await copyPlainText(value);
-      setCopied(true);
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
-    } catch (error) {
-      toast.error(describeError(error, t));
-    }
-  }
-
   return (
-    <Button
+    <CopyButton
       variant="ghost"
       size="icon-xs"
-      aria-label={label ?? t`复制`}
-      title={label ?? t`复制`}
+      value={value}
+      label={label ?? t`复制`}
       className="text-muted-foreground hover:text-foreground shrink-0"
-      onClick={() => void handleCopy()}
-    >
-      {copied ? <Check className="text-success" /> : <Copy />}
-    </Button>
+      onError={(error) => toast.error(describeError(error, t))}
+    />
   );
 }
 

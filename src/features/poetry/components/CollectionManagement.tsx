@@ -99,7 +99,7 @@ function CollectionRow({
           disabled={controller.busy}
           aria-label={t`卸载 ${name}`}
           title={t`卸载 ${name}`}
-          className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity focus-visible:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+          className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity focus-visible:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"
           onClick={() => controller.setPendingDelete(item)}
         >
           <Trash2 aria-hidden />
@@ -230,7 +230,7 @@ export function CollectionCatalog({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t`搜索合集`}
               aria-label={t`搜索合集`}
-              className="text-xs"
+              className="text-base md:text-xs"
             />
             {query ? (
               <InputGroupAddon align="inline-end">

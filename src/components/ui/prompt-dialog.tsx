@@ -76,10 +76,7 @@ export default function PromptDialog({
         if (!busy) onOpenChange(value);
       }}
     >
-      <DialogContent
-        className="ui-density-adaptive max-w-sm"
-        showCloseButton={false}
-      >
+      <DialogContent showCloseButton={false}>
         <DialogLayoutHeader showCloseButton>
           <DialogTitle>{title}</DialogTitle>
         </DialogLayoutHeader>
@@ -116,7 +113,7 @@ export default function PromptDialog({
           <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               disabled={busy}
               onClick={() => onOpenChange(false)}
             >

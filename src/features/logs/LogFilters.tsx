@@ -132,7 +132,7 @@ export default function LogFilters({
           placeholder={t`搜索日志`}
           value={c.query}
           onChange={(e) => c.setQuery(e.target.value)}
-          className="h-7.5 pl-8 text-xs"
+          className="h-8 pl-8 text-base md:text-xs"
         />
       </div>
       {wide ? (
@@ -174,7 +174,11 @@ export default function LogFilters({
         </Button>
       )}
       <Dialog open={open && !wide} onOpenChange={setOpen}>
-        <DialogLayoutContent className="md:max-w-sm" showCloseButton={false}>
+        <DialogLayoutContent
+          placement="responsive-sheet"
+          className="md:max-w-sm"
+          showCloseButton={false}
+        >
           <DialogLayoutHeader showCloseButton>
             <DialogTitle>
               <Trans>筛选日志</Trans>
@@ -189,6 +193,23 @@ export default function LogFilters({
                 </Field>
               ))}
             </FieldGroup>
+            {hasFilters ? (
+              <div className="mt-4 flex justify-end">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={c.busy}
+                  onClick={() => {
+                    clearFilters();
+                    setOpen(false);
+                  }}
+                >
+                  <X data-icon="inline-start" />
+                  <Trans>清除筛选</Trans>
+                </Button>
+              </div>
+            ) : null}
           </DialogLayoutBody>
         </DialogLayoutContent>
       </Dialog>

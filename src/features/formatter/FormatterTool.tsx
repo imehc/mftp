@@ -145,7 +145,7 @@ export default function FormatterTool() {
       </div>
 
       {/* IDE 风格底部状态栏：左实时语法状态，右行列计数 + 紧凑缩进微切换。 */}
-      <footer className="border-border/80 bg-canvas/55 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-3 py-1 text-[11px] md:px-4">
+      <footer className="border-border/80 bg-canvas/55 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-3 pt-1 pb-[max(0.25rem,var(--safe-bottom,0px))] text-[11px] md:px-4 md:pb-1">
         <div className="flex min-w-0 items-center gap-1.5">
           {c.status ? (
             <span

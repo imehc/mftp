@@ -190,12 +190,7 @@ export default function McpServiceBar({
             className="h-8 w-24 font-mono text-xs tabular-nums"
           />
           {changed ? (
-            <Button
-              type="submit"
-              variant="soft"
-              size="sm"
-              disabled={disabled || !valid}
-            >
+            <Button type="submit" variant="soft" disabled={disabled || !valid}>
               <Trans>保存端口</Trans>
             </Button>
           ) : null}

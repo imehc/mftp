@@ -22,6 +22,7 @@ import {
 } from "~/components/ui/tooltip";
 import { useDockOffsetStore } from "~/features/transfers/dock-offset";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useMediaQuery } from "~/lib/use-media-query";
 
 import { resolveTrackTitle } from "./download-store";
 import FavoriteButton from "./FavoriteButton";
@@ -40,6 +41,7 @@ import VolumeControl from "./VolumeControl";
 export default function MiniPlayer() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
+  const wide = useMediaQuery("(min-width: 64rem)");
   const actions = useMusicActions();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const state = useMusicSession((store) => store.snapshot);
@@ -90,7 +92,8 @@ export default function MiniPlayer() {
   if (hidden || !track) return null;
   const title = resolveTrackTitle(track, downloads.data);
   const intent = currentPlaybackIntent(state.status);
-  const canToggleDockedQueue = desktop && path === "/music";
+  // 与 MusicPage 右侧停靠队列的 `lg`（64rem）断点保持完全一致，避免 768–1023px 间按钮无响应。
+  const canToggleDockedQueue = wide && path === "/music";
   const progressPercent =
     state.duration > 0
       ? Math.min(100, Math.max(0, (state.position / state.duration) * 100))

@@ -42,7 +42,6 @@ import {
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useMediaQuery } from "~/lib/use-media-query";
 import type { SftpEntry } from "~/types";
@@ -121,7 +120,7 @@ const SftpRow = function SftpRow({
     >
       <button
         type="button"
-        className="flex min-w-0 cursor-pointer items-center gap-2 px-2 text-left outline-none disabled:cursor-default"
+        className="focus-visible:ring-ring flex min-w-0 cursor-pointer items-center gap-2 rounded-sm px-2 text-left outline-none focus-visible:ring-2 disabled:cursor-default"
         onClick={() => (entry.isDir ? onEnter(entry.path) : onInfo(entry))}
         disabled={disabled}
       >
@@ -166,7 +165,7 @@ const SftpRow = function SftpRow({
               size="icon-xs"
               title={t`下载`}
               aria-label={t`下载`}
-              className="opacity-0 group-focus-within/sftp-row:opacity-100 group-hover/sftp-row:opacity-100 motion-safe:transition-opacity"
+              className="opacity-0 group-focus-within/sftp-row:opacity-100 group-hover/sftp-row:opacity-100 motion-safe:transition-opacity pointer-coarse:opacity-100"
               onClick={() => onDownload(entry)}
             >
               <Download />
@@ -177,7 +176,7 @@ const SftpRow = function SftpRow({
                 size="icon-xs"
                 title={t`解压`}
                 aria-label={t`解压`}
-                className="opacity-0 group-focus-within/sftp-row:opacity-100 group-hover/sftp-row:opacity-100 motion-safe:transition-opacity"
+                className="opacity-0 group-focus-within/sftp-row:opacity-100 group-hover/sftp-row:opacity-100 motion-safe:transition-opacity pointer-coarse:opacity-100"
                 onClick={() => onExtract(entry)}
               >
                 <FolderOpen />
@@ -191,9 +190,8 @@ const SftpRow = function SftpRow({
                   title={t`更多`}
                   aria-label={t`更多文件操作`}
                   className={cn(
-                    TOUCH_TARGET_CLASS,
                     !menuOpen &&
-                      "md:opacity-0 md:group-focus-within/sftp-row:opacity-100 md:group-hover/sftp-row:opacity-100",
+                      "md:opacity-0 md:group-focus-within/sftp-row:opacity-100 md:group-hover/sftp-row:opacity-100 pointer-coarse:opacity-100",
                   )}
                 >
                   <Ellipsis />

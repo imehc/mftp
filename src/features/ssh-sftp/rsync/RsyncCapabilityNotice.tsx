@@ -1,6 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { isTauri } from "@tauri-apps/api/core";
-import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import {
   Check,
   ChevronDown,
@@ -15,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import type { AppError, RsyncCapabilities, RsyncToolStatus } from "~/types";
 
@@ -131,14 +130,12 @@ export default function RsyncCapabilityNotice({
 
   async function copyCommands() {
     try {
-      if (isTauri()) await writeText(INSTALL_COMMANDS);
-      else await navigator.clipboard.writeText(INSTALL_COMMANDS);
+      await copyPlainText(INSTALL_COMMANDS);
       setCopied(true);
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => setCopied(false), 1600);
-      toast.success(t`安装命令已复制`);
-    } catch {
-      toast.error(t`复制失败，请手动选择命令`);
+    } catch (error) {
+      toast.error(t`复制失败`, { description: describeError(error, t) });
     }
   }
 

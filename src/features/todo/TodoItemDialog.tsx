@@ -230,7 +230,7 @@ function TodoItemForm({
                             type="single"
                             id="todo-priority"
                             variant="outline"
-                            className="ui-density-adaptive w-fit max-w-full"
+                            className="w-fit max-w-full"
                             value={field.state.value}
                             onValueChange={(value) => {
                               if (

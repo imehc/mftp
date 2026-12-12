@@ -95,3 +95,14 @@
   color: var(--agent-ink);
   font-weight: 500;
 }
+
+/* 高对比度预设（浅/深）下使用语义高亮，避免各品牌色在纯黑/纯白背景下对比度不足。 */
+html[data-theme="contrast"] .agent-choice[data-selected="true"],
+html[data-theme="contrast"] .agent-session-row[data-selected="true"] {
+  background: var(--accent);
+  box-shadow: inset 2px 0 0 0 var(--primary);
+}
+
+html[data-theme="contrast"] .agent-choice[data-selected="true"] {
+  color: var(--foreground);
+}

@@ -13,7 +13,6 @@ import { toast } from "sonner";
 
 import type { AppError, DiagnosticOperation } from "~/bindings";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -22,10 +21,12 @@ import {
   DropdownMenuGroup,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { InlineErrorBanner } from "~/components/workbench";
 import { logAction } from "~/features/logs/log-labels";
 import { logSource } from "~/features/logs/log-source";
 import { logDetail } from "~/features/logs/log-utils";
 import { logDetailQuery } from "~/features/logs/queries";
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError, toIpcError } from "~/lib/errors";
 import type { ActivityLog } from "~/types";
 
@@ -78,7 +79,7 @@ export default function ExecutionLogDetailView({
     setCopying(true);
     setCopyError(null);
     try {
-      await navigator.clipboard.writeText(executionLogStreamText(blocks));
+      await copyPlainText(executionLogStreamText(blocks));
       toast.success(t`已复制`);
     } catch (cause) {
       setCopyError(toIpcError(cause).payload);
@@ -221,25 +222,17 @@ export default function ExecutionLogDetailView({
       >
         <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
           {historyError ? (
-            <Alert variant="destructive">
-              <AlertDescription>
-                <Trans>读取历史摘要失败</Trans> ·{" "}
-                {describeError(historyError, t)}
-              </AlertDescription>
-            </Alert>
+            <InlineErrorBanner>
+              <Trans>读取历史摘要失败</Trans> · {describeError(historyError, t)}
+            </InlineErrorBanner>
           ) : null}
           {copyError ? (
-            <Alert variant="destructive">
-              <AlertDescription>{describeError(copyError, t)}</AlertDescription>
-            </Alert>
+            <InlineErrorBanner>{describeError(copyError, t)}</InlineErrorBanner>
           ) : null}
           {detailError ? (
-            <Alert variant="destructive">
-              <AlertDescription>
-                <Trans>读取执行详情失败</Trans> ·{" "}
-                {describeError(detailError, t)}
-              </AlertDescription>
-            </Alert>
+            <InlineErrorBanner>
+              <Trans>读取执行详情失败</Trans> · {describeError(detailError, t)}
+            </InlineErrorBanner>
           ) : null}
 
           {historySummary ? (

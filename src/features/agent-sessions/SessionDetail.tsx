@@ -164,7 +164,10 @@ export function SessionDetail({
                 <Info />
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-80 p-3">
+            <PopoverContent
+              align="end"
+              className="ui-density-adaptive max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-3"
+            >
               <div className="divide-border/70 flex flex-col divide-y text-xs">
                 <div className="flex items-center gap-2 pb-2">
                   <AgentIcon agent={session.agent} />

@@ -60,22 +60,22 @@ function VaultMasterRow({
         zIndex: isDragging ? 1 : undefined,
       }}
       className={cn(
-        "group/vault-row relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 transition-colors",
+        "group/vault-row border-border/55 relative flex items-center gap-2.5 border-b px-3 py-2.5 transition-colors motion-reduce:transition-none",
         selected
-          ? "bg-accent text-foreground"
-          : "hover:bg-accent/60 text-foreground",
+          ? "bg-accent/70 text-foreground"
+          : "hover:bg-accent/45 text-foreground",
       )}
     >
       {selected ? (
         <span
           aria-hidden
-          className="bg-primary absolute top-2 bottom-2 left-0 w-0.5 rounded-full"
+          className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"
         />
       ) : null}
       <button
         type="button"
         onClick={onSelect}
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left outline-none"
+        className="focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md text-left outline-none focus-visible:ring-2"
       >
         <span
           className={cn(
@@ -99,8 +99,8 @@ function VaultMasterRow({
       {sortable ? (
         <Button
           variant="ghost"
-          size="icon-xs"
-          className="touch-none"
+          size="icon-sm"
+          className="cursor-grab touch-none active:cursor-grabbing"
           {...attributes}
           {...listeners}
           aria-label={t`拖动排序`}
@@ -108,13 +108,14 @@ function VaultMasterRow({
           <GripVertical />
         </Button>
       ) : entry.password ? (
-        <div className="opacity-0 transition-opacity group-focus-within/vault-row:opacity-100 group-hover/vault-row:opacity-100 motion-reduce:transition-none">
+        /* 桌面零占位悬停浮层胶囊，触控端直接内联可见，避免遮挡与不可发现。 */
+        <div className="bg-background/95 ring-border/70 motion-reduce:transition-none md:pointer-events-none md:absolute md:top-1/2 md:right-2.5 md:z-10 md:-translate-y-1/2 md:rounded-md md:p-0.5 md:opacity-0 md:shadow-xs md:ring-1 md:backdrop-blur-xs md:transition-opacity md:group-focus-within/vault-row:pointer-events-auto md:group-focus-within/vault-row:opacity-100 md:group-hover/vault-row:pointer-events-auto md:group-hover/vault-row:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:static pointer-coarse:translate-y-0 pointer-coarse:bg-transparent pointer-coarse:opacity-100 pointer-coarse:shadow-none pointer-coarse:ring-0">
           <CopyButton
             variant="ghost"
-            size="icon-xs"
+            size="icon-sm"
             value={entry.password}
             label={t`复制密码`}
-            onError={(error) => toast.error(describeError(error))}
+            onError={(error) => toast.error(describeError(error, t))}
           />
         </div>
       ) : null}
@@ -161,7 +162,7 @@ export default function VaultMasterList({
         items={entries.map((entry) => entry.id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-2">
+        <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-y-auto">
           {entries.map((entry) => (
             <VaultMasterRow
               key={entry.id}

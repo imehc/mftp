@@ -61,8 +61,8 @@ export function SessionResults({
   });
 
   return (
-    <section className="border-border bg-background flex min-h-0 min-w-0 flex-col @[44rem]/session:border-r">
-      <div className="border-border/70 flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
+    <section className="border-border bg-canvas/35 flex min-h-0 min-w-0 flex-col @[44rem]/session:border-r">
+      <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3">
         <h2 className="text-xs font-semibold tracking-wide">
           <Trans comment="会话检索结果列表标题">会话</Trans>
         </h2>

@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { ArrowDownUp } from "lucide-react";
 import { useRef } from "react";
 
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import { Empty, EmptyHeader, EmptyTitle } from "~/components/ui/empty";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { retryTransferRuntime } from "~/features/transfers/runtime/transferRuntime";
 import { createTransferActions } from "~/features/transfers/transfer-actions";
 import TransferItem from "~/features/transfers/TransferItem";
@@ -34,24 +34,24 @@ export default function TransferActivity() {
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       {runtimeError ? (
         <div className="shrink-0 px-3 pt-2 md:px-4">
-          <Alert variant="destructive">
-            <AlertTitle>
-              <Trans>任务进度同步暂不可用</Trans>
-            </AlertTitle>
-            <AlertDescription>
-              <p className="wrap-break-word">
-                {describeError(runtimeError, t)}
-              </p>
+          <InlineErrorBanner
+            action={
               <Button
                 variant="outline"
-                size="sm"
-                className="mt-2"
+                size="xs"
                 onClick={retryTransferRuntime}
               >
                 <Trans comment="重新连接传输进度事件监听">重试</Trans>
               </Button>
-            </AlertDescription>
-          </Alert>
+            }
+          >
+            <span className="font-medium">
+              <Trans>任务进度同步暂不可用</Trans>
+            </span>
+            <span className="text-muted-foreground mt-0.5 block wrap-break-word">
+              {describeError(runtimeError, t)}
+            </span>
+          </InlineErrorBanner>
         </div>
       ) : null}
       <div className="flex min-h-0 flex-1 flex-col">
@@ -120,22 +120,19 @@ function TransferList({
 function TransferEmpty({ filter }: { filter: TransferFilter }) {
   // 更新与同步卡片是任务面板的直属 section；按实际渲染结果避让，兼顾可关闭的同步错误。
   return (
-    <Empty className="min-h-32 flex-1 group-has-[>section]/activity-tasks:hidden">
-      <EmptyHeader>
-        {filter === "running" ? (
-          <EmptyTitle>
-            <Trans comment="活动页传输中筛选的空状态">暂无任务</Trans>
-          </EmptyTitle>
+    <StateView
+      kind="empty"
+      icon={<ArrowDownUp className="size-4" />}
+      className="min-h-32 flex-1 group-has-[>section]/activity-tasks:hidden"
+      title={
+        filter === "running" ? (
+          <Trans comment="活动页传输中筛选的空状态">暂无任务</Trans>
         ) : filter === "error" ? (
-          <EmptyTitle>
-            <Trans comment="活动页失败筛选的空状态">暂无失败任务</Trans>
-          </EmptyTitle>
+          <Trans comment="活动页失败筛选的空状态">暂无失败任务</Trans>
         ) : (
-          <EmptyTitle>
-            <Trans comment="活动页已结束筛选的空状态">暂无已结束任务</Trans>
-          </EmptyTitle>
-        )}
-      </EmptyHeader>
-    </Empty>
+          <Trans comment="活动页已结束筛选的空状态">暂无已结束任务</Trans>
+        )
+      }
+    />
   );
 }

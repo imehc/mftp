@@ -232,7 +232,7 @@ export function SessionConversation({
                             size="icon-xs"
                             aria-label={t`复制`}
                             title={t`复制`}
-                            className="text-muted-foreground hover:text-foreground size-5 shrink-0 md:opacity-0 md:group-focus-within/msg:opacity-100 md:group-hover/msg:opacity-100"
+                            className="text-muted-foreground hover:text-foreground size-5 shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/msg:opacity-100 md:group-hover/msg:opacity-100 pointer-coarse:opacity-100"
                             onClick={() =>
                               void copyMessage(message.index, message.text)
                             }

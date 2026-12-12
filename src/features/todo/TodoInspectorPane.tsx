@@ -71,7 +71,7 @@ export default function TodoInspectorPane({
       <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-4">
         <Button
           variant={item.completed ? "outline" : "soft"}
-          size="xs"
+          size="sm"
           disabled={pending || item.abandoned}
           onClick={() => onToggle(item)}
         >
@@ -189,12 +189,12 @@ export default function TodoInspectorPane({
               role="status"
             >
               <Spinner className="size-3.5" />
-              <Trans>正在读取备注…</Trans>
+              <Trans>加载中…</Trans>
             </div>
           ) : details.document.blocks.length === 0 ? (
             <div className="flex flex-col items-start gap-2 py-2">
               <span className="text-muted-foreground text-xs">
-                <Trans>暂无备注，点击编辑可添加图文备注</Trans>
+                <Trans>暂无备注</Trans>
               </span>
               <Button
                 variant="ghost"

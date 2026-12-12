@@ -157,7 +157,7 @@ export default function SftpToolbar({
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="sm"
             className="border-border/80 bg-muted/35 min-w-16 flex-1 justify-between rounded-lg border px-2.5 md:hidden"
             aria-label={t`目录操作`}
             title={cwd ?? undefined}
@@ -204,6 +204,9 @@ export default function SftpToolbar({
             onChange={(event) => setDraftPath(event.target.value)}
             onBlur={commitPath}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing || event.key === "Process") {
+                return;
+              }
               if (event.key === "Enter") {
                 event.preventDefault();
                 commitPath();
@@ -269,7 +272,7 @@ export default function SftpToolbar({
             onChange={(event) => onFilterChange(event.target.value)}
             placeholder={t`筛选当前目录`}
             aria-label={t`筛选当前目录`}
-            className="h-8 pl-8 text-xs"
+            className="h-8 pl-8 text-base md:text-xs"
           />
         </div>
       ) : null}

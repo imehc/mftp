@@ -8,7 +8,7 @@ export const homeDescriptions: Partial<Record<ModuleId, ReactNode>> = {
   "ssh-sftp": <Trans>多标签终端、远端文件与系统监控</Trans>,
   "lan-transfer": <Trans>局域网互传、二维码与共享目录</Trans>,
   "agent-sessions": <Trans>浏览本机编程 Agent 会话记录</Trans>,
-  crypto: <Trans>Base64 等编码与解码转换</Trans>,
+  crypto: <Trans>编码转换、摘要计算与 JWT 解析</Trans>,
   "media-compress": <Trans>压缩图片、视频与调整尺寸</Trans>,
   formatter: <Trans>格式化、校验与整理文本</Trans>,
   translation: <Trans>离线模型与多语言翻译</Trans>,

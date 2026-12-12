@@ -4,7 +4,6 @@ import { Music } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,6 +15,7 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
+import { InlineErrorBanner } from "~/components/workbench";
 import { clearModuleQueries } from "~/features/about/query-cleanup";
 import { downloadsQuery } from "~/features/music/queries";
 import { describeError, toIpcError } from "~/lib/errors";
@@ -152,11 +152,9 @@ export default function MusicCacheSetting() {
             </span>
           </div>
           {writeError ? (
-            <Alert variant="destructive">
-              <AlertDescription>
-                {describeError(writeError, t)}
-              </AlertDescription>
-            </Alert>
+            <InlineErrorBanner>
+              {describeError(writeError, t)}
+            </InlineErrorBanner>
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>

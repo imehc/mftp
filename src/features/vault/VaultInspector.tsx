@@ -81,9 +81,6 @@ export default function VaultInspector({
           kind="empty"
           icon={<KeyRound className="size-4" />}
           title={<Trans>选择账号查看详情</Trans>}
-          description={
-            <Trans>点击左侧任意条目查看与复制，或直接新建账号</Trans>
-          }
           action={
             <Button variant="soft" size="sm" onClick={onStartCreate}>
               <Plus data-icon="inline-start" />
@@ -99,7 +96,9 @@ export default function VaultInspector({
 
   function handleOpenUrl() {
     if (!entry?.url) return;
-    void openUrl(entry.url).catch((error) => toast.error(describeError(error)));
+    void openUrl(entry.url).catch((error) =>
+      toast.error(describeError(error, t)),
+    );
   }
 
   return (
@@ -132,7 +131,7 @@ export default function VaultInspector({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <Button
-            variant="soft"
+            variant="outline"
             size="sm"
             disabled={busy}
             onClick={() => onStartEdit(entry)}
@@ -146,7 +145,7 @@ export default function VaultInspector({
             disabled={busy}
             aria-label={t`删除`}
             title={t`删除`}
-            className="hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive"
             onClick={() => onDelete(entry)}
           >
             <Trash2 />
@@ -156,7 +155,7 @@ export default function VaultInspector({
 
       <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
-          <div className="border-border/80 bg-card/70 divide-border/70 divide-y rounded-xl border">
+          <div className="border-border/80 bg-surface divide-border/70 divide-y rounded-lg border">
             <DetailRow
               label={<Trans>账号</Trans>}
               value={
@@ -171,7 +170,7 @@ export default function VaultInspector({
                   value={entry.username ?? ""}
                   disabled={!entry.username}
                   label={t`复制账号`}
-                  onError={(error) => toast.error(describeError(error))}
+                  onError={(error) => toast.error(describeError(error, t))}
                 />
               }
             />
@@ -193,7 +192,7 @@ export default function VaultInspector({
                           <span
                             key={step}
                             className={cn(
-                              "h-1 w-6 rounded-full transition-colors",
+                              "h-1 w-6 rounded-full transition-colors motion-reduce:transition-none",
                               strength.level >= step
                                 ? strength.barClass
                                 : "bg-muted",
@@ -229,7 +228,7 @@ export default function VaultInspector({
                     value={entry.password ?? ""}
                     disabled={!entry.password}
                     label={t`复制密码`}
-                    onError={(error) => toast.error(describeError(error))}
+                    onError={(error) => toast.error(describeError(error, t))}
                   />
                 </div>
               }
@@ -253,7 +252,7 @@ export default function VaultInspector({
                     size="icon-sm"
                     value={entry.url}
                     label={t`复制网址`}
-                    onError={(error) => toast.error(describeError(error))}
+                    onError={(error) => toast.error(describeError(error, t))}
                   />
                 }
               />
@@ -261,7 +260,7 @@ export default function VaultInspector({
           </div>
 
           {entry.notes ? (
-            <div className="border-border/80 bg-card/70 flex flex-col gap-1.5 rounded-xl border p-4">
+            <div className="border-border/80 bg-surface flex flex-col gap-1.5 rounded-lg border p-4">
               <span className="text-muted-foreground text-xs font-medium">
                 <Trans>备注</Trans>
               </span>

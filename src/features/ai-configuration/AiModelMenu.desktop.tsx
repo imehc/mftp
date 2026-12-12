@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
 
@@ -19,6 +19,7 @@ import { useAiConfiguration } from "./store";
 
 /** 全局模型入口只消费公开配置；密钥读取与认证属于实际生成/测试用例。 */
 export default function AiModelMenuDesktop() {
+  const { t } = useLingui();
   const { view, loading, busy, error, refresh, switchModel } =
     useAiConfiguration();
   const active = view?.providers.find(
@@ -42,14 +43,14 @@ export default function AiModelMenuDesktop() {
         {loading ? (
           <DropdownMenuGroup>
             <DropdownMenuItem disabled>
-              <Trans>正在加载</Trans>
+              <Trans>加载中…</Trans>
             </DropdownMenuItem>
           </DropdownMenuGroup>
         ) : null}
         {error ? (
           <DropdownMenuGroup>
             <DropdownMenuLabel className="whitespace-normal">
-              <span role="alert">{describeError(error)}</span>
+              <span role="alert">{describeError(error, t)}</span>
             </DropdownMenuLabel>
             <DropdownMenuItem
               disabled={loading || busy}
@@ -58,7 +59,7 @@ export default function AiModelMenuDesktop() {
                 void refresh();
               }}
             >
-              <Trans>重新加载</Trans>
+              <Trans>重试</Trans>
             </DropdownMenuItem>
           </DropdownMenuGroup>
         ) : null}

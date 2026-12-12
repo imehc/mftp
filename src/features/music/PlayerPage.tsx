@@ -15,7 +15,6 @@ import { useEffect, useRef, useState } from "react";
 import type { AppError, MusicTrack } from "~/bindings";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
-import { Spinner } from "~/components/ui/spinner";
 import {
   Tooltip,
   TooltipContent,
@@ -222,15 +221,11 @@ export default function PlayerPage() {
       ) : null}
 
       {loading && !track ? (
-        <div
-          role="status"
-          className="flex flex-1 items-center justify-center gap-2 text-xs"
-        >
-          <Spinner className="size-4" />
-          <span className="text-muted-foreground">
-            <Trans>正在加载</Trans>
-          </span>
-        </div>
+        <StateView
+          kind="loading"
+          className="flex-1"
+          title={<Trans>加载中…</Trans>}
+        />
       ) : !track ? (
         <StateView
           kind="empty"

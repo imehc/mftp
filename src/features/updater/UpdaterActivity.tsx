@@ -48,13 +48,13 @@ export default function UpdaterActivity() {
           })
       : label;
   return (
-    <section className="bg-card shrink-0 rounded-xl border">
+    <section className="border-border/80 bg-surface shrink-0 rounded-lg border">
       <button
         type="button"
         data-updater-trigger
         aria-haspopup="dialog"
         onClick={openUpdaterDialog}
-        className="bg-card hover:bg-accent focus-visible:ring-ring flex w-full min-w-0 items-start gap-2 rounded-xl p-3 text-left outline-none focus-visible:ring-2"
+        className="bg-surface hover:bg-accent/55 focus-visible:ring-ring flex w-full min-w-0 cursor-pointer items-start gap-2 rounded-lg p-3 text-left transition-colors outline-none focus-visible:ring-2"
       >
         {failed ? (
           <CircleAlert

@@ -24,7 +24,6 @@ import {
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetTitle,
@@ -100,15 +99,13 @@ export default function LanTransferSettingsDialog({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="ui-density-adaptive flex w-full max-w-full flex-col gap-0 p-0 md:max-w-lg"
+        aria-describedby={undefined}
+        className="flex w-full max-w-full flex-col gap-0 md:max-w-lg"
       >
         <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
           <SheetTitle>
             <Trans>局域网传输设置</Trans>
           </SheetTitle>
-          <SheetDescription>
-            <Trans>配置监听地址、接收目录与局域网访问策略</Trans>
-          </SheetDescription>
         </SheetHeader>
 
         <form

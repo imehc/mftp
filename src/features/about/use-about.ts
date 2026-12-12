@@ -1,11 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { translationSnapshotQuery } from "~/features/translation/queries";
 import { buildInfo } from "~/lib/build-info";
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError, toIpcError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import * as ipc from "~/lib/ipc";
@@ -241,8 +241,8 @@ export function useAbout() {
       (field) => `${field.label}: ${field.value}`,
     );
     try {
-      await writeText(lines.join("\n"));
-      toast.success(t`环境信息已复制`);
+      await copyPlainText(lines.join("\n"));
+      toast.success(t`已复制`);
     } catch (cause) {
       toast.error(describeError(cause, t));
     }

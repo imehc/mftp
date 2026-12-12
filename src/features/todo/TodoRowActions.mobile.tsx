@@ -33,7 +33,6 @@ export default function TodoRowActionsMobile({
         <Button
           variant="ghost"
           size="icon-sm"
-          density="adaptive"
           className="bg-card/40 hover:bg-card/70"
           disabled={disabled}
           aria-label={t({

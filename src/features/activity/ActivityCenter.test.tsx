@@ -136,7 +136,7 @@ describe("活动页单行工具栏", () => {
     useActivityViewStore.setState({ filter: "failed" });
     await render("logs");
     const button = container.querySelector<HTMLButtonElement>(
-      "[role=tabpanel] [data-slot=empty] button",
+      "[role=tabpanel] [data-slot=state-view] button",
     );
     expect(button?.textContent).toBe("显示全部");
     await act(async () => button?.click());

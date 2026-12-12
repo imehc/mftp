@@ -26,7 +26,6 @@ import { Input } from "~/components/ui/input";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "~/components/ui/sheet";
@@ -115,15 +114,13 @@ export default function KeyManager({ open, onOpenChange }: Props) {
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="right"
-          className="ui-density-adaptive flex w-full max-w-full flex-col gap-0 p-0 md:max-w-md"
+          aria-describedby={undefined}
+          className="flex w-full max-w-full flex-col gap-0 md:max-w-md"
         >
           <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
             <SheetTitle>
               <Trans>密钥管理</Trans>
             </SheetTitle>
-            <SheetDescription>
-              <Trans>导入并管理用于 SSH 认证的私钥文件</Trans>
-            </SheetDescription>
           </SheetHeader>
 
           <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-4">
@@ -178,7 +175,7 @@ export default function KeyManager({ open, onOpenChange }: Props) {
                         variant="ghost"
                         size="icon-xs"
                         aria-label={t`删除`}
-                        className="text-muted-foreground hover:text-destructive shrink-0 md:opacity-0 md:group-focus-within/key:opacity-100 md:group-hover/key:opacity-100"
+                        className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/key:opacity-100 md:group-hover/key:opacity-100 pointer-coarse:opacity-100"
                         onClick={() => setPendingDelete(k)}
                       >
                         <Trash2 />
@@ -212,7 +209,7 @@ export default function KeyManager({ open, onOpenChange }: Props) {
                               readOnly
                               value={field.state.value}
                               placeholder={t`未选择`}
-                              className="min-w-0 flex-1 font-mono text-xs"
+                              className="min-w-0 flex-1 font-mono text-base md:text-xs"
                               aria-invalid={!!error}
                               aria-describedby={
                                 error ? "key-source-path-error" : undefined

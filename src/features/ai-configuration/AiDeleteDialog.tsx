@@ -62,7 +62,7 @@ export default function AiDeleteDialog({
         if (!open && !busy) onClose();
       }}
     >
-      <AlertDialogContent className="ui-density-adaptive">
+      <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>
@@ -111,7 +111,7 @@ export default function AiDeleteDialog({
           </Field>
         ) : null}
         {error ? (
-          <FieldError role="alert">{describeError(error)}</FieldError>
+          <FieldError role="alert">{describeError(error, t)}</FieldError>
         ) : null}
         {stale ? (
           <Button variant="outline" disabled={busy} onClick={rebase}>

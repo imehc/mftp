@@ -3,7 +3,6 @@ import { ArrowUp, Ellipsis, FolderOpen, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import type { AppError } from "~/bindings";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { InlineErrorBanner } from "~/components/workbench";
 import { useActivityViewStore } from "~/features/activity/activity-view-store";
 import { describeError, toIpcError } from "~/lib/errors";
 import { logsOpenDirectory } from "~/lib/ipc";
@@ -173,9 +173,7 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error ? (
-            <Alert variant="destructive">
-              <AlertDescription>{describeError(error, t)}</AlertDescription>
-            </Alert>
+            <InlineErrorBanner>{describeError(error, t)}</InlineErrorBanner>
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={clearing}>

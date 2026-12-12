@@ -62,7 +62,9 @@ export function UpdateMenuItem() {
         {status === "ready" ? (
           <RotateCcw />
         ) : (
-          <RefreshCw className={cn(status === "checking" && "animate-spin")} />
+          <RefreshCw
+            className={cn(status === "checking" && "motion-safe:animate-spin")}
+          />
         )}
         {labels[status]}
       </DropdownMenuItem>

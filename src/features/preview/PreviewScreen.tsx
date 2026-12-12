@@ -1,9 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ArrowLeft, LoaderCircle } from "lucide-react";
+import { ArrowLeft, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
+import { StateView } from "~/components/workbench";
 import type { PreviewKind } from "~/lib/preview-kind";
 
 import PreviewSurface from "./PreviewSurface";
@@ -52,8 +53,8 @@ export default function PreviewScreen({
           <Button
             variant="ghost"
             size="icon-sm"
-            density="adaptive"
             aria-label={t`返回来源`}
+            title={t`返回来源`}
             onClick={onBack}
           >
             <ArrowLeft />
@@ -63,9 +64,12 @@ export default function PreviewScreen({
       />
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 pt-3 md:px-4 md:pt-4">
         {error ? (
-          <div className="border-border text-destructive flex flex-1 items-center justify-center rounded-lg border p-4 text-center text-xs">
-            {error}
-          </div>
+          <StateView
+            kind="error"
+            className="border-border/80 flex-1 rounded-lg border"
+            icon={<TriangleAlert className="size-4" />}
+            title={error}
+          />
         ) : url ? (
           <PreviewSurface
             url={url}
@@ -74,10 +78,11 @@ export default function PreviewScreen({
             bottomInset={!footer}
           />
         ) : (
-          <div className="border-border text-muted-foreground flex flex-1 items-center justify-center gap-2 rounded-lg border text-xs">
-            <LoaderCircle className="size-3.5 animate-spin" />
-            {loadingLabel ?? <Trans>加载中…</Trans>}
-          </div>
+          <StateView
+            kind="loading"
+            className="border-border/80 flex-1 rounded-lg border"
+            title={loadingLabel ?? <Trans>加载中…</Trans>}
+          />
         )}
         {footer ? (
           <div className="shrink-0 pb-[max(0.75rem,var(--safe-bottom,0px))]">

@@ -83,14 +83,13 @@ export default function ImagePreview({
       </div>
       <div
         className={cn(
-          "grid shrink-0 grid-cols-3 gap-2 border-t pt-2 md:flex md:justify-end",
+          "border-border/80 grid shrink-0 grid-cols-3 gap-1.5 border-t pt-2 md:flex md:justify-end",
           bottomInset && "pb-[max(0.75rem,var(--safe-bottom,0px))]",
         )}
       >
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          density="adaptive"
           disabled={!natural.width || zoom <= 0.5}
           onClick={() => resize(zoom - 0.25)}
         >
@@ -98,9 +97,8 @@ export default function ImagePreview({
           <Trans>缩小</Trans>
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          density="adaptive"
           disabled={!natural.width}
           onClick={() => resize(1)}
         >
@@ -108,9 +106,8 @@ export default function ImagePreview({
           <Trans>适应窗口</Trans>
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
-          density="adaptive"
           disabled={!natural.width || zoom >= 4}
           onClick={() => resize(zoom + 0.25)}
         >

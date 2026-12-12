@@ -2,9 +2,9 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Plus } from "lucide-react";
 
 import type { AiProviderView } from "~/bindings";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { InlineErrorBanner } from "~/components/workbench";
 import { SettingsGroup } from "~/features/settings/SettingsEntry";
 
 import RowActionsDesktop from "./RowActions.desktop";
@@ -43,13 +43,8 @@ export default function ProviderDetails({
   return (
     <div className="flex flex-col gap-3">
       {provider.requiresAddressRepair ? (
-        <Alert variant="destructive">
-          <AlertDescription className="flex items-center justify-between gap-2">
-            <span>
-              <Trans comment="AI 服务地址处于需要修复的状态">
-                服务地址需要修复。
-              </Trans>
-            </span>
+        <InlineErrorBanner
+          action={
             <Button
               variant="outline"
               size="xs"
@@ -58,8 +53,12 @@ export default function ProviderDetails({
             >
               <Trans>编辑地址</Trans>
             </Button>
-          </AlertDescription>
-        </Alert>
+          }
+        >
+          <Trans comment="AI 服务地址处于需要修复的状态">
+            服务地址需要修复。
+          </Trans>
+        </InlineErrorBanner>
       ) : null}
 
       <SettingsGroup

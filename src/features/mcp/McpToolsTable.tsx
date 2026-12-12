@@ -65,7 +65,7 @@ export default function McpToolsTable({
               onChange={(event) => setQuery(event.target.value)}
               aria-label={t`搜索工具名称或调用名称`}
               placeholder={t`搜索名称或调用名称`}
-              className="h-7.5 pl-8 text-xs"
+              className="h-8 pl-8 text-base md:text-xs"
             />
           </div>
         </div>

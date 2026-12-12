@@ -39,25 +39,26 @@ export default function AuthorDirectory({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="border-border/80 shrink-0 border-b px-3 py-2">
-        <InputGroup className="h-8 pointer-coarse:h-10">
+        <InputGroup className="border-border/80 bg-muted/35 h-8 rounded-lg pointer-coarse:h-10">
           <InputGroupAddon>
-            <Search aria-hidden />
+            <Search aria-hidden className="size-3.5" />
           </InputGroupAddon>
           <InputGroupInput
             value={keyword}
             onChange={(event) => onKeywordChange(event.target.value)}
             placeholder={t`搜索作者`}
             aria-label={t`搜索作者`}
-            className="text-xs"
+            className="text-base md:text-xs"
           />
           {keyword ? (
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 size="icon-xs"
-                aria-label={t`清空搜索`}
+                aria-label={t`清除搜索`}
+                title={t`清除搜索`}
                 onClick={() => onKeywordChange("")}
               >
-                <X />
+                <X className="size-3.5" />
               </InputGroupButton>
             </InputGroupAddon>
           ) : null}
@@ -92,6 +93,17 @@ export default function AuthorDirectory({
           className="flex-1"
           icon={<UserRound className="size-4" />}
           title={<Trans>没有找到作者</Trans>}
+          action={
+            keyword.trim() ? (
+              <Button
+                variant="soft"
+                size="sm"
+                onClick={() => onKeywordChange("")}
+              >
+                <Trans>清除搜索</Trans>
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <div

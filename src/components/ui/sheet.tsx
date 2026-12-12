@@ -36,7 +36,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "motion-safe:data-open:animate-in data-open:fade-in-0 motion-safe:data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/15 data-closed:duration-150 data-closed:ease-in data-open:duration-200 data-open:ease-out supports-backdrop-filter:backdrop-blur-xs motion-reduce:animate-none",
+        "motion-safe:data-open:animate-in data-open:fade-in-0 motion-safe:data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-(--scrim) data-closed:duration-150 data-closed:ease-in data-open:duration-200 data-open:ease-out supports-backdrop-filter:backdrop-blur-xs motion-reduce:animate-none",
         className,
       )}
       {...props}
@@ -64,7 +64,7 @@ function SheetContent({
         className={cn(
           // Portal 挂在 body 下，拿不到 .app-shell 的安全区 padding，这里自己
           // 留白并允许正文滚动；否则刘海/手势条会盖住标题或底部操作。
-          "bg-popover text-popover-foreground ring-foreground/10 motion-safe:data-open:animate-in motion-safe:data-closed:animate-out fixed z-50 flex flex-col gap-4 overflow-y-auto overscroll-contain pt-(--safe-top,0px) pr-(--safe-right,0px) pb-(--safe-bottom,0px) pl-(--safe-left,0px) text-sm shadow-lg ring-1 transition outline-none data-closed:duration-200 data-closed:ease-in data-open:duration-300 data-open:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none",
+          "bg-popover text-popover-foreground ring-foreground/10 motion-safe:data-open:animate-in motion-safe:data-closed:animate-out fixed z-50 flex flex-col gap-4 overflow-y-auto overscroll-contain text-sm shadow-lg ring-1 transition outline-none data-closed:duration-200 data-closed:ease-in data-open:duration-300 data-open:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none",
           adaptiveDensity && "ui-density-adaptive",
           side === "left" &&
             "data-open:slide-in-from-left data-closed:slide-out-to-left inset-y-0 left-0 h-full w-3/4 max-w-sm border-r",
@@ -75,6 +75,8 @@ function SheetContent({
           side === "bottom" &&
             "data-open:slide-in-from-bottom data-closed:slide-out-to-bottom inset-x-0 bottom-0 h-auto border-t",
           className,
+          // 放在 className 之后确保调用方写 p-0 / py-0 时不会抹掉移动端安全区留白。
+          "pt-(--safe-top,0px) pr-(--safe-right,0px) pb-(--safe-bottom,0px) pl-(--safe-left,0px)",
         )}
         {...props}
       >

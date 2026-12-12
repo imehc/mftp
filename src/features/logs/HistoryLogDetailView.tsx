@@ -5,7 +5,6 @@ import { toast } from "sonner";
 
 import { CopyButton } from "~/components/CopyButton";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -15,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Spinner } from "~/components/ui/spinner";
+import { InlineErrorBanner } from "~/components/workbench";
 import type { ExecutionLogs } from "~/features/connection-diagnostics/use-execution-logs";
 import { describeError } from "~/lib/errors";
 import type { ActivityLog } from "~/types";
@@ -164,12 +164,10 @@ export default function HistoryLogDetailView({
                     <Trans>正在读取执行详情…</Trans>
                   </p>
                 ) : execution.error ? (
-                  <Alert variant="destructive">
-                    <AlertDescription>
-                      <Trans>读取执行详情失败</Trans> ·{" "}
-                      {describeError(execution.error, t)}
-                    </AlertDescription>
-                  </Alert>
+                  <InlineErrorBanner>
+                    <Trans>读取执行详情失败</Trans> ·{" "}
+                    {describeError(execution.error, t)}
+                  </InlineErrorBanner>
                 ) : (
                   <p className="app-description">
                     <Trans>当前未保留执行详情，历史摘要仍可查看。</Trans>

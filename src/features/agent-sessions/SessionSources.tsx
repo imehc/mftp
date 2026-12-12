@@ -39,7 +39,7 @@ export function SessionSources({
   const storageSize = totalBytes === undefined ? "—" : formatBytes(totalBytes);
 
   return (
-    <aside className="border-border bg-canvas/55 hidden min-h-0 flex-col overflow-y-auto border-r p-2 select-none @[56rem]/session:flex">
+    <aside className="border-border bg-canvas/55 app-scroll-safe-end hidden min-h-0 flex-col overflow-y-auto border-r p-2 select-none @[56rem]/session:flex">
       <nav aria-label="Agent" className="flex flex-col gap-0.5">
         <button
           type="button"
