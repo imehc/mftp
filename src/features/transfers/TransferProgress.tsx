@@ -86,7 +86,7 @@ export function TransferProgress({ transfer }: { transfer: TransferState }) {
                 ? "bg-success"
                 : "bg-primary",
             active && "transfer-progress-stripes",
-            indeterminate && "opacity-40",
+            indeterminate && "opacity-70",
           )}
           style={{ transform: "translateX(-100%)" }}
         />

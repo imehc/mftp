@@ -70,13 +70,23 @@ function AppToaster() {
   const miniPlayerHeight = useDockOffsetStore(
     (state) => state.miniPlayerHeight,
   );
+  const bottomNavHeight = useDockOffsetStore((state) => state.bottomNavHeight);
   const wide = useMediaQuery("(min-width: 48rem)");
-  const bottom = offset > 0 ? offset : miniPlayerHeight + FLOATING_DOCK_EDGE_PX;
+  const bottomChrome = bottomNavHeight + miniPlayerHeight;
+  const desktopBottom =
+    offset > 0 ? offset : miniPlayerHeight + FLOATING_DOCK_EDGE_PX;
+  // 移动端底栏（BottomNavigationMobile / MiniPlayer）已自带 --safe-bottom，无底栏时补齐安全区。
+  const mobileBottom =
+    offset > 0
+      ? offset
+      : bottomChrome > 0
+        ? bottomChrome + 12
+        : "calc(max(12px, var(--safe-bottom, 0px)))";
   return (
     <Toaster
       position="bottom-right"
-      offset={{ right: FLOATING_DOCK_EDGE_PX, bottom }}
-      mobileOffset={{ left: 12, right: 12, bottom }}
+      offset={{ right: FLOATING_DOCK_EDGE_PX, bottom: desktopBottom }}
+      mobileOffset={{ left: 12, right: 12, bottom: mobileBottom }}
       style={
         {
           "--border-radius": "0.75rem",

@@ -58,7 +58,6 @@ export function TransferControls({
             <Button
               variant="ghost"
               size="icon-sm"
-              density="adaptive"
               title={pauseLabel}
               aria-label={pauseLabel}
               onClick={onTogglePause}
@@ -81,9 +80,9 @@ export function TransferControls({
             <Button
               variant="ghost"
               size="icon-sm"
-              density="adaptive"
               title={cancelLabel}
               aria-label={cancelLabel}
+              className="text-muted-foreground hover:text-destructive"
               onClick={() => setConfirming(true)}
               disabled={transfer.cancelling || transfer.stopping}
             >
@@ -101,7 +100,6 @@ export function TransferControls({
             <Button
               variant="ghost"
               size="icon-sm"
-              density="adaptive"
               title={retryLabel}
               aria-label={retryLabel}
               onClick={onRetry}
@@ -118,7 +116,6 @@ export function TransferControls({
             <Button
               variant="ghost"
               size="icon-sm"
-              density="adaptive"
               title={dismissLabel}
               aria-label={dismissLabel}
               onClick={onDismiss}

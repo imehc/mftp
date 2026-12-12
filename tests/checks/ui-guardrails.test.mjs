@@ -143,7 +143,6 @@ test("只有整项导航、内容决定高度和固定宽度浮窗允许退出�
   // 例外前提：可见表面由内容/网格决定，或容器宽度固定到放不下 44px 触控密度。
   const exceptions = new Set([
     "src/components/ui/calendar.tsx",
-    "src/features/navigation/NavigationLinks.tsx",
     "src/features/activity/ActivityEntry.tsx",
     "src/features/settings/SettingMenuTrigger.tsx",
     "src/features/updater/UpdaterReleaseNotes.tsx",

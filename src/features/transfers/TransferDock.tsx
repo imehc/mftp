@@ -60,6 +60,8 @@ export default function TransferDock({
   const miniPlayerHeight = useDockOffsetStore(
     (state) => state.miniPlayerHeight,
   );
+  const bottomNavHeight = useDockOffsetStore((state) => state.bottomNavHeight);
+  const bottomChrome = bottomNavHeight + miniPlayerHeight;
   const containerRef = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(() => performance.now());
   const [expanded, setExpanded] = useState(false);
@@ -105,7 +107,7 @@ export default function TransferDock({
       observer.disconnect();
       setOffset(0);
     };
-  }, [hasVisible, miniPlayerHeight, setOffset]);
+  }, [hasVisible, bottomChrome, setOffset]);
 
   if (!hasVisible) return null;
 
@@ -118,13 +120,15 @@ export default function TransferDock({
       role="status"
       aria-live="polite"
       style={
-        miniPlayerHeight > 0
-          ? ({
-              "--mini-offset": `${miniPlayerHeight}px`,
-            } as React.CSSProperties)
-          : undefined
+        {
+          "--dock-mobile-bottom":
+            bottomChrome > 0
+              ? `calc(${bottomChrome}px + 0.75rem)`
+              : "max(0.75rem, var(--safe-bottom, 0px))",
+          "--mini-offset": `${miniPlayerHeight}px`,
+        } as React.CSSProperties
       }
-      className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--mini-offset,0px)+var(--safe-bottom,0px))] z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[calc(max(1rem,var(--safe-bottom,0px))+var(--mini-offset,0px))] md:w-88"
+      className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-(--dock-mobile-bottom) z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[calc(max(1rem,var(--safe-bottom,0px))+var(--mini-offset,0px))] md:w-88"
     >
       <div className="border-border/80 bg-popover text-popover-foreground pointer-events-auto overflow-hidden rounded-xl border shadow-lg">
         {visible.length > 1 || onOpenActivity ? (
@@ -166,7 +170,7 @@ function CollapseButton({
   return (
     <button
       type="button"
-      className="text-muted-foreground hover:bg-muted/60 hover:text-foreground w-full px-3 py-2 text-xs"
+      className="border-border/70 text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:ring-ring w-full cursor-pointer border-t px-3 py-2 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
       onClick={onClick}
     >
       {children}
