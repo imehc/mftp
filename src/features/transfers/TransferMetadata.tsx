@@ -34,7 +34,7 @@ export function TransferMetadata({ transfer }: { transfer: TransferState }) {
         <span
           className={cn(
             "wrap-break-word",
-            transfer.status === "success" && "text-primary",
+            transfer.status === "success" && "text-success",
             (transfer.status === "error" || transfer.stopping) &&
               "text-destructive",
           )}

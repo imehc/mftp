@@ -79,18 +79,24 @@ export function TransferProgress({ transfer }: { transfer: TransferState }) {
           ref={indicator}
           data-slot="transfer-progress-indicator"
           className={cn(
-            "bg-primary relative size-full overflow-hidden rounded-full",
+            "relative size-full overflow-hidden rounded-full",
+            transfer.status === "error"
+              ? "bg-destructive/80"
+              : transfer.status === "success"
+                ? "bg-success"
+                : "bg-primary",
             active && "transfer-progress-stripes",
             indeterminate && "opacity-40",
           )}
           style={{ transform: "translateX(-100%)" }}
         />
       </div>
-      {value !== null ? (
-        <span className="text-muted-foreground min-w-8 shrink-0 text-right text-xs tabular-nums">
-          {value}%
-        </span>
-      ) : null}
+      <span
+        aria-hidden={value === null || undefined}
+        className="text-muted-foreground min-w-9 shrink-0 text-right text-xs tabular-nums"
+      >
+        {value !== null ? `${value}%` : ""}
+      </span>
     </div>
   );
 }

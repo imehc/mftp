@@ -10,7 +10,11 @@ import QueryProvider from "~/app/QueryProvider";
 import { Toaster } from "~/components/ui/sonner";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import ResetBoundary from "~/features/about/ResetBoundary";
-import { useDockOffsetStore } from "~/features/transfers/dock-offset";
+import {
+  FLOATING_DOCK_EDGE_PX,
+  FLOATING_DOCK_WIDTH,
+  useDockOffsetStore,
+} from "~/features/transfers/dock-offset";
 import { UpdaterDialog } from "~/features/updater/integration";
 import { AppI18nProvider } from "~/i18n/I18nProvider";
 import { restoreStoredAppearance } from "~/lib/initial-appearance";
@@ -67,17 +71,17 @@ function AppToaster() {
     (state) => state.miniPlayerHeight,
   );
   const wide = useMediaQuery("(min-width: 48rem)");
-  const bottom = offset > 0 ? offset : miniPlayerHeight + 16;
+  const bottom = offset > 0 ? offset : miniPlayerHeight + FLOATING_DOCK_EDGE_PX;
   return (
     <Toaster
       position="bottom-right"
-      offset={{ right: 16, bottom }}
+      offset={{ right: FLOATING_DOCK_EDGE_PX, bottom }}
       mobileOffset={{ left: 12, right: 12, bottom }}
       style={
         {
           "--border-radius": "0.75rem",
-          // 与传输坞同宽；移动端交给 sonner 自适应，坞本身是满宽。
-          ...(wide ? { "--width": "20rem" } : {}),
+          // 与传输坞（md:w-88 = 22rem）严格同宽；移动端交给 sonner 自适应，坞本身也是满宽。
+          ...(wide ? { "--width": FLOATING_DOCK_WIDTH } : {}),
         } as React.CSSProperties
       }
     />

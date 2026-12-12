@@ -68,11 +68,11 @@ export default function TransferActivityToolbar() {
   const changeFilter = (value: string) => setFilter(value as TransferFilter);
   return (
     <>
-      <div className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2 py-1">
         <Select value={filter} onValueChange={changeFilter}>
           <SelectTrigger
-            density="adaptive"
-            className="hidden w-fit min-w-32 md:flex"
+            size="sm"
+            className="hidden w-fit min-w-32 text-xs md:flex"
             aria-label={t({
               comment: "活动任务页的状态筛选控件",
               message: "筛选任务",
@@ -98,7 +98,6 @@ export default function TransferActivityToolbar() {
             <Button
               variant="ghost"
               size="icon-sm"
-              density="adaptive"
               className="ml-auto"
               aria-label={t({
                 comment: "活动任务工具栏的状态筛选与清除菜单",
@@ -127,6 +126,7 @@ export default function TransferActivityToolbar() {
             <DropdownMenuSeparator className="md:hidden" />
             <DropdownMenuGroup>
               <DropdownMenuItem
+                variant="destructive"
                 disabled={!options[2].count}
                 onSelect={() => setConfirming(true)}
               >
@@ -138,7 +138,7 @@ export default function TransferActivityToolbar() {
         </DropdownMenu>
       </div>
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent className="ui-density-adaptive">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               <Trans comment="活动任务工具栏清除已结束任务的确认标题">
@@ -155,7 +155,7 @@ export default function TransferActivityToolbar() {
             <AlertDialogCancel>
               <Trans>取消</Trans>
             </AlertDialogCancel>
-            <AlertDialogAction onClick={clearFinished}>
+            <AlertDialogAction variant="destructive" onClick={clearFinished}>
               <Trans>清除已结束</Trans>
             </AlertDialogAction>
           </AlertDialogFooter>

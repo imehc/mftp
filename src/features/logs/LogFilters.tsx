@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ListFilter, Search } from "lucide-react";
+import { ListFilter, Search, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -10,11 +10,7 @@ import {
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "~/components/ui/input-group";
+import { Input } from "~/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -45,19 +41,21 @@ function FilterSelect({
   onChange,
   options,
   disabled,
+  compact = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: Record<string, string>;
   disabled: boolean;
+  compact?: boolean;
 }) {
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
       <SelectTrigger
-        density="adaptive"
+        size={compact ? "sm" : "default"}
         aria-label={label}
-        className="w-full min-w-0"
+        className={compact ? "w-28 shrink-0 text-xs lg:w-32" : "w-full min-w-0"}
       >
         <SelectValue />
       </SelectTrigger>
@@ -74,6 +72,7 @@ function FilterSelect({
   );
 }
 
+/** 日志筛选带：与待办、MCP 工具目录共享紧凑 h-7.5 轻描边搜索框与同高筛选下拉。 */
 export default function LogFilters({
   controller: c,
 }: {
@@ -82,6 +81,19 @@ export default function LogFilters({
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const wide = useDesktopLayout();
+  const hasFilters =
+    c.query.trim().length > 0 ||
+    c.source !== "all" ||
+    c.result !== "all" ||
+    c.range !== "all";
+
+  function clearFilters() {
+    c.setQuery("");
+    c.setSource("all");
+    c.setResult("all");
+    c.setRange("all");
+  }
+
   const filters: Array<{
     label: string;
     value: string;
@@ -108,33 +120,53 @@ export default function LogFilters({
     },
   ];
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 border-b pb-2">
-      <InputGroup className="min-w-0 flex-1 basis-40">
-        <InputGroupAddon>
-          <Search />
-        </InputGroupAddon>
-        <InputGroupInput
+    <div className="border-border/70 bg-canvas/40 flex shrink-0 flex-wrap items-center gap-1.5 border-b px-3 py-2 md:px-4">
+      <div className="relative min-w-40 flex-1">
+        <Search
+          aria-hidden
+          className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
+        />
+        <Input
+          type="search"
           aria-label={t`搜索日志`}
           placeholder={t`搜索日志`}
           value={c.query}
           onChange={(e) => c.setQuery(e.target.value)}
+          className="h-7.5 pl-8 text-xs"
         />
-      </InputGroup>
+      </div>
       {wide ? (
-        <div className="grid min-w-0 flex-[3_1_36rem] grid-cols-3 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           {filters.map((filter) => (
-            <FilterSelect key={filter.label} {...filter} disabled={c.busy} />
+            <FilterSelect
+              key={filter.label}
+              {...filter}
+              disabled={c.busy}
+              compact
+            />
           ))}
+          {hasFilters ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              disabled={c.busy}
+              onClick={clearFilters}
+              aria-label={t`清除筛选`}
+              title={t`清除筛选`}
+            >
+              <X data-icon="inline-start" />
+              <Trans>清除</Trans>
+            </Button>
+          ) : null}
         </div>
       ) : (
         <Button
           variant={
             c.source !== "all" || c.result !== "all" || c.range !== "all"
-              ? "secondary"
-              : "ghost"
+              ? "soft"
+              : "outline"
           }
           size="icon-sm"
-          density="adaptive"
           aria-label={t`筛选日志`}
           onClick={() => setOpen(true)}
         >
@@ -142,17 +174,14 @@ export default function LogFilters({
         </Button>
       )}
       <Dialog open={open && !wide} onOpenChange={setOpen}>
-        <DialogLayoutContent
-          className="ui-density-adaptive md:max-w-sm"
-          showCloseButton={false}
-        >
+        <DialogLayoutContent className="md:max-w-sm" showCloseButton={false}>
           <DialogLayoutHeader showCloseButton>
             <DialogTitle>
               <Trans>筛选日志</Trans>
             </DialogTitle>
           </DialogLayoutHeader>
           <DialogLayoutBody>
-            <FieldGroup>
+            <FieldGroup density="compact">
               {filters.map((filter) => (
                 <Field key={filter.label}>
                   <FieldLabel>{filter.label}</FieldLabel>

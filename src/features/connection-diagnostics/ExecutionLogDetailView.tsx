@@ -1,18 +1,25 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Copy, Ellipsis } from "lucide-react";
+import {
+  ArrowLeft,
+  Clock,
+  Copy,
+  Ellipsis,
+  ShieldCheck,
+  TriangleAlert,
+} from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import type { AppError, DiagnosticOperation } from "~/bindings";
-import AppPageContent from "~/components/AppPageContent";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
+import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { logAction } from "~/features/logs/log-labels";
@@ -60,6 +67,8 @@ export default function ExecutionLogDetailView({
   const scroll = useRef<HTMLDivElement>(null);
   const currentOperation = detail.data ?? operation;
   const blocks = executionLogStream(currentOperation, { localize: t });
+  const historySummary = history ? logDetail(history, t) : null;
+
   useLayoutEffect(() => {
     scroll.current?.focus();
   }, [operation.id]);
@@ -70,6 +79,7 @@ export default function ExecutionLogDetailView({
     setCopyError(null);
     try {
       await navigator.clipboard.writeText(executionLogStreamText(blocks));
+      toast.success(t`已复制`);
     } catch (cause) {
       setCopyError(toIpcError(cause).payload);
     } finally {
@@ -106,7 +116,6 @@ export default function ExecutionLogDetailView({
           <Button
             variant="ghost"
             size="icon-sm"
-            density="adaptive"
             aria-label={t({
               comment: "单条日志详情返回摘要列表",
               message: "返回日志列表",
@@ -122,7 +131,6 @@ export default function ExecutionLogDetailView({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                density="adaptive"
                 aria-label={t({
                   comment: "单条日志详情的复制与元信息菜单",
                   message: "日志详情操作",
@@ -133,15 +141,6 @@ export default function ExecutionLogDetailView({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="ui-density-adaptive">
               <DropdownMenuGroup>
-                <DropdownMenuItem
-                  disabled={copying}
-                  onSelect={() => void copy()}
-                >
-                  <Copy />
-                  <Trans comment="复制已脱敏的当前操作与实际日志内容">
-                    复制日志
-                  </Trans>
-                </DropdownMenuItem>
                 <DropdownMenuCheckboxItem
                   checked={metadata}
                   onCheckedChange={setMetadata}
@@ -155,116 +154,157 @@ export default function ExecutionLogDetailView({
           </DropdownMenu>
         }
       />
-      <AppPageContent
-        width="full"
-        scroll="content"
-        density="compact"
-        bottomInset="scroll"
+
+      {/* 顶部紧凑上下文带：来源、时间、耗时、脱敏标记与一键复制日志 */}
+      <div
+        data-log-context
+        className="border-border/70 bg-canvas/45 shrink-0 border-b px-3 py-2 md:px-4"
       >
-        <div
-          className="text-muted-foreground flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs"
-          data-log-context
-        >
-          <span>
-            {logSource(currentOperation.source, (message) => i18n._(message))}
-          </span>
-          <time
-            className="tabular-nums"
-            dateTime={new Date(currentOperation.startedAt).toISOString()}
-          >
-            {dateFormat.format(new Date(currentOperation.startedAt))}
-          </time>
-          {currentOperation.redacted ? (
-            <span>
-              <Trans>凭据已脱敏</Trans>
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span className="bg-muted/80 text-foreground rounded px-1.5 py-0.5 font-medium">
+              {logSource(currentOperation.source, (message) => i18n._(message))}
             </span>
-          ) : null}
-          {currentOperation.metadataTruncated ||
-          currentOperation.discardedDetails > 0 ? (
-            <span>
-              <Trans comment="当前操作的部分详情超过内存容量，原文并不完整">
-                部分内容已截断
-              </Trans>
+            <time
+              className="text-muted-foreground inline-flex items-center gap-1 tabular-nums"
+              dateTime={new Date(currentOperation.startedAt).toISOString()}
+            >
+              <Clock aria-hidden className="size-3" />
+              {dateFormat.format(new Date(currentOperation.startedAt))}
+            </time>
+            <span className="text-muted-foreground tabular-nums">
+              {numberFormat.format(currentOperation.elapsedMs)} ms
             </span>
-          ) : null}
-        </div>
-        {historyError ? (
-          <p role="alert" className="text-destructive text-sm">
-            <Trans>读取历史摘要失败</Trans> · {describeError(historyError, t)}
-          </p>
-        ) : null}
-        {copyError ? (
-          <p role="alert" className="text-destructive text-sm">
-            {describeError(copyError, t)}
-          </p>
-        ) : null}
-        {detailError ? (
-          <p role="alert" className="text-destructive text-sm">
-            <Trans>读取执行详情失败</Trans> · {describeError(detailError, t)}
-          </p>
-        ) : null}
-        <div
-          ref={scroll}
-          className="app-scroll-safe-end min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain"
-          role="region"
-          aria-label={t({
-            comment: "单条日志详情的无障碍名称",
-            message: "日志详情",
-          })}
-          tabIndex={0}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              onBack();
-            }
-          }}
-        >
-          {history && logDetail(history, t) ? (
-            <section className="mb-4 border-b pb-3">
-              <h2 className="mb-2 text-sm font-medium">
-                <Trans comment="日志详情中已持久保存的业务信息或错误">
-                  历史摘要
+            {currentOperation.redacted ? (
+              <span className="bg-muted/75 text-muted-foreground inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px]">
+                <ShieldCheck aria-hidden className="size-3" />
+                <Trans>凭据已脱敏</Trans>
+              </span>
+            ) : null}
+            {currentOperation.metadataTruncated ||
+            currentOperation.discardedDetails > 0 ? (
+              <span className="bg-warning/15 text-warning inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium">
+                <TriangleAlert aria-hidden className="size-3" />
+                <Trans comment="当前操作的部分详情超过内存容量，原文并不完整">
+                  部分内容已截断
                 </Trans>
-              </h2>
-              <p className="text-sm wrap-break-word whitespace-pre-wrap">
-                {logDetail(history, t)}
+              </span>
+            ) : null}
+          </div>
+          <Button
+            variant="soft"
+            size="xs"
+            disabled={copying}
+            onClick={() => void copy()}
+          >
+            <Copy data-icon="inline-start" />
+            <Trans comment="复制已脱敏的当前操作与实际日志内容">复制日志</Trans>
+          </Button>
+        </div>
+      </div>
+
+      <div
+        ref={scroll}
+        className="app-scroll-safe-end min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 outline-none md:px-4"
+        role="region"
+        aria-label={t({
+          comment: "单条日志详情的无障碍名称",
+          message: "日志详情",
+        })}
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            onBack();
+          }
+        }}
+      >
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+          {historyError ? (
+            <Alert variant="destructive">
+              <AlertDescription>
+                <Trans>读取历史摘要失败</Trans> ·{" "}
+                {describeError(historyError, t)}
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          {copyError ? (
+            <Alert variant="destructive">
+              <AlertDescription>{describeError(copyError, t)}</AlertDescription>
+            </Alert>
+          ) : null}
+          {detailError ? (
+            <Alert variant="destructive">
+              <AlertDescription>
+                <Trans>读取执行详情失败</Trans> ·{" "}
+                {describeError(detailError, t)}
+              </AlertDescription>
+            </Alert>
+          ) : null}
+
+          {historySummary ? (
+            <section className="border-border/80 bg-card/70 overflow-hidden rounded-xl border">
+              <div className="border-border/70 bg-muted/35 border-b px-3.5 py-2">
+                <h2 className="text-muted-foreground text-xs font-medium">
+                  <Trans comment="日志详情中已持久保存的业务信息或错误">
+                    历史摘要
+                  </Trans>
+                </h2>
+              </div>
+              <p className="px-3.5 py-3 text-sm leading-relaxed wrap-break-word whitespace-pre-wrap select-text">
+                {historySummary}
               </p>
             </section>
           ) : null}
+
           <ExecutionLogDetails blocks={blocks} />
+
           {metadata ? (
-            <dl className="text-muted-foreground mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-2 border-t pt-3 text-xs">
-              <dt>
-                <Trans>对象</Trans>
-              </dt>
-              <dd className="break-all">{currentOperation.target}</dd>
-              <dt>
-                <Trans comment="日志元信息中的诊断操作标识">操作 ID</Trans>
-              </dt>
-              <dd className="break-all">{currentOperation.id}</dd>
-              {currentOperation.correlationId ? (
-                <>
-                  <dt>
-                    <Trans comment="日志元信息中关联传输任务的标识">
-                      关联 ID
-                    </Trans>
-                  </dt>
-                  <dd className="break-all">
-                    {currentOperation.correlationId}
-                  </dd>
-                </>
-              ) : null}
-              <dt>
-                <Trans comment="当前日志操作的执行时长">耗时</Trans>
-              </dt>
-              <dd className="tabular-nums">
-                {numberFormat.format(currentOperation.elapsedMs)} ms
-              </dd>
-              <ExecutionLogMetadata operation={currentOperation} />
-            </dl>
+            <section className="border-border/80 bg-card/70 overflow-hidden rounded-xl border">
+              <div className="border-border/70 bg-muted/35 border-b px-3.5 py-2">
+                <h2 className="text-muted-foreground text-xs font-medium">
+                  <Trans comment="日志详情菜单，按需显示操作ID和统计">
+                    元信息
+                  </Trans>
+                </h2>
+              </div>
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 px-3.5 py-3 text-xs">
+                <dt className="text-muted-foreground">
+                  <Trans>对象</Trans>
+                </dt>
+                <dd className="font-mono break-all select-text">
+                  {currentOperation.target}
+                </dd>
+                <dt className="text-muted-foreground">
+                  <Trans comment="日志元信息中的诊断操作标识">操作 ID</Trans>
+                </dt>
+                <dd className="font-mono break-all select-text">
+                  {currentOperation.id}
+                </dd>
+                {currentOperation.correlationId ? (
+                  <>
+                    <dt className="text-muted-foreground">
+                      <Trans comment="日志元信息中关联传输任务的标识">
+                        关联 ID
+                      </Trans>
+                    </dt>
+                    <dd className="font-mono break-all select-text">
+                      {currentOperation.correlationId}
+                    </dd>
+                  </>
+                ) : null}
+                <dt className="text-muted-foreground">
+                  <Trans comment="当前日志操作的执行时长">耗时</Trans>
+                </dt>
+                <dd className="font-mono tabular-nums">
+                  {numberFormat.format(currentOperation.elapsedMs)} ms
+                </dd>
+                <ExecutionLogMetadata operation={currentOperation} />
+              </dl>
+            </section>
           ) : null}
         </div>
-      </AppPageContent>
+      </div>
     </>
   );
 }

@@ -1,8 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ArrowUp, Ellipsis, FolderOpen, RefreshCw } from "lucide-react";
+import { ArrowUp, Ellipsis, FolderOpen, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import type { AppError } from "~/bindings";
+import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,6 +21,7 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { useActivityViewStore } from "~/features/activity/activity-view-store";
@@ -63,16 +65,19 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
 
   return (
     <>
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        <div className="ml-auto flex items-center gap-1">
+      <div className="flex min-w-0 flex-1 items-center gap-2 py-1">
+        <div className="ml-auto flex items-center gap-0.5">
           {!following ? (
             <Button
               variant="ghost"
               size="icon-sm"
-              density="adaptive"
               className="hidden md:inline-flex"
               onClick={onLatest}
               aria-label={t({
+                comment: "跳到运行期日志列表顶部并恢复跟随",
+                message: "最新",
+              })}
+              title={t({
                 comment: "跳到运行期日志列表顶部并恢复跟随",
                 message: "最新",
               })}
@@ -83,21 +88,22 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
           <Button
             variant="ghost"
             size="icon-sm"
-            density="adaptive"
             disabled={logs.loading}
             aria-label={t`刷新`}
+            title={t`刷新`}
             onClick={() => {
               logs.refresh();
             }}
           >
-            <RefreshCw />
+            <RefreshCw
+              className={logs.loading ? "motion-safe:animate-spin" : undefined}
+            />
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                density="adaptive"
                 aria-label={t({
                   comment: "统一日志工具栏的刷新、跟随和清理菜单",
                   message: "日志操作",
@@ -130,6 +136,7 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
                   <FolderOpen />
                   <Trans comment="打开应用专属日志文件夹">打开日志文件夹</Trans>
                 </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
                   disabled={logs.loading}
                   variant="destructive"
@@ -138,6 +145,7 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
                     setConfirming(true);
                   }}
                 >
+                  <Trash2 />
                   <Trans comment="清理统一日志文件和当前活动日志">
                     清空日志
                   </Trans>
@@ -153,7 +161,7 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
           if (!clearing) setConfirming(open);
         }}
       >
-        <AlertDialogContent className="ui-density-adaptive">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               <Trans comment="手动清理统一日志文件的确认标题">清空日志？</Trans>
@@ -165,18 +173,16 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           {error ? (
-            <p
-              role="alert"
-              className="text-destructive text-sm wrap-break-word"
-            >
-              {describeError(error, t)}
-            </p>
+            <Alert variant="destructive">
+              <AlertDescription>{describeError(error, t)}</AlertDescription>
+            </Alert>
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={clearing}>
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               disabled={clearing}
               onClick={(event) => {
                 event.preventDefault();

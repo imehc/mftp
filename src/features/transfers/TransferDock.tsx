@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { type TransferState, useTransfersStore } from "~/store/transfers";
 
@@ -123,13 +124,13 @@ export default function TransferDock({
             } as React.CSSProperties)
           : undefined
       }
-      className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--mini-offset,0px)+var(--safe-bottom,0px))] z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[calc(max(0.75rem,var(--safe-bottom,0px))+var(--mini-offset,0px))] md:w-88"
+      className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-[calc(4rem+var(--mini-offset,0px)+var(--safe-bottom,0px))] z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[calc(max(1rem,var(--safe-bottom,0px))+var(--mini-offset,0px))] md:w-88"
     >
-      <div className="border-border bg-popover text-popover-foreground pointer-events-auto overflow-hidden rounded-xl border shadow-lg">
+      <div className="border-border/80 bg-popover text-popover-foreground pointer-events-auto overflow-hidden rounded-xl border shadow-lg">
         {visible.length > 1 || onOpenActivity ? (
           <DockSummary items={visible} onOpenActivity={onOpenActivity} />
         ) : null}
-        <div className="divide-border divide-y">
+        <div className="divide-border/70 divide-y">
           {shown.map((item) => (
             <DockItem
               key={item.id}
@@ -193,7 +194,7 @@ function DockSummary({
   );
   const percent = total > 0 ? Math.round((transferred / total) * 100) : null;
   return (
-    <div className="bg-muted/50 flex items-center gap-2 px-3 py-1.5 text-xs">
+    <div className="border-border/70 bg-muted/40 flex items-center gap-2 border-b px-3 py-2 text-xs">
       <span className="text-foreground font-medium">
         {running > 0 ? (
           <Trans>{running} 个传输中</Trans>
@@ -235,12 +236,12 @@ function DockItem({
   const { t } = useLingui();
   const errorText = transfer.controlError ?? transfer.error;
   return (
-    <div className="flex flex-col gap-1 px-3 py-2">
+    <div className="flex flex-col gap-1.5 px-3 py-2.5">
       <div className="flex items-center gap-2">
         <TransferStatusIcon transfer={transfer} />
         <span
           title={transfer.label}
-          className="min-w-0 flex-1 truncate text-sm font-medium"
+          className="min-w-0 flex-1 truncate text-[13px] font-medium"
         >
           {transfer.label}
         </span>
@@ -255,9 +256,7 @@ function DockItem({
       <TransferProgress transfer={transfer} />
       <TransferMetadata transfer={transfer} />
       {errorText ? (
-        <p role="alert" className="text-destructive text-xs wrap-break-word">
-          {describeError(errorText, t)}
-        </p>
+        <InlineErrorBanner>{describeError(errorText, t)}</InlineErrorBanner>
       ) : null}
     </div>
   );

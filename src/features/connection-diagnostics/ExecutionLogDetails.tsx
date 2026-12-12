@@ -1,45 +1,71 @@
+import { useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
+import { toast } from "sonner";
+
+import { CopyButton } from "~/components/CopyButton";
+import { describeError } from "~/lib/errors";
 
 import type { ExecutionLogBlock } from "./execution-log-stream";
 
+/** 执行日志正文分块：每块采用统一圆角轻描边面板 + 顶栏标题与单块复制按钮，错误块柔和红底强调。 */
 export default function ExecutionLogDetails({
   blocks,
 }: {
   blocks: ExecutionLogBlock[];
 }) {
+  const { t } = useLingui();
+
   return (
-    <div
-      className="flex min-w-0 flex-col gap-4 font-mono text-xs leading-relaxed"
-      data-log-stream
-    >
-      {blocks.map((block, index) => (
-        <section
-          key={index}
-          role={
-            block.kind === "appError" || block.kind === "transportError"
-              ? "alert"
-              : undefined
-          }
-          data-log-block={block.kind}
-          className="min-w-0 border-b pb-4 last:border-b-0"
-        >
-          <h2
+    <div className="flex min-w-0 flex-col gap-3" data-log-stream>
+      {blocks.map((block, index) => {
+        const isError =
+          block.kind === "appError" || block.kind === "transportError";
+        return (
+          <section
+            key={index}
+            role={isError ? "alert" : undefined}
+            data-log-block={block.kind}
             className={cn(
-              "mb-2 text-xs font-semibold break-all",
-              block.kind === "transportError" || block.kind === "appError"
-                ? "text-destructive"
-                : "text-muted-foreground",
+              "min-w-0 overflow-hidden rounded-xl border",
+              isError
+                ? "border-destructive/35 bg-destructive/5"
+                : "border-border/80 bg-card/70",
             )}
           >
-            {block.title}
-          </h2>
-          {block.text ? (
-            <pre className="min-w-0 font-mono break-all whitespace-pre-wrap">
-              {block.text}
-            </pre>
-          ) : null}
-        </section>
-      ))}
+            <div
+              className={cn(
+                "flex items-center justify-between gap-2 border-b px-3.5 py-2",
+                isError
+                  ? "border-destructive/20 bg-destructive/8"
+                  : "border-border/70 bg-muted/35",
+              )}
+            >
+              <h2
+                className={cn(
+                  "min-w-0 truncate text-xs font-medium",
+                  isError ? "text-destructive" : "text-muted-foreground",
+                )}
+              >
+                {block.title}
+              </h2>
+              {block.text ? (
+                <CopyButton
+                  variant="ghost"
+                  size="icon-xs"
+                  value={block.text}
+                  label={t`复制`}
+                  onError={(error) => toast.error(describeError(error, t))}
+                />
+              ) : null}
+            </div>
+            {block.text ? (
+              <pre className="min-w-0 overflow-x-auto px-3.5 py-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap select-text">
+                {block.text}
+              </pre>
+            ) : null}
+          </section>
+        );
+      })}
     </div>
   );
 }

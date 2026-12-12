@@ -130,7 +130,7 @@ export default function ExecutionLogList({
       {history.error ? (
         <div
           role="alert"
-          className="text-destructive flex items-center gap-2 text-sm"
+          className="text-destructive border-border/70 flex items-center gap-2 border-b px-3 py-2 text-sm md:px-4"
         >
           <span className="min-w-0 flex-1 wrap-break-word">
             <Trans>读取历史摘要失败</Trans> · {describeError(history.error, t)}
@@ -138,7 +138,6 @@ export default function ExecutionLogList({
           <Button
             variant="outline"
             size="sm"
-            density="adaptive"
             disabled={history.loading || history.busy}
             onClick={() => void history.reload()}
           >
@@ -147,24 +146,27 @@ export default function ExecutionLogList({
         </div>
       ) : null}
       {logs.error ? (
-        <p role="alert" className="text-destructive text-sm wrap-break-word">
+        <p
+          role="alert"
+          className="text-destructive border-border/70 border-b px-3 py-2 text-sm wrap-break-word md:px-4"
+        >
           <Trans>读取执行详情失败</Trans> · {describeError(logs.error, t)}
         </p>
       ) : null}
       {logs.discarded ? (
-        <p className="app-description">
+        <p className="app-description border-border/70 border-b px-3 py-1.5 md:px-4">
           <Trans>执行详情仅保留最近记录，历史摘要仍可查看。</Trans>
         </p>
       ) : null}
       {history.logs.length >= 500 ? (
-        <p className="app-description">
+        <p className="app-description border-border/70 border-b px-3 py-1.5 md:px-4">
           <Trans>当前显示最近 500 条历史摘要。</Trans>
         </p>
       ) : null}
       <div
         aria-hidden
         className={cn(
-          "text-muted-foreground hidden shrink-0 gap-3 border-b pb-2 text-xs lg:grid",
+          "border-border/70 bg-canvas/35 text-muted-foreground hidden shrink-0 gap-3 border-b px-3 py-2 text-xs md:px-4 lg:grid",
           EXECUTION_LOG_COLUMNS,
         )}
       >

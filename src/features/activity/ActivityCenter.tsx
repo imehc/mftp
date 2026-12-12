@@ -6,6 +6,7 @@ import { logSource } from "~/features/logs/log-source";
 import LogFilters from "~/features/logs/LogFilters";
 import type { ActivityLogsController } from "~/features/logs/use-activity-logs";
 import { UpdaterActivity } from "~/features/updater/integration";
+import { useTransfersStore } from "~/store/transfers";
 
 import {
   type ActivityTab,
@@ -18,6 +19,10 @@ import PoetrySyncActivity from "./PoetrySyncActivity";
 import TransferActivity from "./TransferActivity";
 import TransferActivityToolbar from "./TransferActivityToolbar";
 
+/**
+ * 活动与日志主工作区：
+ * 与待办、导入导出保持统一的顶部 40px 极细下划线页签带 + 紧凑轻描边筛选条语言。
+ */
 export function ActivityCenter({
   tab,
   onTabChange,
@@ -30,6 +35,10 @@ export function ActivityCenter({
   const { t } = useLingui();
   const logs = useActivityExecutionLogs();
   const view = useActivityViewStore();
+  const runningCount = useTransfersStore(
+    (state) =>
+      state.transfers.filter((item) => item.status === "running").length,
+  );
   const sourceLabels = { ...history.sourceLabels };
   for (const operation of [...logs.operations, ...history.logs]) {
     if (!(operation.source in sourceLabels))
@@ -39,17 +48,22 @@ export function ActivityCenter({
     <Tabs
       value={tab}
       onValueChange={(value) => onTabChange(value as ActivityTab)}
-      className="flex min-h-0 flex-1 flex-col gap-3"
+      className="flex min-h-0 flex-1 flex-col gap-0"
     >
       <div
         data-activity-toolbar
-        className="flex shrink-0 flex-wrap items-center gap-2 md:gap-4"
+        className="border-border/80 flex shrink-0 flex-wrap items-center gap-2 border-b px-3 md:gap-4 md:px-4"
       >
-        <TabsList variant="line" density="adaptive" className="shrink-0">
-          <TabsTrigger value="tasks">
+        <TabsList variant="line" className="h-10 shrink-0">
+          <TabsTrigger value="tasks" className="gap-1.5 text-xs">
             <Trans>任务</Trans>
+            {runningCount > 0 ? (
+              <span className="text-muted-foreground tabular-nums">
+                {runningCount}
+              </span>
+            ) : null}
           </TabsTrigger>
-          <TabsTrigger value="logs">
+          <TabsTrigger value="logs" className="text-xs">
             <Trans comment="活动中心页签，统一展示历史操作摘要与当前执行详情">
               日志
             </Trans>
@@ -61,15 +75,20 @@ export function ActivityCenter({
           <ExecutionLogToolbar logs={logs} />
         )}
       </div>
+
       <TabsContent
         value="tasks"
-        className="group/activity-tasks flex min-h-0 flex-1 flex-col gap-3"
+        className="group/activity-tasks flex min-h-0 flex-1 flex-col gap-0"
       >
         <UpdaterActivity />
         <PoetrySyncActivity />
         <TransferActivity />
       </TabsContent>
-      <TabsContent value="logs" className="flex min-h-0 flex-1 flex-col gap-2">
+
+      <TabsContent
+        value="logs"
+        className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden"
+      >
         <LogFilters
           controller={{
             ...history,
@@ -93,7 +112,9 @@ export function ActivityCenter({
             setRange: view.setLogRange,
           }}
         />
-        <ExecutionLogActivity history={history} />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <ExecutionLogActivity history={history} />
+        </div>
       </TabsContent>
     </Tabs>
   );

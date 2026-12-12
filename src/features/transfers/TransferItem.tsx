@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import type { TransferState } from "~/store/transfers";
 
@@ -21,8 +22,8 @@ export default function TransferItem({
 }) {
   const { t } = useLingui();
   return (
-    <div className="border-border @container border-b text-sm">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-3 py-2 @lg:grid-cols-[auto_minmax(0,1fr)_10rem_auto]">
+    <div className="border-border/70 hover:bg-accent/45 @container border-b text-sm transition-colors">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 px-3 py-2.5 md:px-4 @lg:grid-cols-[auto_minmax(0,1fr)_12rem_4.5rem]">
         <div className="col-start-1 row-start-1">
           <TransferStatusIcon transfer={transfer} />
         </div>
@@ -32,7 +33,7 @@ export default function TransferItem({
         >
           {transfer.label}
         </span>
-        <div className="col-start-3 row-span-2 row-start-1 @lg:col-start-4">
+        <div className="col-start-3 row-span-2 row-start-1 flex justify-end @lg:col-start-4">
           <TransferControls
             transfer={transfer}
             onCancel={onCancel}
@@ -47,12 +48,9 @@ export default function TransferItem({
           <TransferMetadata transfer={transfer} />
         </div>
         {transfer.controlError || transfer.error ? (
-          <p
-            role="alert"
-            className="text-destructive col-span-2 col-start-2 text-xs wrap-break-word @lg:col-span-3"
-          >
+          <InlineErrorBanner className="col-span-2 col-start-2 mt-1 @lg:col-span-3">
             {describeError(transfer.controlError ?? transfer.error, t)}
-          </p>
+          </InlineErrorBanner>
         ) : null}
       </div>
     </div>

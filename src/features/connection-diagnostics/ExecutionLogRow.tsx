@@ -79,7 +79,7 @@ export default function ExecutionLogRow({
     </>
   );
   const className = cn(
-    "grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b py-3 text-left",
+    "border-border/70 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b px-3 py-2.5 text-left transition-colors md:px-4",
     EXECUTION_LOG_COLUMNS,
     TOUCH_TARGET_CLASS,
   );
@@ -98,7 +98,7 @@ export default function ExecutionLogRow({
       })}
       className={cn(
         className,
-        "hover:bg-muted/40 focus-visible:ring-ring outline-none focus-visible:ring-2",
+        "hover:bg-accent/55 focus-visible:ring-ring outline-none focus-visible:ring-2 focus-visible:ring-inset",
       )}
       data-log-row
       data-log-detail

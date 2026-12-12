@@ -153,6 +153,7 @@ export function TransferControls({
               </Trans>
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               onClick={() => {
                 setConfirming(false);
                 onCancel();

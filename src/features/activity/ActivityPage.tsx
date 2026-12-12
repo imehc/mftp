@@ -9,7 +9,6 @@ import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
-import AppPageContent from "~/components/AppPageContent";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { hasExecutionLogContent } from "~/features/connection-diagnostics/execution-log-content";
@@ -140,7 +139,7 @@ export default function ActivityPage() {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                density="adaptive"
+                className="md:hidden"
                 aria-label={t`返回`}
                 onClick={(event) => {
                   if (requested) {
@@ -162,12 +161,7 @@ export default function ActivityPage() {
               </Button>
             }
           />
-          <AppPageContent
-            width="full"
-            scroll="content"
-            density="compact"
-            bottomInset="scroll"
-          >
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <ActivityCenter
               tab={tab}
               history={history}
@@ -176,7 +170,7 @@ export default function ActivityPage() {
                 void navigate({ search: { tab: next }, replace: true });
               }}
             />
-          </AppPageContent>
+          </div>
         </>
       )}
     </main>

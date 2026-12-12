@@ -33,23 +33,26 @@ export default function TransferActivity() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       {runtimeError ? (
-        <Alert variant="destructive" className="shrink-0">
-          <AlertTitle>
-            <Trans>任务进度同步暂不可用</Trans>
-          </AlertTitle>
-          <AlertDescription>
-            <p className="wrap-break-word">{describeError(runtimeError, t)}</p>
-            <Button
-              variant="outline"
-              size="sm"
-              density="adaptive"
-              className="mt-2"
-              onClick={retryTransferRuntime}
-            >
-              <Trans comment="重新连接传输进度事件监听">重试</Trans>
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <div className="shrink-0 px-3 pt-2 md:px-4">
+          <Alert variant="destructive">
+            <AlertTitle>
+              <Trans>任务进度同步暂不可用</Trans>
+            </AlertTitle>
+            <AlertDescription>
+              <p className="wrap-break-word">
+                {describeError(runtimeError, t)}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2"
+                onClick={retryTransferRuntime}
+              >
+                <Trans comment="重新连接传输进度事件监听">重试</Trans>
+              </Button>
+            </AlertDescription>
+          </Alert>
+        </div>
       ) : null}
       <div className="flex min-h-0 flex-1 flex-col">
         {items.length ? (
