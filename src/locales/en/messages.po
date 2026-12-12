@@ -23,12 +23,12 @@ msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# character} other {# characters}}"
 
 #. placeholder {0}: page.total
-#: src/features/agent-sessions/SessionResults.tsx:80
+#: src/features/agent-sessions/SessionResults.tsx:74
 msgid "{0, plural, one {# 个结果} other {# 个结果}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
 #. placeholder {0}: session.messageCount
-#: src/features/agent-sessions/SessionDetail.tsx:131
+#: src/features/agent-sessions/SessionDetail.tsx:245
 msgid "{0, plural, one {# 条对话} other {# 条对话}}"
 msgstr "{0, plural, one {# message} other {# messages}}"
 
@@ -122,7 +122,7 @@ msgstr "{count} songs · {totalSize}"
 msgid "{cpuCoreCount, plural, one {# 核} other {# 核}}"
 msgstr "{cpuCoreCount, plural, one {# core} other {# cores}}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:555
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:558
 msgid "{days, plural, one {# 天 {hours} 小时} other {# 天 {hours} 小时}}"
 msgstr "{days, plural, one {# day {hours} hr} other {# days {hours} hr}}"
 
@@ -130,10 +130,6 @@ msgstr "{days, plural, one {# day {hours} hr} other {# days {hours} hr}}"
 #: src/features/games/billiards/NineBallHud.tsx:81
 msgid "{decisionSeat} 已连续两次犯规，再次连续犯规将判负。"
 msgstr "Consecutive fouls by {decisionSeat}: two. Another consecutive foul will lose the rack."
-
-#: src/features/lan-transfer/LanConnectedDevices.tsx:32
-msgid "{deviceCount, plural, one {# 设备} other {# 设备}}"
-msgstr "{deviceCount, plural, one {# device} other {# devices}}"
 
 #: src/features/transfers/TransferDock.tsx:202
 msgid "{failed} 个失败"
@@ -154,7 +150,7 @@ msgstr "{formattedBytes} · {count} songs"
 msgid "{foulCount, plural, one {犯规 # 次} other {犯规 # 次}}"
 msgstr "{foulCount, plural, one {# foul} other {# fouls}}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:568
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:571
 msgid "{hours, plural, one {# 小时 {minutes} 分钟} other {# 小时 {minutes} 分钟}}"
 msgstr "{hours, plural, one {# hour {minutes} min} other {# hours {minutes} min}}"
 
@@ -203,7 +199,7 @@ msgstr "{minutes, plural, one {# min {remainingSeconds} sec} other {# min {remai
 msgid "{minutes, plural, one {# 分} other {# 分}}"
 msgstr "{minutes, plural, one {# min} other {# min}}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:580
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:583
 msgid "{minutes, plural, one {# 分钟} other {# 分钟}}"
 msgstr "{minutes, plural, one {# minute} other {# minutes}}"
 
@@ -275,7 +271,7 @@ msgstr "{offender} has missed four consecutive times from the restored position.
 msgid "{offender}犯规：{reason}"
 msgstr "Foul by {offender}: {reason}"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:54
+#: src/features/lan-transfer/LanServiceCard.tsx:94
 msgid "{onlineConnections} 个在线连接"
 msgstr "{onlineConnections} active connections"
 
@@ -453,14 +449,6 @@ msgstr "{seconds, plural, one {# second} other {# seconds}}"
 msgid "{seconds, plural, one {# 秒前} other {# 秒前}}"
 msgstr "{seconds, plural, one {# second ago} other {# seconds ago}}"
 
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:40
-msgid "{sharesCount, plural, one {# 个目录，需重启服务生效} other {# 个目录，需重启服务生效}}"
-msgstr "{sharesCount, plural, one {# shared folder · restart the service to apply} other {# shared folders · restart the service to apply}}"
-
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:48
-msgid "{sharesCount, plural, one {# 个目录} other {# 个目录}}"
-msgstr "{sharesCount, plural, one {# directory} other {# directories}}"
-
 #. 九球推杆；shooter 是刚完成推杆的人，decisionSeat 是决策者
 #: src/features/games/billiards/NineBallHud.tsx:90
 msgid "{shooter} 推杆结束。由 {decisionSeat} 选择接打，或交回 {shooter}。"
@@ -514,10 +502,6 @@ msgstr "Valid {statusLanguage}"
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:159
 msgid "{target} · 主目录 {home} · 耗时 {latency} 毫秒"
 msgstr "{target} · Home {home} · took {latency} ms"
-
-#: src/features/lan-transfer/LanTransferActivity.tsx:76
-msgid "{taskCount, plural, one {# 任务} other {# 任务}}"
-msgstr "{taskCount, plural, one {# task} other {# tasks}}"
 
 #. 歌曲下载进度条读屏名称
 #: src/features/music/DownloadsPanel.tsx:222
@@ -583,7 +567,7 @@ msgstr "9-ball re-spotted"
 msgid "Agent 会话"
 msgstr "Agent sessions"
 
-#: src/features/agent-sessions/SessionFilters.tsx:76
+#: src/features/agent-sessions/SessionFilters.tsx:89
 msgid "Agent 分类"
 msgstr "Agents"
 
@@ -777,9 +761,9 @@ msgid "Chat Completions"
 msgstr "Chat Completions"
 
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:382
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:274
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:446
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:453
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:275
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:449
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:456
 msgid "CPU"
 msgstr "CPU"
 
@@ -795,8 +779,8 @@ msgstr "Git commit"
 msgid "GitHub API 剩余请求次数不足，请稍后重试或改用桌面端下载"
 msgstr "The GitHub API rate limit is too low. Try again later or download using the desktop app."
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:106
-#: src/features/lan-transfer/LanTrustedDevices.tsx:113
+#: src/features/lan-transfer/LanTrustedDevices.tsx:105
+#: src/features/lan-transfer/LanTrustedDevices.tsx:112
 msgid "IP 地址"
 msgstr "IP address"
 
@@ -891,7 +875,7 @@ msgstr "SFTP session"
 msgid "SFTP 写入长时间没有进展，请重试"
 msgstr "The SFTP write stalled. Please try again."
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:254
+#: src/features/ssh-sftp/SshSftpTool.tsx:257
 msgid "SSH / SFTP"
 msgstr "SSH / SFTP"
 
@@ -1002,9 +986,8 @@ msgid "上个月"
 msgstr "Previous month"
 
 #. 传输图标的无障碍名称，表示上传方向
-#: src/features/lan-transfer/LanTransferActivity.tsx:29
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:367
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:496
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:370
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:499
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:294
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:295
 #: src/features/transfers/TransferStatusIcon.tsx:13
@@ -1140,12 +1123,11 @@ msgstr "Move down"
 
 #. 传输图标的无障碍名称，表示下载方向
 #. 将歌曲下载到应用内
-#: src/features/lan-transfer/LanTransferActivity.tsx:30
 #: src/features/media-compress/components/CompressResultCard.tsx:81
 #: src/features/music/TrackActions.tsx:180
 #: src/features/music/use-music-batch.tsx:319
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:358
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:490
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:361
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:493
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:97
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:167
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:168
@@ -1261,7 +1243,7 @@ msgstr "Cannot move into itself or a child folder"
 msgid "不要求击球后必须碰库，也不需要指定袋口。练习模式为自由清台，不分组、不计犯规胜负。"
 msgstr "No rail contact after the shot is required, and no pocket is called. Practice is a free clear-the-table run with no groups and no foul-based result."
 
-#: src/features/agent-sessions/SessionFilters.tsx:224
+#: src/features/agent-sessions/SessionFilters.tsx:247
 msgid "不限大小"
 msgstr "Any size"
 
@@ -1389,7 +1371,7 @@ msgstr "Host"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:135
 #: src/features/ssh-sftp/components/Sidebar.tsx:151
-#: src/features/ssh-sftp/SshSftpTool.tsx:409
+#: src/features/ssh-sftp/SshSftpTool.tsx:412
 msgid "主机列表"
 msgstr "Host list"
 
@@ -1433,6 +1415,10 @@ msgstr "Theme: Graphite (Default)"
 msgid "九颗球紧排成菱形，9 号在脚点。开球需落袋球数与越过开球线的球数合计不少于三颗，否则视为违规开球，由对手决定重摆或继续。"
 msgstr "The nine balls are racked in a tight diamond with the 9 on the foot spot. A break is legal when potted balls plus balls driven past the head string total at least three; otherwise it is an illegal break and the opponent chooses between a re-rack and playing on."
 
+#: src/features/lan-transfer/LanServiceCard.tsx:185
+msgid "二维码已附带确认码，扫码后自动授权"
+msgstr "QR code includes the confirmation code for automatic authorization"
+
 #: src/features/crypto/CryptoTool.tsx:48
 msgid "互换"
 msgstr "Swap"
@@ -1474,7 +1460,7 @@ msgstr "Combat"
 msgid "交战只公开进攻方存活、防守方存活或同归于尽，不直接揭示存活敌子的身份。司令阵亡后己方军旗位置公开，终局后才公开剩余身份。"
 msgstr "Combat reveals only whether the attacker survives, the defender survives, or both are removed. A surviving enemy piece keeps its identity hidden. When a Commander is removed, that side’s flag is revealed. All remaining identities are revealed only when the game ends."
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:336
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:339
 msgid "交换 {swapUsed} / {swapTotal}"
 msgstr "Swap {swapUsed} / {swapTotal}"
 
@@ -1491,8 +1477,8 @@ msgid "人机对弈与局域网房间"
 msgstr "Play vs AI or LAN room"
 
 #: src/features/lan-transfer/labels.ts:7
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:84
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:345
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:74
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:389
 msgid "仅上传"
 msgstr "Upload Only"
 
@@ -1547,7 +1533,7 @@ msgid "仅限同一局域网内联机"
 msgstr "Online play works within the same LAN only"
 
 #: src/features/agent-sessions/SessionDateFilter.tsx:115
-#: src/features/agent-sessions/SessionFilters.tsx:165
+#: src/features/agent-sessions/SessionFilters.tsx:213
 #: src/features/todo/TodoSchedulePicker.tsx:100
 msgid "今天"
 msgstr "Today"
@@ -1579,7 +1565,7 @@ msgstr "Code block"
 msgid "任务"
 msgstr "Tasks"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:187
+#: src/features/lan-transfer/LanTransferActivity.tsx:205
 msgid "任务会立即停止，之后需要重新发起。"
 msgstr "The task stops immediately and must be restarted afterward."
 
@@ -1603,26 +1589,27 @@ msgid "会删除备份涉及模块中的现有记录，再写入新数据。"
 msgstr "Deletes existing records in included modules before importing."
 
 #. 会话检索结果列表标题
-#: src/features/agent-sessions/SessionResults.tsx:73
+#: src/features/agent-sessions/SessionResults.tsx:67
 msgid "会话"
 msgstr "Sessions"
 
-#: src/features/agent-sessions/SessionDetail.tsx:86
+#: src/features/agent-sessions/SessionDetail.tsx:167
+#: src/features/agent-sessions/SessionDetail.tsx:168
 msgid "会话信息"
 msgstr "Session info"
 
-#: src/features/agent-sessions/SessionResults.tsx:146
+#: src/features/agent-sessions/SessionResults.tsx:144
 msgid "会话存储占用"
 msgstr "Session storage usage"
 
-#: src/features/agent-sessions/SessionResults.tsx:145
+#: src/features/agent-sessions/SessionResults.tsx:143
 msgid "会话存储占用尚未计量"
 msgstr "Session storage usage has not been measured yet."
 
 #. 来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位
 #. 来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位
-#: src/features/agent-sessions/SessionSources.tsx:60
-#: src/features/agent-sessions/SessionSources.tsx:108
+#: src/features/agent-sessions/SessionSources.tsx:77
+#: src/features/agent-sessions/SessionSources.tsx:125
 msgid "会话数量：{count}；会话存储占用：{storageSize}"
 msgstr "Session count: {count}; session storage usage: {storageSize}"
 
@@ -1673,9 +1660,8 @@ msgstr "Original transport error"
 msgid "传输已取消"
 msgstr "Transfer canceled"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:73
-#: src/features/lan-transfer/LanTransferTool.tsx:158
-#: src/features/lan-transfer/LanTransferTool.tsx:208
+#: src/features/lan-transfer/LanTransferTool.tsx:150
+#: src/features/lan-transfer/LanTransferTool.tsx:213
 msgid "传输活动"
 msgstr "Transfer activity"
 
@@ -1683,7 +1669,7 @@ msgstr "Transfer activity"
 msgid "传输设置、共享目录和信任设备"
 msgstr "Transfer settings, shared folders, and trusted devices"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:145
+#: src/features/lan-transfer/LanTransferActivity.tsx:158
 #: src/features/transfers/TransferProgress.tsx:72
 msgid "传输进度"
 msgstr "Transfer progress"
@@ -1692,6 +1678,7 @@ msgstr "Transfer progress"
 msgid "传输进行中，暂不可修改。"
 msgstr "A transfer is in progress and cannot be changed right now."
 
+#: src/features/agent-sessions/SessionDetail.tsx:191
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:123
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:92
 msgid "位置"
@@ -1714,7 +1701,7 @@ msgstr "Author"
 
 #. 历史会话中的本机用户身份标签
 #. 对局状态栏的本地玩家身份。
-#: src/features/agent-sessions/SessionConversation.tsx:19
+#: src/features/agent-sessions/SessionConversation.tsx:31
 #: src/features/games/billiards/BilliardsScore.tsx:16
 #: src/features/games/chess/ChessMatch.tsx:168
 #: src/features/games/engine/black-white-labels.tsx:32
@@ -1800,7 +1787,7 @@ msgid "依次首碰台面最低号球，合法打进 9 号球获胜。"
 msgstr "Always contact the lowest-numbered ball first; pot the 9 legally to win."
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:342
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:424
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:469
 #: src/features/poetry/components/PoetryTranslationSection.tsx:360
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:564
 #: src/features/todo/TodoItemDialog.tsx:338
@@ -1928,7 +1915,7 @@ msgstr "Stop"
 msgid "停止 MCP 服务？"
 msgstr "Stop the MCP service?"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:289
+#: src/features/lan-transfer/LanTransferTool.tsx:304
 msgid "停止后，进行中的传输会被中断，已连接设备会断开。"
 msgstr "Active transfers will be interrupted and connected devices disconnected."
 
@@ -1960,8 +1947,8 @@ msgid "停止当前处理？"
 msgstr "Stop the current process?"
 
 #: src/features/lan-transfer/LanHeaderActions.tsx:34
-#: src/features/lan-transfer/LanTransferTool.tsx:287
-#: src/features/lan-transfer/LanTransferTool.tsx:291
+#: src/features/lan-transfer/LanTransferTool.tsx:302
+#: src/features/lan-transfer/LanTransferTool.tsx:306
 #: src/features/mcp/McpCredentialDialogs.tsx:64
 #: src/features/mcp/McpServiceBar.tsx:134
 msgid "停止服务"
@@ -1989,14 +1976,14 @@ msgstr "Stop preview"
 msgid "像素字体"
 msgstr "Pixel font"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:93
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:85
 msgid "允许"
 msgstr "Allow"
 
 #. 日志详情菜单，按需显示操作ID和统计
 #. 日志详情菜单，按需显示操作ID和统计
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:148
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:268
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:266
 #: src/features/logs/HistoryLogDetailView.tsx:91
 #: src/features/logs/HistoryLogDetailView.tsx:190
 msgid "元信息"
@@ -2083,14 +2070,14 @@ msgstr "Select all"
 #: src/features/formatter/use-formatter.ts:59
 #: src/features/poetry/components/SearchBar.tsx:39
 #: src/features/poetry/LibraryPage.tsx:209
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:420
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:423
 #: src/features/ssh-sftp/components/Sidebar.tsx:210
 #: src/features/vault/VaultTool.tsx:190
 msgid "全部"
 msgstr "All"
 
 #. 会话来源分类，显示本机已发现的全部 agent 记录
-#: src/features/agent-sessions/SessionFilters.tsx:98
+#: src/features/agent-sessions/SessionFilters.tsx:111
 msgid "全部 agent"
 msgstr "All agents"
 
@@ -2107,7 +2094,7 @@ msgid "全部优先级"
 msgstr "All priorities"
 
 #. 显示所有 agent 的会话
-#: src/features/agent-sessions/SessionSources.tsx:52
+#: src/features/agent-sessions/SessionSources.tsx:69
 msgid "全部会话"
 msgstr "All sessions"
 
@@ -2123,7 +2110,7 @@ msgstr "All categories"
 msgid "全部合集均已安装。"
 msgstr "All collections are installed."
 
-#: src/features/agent-sessions/SessionFilters.tsx:162
+#: src/features/agent-sessions/SessionFilters.tsx:210
 msgid "全部日期"
 msgstr "All dates"
 
@@ -2151,7 +2138,7 @@ msgstr "All games"
 msgid "全部结果"
 msgstr "All Results"
 
-#: src/features/agent-sessions/SessionFilters.tsx:132
+#: src/features/agent-sessions/SessionFilters.tsx:148
 msgid "全部记录"
 msgstr "All records"
 
@@ -2175,15 +2162,14 @@ msgstr "{count} translations"
 msgid "共 {totalCount} 项"
 msgstr "{totalCount} items"
 
-#: src/features/agent-sessions/SessionResults.tsx:143
+#: src/features/agent-sessions/SessionResults.tsx:141
 msgid "共享存储无法独立计量"
 msgstr "Shared storage cannot be measured per session."
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:36
-#: src/features/lan-transfer/LanShareDialog.tsx:98
-#: src/features/lan-transfer/LanTransferTool.tsx:149
-#: src/features/lan-transfer/LanTransferTool.tsx:202
+#: src/features/lan-transfer/LanShareDialog.tsx:145
+#: src/features/lan-transfer/LanTransferTool.tsx:141
+#: src/features/lan-transfer/LanTransferTool.tsx:207
 #: src/features/logs/log-labels.ts:169
 msgid "共享目录"
 msgstr "Shared Folders"
@@ -2215,7 +2201,7 @@ msgid "关于与本地数据"
 msgstr "About and local data"
 
 #. 日志元信息中关联传输任务的标识
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:289
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:287
 msgid "关联 ID"
 msgstr "Correlation ID"
 
@@ -2248,7 +2234,7 @@ msgctxt "state"
 msgid "关闭"
 msgstr "Off"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:202
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:209
 msgid "关闭其他连接"
 msgstr "Close other connections"
 
@@ -2283,9 +2269,9 @@ msgstr "Full-text search is slower while this is off."
 msgid "关闭编辑草稿"
 msgstr "Close editing draft"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:108
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:170
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:194
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:115
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:177
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:201
 msgid "关闭连接"
 msgstr "Close connection"
 
@@ -2315,9 +2301,9 @@ msgid "其他结束原因"
 msgstr "Other ending"
 
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:389
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:311
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:461
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:470
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:314
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:464
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:473
 msgid "内存"
 msgstr "Memory"
 
@@ -2372,7 +2358,7 @@ msgid "最大边长"
 msgstr "Longest side"
 
 #. 筛选达到所选文件大小的会话
-#: src/features/agent-sessions/SessionFilters.tsx:212
+#: src/features/agent-sessions/SessionFilters.tsx:233
 msgid "最小占用"
 msgstr "Minimum size"
 
@@ -2387,7 +2373,7 @@ msgstr "Shortest side"
 msgid "最新"
 msgstr "Latest"
 
-#: src/features/agent-sessions/SessionFilters.tsx:168
+#: src/features/agent-sessions/SessionFilters.tsx:216
 msgid "最近 7 天"
 msgstr "Last 7 days"
 
@@ -2400,7 +2386,7 @@ msgstr "Recent games"
 msgid "最近播放"
 msgstr "Recently played"
 
-#: src/features/agent-sessions/SessionFilters.tsx:201
+#: src/features/agent-sessions/SessionFilters.tsx:181
 msgid "最近活动优先"
 msgstr "Most recent activity"
 
@@ -2422,8 +2408,8 @@ msgstr "Highest break {highestBreak}"
 #. MCP 全部模块的新建和编辑权限，不包含删除，复选框与授权表头共用
 #: src/features/mcp/McpCredentialEditor.tsx:69
 #: src/features/mcp/McpCredentialsTable.tsx:91
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:401
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:521
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:404
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:524
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:152
 msgid "写入"
 msgstr "Write"
@@ -2610,8 +2596,8 @@ msgstr "Creating folders"
 #: src/features/ai-configuration/RowActions.desktop.tsx:37
 #: src/features/ai-configuration/RowActions.desktop.tsx:38
 #: src/features/ai-configuration/RowActions.mobile.tsx:56
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:122
-#: src/features/lan-transfer/LanTrustedDevices.tsx:200
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:138
+#: src/features/lan-transfer/LanTrustedDevices.tsx:201
 #: src/features/mcp/McpCredentialEditor.tsx:78
 #: src/features/mcp/McpCredentialsTable.tsx:96
 #: src/features/mcp/McpToolsTable.tsx:132
@@ -2621,12 +2607,12 @@ msgstr "Creating folders"
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:197
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:231
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:180
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:323
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:328
 #: src/features/ssh-sftp/components/sftp/DeleteConfirmDialog.tsx:48
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:106
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:75
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:134
-#: src/features/ssh-sftp/SshSftpTool.tsx:470
+#: src/features/ssh-sftp/SshSftpTool.tsx:469
 #: src/features/todo/TodoTool.tsx:435
 #: src/features/transfers/TransferStatusIcon.tsx:22
 #: src/features/translation/TranslationHistory.tsx:328
@@ -2674,7 +2660,7 @@ msgstr "Delete download"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:40
-#: src/features/ssh-sftp/SshSftpTool.tsx:459
+#: src/features/ssh-sftp/SshSftpTool.tsx:458
 msgid "删除主机"
 msgstr "Delete Host"
 
@@ -2684,9 +2670,9 @@ msgid "删除信任设备"
 msgstr "Remove trusted device"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:90
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:91
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:106
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:107
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:108
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:124
 #: src/features/logs/log-labels.ts:98
 msgid "删除共享目录"
 msgstr "Remove shared folder"
@@ -2705,7 +2691,7 @@ msgstr "Deletion cannot be undone. Choose a replacement from the same address wh
 msgid "删除密码条目"
 msgstr "Delete password entry"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:305
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:310
 msgid "删除密钥"
 msgstr "Delete Key"
 
@@ -2713,7 +2699,7 @@ msgstr "Delete Key"
 msgid "删除密钥？"
 msgstr "Delete key?"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:308
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:313
 msgid "删除密钥“{pendingLabel}”？使用该密钥的主机将无法连接，需重新导入。"
 msgstr "Delete key “{pendingLabel}”? Hosts using this key will no longer connect and the key must be imported again."
 
@@ -2780,9 +2766,9 @@ msgstr "Delete playlist"
 msgid "删除注释库"
 msgstr "Delete annotation library"
 
+#: src/features/lan-transfer/LanTrustedDevices.tsx:166
 #: src/features/lan-transfer/LanTrustedDevices.tsx:167
-#: src/features/lan-transfer/LanTrustedDevices.tsx:168
-#: src/features/lan-transfer/LanTrustedDevices.tsx:191
+#: src/features/lan-transfer/LanTrustedDevices.tsx:192
 msgid "删除白名单"
 msgstr "Remove from allowlist"
 
@@ -2811,13 +2797,13 @@ msgstr "Delete this translation?"
 
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:92
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:93
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:44
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:45
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:40
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:41
 #: src/features/lan-transfer/LanHeaderActions.tsx:45
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:119
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:120
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:121
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:220
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:221
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:222
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:161
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:144
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:145
@@ -2848,8 +2834,8 @@ msgstr "Refresh status"
 
 #. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
 #. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
-#: src/features/agent-sessions/AgentSessionsTool.tsx:58
-#: src/features/agent-sessions/AgentSessionsTool.tsx:62
+#: src/features/agent-sessions/AgentSessionsTool.tsx:41
+#: src/features/agent-sessions/AgentSessionsTool.tsx:45
 msgid "刷新记录"
 msgstr "Refresh history"
 
@@ -2880,7 +2866,7 @@ msgstr "Front F"
 msgid "剩余 {eta}"
 msgstr "Remaining {eta}"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:160
+#: src/features/lan-transfer/LanTransferActivity.tsx:179
 msgid "剩余 {taskEtaValue}"
 msgstr "Remaining {taskEtaValue}"
 
@@ -2944,7 +2930,7 @@ msgstr "Encrypt export"
 msgid "加解密"
 msgstr "Encode / Decode"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:261
+#: src/features/lan-transfer/LanTransferTool.tsx:276
 msgid "加载中"
 msgstr "Loading"
 
@@ -2968,7 +2954,7 @@ msgid "加载中…"
 msgstr "Loading..."
 
 #. 历史会话中的 AI 回复身份标签
-#: src/features/agent-sessions/SessionConversation.tsx:20
+#: src/features/agent-sessions/SessionConversation.tsx:32
 msgid "助手"
 msgstr "Assistant"
 
@@ -3028,7 +3014,7 @@ msgstr "Break {currentBreak}"
 msgid "单线表示公路，双轨表示铁路，圆形表示行营，方框表示大本营"
 msgstr "A single line is a road, a double track is a railway, a circle is a camp, and a rectangle is headquarters."
 
-#: src/features/agent-sessions/SessionFilters.tsx:204
+#: src/features/agent-sessions/SessionFilters.tsx:184
 msgid "占用最大优先"
 msgstr "Largest size first"
 
@@ -3046,7 +3032,7 @@ msgstr "Uninstall collection"
 
 #. 日志详情中已持久保存的业务信息或错误
 #. 日志详情中已持久保存的业务信息或错误
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:251
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:249
 #: src/features/logs/HistoryLogDetailView.tsx:146
 msgid "历史摘要"
 msgstr "Saved summary"
@@ -3265,8 +3251,8 @@ msgstr "Send request"
 #: src/features/games/magic-cube/MagicCubeGame.tsx:500
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:330
 #: src/features/lan-transfer/LanConfirmDialog.tsx:45
-#: src/features/lan-transfer/LanShareDialog.tsx:150
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:416
+#: src/features/lan-transfer/LanShareDialog.tsx:165
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:460
 #: src/features/mcp/McpCredentialDialogs.tsx:61
 #: src/features/mcp/McpCredentialDialogs.tsx:118
 #: src/features/mcp/McpCredentialEditor.tsx:195
@@ -3278,13 +3264,13 @@ msgstr "Send request"
 #: src/features/settings/MusicCacheSetting.tsx:163
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:555
 #: src/features/ssh-sftp/components/hosts/PassphrasePrompt.tsx:91
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:313
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:318
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:211
 #: src/features/ssh-sftp/components/sftp/DeleteConfirmDialog.tsx:45
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:142
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:249
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:215
-#: src/features/ssh-sftp/SshSftpTool.tsx:467
+#: src/features/ssh-sftp/SshSftpTool.tsx:466
 #: src/features/todo/TodoItemDialog.tsx:96
 #: src/features/todo/TodoItemDialog.tsx:327
 #: src/features/todo/TodoTool.tsx:428
@@ -3297,7 +3283,7 @@ msgstr "Send request"
 msgid "取消"
 msgstr "Cancel"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:185
+#: src/features/lan-transfer/LanTransferActivity.tsx:203
 msgid "取消“{pendingName}”的传输？"
 msgstr "Cancel the transfer of “{pendingName}”?"
 
@@ -3318,10 +3304,10 @@ msgstr "Cancel download ({downloadPercent}%)"
 
 #. Confirm discarding temporary transfer progress
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/lan-transfer/LanTransferActivity.tsx:130
-#: src/features/lan-transfer/LanTransferActivity.tsx:131
-#: src/features/lan-transfer/LanTransferActivity.tsx:182
-#: src/features/lan-transfer/LanTransferActivity.tsx:191
+#: src/features/lan-transfer/LanTransferActivity.tsx:140
+#: src/features/lan-transfer/LanTransferActivity.tsx:141
+#: src/features/lan-transfer/LanTransferActivity.tsx:200
+#: src/features/lan-transfer/LanTransferActivity.tsx:209
 #: src/features/logs/log-labels.ts:66
 #: src/features/transfers/TransferControls.tsx:162
 msgid "取消传输"
@@ -3424,8 +3410,8 @@ msgid "只能在桌面应用中检查更新"
 msgstr "Updates can only be checked in the desktop app"
 
 #: src/features/lan-transfer/labels.ts:6
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:78
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:339
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:68
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:383
 msgid "只读"
 msgstr "Read Only"
 
@@ -3526,7 +3512,7 @@ msgstr "After a legal break the opponent may push out: that shot cannot be a fou
 msgid "合法打进 9 号球获胜。犯规、推杆或违规开球时打进的 9 号会被摆回台面。"
 msgstr "Potting the 9 legally wins. A 9 potted on a foul, a push out, or an illegal break is spotted back."
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:304
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:348
 msgid "同一局域网内设备可直接访问。仅在可信网络中使用，并配合默认权限限制访问范围。"
 msgstr "Devices on the same LAN can access directly. Use only on trusted networks, and limit access with the default permission."
 
@@ -3565,7 +3551,7 @@ msgstr "Accepting returns to before your opponent’s last move and restores cas
 msgid "同意重摆"
 msgstr "Accept re-rack"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:360
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:406
 msgid "同时传输数"
 msgstr "Concurrent Transfers"
 
@@ -3612,17 +3598,12 @@ msgstr "Sync options have changed. Preview again."
 msgid "同步预览已过期，请重新预览"
 msgstr "The sync preview has expired. Preview again."
 
-#. 附近设备面板副标题，仅同网段的 MFTP 客户端会被发现
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:35
-msgid "同网段设备"
-msgstr "Devices on the same subnet"
-
 #. MCP 工具的可读名称，而非协议调用名
 #: src/features/ai-configuration/AiEditorDialog.tsx:157
-#: src/features/lan-transfer/LanShareDialog.tsx:91
-#: src/features/lan-transfer/LanTrustedDevices.tsx:86
+#: src/features/lan-transfer/LanShareDialog.tsx:136
+#: src/features/lan-transfer/LanTrustedDevices.tsx:85
+#: src/features/lan-transfer/LanTrustedDevices.tsx:93
 #: src/features/lan-transfer/LanTrustedDevices.tsx:94
-#: src/features/lan-transfer/LanTrustedDevices.tsx:95
 #: src/features/mcp/McpToolsTable.tsx:78
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:202
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:246
@@ -3682,7 +3663,7 @@ msgstr "Reveal second"
 msgid "后面 B"
 msgstr "Back B"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:422
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:425
 msgid "吞吐"
 msgstr "I/O"
 
@@ -3700,7 +3681,7 @@ msgstr "Start LAN transfer"
 msgid "启动服务"
 msgstr "Start service"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:63
+#: src/features/lan-transfer/LanServiceCard.tsx:104
 msgid "启动服务后自动生成局域网访问地址与二维码"
 msgstr "Start service to generate local URL and QR code"
 
@@ -3930,6 +3911,10 @@ msgstr "Choose a local private key file below to import"
 msgid "在全台合法位置摆放母球，由 {player} 击球。"
 msgstr "Place the cue ball anywhere legal on the table. Next shot: {player}."
 
+#: src/features/agent-sessions/SessionDetail.tsx:381
+msgid "在左侧列表选择任意会话以浏览对话记录"
+msgstr "Select any session on the left to read the conversation"
+
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:101
 msgid "在左侧或下方选择主机，一键进入终端或文件管理"
 msgstr "Pick a host on the left or below to open Terminal or SFTP"
@@ -3959,7 +3944,7 @@ msgstr "Place a disc on a marked square to bracket opposing discs horizontally, 
 msgid "在母球后方拖动可瞄准并蓄力，松手击球。在更多菜单开启「仅瞄准」后，球桌拖动只瞄准，松手不击球。也可保持当前方向，拖动力度条后松手击球；拖回零力度或按 Esc 取消。键盘方向键调整力度，回车或空格击球。"
 msgstr "Drag behind the cue ball to aim and build power, then release to shoot. With Aim only enabled in the more menu, dragging on the table only aims and never shoots. You can also keep the current direction, drag the power bar, and release; drag back to zero or press Esc to cancel. Arrow keys adjust power, Enter or Space shoots."
 
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:89
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:103
 msgid "在线"
 msgstr "Online"
 
@@ -4124,6 +4109,10 @@ msgid "备注首图"
 msgstr "First note image"
 
 #: src/components/CopyButton.tsx:54
+#: src/features/agent-sessions/SessionConversation.tsx:233
+#: src/features/agent-sessions/SessionConversation.tsx:234
+#: src/features/agent-sessions/SessionDetail.tsx:66
+#: src/features/agent-sessions/SessionDetail.tsx:67
 #: src/features/connection-diagnostics/ExecutionLogDetails.tsx:56
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:252
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:253
@@ -4132,7 +4121,8 @@ msgstr "First note image"
 msgid "复制"
 msgstr "Copy"
 
-#: src/features/agent-sessions/SessionDetail.tsx:151
+#: src/features/agent-sessions/SessionDetail.tsx:228
+#: src/features/agent-sessions/SessionDetail.tsx:229
 msgid "复制 session ID"
 msgstr "Copy session ID"
 
@@ -4157,7 +4147,7 @@ msgid "复制图片到草稿"
 msgstr "Copy image into draft"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:122
-#: src/features/lan-transfer/LanServiceCard.tsx:86
+#: src/features/lan-transfer/LanServiceCard.tsx:138
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:188
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:222
 msgid "复制地址"
@@ -4171,7 +4161,7 @@ msgstr "Copy failed"
 msgid "复制失败，请手动选择命令"
 msgstr "Copy failed. Select the command manually."
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:234
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:231
 msgid "复制安装命令"
 msgstr "Copy install command"
 
@@ -4198,6 +4188,10 @@ msgstr "Copy log"
 msgid "复制环境信息"
 msgstr "Copy environment info"
 
+#: src/features/lan-transfer/LanServiceCard.tsx:117
+msgid "复制确认码"
+msgstr "Copy confirmation code"
+
 #: src/features/crypto/CryptoTool.tsx:56
 #: src/features/translation/TranslationTool.tsx:302
 msgid "复制结果"
@@ -4221,6 +4215,8 @@ msgstr "Copy tool name {name}"
 msgid "复制账号"
 msgstr "Copy username"
 
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:93
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:94
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:99
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:179
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:229
@@ -4276,10 +4272,10 @@ msgstr "HQ"
 #. Status of a failed transfer
 #: src/features/activity/TransferActivityToolbar.tsx:57
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:40
-#: src/features/lan-transfer/LanTransferActivity.tsx:23
+#: src/features/lan-transfer/LanTransferActivity.tsx:32
 #: src/features/logs/use-activity-logs.ts:53
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:123
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:229
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:236
 #: src/features/transfers/transfer-phase.ts:64
 #: src/store/transfers.ts:174
 msgid "失败"
@@ -4318,7 +4314,7 @@ msgstr "Font"
 msgid "字号"
 msgstr "Font size"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:120
+#: src/features/agent-sessions/AgentSessionsTool.tsx:112
 msgid "存储占用统计失败"
 msgstr "Storage usage could not be measured."
 
@@ -4330,8 +4326,8 @@ msgstr "Not enough storage space. Free up space and try again."
 msgid "安全整理常用登录账号、网址与密码"
 msgstr "Organize accounts, URLs, and passwords locally"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:243
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:246
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:280
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:283
 msgid "安全模式"
 msgstr "Security Mode"
 
@@ -4366,7 +4362,7 @@ msgid "安装注释库"
 msgstr "Install annotation library"
 
 #. Status of a successfully completed transfer
-#: src/features/lan-transfer/LanTransferActivity.tsx:22
+#: src/features/lan-transfer/LanTransferActivity.tsx:31
 #: src/features/media-compress/image/ImageCompressPanel.tsx:175
 #: src/features/media-compress/video/use-video-compress.ts:191
 #: src/features/music/use-music-batch.tsx:404
@@ -4394,6 +4390,7 @@ msgstr "Complete a sliding puzzle to see your results here."
 msgid "完成时间"
 msgstr "Completed at"
 
+#: src/features/agent-sessions/SessionDetail.tsx:193
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:97
 msgid "完整路径"
 msgstr "Full Path"
@@ -4409,7 +4406,7 @@ msgstr "Scroll to current song"
 msgid "定时停止"
 msgstr "Sleep timer"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:415
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:418
 msgid "实时趋势"
 msgstr "Live trends"
 
@@ -4468,7 +4465,7 @@ msgstr "Password entry"
 #: src/features/ai-configuration/ProviderDetails.tsx:99
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:342
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:384
-#: src/features/ssh-sftp/SshSftpTool.tsx:295
+#: src/features/ssh-sftp/SshSftpTool.tsx:298
 msgid "密钥"
 msgstr "Key"
 
@@ -4492,8 +4489,8 @@ msgstr "Key labels must contain 1–80 characters and no control characters."
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:73
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:122
 #: src/features/ssh-sftp/components/Sidebar.tsx:157
-#: src/features/ssh-sftp/SshSftpTool.tsx:291
-#: src/features/ssh-sftp/SshSftpTool.tsx:292
+#: src/features/ssh-sftp/SshSftpTool.tsx:294
+#: src/features/ssh-sftp/SshSftpTool.tsx:295
 msgid "密钥管理"
 msgstr "Key Manager"
 
@@ -4592,15 +4589,15 @@ msgstr "The other player did not respond in time. The game has ended."
 msgid "对话图片"
 msgstr "Conversation image"
 
-#: src/features/agent-sessions/SessionDetail.tsx:186
+#: src/features/agent-sessions/SessionDetail.tsx:292
 msgid "对话正文已加密"
 msgstr "Conversation text is encrypted"
 
-#: src/features/agent-sessions/SessionConversation.tsx:88
+#: src/features/agent-sessions/SessionConversation.tsx:122
 msgid "对话记录"
 msgstr "Conversation"
 
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:275
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:273
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:183
 msgid "对象"
 msgstr "Object"
@@ -4634,7 +4631,7 @@ msgstr "Import SSH key"
 msgid "导入与导出"
 msgstr "Import & Export"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:289
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:294
 msgid "导入中…"
 msgstr "Importing..."
 
@@ -4655,7 +4652,7 @@ msgid "导入完成"
 msgstr "Import complete"
 
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:192
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:289
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:294
 msgid "导入密钥"
 msgstr "Import Key"
 
@@ -4904,8 +4901,8 @@ msgid "局域网互传、二维码与共享目录"
 msgstr "LAN file sharing, QR & folders"
 
 #: src/features/home/entries.tsx:90
-#: src/features/lan-transfer/LanServiceCard.tsx:41
-#: src/features/lan-transfer/LanTransferTool.tsx:46
+#: src/features/lan-transfer/LanServiceCard.tsx:75
+#: src/features/lan-transfer/LanTransferTool.tsx:51
 #: src/features/navigation/NavigationRail.desktop.tsx:88
 #: src/lib/errors/messages.ts:304
 msgid "局域网传输"
@@ -4930,7 +4927,7 @@ msgstr "LAN transfer service"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/lan-transfer/LanHeaderActions.tsx:51
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:101
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:107
 #: src/features/logs/log-labels.ts:161
 msgid "局域网传输设置"
 msgstr "LAN Transfer Settings"
@@ -4944,6 +4941,10 @@ msgstr "LAN service"
 #: src/features/games/junqi/labels.tsx:152
 msgid "局域网联机"
 msgstr "LAN multiplayer"
+
+#: src/features/lan-transfer/LanTransferActivity.tsx:71
+msgid "局域网设备的上传与下载进度会实时显示在这里"
+msgstr "Uploads and downloads from LAN devices appear here in real time"
 
 #: src/lib/errors/messages.ts:99
 msgid "局域网请求头超出大小限制"
@@ -4970,8 +4971,8 @@ msgstr "Layer"
 msgid "展开上级目录"
 msgstr "Show parent directories"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:273
-#: src/features/ssh-sftp/SshSftpTool.tsx:280
+#: src/features/ssh-sftp/SshSftpTool.tsx:276
+#: src/features/ssh-sftp/SshSftpTool.tsx:283
 msgid "展开主机列表"
 msgstr "Expand hosts"
 
@@ -5017,7 +5018,7 @@ msgstr "Eng"
 msgid "工兵可排雷并存活；其他普通棋子碰地雷时阵亡，地雷保留。炸弹与任何非军旗棋子交战均同归于尽。炸弹也可夺旗，无须先排光地雷。"
 msgstr "Engineers remove mines and survive; other ranked pieces attacking a mine are lost and the mine remains. A bomb and any opposing non-flag piece remove each other. Bombs can capture flags, and you do not need to clear all mines first."
 
-#: src/features/agent-sessions/SessionConversation.tsx:21
+#: src/features/agent-sessions/SessionConversation.tsx:33
 #: src/features/home/entries.tsx:44
 msgid "工具"
 msgstr "Tools"
@@ -5104,7 +5105,7 @@ msgstr "Saved keys are never shown. Enter a new value to replace one."
 msgid "已保存配置"
 msgstr "Settings saved"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:51
+#: src/features/lan-transfer/LanServiceCard.tsx:85
 msgid "已停止"
 msgstr "Stopped"
 
@@ -5153,7 +5154,7 @@ msgstr "Deleted {itemName}"
 msgid "已删除 {name}"
 msgstr "Deleted {name}"
 
-#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:140
+#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:131
 msgid "已删除主机 {name}"
 msgstr "Host {name} deleted"
 
@@ -5166,7 +5167,7 @@ msgid "已删除白名单"
 msgstr "Trusted device removed"
 
 #. File transfer execution stage
-#: src/features/lan-transfer/LanTransferActivity.tsx:24
+#: src/features/lan-transfer/LanTransferActivity.tsx:33
 #: src/features/logs/use-activity-logs.ts:54
 #: src/features/transfers/transfer-phase.ts:65
 #: src/store/transfers.ts:173
@@ -5206,7 +5207,7 @@ msgstr "In playlist"
 
 #: src/components/CopyButton.tsx:55
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:82
-#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:171
+#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:162
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:90
 #: src/features/todo/notes/TodoNoteImage.tsx:171
 msgid "已复制"
@@ -5296,13 +5297,13 @@ msgstr "Started downloading {total} songs"
 msgid "已开始调整歌曲顺序"
 msgstr "Reordering songs"
 
-#: src/features/agent-sessions/SessionDetail.tsx:127
-#: src/features/agent-sessions/SessionFilters.tsx:138
-#: src/features/agent-sessions/SessionResults.tsx:115
+#: src/features/agent-sessions/SessionDetail.tsx:221
+#: src/features/agent-sessions/SessionFilters.tsx:157
+#: src/features/agent-sessions/SessionResults.tsx:114
 msgid "已归档"
 msgstr "Archived"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:141
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:148
 msgid "已打开的连接"
 msgstr "Open connections"
 
@@ -5339,11 +5340,11 @@ msgid "已改为自动绑定，重启服务后生效"
 msgstr "Changed to automatic binding. Restart the service to take effect."
 
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:146
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:228
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:235
 msgid "已断开"
 msgstr "Disconnected"
 
-#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:123
+#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:114
 msgid "已断开 {hostLabel}"
 msgstr "Disconnected from {hostLabel}"
 
@@ -5365,7 +5366,7 @@ msgstr "Created playlist and added song"
 msgid "已是最新版本"
 msgstr "You're up to date"
 
-#: src/features/agent-sessions/SessionDetail.tsx:209
+#: src/features/agent-sessions/SessionDetail.tsx:313
 msgid "已显示命中的工具、思考或系统记录。"
 msgstr "Matching tool, reasoning, or system records are shown."
 
@@ -5446,7 +5447,7 @@ msgstr "Solved"
 
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:118
 #: src/features/ssh-sftp/components/Sidebar.tsx:224
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:227
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:234
 msgid "已连接"
 msgstr "Connected"
 
@@ -5523,7 +5524,8 @@ msgstr "Application"
 msgid "应用主导航"
 msgstr "Main navigation"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:400
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:438
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:443
 msgid "应用启动后自动开启服务"
 msgstr "Start service automatically when the app launches"
 
@@ -5623,12 +5625,14 @@ msgid "开始练习"
 msgstr "Start practice"
 
 #. Security mode that allows LAN access without authentication
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:270
+#. Security mode that allows LAN access without authentication
+#: src/features/lan-transfer/labels.ts:15
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:307
 msgctxt "LAN security mode"
 msgid "开放"
 msgstr "Open"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:301
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:345
 msgid "开放模式会跳过确认码"
 msgstr "Open mode skips confirmation codes"
 
@@ -5666,7 +5670,7 @@ msgstr "After the break, the first ball legally potted sets the groups: one side
 msgid "强密码"
 msgstr "Strong password"
 
-#: src/features/agent-sessions/SessionFilters.tsx:114
+#: src/features/agent-sessions/SessionFilters.tsx:128
 msgid "归档状态"
 msgstr "Archive status"
 
@@ -5684,7 +5688,7 @@ msgstr "The current AI service address has changed. Reopen the model menu."
 msgid "当前 WebView 不支持音频转码"
 msgstr "Audio transcoding is not supported in this WebView"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:187
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:221
 msgid "当前不可用"
 msgstr "Currently unavailable"
 
@@ -5763,7 +5767,7 @@ msgstr "This action could not be completed. Restore the game or start again."
 msgid "当前日志文件和活动日志会被移除，正在运行的任务不受影响。"
 msgstr "Current log files and activity logs will be removed. Running tasks are not affected."
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:250
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:251
 msgid "当前显示上次采样"
 msgstr "Showing the previous sample"
 
@@ -5857,7 +5861,7 @@ msgstr "Video compression is unavailable on this device"
 msgid "当前路径"
 msgstr "Current path"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:91
+#: src/features/lan-transfer/LanTransferTool.tsx:94
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 msgstr "The configured address {bindHost} is not on an available network interface. The access URL may not work."
 
@@ -5921,7 +5925,8 @@ msgstr "Task details"
 msgid "待处理"
 msgstr "Pending"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:113
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:103
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:110
 msgid "待授权请求"
 msgstr "Pending Authorization Requests"
 
@@ -5962,7 +5967,7 @@ msgstr "Quick connect"
 msgid "快速预设"
 msgstr "Quick Presets"
 
-#: src/features/agent-sessions/SessionConversation.tsx:22
+#: src/features/agent-sessions/SessionConversation.tsx:34
 msgid "思考"
 msgstr "Thinking"
 
@@ -6165,8 +6170,8 @@ msgstr "Open"
 msgid "打开 MFTP"
 msgstr "Open MFTP"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:185
-#: src/features/ssh-sftp/SshSftpTool.tsx:261
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:192
+#: src/features/ssh-sftp/SshSftpTool.tsx:264
 msgid "打开主机列表"
 msgstr "Open host list"
 
@@ -6243,9 +6248,9 @@ msgstr "Only recent execution details are retained. Saved summaries remain acces
 msgid "扫描中"
 msgstr "Scanning"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:92
-#: src/features/lan-transfer/LanServiceCard.tsx:93
-#: src/features/lan-transfer/LanServiceCard.tsx:105
+#: src/features/lan-transfer/LanServiceCard.tsx:144
+#: src/features/lan-transfer/LanServiceCard.tsx:145
+#: src/features/lan-transfer/LanServiceCard.tsx:157
 msgid "扫码访问"
 msgstr "Scan to Access"
 
@@ -6279,8 +6284,8 @@ msgstr "Draw"
 msgid "拒绝"
 msgstr "Decline"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:157
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:158
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:154
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:155
 msgid "拒绝访问"
 msgstr "Deny access"
 
@@ -6318,11 +6323,11 @@ msgstr "Drop a file here or choose a file"
 msgid "按 <0>{shortcut}</0> 可在任意页面直连已保存主机"
 msgstr "Press <0>{shortcut}</0> from anywhere to connect to a saved host"
 
-#: src/features/agent-sessions/SessionFilters.tsx:91
+#: src/features/agent-sessions/SessionFilters.tsx:104
 msgid "按 agent 分类"
 msgstr "Filter by agent"
 
-#: src/features/agent-sessions/SessionFilters.tsx:155
+#: src/features/agent-sessions/SessionFilters.tsx:203
 msgid "按最后活动日期筛选"
 msgstr "Filter by last activity date"
 
@@ -6339,12 +6344,12 @@ msgstr "Filter by collection"
 msgid "按尺寸"
 msgstr "By size"
 
-#: src/features/agent-sessions/SessionFilters.tsx:125
+#: src/features/agent-sessions/SessionFilters.tsx:144
 msgid "按归档状态筛选"
 msgstr "Filter by archive status"
 
 #. 会话日期筛选，选择任意历史月份
-#: src/features/agent-sessions/SessionFilters.tsx:171
+#: src/features/agent-sessions/SessionFilters.tsx:219
 msgid "按月份"
 msgstr "By month"
 
@@ -6414,7 +6419,7 @@ msgid "排序操作结束"
 msgstr "Reordering ended"
 
 #. 会话列表按最后活动时间或文件占用排序
-#: src/features/agent-sessions/SessionFilters.tsx:185
+#: src/features/agent-sessions/SessionFilters.tsx:164
 msgid "排序方式"
 msgstr "Sort by"
 
@@ -6458,8 +6463,8 @@ msgstr "Receiving"
 msgid "接收房间消息"
 msgstr "Receive room message"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:215
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:219
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:249
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:253
 msgid "接收目录"
 msgstr "Receive Directory"
 
@@ -6472,7 +6477,7 @@ msgstr "the touching ball was moved"
 msgid "推杆"
 msgstr "Follow"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:198
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:232
 #: src/features/poetry/components/CollectionManagement.tsx:46
 #: src/features/translation/ModelManager.tsx:277
 msgid "推荐"
@@ -6539,8 +6544,8 @@ msgid "搜索名称或调用名称"
 msgstr "Search tool or invocation name"
 
 #. 本机会话全文检索输入框
-#: src/features/agent-sessions/SessionFilters.tsx:50
-#: src/features/agent-sessions/SessionFilters.tsx:54
+#: src/features/agent-sessions/SessionFilters.tsx:56
+#: src/features/agent-sessions/SessionFilters.tsx:60
 msgid "搜索对话、项目或 session ID"
 msgstr "Search conversations, projects, or session IDs"
 
@@ -6719,7 +6724,7 @@ msgid "操作"
 msgstr "Actions"
 
 #. 日志元信息中的诊断操作标识
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:281
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:279
 msgid "操作 ID"
 msgstr "Operation ID"
 
@@ -6781,8 +6786,8 @@ msgstr "Add to favorites"
 msgid "收起"
 msgstr "Hide"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:273
-#: src/features/ssh-sftp/SshSftpTool.tsx:280
+#: src/features/ssh-sftp/SshSftpTool.tsx:276
+#: src/features/ssh-sftp/SshSftpTool.tsx:283
 msgid "收起主机列表"
 msgstr "Collapse hosts"
 
@@ -6797,7 +6802,7 @@ msgstr "Dismiss notice"
 msgid "收起播放条"
 msgstr "Hide mini player"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:102
+#: src/features/lan-transfer/LanTransferTool.tsx:90
 msgid "改为自动选择"
 msgstr "Use Automatic Selection"
 
@@ -6887,7 +6892,7 @@ msgstr "Organize local accounts & secrets"
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:68
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:80
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:350
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:67
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:74
 msgid "文件"
 msgstr "File"
 
@@ -6942,7 +6947,7 @@ msgstr "File preview"
 msgid "文库"
 msgstr "Library"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:90
+#: src/features/lan-transfer/LanConnectedDevices.tsx:88
 msgid "断开与“{pendingName}”的连接？"
 msgstr "Disconnect from “{pendingName}”?"
 
@@ -6952,10 +6957,10 @@ msgid "断开设备连接"
 msgstr "Disconnect device"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/lan-transfer/LanConnectedDevices.tsx:72
-#: src/features/lan-transfer/LanConnectedDevices.tsx:73
-#: src/features/lan-transfer/LanConnectedDevices.tsx:87
-#: src/features/lan-transfer/LanConnectedDevices.tsx:101
+#: src/features/lan-transfer/LanConnectedDevices.tsx:69
+#: src/features/lan-transfer/LanConnectedDevices.tsx:70
+#: src/features/lan-transfer/LanConnectedDevices.tsx:85
+#: src/features/lan-transfer/LanConnectedDevices.tsx:99
 #: src/features/logs/log-labels.ts:51
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:182
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:216
@@ -7012,9 +7017,9 @@ msgstr "Create a playlist to organize your favorite songs"
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:182
 #: src/features/ssh-sftp/components/Sidebar.tsx:165
 #: src/features/ssh-sftp/components/Sidebar.tsx:263
-#: src/features/ssh-sftp/SshSftpTool.tsx:301
-#: src/features/ssh-sftp/SshSftpTool.tsx:302
+#: src/features/ssh-sftp/SshSftpTool.tsx:304
 #: src/features/ssh-sftp/SshSftpTool.tsx:305
+#: src/features/ssh-sftp/SshSftpTool.tsx:308
 msgid "新建主机"
 msgstr "New Host"
 
@@ -7097,8 +7102,8 @@ msgstr "Invalid IP address: {ip}"
 msgid "无权限"
 msgstr "No access"
 
-#: src/features/agent-sessions/SessionDetail.tsx:82
-#: src/features/agent-sessions/SessionResults.tsx:129
+#: src/features/agent-sessions/SessionDetail.tsx:160
+#: src/features/agent-sessions/SessionResults.tsx:125
 msgid "无标题会话"
 msgstr "Untitled session"
 
@@ -7116,7 +7121,7 @@ msgstr "Cannot create canvas context"
 msgid "无法删除对局存档，请重试。"
 msgstr "Unable to delete the saved game. Please retry."
 
-#: src/features/agent-sessions/SessionFilters.tsx:237
+#: src/features/agent-sessions/SessionFilters.tsx:267
 msgid "无法单独计量的共享数据库会话不参与大小筛选。"
 msgstr "Sessions in shared databases with unknown individual sizes are excluded from size filtering."
 
@@ -7146,7 +7151,7 @@ msgid "无法清理回放数据，请重试。"
 msgstr "Unable to delete replay data. Please retry."
 
 #. 会话存储在共享数据库等容器中，无法给出单独的文件大小
-#: src/features/agent-sessions/SessionResults.tsx:151
+#: src/features/agent-sessions/SessionResults.tsx:149
 msgid "无法独立计量"
 msgstr "Cannot be measured separately"
 
@@ -7219,7 +7224,7 @@ msgid "日志记录"
 msgstr "Log records"
 
 #. 单条日志详情的无障碍名称
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:212
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:210
 #: src/features/logs/HistoryLogDetailView.tsx:132
 msgid "日志详情"
 msgstr "Log details"
@@ -7230,7 +7235,7 @@ msgstr "Log details"
 msgid "日志详情操作"
 msgstr "Log detail actions"
 
-#: src/features/agent-sessions/SessionFilters.tsx:146
+#: src/features/agent-sessions/SessionFilters.tsx:192
 msgid "日期"
 msgstr "Date"
 
@@ -7332,11 +7337,11 @@ msgstr "No hosts"
 
 #. 活动页传输中筛选的空状态
 #: src/features/activity/TransferActivity.tsx:127
-#: src/features/lan-transfer/LanTransferActivity.tsx:89
+#: src/features/lan-transfer/LanTransferActivity.tsx:70
 msgid "暂无任务"
 msgstr "No tasks"
 
-#: src/features/agent-sessions/SessionResults.tsx:177
+#: src/features/agent-sessions/SessionResults.tsx:174
 msgid "暂无会话记录"
 msgstr "No sessions yet"
 
@@ -7344,15 +7349,15 @@ msgstr "No sessions yet"
 msgid "暂无作者小传。"
 msgstr "No author biography yet."
 
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:68
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:59
 msgid "暂无共享目录"
 msgstr "No shared folders"
 
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:68
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:60
 msgid "暂无发现设备"
 msgstr "No discovered devices"
 
-#: src/features/agent-sessions/SessionDetail.tsx:216
+#: src/features/agent-sessions/SessionDetail.tsx:321
 msgid "暂无可读记录"
 msgstr "No readable records"
 
@@ -7440,7 +7445,7 @@ msgstr "No translations yet"
 msgid "暂无记录"
 msgstr "No records yet"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:45
+#: src/features/lan-transfer/LanConnectedDevices.tsx:37
 msgid "暂无设备"
 msgstr "No devices"
 
@@ -7734,7 +7739,7 @@ msgstr "Not installed"
 msgid "未安装；仅点击时下载，可随时删除"
 msgstr "Not installed; downloaded on demand only, removable anytime"
 
-#: src/features/agent-sessions/SessionFilters.tsx:135
+#: src/features/agent-sessions/SessionFilters.tsx:151
 msgid "未归档"
 msgstr "Not archived"
 
@@ -7815,7 +7820,7 @@ msgstr "Covered piece"
 msgid "未记录"
 msgstr "Not recorded"
 
-#: src/features/agent-sessions/SessionResults.tsx:136
+#: src/features/agent-sessions/SessionResults.tsx:134
 msgid "未记录 session ID"
 msgstr "Session ID not recorded"
 
@@ -7834,8 +7839,8 @@ msgstr "Abandoned time not recorded"
 msgid "未进球且首碰后无球碰库"
 msgstr "no ball potted and no cushion contact after the first contact"
 
-#: src/features/lan-transfer/LanShareDialog.tsx:124
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:222
+#: src/features/lan-transfer/LanShareDialog.tsx:107
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:256
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:214
 msgid "未选择"
 msgstr "Not selected"
@@ -7882,7 +7887,7 @@ msgstr "The local model failed to run. Check the model or try a smaller one."
 msgid "本地源路径不是文件夹"
 msgstr "The local source path is not a folder"
 
-#: src/features/lan-transfer/LanShareDialog.tsx:117
+#: src/features/lan-transfer/LanShareDialog.tsx:100
 msgid "本地目录"
 msgstr "Local Directory"
 
@@ -7983,7 +7988,7 @@ msgstr "Spin"
 msgid "来源"
 msgstr "Source"
 
-#: src/features/agent-sessions/SessionDetail.tsx:144
+#: src/features/agent-sessions/SessionDetail.tsx:241
 msgid "来源未记录 session ID"
 msgstr "The source did not record a session ID."
 
@@ -8027,12 +8032,12 @@ msgid "查看分集"
 msgstr "View parts"
 
 #. 查看会话扫描失败或超限的来源文件
-#: src/features/agent-sessions/AgentSessionsTool.tsx:104
+#: src/features/agent-sessions/AgentSessionsTool.tsx:131
 msgid "查看原因"
 msgstr "View details"
 
 #. 关闭只看对话，展示此加密会话中可读的工具和记忆
-#: src/features/agent-sessions/SessionDetail.tsx:198
+#: src/features/agent-sessions/SessionDetail.tsx:301
 msgid "查看可读记录"
 msgstr "View readable records"
 
@@ -8152,7 +8157,7 @@ msgstr "Verifying"
 msgid "核实保存结果"
 msgstr "Verify save result"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:266
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:267
 msgid "核心指标"
 msgstr "Key metrics"
 
@@ -8310,6 +8315,7 @@ msgstr "Workbench Overview"
 msgid "模块"
 msgstr "Module"
 
+#: src/features/agent-sessions/SessionDetail.tsx:182
 #: src/features/ai-configuration/AiEditorDialog.tsx:256
 #: src/features/ai-configuration/ProviderDetails.tsx:93
 #: src/features/translation/TranslationSettings.tsx:138
@@ -8391,6 +8397,10 @@ msgstr "Regexp"
 #: src/features/poetry/components/PoetrySyncStatus.tsx:54
 msgid "正在下载"
 msgstr "Downloading"
+
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:133
+msgid "正在下载此目录文件的传输会被中断。"
+msgstr "Active downloads from this folder will be interrupted."
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:342
 msgid "正在保存"
@@ -8543,7 +8553,7 @@ msgstr "Opening folder..."
 msgid "正在打开终端…"
 msgstr "Opening terminal..."
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:145
+#: src/features/agent-sessions/AgentSessionsTool.tsx:169
 msgid "正在扫描本机会话"
 msgstr "Scanning local sessions"
 
@@ -8586,7 +8596,7 @@ msgstr "Detecting rsync and generating a sync preview…"
 msgid "正在检索…"
 msgstr "Searching…"
 
-#: src/features/agent-sessions/SessionResults.tsx:173
+#: src/features/agent-sessions/SessionResults.tsx:170
 msgid "正在检索会话"
 msgstr "Searching sessions"
 
@@ -8663,7 +8673,7 @@ msgstr "Loading notes…"
 msgid "正在读取对局存档…"
 msgstr "Reading saved game…"
 
-#: src/features/agent-sessions/SessionDetail.tsx:178
+#: src/features/agent-sessions/SessionDetail.tsx:283
 msgid "正在读取对话"
 msgstr "Reading conversation"
 
@@ -8679,7 +8689,7 @@ msgstr "Loading execution details…"
 msgid "正在读取进度"
 msgstr "Loading progress"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:96
+#: src/features/lan-transfer/LanConnectedDevices.tsx:94
 msgid "正在进行的操作会被中断。"
 msgstr "Operations in progress will be interrupted."
 
@@ -8726,7 +8736,7 @@ msgstr "Only a summary is available for this operation."
 msgid "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgstr "This will delete the save for this game. You will not be able to continue the previous match."
 
-#: src/features/agent-sessions/SessionDetail.tsx:189
+#: src/features/agent-sessions/SessionDetail.tsx:293
 msgid "此来源的用户与助手正文无法读取。"
 msgstr "User and assistant text cannot be read from this source."
 
@@ -8800,7 +8810,7 @@ msgstr "Score"
 msgid "汉 界"
 msgstr "汉 界"
 
-#: src/features/agent-sessions/SessionResults.tsx:175
+#: src/features/agent-sessions/SessionResults.tsx:172
 msgid "没有匹配的会话"
 msgstr "No matching sessions"
 
@@ -8977,9 +8987,10 @@ msgstr "The message could not be sent. The connection may have closed."
 msgid "深色"
 msgstr "Dark"
 
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:60
-#: src/features/lan-transfer/LanShareDialog.tsx:158
-#: src/features/lan-transfer/LanTrustedDevices.tsx:136
+#: src/features/lan-transfer/LanShareDialog.tsx:170
+#: src/features/lan-transfer/LanTransferTool.tsx:164
+#: src/features/lan-transfer/LanTransferTool.tsx:227
+#: src/features/lan-transfer/LanTrustedDevices.tsx:137
 #: src/features/todo/TodoTool.tsx:275
 msgid "添加"
 msgstr "Add"
@@ -8994,7 +9005,8 @@ msgid "添加信任设备"
 msgstr "Add trusted device"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/lan-transfer/LanShareDialog.tsx:81
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:66
+#: src/features/lan-transfer/LanShareDialog.tsx:82
 #: src/features/logs/log-labels.ts:97
 msgid "添加共享目录"
 msgstr "Add Shared Folder"
@@ -9029,6 +9041,10 @@ msgstr "Add client"
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:169
 msgid "添加服务商后，可在古诗词译文等 AI 能力中使用"
 msgstr "Add a provider to use AI features across the app"
+
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:61
+msgid "添加本机文件夹后，同局域网设备即可按权限浏览或传输"
+msgstr "Share local folders for LAN devices to browse or transfer by permission"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:69
 #: src/features/ai-configuration/ProviderDetails.tsx:82
@@ -9173,8 +9189,9 @@ msgid "清除搜索"
 msgstr "Clear search"
 
 #. 清除面板中的来源、日期、归档条件与搜索词
-#: src/features/agent-sessions/SessionFilters.tsx:242
-#: src/features/agent-sessions/SessionResults.tsx:184
+#: src/features/agent-sessions/SessionFilters.tsx:272
+#: src/features/agent-sessions/SessionFilters.tsx:289
+#: src/features/agent-sessions/SessionResults.tsx:180
 #: src/features/logs/LogFilters.tsx:154
 #: src/features/logs/LogFilters.tsx:155
 #: src/features/mcp/McpToolsTable.tsx:173
@@ -9281,6 +9298,10 @@ msgstr "Bomb"
 msgid "点击交叉点落子，被占据的点与禁着点不响应。悔棋在标题栏右侧：同屏撤回一手，人机和联机回到你最近一次落子之前，联机需要对方同意。"
 msgstr "Tap an intersection to play; occupied points and ko points do not respond. Undo sits on the right of the title bar: one move in hotseat, and back before your last move against the computer or online, where the opponent must agree."
 
+#: src/features/lan-transfer/LanServiceCard.tsx:116
+msgid "点击复制确认码"
+msgstr "Click to copy confirmation code"
+
 #: src/features/todo/TodoInspectorPane.tsx:57
 msgid "点击左侧任意任务查看备注与图片"
 msgstr "Select any task on the left to inspect notes & images"
@@ -9317,7 +9338,7 @@ msgstr "Tap an empty intersection to play; occupied points do not respond. Undo 
 msgid "点击空位上下左右的数字块，将它滑入空位。每次只能移动相邻的一块，不能跨格或斜向移动。"
 msgstr "Select a tile next to the empty space to slide it in. Only one adjacent tile can move at a time; tiles cannot jump or move diagonally."
 
-#: src/features/ssh-sftp/components/sftp/SftpPathBreadcrumb.tsx:280
+#: src/features/ssh-sftp/components/sftp/SftpPathBreadcrumb.tsx:278
 msgid "点击编辑路径"
 msgstr "Click to edit path"
 
@@ -9496,7 +9517,7 @@ msgstr "Press Tab to enter the board, arrow keys to move focus, and Enter or Spa
 msgid "用户"
 msgstr "User"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:297
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:300
 msgid "用户 {cpuUserPct} · 系统 {cpuSysPct}"
 msgstr "User {cpuUserPct} · Sys {cpuSysPct}"
 
@@ -9504,7 +9525,7 @@ msgstr "User {cpuUserPct} · Sys {cpuSysPct}"
 msgid "用户名"
 msgstr "Username"
 
-#: src/features/agent-sessions/SessionDetail.tsx:106
+#: src/features/agent-sessions/SessionDetail.tsx:196
 msgid "用户和助手正文已加密，仅能读取工具与记忆。"
 msgstr "User and assistant text is encrypted. Only tools and memories can be read."
 
@@ -9640,7 +9661,8 @@ msgctxt "紧凑棋色"
 msgid "白"
 msgstr "W"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:267
+#: src/features/lan-transfer/labels.ts:12
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:304
 #: src/features/lan-transfer/LanTrustedDevices.tsx:76
 msgid "白名单"
 msgstr "Trusted Devices"
@@ -9676,7 +9698,7 @@ msgid "监听端口，范围 1024 至 65535"
 msgstr "Listening port, from 1024 to 65535"
 
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:70
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:76
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:83
 msgid "监控"
 msgstr "Monitor"
 
@@ -9787,11 +9809,11 @@ msgstr "OK"
 msgid "确定删除 “{value}”？"
 msgstr "Delete \"{value}\"?"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:462
+#: src/features/ssh-sftp/SshSftpTool.tsx:461
 msgid "确定删除主机 “{value}”？此操作不可撤销。"
 msgstr "Delete host “{value}”? This action cannot be undone."
 
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:109
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:127
 msgid "确定删除共享目录“{pendingName}”？"
 msgstr "Delete shared directory “{pendingName}”?"
 
@@ -9848,8 +9870,10 @@ msgstr "Confirm clear"
 msgid "确认清空"
 msgstr "Confirm clear"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:73
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:264
+#: src/features/lan-transfer/labels.ts:22
+#: src/features/lan-transfer/LanServiceCard.tsx:121
+#: src/features/lan-transfer/LanServiceCard.tsx:178
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:301
 msgid "确认码"
 msgstr "Confirmation Code"
 
@@ -9869,8 +9893,8 @@ msgstr "Acknowledge warning"
 msgid "确认远端解压结果"
 msgstr "Checking remote extraction"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:380
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:505
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:383
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:508
 msgid "磁盘 I/O"
 msgstr "Disk I/O"
 
@@ -9908,13 +9932,9 @@ msgstr "Leaving stops the current media process. The original file will be kept.
 msgid "离开游戏房间"
 msgstr "Leave game room"
 
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:89
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:103
 msgid "离线"
 msgstr "Offline"
-
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:100
-msgid "离线，无法打开"
-msgstr "Offline; cannot open"
 
 #: src/features/home/home-descriptions.tsx:14
 msgid "离线模型与多语言翻译"
@@ -9986,7 +10006,7 @@ msgstr "Importing local translation packages is not supported on mobile"
 msgid "移除"
 msgstr "Remove"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:194
+#: src/features/lan-transfer/LanTrustedDevices.tsx:195
 msgid "移除“{pendingLabel}”？"
 msgstr "Remove “{pendingLabel}”?"
 
@@ -9994,7 +10014,7 @@ msgstr "Remove “{pendingLabel}”?"
 msgid "移除「{modelName}」模型，之后可重新下载。"
 msgstr "Remove the “{modelName}” model. You can download it again later."
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:196
+#: src/features/lan-transfer/LanTrustedDevices.tsx:197
 msgid "移除后，该设备将不再自动获得访问权限。"
 msgstr "After removal, this device will no longer be granted access automatically."
 
@@ -10080,7 +10100,7 @@ msgid "站酷快乐体"
 msgstr "ZCOOL KuaiLe"
 
 #. MCP HTTP 服务监听端口
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:128
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:160
 #: src/features/mcp/McpServiceBar.tsx:164
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:267
 msgid "端口"
@@ -10195,7 +10215,7 @@ msgstr "Waiting for the opponent's move..."
 msgid "等待更多采样点…"
 msgstr "Waiting for more samples…"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:301
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:304
 msgid "等待监控数据"
 msgstr "Waiting for monitor data"
 
@@ -10219,7 +10239,7 @@ msgid "筛选任务"
 msgstr "Filter tasks"
 
 #. 搜索工具栏图标，打开 agent、日期与归档状态筛选面板
-#: src/features/agent-sessions/SessionFilters.tsx:35
+#: src/features/agent-sessions/SessionFilters.tsx:33
 msgid "筛选会话"
 msgstr "Filter sessions"
 
@@ -10307,7 +10327,7 @@ msgstr "Paste or type {languageLabel} content"
 msgid "精确转动"
 msgstr "Precise controls"
 
-#: src/features/agent-sessions/SessionConversation.tsx:23
+#: src/features/agent-sessions/SessionConversation.tsx:35
 msgid "系统"
 msgstr "System"
 
@@ -10410,7 +10430,7 @@ msgstr "Final score"
 
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:149
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:71
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:58
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:65
 msgid "终端"
 msgstr "Terminal"
 
@@ -10431,14 +10451,10 @@ msgstr "Classic 8x8 Reversi board"
 msgid "经典数字滑块拼图挑战"
 msgstr "Classic sliding number puzzle"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:164
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:175
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:198
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:209
 msgid "绑定 IP"
 msgstr "Bind IP"
-
-#: src/features/lan-transfer/LanTransferTool.tsx:87
-msgid "绑定 IP 不可用"
-msgstr "Bind IP Unavailable"
 
 #. 局域网服务绑定校验；ip 是被拒绝的绑定地址。
 #: src/lib/errors/messages.ts:119
@@ -10660,8 +10676,8 @@ msgstr "URL"
 msgid "网址需以 http:// 或 https:// 开头"
 msgstr "URL must start with http:// or https://"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:352
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:482
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:355
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:485
 msgid "网络"
 msgstr "Network"
 
@@ -10768,11 +10784,11 @@ msgid "翻转棋盘"
 msgstr "Flip board"
 
 #. 当前日志操作的执行时长
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:299
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:297
 msgid "耗时"
 msgstr "Duration"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:161
+#: src/features/lan-transfer/LanTransferActivity.tsx:180
 msgid "耗时 {taskEtaValue}"
 msgstr "Elapsed {taskEtaValue}"
 
@@ -10821,12 +10837,12 @@ msgstr "Winning and draws"
 msgid "自动"
 msgstr "Auto"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:178
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:183
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:212
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:217
 msgid "自动选择"
 msgstr "Automatic"
 
-#: src/features/agent-sessions/SessionFilters.tsx:176
+#: src/features/agent-sessions/SessionFilters.tsx:224
 msgid "自定义日期"
 msgstr "Custom dates"
 
@@ -11011,7 +11027,7 @@ msgstr "Scheduled for"
 msgid "计时与撤销"
 msgstr "Timing and undo"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:421
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:424
 msgid "计算"
 msgstr "Compute"
 
@@ -11046,11 +11062,11 @@ msgstr "Restore each of the six faces to a single color."
 msgid "记录中的 session ID 冲突，暂时无法读取"
 msgstr "Conflicting session IDs were found. This record cannot be read."
 
-#: src/features/lan-transfer/LanTransferTool.tsx:196
+#: src/features/lan-transfer/LanTransferTool.tsx:201
 msgid "设备"
 msgstr "Devices"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:110
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:140
 msgid "设备名"
 msgstr "Device Name"
 
@@ -11101,7 +11117,7 @@ msgstr "Access LAN service"
 msgid "访问时间"
 msgstr "Accessed Time"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:70
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:65
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:125
 msgid "访问权限"
 msgstr "Access permission"
@@ -11275,7 +11291,7 @@ msgstr "This video only has 1 part"
 msgid "该私钥有口令"
 msgstr "This key has a passphrase"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:92
+#: src/features/lan-transfer/LanConnectedDevices.tsx:90
 msgid "该设备需要重新连接才能继续访问。"
 msgstr "The device must reconnect to continue accessing this share."
 
@@ -11455,8 +11471,8 @@ msgid "请选择静态 PNG、JPEG 或 WebP 图片"
 msgstr "Please choose a static PNG, JPEG, or WebP image"
 
 #: src/features/lan-transfer/labels.ts:8
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:81
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:342
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:71
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:386
 msgid "读写"
 msgstr "Read/Write"
 
@@ -11466,8 +11482,8 @@ msgstr "Read/Write"
 #: src/features/mcp/McpCredentialEditor.tsx:61
 #: src/features/mcp/McpCredentialsTable.tsx:86
 #: src/features/mcp/McpToolsTable.tsx:142
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:389
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:513
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:392
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:516
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:156
 msgid "读取"
 msgstr "Read"
@@ -11497,7 +11513,7 @@ msgstr "Reading"
 msgid "读取信息"
 msgstr "Reading metadata"
 
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:228
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:226
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:136
 msgid "读取历史摘要失败"
 msgstr "Failed to load saved summaries"
@@ -11506,7 +11522,6 @@ msgstr "Failed to load saved summaries"
 msgid "读取图片"
 msgstr "Read image"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:56
 #: src/features/poetry/components/CollectionManagement.tsx:110
 #: src/features/poetry/components/PoetryReadError.tsx:20
 msgid "读取失败"
@@ -11520,7 +11535,7 @@ msgstr "Read full text and images"
 msgid "读取待办失败"
 msgstr "Failed to load todos"
 
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:241
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:239
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:153
 #: src/features/logs/HistoryLogDetailView.tsx:169
 msgid "读取执行详情失败"
@@ -11584,7 +11599,7 @@ msgstr "Reorder password entries"
 msgid "调整尺寸"
 msgstr "Resize"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:365
+#: src/features/ssh-sftp/SshSftpTool.tsx:368
 msgid "调整左侧面板宽度"
 msgstr "Resize left panel"
 
@@ -11730,7 +11745,7 @@ msgstr "You can concede on your turn"
 msgid "轮次与终局"
 msgstr "Turns and the end"
 
-#: src/features/agent-sessions/SessionDetail.tsx:243
+#: src/features/agent-sessions/SessionDetail.tsx:347
 msgid "较早记录"
 msgstr "Earlier records"
 
@@ -11815,7 +11830,7 @@ msgstr "Uptime {formatUptimeValue}"
 
 #: src/features/about/AboutPanel.tsx:172
 #: src/features/about/AboutPanel.tsx:182
-#: src/features/lan-transfer/LanServiceCard.tsx:51
+#: src/features/lan-transfer/LanServiceCard.tsx:85
 #: src/features/mcp/McpServiceBar.tsx:66
 msgid "运行中"
 msgstr "Running"
@@ -11843,7 +11858,7 @@ msgstr "Last 7 Days"
 msgid "返回"
 msgstr "Back"
 
-#: src/features/agent-sessions/SessionDetail.tsx:76
+#: src/features/agent-sessions/SessionDetail.tsx:154
 msgid "返回会话列表"
 msgstr "Back to sessions"
 
@@ -11939,7 +11954,7 @@ msgid "进攻方获胜"
 msgstr "Attacking piece wins"
 
 #: src/features/activity/TransferActivityToolbar.tsx:52
-#: src/features/lan-transfer/LanTransferActivity.tsx:21
+#: src/features/lan-transfer/LanTransferActivity.tsx:30
 #: src/features/todo/TodoTool.tsx:151
 msgid "进行中"
 msgstr "In Progress"
@@ -12025,7 +12040,7 @@ msgstr "Connect & Transfer"
 msgid "连接与模型设置"
 msgstr "Connections and models"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:226
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:233
 #: src/features/updater/use-updater-label.ts:21
 msgid "连接中"
 msgstr "Connecting"
@@ -12058,8 +12073,8 @@ msgstr "Connection closed"
 msgid "连接成功"
 msgstr "Connected"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:63
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:72
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:70
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:79
 msgid "连接成功后可用"
 msgstr "Available once connected"
 
@@ -12072,7 +12087,7 @@ msgstr "Connect to the service"
 msgid "连接游戏房间"
 msgstr "Connect to game room"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:55
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:62
 msgid "连接视图"
 msgstr "Connection view"
 
@@ -12081,7 +12096,7 @@ msgstr "Connection view"
 msgid "连接终端"
 msgstr "Connect terminal"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:29
+#: src/features/lan-transfer/LanConnectedDevices.tsx:28
 msgid "连接设备"
 msgstr "Connected Devices"
 
@@ -12099,7 +12114,7 @@ msgstr "100 moves without a capture"
 msgid "连续六十回合未吃子"
 msgstr "No capture for sixty rounds"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:255
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:256
 msgid "连续失败，已暂停刷新"
 msgstr "Repeated failures, refresh paused"
 
@@ -12175,8 +12190,8 @@ msgstr "The selection is too long. Select less text and try again."
 msgid "选彩"
 msgstr "Nominate colour"
 
-#: src/features/lan-transfer/LanShareDialog.tsx:137
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:232
+#: src/features/lan-transfer/LanShareDialog.tsx:120
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:266
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:227
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:134
 msgid "选择"
@@ -12187,7 +12202,7 @@ msgstr "Choose"
 msgid "选择 AI 服务配置"
 msgstr "Select AI service configuration"
 
-#: src/features/agent-sessions/SessionDetail.tsx:276
+#: src/features/agent-sessions/SessionDetail.tsx:380
 msgid "选择一个会话"
 msgstr "Select a session"
 
@@ -12221,7 +12236,7 @@ msgstr "Select two of your pieces to swap them"
 msgid "选择保存位置"
 msgstr "Select Save Location"
 
-#: src/features/lan-transfer/LanShareDialog.tsx:66
+#: src/features/lan-transfer/LanShareDialog.tsx:67
 msgid "选择共享目录"
 msgstr "Select Shared Folder"
 
@@ -12382,7 +12397,7 @@ msgstr "Stalemate"
 msgid "道路与安全区"
 msgstr "Roads and protected spaces"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:135
+#: src/features/agent-sessions/AgentSessionsTool.tsx:160
 msgid "部分会话占用未能计量，已显示可确认的记录大小。"
 msgstr "Some session sizes could not be measured. Available sizes are shown."
 
@@ -12393,7 +12408,7 @@ msgstr "Some session sizes could not be measured. Available sizes are shown."
 msgid "部分内容已截断"
 msgstr "Some content was truncated"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:101
+#: src/features/agent-sessions/AgentSessionsTool.tsx:127
 msgid "部分来源无法读取"
 msgstr "Some sources could not be read"
 
@@ -12408,6 +12423,10 @@ msgstr "Some records are damaged, incomplete, or exceed the read limit."
 #: src/features/ai-configuration/AiEditorDialog.tsx:315
 msgid "配置已更新，草稿已保留。请核对最新配置后再保存。"
 msgstr "The configuration has changed. Your draft is preserved. Review the latest configuration before saving."
+
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:110
+msgid "配置监听地址、接收目录与局域网访问策略"
+msgstr "Configure listen address, download folder, and LAN access policy"
 
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:185
 msgid "采集数据…"
@@ -12627,9 +12646,9 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #. 重新连接传输进度事件监听
 #: src/features/about/AboutPanel.tsx:129
 #: src/features/activity/TransferActivity.tsx:51
-#: src/features/agent-sessions/AgentSessionsTool.tsx:93
-#: src/features/agent-sessions/AgentSessionsTool.tsx:127
-#: src/features/agent-sessions/SessionDetail.tsx:165
+#: src/features/agent-sessions/AgentSessionsTool.tsx:92
+#: src/features/agent-sessions/AgentSessionsTool.tsx:108
+#: src/features/agent-sessions/SessionDetail.tsx:259
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:144
 #: src/features/games/billiards/BilliardsGame.tsx:127
 #: src/features/games/engine/GameSessionNotice.tsx:87
@@ -12641,7 +12660,7 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/games/replay/ReplayPage.tsx:103
 #: src/features/games/reversi/ReversiStage.tsx:67
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:262
-#: src/features/lan-transfer/LanTransferTool.tsx:71
+#: src/features/lan-transfer/LanTransferTool.tsx:67
 #: src/features/music/MusicNotice.tsx:29
 #: src/features/poetry/components/CollectionManagement.tsx:122
 #: src/features/poetry/components/PoemList.tsx:152
@@ -12650,7 +12669,7 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/preview/PreviewSurface.tsx:156
 #: src/features/settings/AutostartSetting.desktop.tsx:31
 #: src/features/settings/MusicCacheSetting.tsx:107
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:243
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:244
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:268
 #: src/features/ssh-sftp/components/Sidebar.tsx:240
 #: src/features/todo/notes/NoteEditorNodes.tsx:97
@@ -12724,7 +12743,7 @@ msgstr "Size"
 msgid "附近的房间"
 msgstr "Nearby Rooms"
 
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:32
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:35
 msgid "附近设备"
 msgstr "Nearby devices"
 
@@ -12791,7 +12810,7 @@ msgid "难度"
 msgstr "Difficulty"
 
 #. 服务运行时受限字段需要停止服务才能改
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:408
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:127
 msgid "需停止服务后修改。"
 msgstr "Stop the service to change this."
 
@@ -12810,11 +12829,6 @@ msgstr "Room code required"
 #: src/features/translation/selection/integration.tsx:115
 msgid "需要辅助功能权限"
 msgstr "Accessibility access is required."
-
-#. 服务运行时删除共享目录的生效条件
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:115
-msgid "需重启服务生效。"
-msgstr "Restart the service to apply this."
 
 #: src/features/settings/font-options.ts:12
 msgid "霞鹜文楷"
@@ -13109,8 +13123,8 @@ msgstr "Black wins"
 msgid "默认"
 msgstr "Default"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:317
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:333
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:362
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:365
 msgid "默认权限"
 msgstr "Default Permission"
 

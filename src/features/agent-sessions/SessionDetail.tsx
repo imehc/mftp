@@ -1,31 +1,80 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { ArrowLeft, Info, MessagesSquare } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Info,
+  Lock,
+  MessagesSquare,
+  TriangleAlert,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { AgentSessionSummary } from "~/bindings";
-import { CopyButton } from "~/components/CopyButton";
-import { Alert, AlertDescription } from "~/components/ui/alert";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { Spinner } from "~/components/ui/spinner";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import { customErrorMessages } from "~/lib/errors/messages";
 
 import { AgentIcon, agentName } from "./agents";
 import { SessionConversation } from "./SessionConversation";
 import { useSessionDetail } from "./use-session-detail";
+
+function CopyableMetaRow({ label, value }: { label: string; value: string }) {
+  const { t } = useLingui();
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function copy() {
+    try {
+      await copyPlainText(value);
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-0.5 py-1.5 first:pt-0 last:pb-0">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-muted-foreground text-[11px]">{label}</span>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t`复制`}
+          title={t`复制`}
+          className="size-5 shrink-0"
+          onClick={() => void copy()}
+        >
+          {copied ? (
+            <Check className="text-success size-3" />
+          ) : (
+            <Copy className="size-3" />
+          )}
+        </Button>
+      </div>
+      <p className="text-foreground font-mono text-[11px] [overflow-wrap:anywhere]">
+        {value}
+      </p>
+    </div>
+  );
+}
 
 export function SessionDetail({
   session,
@@ -48,6 +97,27 @@ export function SessionDetail({
 }) {
   const { t } = useLingui();
   const c = useSessionDetail(session, generation);
+  const [copiedId, setCopiedId] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function copySessionId() {
+    if (!session.sessionId) return;
+    try {
+      await copyPlainText(session.sessionId);
+      setCopiedId(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopiedId(false), 1500);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    }
+  }
+
   const partial = c.result?.complete === false && !partialNotified;
   const encrypted = session.contentAvailability === "encrypted";
   const readableMatch =
@@ -65,9 +135,11 @@ export function SessionDetail({
         message.role === "assistant" ||
         (!!search.trim() && message.index === session.matchIndex),
     ) ?? [];
+
   return (
-    <section className="agent-detail flex min-h-0 min-w-0 flex-col">
-      <div className="border-border flex shrink-0 flex-col gap-1.5 border-b px-3 py-2">
+    <section className="agent-detail bg-background flex min-h-0 min-w-0 flex-col">
+      {/* 紧凑 2 行专业顶栏：省出阅读高度，保留 session ID 一键复制与元信息抽屉。 */}
+      <div className="border-border/80 flex shrink-0 flex-col gap-1.5 border-b px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -83,51 +155,87 @@ export function SessionDetail({
           </h2>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label={t`会话信息`}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`会话信息`}
+                title={t`会话信息`}
+              >
                 <Info />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-80">
-              <div className="flex flex-col gap-2 text-xs">
-                <p className="font-medium">{agentName(session.agent)}</p>
-                {session.model && (
-                  <p className="font-mono [overflow-wrap:anywhere]">
-                    {session.model}
-                  </p>
-                )}
-                {session.cwd && (
-                  <p className="[overflow-wrap:anywhere]">{session.cwd}</p>
-                )}
-                <p className="app-description font-mono [overflow-wrap:anywhere]">
-                  {session.path}
-                </p>
-                {encrypted && (
-                  <p className="app-description">
+            <PopoverContent align="end" className="w-80 p-3">
+              <div className="divide-border/70 flex flex-col divide-y text-xs">
+                <div className="flex items-center gap-2 pb-2">
+                  <AgentIcon agent={session.agent} />
+                  <span className="font-medium">
+                    {agentName(session.agent)}
+                  </span>
+                </div>
+                {session.model ? (
+                  <CopyableMetaRow label={t`模型`} value={session.model} />
+                ) : null}
+                {session.sessionId ? (
+                  <CopyableMetaRow
+                    label="session ID"
+                    value={session.sessionId}
+                  />
+                ) : null}
+                {session.cwd ? (
+                  <CopyableMetaRow label={t`位置`} value={session.cwd} />
+                ) : null}
+                <CopyableMetaRow label={t`完整路径`} value={session.path} />
+                {encrypted ? (
+                  <p className="app-description pt-2">
                     <Trans>用户和助手正文已加密，仅能读取工具与记忆。</Trans>
                   </p>
-                )}
+                ) : null}
               </div>
             </PopoverContent>
           </Popover>
         </div>
-        <div className="flex min-w-0 items-center gap-2 text-xs">
-          <AgentIcon agent={session.agent} />
-          <span className="shrink-0">{agentName(session.agent)}</span>
-          {session.model && (
-            <Badge
-              variant="secondary"
-              className="max-w-52 min-w-0 shrink truncate font-mono"
+
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          <span className="inline-flex shrink-0 items-center gap-1.5">
+            <AgentIcon agent={session.agent} />
+            <span className="text-foreground/90 font-medium">
+              {agentName(session.agent)}
+            </span>
+          </span>
+          {session.model ? (
+            <span
+              className="bg-muted text-muted-foreground max-w-44 min-w-0 shrink truncate rounded px-1.5 py-0.25 font-mono text-[11px]"
               title={session.model}
             >
               {session.model}
-            </Badge>
-          )}
-          {session.archived && (
-            <Badge variant="outline">
+            </span>
+          ) : null}
+          {session.archived ? (
+            <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.25 text-[11px]">
               <Trans>已归档</Trans>
-            </Badge>
+            </span>
+          ) : null}
+          {session.sessionId ? (
+            <button
+              type="button"
+              onClick={() => void copySessionId()}
+              title={t`复制 session ID`}
+              aria-label={t`复制 session ID`}
+              className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex max-w-44 min-w-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors"
+            >
+              <span className="min-w-0 truncate">{session.sessionId}</span>
+              {copiedId ? (
+                <Check className="text-success size-3 shrink-0" />
+              ) : (
+                <Copy className="size-3 shrink-0 opacity-70" />
+              )}
+            </button>
+          ) : (
+            <span className="text-muted-foreground/75 text-[11px]">
+              <Trans>来源未记录 session ID</Trans>
+            </span>
           )}
-          <span className="text-muted-foreground ml-auto shrink-0 tabular-nums">
+          <span className="text-muted-foreground ml-auto shrink-0 font-mono text-[11px] tabular-nums">
             <Plural
               value={session.messageCount}
               one="# 条对话"
@@ -135,88 +243,78 @@ export function SessionDetail({
             />
           </span>
         </div>
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="app-description shrink-0">session ID</span>
-          <p
-            className="min-w-0 flex-1 truncate font-mono text-xs"
-            title={session.sessionId ?? undefined}
-          >
-            {session.sessionId ?? <Trans>来源未记录 session ID</Trans>}
-          </p>
-          <CopyButton
-            value={session.sessionId ?? ""}
-            disabled={!session.sessionId}
-            variant="ghost"
-            size="icon-sm"
-            label={t`复制 session ID`}
-            onError={(error) => toast.error(describeError(error, t))}
-          />
-        </div>
       </div>
-      {(c.error || partial) && (
-        <div className="p-3">
-          <Alert variant={c.error ? "destructive" : "default"}>
-            <AlertDescription>
-              {c.error
-                ? describeError(c.error, t)
-                : t(customErrorMessages["agent_sessions:partial"])}
-              {c.error && (
-                <Button variant="outline" size="sm" onClick={c.retry}>
-                  <Trans>重试</Trans>
-                </Button>
-              )}
-            </AlertDescription>
-          </Alert>
+
+      {c.error ? (
+        <div className="border-border/70 shrink-0 border-b px-3.5 py-2">
+          <InlineErrorBanner
+            action={
+              <Button variant="outline" size="xs" onClick={c.retry}>
+                <Trans>重试</Trans>
+              </Button>
+            }
+          >
+            {describeError(c.error, t)}
+          </InlineErrorBanner>
         </div>
-      )}
-      {c.busy ? (
+      ) : partial ? (
         <div
-          role="status"
-          className="text-muted-foreground flex flex-1 items-center justify-center gap-2 text-sm"
+          role="alert"
+          className="border-warning/30 bg-warning/8 flex shrink-0 items-center gap-2 border-b px-3.5 py-2 text-xs"
         >
-          <Spinner />
-          <Trans>正在读取对话</Trans>
+          <TriangleAlert
+            aria-hidden
+            className="text-warning size-3.5 shrink-0"
+          />
+          <span className="text-foreground/90">
+            {t(customErrorMessages["agent_sessions:partial"])}
+          </span>
+        </div>
+      ) : null}
+
+      {c.busy ? (
+        <div className="flex flex-1 items-center justify-center p-6">
+          <StateView kind="loading" title={<Trans>正在读取对话</Trans>} />
         </div>
       ) : (
         c.result &&
         (encrypted && onlyChat && !readableMatch ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>
-                <Trans>对话正文已加密</Trans>
-              </EmptyTitle>
-              <p className="app-description">
-                <Trans>此来源的用户与助手正文无法读取。</Trans>
-              </p>
-            </EmptyHeader>
-            {c.result.total > 0 && (
-              <EmptyContent>
-                <Button
-                  variant="outline"
-                  onClick={() => onOnlyChatChange(false)}
-                >
-                  <Trans comment="关闭只看对话，展示此加密会话中可读的工具和记忆">
-                    查看可读记录
-                  </Trans>
-                </Button>
-              </EmptyContent>
-            )}
-          </Empty>
+          <div className="flex flex-1 items-center justify-center p-6">
+            <StateView
+              kind="empty"
+              icon={<Lock className="size-4" />}
+              title={<Trans>对话正文已加密</Trans>}
+              description={<Trans>此来源的用户与助手正文无法读取。</Trans>}
+              action={
+                c.result.total > 0 ? (
+                  <Button
+                    variant="soft"
+                    size="sm"
+                    onClick={() => onOnlyChatChange(false)}
+                  >
+                    <Trans comment="关闭只看对话，展示此加密会话中可读的工具和记忆">
+                      查看可读记录
+                    </Trans>
+                  </Button>
+                ) : undefined
+              }
+            />
+          </div>
         ) : (
           <>
-            {onlyChat && matchedOutsideChat && (
-              <p className="app-description px-3 pt-2">
+            {onlyChat && matchedOutsideChat ? (
+              <p className="app-description border-border/60 bg-muted/30 shrink-0 border-b px-3.5 py-1.5">
                 <Trans>已显示命中的工具、思考或系统记录。</Trans>
               </p>
-            )}
+            ) : null}
             {c.result.total === 0 ? (
-              <Empty>
-                <EmptyHeader>
-                  <EmptyTitle>
-                    <Trans>暂无可读记录</Trans>
-                  </EmptyTitle>
-                </EmptyHeader>
-              </Empty>
+              <div className="flex flex-1 items-center justify-center p-6">
+                <StateView
+                  kind="empty"
+                  icon={<MessagesSquare className="size-4" />}
+                  title={<Trans>暂无可读记录</Trans>}
+                />
+              </div>
             ) : (
               <SessionConversation
                 agent={session.agent}
@@ -232,11 +330,11 @@ export function SessionDetail({
                 onLoadMore={c.loadMore}
               />
             )}
-            <div className="border-border flex shrink-0 items-center justify-between gap-2 border-t p-2">
+            <div className="border-border/70 bg-canvas/35 flex h-9 shrink-0 items-center justify-between gap-2 border-t px-3">
               {c.firstOffset > 0 ? (
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="xs"
                   disabled={c.loadingMore}
                   onClick={() => void c.loadEarlier()}
                 >
@@ -245,9 +343,12 @@ export function SessionDetail({
               ) : (
                 <span />
               )}
-              <span className="app-description tabular-nums" role="status">
+              <span
+                className="app-description font-mono text-[11px] tabular-nums"
+                role="status"
+              >
                 {c.loadingMore ? (
-                  <Spinner />
+                  <Spinner className="size-3.5" />
                 ) : (
                   <>
                     {c.result.messages.length === 0 ? 0 : c.firstOffset + 1}–
@@ -266,17 +367,13 @@ export function SessionDetail({
 
 export function SessionDetailEmpty() {
   return (
-    <section className="hidden min-h-0 min-w-0 @[44rem]/session:flex">
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <MessagesSquare />
-          </EmptyMedia>
-          <EmptyTitle>
-            <Trans>选择一个会话</Trans>
-          </EmptyTitle>
-        </EmptyHeader>
-      </Empty>
+    <section className="bg-background hidden min-h-0 min-w-0 items-center justify-center p-6 @[44rem]/session:flex">
+      <StateView
+        kind="empty"
+        icon={<MessagesSquare className="size-4" />}
+        title={<Trans>选择一个会话</Trans>}
+        description={<Trans>在左侧列表选择任意会话以浏览对话记录</Trans>}
+      />
     </section>
   );
 }

@@ -1,13 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ListFilter, Search } from "lucide-react";
+import { ListFilter, Search, X } from "lucide-react";
 
+import ToggleGroup from "~/components/FixedToggleGroup";
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "~/components/ui/input-group";
+import { Input } from "~/components/ui/input";
 import {
   Popover,
   PopoverContent,
@@ -21,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { ToggleGroupItem } from "~/components/ui/toggle-group";
 
 import { AgentIcon, availableSessionAgents } from "./agents";
 import type { SessionDateRange } from "./date-range";
@@ -36,13 +34,21 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
     message: "筛选会话",
     comment: "搜索工具栏图标，打开 agent、日期与归档状态筛选面板",
   });
+  const activeFilterCount =
+    (c.agent !== "all" ? 1 : 0) +
+    (c.archive !== "all" ? 1 : 0) +
+    (c.range !== "all" ? 1 : 0) +
+    (c.sort !== "updated" ? 1 : 0) +
+    (c.minBytes !== null ? 1 : 0);
+
   return (
-    <>
-      <InputGroup className="min-w-0 flex-1 md:w-64 md:flex-none xl:w-80">
-        <InputGroupAddon>
-          <Search aria-hidden="true" />
-        </InputGroupAddon>
-        <InputGroupInput
+    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+      <div className="relative min-w-0 flex-1 md:max-w-80">
+        <Search
+          aria-hidden="true"
+          className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
+        />
+        <Input
           type="search"
           value={c.search}
           onChange={(event) => c.setSearch(event.target.value)}
@@ -52,26 +58,33 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
             comment: "本机会话全文检索输入框",
           })}
           placeholder={t`搜索对话、项目或 session ID`}
+          className="h-8 pl-8 text-xs"
         />
-      </InputGroup>
+      </div>
+
       <Popover>
         <PopoverTrigger asChild>
           <Button
-            variant={c.filtered ? "secondary" : "ghost"}
-            size="icon-sm"
+            variant={activeFilterCount > 0 ? "soft" : "ghost"}
+            size={activeFilterCount > 0 ? "sm" : "icon-sm"}
             aria-label={label}
             title={label}
+            className={activeFilterCount > 0 ? "h-8 gap-1.5 px-2.5" : undefined}
           >
             <ListFilter />
+            {activeFilterCount > 0 ? (
+              <span className="font-mono text-xs tabular-nums">
+                {activeFilterCount}
+              </span>
+            ) : null}
           </Button>
         </PopoverTrigger>
         <PopoverContent
           align="end"
-          className="ui-density-adaptive app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-fit max-w-[calc(100vw-2rem)] overflow-y-auto p-2"
+          className="ui-density-adaptive app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-3"
         >
-          {/* 横排筛选按内容定宽，关闭 FieldGroup 的尺寸隔离以保留固有宽度。 */}
-          <FieldGroup density="compact" className="@container-normal w-max">
-            <Field orientation="horizontal">
+          <FieldGroup density="compact">
+            <Field>
               <FieldLabel htmlFor="session-agent-filter">
                 <Trans>Agent 分类</Trans>
               </FieldLabel>
@@ -87,7 +100,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
               >
                 <SelectTrigger
                   id="session-agent-filter"
-                  className="w-40"
+                  className="w-full"
                   aria-label={t`按 agent 分类`}
                 >
                   <SelectValue />
@@ -109,136 +122,153 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
                 </SelectContent>
               </Select>
             </Field>
-            <Field orientation="horizontal">
-              <FieldLabel htmlFor="session-archive-filter">
+
+            <Field>
+              <FieldLabel>
                 <Trans>归档状态</Trans>
               </FieldLabel>
-              <Select
+              <ToggleGroup
+                type="single"
                 value={c.archive}
-                onValueChange={(value) =>
-                  c.setArchive(value as "all" | "active" | "archived")
-                }
+                onValueChange={(value) => {
+                  if (
+                    value === "all" ||
+                    value === "active" ||
+                    value === "archived"
+                  ) {
+                    c.setArchive(value);
+                  }
+                }}
+                variant="outline"
+                size="sm"
+                aria-label={t`按归档状态筛选`}
+                className="w-full"
               >
-                <SelectTrigger
-                  id="session-archive-filter"
-                  className="w-40"
-                  aria-label={t`按归档状态筛选`}
+                <ToggleGroupItem value="all" className="h-7 flex-1 text-xs">
+                  <Trans>全部记录</Trans>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="active" className="h-7 flex-1 text-xs">
+                  <Trans>未归档</Trans>
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="archived"
+                  className="h-7 flex-1 text-xs"
                 >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="ui-density-adaptive">
-                  <SelectGroup>
-                    <SelectItem value="all">
-                      <Trans>全部记录</Trans>
-                    </SelectItem>
-                    <SelectItem value="active">
-                      <Trans>未归档</Trans>
-                    </SelectItem>
-                    <SelectItem value="archived">
-                      <Trans>已归档</Trans>
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                  <Trans>已归档</Trans>
+                </ToggleGroupItem>
+              </ToggleGroup>
             </Field>
-            <Field orientation="horizontal">
-              <FieldLabel htmlFor="session-date-filter">
-                <Trans>日期</Trans>
-              </FieldLabel>
-              <Select
-                value={c.range}
-                onValueChange={(value) => c.setRange(value as SessionDateRange)}
-              >
-                <SelectTrigger
-                  id="session-date-filter"
-                  className="w-40"
-                  aria-label={t`按最后活动日期筛选`}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="ui-density-adaptive">
-                  <SelectGroup>
-                    <SelectItem value="all">
-                      <Trans>全部日期</Trans>
-                    </SelectItem>
-                    <SelectItem value="today">
-                      <Trans>今天</Trans>
-                    </SelectItem>
-                    <SelectItem value="week">
-                      <Trans>最近 7 天</Trans>
-                    </SelectItem>
-                    <SelectItem value="month">
-                      <Trans comment="会话日期筛选，选择任意历史月份">
-                        按月份
-                      </Trans>
-                    </SelectItem>
-                    <SelectItem value="custom">
-                      <Trans>自定义日期</Trans>
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
-            <SessionDateFilter controller={c} />
-            <Field orientation="horizontal">
-              <FieldLabel htmlFor="session-sort-filter">
+
+            <Field>
+              <FieldLabel>
                 <Trans comment="会话列表按最后活动时间或文件占用排序">
                   排序方式
                 </Trans>
               </FieldLabel>
-              <Select
+              <ToggleGroup
+                type="single"
                 value={c.sort}
-                onValueChange={(value) =>
-                  c.setSort(value as Controller["sort"])
-                }
+                onValueChange={(value) => {
+                  if (value === "updated" || value === "size") {
+                    c.setSort(value);
+                  }
+                }}
+                variant="outline"
+                size="sm"
+                className="w-full"
               >
-                <SelectTrigger id="session-sort-filter" className="w-40">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="ui-density-adaptive">
-                  <SelectGroup>
-                    <SelectItem value="updated">
-                      <Trans>最近活动优先</Trans>
-                    </SelectItem>
-                    <SelectItem value="size">
-                      <Trans>占用最大优先</Trans>
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                <ToggleGroupItem value="updated" className="h-7 flex-1 text-xs">
+                  <Trans>最近活动优先</Trans>
+                </ToggleGroupItem>
+                <ToggleGroupItem value="size" className="h-7 flex-1 text-xs">
+                  <Trans>占用最大优先</Trans>
+                </ToggleGroupItem>
+              </ToggleGroup>
             </Field>
-            <Field orientation="horizontal">
-              <FieldLabel htmlFor="session-size-filter">
-                <Trans comment="筛选达到所选文件大小的会话">最小占用</Trans>
-              </FieldLabel>
-              <Select
-                value={String(c.minBytes ?? 0)}
-                onValueChange={(value) => c.setMinBytes(Number(value) || null)}
-              >
-                <SelectTrigger id="session-size-filter" className="w-40">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="ui-density-adaptive">
-                  <SelectGroup>
-                    <SelectItem value="0">
-                      <Trans>不限大小</Trans>
-                    </SelectItem>
-                    {[1, 10, 100].map((size) => (
-                      <SelectItem key={size} value={String(size * 1024 * 1024)}>
-                        {size} MB
+
+            <div className="grid grid-cols-2 gap-2">
+              <Field>
+                <FieldLabel htmlFor="session-date-filter">
+                  <Trans>日期</Trans>
+                </FieldLabel>
+                <Select
+                  value={c.range}
+                  onValueChange={(value) =>
+                    c.setRange(value as SessionDateRange)
+                  }
+                >
+                  <SelectTrigger
+                    id="session-date-filter"
+                    className="w-full"
+                    aria-label={t`按最后活动日期筛选`}
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="ui-density-adaptive">
+                    <SelectGroup>
+                      <SelectItem value="all">
+                        <Trans>全部日期</Trans>
                       </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </Field>
+                      <SelectItem value="today">
+                        <Trans>今天</Trans>
+                      </SelectItem>
+                      <SelectItem value="week">
+                        <Trans>最近 7 天</Trans>
+                      </SelectItem>
+                      <SelectItem value="month">
+                        <Trans comment="会话日期筛选，选择任意历史月份">
+                          按月份
+                        </Trans>
+                      </SelectItem>
+                      <SelectItem value="custom">
+                        <Trans>自定义日期</Trans>
+                      </SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor="session-size-filter">
+                  <Trans comment="筛选达到所选文件大小的会话">最小占用</Trans>
+                </FieldLabel>
+                <Select
+                  value={String(c.minBytes ?? 0)}
+                  onValueChange={(value) =>
+                    c.setMinBytes(Number(value) || null)
+                  }
+                >
+                  <SelectTrigger id="session-size-filter" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="ui-density-adaptive">
+                    <SelectGroup>
+                      <SelectItem value="0">
+                        <Trans>不限大小</Trans>
+                      </SelectItem>
+                      {[1, 10, 100].map((size) => (
+                        <SelectItem
+                          key={size}
+                          value={String(size * 1024 * 1024)}
+                        >
+                          {size} MB
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+              </Field>
+            </div>
+
+            <SessionDateFilter controller={c} />
+
             {c.minBytes !== null && (
               <p className="app-description">
                 <Trans>无法单独计量的共享数据库会话不参与大小筛选。</Trans>
               </p>
             )}
             {c.filtered && (
-              <Button variant="ghost" onClick={c.clearFilters}>
+              <Button variant="ghost" size="sm" onClick={c.clearFilters}>
                 <Trans comment="清除面板中的来源、日期、归档条件与搜索词">
                   清除筛选
                 </Trans>
@@ -247,6 +277,18 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
           </FieldGroup>
         </PopoverContent>
       </Popover>
-    </>
+
+      {c.filtered ? (
+        <Button
+          variant="ghost"
+          size="xs"
+          onClick={c.clearFilters}
+          className="text-muted-foreground hover:text-foreground hidden shrink-0 sm:inline-flex"
+        >
+          <X data-icon="inline-start" />
+          <Trans>清除筛选</Trans>
+        </Button>
+      ) : null}
+    </div>
   );
 }

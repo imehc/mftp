@@ -1,8 +1,17 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { Brain, ChevronRight, Info, UserRound, Wrench } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import {
+  Brain,
+  Check,
+  ChevronRight,
+  Copy,
+  Info,
+  UserRound,
+  Wrench,
+} from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import type {
   AgentSessionMessage,
@@ -10,6 +19,9 @@ import type {
   SessionRole,
 } from "~/bindings";
 import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
+import { Button } from "~/components/ui/button";
+import { copyPlainText } from "~/lib/clipboard";
+import { describeError } from "~/lib/errors";
 
 import { AgentIcon, agentName } from "./agents";
 import { MessageText } from "./MessageText";
@@ -53,6 +65,26 @@ export function SessionConversation({
   const jumped = useRef(false);
   const first = useRef(messages[0]?.index);
   const anchor = useRef<{ index: number; offset: number } | null>(null);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function copyMessage(index: number, text: string) {
+    try {
+      await copyPlainText(text);
+      setCopiedIndex(index);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopiedIndex(null), 1500);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    }
+  }
+
   // 正文按页加载并限制为 400 段，保留自然文档流，折叠不依赖缓存行高。
   useLayoutEffect(() => {
     if (
@@ -77,14 +109,16 @@ export function SessionConversation({
       }
     }
   }, [messages, matchIndex]);
+
   const time = new Intl.DateTimeFormat(i18n.locale, {
     hour: "2-digit",
     minute: "2-digit",
   });
+
   return (
     <div
       ref={scroll}
-      className="app-scroll-safe-end min-h-0 flex-1 overflow-auto overscroll-y-contain px-3"
+      className="app-scroll-safe-end min-h-0 flex-1 overflow-auto overscroll-y-contain px-4 py-2"
       aria-label={t`对话记录`}
       onScroll={() => {
         const top = scroll.current?.scrollTop ?? 0;
@@ -102,7 +136,7 @@ export function SessionConversation({
           };
       }}
     >
-      <div className="relative">
+      <div className="relative mx-auto max-w-4xl">
         {messages.map((message) => {
           const folded =
             message.role === "tool" ||
@@ -120,11 +154,11 @@ export function SessionConversation({
             <article
               key={message.index}
               data-message-index={message.index}
-              className="flex w-full items-start gap-3 py-2"
+              className="group/msg flex w-full items-start gap-2.5 py-2"
             >
               <div
                 className={cn(
-                  "flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg",
+                  "mt-0.5 flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg",
                   "agent-" + agent,
                   message.role === "assistant"
                     ? "bg-[color-mix(in_srgb,var(--agent-color)_10%,var(--card))]"
@@ -136,25 +170,25 @@ export function SessionConversation({
                 {message.role === "assistant" ? (
                   <AgentIcon agent={agent} className="size-full" />
                 ) : (
-                  <Icon className="size-6" aria-hidden="true" />
+                  <Icon className="size-3.5" aria-hidden="true" />
                 )}
               </div>
               <div className="min-w-0 flex-1">
                 {folded ? (
                   <details
                     open={expanded || message.index === matchIndex}
-                    className="group bg-muted/40 rounded-lg px-3 py-2"
+                    className="group border-border/70 bg-muted/30 hover:bg-muted/45 rounded-lg border px-3 py-1.5 transition-colors"
                   >
                     <summary className="focus-visible:ring-ring flex cursor-pointer items-center gap-2 rounded-sm outline-none focus-visible:ring-2">
-                      <ChevronRight className="size-3 shrink-0 group-open:rotate-90 motion-safe:transition-transform" />
+                      <ChevronRight className="text-muted-foreground size-3 shrink-0 group-open:rotate-90 motion-safe:transition-transform" />
                       <span className="shrink-0 text-xs font-medium">
                         {t(roles[message.role])}
                       </span>
-                      <span className="text-muted-foreground min-w-0 flex-1 truncate text-xs">
+                      <span className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-[11px]">
                         {message.text.slice(0, 90)}
                       </span>
                     </summary>
-                    <div className="mt-2">
+                    <div className="border-border/50 mt-2 border-t pt-2">
                       <MessageText text={message.text} search={search} />
                     </div>
                   </details>
@@ -178,19 +212,39 @@ export function SessionConversation({
                           ? agentName(agent)
                           : t(roles[message.role])}
                       </span>
-                      {message.model && (
+                      {message.model ? (
                         <span
-                          className="text-muted-foreground min-w-0 truncate font-mono"
+                          className="text-muted-foreground min-w-0 truncate font-mono text-[11px]"
                           title={message.model}
                         >
                           {message.model}
                         </span>
-                      )}
-                      {message.timestamp !== null && (
-                        <time className="text-muted-foreground ml-auto shrink-0 tabular-nums">
-                          {time.format(message.timestamp)}
-                        </time>
-                      )}
+                      ) : null}
+                      <div className="ml-auto flex shrink-0 items-center gap-1">
+                        {message.timestamp !== null ? (
+                          <time className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                            {time.format(message.timestamp)}
+                          </time>
+                        ) : null}
+                        {message.text ? (
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            aria-label={t`复制`}
+                            title={t`复制`}
+                            className="text-muted-foreground hover:text-foreground size-5 shrink-0 md:opacity-0 md:group-focus-within/msg:opacity-100 md:group-hover/msg:opacity-100"
+                            onClick={() =>
+                              void copyMessage(message.index, message.text)
+                            }
+                          >
+                            {copiedIndex === message.index ? (
+                              <Check className="text-success size-3" />
+                            ) : (
+                              <Copy className="size-3" />
+                            )}
+                          </Button>
+                        ) : null}
+                      </div>
                     </div>
                     <MessageText text={message.text} search={search} />
                   </div>
