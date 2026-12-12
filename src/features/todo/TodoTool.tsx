@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ListTodo, Plus, Search } from "lucide-react";
+import { cn } from "cn";
+import { ListTodo, Plus, Search, TriangleAlert, X } from "lucide-react";
 import { useState } from "react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -24,7 +24,11 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import { CaptureLine, StateView } from "~/components/workbench";
+import {
+  CaptureLine,
+  InlineErrorBanner,
+  StateView,
+} from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
@@ -110,6 +114,9 @@ function TodoWorkspace() {
     if (ok) setQuickTitle("");
   }
 
+  const showInspector =
+    desktop && !loading && !loadError && filteredItems.length > 0;
+
   return (
     <main
       data-bottom-inset="scroll"
@@ -132,7 +139,7 @@ function TodoWorkspace() {
         }
       />
 
-      {/* 极细底线页签 + 紧凑同高筛选带 */}
+      {/* 极细底线页签 + 紧凑同高（h-8）筛选带 */}
       <div className="border-border/80 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 md:flex-row md:items-center md:px-4 md:py-0">
         <Tabs
           value={view}
@@ -149,25 +156,32 @@ function TodoWorkspace() {
           >
             <TabsTrigger value="active" className="gap-1.5 px-2.5 text-xs">
               <Trans>进行中</Trans>
-              <span className="text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
                 {itemsByView.active.length}
               </span>
             </TabsTrigger>
             <TabsTrigger value="overdue" className="gap-1.5 px-2.5 text-xs">
               <Trans>已逾期</Trans>
-              <span className="text-muted-foreground tabular-nums">
+              <span
+                className={cn(
+                  "font-mono text-[11px] tabular-nums",
+                  itemsByView.overdue.length > 0
+                    ? "text-destructive font-medium"
+                    : "text-muted-foreground",
+                )}
+              >
                 {itemsByView.overdue.length}
               </span>
             </TabsTrigger>
             <TabsTrigger value="completed" className="gap-1.5 px-2.5 text-xs">
               <Trans>已完成</Trans>
-              <span className="text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
                 {itemsByView.completed.length}
               </span>
             </TabsTrigger>
             <TabsTrigger value="abandoned" className="gap-1.5 px-2.5 text-xs">
               <Trans>已废弃</Trans>
-              <span className="text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
                 {itemsByView.abandoned.length}
               </span>
             </TabsTrigger>
@@ -186,7 +200,7 @@ function TodoWorkspace() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t`搜索待办`}
               aria-label={t`搜索待办`}
-              className="h-7.5 pl-8 text-xs"
+              className="h-8 pl-8 text-xs"
             />
           </div>
           <Select
@@ -195,7 +209,7 @@ function TodoWorkspace() {
           >
             <SelectTrigger
               size="sm"
-              className="w-24 shrink-0 text-xs"
+              className="h-8 w-24 shrink-0 text-xs"
               aria-label={t({
                 message: "优先级",
                 comment: "按优先级筛选待办列表",
@@ -225,7 +239,7 @@ function TodoWorkspace() {
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger
               size="sm"
-              className="w-28 shrink-0 text-xs"
+              className="h-8 w-28 shrink-0 text-xs"
               aria-label={t`分类`}
             >
               <SelectValue />
@@ -243,10 +257,21 @@ function TodoWorkspace() {
               </SelectGroup>
             </SelectContent>
           </Select>
+          {hasFilters ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t`清除筛选`}
+              title={t`清除筛选`}
+              onClick={clearFilters}
+            >
+              <X />
+            </Button>
+          ) : null}
         </div>
       </div>
 
-      {/* 主从工作区：桌面端左列表 + 右常驻检视面板；移动端保持单列与详情弹窗。 */}
+      {/* 主从工作区：桌面端有数据时展示右侧常驻检视面板；空态单栏居中避免双重空面板。 */}
       <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {!loading && !loadError ? (
@@ -282,9 +307,8 @@ function TodoWorkspace() {
 
           {summaryError ? (
             <div className="shrink-0 px-3 pt-2 md:px-4">
-              <Alert variant="destructive">
-                <AlertDescription className="flex items-center justify-between gap-2">
-                  <span>{describeError(summaryError, t)}</span>
+              <InlineErrorBanner
+                action={
                   <Button
                     variant="outline"
                     size="xs"
@@ -293,30 +317,26 @@ function TodoWorkspace() {
                   >
                     <Trans>重试</Trans>
                   </Button>
-                </AlertDescription>
-              </Alert>
+                }
+              >
+                {describeError(summaryError, t)}
+              </InlineErrorBanner>
             </div>
           ) : null}
 
           {loadError ? (
-            <div className="p-4">
-              <Alert variant="destructive">
-                <AlertTitle>
-                  <Trans>读取待办失败</Trans>
-                </AlertTitle>
-                <AlertDescription>
-                  {describeError(loadError, t)}
-                </AlertDescription>
-                <Button
-                  fullWidth
-                  variant="outline"
-                  onClick={retry}
-                  className="mt-2 justify-self-start"
-                >
+            <StateView
+              kind="error"
+              className="flex-1"
+              icon={<TriangleAlert className="size-4" />}
+              title={<Trans>读取待办失败</Trans>}
+              description={describeError(loadError, t)}
+              action={
+                <Button variant="soft" size="sm" onClick={retry}>
                   <Trans comment="待办列表读取失败后重新加载">重试</Trans>
                 </Button>
-              </Alert>
-            </div>
+              }
+            />
           ) : loading ? (
             <StateView
               kind="loading"
@@ -375,10 +395,10 @@ function TodoWorkspace() {
           )}
         </div>
 
-        {desktop ? (
+        {showInspector ? (
           <aside
             aria-label={t`待办详情`}
-            className="border-border bg-canvas/50 flex w-88 shrink-0 flex-col border-l lg:w-96"
+            className="border-border bg-canvas/50 flex w-[42%] max-w-[30rem] min-w-84 shrink-0 flex-col border-l"
           >
             <TodoInspectorPane
               item={selectedItem}
@@ -415,11 +435,9 @@ function TodoWorkspace() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           {deleteError ? (
-            <Alert variant="destructive">
-              <AlertDescription>
-                {describeError(deleteError, t)}
-              </AlertDescription>
-            </Alert>
+            <InlineErrorBanner>
+              {describeError(deleteError, t)}
+            </InlineErrorBanner>
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel

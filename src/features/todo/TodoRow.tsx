@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { ImageOff } from "lucide-react";
+import { FileText, Image as ImageIcon, ImageOff } from "lucide-react";
 
 import type { TodoNoteSummary } from "~/bindings";
 import { Checkbox } from "~/components/ui/checkbox";
@@ -9,6 +9,7 @@ import { describeError } from "~/lib/errors";
 import type { TodoItem } from "~/types";
 
 import { useNoteImage } from "./notes/use-note-image";
+import { localTimeKey, type TodoView } from "./todo-utils";
 import TodoRowActionsDesktop from "./TodoRowActions.desktop";
 import TodoRowActionsMobile from "./TodoRowActions.mobile";
 import TodoTimestamps from "./TodoTimestamps";
@@ -56,8 +57,24 @@ function NoteThumbnail({
   );
 }
 
+/** 根据当前视图提取行尾紧凑时刻（日期已由列表分组头呈现，避免重复）。 */
+function compactRowTime(item: TodoItem, view: TodoView): string | null {
+  if (view === "completed") {
+    return item.completedAt != null
+      ? localTimeKey(new Date(item.completedAt))
+      : null;
+  }
+  if (view === "abandoned") {
+    return item.abandonedAt != null
+      ? localTimeKey(new Date(item.abandonedAt))
+      : null;
+  }
+  return item.dueAt != null ? localTimeKey(new Date(item.dueAt)) : null;
+}
+
 export default function TodoRow({
   item,
+  view,
   summary,
   selected = false,
   pending,
@@ -69,6 +86,7 @@ export default function TodoRow({
   onViewDetails,
 }: {
   item: TodoItem;
+  view: TodoView;
   summary?: TodoNoteSummary;
   selected?: boolean;
   pending: boolean;
@@ -80,38 +98,157 @@ export default function TodoRow({
   onViewDetails: (item: TodoItem) => void;
 }) {
   const { t } = useLingui();
-  const Actions = compactActions ? TodoRowActionsMobile : TodoRowActionsDesktop;
   const priorityLabel =
     item.priority === "high"
       ? t`高`
       : item.priority === "medium"
         ? t`中`
         : t`低`;
+  const priorityTitle =
+    item.priority === "high"
+      ? t`高优先级`
+      : item.priority === "medium"
+        ? t`中优先级`
+        : t`低优先级`;
+  const hasImages = (summary?.imageCount ?? 0) > 0;
+  const hasNotes = Boolean(item.notes?.trim());
+  const rowTime = compactRowTime(item, view);
+
+  function handleRowClick(event: React.MouseEvent<HTMLDivElement>) {
+    const target = event.target;
+    if (
+      !(target instanceof Element) ||
+      !event.currentTarget.contains(target) ||
+      target.closest('button, input, label, a, [role="checkbox"]') ||
+      !window.getSelection()?.isCollapsed
+    )
+      return;
+    onViewDetails(item);
+  }
+
+  // 桌面端已有右侧常驻检视面板：左栏保持单行高密度扫读，完整备注、图片与多组时间交给右侧详情。
+  if (!compactActions) {
+    return (
+      <div
+        className={cn(
+          "group/row border-border/60 relative flex h-10 cursor-pointer items-center gap-2.5 border-b px-4 transition-colors",
+          selected ? "bg-accent/70" : "hover:bg-accent/45",
+        )}
+        onClick={handleRowClick}
+      >
+        {selected ? (
+          <span
+            aria-hidden
+            className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"
+          />
+        ) : null}
+
+        <label
+          data-slot="touch-label"
+          className="flex shrink-0 items-center justify-center"
+        >
+          <Checkbox
+            checked={item.completed}
+            disabled={pending || item.abandoned}
+            onCheckedChange={() => onToggle(item)}
+            aria-label={item.completed ? t`标记为未完成` : t`标记为完成`}
+          />
+        </label>
+
+        {item.priority ? (
+          <span
+            title={priorityTitle}
+            aria-label={priorityTitle}
+            className={cn(
+              "size-1.5 shrink-0 rounded-full",
+              item.priority === "high"
+                ? "bg-destructive"
+                : item.priority === "medium"
+                  ? "bg-warning"
+                  : "bg-muted-foreground/45",
+            )}
+          />
+        ) : null}
+
+        <button
+          type="button"
+          onClick={() => onViewDetails(item)}
+          title={item.title}
+          className="focus-visible:ring-ring min-w-0 flex-1 cursor-pointer text-left outline-none focus-visible:ring-2"
+        >
+          <span
+            className={cn(
+              "block truncate text-sm font-medium",
+              (item.completed || item.abandoned) &&
+                "text-muted-foreground line-through",
+            )}
+          >
+            {item.title}
+          </span>
+        </button>
+
+        {/* 行尾轻量信号区：无内容时不占位；悬停时平滑让位给绝对定位的快捷操作。 */}
+        {hasImages || hasNotes || item.category || rowTime ? (
+          <div className="flex shrink-0 items-center gap-2 transition-opacity group-focus-within/row:opacity-0 group-hover/row:opacity-0 motion-reduce:transition-none">
+            {hasImages ? (
+              <span
+                className="text-muted-foreground/75 inline-flex items-center gap-0.5 text-[11px] tabular-nums"
+                title={t`图片备注`}
+                aria-label={t`图片备注`}
+              >
+                <ImageIcon className="size-3" aria-hidden />
+                {summary!.imageCount > 1 ? summary!.imageCount : null}
+              </span>
+            ) : hasNotes ? (
+              <FileText
+                className="text-muted-foreground/70 size-3 shrink-0"
+                aria-label={t`备注`}
+              />
+            ) : null}
+
+            {item.category ? (
+              <span
+                title={item.category}
+                className="bg-muted/75 text-muted-foreground max-w-28 truncate rounded px-1.5 py-0.5 text-[11px]"
+              >
+                {item.category}
+              </span>
+            ) : null}
+
+            {rowTime ? (
+              <span
+                className={cn(
+                  "font-mono text-[11px] tabular-nums",
+                  view === "overdue"
+                    ? "text-destructive font-medium"
+                    : "text-muted-foreground",
+                )}
+              >
+                {rowTime}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        <TodoRowActionsDesktop
+          disabled={pending}
+          abandoned={item.abandoned ?? false}
+          onEdit={() => onEdit(item)}
+          onDelete={() => onDelete(item)}
+          onToggleAbandon={() => onToggleAbandon(item)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
       className={cn(
-        "group/row border-border/60 relative grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 border-b px-3 py-2 transition-colors md:px-4",
-        selected ? "bg-accent-soft/65" : "hover:bg-accent/55",
+        "group/row border-border/60 relative grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 border-b px-3 py-2 transition-colors",
+        selected ? "bg-accent/70" : "hover:bg-accent/45",
       )}
-      onClick={(event) => {
-        const target = event.target;
-        if (
-          !(target instanceof Element) ||
-          !event.currentTarget.contains(target) ||
-          target.closest('button, input, label, a, [role="checkbox"]') ||
-          !window.getSelection()?.isCollapsed
-        )
-          return;
-        onViewDetails(item);
-      }}
+      onClick={handleRowClick}
     >
-      {selected ? (
-        <span
-          aria-hidden
-          className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"
-        />
-      ) : null}
       <label
         data-slot="touch-label"
         className="flex shrink-0 items-center justify-center self-start pt-0.5"
@@ -141,8 +278,7 @@ export default function TodoRow({
             >
               <span
                 className={cn(
-                  "block min-w-0 text-sm font-medium wrap-break-word",
-                  compactActions && "line-clamp-2",
+                  "line-clamp-2 block min-w-0 text-sm font-medium wrap-break-word",
                   (item.completed || item.abandoned) &&
                     "text-muted-foreground line-through",
                 )}
@@ -209,7 +345,7 @@ export default function TodoRow({
         </div>
       </div>
 
-      <Actions
+      <TodoRowActionsMobile
         disabled={pending}
         abandoned={item.abandoned ?? false}
         onEdit={() => onEdit(item)}

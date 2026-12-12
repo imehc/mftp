@@ -3,7 +3,6 @@ import { lazy, Suspense, useRef, useState } from "react";
 
 import type { TodoNoteDraft, TodoNoteSaveInput } from "~/bindings";
 import CandidateInput from "~/components/CandidateInput";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -30,6 +29,7 @@ import {
 import { Input } from "~/components/ui/input";
 import { Spinner } from "~/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { firstFormError } from "~/lib/form-errors";
 import type { TodoItem } from "~/types";
@@ -78,15 +78,26 @@ function TodoItemSession(props: TodoItemDialogProps) {
         </DialogLayoutHeader>
         <DialogLayoutBody>
           {error ? (
-            <Alert variant="destructive">
-              <AlertDescription>{describeError(error, t)}</AlertDescription>
-              <Button type="button" variant="outline" onClick={retry}>
-                <Trans>重试</Trans>
-              </Button>
-            </Alert>
+            <InlineErrorBanner
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={retry}
+                >
+                  <Trans>重试</Trans>
+                </Button>
+              }
+            >
+              {describeError(error, t)}
+            </InlineErrorBanner>
           ) : (
-            <div className="flex items-center gap-2 py-6 text-sm" role="status">
-              <Spinner />
+            <div
+              className="text-muted-foreground flex items-center gap-2 py-6 text-xs"
+              role="status"
+            >
+              <Spinner className="size-3.5" />
               <Trans>正在读取备注</Trans>
             </div>
           )}
@@ -138,7 +149,7 @@ function TodoItemForm({
       <Dialog open onOpenChange={requestClose}>
         <DialogLayoutContent
           placement="responsive-page"
-          className="ui-density-adaptive md:max-w-xl"
+          className="md:max-w-xl"
           aria-describedby={undefined}
           showCloseButton={false}
         >

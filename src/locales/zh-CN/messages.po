@@ -18,7 +18,7 @@ msgstr ""
 #. placeholder {0}: input.length
 #. placeholder {0}: output.length
 #: src/features/translation/TranslationTool.tsx:250
-#: src/features/translation/TranslationTool.tsx:370
+#: src/features/translation/TranslationTool.tsx:372
 msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# 个字符} other {# 个字符}}"
 
@@ -1299,14 +1299,15 @@ msgstr "两次输入的密码不一致"
 msgid "个人空间"
 msgstr "个人空间"
 
-#: src/features/todo/TodoDetailsDialog.tsx:77
-#: src/features/todo/TodoItemDialog.tsx:238
-#: src/features/todo/TodoRow.tsx:88
-#: src/features/todo/TodoTool.tsx:216
+#: src/features/todo/TodoDetailsDialog.tsx:86
+#: src/features/todo/TodoItemDialog.tsx:244
+#: src/features/todo/TodoRow.tsx:105
+#: src/features/todo/TodoTool.tsx:229
 msgid "中"
 msgstr "中"
 
-#: src/features/todo/TodoInspectorPane.tsx:67
+#: src/features/todo/TodoInspectorPane.tsx:66
+#: src/features/todo/TodoRow.tsx:111
 msgid "中优先级"
 msgstr "中优先级"
 
@@ -1590,8 +1591,8 @@ msgid "任务进度同步暂不可用"
 msgstr "任务进度同步暂不可用"
 
 #. 按优先级筛选待办列表
-#: src/features/todo/TodoItemDialog.tsx:216
-#: src/features/todo/TodoTool.tsx:199
+#: src/features/todo/TodoItemDialog.tsx:222
+#: src/features/todo/TodoTool.tsx:212
 msgid "优先级"
 msgstr "优先级"
 
@@ -1695,14 +1696,15 @@ msgstr "传输进行中，暂不可修改。"
 msgid "位置"
 msgstr "位置"
 
-#: src/features/todo/TodoDetailsDialog.tsx:79
-#: src/features/todo/TodoItemDialog.tsx:241
-#: src/features/todo/TodoRow.tsx:89
-#: src/features/todo/TodoTool.tsx:218
+#: src/features/todo/TodoDetailsDialog.tsx:88
+#: src/features/todo/TodoItemDialog.tsx:247
+#: src/features/todo/TodoRow.tsx:106
+#: src/features/todo/TodoTool.tsx:231
 msgid "低"
 msgstr "低"
 
-#: src/features/todo/TodoInspectorPane.tsx:68
+#: src/features/todo/TodoInspectorPane.tsx:67
+#: src/features/todo/TodoRow.tsx:112
 msgid "低优先级"
 msgstr "低优先级"
 
@@ -1801,7 +1803,7 @@ msgstr "依次首碰台面最低号球，合法打进 9 号球获胜。"
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:469
 #: src/features/poetry/components/PoetryTranslationSection.tsx:360
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:564
-#: src/features/todo/TodoItemDialog.tsx:338
+#: src/features/todo/TodoItemDialog.tsx:344
 #: src/features/vault/VaultInlineEditor.tsx:166
 msgid "保存"
 msgstr "保存"
@@ -2101,7 +2103,7 @@ msgstr "全部主机"
 msgid "全部任务"
 msgstr "全部任务"
 
-#: src/features/todo/TodoTool.tsx:209
+#: src/features/todo/TodoTool.tsx:222
 msgid "全部优先级"
 msgstr "全部优先级"
 
@@ -2114,7 +2116,7 @@ msgstr "全部会话"
 msgid "全部作为新记录插入，保留原有数据。"
 msgstr "全部作为新记录插入，保留原有数据。"
 
-#: src/features/todo/TodoTool.tsx:236
+#: src/features/todo/TodoTool.tsx:249
 msgid "全部分类"
 msgstr "全部分类"
 
@@ -2227,7 +2229,7 @@ msgstr "关联 ID"
 #: src/features/games/engine/GameRestoreDialog.tsx:100
 #: src/features/ssh-sftp/components/Sidebar.tsx:173
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:205
-#: src/features/todo/TodoDetailsDialog.tsx:121
+#: src/features/todo/TodoDetailsDialog.tsx:147
 #: src/features/transfers/TransferControls.tsx:45
 #: src/features/translation/selection/SelectionPanel.tsx:387
 msgid "关闭"
@@ -2332,7 +2334,7 @@ msgstr "内容不是有效的转义字符串"
 msgid "内容与休闲"
 msgstr "内容与休闲"
 
-#: src/features/translation/TranslationTool.tsx:362
+#: src/features/translation/TranslationTool.tsx:364
 msgid "内容已变动，点此重译"
 msgstr "内容已变动，点此重译"
 
@@ -2506,8 +2508,8 @@ msgstr "击球方式与犯规判定见「玩法说明」。"
 msgid "击球顺序"
 msgstr "击球顺序"
 
-#: src/features/todo/TodoItemDialog.tsx:200
-#: src/features/todo/TodoTool.tsx:229
+#: src/features/todo/TodoItemDialog.tsx:206
+#: src/features/todo/TodoTool.tsx:242
 #: src/features/vault/VaultInlineEditor.tsx:218
 msgid "分类"
 msgstr "分类"
@@ -2554,7 +2556,7 @@ msgstr "切换魔方阶数？"
 #. 翻译历史来源标签，表示从系统划词入口发起
 #: src/features/translation/selection/integration.tsx:137
 #: src/features/translation/selection/SelectionPanel.tsx:299
-#: src/features/translation/TranslationHistory.tsx:430
+#: src/features/translation/TranslationHistory.tsx:428
 #: src/features/translation/TranslationSettings.tsx:132
 msgid "划词翻译"
 msgstr "划词翻译"
@@ -2634,10 +2636,10 @@ msgstr "创建目录中"
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:75
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:134
 #: src/features/ssh-sftp/SshSftpTool.tsx:469
-#: src/features/todo/TodoTool.tsx:435
+#: src/features/todo/TodoTool.tsx:450
 #: src/features/transfers/TransferStatusIcon.tsx:22
-#: src/features/translation/TranslationHistory.tsx:332
-#: src/features/translation/TranslationHistory.tsx:516
+#: src/features/translation/TranslationHistory.tsx:330
+#: src/features/translation/TranslationHistory.tsx:514
 #: src/features/vault/VaultInspector.tsx:147
 #: src/features/vault/VaultInspector.tsx:148
 #: src/features/vault/VaultTool.tsx:295
@@ -2698,8 +2700,8 @@ msgstr "删除信任设备"
 msgid "删除共享目录"
 msgstr "删除共享目录"
 
-#: src/features/todo/TodoTool.tsx:414
-#: src/features/translation/TranslationHistory.tsx:317
+#: src/features/todo/TodoTool.tsx:433
+#: src/features/translation/TranslationHistory.tsx:315
 msgid "删除后无法恢复。"
 msgstr "删除后无法恢复。"
 
@@ -2737,15 +2739,15 @@ msgstr "删除当前密钥或模型前，请选择此地址下的其他项作为
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:37
+#: src/features/todo/TodoInspectorPane.tsx:110
 #: src/features/todo/TodoInspectorPane.tsx:111
-#: src/features/todo/TodoInspectorPane.tsx:112
 #: src/features/todo/TodoRowActions.desktop.tsx:45
 #: src/features/todo/TodoRowActions.desktop.tsx:46
 #: src/features/todo/TodoRowActions.mobile.tsx:59
 msgid "删除待办"
 msgstr "删除待办"
 
-#: src/features/todo/TodoTool.tsx:411
+#: src/features/todo/TodoTool.tsx:430
 msgid "删除待办？"
 msgstr "删除待办？"
 
@@ -2812,7 +2814,7 @@ msgstr "删除诗词集"
 msgid "删除该账号？"
 msgstr "删除该账号？"
 
-#: src/features/translation/TranslationHistory.tsx:314
+#: src/features/translation/TranslationHistory.tsx:312
 msgid "删除这条翻译？"
 msgstr "删除这条翻译？"
 
@@ -2969,7 +2971,7 @@ msgstr "加载中"
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:339
 #: src/features/ssh-sftp/components/Sidebar.tsx:247
 #: src/features/translation/TranslationHistory.tsx:236
-#: src/features/translation/TranslationHistory.tsx:294
+#: src/features/translation/TranslationHistory.tsx:292
 #: src/features/translation/TranslationSettings.tsx:126
 msgid "加载中…"
 msgstr "加载中…"
@@ -3147,7 +3149,7 @@ msgstr "原始字节（十六进制）"
 #. 翻译历史详情中的源文本标签
 #: src/features/poetry/components/PoemDetail.tsx:197
 #: src/features/poetry/components/ReadingModeTabs.tsx:19
-#: src/features/translation/TranslationHistory.tsx:471
+#: src/features/translation/TranslationHistory.tsx:469
 msgid "原文"
 msgstr "原文"
 
@@ -3156,7 +3158,7 @@ msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "原文超出模型上下文限制，请缩短文本后重试"
 
 #: src/features/translation/selection/SelectionPanel.tsx:436
-#: src/features/translation/TranslationTool.tsx:446
+#: src/features/translation/TranslationTool.tsx:448
 msgid "去下载"
 msgstr "去下载"
 
@@ -3291,12 +3293,12 @@ msgstr "发送请求"
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:249
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:215
 #: src/features/ssh-sftp/SshSftpTool.tsx:466
-#: src/features/todo/TodoItemDialog.tsx:96
-#: src/features/todo/TodoItemDialog.tsx:327
-#: src/features/todo/TodoTool.tsx:428
+#: src/features/todo/TodoItemDialog.tsx:102
+#: src/features/todo/TodoItemDialog.tsx:333
+#: src/features/todo/TodoTool.tsx:443
 #: src/features/transfers/TransferControls.tsx:41
-#: src/features/translation/ModelManager.tsx:359
-#: src/features/translation/TranslationHistory.tsx:322
+#: src/features/translation/ModelManager.tsx:361
+#: src/features/translation/TranslationHistory.tsx:320
 #: src/features/vault/VaultInlineEditor.tsx:138
 #: src/features/vault/VaultInlineEditor.tsx:156
 #: src/features/vault/VaultTool.tsx:285
@@ -3459,7 +3461,7 @@ msgstr "可用 {availableText}"
 msgid "可用工具"
 msgstr "可用工具"
 
-#: src/features/translation/ModelManager.tsx:233
+#: src/features/translation/ModelManager.tsx:235
 msgid "可用模型"
 msgstr "可用模型"
 
@@ -3881,7 +3883,9 @@ msgstr "图片单边超过 8192 像素限制，请先缩小后再添加"
 msgid "图片压缩"
 msgstr "图片压缩"
 
-#: src/features/todo/TodoRow.tsx:204
+#: src/features/todo/TodoRow.tsx:196
+#: src/features/todo/TodoRow.tsx:197
+#: src/features/todo/TodoRow.tsx:340
 msgid "图片备注"
 msgstr "图片备注"
 
@@ -3922,7 +3926,7 @@ msgstr "图片超过 1200 万像素限制，请先缩小后再添加"
 msgid "图片预览区域"
 msgstr "图片预览区域"
 
-#: src/features/todo/TodoTool.tsx:346
+#: src/features/todo/TodoTool.tsx:365
 msgid "在上方直接输入并按回车即可快速记录"
 msgstr "在上方直接输入并按回车即可快速记录"
 
@@ -4022,7 +4026,7 @@ msgstr "均衡"
 msgid "基本信息"
 msgstr "基本信息"
 
-#: src/features/translation/TranslationHistory.tsx:495
+#: src/features/translation/TranslationHistory.tsx:493
 msgid "填入翻译"
 msgstr "填入翻译"
 
@@ -4104,8 +4108,9 @@ msgid "备份文件解密失败：密码错误或文件已损坏"
 msgstr "备份文件解密失败：密码错误或文件已损坏"
 
 #: src/features/todo/notes/TodoNoteEditor.tsx:81
-#: src/features/todo/TodoDetailsDialog.tsx:107
-#: src/features/todo/TodoItemDialog.tsx:288
+#: src/features/todo/TodoDetailsDialog.tsx:133
+#: src/features/todo/TodoItemDialog.tsx:294
+#: src/features/todo/TodoRow.tsx:205
 #: src/features/vault/VaultInlineEditor.tsx:337
 #: src/features/vault/VaultInspector.tsx:266
 msgid "备注"
@@ -4137,7 +4142,7 @@ msgstr "备注版本暂不支持，请更新应用"
 msgid "备注编辑会话已关闭，请重新打开"
 msgstr "备注编辑会话已关闭，请重新打开"
 
-#: src/features/todo/TodoRow.tsx:40
+#: src/features/todo/TodoRow.tsx:41
 msgid "备注首图"
 msgstr "备注首图"
 
@@ -4232,7 +4237,7 @@ msgid "复制确认码"
 msgstr "复制确认码"
 
 #: src/features/crypto/CryptoTool.tsx:294
-#: src/features/translation/TranslationTool.tsx:384
+#: src/features/translation/TranslationTool.tsx:386
 msgid "复制结果"
 msgstr "复制结果"
 
@@ -4241,7 +4246,7 @@ msgid "复制网址"
 msgstr "复制网址"
 
 #. 复制当前历史记录的译文
-#: src/features/translation/TranslationHistory.tsx:503
+#: src/features/translation/TranslationHistory.tsx:501
 msgid "复制译文"
 msgstr "复制译文"
 
@@ -4383,7 +4388,7 @@ msgid "安装中"
 msgstr "安装中"
 
 #. 离线翻译模型弹窗：下载并安装后才能离线使用
-#: src/features/translation/ModelManager.tsx:178
+#: src/features/translation/ModelManager.tsx:180
 msgid "安装后即可离线翻译。"
 msgstr "安装后即可离线翻译。"
 
@@ -5266,7 +5271,7 @@ msgid "已存在相同的标签或模型。"
 msgstr "已存在相同的标签或模型。"
 
 #: src/features/poetry/components/CollectionManagement.tsx:145
-#: src/features/translation/ModelManager.tsx:276
+#: src/features/translation/ModelManager.tsx:278
 msgid "已安装"
 msgstr "已安装"
 
@@ -5278,8 +5283,8 @@ msgstr "已安装 {toLocaleStringValue3} 条，约 14MB"
 #: src/features/about/ResetBoundary.tsx:152
 #: src/features/games/history/history-summary.tsx:142
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:210
-#: src/features/todo/TodoInspectorPane.tsx:84
-#: src/features/todo/TodoTool.tsx:163
+#: src/features/todo/TodoInspectorPane.tsx:83
+#: src/features/todo/TodoTool.tsx:176
 #: src/features/transfers/TransferDock.tsx:204
 msgid "已完成"
 msgstr "已完成"
@@ -5318,10 +5323,10 @@ msgstr "已将 {count} 首歌曲加入播放队列"
 msgid "已将 {count} 首歌曲添加到歌单"
 msgstr "已将 {count} 首歌曲添加到歌单"
 
-#: src/features/todo/TodoDetailsDialog.tsx:61
-#: src/features/todo/TodoInspectorPane.tsx:165
-#: src/features/todo/TodoRow.tsx:188
-#: src/features/todo/TodoTool.tsx:169
+#: src/features/todo/TodoDetailsDialog.tsx:99
+#: src/features/todo/TodoInspectorPane.tsx:164
+#: src/features/todo/TodoRow.tsx:324
+#: src/features/todo/TodoTool.tsx:182
 msgid "已废弃"
 msgstr "已废弃"
 
@@ -5523,7 +5528,7 @@ msgstr "已选 {selectedCount} 项模块"
 msgid "已选择"
 msgstr "已选择"
 
-#: src/features/todo/TodoTool.tsx:157
+#: src/features/todo/TodoTool.tsx:163
 msgid "已逾期"
 msgstr "已逾期"
 
@@ -5728,7 +5733,7 @@ msgstr "归档状态"
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:231
 #: src/features/ai-configuration/ProviderDetails.tsx:125
 #: src/features/ai-configuration/ProviderDetails.tsx:168
-#: src/features/translation/ModelManager.tsx:281
+#: src/features/translation/ModelManager.tsx:283
 msgid "当前"
 msgstr "当前"
 
@@ -5835,8 +5840,8 @@ msgstr "当前未保留执行详情，历史摘要仍可查看。"
 msgid "当前棋盘进度和移动记录将被替换，无法恢复。"
 msgstr "当前棋盘进度和移动记录将被替换，无法恢复。"
 
-#: src/features/translation/ModelManager.tsx:187
-#: src/features/translation/ModelManager.tsx:197
+#: src/features/translation/ModelManager.tsx:189
+#: src/features/translation/ModelManager.tsx:199
 msgid "当前模型"
 msgstr "当前模型"
 
@@ -5893,7 +5898,7 @@ msgid "当前筛选无匹配文件"
 msgstr "当前筛选无匹配文件"
 
 #. 待办在分类、优先级或状态筛选下无结果
-#: src/features/todo/TodoTool.tsx:337
+#: src/features/todo/TodoTool.tsx:356
 msgid "当前筛选暂无待办"
 msgstr "当前筛选暂无待办"
 
@@ -5934,7 +5939,7 @@ msgstr "待办"
 #: src/features/logs/log-labels.ts:132
 #: src/features/navigation/NavigationRail.desktop.tsx:95
 #: src/features/todo/mcp-presentation.ts:4
-#: src/features/todo/TodoTool.tsx:119
+#: src/features/todo/TodoTool.tsx:125
 msgid "待办事项"
 msgstr "待办事项"
 
@@ -5956,7 +5961,7 @@ msgid "待办标题不能为空"
 msgstr "待办标题不能为空"
 
 #. 切换进行中、逾期、已完成和已废弃待办的标签栏
-#: src/features/todo/TodoTool.tsx:144
+#: src/features/todo/TodoTool.tsx:150
 msgid "待办状态"
 msgstr "待办状态"
 
@@ -5964,8 +5969,8 @@ msgstr "待办状态"
 msgid "待办计划时间无效"
 msgstr "待办计划时间无效"
 
-#: src/features/todo/TodoDetailsDialog.tsx:43
-#: src/features/todo/TodoTool.tsx:380
+#: src/features/todo/TodoDetailsDialog.tsx:44
+#: src/features/todo/TodoTool.tsx:399
 msgid "待办详情"
 msgstr "待办详情"
 
@@ -6003,11 +6008,11 @@ msgstr "德语"
 msgid "快捷操作"
 msgstr "快捷操作"
 
-#: src/features/todo/TodoTool.tsx:266
+#: src/features/todo/TodoTool.tsx:290
 msgid "快速添加待办"
 msgstr "快速添加待办"
 
-#: src/features/todo/TodoTool.tsx:265
+#: src/features/todo/TodoTool.tsx:289
 msgid "快速添加待办，回车即建（支持 #分类 !高）"
 msgstr "快速添加待办，回车即建（支持 #分类 !高）"
 
@@ -6046,8 +6051,8 @@ msgstr "恢复上次页面"
 msgid "恢复划词翻译"
 msgstr "恢复划词翻译"
 
+#: src/features/todo/TodoInspectorPane.tsx:100
 #: src/features/todo/TodoInspectorPane.tsx:101
-#: src/features/todo/TodoInspectorPane.tsx:102
 #: src/features/todo/TodoRowActions.desktop.tsx:35
 #: src/features/todo/TodoRowActions.desktop.tsx:36
 #: src/features/todo/TodoRowActions.mobile.tsx:55
@@ -6535,7 +6540,7 @@ msgstr "推杆"
 
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:232
 #: src/features/poetry/components/CollectionManagement.tsx:46
-#: src/features/translation/ModelManager.tsx:270
+#: src/features/translation/ModelManager.tsx:272
 msgid "推荐"
 msgstr "推荐"
 
@@ -6615,8 +6620,8 @@ msgstr "搜索工具名称或调用名称"
 msgid "搜索并跳转模块、主机、设置或执行快捷操作"
 msgstr "搜索并跳转模块、主机、设置或执行快捷操作"
 
-#: src/features/todo/TodoTool.tsx:187
-#: src/features/todo/TodoTool.tsx:188
+#: src/features/todo/TodoTool.tsx:200
+#: src/features/todo/TodoTool.tsx:201
 msgid "搜索待办"
 msgstr "搜索待办"
 
@@ -6870,13 +6875,13 @@ msgid "放大"
 msgstr "放大"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:370
-#: src/features/todo/TodoItemDialog.tsx:360
+#: src/features/todo/TodoItemDialog.tsx:366
 #: src/features/vault/VaultInlineEditor.tsx:375
 msgid "放弃修改"
 msgstr "放弃修改"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:351
-#: src/features/todo/TodoItemDialog.tsx:349
+#: src/features/todo/TodoItemDialog.tsx:355
 #: src/features/vault/VaultInlineEditor.tsx:358
 msgid "放弃未保存的修改？"
 msgstr "放弃未保存的修改？"
@@ -7063,7 +7068,7 @@ msgid "新增待办"
 msgstr "新增待办"
 
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:282
-#: src/features/todo/TodoTool.tsx:130
+#: src/features/todo/TodoTool.tsx:136
 msgid "新建"
 msgstr "新建"
 
@@ -7082,10 +7087,10 @@ msgid "新建主机"
 msgstr "新建主机"
 
 #: src/features/todo/TodoItemDialog.tsx:76
-#: src/features/todo/TodoItemDialog.tsx:147
-#: src/features/todo/TodoTool.tsx:124
-#: src/features/todo/TodoTool.tsx:125
-#: src/features/todo/TodoTool.tsx:357
+#: src/features/todo/TodoItemDialog.tsx:153
+#: src/features/todo/TodoTool.tsx:130
+#: src/features/todo/TodoTool.tsx:131
+#: src/features/todo/TodoTool.tsx:376
 msgid "新建待办"
 msgstr "新建待办"
 
@@ -7429,9 +7434,9 @@ msgstr "暂无可读记录"
 msgid "暂无回放数据"
 msgstr "暂无回放数据"
 
-#: src/features/todo/TodoInspectorPane.tsx:196
-msgid "暂无备注，点击右上角编辑可添加图文备注"
-msgstr "暂无备注，点击右上角编辑可添加图文备注"
+#: src/features/todo/TodoInspectorPane.tsx:197
+msgid "暂无备注，点击编辑可添加图文备注"
+msgstr "暂无备注，点击编辑可添加图文备注"
 
 #. 活动页失败筛选的空状态
 #: src/features/activity/TransferActivity.tsx:131
@@ -7456,7 +7461,7 @@ msgstr "暂无已下载语料"
 msgid "暂无已结束任务"
 msgstr "暂无已结束任务"
 
-#: src/features/todo/TodoTool.tsx:335
+#: src/features/todo/TodoTool.tsx:354
 msgid "暂无待办"
 msgstr "暂无待办"
 
@@ -7763,7 +7768,7 @@ msgstr "未使用撤销"
 msgid "未保存密钥"
 msgstr "未保存密钥"
 
-#: src/features/todo/TodoItemDialog.tsx:352
+#: src/features/todo/TodoItemDialog.tsx:358
 msgid "未保存的文字和图片将被丢弃，已保存的备注不受影响。"
 msgstr "未保存的文字和图片将被丢弃，已保存的备注不受影响。"
 
@@ -7794,7 +7799,7 @@ msgstr "未启用"
 msgid "未启用服务地址"
 msgstr "未启用服务地址"
 
-#: src/features/todo/TodoList.tsx:97
+#: src/features/todo/TodoList.tsx:98
 msgid "未安排"
 msgstr "未安排"
 
@@ -7892,12 +7897,12 @@ msgid "未记录 session ID"
 msgstr "未记录 session ID"
 
 #. 已完成待办缺少完成时间时单独成组
-#: src/features/todo/TodoList.tsx:89
+#: src/features/todo/TodoList.tsx:90
 msgid "未记录完成时间"
 msgstr "未记录完成时间"
 
 #. 已废弃待办缺少废弃时间时单独成组
-#: src/features/todo/TodoList.tsx:93
+#: src/features/todo/TodoList.tsx:94
 msgid "未记录废弃时间"
 msgstr "未记录废弃时间"
 
@@ -7920,7 +7925,7 @@ msgstr "未选择页面时将进入首页。"
 msgid "未配置模型"
 msgstr "未配置模型"
 
-#: src/features/translation/TranslationTool.tsx:440
+#: src/features/translation/TranslationTool.tsx:442
 msgid "未配置驱动模型，"
 msgstr "未配置驱动模型，"
 
@@ -8125,8 +8130,8 @@ msgstr "查看可读记录"
 msgid "查看图片"
 msgstr "查看图片"
 
-#: src/features/todo/TodoRow.tsx:34
 #: src/features/todo/TodoRow.tsx:35
+#: src/features/todo/TodoRow.tsx:36
 msgid "查看备注图片"
 msgstr "查看备注图片"
 
@@ -8160,7 +8165,7 @@ msgid "查看诊断日志"
 msgstr "查看诊断日志"
 
 #. 打开待办的完整内容和时间信息
-#: src/features/todo/TodoRow.tsx:136
+#: src/features/todo/TodoRow.tsx:273
 msgid "查看详情"
 msgstr "查看详情"
 
@@ -8182,28 +8187,30 @@ msgstr "标准国际象棋规则与回放"
 msgid "标签"
 msgstr "标签"
 
-#: src/features/todo/TodoRow.tsx:123
+#: src/features/todo/TodoRow.tsx:154
+#: src/features/todo/TodoRow.tsx:260
 msgid "标记为完成"
 msgstr "标记为完成"
 
+#: src/features/todo/TodoInspectorPane.tsx:100
 #: src/features/todo/TodoInspectorPane.tsx:101
-#: src/features/todo/TodoInspectorPane.tsx:102
 #: src/features/todo/TodoRowActions.desktop.tsx:35
 #: src/features/todo/TodoRowActions.desktop.tsx:36
 #: src/features/todo/TodoRowActions.mobile.tsx:55
 msgid "标记为已废弃"
 msgstr "标记为已废弃"
 
-#: src/features/todo/TodoRow.tsx:123
+#: src/features/todo/TodoRow.tsx:154
+#: src/features/todo/TodoRow.tsx:260
 msgid "标记为未完成"
 msgstr "标记为未完成"
 
-#: src/features/todo/TodoInspectorPane.tsx:84
+#: src/features/todo/TodoInspectorPane.tsx:83
 msgid "标记完成"
 msgstr "标记完成"
 
 #: src/features/poetry/components/SearchBar.tsx:43
-#: src/features/todo/TodoItemDialog.tsx:167
+#: src/features/todo/TodoItemDialog.tsx:173
 #: src/features/vault/VaultInlineEditor.tsx:191
 msgid "标题"
 msgstr "标题"
@@ -8406,11 +8413,11 @@ msgstr "模型"
 msgid "模型下载失败，请检查网络后重试"
 msgstr "模型下载失败，请检查网络后重试"
 
-#: src/features/translation/ModelManager.tsx:328
+#: src/features/translation/ModelManager.tsx:330
 msgid "模型下载进度"
 msgstr "模型下载进度"
 
-#: src/features/translation/ModelManager.tsx:228
+#: src/features/translation/ModelManager.tsx:230
 msgid "模型列表加载失败"
 msgstr "模型列表加载失败"
 
@@ -8552,7 +8559,7 @@ msgstr "正在加载物理引擎…"
 msgid "正在加载系统监控…"
 msgstr "正在加载系统监控…"
 
-#: src/features/todo/TodoItemDialog.tsx:298
+#: src/features/todo/TodoItemDialog.tsx:304
 msgid "正在加载编辑器"
 msgstr "正在加载编辑器"
 
@@ -8705,7 +8712,7 @@ msgstr "正在移动 {name}…"
 msgid "正在继续"
 msgstr "正在继续"
 
-#: src/features/translation/TranslationTool.tsx:397
+#: src/features/translation/TranslationTool.tsx:399
 msgid "正在翻译…"
 msgstr "正在翻译…"
 
@@ -8740,8 +8747,8 @@ msgstr "正在读取回放…"
 msgid "正在读取图片"
 msgstr "正在读取图片"
 
-#: src/features/todo/TodoDetailsDialog.tsx:102
-#: src/features/todo/TodoItemDialog.tsx:90
+#: src/features/todo/TodoDetailsDialog.tsx:128
+#: src/features/todo/TodoItemDialog.tsx:96
 msgid "正在读取备注"
 msgstr "正在读取备注"
 
@@ -8757,7 +8764,7 @@ msgstr "正在读取对局存档…"
 msgid "正在读取对话"
 msgstr "正在读取对话"
 
-#: src/features/todo/TodoTool.tsx:324
+#: src/features/todo/TodoTool.tsx:343
 msgid "正在读取待办"
 msgstr "正在读取待办"
 
@@ -8926,7 +8933,7 @@ msgstr "没有子文件夹"
 msgid "没有找到作品"
 msgstr "没有找到作品"
 
-#: src/features/todo/TodoTool.tsx:333
+#: src/features/todo/TodoTool.tsx:352
 msgid "没有找到相关待办"
 msgstr "没有找到相关待办"
 
@@ -9075,7 +9082,7 @@ msgstr "深色"
 #: src/features/lan-transfer/LanTransferTool.tsx:164
 #: src/features/lan-transfer/LanTransferTool.tsx:227
 #: src/features/lan-transfer/LanTrustedDevices.tsx:137
-#: src/features/todo/TodoTool.tsx:275
+#: src/features/todo/TodoTool.tsx:299
 msgid "添加"
 msgstr "添加"
 
@@ -9107,6 +9114,10 @@ msgstr "添加到歌单"
 #: src/features/ai-configuration/AiEditorDialog.tsx:61
 msgid "添加地址"
 msgstr "添加地址"
+
+#: src/features/todo/TodoInspectorPane.tsx:206
+msgid "添加备注"
+msgstr "添加备注"
 
 #: src/features/mcp/McpHelpDialog.tsx:35
 msgid "添加客户端授权并保存一次性凭据，再启动服务。将连接配置中的占位符替换为凭据。客户端需支持 Streamable HTTP 和 Bearer 认证。"
@@ -9200,7 +9211,7 @@ msgstr "清空"
 msgid "清空全部游戏的历史记录？"
 msgstr "清空全部游戏的历史记录？"
 
-#: src/features/translation/TranslationHistory.tsx:314
+#: src/features/translation/TranslationHistory.tsx:312
 msgid "清空全部翻译历史？"
 msgstr "清空全部翻译历史？"
 
@@ -9286,7 +9297,9 @@ msgstr "清除搜索"
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:363
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:319
 #: src/features/ssh-sftp/components/Sidebar.tsx:274
-#: src/features/todo/TodoTool.tsx:352
+#: src/features/todo/TodoTool.tsx:263
+#: src/features/todo/TodoTool.tsx:264
+#: src/features/todo/TodoTool.tsx:371
 #: src/features/vault/VaultTool.tsx:234
 msgid "清除筛选"
 msgstr "清除筛选"
@@ -9384,7 +9397,7 @@ msgstr "点击交叉点落子，被占据的点与禁着点不响应。悔棋在
 msgid "点击复制确认码"
 msgstr "点击复制确认码"
 
-#: src/features/todo/TodoInspectorPane.tsx:57
+#: src/features/todo/TodoInspectorPane.tsx:56
 msgid "点击左侧任意任务查看备注与图片"
 msgstr "点击左侧任意任务查看备注与图片"
 
@@ -9640,7 +9653,7 @@ msgid "由 {player} 选择接打，或要求 {offender} 从留下位置重打。
 msgstr "由 {player} 选择接打，或要求 {offender} 从留下位置重打。"
 
 #. 翻译区域下方的模型来源说明；链接文字是当前所选模型名称
-#: src/features/translation/TranslationTool.tsx:414
+#: src/features/translation/TranslationTool.tsx:416
 msgid "由 <0>{modelName}<1/></0> 驱动"
 msgstr "由 <0>{modelName}<1/></0> 驱动"
 
@@ -10024,7 +10037,7 @@ msgid "离线翻译"
 msgstr "离线翻译"
 
 #: src/features/about/ResetBoundary.tsx:65
-#: src/features/translation/ModelManager.tsx:175
+#: src/features/translation/ModelManager.tsx:177
 #: src/features/translation/TranslationSettings.tsx:141
 msgid "离线翻译模型"
 msgstr "离线翻译模型"
@@ -10079,9 +10092,9 @@ msgid "移动端不支持导入本地译文包"
 msgstr "移动端不支持导入本地译文包"
 
 #: src/features/music/use-music-batch.tsx:279
-#: src/features/translation/ModelManager.tsx:305
-#: src/features/translation/ModelManager.tsx:306
-#: src/features/translation/ModelManager.tsx:368
+#: src/features/translation/ModelManager.tsx:307
+#: src/features/translation/ModelManager.tsx:308
+#: src/features/translation/ModelManager.tsx:370
 msgid "移除"
 msgstr "移除"
 
@@ -10089,7 +10102,7 @@ msgstr "移除"
 msgid "移除“{pendingLabel}”？"
 msgstr "移除“{pendingLabel}”？"
 
-#: src/features/translation/ModelManager.tsx:354
+#: src/features/translation/ModelManager.tsx:356
 msgid "移除「{modelName}」模型，之后可重新下载。"
 msgstr "移除「{modelName}」模型，之后可重新下载。"
 
@@ -10102,7 +10115,7 @@ msgstr "移除后，该设备将不再自动获得访问权限。"
 msgid "移除播放历史"
 msgstr "移除播放历史"
 
-#: src/features/translation/ModelManager.tsx:351
+#: src/features/translation/ModelManager.tsx:353
 msgid "移除模型"
 msgstr "移除模型"
 
@@ -10390,7 +10403,7 @@ msgstr "管理授权 {name}"
 
 #: src/features/translation/ModelManager.tsx:160
 #: src/features/translation/ModelManager.tsx:161
-#: src/features/translation/ModelManager.tsx:165
+#: src/features/translation/ModelManager.tsx:167
 msgid "管理模型"
 msgstr "管理模型"
 
@@ -10638,7 +10651,7 @@ msgid "继续游戏"
 msgstr "继续游戏"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:359
-#: src/features/todo/TodoItemDialog.tsx:357
+#: src/features/todo/TodoItemDialog.tsx:363
 #: src/features/vault/VaultInlineEditor.tsx:366
 msgid "继续编辑"
 msgstr "继续编辑"
@@ -10708,10 +10721,10 @@ msgstr "编辑地址"
 msgid "编辑密钥"
 msgstr "编辑密钥"
 
+#: src/features/todo/TodoInspectorPane.tsx:90
 #: src/features/todo/TodoInspectorPane.tsx:91
-#: src/features/todo/TodoInspectorPane.tsx:92
 #: src/features/todo/TodoItemDialog.tsx:76
-#: src/features/todo/TodoItemDialog.tsx:147
+#: src/features/todo/TodoItemDialog.tsx:153
 #: src/features/todo/TodoRowActions.desktop.tsx:25
 #: src/features/todo/TodoRowActions.desktop.tsx:26
 #: src/features/todo/TodoRowActions.mobile.tsx:51
@@ -10860,7 +10873,7 @@ msgstr "翻译设置"
 msgid "翻译输入"
 msgstr "翻译输入"
 
-#: src/features/translation/TranslationTool.tsx:405
+#: src/features/translation/TranslationTool.tsx:407
 msgid "翻译输出"
 msgstr "翻译输出"
 
@@ -11108,7 +11121,7 @@ msgctxt "timestamp label"
 msgid "计划"
 msgstr "计划"
 
-#: src/features/todo/TodoItemDialog.tsx:260
+#: src/features/todo/TodoItemDialog.tsx:266
 #: src/features/todo/TodoScheduleDialog.mobile.tsx:32
 #: src/features/todo/TodoSchedulePopover.desktop.tsx:25
 #: src/features/todo/TodoTimestamps.tsx:78
@@ -11232,7 +11245,7 @@ msgstr "访问设备"
 #. 翻译历史详情中的翻译结果标签
 #: src/features/poetry/components/PoetryTranslationSection.tsx:102
 #: src/features/poetry/components/ReadingModeTabs.tsx:30
-#: src/features/translation/TranslationHistory.tsx:482
+#: src/features/translation/TranslationHistory.tsx:480
 msgid "译文"
 msgstr "译文"
 
@@ -11257,7 +11270,7 @@ msgstr "译文包内容无效"
 msgid "译文包已导入"
 msgstr "译文包已导入"
 
-#: src/features/translation/TranslationTool.tsx:404
+#: src/features/translation/TranslationTool.tsx:406
 msgid "译文将显示在这里"
 msgstr "译文将显示在这里"
 
@@ -11275,7 +11288,7 @@ msgstr "译文达到输出上限，当前结果不完整，请分段翻译"
 msgid "试听音色"
 msgstr "试听音色"
 
-#: src/features/todo/TodoTool.tsx:344
+#: src/features/todo/TodoTool.tsx:363
 msgid "试试其他关键词或清除筛选"
 msgstr "试试其他关键词或清除筛选"
 
@@ -11631,7 +11644,7 @@ msgstr "读取失败"
 msgid "读取完整图文"
 msgstr "读取完整图文"
 
-#: src/features/todo/TodoTool.tsx:305
+#: src/features/todo/TodoTool.tsx:331
 msgid "读取待办失败"
 msgstr "读取待办失败"
 
@@ -11703,7 +11716,7 @@ msgstr "调整尺寸"
 msgid "调整左侧面板宽度"
 msgstr "调整左侧面板宽度"
 
-#: src/features/translation/TranslationHistory.tsx:253
+#: src/features/translation/TranslationHistory.tsx:252
 msgid "调整搜索内容后重试"
 msgstr "调整搜索内容后重试"
 
@@ -12046,7 +12059,7 @@ msgstr "进攻方获胜"
 
 #: src/features/activity/TransferActivityToolbar.tsx:52
 #: src/features/lan-transfer/LanTransferActivity.tsx:30
-#: src/features/todo/TodoTool.tsx:151
+#: src/features/todo/TodoTool.tsx:157
 msgid "进行中"
 msgstr "进行中"
 
@@ -12368,7 +12381,7 @@ msgstr "选择已保存的候选"
 msgid "选择当前文件夹"
 msgstr "选择当前文件夹"
 
-#: src/features/todo/TodoInspectorPane.tsx:56
+#: src/features/todo/TodoInspectorPane.tsx:55
 msgid "选择待办查看详情"
 msgstr "选择待办查看详情"
 
@@ -12433,7 +12446,7 @@ msgstr "选择缩放比例"
 msgid "选择缩进"
 msgstr "选择缩进"
 
-#: src/features/translation/ModelManager.tsx:199
+#: src/features/translation/ModelManager.tsx:201
 msgid "选择翻译模型"
 msgstr "选择翻译模型"
 
@@ -12761,16 +12774,16 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/ssh-sftp/components/Sidebar.tsx:240
 #: src/features/todo/notes/NoteEditorNodes.tsx:97
 #: src/features/todo/notes/TodoNoteImage.tsx:115
-#: src/features/todo/TodoDetailsDialog.tsx:96
-#: src/features/todo/TodoInspectorPane.tsx:182
+#: src/features/todo/TodoDetailsDialog.tsx:116
+#: src/features/todo/TodoInspectorPane.tsx:180
 #: src/features/todo/TodoItemDialog.tsx:84
-#: src/features/todo/TodoTool.tsx:294
-#: src/features/todo/TodoTool.tsx:316
+#: src/features/todo/TodoTool.tsx:317
+#: src/features/todo/TodoTool.tsx:335
 #: src/features/transfers/TransferControls.tsx:49
 #: src/features/translation/ModelManager.tsx:132
-#: src/features/translation/ModelManager.tsx:224
+#: src/features/translation/ModelManager.tsx:226
 #: src/features/translation/selection/SelectionPanel.tsx:458
-#: src/features/translation/TranslationHistory.tsx:280
+#: src/features/translation/TranslationHistory.tsx:278
 #: src/features/translation/TranslationSettings.tsx:118
 #: src/features/vault/VaultTool.tsx:123
 msgid "重试"
@@ -13074,14 +13087,15 @@ msgstr "马"
 msgid "验证访问权限"
 msgstr "验证访问权限"
 
-#: src/features/todo/TodoDetailsDialog.tsx:75
-#: src/features/todo/TodoItemDialog.tsx:235
-#: src/features/todo/TodoRow.tsx:86
-#: src/features/todo/TodoTool.tsx:214
+#: src/features/todo/TodoDetailsDialog.tsx:84
+#: src/features/todo/TodoItemDialog.tsx:241
+#: src/features/todo/TodoRow.tsx:103
+#: src/features/todo/TodoTool.tsx:227
 msgid "高"
 msgstr "高"
 
-#: src/features/todo/TodoInspectorPane.tsx:65
+#: src/features/todo/TodoInspectorPane.tsx:64
+#: src/features/todo/TodoRow.tsx:109
 msgid "高优先级"
 msgstr "高优先级"
 

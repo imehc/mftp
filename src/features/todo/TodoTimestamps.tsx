@@ -5,7 +5,7 @@ import type { TodoItem } from "~/types";
 
 import { formatTodoDate, formatTodoTimestamp } from "./todo-utils";
 
-/** 详情优先展示已有的计划/完成时间，没有时才回退到创建时间。 */
+/** 详情展示完整时间线（计划/完成/废弃及创建时间）；移动端列表行展示紧凑摘要。 */
 export default function TodoTimestamps({
   item,
   details = false,
@@ -89,15 +89,13 @@ export default function TodoTimestamps({
         </time>
       ) : null,
   };
-  const detailFields = [
-    ...(planned.value ? [planned] : []),
-    ...(item.completed && item.completedAt != null ? [completed] : []),
-    ...(item.abandoned && item.abandonedAt != null ? [abandoned] : []),
-  ];
   const fields = details
-    ? detailFields.length
-      ? detailFields
-      : [created]
+    ? [
+        ...(planned.value ? [planned] : []),
+        ...(item.completed ? [completed] : []),
+        ...(item.abandoned ? [abandoned] : []),
+        created,
+      ]
     : [
         created,
         ...(item.completed ? [completed] : []),

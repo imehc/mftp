@@ -11,10 +11,9 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
-import { StateView } from "~/components/workbench";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import type { TodoItem } from "~/types";
 
@@ -69,7 +68,7 @@ export default function TodoInspectorPane({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="border-border/80 flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2">
+      <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-4">
         <Button
           variant={item.completed ? "outline" : "soft"}
           size="xs"
@@ -110,7 +109,7 @@ export default function TodoInspectorPane({
             disabled={pending}
             aria-label={t`删除待办`}
             title={t`删除待办`}
-            className="hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive"
             onClick={() => onDelete(item)}
           >
             <Trash2 />
@@ -118,11 +117,11 @@ export default function TodoInspectorPane({
         </div>
       </div>
 
-      <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
+      <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
         <div className="flex flex-col gap-2">
           <h2
             className={cn(
-              "text-base leading-6 font-semibold wrap-break-word",
+              "text-[15px] leading-snug font-semibold wrap-break-word",
               (item.completed || item.abandoned) &&
                 "text-muted-foreground line-through",
             )}
@@ -135,9 +134,9 @@ export default function TodoInspectorPane({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium",
                   item.priority === "high"
-                    ? "bg-destructive/12 text-destructive"
+                    ? "bg-destructive/10 text-destructive"
                     : item.priority === "medium"
-                      ? "bg-warning/15 text-warning"
+                      ? "bg-warning/12 text-warning"
                       : "bg-muted text-muted-foreground",
                 )}
               >
@@ -171,9 +170,8 @@ export default function TodoInspectorPane({
 
         <div className="border-border/70 border-t pt-3">
           {error ? (
-            <Alert variant="destructive">
-              <AlertDescription className="flex items-center justify-between gap-2">
-                <span>{describeError(error, t)}</span>
+            <InlineErrorBanner
+              action={
                 <Button
                   variant="outline"
                   size="xs"
@@ -181,8 +179,10 @@ export default function TodoInspectorPane({
                 >
                   <Trans>重试</Trans>
                 </Button>
-              </AlertDescription>
-            </Alert>
+              }
+            >
+              {describeError(error, t)}
+            </InlineErrorBanner>
           ) : !details ? (
             <div
               className="text-muted-foreground flex items-center gap-2 py-4 text-xs"
@@ -192,9 +192,20 @@ export default function TodoInspectorPane({
               <Trans>正在读取备注…</Trans>
             </div>
           ) : details.document.blocks.length === 0 ? (
-            <span className="text-muted-foreground/75 text-xs">
-              <Trans>暂无备注，点击右上角编辑可添加图文备注</Trans>
-            </span>
+            <div className="flex flex-col items-start gap-2 py-2">
+              <span className="text-muted-foreground text-xs">
+                <Trans>暂无备注，点击编辑可添加图文备注</Trans>
+              </span>
+              <Button
+                variant="ghost"
+                size="xs"
+                disabled={pending}
+                onClick={() => onEdit(item)}
+              >
+                <Pencil data-icon="inline-start" />
+                <Trans>添加备注</Trans>
+              </Button>
+            </div>
           ) : (
             <TodoNoteContent document={details.document} itemId={item.id} />
           )}

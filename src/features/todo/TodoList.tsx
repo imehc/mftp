@@ -50,7 +50,8 @@ export default function TodoList({
     count: rows.length,
     getScrollElement: () => parentRef.current,
     getItemKey: (index) => rows[index]?.key ?? index,
-    estimateSize: (index) => (rows[index]?.kind === "header" ? 30 : 54),
+    estimateSize: (index) =>
+      rows[index]?.kind === "header" ? 30 : desktopActions ? 40 : 64,
     overscan: 8,
   });
   useVirtualizerFontSize(virtualizer);
@@ -104,6 +105,7 @@ export default function TodoList({
                 ) : (
                   <TodoRow
                     item={row.item}
+                    view={view}
                     summary={summaryById.get(row.item.id)}
                     selected={row.item.id === selectedId}
                     compactActions={!desktopActions}

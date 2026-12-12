@@ -1,8 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
+import { cn } from "cn";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogClose, DialogTitle } from "~/components/ui/dialog";
 import {
@@ -12,6 +11,7 @@ import {
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
 import { Spinner } from "~/components/ui/spinner";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import type { TodoItem } from "~/types";
 
@@ -30,11 +30,12 @@ export default function TodoDetailsDialog({
   const query = useQuery(todoDetailsQuery(item?.id, item?.updatedAt));
   const details = query.data ?? null;
   const error = query.error;
+
   return (
     <Dialog open={item !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogLayoutContent
         placement="responsive-page"
-        className="ui-density-adaptive md:max-w-xl"
+        className="md:max-w-xl"
         aria-describedby={undefined}
         showCloseButton={false}
       >
@@ -47,30 +48,38 @@ export default function TodoDetailsDialog({
           {item ? (
             <>
               <div className="flex min-w-0 flex-col gap-2">
+                <h3
+                  className={cn(
+                    "text-[15px] leading-snug font-semibold wrap-break-word",
+                    (item.completed || item.abandoned) &&
+                      "text-muted-foreground line-through",
+                  )}
+                >
+                  {item.title}
+                </h3>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {item.category ? (
-                    <Badge
-                      variant="outline"
-                      className="h-auto min-h-5 max-w-full wrap-break-word whitespace-normal"
-                    >
-                      {item.category}
-                    </Badge>
-                  ) : null}
-                  {item.abandoned ? (
-                    <Badge variant="outline">
-                      <Trans>已废弃</Trans>
-                    </Badge>
-                  ) : null}
                   {item.priority ? (
-                    <Badge
-                      variant={
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium",
                         item.priority === "high"
-                          ? "destructive"
+                          ? "bg-destructive/10 text-destructive"
                           : item.priority === "medium"
-                            ? "default"
-                            : "secondary"
-                      }
+                            ? "bg-warning/12 text-warning"
+                            : "bg-muted text-muted-foreground",
+                      )}
                     >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "size-1.5 rounded-full",
+                          item.priority === "high"
+                            ? "bg-destructive"
+                            : item.priority === "medium"
+                              ? "bg-warning"
+                              : "bg-muted-foreground/60",
+                        )}
+                      />
                       {item.priority === "high" ? (
                         <Trans>高</Trans>
                       ) : item.priority === "medium" ? (
@@ -78,32 +87,49 @@ export default function TodoDetailsDialog({
                       ) : (
                         <Trans>低</Trans>
                       )}
-                    </Badge>
+                    </span>
+                  ) : null}
+                  {item.category ? (
+                    <span className="bg-muted/80 text-muted-foreground max-w-full rounded-md px-2 py-0.5 text-xs wrap-break-word">
+                      # {item.category}
+                    </span>
+                  ) : null}
+                  {item.abandoned ? (
+                    <span className="bg-muted/80 text-muted-foreground rounded-md px-2 py-0.5 text-xs">
+                      <Trans>已废弃</Trans>
+                    </span>
                   ) : null}
                 </div>
-                <h3 className="text-base leading-6 font-medium wrap-break-word">
-                  {item.title}
-                </h3>
                 <TodoTimestamps item={item} details />
               </div>
+
               {error ? (
-                <Alert variant="destructive">
-                  <AlertDescription>{describeError(error, t)}</AlertDescription>
-                  <Button
-                    variant="outline"
-                    onClick={() => void query.refetch({ cancelRefetch: false })}
-                  >
-                    <Trans>重试</Trans>
-                  </Button>
-                </Alert>
+                <InlineErrorBanner
+                  action={
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      onClick={() =>
+                        void query.refetch({ cancelRefetch: false })
+                      }
+                    >
+                      <Trans>重试</Trans>
+                    </Button>
+                  }
+                >
+                  {describeError(error, t)}
+                </InlineErrorBanner>
               ) : !details ? (
-                <div className="flex items-center gap-2 text-sm" role="status">
-                  <Spinner />
+                <div
+                  className="text-muted-foreground flex items-center gap-2 text-xs"
+                  role="status"
+                >
+                  <Spinner className="size-3.5" />
                   <Trans>正在读取备注</Trans>
                 </div>
               ) : details.document.blocks.length ? (
-                <section className="flex flex-col gap-1.5">
-                  <h3 className="text-sm font-medium">
+                <section className="border-border/70 flex flex-col gap-1.5 border-t pt-3">
+                  <h3 className="text-muted-foreground text-xs font-medium">
                     <Trans>备注</Trans>
                   </h3>
                   <TodoNoteContent
