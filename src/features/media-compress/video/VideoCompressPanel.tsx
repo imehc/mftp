@@ -3,18 +3,16 @@ import { Link } from "@tanstack/react-router";
 import { FileVideo, VideoOff } from "lucide-react";
 import { useRef } from "react";
 
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Checkbox } from "~/components/ui/checkbox";
-import { Field, FieldDescription, FieldLabel } from "~/components/ui/field";
+import { Field, FieldLabel } from "~/components/ui/field";
+import { Switch } from "~/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
+  InlineErrorBanner,
+  PropertyRow,
+  StateView,
+  SurfacePanel,
+} from "~/components/workbench";
 import { CompressDropzone } from "~/features/media-compress/components/CompressDropzone";
 import { CompressEstimateBar } from "~/features/media-compress/components/CompressEstimateBar";
 import { CompressQualityField } from "~/features/media-compress/components/CompressQualityField";
@@ -62,30 +60,41 @@ export default function VideoCompressPanel() {
     if (inputRef.current) inputRef.current.value = "";
   }
 
+  const qualityPresets = [
+    { label: <Trans>极限</Trans>, value: 55 },
+    { label: <Trans>均衡</Trans>, value: 75 },
+    { label: <Trans>高清</Trans>, value: 90 },
+  ] as const;
+
   const processingView = phase === "compressing";
   if (!codecOk) {
     return (
-      <section
-        role="status"
-        className="border-border bg-card flex flex-col items-center gap-3 rounded-xl border p-6 text-center"
-      >
-        <VideoOff className="text-muted-foreground size-6" />
-        <h2 className="text-sm font-semibold">
-          <Trans>当前设备不支持视频压缩</Trans>
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          <Trans comment="WebView 缺少视频编码能力">
-            当前环境缺少视频编码能力。
-          </Trans>
-        </p>
-        <Button asChild density="adaptive" className="max-md:w-full">
-          <Link to="/tools/media-compress" search={{ mode: "image" }} replace>
-            <Trans>图片压缩</Trans>
-          </Link>
-        </Button>
-      </section>
+      <SurfacePanel variant="inset" className="py-4">
+        <StateView
+          kind="empty"
+          icon={<VideoOff className="size-4" />}
+          title={<Trans>当前设备不支持视频压缩</Trans>}
+          description={
+            <Trans comment="WebView 缺少视频编码能力">
+              当前环境缺少视频编码能力。
+            </Trans>
+          }
+          action={
+            <Button asChild variant="soft" size="sm">
+              <Link
+                to="/tools/media-compress"
+                search={{ mode: "image" }}
+                replace
+              >
+                <Trans>图片压缩</Trans>
+              </Link>
+            </Button>
+          }
+        />
+      </SurfacePanel>
     );
   }
+
   return processingView ? (
     <MediaProgress
       fileName={file?.name ?? ""}
@@ -115,46 +124,42 @@ export default function VideoCompressPanel() {
         }}
         disabled={!codecOk}
         onFile={(next) => void applyFile(next)}
-        icon={<FileVideo className="text-muted-foreground size-5" />}
+        icon={<FileVideo className="size-5" />}
         title={<Trans>选择一个视频</Trans>}
         description={<Trans>MP4 · MOV · M4V，文件不会上传</Trans>}
         pickLabel={<Trans>选择视频</Trans>}
         footer={
           file ? (
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs">
               <span
-                className="w-full truncate text-left text-sm"
+                className="text-foreground min-w-0 truncate font-medium"
                 title={file.name}
               >
                 {file.name}
               </span>
-              <Badge variant="outline">{formatBytes(file.size)}</Badge>
-              {meta ? (
-                <>
-                  <Badge variant="outline">
-                    {meta.width}×{meta.height}
-                  </Badge>
-                  <Badge variant="outline">
-                    {formatDuration(meta.duration)}
-                  </Badge>
-                </>
-              ) : null}
+              <span className="text-muted-foreground shrink-0 font-mono tabular-nums">
+                {formatBytes(file.size)}
+                {meta
+                  ? ` · ${meta.width}×${meta.height} · ${formatDuration(meta.duration)}`
+                  : ""}
+              </span>
             </div>
           ) : null
         }
       />
 
       {file ? (
-        <section className="border-border bg-card min-w-0 rounded-xl border p-3">
-          <h2 className="mb-3 text-sm font-semibold">
-            <Trans>输出设置</Trans>
-          </h2>
-          <div className="grid gap-3">
+        <SurfacePanel
+          variant="inset"
+          title={<Trans>输出设置</Trans>}
+          className="p-3.5"
+        >
+          <div className="grid gap-4">
             <Field className="min-w-0">
               <FieldLabel>
                 <Trans>输出分辨率</Trans>
               </FieldLabel>
-              <Select
+              <Tabs
                 value={resolution}
                 onValueChange={(value) => {
                   if (
@@ -167,26 +172,49 @@ export default function VideoCompressPanel() {
                     setResolution(value);
                   }
                 }}
-                disabled={phase === "probing"}
+                className="gap-0"
               >
-                <SelectTrigger
-                  className="w-full"
+                <TabsList
                   aria-label={t`选择输出分辨率`}
+                  className="h-8 w-full p-0.5"
                 >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="original">
-                      <Trans>原始分辨率</Trans>
-                    </SelectItem>
-                    <SelectItem value="1080p">1080p</SelectItem>
-                    <SelectItem value="720p">720p</SelectItem>
-                    <SelectItem value="480p">480p</SelectItem>
-                    <SelectItem value="360p">360p</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                  <TabsTrigger
+                    value="original"
+                    disabled={phase === "probing"}
+                    className="flex-1 px-1.5 text-xs"
+                  >
+                    <Trans>原始</Trans>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="1080p"
+                    disabled={phase === "probing"}
+                    className="flex-1 px-1.5 text-xs tabular-nums"
+                  >
+                    1080p
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="720p"
+                    disabled={phase === "probing"}
+                    className="flex-1 px-1.5 text-xs tabular-nums"
+                  >
+                    720p
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="480p"
+                    disabled={phase === "probing"}
+                    className="flex-1 px-1.5 text-xs tabular-nums"
+                  >
+                    480p
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="360p"
+                    disabled={phase === "probing"}
+                    className="flex-1 px-1.5 text-xs tabular-nums"
+                  >
+                    360p
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
             </Field>
 
             <CompressQualityField
@@ -197,41 +225,41 @@ export default function VideoCompressPanel() {
               disabled={phase === "probing"}
               ariaLabel={t`选择压缩程度`}
               onChange={setQuality}
+              presets={qualityPresets}
             />
 
-            <Field orientation="horizontal" className="items-center">
-              <Checkbox
+            <PropertyRow
+              label={<Trans>保留音频</Trans>}
+              description={
+                meta && !meta.hasAudio ? (
+                  <Trans>源视频没有音轨</Trans>
+                ) : !audioCodecOk ? (
+                  <Trans>当前 WebView 不支持音频转码</Trans>
+                ) : (
+                  <Trans>关闭可进一步减小体积</Trans>
+                )
+              }
+              className="border-border/70 border-t pt-3 pb-0"
+            >
+              <Switch
                 id="video-keep-audio"
+                aria-label={t`保留音频`}
                 checked={keepAudio}
-                onCheckedChange={(checked) => setKeepAudio(checked === true)}
+                onCheckedChange={setKeepAudio}
                 disabled={meta?.hasAudio === false || !audioCodecOk}
               />
-              <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                <FieldLabel htmlFor="video-keep-audio" className="leading-none">
-                  <Trans>保留音频</Trans>
-                </FieldLabel>
-                <FieldDescription>
-                  {meta && !meta.hasAudio ? (
-                    <Trans>源视频没有音轨</Trans>
-                  ) : !audioCodecOk ? (
-                    <Trans>当前 WebView 不支持音频转码</Trans>
-                  ) : (
-                    <Trans>关闭可进一步减小体积</Trans>
-                  )}
-                </FieldDescription>
-              </div>
-            </Field>
+            </PropertyRow>
           </div>
 
           <CompressEstimateBar
             estimatedBytes={estimate?.estimatedBytes}
             estimatedMin={estimate?.estimatedMin}
             estimatedMax={estimate?.estimatedMax}
-            extraBadges={
+            extraMeta={
               estimate ? (
-                <Badge variant="outline">
+                <span className="font-mono">
                   {estimate.outputWidth}×{estimate.outputHeight}
-                </Badge>
+                </span>
               ) : null
             }
             showProgress={progress > 0}
@@ -239,6 +267,8 @@ export default function VideoCompressPanel() {
             progressLabel={stageLabel}
             primaryAction={
               <Button
+                variant="soft"
+                size="sm"
                 onClick={() => void onCompress()}
                 disabled={!file || !codecOk}
               >
@@ -248,13 +278,13 @@ export default function VideoCompressPanel() {
           />
 
           {error ? (
-            <p className="text-destructive mt-2 text-xs">{error}</p>
+            <InlineErrorBanner className="mt-3">{error}</InlineErrorBanner>
           ) : null}
-        </section>
+        </SurfacePanel>
       ) : null}
 
-      <div className="md:col-span-2">
-        {result.url && result.blob ? (
+      {result.url && result.blob ? (
+        <div className="md:col-span-2">
           <CompressResultCard
             fileName={result.fileName}
             size={result.size}
@@ -262,21 +292,22 @@ export default function VideoCompressPanel() {
             blob={result.blob}
             onSizeChange={setResultSize}
             preview={
-              <div className="bg-muted h-64 w-full overflow-hidden rounded-md">
+              <div className="h-64 w-full overflow-hidden rounded-md">
                 <video
                   src={result.url}
                   controls
-                  className="h-full w-full rounded-md object-contain"
+                  className="h-full w-full object-contain"
                 />
               </div>
             }
           />
-        ) : null}
-      </div>
+        </div>
+      ) : null}
+
       {error && !file ? (
-        <p role="status" className="text-destructive text-sm md:col-span-2">
-          {error}
-        </p>
+        <div className="md:col-span-2">
+          <InlineErrorBanner>{error}</InlineErrorBanner>
+        </div>
       ) : null}
     </div>
   );

@@ -21,13 +21,11 @@ export function CompressModeTabs({
         if (next === "image" || next === "video" || next === "resize")
           onChange(next);
       }}
+      className="gap-0"
     >
-      <TabsList
-        className="h-auto max-w-full flex-wrap"
-        aria-label={t`媒体处理模式`}
-      >
+      <TabsList className="h-7.5 p-0.5" aria-label={t`媒体处理模式`}>
         <TabsTrigger
-          className="h-8"
+          className="px-2.5 text-xs"
           id="media-tab-image"
           aria-controls="media-panel-image"
           value="image"
@@ -36,7 +34,7 @@ export function CompressModeTabs({
           <Trans>图片压缩</Trans>
         </TabsTrigger>
         <TabsTrigger
-          className="h-8"
+          className="px-2.5 text-xs"
           id="media-tab-video"
           aria-controls="media-panel-video"
           value="video"
@@ -45,7 +43,7 @@ export function CompressModeTabs({
           <Trans>视频压缩</Trans>
         </TabsTrigger>
         <TabsTrigger
-          className="h-8"
+          className="px-2.5 text-xs"
           id="media-tab-resize"
           aria-controls="media-panel-resize"
           value="resize"

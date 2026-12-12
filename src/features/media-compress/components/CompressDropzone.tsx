@@ -147,9 +147,11 @@ export function CompressDropzone({
     <section
       ref={dropzoneRef}
       className={cn(
-        "border-border bg-card rounded-xl border p-3 transition-colors",
-        !preview && "md:col-span-2 md:border-dashed",
-        dragOver ? "border-primary bg-accent/40" : "border-border bg-card",
+        "rounded-xl border transition-colors",
+        preview
+          ? "bg-card overflow-hidden"
+          : "bg-canvas/45 md:col-span-2 md:border-dashed",
+        dragOver ? "border-primary bg-accent-soft/60" : "border-border",
       )}
       onDragOver={
         desktopDrop
@@ -190,29 +192,23 @@ export function CompressDropzone({
         }}
       />
       {preview ? (
-        <div className="flex min-w-0 flex-col gap-3">
-          <h2 className="text-sm font-semibold">
-            <Trans>源文件</Trans>
-          </h2>
-          <div className="bg-muted flex h-60 items-center justify-center overflow-hidden rounded-md">
-            {preview}
-          </div>
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0 flex-1">{footer}</div>
-            <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-col">
+          <div className="border-border/70 flex items-center justify-between gap-2 border-b px-3.5 py-2.5">
+            <h2 className="text-muted-foreground text-xs font-medium tracking-wide">
+              <Trans>源文件</Trans>
+            </h2>
+            <div className="flex shrink-0 items-center gap-1">
               <Button
-                density="adaptive"
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                size="xs"
                 disabled={disabled}
                 onClick={() => void onPick()}
               >
                 <Trans>更换</Trans>
               </Button>
               <Button
-                density="adaptive"
                 variant="ghost"
-                size="sm"
+                size="xs"
                 disabled={disabled}
                 onClick={() => {
                   fileRequestRef.current += 1;
@@ -223,25 +219,49 @@ export function CompressDropzone({
               </Button>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="flex min-h-64 flex-col items-center justify-center gap-4 py-6 text-center">
-          <div className="bg-muted flex size-12 items-center justify-center rounded-lg">
-            {icon}
+          <div className="bg-canvas/55 flex h-64 items-center justify-center overflow-hidden p-3">
+            {preview}
           </div>
-          <div>
-            <p className="text-sm font-medium">
-              {desktopDrop ? <Trans>拖放文件到此处或选择文件</Trans> : title}
-            </p>
-            <p className="app-description mt-1">{description}</p>
+          {footer ? (
+            <div className="border-border/70 border-t px-3.5 py-2.5">
+              {footer}
+            </div>
+          ) : null}
+        </div>
+      ) : desktopDrop ? (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => void onPick()}
+          className="hover:bg-accent/40 focus-visible:ring-ring/50 flex min-h-72 w-full cursor-pointer flex-col items-center justify-center gap-3.5 rounded-xl px-6 py-10 text-center transition-colors outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <span className="bg-primary/10 text-primary flex size-11 items-center justify-center rounded-xl">
+            {icon}
+          </span>
+          <span className="flex max-w-sm flex-col gap-1">
+            <span className="text-foreground text-sm font-medium">
+              <Trans>拖放文件到此处或选择文件</Trans>
+            </span>
+            <span className="app-description">{description}</span>
+          </span>
+        </button>
+      ) : (
+        <div className="flex min-h-72 flex-col items-center justify-center gap-3.5 px-6 py-10 text-center">
+          <span className="bg-primary/10 text-primary flex size-11 items-center justify-center rounded-xl">
+            {icon}
+          </span>
+          <div className="flex max-w-sm flex-col gap-1">
+            <p className="text-sm font-medium">{title}</p>
+            <p className="app-description">{description}</p>
           </div>
           <Button
-            density="adaptive"
-            className="max-md:w-full"
+            variant="soft"
+            size="sm"
+            className="mt-0.5 max-md:w-full"
             onClick={() => void onPick()}
             disabled={disabled}
           >
-            <Upload />
+            <Upload data-icon="inline-start" />
             {pickLabel ?? <Trans>选择文件</Trans>}
           </Button>
         </div>

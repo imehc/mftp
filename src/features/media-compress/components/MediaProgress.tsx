@@ -17,34 +17,55 @@ export default function MediaProgress({
 }) {
   const percent =
     progress == null ? null : Math.round(Math.min(100, Math.max(0, progress)));
+
   return (
-    <section className="border-border bg-card flex flex-col gap-4 rounded-xl border p-4">
-      <h2 className="flex items-center gap-2 text-sm font-semibold">
-        <LoaderCircle className="size-4 animate-spin" />
-        <Trans>正在处理</Trans>
-      </h2>
-      <p className="text-sm font-medium break-all">{fileName}</p>
-      <div className="text-muted-foreground flex justify-between gap-3 text-xs">
-        <span>{label ?? <Trans>处理中</Trans>}</span>
-        {percent != null ? <span>{percent}%</span> : null}
+    <section className="border-border bg-card mx-auto flex max-w-lg flex-col gap-4 rounded-xl border p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <LoaderCircle className="text-primary size-4 motion-safe:animate-spin" />
+          <Trans>正在处理</Trans>
+        </h2>
+        {percent != null ? (
+          <span className="text-foreground font-mono text-sm font-semibold tabular-nums">
+            {percent}%
+          </span>
+        ) : null}
       </div>
-      {percent != null ? (
-        <div
-          role="progressbar"
-          aria-label={fileName}
-          aria-valuenow={percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="bg-muted h-2 overflow-hidden rounded-full"
-        >
-          <div className="bg-primary h-full" style={{ width: `${percent}%` }} />
-        </div>
-      ) : null}
-      <p className="app-description">
-        <Trans comment="媒体处理进行中，关闭应用会中断处理">请勿关闭应用</Trans>
+
+      <p className="text-foreground/90 font-mono text-xs break-all">
+        {fileName}
       </p>
-      <div className="flex justify-end max-md:[&>button]:w-full">
-        <MediaCancelButton onConfirm={onCancel} />
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-muted-foreground text-xs">
+          {label ?? <Trans>处理中</Trans>}
+        </span>
+        {percent != null ? (
+          <div
+            role="progressbar"
+            aria-label={fileName}
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="bg-muted h-1.5 overflow-hidden rounded-full"
+          >
+            <div
+              className="bg-primary h-full rounded-full transition-[width] duration-150 motion-reduce:transition-none"
+              style={{ width: `${percent}%` }}
+            />
+          </div>
+        ) : null}
+      </div>
+
+      <div className="border-border/70 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+        <p className="app-description">
+          <Trans comment="媒体处理进行中，关闭应用会中断处理">
+            请勿关闭应用
+          </Trans>
+        </p>
+        <div className="max-md:w-full max-md:[&>button]:w-full">
+          <MediaCancelButton onConfirm={onCancel} />
+        </div>
       </div>
     </section>
   );

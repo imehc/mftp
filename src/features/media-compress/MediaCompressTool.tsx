@@ -1,9 +1,10 @@
 import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
-import { LoaderCircle } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 
-import AppPageLayout from "~/components/AppPageLayout";
+import AppPageContent from "~/components/AppPageContent";
+import { ToolPageHeader } from "~/components/ToolPageHeader";
+import { StateView } from "~/components/workbench";
 import { CompressModeTabs } from "~/features/media-compress/components/CompressModeTabs";
 import type { CompressModeId } from "~/features/media-compress/types";
 
@@ -23,13 +24,16 @@ interface MediaCompressToolProps {
   mode: CompressModeId;
 }
 
+/**
+ * 媒体处理工作台：
+ * 桌面端将「图片压缩 / 视频压缩 / 调整尺寸」直接融合进唯一顶栏，消除双层头部堆叠；
+ * 移动端在标题栏下方提供紧凑横排模式条。
+ */
 export default function MediaCompressTool({ mode }: MediaCompressToolProps) {
   const navigate = useNavigate();
   const [visitedModes, setVisitedModes] = useState<Set<CompressModeId>>(
     () => new Set([mode]),
   );
-  // 在渲染期间记录已访问的模式（React 的“在 prop 变化时调整 state”
-  // 模式），而不是用 effect。
   const [prevMode, setPrevMode] = useState(mode);
   if (prevMode !== mode) {
     setPrevMode(mode);
@@ -40,70 +44,80 @@ export default function MediaCompressTool({ mode }: MediaCompressToolProps) {
       return next;
     });
   }
+
+  function handleModeChange(next: CompressModeId) {
+    void navigate({
+      to: "/tools/media-compress",
+      search: { mode: next },
+      replace: true,
+    });
+  }
+
+  const modeTabs = (
+    <CompressModeTabs value={mode} onChange={handleModeChange} />
+  );
+
   return (
     <MediaProcessingGuard>
-      <AppPageLayout
-        title={<Trans>媒体处理</Trans>}
-        adaptiveDensity
-        bottomInset="scroll"
-        contentDensity="compact"
+      <main
+        data-bottom-inset="scroll"
+        className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
       >
-        <CompressModeTabs
-          value={mode}
-          onChange={(next) => {
-            void navigate({
-              to: "/tools/media-compress",
-              search: {
-                mode: next,
-              },
-              replace: true,
-            });
-          }}
+        <ToolPageHeader
+          title={<Trans>媒体处理</Trans>}
+          trailing={<div className="hidden md:flex">{modeTabs}</div>}
         />
 
-        <Suspense
-          fallback={
-            <div className="border-border bg-card text-muted-foreground flex min-h-40 items-center justify-center gap-2 rounded-xl border text-sm">
-              <LoaderCircle className="animate-spin" />
-              <Trans>正在加载处理工具…</Trans>
-            </div>
-          }
-        >
-          {visitedModes.has("image") ? (
-            <div
-              role="tabpanel"
-              id="media-panel-image"
-              aria-labelledby="media-tab-image"
-              tabIndex={0}
-              hidden={mode !== "image"}
-            >
-              <ImageCompressPanel />
-            </div>
-          ) : null}
-          {visitedModes.has("video") ? (
-            <div
-              role="tabpanel"
-              id="media-panel-video"
-              aria-labelledby="media-tab-video"
-              tabIndex={0}
-              hidden={mode !== "video"}
-            >
-              <VideoCompressPanel />
-            </div>
-          ) : null}
-          {visitedModes.has("resize") ? (
-            <div
-              role="tabpanel"
-              id="media-panel-resize"
-              aria-labelledby="media-tab-resize"
-              tabIndex={0}
-              hidden={mode !== "resize"}
-            >
-              <ImageResizePanel />
-            </div>
-          ) : null}
-        </Suspense>
-      </AppPageLayout>
+        <div className="border-border/80 bg-canvas/45 flex shrink-0 items-center overflow-x-auto border-b px-3 py-1.5 md:hidden">
+          {modeTabs}
+        </div>
+
+        <AppPageContent bottomInset="scroll" density="compact">
+          <Suspense
+            fallback={
+              <StateView
+                kind="loading"
+                className="min-h-56"
+                title={<Trans>正在加载处理工具…</Trans>}
+              />
+            }
+          >
+            {visitedModes.has("image") ? (
+              <div
+                role="tabpanel"
+                id="media-panel-image"
+                aria-labelledby="media-tab-image"
+                tabIndex={0}
+                hidden={mode !== "image"}
+              >
+                <ImageCompressPanel />
+              </div>
+            ) : null}
+            {visitedModes.has("video") ? (
+              <div
+                role="tabpanel"
+                id="media-panel-video"
+                aria-labelledby="media-tab-video"
+                tabIndex={0}
+                hidden={mode !== "video"}
+              >
+                <VideoCompressPanel />
+              </div>
+            ) : null}
+            {visitedModes.has("resize") ? (
+              <div
+                role="tabpanel"
+                id="media-panel-resize"
+                aria-labelledby="media-tab-resize"
+                tabIndex={0}
+                hidden={mode !== "resize"}
+              >
+                <ImageResizePanel />
+              </div>
+            ) : null}
+          </Suspense>
+        </AppPageContent>
+      </main>
     </MediaProcessingGuard>
   );
 }

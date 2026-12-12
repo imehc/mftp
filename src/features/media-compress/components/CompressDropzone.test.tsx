@@ -266,6 +266,20 @@ it("卸载后才完成的原生事件注册立即解除", async () => {
   expect(unlisten).toHaveBeenCalledOnce();
 });
 
+it("桌面端点击整块区域即可选择文件，不再展示额外按钮", async () => {
+  const onFile = vi.fn();
+  const picked = new File(["png"], "clicked.png", { type: "image/png" });
+  pickFileNative.mockResolvedValue(picked);
+  await render(zone(onFile));
+  const buttons = host.querySelectorAll("button");
+  expect(buttons).toHaveLength(1);
+  expect(buttons[0].textContent).toContain("拖放文件到此处或选择文件");
+  expect(buttons[0].textContent).not.toContain("选择文件按钮");
+  await act(async () => buttons[0].click());
+  expect(pickFileNative).toHaveBeenCalledOnce();
+  expect(onFile).toHaveBeenCalledExactlyOnceWith(picked);
+});
+
 it("桌面浏览器保留 HTML 文件拖放", async () => {
   const onFile = vi.fn();
   isTauriRuntime.mockReturnValue(false);

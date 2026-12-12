@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 
-import ToggleGroup from "~/components/FixedToggleGroup";
 import { Field, FieldLabel } from "~/components/ui/field";
 import {
   InputGroup,
@@ -9,7 +8,7 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "~/components/ui/input-group";
-import { ToggleGroupItem } from "~/components/ui/toggle-group";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import {
   DIMENSION_MAX,
   type DimensionMode,
@@ -63,23 +62,30 @@ export function ResizeMethodTabs({
 }: ResizeMethodTabsProps) {
   const { t } = useLingui();
   return (
-    <ToggleGroup
-      type="single"
+    <Tabs
       value={value}
       onValueChange={(next) => {
         if (next === "ratio" || next === "dimension") onChange(next);
       }}
-      disabled={disabled}
-      variant="outline"
-      aria-label={t`缩放方式`}
+      className="gap-0"
     >
-      <ToggleGroupItem value="ratio">
-        <Trans>按比例</Trans>
-      </ToggleGroupItem>
-      <ToggleGroupItem value="dimension">
-        <Trans>按尺寸</Trans>
-      </ToggleGroupItem>
-    </ToggleGroup>
+      <TabsList aria-label={t`缩放方式`} className="h-8 w-full p-0.5">
+        <TabsTrigger
+          value="ratio"
+          disabled={disabled}
+          className="flex-1 text-xs"
+        >
+          <Trans>按比例</Trans>
+        </TabsTrigger>
+        <TabsTrigger
+          value="dimension"
+          disabled={disabled}
+          className="flex-1 text-xs"
+        >
+          <Trans>按尺寸</Trans>
+        </TabsTrigger>
+      </TabsList>
+    </Tabs>
   );
 }
 
@@ -111,6 +117,7 @@ export function DimensionInput({
           value={value}
           disabled={disabled}
           aria-label={ariaLabel}
+          className="font-mono tabular-nums"
           onChange={(event) => onChange(event.target.value)}
         />
         <InputGroupAddon align="inline-end">
