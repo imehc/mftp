@@ -1,3 +1,7 @@
+// ld64's compact-unwind warning only affects exception lookup in large test binaries.
+// Keep that linker diagnostic enabled for production builds.
+#![cfg_attr(test, allow(linker_messages))]
+
 mod adapters;
 mod app;
 mod core;

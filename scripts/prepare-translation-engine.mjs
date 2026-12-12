@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { Readable } from "node:stream";
+import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 
@@ -22,6 +22,67 @@ async function checksum(path) {
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(path)) hash.update(chunk);
   return hash.digest("hex");
+}
+
+async function downloadArchive(url, archive) {
+  const partial = `${archive}.part`;
+  let offset = 0;
+  try {
+    offset = (await stat(partial)).size;
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+
+  let response;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    response = await fetch(url, {
+      headers: offset > 0 ? { Range: `bytes=${offset}-` } : undefined,
+      signal: AbortSignal.timeout(30 * 60 * 1000),
+    });
+    if (offset === 0 || response.status !== 416) break;
+    await rm(partial, { force: true });
+    offset = 0;
+  }
+  const resumed = offset > 0 && response.status === 206;
+  if (
+    resumed &&
+    !response.headers.get("content-range")?.startsWith(`bytes ${offset}-`)
+  )
+    throw new Error("Engine source download returned an invalid byte range");
+  if (!response.ok || !response.body)
+    throw new Error(`Engine source download failed: HTTP ${response.status}`);
+
+  // GitHub codeload 当前会忽略 Range 并返回完整归档；其他支持 Range 的源可续传。
+  const initialBytes = resumed ? offset : 0;
+  const contentLength = Number(response.headers.get("content-length"));
+  const totalBytes = Number.isFinite(contentLength)
+    ? initialBytes + contentLength
+    : undefined;
+  let downloadedBytes = initialBytes;
+  let lastProgressAt = Date.now();
+  console.log(
+    resumed
+      ? `Resuming translation engine source at ${Math.ceil(offset / 1024 / 1024)} MB…`
+      : "Downloading pinned translation engine source (no model weights)…",
+  );
+  await pipeline(
+    Readable.fromWeb(response.body),
+    new Transform({
+      transform(chunk, _encoding, callback) {
+        downloadedBytes += chunk.length;
+        if (Date.now() - lastProgressAt >= 10_000) {
+          const size = `${(downloadedBytes / 1024 / 1024).toFixed(1)} MB`;
+          const total = totalBytes
+            ? ` / ${(totalBytes / 1024 / 1024).toFixed(1)} MB`
+            : "";
+          console.log(`Translation engine source downloaded: ${size}${total}`);
+          lastProgressAt = Date.now();
+        }
+        callback(null, chunk);
+      },
+    }),
+    createWriteStream(partial, { flags: resumed ? "a" : "w" }),
+  );
 }
 
 function run(command, args, cwd, input) {
@@ -62,21 +123,7 @@ export async function prepareTranslationEngine() {
         process.env.MFTP_TRANSLATION_SOURCE_ARCHIVE
       )
         throw error;
-      console.log(
-        "Downloading pinned translation engine source (no model weights)…",
-      );
-      const response = await fetch(spec.url, {
-        signal: AbortSignal.timeout(180_000),
-      });
-      if (!response.ok || !response.body)
-        throw new Error(
-          `Engine source download failed: HTTP ${response.status}`,
-          { cause: error },
-        );
-      await pipeline(
-        Readable.fromWeb(response.body),
-        createWriteStream(`${archive}.part`),
-      );
+      await downloadArchive(spec.url, archive);
       if ((await checksum(`${archive}.part`)) !== spec.sha256)
         throw new Error("Engine source SHA-256 mismatch", { cause: error });
       await rename(`${archive}.part`, archive);
