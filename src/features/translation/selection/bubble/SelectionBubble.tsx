@@ -186,8 +186,16 @@ export function SelectionBubble({
     });
   }
 
-  if (error != null && !exiting)
-    return <p role="alert">{describeError(error, t)}</p>;
+  if (error != null && !exiting) {
+    return (
+      <div
+        role="alert"
+        className="border-destructive/35 bg-surface text-destructive rounded-lg border px-2 py-1 text-xs shadow-md"
+      >
+        {describeError(error, t)}
+      </div>
+    );
+  }
   const label = t`翻译选中文字`;
   return (
     <button

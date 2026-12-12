@@ -3,7 +3,6 @@ import "./selection.css";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQueryClient } from "@tanstack/react-query";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import {
   ChevronDown,
   Download,
@@ -30,10 +29,13 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { Spinner } from "~/components/ui/spinner";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { listenTranslationEvent, SELECTION_CHANGED } from "~/lib/events";
 import { restoreStoredAppearance } from "~/lib/initial-appearance";
 import { selectionAction, selectionCurrent } from "~/lib/ipc";
+import { useSettingsStore } from "~/store/settings";
 
 import { languages } from "../languages";
 import { translationSnapshotQuery } from "../queries";
@@ -59,8 +61,11 @@ export function SelectionPanel() {
       try {
         const next = await selectionCurrent();
         if (active && current === version) {
-          // 隐藏的 WebView 可能错过存储事件，每次出现前与主窗口读取同一组外观偏好。
-          if (next) restoreStoredAppearance();
+          // 隐藏的 WebView 可能错过存储事件，每次出现前与主窗口读取同一组外观与语言偏好。
+          if (next) {
+            restoreStoredAppearance();
+            void useSettingsStore.persist.rehydrate();
+          }
           if (next?.id !== previous?.id && !next?.pinned) setTarget("auto");
           if (next) setLeaving(null);
           else if (previous && !previous.expanded) {
@@ -90,7 +95,13 @@ export function SelectionPanel() {
       void ready.then((dispose) => dispose()).catch(() => {});
     };
   }, []);
-  if (error != null) return <p role="alert">{describeError(error, t)}</p>;
+  if (error != null) {
+    return (
+      <main className="border-border/80 bg-surface text-foreground rounded-xl border p-3 shadow-lg">
+        <InlineErrorBanner>{describeError(error, t)}</InlineErrorBanner>
+      </main>
+    );
+  }
   if (!candidate?.expanded) {
     const icon = candidate ?? leaving;
     return icon ? (
@@ -281,12 +292,12 @@ function ResultCard({
             setLocalError,
           );
       }}
-      className="selection-card-enter bg-popover text-popover-foreground border-border flex max-h-[min(20rem,360px)] flex-col overflow-hidden rounded-xl border text-sm"
+      className="selection-card-enter bg-surface text-foreground border-border/80 ring-foreground/6 flex max-h-[min(20rem,360px)] flex-col overflow-hidden rounded-xl border text-sm ring-1"
     >
       {/* 浮窗固定 360px 宽且只在桌面出现，恒落在 max-md 触控密度内；
           按钮按 44px 布局会把标题挤成省略号，因此这里显式使用紧凑密度。 */}
       <header
-        className="border-border flex shrink-0 cursor-grab items-center gap-2 border-b px-3 py-1.5 active:cursor-grabbing"
+        className="border-border/80 bg-canvas/80 flex h-9 shrink-0 cursor-grab items-center gap-1.5 border-b px-3 select-none active:cursor-grabbing"
         onMouseDown={(event) => {
           if (event.button !== 0 || (event.target as Element).closest("button"))
             return;
@@ -294,8 +305,8 @@ function ResultCard({
           void getCurrentWebviewWindow().startDragging().catch(setLocalError);
         }}
       >
-        <Languages aria-hidden className="size-4 shrink-0" />
-        <h1 className="mr-auto min-w-0 truncate text-sm font-medium">
+        <Languages aria-hidden className="text-primary size-3.5 shrink-0" />
+        <h1 className="mr-auto min-w-0 truncate text-[13px] font-semibold">
           <Trans>划词翻译</Trans>
         </h1>
         {!candidate.tooLong && model?.installed && (
@@ -303,11 +314,12 @@ function ResultCard({
             <DropdownMenuTrigger asChild>
               <Button
                 ref={trigger}
-                variant="ghost"
+                variant="outline"
                 size="xs"
                 density="default"
                 disabled={busy}
                 aria-label={t`选择目标语言`}
+                className="border-border/80 bg-muted/35 hover:bg-accent h-6 rounded-md px-2 text-xs font-normal shadow-none"
               >
                 {i18n._(
                   languages.find((l) => l.value === target)?.label ??
@@ -344,7 +356,6 @@ function ResultCard({
             variant="ghost"
             value={output}
             disabled={!output || busy || running || menu !== null}
-            writeText={writeText}
             onError={setLocalError}
           />
         )}
@@ -373,7 +384,7 @@ function ResultCard({
             aria-label={pinLabel}
             aria-pressed={candidate.pinned}
             title={candidate.pinned ? unpinLabel : pinLabel}
-            className="aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+            className="aria-pressed:bg-accent-soft aria-pressed:text-primary"
             disabled={pinPending}
             onClick={() => void togglePin()}
           >
@@ -385,6 +396,7 @@ function ResultCard({
           size="icon-xs"
           density="default"
           aria-label={t`关闭`}
+          title={t`关闭`}
           onClick={() =>
             void selectionAction({ kind: "close", id: candidate.id }).catch(
               setLocalError,
@@ -394,38 +406,40 @@ function ResultCard({
           <X />
         </Button>
       </header>
-      <div className="min-h-0 space-y-3 overflow-y-auto px-3 py-3">
+      <div className="min-h-0 space-y-2.5 overflow-y-auto px-3 py-3">
         {!candidate.tooLong && (
-          <blockquote className="border-border text-muted-foreground line-clamp-3 border-s-2 ps-2 text-xs leading-relaxed break-words whitespace-pre-wrap">
+          <blockquote className="border-primary/45 bg-canvas/65 text-muted-foreground line-clamp-3 rounded-r-md border-s-2 px-2.5 py-1.5 text-xs leading-relaxed break-words whitespace-pre-wrap">
             {candidate.text}
           </blockquote>
         )}
         {candidate.tooLong ? (
-          <p role="alert" className="text-destructive text-xs">
+          <InlineErrorBanner>
             <Trans>选中文字过长，请缩小选区后重试。</Trans>
-          </p>
+          </InlineErrorBanner>
         ) : output ? (
-          <p className="leading-relaxed break-words whitespace-pre-wrap">
+          <p className="text-[13.5px] leading-relaxed break-words whitespace-pre-wrap select-text">
             {output}
           </p>
         ) : null}
         {problem != null ? (
-          <p role="alert" className="text-destructive text-xs">
-            {describeError(problem, t)}
-          </p>
+          <InlineErrorBanner>{describeError(problem, t)}</InlineErrorBanner>
         ) : candidate.tooLong ? null : !snapshot || (running && !output) ? (
-          <p role="status" className="app-description">
+          <p
+            role="status"
+            className="text-muted-foreground flex items-center gap-2 py-1 text-xs"
+          >
+            <Spinner className="size-3.5 shrink-0" />
             <Trans>正在准备翻译…</Trans>
           </p>
         ) : !model?.installed ? (
-          <div className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-lg px-2.5 py-2">
+          <div className="border-border/80 bg-canvas/70 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-2">
             <p className="app-description">
               <Trans>请先安装离线翻译模型。</Trans>
             </p>
             <Button
               size="sm"
               density="default"
-              variant="outline"
+              variant="soft"
               onClick={() =>
                 void selectionAction({ kind: "model", id: candidate.id }).catch(
                   setLocalError,
@@ -437,7 +451,11 @@ function ResultCard({
             </Button>
           </div>
         ) : !running && busy ? (
-          <p role="status" className="app-description">
+          <p
+            role="status"
+            className="text-muted-foreground flex items-center gap-2 py-1 text-xs"
+          >
+            <Spinner className="size-3.5 shrink-0" />
             <Trans>翻译引擎正在处理其他任务。</Trans>
           </p>
         ) : null}
@@ -446,7 +464,7 @@ function ResultCard({
           !running &&
           (problem != null || !resultKey) && (
             <Button
-              variant="outline"
+              variant="soft"
               size="sm"
               density="default"
               disabled={busy}

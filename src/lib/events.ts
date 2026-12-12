@@ -105,6 +105,34 @@ export const SELECTION_CHANGED = "selection://changed";
 export const SELECTION_STATUS = "selection://status";
 export const SELECTION_MODEL = "selection://model";
 export const SELECTION_TOOL = "selection://tool";
+export const SELECTION_APPEARANCE = "selection://appearance";
+
+export interface SelectionAppearancePayload {
+  mode: "system" | "light" | "dark";
+  colorTheme: string;
+  cjkFont: string;
+  displaySize: { mode: "system" | "manual"; scale: number };
+  locale: string;
+}
+
+export async function emitSelectionAppearance(
+  payload: SelectionAppearancePayload,
+) {
+  const { emitTo } = await import("@tauri-apps/api/event");
+  await Promise.allSettled([
+    emitTo("translation-selection", SELECTION_APPEARANCE, payload),
+    emitTo("translation-selection-pending", SELECTION_APPEARANCE, payload),
+  ]);
+}
+
+export async function listenSelectionAppearance(
+  receive: (payload: SelectionAppearancePayload) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<SelectionAppearancePayload>(SELECTION_APPEARANCE, (event) =>
+    receive(event.payload),
+  );
+}
 
 export async function listenTranslationEvent(
   name: string,

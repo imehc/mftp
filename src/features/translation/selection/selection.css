@@ -1,3 +1,10 @@
+/* 划词浮窗固定 360px 宽且仅桌面端出现，重置图标尺寸避免命中 max-md 移动端放大规则。 */
+:root {
+  --ui-icon-size: 1rem;
+  --ui-icon-size-sm: 0.875rem;
+  --ui-icon-size-xs: 0.75rem;
+}
+
 .selection-bubble {
   display: grid;
   width: 100%;
