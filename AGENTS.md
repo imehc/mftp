@@ -51,10 +51,13 @@ src-tauri/src/
 - 媒体处理的文件拖放仅桌面端启用，提示统一为「拖放文件到此处或选择文件」；移动端只通过按钮选择文件，不注册拖放监听，也不因宽屏展示拖放提示。
 - 连续浏览的分页列表复用共享触底加载入口，按批追加并保留阅读位置；忙碌、末页和错误时停止自动加载，失败显式重试，筛选或数据代次变化丢弃旧响应。
 - 前端模块导入超过两层 `../` 时优先使用已配置的 `~/` 别名；同目录或就近文件可保留相对导入。
-- UI 遵循 [DESIGN.md](DESIGN.md) 的**冷静工程风与紧凑克制**原则：优先复用 `components/workbench/`（`SurfacePanel`、`HairlineList`、`PropertyRow`、`CaptureLine`、`InlineInput`、`StateView`）与 `Button variant="soft"`；同行控件保持统一轻描边（`border-border/80` + `bg-muted/35`）、统一高度与圆角，列表优先单一外框内的紧凑分割线行与柔和微点标签，桌面行操作默认悬停显现；避免卡片套卡片、高饱和徽章堆砌、单选项假下拉与无出口死胡同。功能完成前按 DESIGN.md 核对间距、主题、无障碍、多语言、减动效与双端响应。
-- 页面标题栏统一复用 `ToolPageHeader`（全页仅保留此一处 `<h1>`），桌面端侧栏可见时隐藏默认“返回首页”箭头；全局浮层（`MiniPlayer`、`TransferDock`、`Toaster`）通过 `useDockOffsetStore` 协同避让，不硬编码互挡定位；自动保存等常规后台成功态默认静默。
+- UI 遵循 [DESIGN.md](DESIGN.md) 的**冷静工程风与紧凑克制**原则：优先复用 `components/workbench/`（`SurfacePanel`、`HairlineList`、`PropertyRow`、`CaptureLine`、`SplitWorkbench`、`StateView`、`InlineErrorBanner`）与 `Button variant="soft"`，行内轻编辑用 `Input/Textarea variant="quiet"`；弹窗与页面外壳（`DialogContent`、`AlertDialogContent`、`DialogLayoutContent`、`SheetContent`、`AppPageLayout`）默认启用 `adaptiveDensity = true`，`Button` 不写内联 `minWidth/minHeight`，表单校验错误只用 `FieldError`（由 `tests/checks/ui-guardrails.test.mjs` 与 `form-error-semantics.test.mjs` 守卫）。功能完成前按 DESIGN.md 核对间距、主题、无障碍、多语言、减动效与双端响应。
+- 页面标题栏统一复用 `ToolPageHeader`（全页仅保留此一处 `<h1>`），桌面端侧栏可见时隐藏默认“返回首页”箭头；底部导航与全局浮层（`BottomNavigationMobile`、`MiniPlayer`、`TransferDock`、`Toaster`）统一通过 `useDockOffsetStore`（`bottomNavHeight` / `miniPlayerHeight` / `offset`）协同避让，桌面端 `TransferDock` 与 `Toaster` 共用宽度与边距常量，不硬编码互挡定位；自动保存等常规后台成功态默认静默。
 - 模块元数据统一在 `src/lib/module-metadata.ts` 声明 `domain`、`tool` 与 `platforms` 作为单一真相源，桌面可折叠分组侧栏、概览页、全局 `⌘K` 命令面板与平台守卫均从此推导；避免在多个文件中重复维护模块白名单。
-- 性能与按需加载：`src/App.css` 仅静态加载默认核心字体，禁止全量静态引入未使用主题字体包；路由启用 `defaultPreload: "intent"`，重型能力与非首屏浮层（如 `MiniPlayer`、`CommandPalette`）保持懒加载；动效统一处理 `prefers-reduced-motion`。
+- 性能与按需加载：`src/App.css` 仅静态 `@import` 默认核心字体（Geist / Geist Mono），可选中文字体仅通过 `@font-face` 按需触发，禁止全量静态引入未使用主题字体包；路由启用 `defaultPreload: "intent"`，重型能力与非首屏浮层（`MiniPlayer`、`SidebarMiniPlayer`、`TransferDock`、`CommandPalette`）保持懒加载；动效统一处理 `prefers-reduced-motion`。
+- 外观单一真相源与多窗口同步：主窗口与辅助桌面 WebView（如划词翻译浮窗）统一经 `src/lib/initial-appearance.ts`（`restoreStoredAppearance` / `applyAppearanceSnapshot`）恢复与应用明暗模式、主题、中文字体和显示比例；辅助窗口须同时监听 Tauri 跨窗口外观事件（如 `listenSelectionAppearance`）、`storage` 与 `prefers-color-scheme`，不得假定隐藏或置顶 WebView 能收到 DOM `storage` 事件。
+- 纯文本剪贴板读写统一复用 `src/lib/clipboard.ts`（`copyPlainText` / `CopyButton`），不在业务页面散落调用 `navigator.clipboard.writeText` 或 `writeText`；中文输入法回车/快捷键处理须守卫 `event.nativeEvent.isComposing || event.key === "Process"`。
+- 原生媒体控制（`src-tauri/src/adapters/music/` 与 `plugins/native-music/`）：macOS 经 `MusicNowPlaying.m` 将所有 AppKit / `MPNowPlayingInfoCenter` / `MPRemoteCommandCenter` 调用派发到主队列，显式禁用 `skipBackwardCommand` / `skipForwardCommand` 以展示切歌按钮；非 macOS 桌面端使用 `souvlaki` 并处理 `Raise` 唤起主窗口；全端统一同步 `QueueCapabilities`（`canPrevious`、`canNext`、`queueIndex`、`queueCount`），桌面远端封面经 `artwork.rs` 解码并规范化为有界本地 JPEG 缓存。
 - TS/TSX/Rust 文件最多 600 行；shadcn `components/ui/`、`bindings.ts`、`routeTree.gen.ts` 除外。
 - 前端注释用中文，Rust 注释用英文；解释非直观逻辑、协议、并发和生命周期的原因。
 - 业务归所属 feature/module，公共层只放共用能力；临时状态留页面，跨页资源按自身生命周期管理。
@@ -70,7 +73,6 @@ src-tauri/src/
 - 操作摘要与执行详情统一在活动日志页展示，仅按明确的 `operationId` 关联，旧记录不得按时间或对象猜测合并。列表只读取摘要投影，详情通过 `logs_detail` 按 ID 重建；手动清空统一日志文件和当前内存投影，按文件范围清理，不影响运行任务；协议正文不得迁入业务数据库，用户可查看日志并打开日志目录。
 - 执行日志仅对密钥、密码、token、私钥、认证头等凭据脱敏，其余已采集内容原样保留；原始错误详情与结构化 `AppError` 并存。凭据在进入日志缓冲前处理，覆盖请求、响应及错误中的回显；明确标注脱敏、截断和未采集内容，不伪造不可观察的协议数据。采集与缓冲必须有界，日志失败不得改变业务结果、触发重试或阻塞传输；通知监听者须在释放记录锁之后进行，不默认录制交互终端逐键输入或文件内容。
 - 用户可见文案全部走 Lingui；提交 `messages.po`。文案改动后执行 `pnpm run i18n:extract && pnpm run i18n:compile && pnpm build`。
-
 - 阻塞工作放后端 blocking 管道；异步处理竞态、取消和清理，任务完成以实际 worker 退出为准。
 - 数据迁移须版本化、幂等并保留用户数据；reset 与任务互斥，保留有效迁移标志；SQL 参数化。
 - 本地维护的 `components/ui` 同样纳入 ESLint/Prettier；不再按上游组件名整目录排除。
