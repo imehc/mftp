@@ -4,11 +4,11 @@ import { isTauri } from "@tauri-apps/api/core";
 import {
   ArrowRight,
   ChevronRight,
+  CornerUpLeft,
   History,
   RotateCcw,
   Search,
   Trash2,
-  TriangleAlert,
   X,
 } from "lucide-react";
 import { type RefObject, useEffect, useId, useRef, useState } from "react";
@@ -27,29 +27,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Dialog, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
 import {
-  DialogLayoutBody,
-  DialogLayoutContent,
-  DialogLayoutFooter,
-  DialogLayoutHeader,
-} from "~/components/ui/dialog-layout";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "~/components/ui/input-group";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "~/components/ui/sheet";
 import { Spinner } from "~/components/ui/spinner";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import {
   listenTranslationEvent,
@@ -61,7 +50,11 @@ import { useVirtualizerFontSize } from "~/lib/root-font-size";
 import { languages } from "./languages";
 import { useTranslationHistory } from "./use-translation-history";
 
-export function TranslationHistory() {
+export function TranslationHistory({
+  onUseEntry,
+}: {
+  onUseEntry?: (entry: TranslationHistoryEntry) => void;
+}) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const label = t({
@@ -70,18 +63,33 @@ export function TranslationHistory() {
   });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
         <Button variant="ghost" size="icon-sm" aria-label={label} title={label}>
           <History aria-hidden="true" />
         </Button>
-      </DialogTrigger>
-      {open && <HistoryContents />}
-    </Dialog>
+      </SheetTrigger>
+      {open ? (
+        <HistoryContents
+          onUseEntry={
+            onUseEntry
+              ? (entry) => {
+                  onUseEntry(entry);
+                  setOpen(false);
+                }
+              : undefined
+          }
+        />
+      ) : null}
+    </Sheet>
   );
 }
 
-function HistoryContents() {
+function HistoryContents({
+  onUseEntry,
+}: {
+  onUseEntry?: (entry: TranslationHistoryEntry) => void;
+}) {
   const { t } = useLingui();
   const [search, setSearch] = useState("");
   const [revision, setRevision] = useState(0);
@@ -143,32 +151,50 @@ function HistoryContents() {
   }
 
   return (
-    <DialogLayoutContent
-      placement="responsive-sheet"
-      className="min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)_auto] gap-3 md:max-h-[85dvh] md:max-w-xl"
-      aria-describedby={undefined}
+    <SheetContent
+      side="right"
+      className="ui-density-adaptive flex w-full max-w-full flex-col gap-0 p-0 md:max-w-lg"
     >
-      <DialogLayoutHeader>
-        <DialogTitle>
-          <Trans>翻译历史</Trans>
-        </DialogTitle>
-      </DialogLayoutHeader>
-      <div className="grid gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <InputGroup className="flex-1">
-            <InputGroupAddon>
-              <Search aria-hidden="true" />
-            </InputGroupAddon>
-            <InputGroupInput
+      <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
+        <div className="flex items-center justify-between gap-2 pr-7">
+          <div className="min-w-0">
+            <SheetTitle>
+              <Trans>翻译历史</Trans>
+            </SheetTitle>
+            <SheetDescription className="sr-only">
+              <Trans>浏览、搜索或清空本机翻译历史记录</Trans>
+            </SheetDescription>
+          </div>
+          <Button
+            variant="ghost"
+            size="xs"
+            className="text-muted-foreground hover:text-destructive shrink-0"
+            disabled={!rows || (!rows.length && !search)}
+            onClick={() => setRemove("all")}
+          >
+            <Trash2 data-icon="inline-start" aria-hidden="true" />
+            <Trans comment="打开全部翻译历史的清空确认">清空历史</Trans>
+          </Button>
+        </div>
+      </SheetHeader>
+
+      <div className="border-border/70 flex shrink-0 flex-col gap-2 border-b px-4 py-2.5">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              aria-hidden="true"
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
+            />
+            <Input
               ref={searchInput}
               type="search"
               value={search}
               aria-label={searchLabel}
               placeholder={searchLabel}
-              className="[&::-webkit-search-cancel-button]:hidden"
+              className="h-8 pl-8 text-xs [&::-webkit-search-cancel-button]:hidden"
               onChange={(event) => changeSearch(event.target.value)}
             />
-          </InputGroup>
+          </div>
           {search ? (
             <Button
               variant="ghost"
@@ -182,8 +208,8 @@ function HistoryContents() {
           ) : null}
         </div>
         {visibleCount > 0 ? (
-          <div className="flex items-center justify-between gap-2 px-1">
-            <p className="text-muted-foreground text-xs">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <p className="text-muted-foreground">
               {search ? (
                 <Trans comment="翻译历史搜索命中列表的标题">搜索结果</Trans>
               ) : (
@@ -192,112 +218,88 @@ function HistoryContents() {
                 </Trans>
               )}
             </p>
-            <span className="text-muted-foreground text-xs tabular-nums">
+            <span className="text-muted-foreground font-mono tabular-nums">
               1–{visibleCount}
             </span>
           </div>
         ) : null}
       </div>
-      <DialogLayoutBody ref={listBody} className="app-scroll-safe-end min-w-0">
+
+      <div
+        ref={listBody}
+        className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-3 py-3"
+      >
         {rows == null && !error ? (
-          <div
-            role="status"
-            className="text-muted-foreground flex min-h-48 items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-sm"
-          >
-            <Spinner
-              aria-hidden="true"
-              className="motion-reduce:animate-none"
-            />
-            <Trans>加载中…</Trans>
-          </div>
+          <StateView
+            kind="loading"
+            className="min-h-56"
+            title={<Trans>加载中…</Trans>}
+          />
         ) : rows?.length === 0 ? (
-          <Empty className="bg-muted/20 min-h-56 border border-dashed">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <History aria-hidden="true" />
-              </EmptyMedia>
-              <EmptyTitle>
-                {search ? (
-                  <Trans comment="原文和译文均无搜索命中时的标题">
-                    没有匹配的翻译
-                  </Trans>
-                ) : (
-                  <Trans comment="本机没有翻译历史时的标题">暂无翻译记录</Trans>
-                )}
-              </EmptyTitle>
-              {search ? (
-                <EmptyDescription>
-                  <Trans>调整搜索内容后重试</Trans>
-                </EmptyDescription>
-              ) : null}
-            </EmptyHeader>
-            {search ? (
-              <EmptyContent>
-                <Button variant="outline" size="sm" onClick={clearSearch}>
-                  <X aria-hidden="true" />
+          <StateView
+            kind="empty"
+            className="min-h-56"
+            icon={<History className="size-4" aria-hidden="true" />}
+            title={
+              search ? (
+                <Trans comment="原文和译文均无搜索命中时的标题">
+                  没有匹配的翻译
+                </Trans>
+              ) : (
+                <Trans comment="本机没有翻译历史时的标题">暂无翻译记录</Trans>
+              )
+            }
+            description={search ? <Trans>调整搜索内容后重试</Trans> : undefined}
+            action={
+              search ? (
+                <Button variant="soft" size="sm" onClick={clearSearch}>
+                  <X data-icon="inline-start" aria-hidden="true" />
                   {clearSearchLabel}
                 </Button>
-              </EmptyContent>
-            ) : null}
-          </Empty>
+              ) : undefined
+            }
+          />
         ) : rows ? (
           <HistoryRows
             key={`${search}:${revision}`}
             rows={rows}
             scrollRef={listBody}
             onDelete={setRemove}
+            onUseEntry={onUseEntry}
           />
         ) : null}
+
         {error != null ? (
-          <div
-            role="alert"
-            className="border-destructive/30 bg-destructive/5 text-destructive flex items-start justify-between gap-3 rounded-xl border p-3 text-sm"
+          <InlineErrorBanner
+            className="mt-2"
+            action={
+              <Button variant="outline" size="xs" onClick={history.retry}>
+                <RotateCcw data-icon="inline-start" aria-hidden="true" />
+                <Trans comment="翻译历史读取失败时重新加载列表">重试</Trans>
+              </Button>
+            }
           >
-            <div className="flex min-w-0 items-start gap-2">
-              <TriangleAlert
-                className="mt-0.5 size-4 shrink-0"
-                aria-hidden="true"
-              />
-              <span className="break-words">{describeError(error, t)}</span>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="shrink-0"
-              onClick={history.retry}
-            >
-              <RotateCcw aria-hidden="true" />
-              <Trans comment="翻译历史读取失败时重新加载列表">重试</Trans>
-            </Button>
-          </div>
+            {describeError(error, t)}
+          </InlineErrorBanner>
         ) : null}
+
         {rows && history.loading ? (
           <div
             role="status"
-            className="text-muted-foreground flex justify-center gap-2 py-3 text-sm"
+            className="text-muted-foreground flex justify-center gap-2 py-3 text-xs"
           >
-            <Spinner />
+            <Spinner className="size-3.5" />
             <Trans>加载中…</Trans>
           </div>
         ) : null}
+
         <ScrollLoadTrigger
           enabled={history.hasMore && !history.loading && !error && !saving}
           cursor={history.cursor}
           onLoadMore={history.loadMore}
         />
-      </DialogLayoutBody>
-      <DialogLayoutFooter className="flex-wrap items-center justify-between md:justify-between">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="max-md:flex-none"
-          disabled={!rows || (!rows.length && !search)}
-          onClick={() => setRemove("all")}
-        >
-          <Trash2 aria-hidden="true" />
-          <Trans comment="打开全部翻译历史的清空确认">清空历史</Trans>
-        </Button>
-      </DialogLayoutFooter>
+      </div>
+
       <AlertDialog
         open={remove != null}
         onOpenChange={(v) => {
@@ -330,7 +332,7 @@ function HistoryContents() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </DialogLayoutContent>
+    </SheetContent>
   );
 }
 
@@ -338,22 +340,25 @@ function HistoryRows({
   rows,
   scrollRef,
   onDelete,
+  onUseEntry,
 }: {
   rows: TranslationHistoryEntry[];
   scrollRef: RefObject<HTMLDivElement | null>;
   onDelete(id: string): void;
+  onUseEntry?: (entry: TranslationHistoryEntry) => void;
 }) {
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
     getItemKey: (index) => rows[index].id,
-    estimateSize: () => 144,
+    estimateSize: () => 128,
     overscan: 5,
   });
   useVirtualizerFontSize(virtualizer);
+
   return (
     <ul
-      className="bg-card relative min-w-0 rounded-xl border"
+      className="border-border bg-card relative min-w-0 overflow-hidden rounded-xl border"
       style={{ height: virtualizer.getTotalSize() }}
     >
       {virtualizer.getVirtualItems().map((item) => (
@@ -361,12 +366,13 @@ function HistoryRows({
           key={item.key}
           ref={virtualizer.measureElement}
           data-index={item.index}
-          className="border-border absolute top-0 left-0 w-full min-w-0 border-b last:border-b-0"
+          className="border-border/70 absolute top-0 left-0 w-full min-w-0 border-b last:border-b-0"
           style={{ transform: `translateY(${item.start}px)` }}
         >
           <HistoryRow
             row={rows[item.index]}
             onDelete={() => onDelete(rows[item.index].id)}
+            onUse={onUseEntry ? () => onUseEntry(rows[item.index]) : undefined}
           />
         </li>
       ))}
@@ -377,9 +383,11 @@ function HistoryRows({
 function HistoryRow({
   row,
   onDelete,
+  onUse,
 }: {
   row: TranslationHistoryEntry;
   onDelete: () => void;
+  onUse?: () => void;
 }) {
   const { t, i18n } = useLingui();
   const detailId = useId();
@@ -405,10 +413,10 @@ function HistoryRow({
     <details className="group relative min-w-0">
       <summary
         aria-controls={detailId}
-        className="hover:bg-muted/50 focus-visible:ring-ring flex cursor-pointer list-none items-start gap-3 rounded-lg px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-inset [&::-webkit-details-marker]:hidden"
+        className="hover:bg-muted/45 focus-visible:ring-ring flex cursor-pointer list-none items-start gap-2.5 px-3 py-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset [&::-webkit-details-marker]:hidden"
       >
         <span className="grid min-w-0 flex-1 gap-1">
-          <span className="app-description flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+          <span className="app-description flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px]">
             <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
               <span className="inline-flex min-w-0 items-center gap-1 font-medium">
                 <span className="wrap-anywhere">{sourceLabel}</span>
@@ -416,20 +424,23 @@ function HistoryRow({
                 <span className="wrap-anywhere">{targetLabel}</span>
               </span>
               {row.fromSelection ? (
-                <Badge variant="secondary">
+                <span className="bg-accent-soft text-primary rounded px-1.5 py-0.25 text-[10px] font-medium">
                   <Trans comment="翻译历史来源标签，表示从系统划词入口发起">
                     划词翻译
                   </Trans>
-                </Badge>
+                </span>
               ) : null}
             </span>
-            <time dateTime={new Date(row.createdAt).toISOString()}>
+            <time
+              dateTime={new Date(row.createdAt).toISOString()}
+              className="font-mono tabular-nums"
+            >
               {dateFormat.format(new Date(row.createdAt))}
             </time>
           </span>
           <span
             dir="auto"
-            className="line-clamp-2 text-sm wrap-anywhere group-open:hidden"
+            className="line-clamp-2 text-[13px] leading-snug wrap-anywhere group-open:hidden"
           >
             {preview}
           </span>
@@ -445,42 +456,61 @@ function HistoryRow({
         </span>
         <ChevronRight
           aria-hidden="true"
-          className="text-muted-foreground mt-0.5 size-4 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+          className="text-muted-foreground mt-0.5 size-3.5 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none"
         />
       </summary>
-      <div id={detailId} className="bg-muted/30 grid gap-3 border-t p-3">
-        <div className="grid gap-1.5">
-          <p className="text-muted-foreground text-xs font-medium">
+
+      <div
+        id={detailId}
+        className="border-border/60 bg-canvas/45 grid gap-3 border-t p-3"
+      >
+        <div className="grid gap-1">
+          <p className="text-muted-foreground text-[11px] font-medium">
             <Trans comment="翻译历史详情中的源文本标签">原文</Trans>
           </p>
           <p
             dir="auto"
-            className="text-muted-foreground text-sm wrap-anywhere whitespace-pre-wrap"
+            className="text-muted-foreground text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap"
           >
             {row.original}
           </p>
         </div>
-        <div className="grid gap-1.5">
-          <p className="text-muted-foreground text-xs font-medium">
+        <div className="grid gap-1">
+          <p className="text-muted-foreground text-[11px] font-medium">
             <Trans comment="翻译历史详情中的翻译结果标签">译文</Trans>
           </p>
-          <p dir="auto" className="text-sm wrap-anywhere whitespace-pre-wrap">
+          <p
+            dir="auto"
+            className="text-foreground text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap"
+          >
             {row.translated}
           </p>
         </div>
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          {onUse ? (
+            <Button variant="ghost" size="xs" onClick={onUse}>
+              <CornerUpLeft data-icon="inline-start" aria-hidden="true" />
+              <Trans>填入翻译</Trans>
+            </Button>
+          ) : null}
           <CopyButton
-            variant="outline"
-            size="sm"
+            variant="soft"
+            size="xs"
             value={row.translated}
             showLabel
             label={t({
               comment: "复制当前历史记录的译文",
               message: "复制译文",
             })}
+            onError={(error) => toast.error(describeError(error, t))}
           />
-          <Button variant="ghost" size="sm" onClick={onDelete}>
-            <Trash2 aria-hidden="true" />
+          <Button
+            variant="ghost"
+            size="xs"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={onDelete}
+          >
+            <Trash2 data-icon="inline-start" aria-hidden="true" />
             <Trans comment="打开单条翻译历史的删除确认">删除</Trans>
           </Button>
         </div>
