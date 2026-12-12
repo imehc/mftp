@@ -1,10 +1,19 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isTauri } from "@tauri-apps/api/core";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-import { Copy, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  LoaderCircle,
+  RefreshCw,
+  TriangleAlert,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { describeError } from "~/lib/errors";
 import type { AppError, RsyncCapabilities, RsyncToolStatus } from "~/types";
@@ -23,7 +32,20 @@ function available(status: RsyncToolStatus | undefined): boolean {
   return status?.status === "available";
 }
 
-function StatusRow({
+export function isRsyncUnavailable(
+  capabilities: RsyncCapabilities | null,
+  error: AppError | null,
+): boolean {
+  const local = capabilities?.local;
+  const remote = capabilities?.remote;
+  return (
+    !!error ||
+    (local != null && !available(local)) ||
+    (remote != null && !available(remote))
+  );
+}
+
+function StatusChip({
   label,
   status,
 }: {
@@ -43,44 +65,62 @@ function StatusRow({
             : null;
   if (!summary) return null;
   return (
-    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs">
+    <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-xs">
       <span className="text-foreground font-medium">{label}</span>
-      <span>{summary}</span>
+      <span className="text-muted-foreground">{summary}</span>
       {status.version ? (
-        <span className="font-mono">
+        <span className="text-muted-foreground font-mono text-[11px]">
           {status.version}
           {status.protocol ? ` · protocol ${status.protocol}` : ""}
         </span>
       ) : null}
       {status.status === "failed" && status.message ? (
-        <span className="font-mono break-all">{status.message}</span>
+        <span className="text-muted-foreground font-mono text-[11px] break-all">
+          {status.message}
+        </span>
       ) : null}
-    </div>
+    </span>
   );
 }
 
+/**
+ * 紧凑可关闭的 rsync 不可用提示条：
+ * - 不使用易在窄容器右侧溢出的双列 Alert，严格 `min-w-0` + 自适应换行；
+ * - 默认收起多行安装命令或仅占极紧凑空间，支持关闭（关闭后由工具栏显示警告图标重新唤起）。
+ */
 export default function RsyncCapabilityNotice({
   capabilities,
   loading,
   error,
   onRefresh,
+  onDismiss,
+  defaultExpandedCommands = true,
 }: {
   capabilities: RsyncCapabilities | null;
   loading: boolean;
   error: AppError | null;
   onRefresh: () => void;
+  onDismiss?: () => void;
+  defaultExpandedCommands?: boolean;
 }) {
   const { t } = useLingui();
+  const [commandsOpen, setCommandsOpen] = useState(defaultExpandedCommands);
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  if (!isRsyncUnavailable(capabilities, error)) return null;
+
   const local = capabilities?.local;
   const remote = capabilities?.remote;
   const localNeedsInstall = needsInstall(local);
   const remoteNeedsInstall = needsInstall(remote);
   const needsCommands = localNeedsInstall || remoteNeedsInstall;
-  const unavailable =
-    !!error ||
-    (local != null && !available(local)) ||
-    (remote != null && !available(remote));
-  if (!unavailable) return null;
 
   const installHint =
     localNeedsInstall && remoteNeedsInstall
@@ -93,6 +133,9 @@ export default function RsyncCapabilityNotice({
     try {
       if (isTauri()) await writeText(INSTALL_COMMANDS);
       else await navigator.clipboard.writeText(INSTALL_COMMANDS);
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1600);
       toast.success(t`安装命令已复制`);
     } catch {
       toast.error(t`复制失败，请手动选择命令`);
@@ -100,55 +143,99 @@ export default function RsyncCapabilityNotice({
   }
 
   return (
-    <Alert className="mx-3 mt-3 shrink-0">
-      <TriangleAlert />
-      <AlertTitle>
-        <Trans>rsync 暂不可用</Trans>
-      </AlertTitle>
-      <AlertDescription className="flex flex-col gap-2">
-        {error ? <p>{describeError(error, t)}</p> : null}
-        {local && !available(local) ? (
-          <StatusRow label={t`本机`} status={local} />
-        ) : null}
-        {remote && !available(remote) ? (
-          <StatusRow label={t`远端`} status={remote} />
-        ) : null}
-        {needsCommands ? (
-          <>
-            <p>{installHint}</p>
-            <pre className="bg-muted text-foreground overflow-x-auto rounded-md px-2 py-1.5 font-mono text-xs">
-              <code>{INSTALL_COMMANDS}</code>
-            </pre>
-          </>
-        ) : null}
-        <div className="flex flex-wrap gap-2">
+    <div
+      role="alert"
+      className="border-warning/30 bg-warning/8 flex min-w-0 shrink-0 flex-col gap-2 border-b px-3 py-2 text-xs"
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="text-warning inline-flex shrink-0 items-center gap-1.5 font-medium">
+            <TriangleAlert aria-hidden className="size-3.5 shrink-0" />
+            <Trans>rsync 暂不可用</Trans>
+          </span>
+          {error ? (
+            <span className="text-muted-foreground min-w-0 wrap-break-word">
+              {describeError(error, t)}
+            </span>
+          ) : null}
+          {local && !available(local) ? (
+            <StatusChip label={t`本机`} status={local} />
+          ) : null}
+          {remote && !available(remote) ? (
+            <StatusChip label={t`远端`} status={remote} />
+          ) : null}
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-1">
+          {needsCommands ? (
+            <Button
+              variant="ghost"
+              size="xs"
+              aria-expanded={commandsOpen}
+              onClick={() => setCommandsOpen((open) => !open)}
+            >
+              {commandsOpen ? (
+                <ChevronDown data-icon="inline-start" />
+              ) : (
+                <ChevronRight data-icon="inline-start" />
+              )}
+              <Trans>安装指引</Trans>
+            </Button>
+          ) : null}
           <Button
             variant="outline"
             size="xs"
-            density="adaptive"
             onClick={onRefresh}
             disabled={loading}
           >
             {loading ? (
-              <LoaderCircle className="animate-spin" data-icon="inline-start" />
+              <LoaderCircle
+                className="motion-safe:animate-spin"
+                data-icon="inline-start"
+              />
             ) : (
               <RefreshCw data-icon="inline-start" />
             )}
             <Trans>重新检测</Trans>
           </Button>
-          {needsCommands ? (
+          {onDismiss ? (
             <Button
               variant="ghost"
-              size="xs"
-              density="adaptive"
-              onClick={() => void copyCommands()}
+              size="icon-xs"
+              aria-label={t`关闭`}
+              title={t`收起提示`}
+              onClick={onDismiss}
             >
-              <Copy data-icon="inline-start" />
-              <Trans>复制安装命令</Trans>
+              <X />
             </Button>
           ) : null}
         </div>
-      </AlertDescription>
-    </Alert>
+      </div>
+
+      {needsCommands && commandsOpen ? (
+        <div className="border-border/70 bg-background/85 flex min-w-0 flex-col gap-1.5 rounded-lg border px-2.5 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-muted-foreground text-[11px]">
+              {installHint}
+            </span>
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() => void copyCommands()}
+            >
+              {copied ? (
+                <Check className="text-success" data-icon="inline-start" />
+              ) : (
+                <Copy data-icon="inline-start" />
+              )}
+              <Trans>复制安装命令</Trans>
+            </Button>
+          </div>
+          <pre className="bg-muted/60 text-foreground max-w-full overflow-x-auto rounded-md px-2.5 py-1.5 font-mono text-[11px] leading-relaxed">
+            <code>{INSTALL_COMMANDS}</code>
+          </pre>
+        </div>
+      ) : null}
+    </div>
   );
 }

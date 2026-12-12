@@ -46,7 +46,7 @@ export default function PassphrasePrompt({ host, onClose, onSubmit }: Props) {
   }, [form, host]);
   return (
     <Dialog open={!!host} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="ui-density-adaptive max-w-sm">
+      <DialogContent className="md:max-w-sm">
         <DialogHeader>
           <DialogTitle>
             <Trans>输入密钥口令</Trans>
@@ -87,7 +87,7 @@ export default function PassphrasePrompt({ host, onClose, onSubmit }: Props) {
             }}
           </form.Field>
           <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={onClose}>
               <Trans>取消</Trans>
             </Button>
             <Button type="submit">

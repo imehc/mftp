@@ -1,6 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { PanelLeft, X } from "lucide-react";
+import {
+  Activity,
+  Folder,
+  PanelLeft,
+  Terminal,
+  X,
+  XCircle,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -19,7 +26,7 @@ import { useSessionsStore } from "~/store/sessions";
 import type { Session } from "~/types";
 
 const statusClassNames: Record<Session["status"], string> = {
-  connecting: "bg-warning",
+  connecting: "bg-warning motion-safe:animate-pulse",
   connected: "bg-success",
   closed: "bg-muted-foreground/50",
   error: "bg-destructive",
@@ -45,20 +52,34 @@ function ViewTabs({
   onViewChange: (view: Session["view"]) => void;
 }) {
   const { t } = useLingui();
+  const ready = active.status === "connected";
   return (
     <Tabs
       value={active.view}
       onValueChange={(view) => onViewChange(view as Session["view"])}
       className="min-w-0"
     >
-      <TabsList density="adaptive" aria-label={t`连接视图`}>
-        <TabsTrigger value="terminal">
+      <TabsList aria-label={t`连接视图`} className="h-7.5 p-0.5">
+        <TabsTrigger value="terminal" className="gap-1.5 px-2 text-xs">
+          <Terminal aria-hidden className="hidden size-3.5 md:inline" />
           <Trans>终端</Trans>
         </TabsTrigger>
-        <TabsTrigger value="sftp" disabled={active.status !== "connected"}>
+        <TabsTrigger
+          value="sftp"
+          disabled={!ready}
+          title={!ready ? t`连接成功后可用` : undefined}
+          className="gap-1.5 px-2 text-xs"
+        >
+          <Folder aria-hidden className="hidden size-3.5 md:inline" />
           <Trans>文件</Trans>
         </TabsTrigger>
-        <TabsTrigger value="monitor" disabled={active.status !== "connected"}>
+        <TabsTrigger
+          value="monitor"
+          disabled={!ready}
+          title={!ready ? t`连接成功后可用` : undefined}
+          className="gap-1.5 px-2 text-xs"
+        >
+          <Activity aria-hidden className="hidden size-3.5 md:inline" />
           <Trans>监控</Trans>
         </TabsTrigger>
       </TabsList>
@@ -80,7 +101,7 @@ function MobileSessionLabel({
   const { t } = useLingui();
   return (
     <div
-      className="flex max-w-[45%] min-w-0 flex-none items-center gap-1"
+      className="flex max-w-[48%] min-w-0 flex-none items-center gap-1.5"
       title={`${active.title} · ${statusLabels[active.status]}`}
     >
       <SessionStatus session={active} />
@@ -109,6 +130,7 @@ function DesktopSessionTabs({
   onHosts,
   onSelect,
   onClose,
+  onCloseOthers,
 }: {
   sessions: Session[];
   activeId: string;
@@ -117,26 +139,32 @@ function DesktopSessionTabs({
   onHosts: () => void;
   onSelect: (id: string) => void;
   onClose: (id: string) => void;
+  onCloseOthers: (keepId: string) => void;
 }) {
   const { t } = useLingui();
   return (
     <Tabs value={activeId} onValueChange={onSelect} className="min-w-0 flex-1">
       <TabsList
-        density="adaptive"
         aria-label={t`已打开的连接`}
-        className="h-9 w-full min-w-0 justify-start gap-0 overflow-x-auto rounded-none bg-transparent p-0"
+        className="h-7.5 w-full min-w-0 justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0"
       >
         {sessions.map((session) => (
           <ContextMenu key={session.id}>
             <ContextMenuTrigger asChild>
               <div
                 data-active={session.id === activeId || undefined}
-                className="group/session data-active:bg-background flex h-8 w-fit max-w-48 min-w-0 flex-none items-center rounded-md data-active:shadow-sm"
+                onAuxClick={(event) => {
+                  if (event.button === 1 && closingId === null) {
+                    event.preventDefault();
+                    onClose(session.id);
+                  }
+                }}
+                className="group/session data-active:border-border/80 data-active:bg-background hover:bg-accent/60 flex h-7.5 w-fit max-w-48 min-w-0 flex-none items-center rounded-md border border-transparent transition-colors data-active:shadow-xs"
               >
                 <TabsTrigger
                   value={session.id}
                   title={`${session.title} · ${statusLabels[session.status]}`}
-                  className="text-muted-foreground data-[state=active]:text-foreground h-8 max-w-40 min-w-0 flex-none justify-start gap-1.5 px-2 pr-0.5 data-[state=active]:shadow-none"
+                  className="text-muted-foreground data-[state=active]:text-foreground h-7.5 max-w-40 min-w-0 flex-none justify-start gap-1.5 bg-transparent px-2 pr-0.5 text-xs data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
                   <SessionStatus session={session} />
                   <span className="min-w-0 truncate">{session.title}</span>
@@ -158,7 +186,7 @@ function DesktopSessionTabs({
                 </Button>
               </div>
             </ContextMenuTrigger>
-            <ContextMenuContent className="ui-density-adaptive">
+            <ContextMenuContent className="ui-density-adaptive min-w-36">
               <ContextMenuItem onSelect={onHosts}>
                 <PanelLeft />
                 {t`打开主机列表`}
@@ -172,6 +200,15 @@ function DesktopSessionTabs({
                 <X />
                 {t`关闭连接`}
               </ContextMenuItem>
+              {sessions.length > 1 ? (
+                <ContextMenuItem
+                  disabled={closingId !== null}
+                  onSelect={() => onCloseOthers(session.id)}
+                >
+                  <XCircle />
+                  {t`关闭其他连接`}
+                </ContextMenuItem>
+              ) : null}
             </ContextMenuContent>
           </ContextMenu>
         ))}
@@ -210,11 +247,26 @@ export default function TabBar({ onHosts }: { onHosts: () => void }) {
     }
   }
 
+  async function handleCloseOthers(keepId: string) {
+    const others = sessions.filter((item) => item.id !== keepId);
+    setClosingId(keepId);
+    try {
+      for (const item of others) {
+        await closeSession(item.id);
+      }
+      setActive(keepId);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    } finally {
+      setClosingId(null);
+    }
+  }
+
   return (
     <div
       className={cn(
-        "flex min-h-11 min-w-0 shrink-0 items-center gap-2 border-b px-2 py-1",
-        desktop && "bg-muted/30",
+        "border-border/80 flex min-h-10 min-w-0 shrink-0 items-center gap-2 border-b px-2.5",
+        desktop && "bg-canvas/45",
       )}
     >
       {desktop ? (
@@ -226,6 +278,7 @@ export default function TabBar({ onHosts }: { onHosts: () => void }) {
           onHosts={onHosts}
           onSelect={setActive}
           onClose={(id) => void handleClose(id)}
+          onCloseOthers={(id) => void handleCloseOthers(id)}
         />
       ) : (
         <MobileSessionLabel

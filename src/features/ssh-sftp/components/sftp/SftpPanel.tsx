@@ -3,36 +3,19 @@ import { useQuery } from "@tanstack/react-query";
 import { type ColumnSizingState, useTable } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
-import {
-  ChevronDown,
-  ChevronUp,
-  FolderOpen,
-  LoaderCircle,
-  RefreshCw,
-} from "lucide-react";
-import {
-  type CSSProperties,
-  type MouseEventHandler,
-  type TouchEventHandler,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { FolderOpen, FolderPlus, RefreshCw, Upload } from "lucide-react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
-import {
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty";
 import PromptDialog from "~/components/ui/prompt-dialog";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import ConflictDialog from "~/features/ssh-sftp/components/sftp/ConflictDialog";
 import DeleteConfirmDialog from "~/features/ssh-sftp/components/sftp/DeleteConfirmDialog";
 import ExtractDialog from "~/features/ssh-sftp/components/sftp/ExtractDialog";
 import FileInfoDialog from "~/features/ssh-sftp/components/sftp/FileInfoDialog";
 import RemoteDirectoryPicker from "~/features/ssh-sftp/components/sftp/RemoteDirectoryPicker";
+import SftpHeaderCell from "~/features/ssh-sftp/components/sftp/SftpHeaderCell";
 import {
   compareEntries,
   computeInitialSftpColumnSizing,
@@ -74,12 +57,10 @@ interface Props {
 
 export default function SftpPanel({ session }: Props) {
   const { t } = useLingui();
-  // 目录名规则与上传/下载共用，放在表单层以便错误就近展示。
   const validateName = (value: string) =>
     validPlainName(value) ? null : t`名称不能为空，且不能包含斜杠`;
   const sessionId = session.id;
   const compact = !useDesktopLayout();
-  // 宽屏平板同样是触摸输入：行高按输入方式而不是屏宽决定。
   const coarsePointer = useMediaQuery("(pointer: coarse)");
   const touchDensity = compact || coarsePointer;
   const listScrollRef = useRef<HTMLDivElement | null>(null);
@@ -201,6 +182,7 @@ export default function SftpPanel({ session }: Props) {
       })
       .join(" "),
   } as CSSProperties;
+
   useEffect(() => {
     const element = listScrollRef.current;
     if (!element) return;
@@ -240,6 +222,8 @@ export default function SftpPanel({ session }: Props) {
   };
 
   const showInfo = (entry: SftpEntry) => setInfoEntry(entry);
+  const totalCount = entries.length;
+  const visibleCount = sortedEntries.length;
 
   return (
     <div className="bg-background flex h-full flex-col">
@@ -258,83 +242,129 @@ export default function SftpPanel({ session }: Props) {
         onUploadDir={onUploadDir}
         sort={sort}
         onSort={toggleSort}
+        trailingPrefix={rsync.warningTrigger}
       />
 
       {rsync.notice}
 
       {busy ? (
-        <div className="border-border bg-muted/50 text-muted-foreground flex items-center gap-2 border-b px-3 py-1.5 text-xs">
-          <RefreshCw className="size-3 motion-safe:animate-spin" />
+        <div className="border-border/70 bg-muted/40 text-muted-foreground flex items-center gap-2 border-b px-3 py-1.5 text-xs">
+          <RefreshCw className="size-3 shrink-0 motion-safe:animate-spin" />
           <span className="text-foreground min-w-0 truncate">{busy}</span>
         </div>
       ) : null}
 
       {loadError ? (
-        <div
-          role="alert"
-          className="flex shrink-0 items-center gap-2 border-b p-3 text-sm"
-        >
-          <span className="min-w-0 flex-1">{describeError(loadError)}</span>
-          <Button
-            variant="outline"
-            density="adaptive"
-            onClick={() => (cwd ? void load(cwd, "refresh") : void goHome())}
+        <div className="border-border/70 shrink-0 border-b px-3 py-2">
+          <InlineErrorBanner
+            action={
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={() =>
+                  cwd ? void load(cwd, "refresh") : void goHome()
+                }
+              >
+                <Trans>重试</Trans>
+              </Button>
+            }
           >
-            <Trans>重试</Trans>
-          </Button>
+            {describeError(loadError, t)}
+          </InlineErrorBanner>
         </div>
       ) : null}
+
       {/* 文件列表 */}
       <div
         ref={listScrollRef}
         className="app-scroll-safe-end relative min-h-0 flex-1 overflow-y-auto"
       >
+        {loading && entries.length > 0 ? (
+          <div
+            role="status"
+            aria-label={loadingLabel(loadingAction)}
+            className="bg-primary/70 pointer-events-none sticky top-0 z-20 -mb-0.5 h-0.5 w-full motion-safe:animate-pulse"
+          />
+        ) : null}
         {loading && entries.length === 0 ? (
-          <div className="text-muted-foreground flex h-full items-center justify-center gap-2 text-sm">
-            <LoaderCircle className="size-4 motion-safe:animate-spin" />
-            <Trans>加载中…</Trans>
+          <div className="flex h-full items-center justify-center">
+            <StateView kind="loading" title={<Trans>加载中…</Trans>} />
           </div>
         ) : !loading && !loadError && sortedEntries.length === 0 ? (
-          <Empty className="h-full">
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <FolderOpen />
-              </EmptyMedia>
-              <EmptyTitle>
-                {normalizedFilter ? (
+          <div className="flex h-full items-center justify-center p-6">
+            <StateView
+              kind="empty"
+              icon={<FolderOpen className="size-4" />}
+              title={
+                normalizedFilter ? (
                   <Trans>当前筛选无匹配文件</Trans>
                 ) : (
                   <Trans>空目录</Trans>
-                )}
-              </EmptyTitle>
-              {normalizedFilter ? (
-                <Button variant="soft" size="sm" onClick={() => setFilter("")}>
-                  <Trans>清除筛选</Trans>
-                </Button>
-              ) : null}
-            </EmptyHeader>
-          </Empty>
+                )
+              }
+              description={
+                normalizedFilter ? (
+                  <Trans>换个关键词试试</Trans>
+                ) : (
+                  <Trans>上传文件或新建文件夹</Trans>
+                )
+              }
+              action={
+                normalizedFilter ? (
+                  <Button
+                    variant="soft"
+                    size="sm"
+                    onClick={() => setFilter("")}
+                  >
+                    <Trans>清除筛选</Trans>
+                  </Button>
+                ) : cwd ? (
+                  <>
+                    <Button
+                      variant="soft"
+                      size="sm"
+                      disabled={!!busy}
+                      onClick={onUpload}
+                    >
+                      <Upload data-icon="inline-start" />
+                      <Trans>上传文件</Trans>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={!!busy}
+                      onClick={() => setPrompt({ kind: "mkdir" })}
+                    >
+                      <FolderPlus data-icon="inline-start" />
+                      <Trans>新建文件夹</Trans>
+                    </Button>
+                  </>
+                ) : undefined
+              }
+            />
+          </div>
         ) : (
           <div
             key={cwd ?? "sftp-root"}
             className={cn(
               "sftp-list-content transition-opacity duration-150 ease-out",
-              loading && !busy && "opacity-60",
+              loading && !busy && "opacity-65",
             )}
             style={listColumnStyle}
           >
+            {/* 必须使用 100% 不透明实底色，避免虚拟列表项向上滚动时透过 sticky 表头被看到。 */}
             <div className="border-border bg-background text-muted-foreground sticky top-0 z-10 hidden grid-cols-(--sftp-list-columns) border-b px-3 text-xs font-medium md:grid">
               {headerGroup.headers.map((header) => {
                 const id = header.column.id;
                 const sortable = id !== "actions";
                 return (
-                  <ResizableHeader
+                  <SftpHeaderCell
                     key={header.id}
                     hidden={compact && (id === "mtime" || id === "type")}
                     label={sftpColumnLabel(id)}
                     sortKey={sortable ? (id as SortKey) : undefined}
                     sort={sort}
-                    alignEnd={id === "actions"}
+                    alignEnd={id === "actions" || id === "size"}
                     canResize={header.column.getCanResize()}
                     isResizing={header.column.getIsResizing()}
                     onResizeStart={() => {
@@ -390,15 +420,23 @@ export default function SftpPanel({ session }: Props) {
             </div>
           </div>
         )}
-        {loading && entries.length > 0 && !busy ? (
-          <div className="bg-background/70 animate-in fade-in-0 absolute inset-0 z-20 flex items-center justify-center backdrop-blur-[1px] duration-150">
-            <div className="border-border bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-1 flex items-center gap-2 rounded-md border px-3 py-2 text-sm shadow-sm duration-150">
-              <LoaderCircle className="text-muted-foreground size-4 animate-spin" />
-              {loadingLabel(loadingAction)}
-            </div>
-          </div>
-        ) : null}
       </div>
+
+      {/* 极简底部状态条：提供目录项数与操作状态回显。 */}
+      <footer className="border-border/70 bg-canvas/35 text-muted-foreground hidden h-7 shrink-0 items-center justify-between gap-3 border-t px-3 text-[11px] tabular-nums md:flex">
+        <span className="truncate">
+          {loading ? (
+            loadingLabel(loadingAction)
+          ) : normalizedFilter ? (
+            <Trans>
+              已筛选 {visibleCount} / {totalCount} 项
+            </Trans>
+          ) : (
+            <Trans>共 {totalCount} 项</Trans>
+          )}
+        </span>
+        <span className="truncate font-mono">{session.title}</span>
+      </footer>
 
       <PromptDialog
         open={prompt?.kind === "mkdir"}
@@ -476,7 +514,9 @@ export default function SftpPanel({ session }: Props) {
           const c = conflict;
           setConflict(null);
           if (c)
-            void c.run(resolution).catch((e) => toast.error(describeError(e)));
+            void c
+              .run(resolution)
+              .catch((e) => toast.error(describeError(e, t)));
         }}
       />
 
@@ -492,80 +532,6 @@ export default function SftpPanel({ session }: Props) {
       />
 
       {rsync.dialog}
-    </div>
-  );
-}
-
-function ResizableHeader({
-  hidden,
-  label,
-  sortKey,
-  sort,
-  alignEnd = false,
-  canResize,
-  isResizing,
-  onResizeStart,
-  onResizeMouseDown,
-  onResizeTouchStart,
-  onSort,
-}: {
-  hidden?: boolean;
-  label: string;
-  sortKey?: SortKey;
-  sort: SortState;
-  alignEnd?: boolean;
-  canResize: boolean;
-  isResizing: boolean;
-  onResizeStart: () => void;
-  onResizeMouseDown: MouseEventHandler<HTMLDivElement>;
-  onResizeTouchStart: TouchEventHandler<HTMLDivElement>;
-  onSort: (key: SortKey) => void;
-}) {
-  if (hidden) return <span aria-hidden />;
-  const active = sortKey != null && sort.key === sortKey;
-  const Icon = sort.direction === "asc" ? ChevronUp : ChevronDown;
-  return (
-    <div className="border-border/70 relative min-w-0 border-r last:border-r-0">
-      <button
-        type="button"
-        className={cn(
-          "hover:text-foreground flex h-8 w-full min-w-0 items-center gap-1 px-2 text-left disabled:pointer-events-none",
-          alignEnd && "justify-end text-right",
-          active && "text-foreground",
-        )}
-        aria-sort={
-          active
-            ? sort.direction === "asc"
-              ? "ascending"
-              : "descending"
-            : "none"
-        }
-        disabled={!sortKey}
-        onClick={() => sortKey && onSort(sortKey)}
-      >
-        <span className="truncate">{label}</span>
-        {active ? <Icon className="size-3 shrink-0" /> : null}
-      </button>
-      {canResize ? (
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          className={cn(
-            "absolute top-0 right-0 h-full w-2 cursor-col-resize touch-none select-none",
-            "after:bg-border after:absolute after:top-1 after:right-0 after:h-6 after:w-px",
-            "hover:after:bg-foreground/50",
-            isResizing && "after:bg-primary",
-          )}
-          onMouseDown={(event) => {
-            onResizeStart();
-            onResizeMouseDown(event);
-          }}
-          onTouchStart={(event) => {
-            onResizeStart();
-            onResizeTouchStart(event);
-          }}
-        />
-      ) : null}
     </div>
   );
 }

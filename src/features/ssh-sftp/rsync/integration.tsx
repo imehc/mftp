@@ -1,5 +1,8 @@
+import { useLingui } from "@lingui/react/macro";
+import { TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Button } from "~/components/ui/button";
 import type {
   RsyncIntegration,
   RsyncSyncRequest,
@@ -18,7 +21,9 @@ import {
   loadRsyncCapabilities,
   useRsyncCapability,
 } from "./capability-store";
-import RsyncCapabilityNotice from "./RsyncCapabilityNotice";
+import RsyncCapabilityNotice, {
+  isRsyncUnavailable,
+} from "./RsyncCapabilityNotice";
 import RsyncSyncDialog, { type RsyncPreviewState } from "./RsyncSyncDialog";
 
 interface PreviewRequest extends RsyncSyncRequest {
@@ -39,6 +44,7 @@ export function useRsyncIntegration({
   sessionId,
   onUploaded,
 }: UseRsyncIntegrationOptions): RsyncIntegration {
+  const { t } = useLingui();
   const active = useSettingsStore(
     (state) => state.directoryTransferMode === "rsync",
   );
@@ -48,6 +54,7 @@ export function useRsyncIntegration({
   const [previewState, setPreviewState] = useState<RsyncPreviewState | null>(
     null,
   );
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
   // 递增后，晚到的预览结果不再写回已关闭或已被取代的弹窗。
   const generation = useRef(0);
 
@@ -167,14 +174,34 @@ export function useRsyncIntegration({
     if (state.direction === "upload") await onUploaded();
   }
 
-  const notice = active ? (
-    <RsyncCapabilityNotice
-      capabilities={capability.capabilities}
-      loading={capability.loading}
-      error={capability.error}
-      onRefresh={() => void loadRsyncCapabilities(sessionId, true)}
-    />
-  ) : null;
+  const unavailable =
+    active && isRsyncUnavailable(capability.capabilities, capability.error);
+
+  const notice =
+    unavailable && !noticeDismissed ? (
+      <RsyncCapabilityNotice
+        capabilities={capability.capabilities}
+        loading={capability.loading}
+        error={capability.error}
+        defaultExpandedCommands={false}
+        onDismiss={() => setNoticeDismissed(true)}
+        onRefresh={() => void loadRsyncCapabilities(sessionId, true)}
+      />
+    ) : null;
+
+  const warningTrigger =
+    unavailable && noticeDismissed ? (
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={t`rsync 暂不可用`}
+        title={t`rsync 暂不可用`}
+        className="text-warning hover:text-warning shrink-0"
+        onClick={() => setNoticeDismissed(false)}
+      >
+        <TriangleAlert />
+      </Button>
+    ) : null;
 
   const dialog = (
     <RsyncSyncDialog
@@ -192,6 +219,7 @@ export function useRsyncIntegration({
     active,
     startPreview,
     notice,
+    warningTrigger,
     dialog,
   };
 }

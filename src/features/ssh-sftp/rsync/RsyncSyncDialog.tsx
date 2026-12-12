@@ -106,7 +106,7 @@ export default function RsyncSyncDialog({
                   role="status"
                   className="text-muted-foreground flex items-center gap-2 text-sm"
                 >
-                  <LoaderCircle className="size-4 animate-spin" />
+                  <LoaderCircle className="size-4 motion-safe:animate-spin" />
                   <Trans>正在检测 rsync 并生成同步预览…</Trans>
                 </div>
               ) : null}

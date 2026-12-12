@@ -205,7 +205,7 @@ export default function ConflictDialog({
             <DialogFooter>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => onOpenChange(false)}
               >
                 <Trans>取消</Trans>

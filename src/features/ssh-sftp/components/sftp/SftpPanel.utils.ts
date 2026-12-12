@@ -13,7 +13,7 @@ import { formatBytes } from "~/lib/format";
 import type { SftpEntry, SftpFileInfo } from "~/types";
 
 /**
- * 虚拟列表行高。触控密度下「更多」按钮撑到 44px，行高随之变高；
+ * 虚拟列表行高。桌面端统一 32px 紧凑单行，触控密度下「更多」按钮撑到 44px；
  * 估算值只影响首帧和滚动条，实际高度由 `measureElement` 测量后覆盖。
  */
 export const SFTP_ROW_HEIGHT = 32;
@@ -193,33 +193,33 @@ export const sftpFeatures = tableFeatures({
 export const sftpColumns: ColumnDef<typeof sftpFeatures, SftpEntry>[] = [
   {
     id: "name",
-    size: 360,
-    minSize: 20,
+    size: 320,
+    minSize: 140,
     maxSize: 720,
   },
   {
     id: "mtime",
-    size: 160,
-    minSize: 20,
-    maxSize: 280,
+    size: 164,
+    minSize: 120,
+    maxSize: 240,
   },
   {
     id: "type",
-    size: 72,
-    minSize: 20,
-    maxSize: 160,
+    size: 80,
+    minSize: 64,
+    maxSize: 140,
   },
   {
     id: "size",
-    size: 80,
-    minSize: 20,
-    maxSize: 160,
+    size: 88,
+    minSize: 72,
+    maxSize: 140,
   },
   {
     id: "actions",
-    size: 64,
-    minSize: 20,
-    maxSize: 96,
+    size: 88,
+    minSize: 72,
+    maxSize: 112,
     enableResizing: false,
   },
 ];
@@ -236,11 +236,11 @@ export function sftpColumnLabel(id: string): string {
 export const sftpHeaderHeight = 32;
 const sftpRowPaddingX = 24;
 const sftpDefaultColumnSizing: Record<string, number> = {
-  name: 360,
-  mtime: 160,
-  type: 72,
-  size: 80,
-  actions: 64,
+  name: 320,
+  mtime: 164,
+  type: 80,
+  size: 88,
+  actions: 88,
 };
 
 export function computeInitialSftpColumnSizing(
@@ -250,6 +250,22 @@ export function computeInitialSftpColumnSizing(
   // 使余数循环不会在零附近无限振荡（例如 0.33 → -0.67 → 0.33）。
   const available = Math.max(0, Math.round(width - sftpRowPaddingX));
   if (available === 0) return sftpDefaultColumnSizing;
+  // 宽屏下让辅助列（日期/类型/大小/操作）保持稳定紧凑宽度，剩余宽度全部分配给名称列，
+  // 避免列间拉出大块空白、同时保证操作按钮不被挤压。
+  const fixedTotal =
+    sftpDefaultColumnSizing.mtime +
+    sftpDefaultColumnSizing.type +
+    sftpDefaultColumnSizing.size +
+    sftpDefaultColumnSizing.actions;
+  if (available >= fixedTotal + 160) {
+    return {
+      name: available - fixedTotal,
+      mtime: sftpDefaultColumnSizing.mtime,
+      type: sftpDefaultColumnSizing.type,
+      size: sftpDefaultColumnSizing.size,
+      actions: sftpDefaultColumnSizing.actions,
+    };
+  }
   const totalDefault = Object.values(sftpDefaultColumnSizing).reduce(
     (sum, value) => sum + value,
     0,
@@ -267,10 +283,10 @@ export function computeInitialSftpColumnSizing(
   };
   const maxSizes: Record<string, number> = {
     name: 720,
-    mtime: 280,
-    type: 160,
-    size: 160,
-    actions: 96,
+    mtime: 240,
+    type: 140,
+    size: 140,
+    actions: 112,
   };
   for (const key of Object.keys(scaled)) {
     scaled[key] = Math.min(

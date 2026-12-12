@@ -1,13 +1,19 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { LoaderCircle } from "lucide-react";
+import { Check, Copy, LoaderCircle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
-import { Dialog, DialogDescription, DialogTitle } from "~/components/ui/dialog";
+import { Button } from "~/components/ui/button";
 import {
-  DialogLayoutBody,
-  DialogLayoutContent,
-  DialogLayoutHeader,
-} from "~/components/ui/dialog-layout";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "~/components/ui/sheet";
+import { SurfacePanel } from "~/components/workbench";
+import { copyPlainText } from "~/features/ssh-sftp/components/hosts/use-host-actions";
 import type { InfoState } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
 import {
   entryType,
@@ -17,32 +23,36 @@ import {
   parentPath,
   parseFileMode,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
+import { describeError } from "~/lib/errors";
 
 interface FileInfoDialogProps {
   info: InfoState;
   onOpenChange: (open: boolean) => void;
 }
 
+/**
+ * 远端文件详情检视抽屉：
+ * 遵循 DESIGN.md“详情检视优先右侧滑出 Sheet”，支持一键复制路径并统一 SurfacePanel 风格。
+ */
 export default function FileInfoDialog({
   info,
   onOpenChange,
 }: FileInfoDialogProps) {
   return (
-    <Dialog open={!!info} onOpenChange={onOpenChange}>
-      <DialogLayoutContent
-        placement="responsive-sheet"
-        className="md:max-w-lg"
-        showCloseButton={false}
+    <Sheet open={!!info} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="ui-density-adaptive flex w-full max-w-full flex-col gap-0 p-0 md:max-w-md"
       >
-        <DialogLayoutHeader showCloseButton>
-          <DialogTitle>
+        <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
+          <SheetTitle>
             <Trans>文件信息</Trans>
-          </DialogTitle>
-          <DialogDescription className="truncate">
+          </SheetTitle>
+          <SheetDescription className="truncate font-mono text-xs">
             {info?.details?.name ?? info?.entry.name ?? ""}
-          </DialogDescription>
-        </DialogLayoutHeader>
-        <DialogLayoutBody>
+          </SheetDescription>
+        </SheetHeader>
+        <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-4 py-4">
           {info ? (
             <FileInfoDetails
               entry={info.entry}
@@ -50,9 +60,9 @@ export default function FileInfoDialog({
               loading={info.loading}
             />
           ) : null}
-        </DialogLayoutBody>
-      </DialogLayoutContent>
-    </Dialog>
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -60,34 +70,62 @@ function FileInfoDetails({ entry, details, loading }: NonNullable<InfoState>) {
   const { t } = useLingui();
   const source = details ?? entry;
   const permissions = parseFileMode(source.mode);
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {loading ? (
-        <div className="bg-muted text-muted-foreground flex items-center gap-2 rounded-md px-2 py-1.5 text-xs">
-          <LoaderCircle className="size-3 animate-spin" />
+        <div
+          role="status"
+          className="bg-muted/60 text-muted-foreground flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs"
+        >
+          <LoaderCircle className="size-3.5 motion-safe:animate-spin" />
           <Trans>正在读取最新信息…</Trans>
         </div>
       ) : null}
-      <dl className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
-        <InfoItem label={t`名称`} value={source.name} />
-        <InfoItem label={t`种类`} value={entryType(source)} />
-        <InfoItem label={t`大小`} value={formatInfoSize(source)} />
-        <InfoItem label={t`位置`} value={parentPath(source.path)} mono />
-        <InfoItem label={t`完整路径`} value={source.path} mono />
-        <InfoItem
-          label={t`创建时间`}
-          value={formatInfoTime(details?.createdAt)}
-        />
-        <InfoItem label={t`修改时间`} value={formatInfoTime(source.mtime)} />
-        <InfoItem label={t`访问时间`} value={formatInfoTime(details?.atime)} />
-        <dt className="text-muted-foreground">{t`权限`}</dt>
-        <dd className="min-w-0">
-          {permissions ? <PermissionDetails permissions={permissions} /> : "—"}
-        </dd>
-        {details ? (
-          <InfoItem label={t`所有者`} value={formatOwner(details)} />
-        ) : null}
-      </dl>
+
+      <SurfacePanel variant="inset" title={<Trans>基本信息</Trans>}>
+        <dl className="divide-border/70 flex flex-col divide-y text-xs">
+          <InfoItem label={t`名称`} value={source.name} />
+          <InfoItem label={t`种类`} value={entryType(source)} />
+          <InfoItem label={t`大小`} value={formatInfoSize(source)} tabular />
+          <InfoItem
+            label={t`位置`}
+            value={parentPath(source.path)}
+            mono
+            copyable
+          />
+          <InfoItem label={t`完整路径`} value={source.path} mono copyable />
+          {details ? (
+            <InfoItem label={t`所有者`} value={formatOwner(details)} />
+          ) : null}
+        </dl>
+      </SurfacePanel>
+
+      <SurfacePanel variant="inset" title={<Trans>时间记录</Trans>}>
+        <dl className="divide-border/70 flex flex-col divide-y text-xs">
+          <InfoItem
+            label={t`创建时间`}
+            value={formatInfoTime(details?.createdAt)}
+            tabular
+          />
+          <InfoItem
+            label={t`修改时间`}
+            value={formatInfoTime(source.mtime)}
+            tabular
+          />
+          <InfoItem
+            label={t`访问时间`}
+            value={formatInfoTime(details?.atime)}
+            tabular
+          />
+        </dl>
+      </SurfacePanel>
+
+      {permissions ? (
+        <SurfacePanel variant="inset" title={<Trans>访问权限</Trans>}>
+          <PermissionDetails permissions={permissions} />
+        </SurfacePanel>
+      ) : null}
     </div>
   );
 }
@@ -126,44 +164,20 @@ function PermissionDetails({
   };
 
   return (
-    <div className="bg-muted/60 flex flex-col gap-1.5 rounded-md px-2.5 py-2 text-xs">
-      <PermissionRow label={t`所有者`} value={accessLabel(permissions.owner)} />
-      <PermissionRow label={t`用户组`} value={accessLabel(permissions.group)} />
-      <PermissionRow
-        label={t`其他用户`}
-        value={accessLabel(permissions.others)}
-      />
+    <dl className="divide-border/70 flex flex-col divide-y text-xs">
+      <InfoItem label={t`所有者`} value={accessLabel(permissions.owner)} />
+      <InfoItem label={t`用户组`} value={accessLabel(permissions.group)} />
+      <InfoItem label={t`其他用户`} value={accessLabel(permissions.others)} />
       {specialPermissions.length > 0 ? (
-        <PermissionRow
+        <InfoItem
           label={t`特殊权限`}
           value={specialPermissions.join(
             i18n.locale.startsWith("zh") ? "、" : ", ",
           )}
         />
       ) : null}
-      <PermissionRow label={t`原始值`} value={permissions.raw} mono />
-    </div>
-  );
-}
-
-function PermissionRow({
-  label,
-  value,
-  mono = false,
-}: {
-  label: string;
-  value: string;
-  mono?: boolean;
-}) {
-  return (
-    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2">
-      <span className="text-muted-foreground">{label}</span>
-      <span
-        className={cn("text-foreground wrap-break-word", mono && "font-mono")}
-      >
-        {value}
-      </span>
-    </div>
+      <InfoItem label={t`原始值`} value={permissions.raw} mono />
+    </dl>
   );
 }
 
@@ -171,22 +185,66 @@ function InfoItem({
   label,
   value,
   mono = false,
+  tabular = false,
+  copyable = false,
 }: {
   label: string;
   value: string;
   mono?: boolean;
+  tabular?: boolean;
+  copyable?: boolean;
 }) {
+  const { t } = useLingui();
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function handleCopy() {
+    try {
+      await copyPlainText(value);
+      setCopied(true);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    }
+  }
+
   return (
-    <>
+    <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-start gap-x-3 py-2 first:pt-0.5 last:pb-0.5">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd
-        className={cn(
-          "text-foreground min-w-0 wrap-break-word",
-          mono && "font-mono text-xs break-all",
-        )}
-      >
-        {value}
+      <dd className="flex min-w-0 items-start justify-between gap-2">
+        <span
+          className={cn(
+            "text-foreground min-w-0 flex-1 wrap-break-word",
+            mono && "font-mono break-all",
+            tabular && "tabular-nums",
+          )}
+        >
+          {value}
+        </span>
+        {copyable ? (
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t`复制`}
+            title={t`复制`}
+            className="size-5 shrink-0"
+            onClick={() => void handleCopy()}
+          >
+            {copied ? (
+              <Check className="text-success size-3" />
+            ) : (
+              <Copy className="size-3" />
+            )}
+          </Button>
+        ) : null}
       </dd>
-    </>
+    </div>
   );
 }

@@ -1,25 +1,22 @@
 import { plural } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
 import {
   Activity,
+  ArrowDown,
+  ArrowUp,
   Cpu,
-  LoaderCircle,
   MemoryStick,
   Network,
   RefreshCw,
   Server,
-  TriangleAlert,
 } from "lucide-react";
+import { useState } from "react";
 
+import ToggleGroup from "~/components/FixedToggleGroup";
 import { Button } from "~/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
+import { ToggleGroupItem } from "~/components/ui/toggle-group";
+import { InlineErrorBanner } from "~/components/workbench";
 import { TimeSeriesCard } from "~/features/ssh-sftp/components/monitor/MonitorCharts";
 import {
   DisksSection,
@@ -36,6 +33,8 @@ import type { Session, SystemStats } from "~/types";
 interface Props {
   session: Session;
 }
+
+type ChartFocus = "all" | "compute" | "io";
 
 const pct = (value: number) => `${value.toFixed(1)}%`;
 
@@ -68,8 +67,17 @@ const PLACEHOLDER: SystemStats = {
   topProcesses: [],
 };
 
+const INTERVAL_OPTIONS: readonly RefreshIntervalMs[] = [0, 2000, 5000, 10000];
+
+function usageToneClass(percent: number): string {
+  if (percent >= 90) return "text-destructive";
+  if (percent >= 75) return "text-warning";
+  return "text-foreground";
+}
+
 export default function SystemMonitorPanel({ session }: Props) {
   const { t } = useLingui();
+  const [chartFocus, setChartFocus] = useState<ChartFocus>("all");
   const formatSeconds = (seconds: number) =>
     t({
       comment: "Refresh interval duration in seconds",
@@ -95,7 +103,6 @@ export default function SystemMonitorPanel({ session }: Props) {
     setIntervalMs,
     lastUpdated,
   } = useSystemMonitor(session);
-  // 乐观渲染：先立即展示完整布局，待首个采样往返回来后再填入数值。
   const ready = !!data;
   const stats = data ?? PLACEHOLDER;
   const memPct =
@@ -105,158 +112,224 @@ export default function SystemMonitorPanel({ session }: Props) {
     ? new Date(lastUpdated).toLocaleTimeString()
     : "…";
   const formatUptimeValue = formatUptime(t, stats.uptimeSecs ?? 0);
-  const toFixedValue = stats.load?.load1.toFixed(2);
-  const toFixedValue2 = stats.load?.load5.toFixed(2);
-  const toFixedValue3 = stats.load?.load15.toFixed(2);
-  const pctValue = pct(stats.cpu.user);
-  const pctValue2 = pct(stats.cpu.system);
-  const pctValue3 = pct(stats.cpu.idle);
-  const formatBytesValue = formatBytes(stats.memory.swapUsed);
-  const formatBytesValue2 = formatBytes(stats.memory.swapTotal);
+  const load1 = stats.load?.load1.toFixed(2);
+  const load5 = stats.load?.load5.toFixed(2);
+  const load15 = stats.load?.load15.toFixed(2);
+  const cpuUserPct = pct(stats.cpu.user);
+  const cpuSysPct = pct(stats.cpu.system);
+  const swapUsed = formatBytes(stats.memory.swapUsed);
+  const swapTotal = formatBytes(stats.memory.swapTotal);
+
+  const showCompute = chartFocus === "all" || chartFocus === "compute";
+  const showIo = chartFocus === "all" || chartFocus === "io";
+  const tallCharts = chartFocus !== "all";
+
   return (
     <div className="bg-background flex h-full flex-col [--viz-1:var(--chart-1)] [--viz-2:var(--chart-2)] [--viz-3:var(--chart-3)]">
-      <div className="border-border flex flex-wrap items-center gap-1 border-b px-3 py-1">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          title={t`刷新`}
-          aria-label={t`刷新`}
-          onClick={() => void refresh()}
-          disabled={loading}
-        >
-          {loading ? <LoaderCircle className="animate-spin" /> : <RefreshCw />}
-        </Button>
-        <span className="text-muted-foreground text-xs">
-          {loading ? t`采集数据…` : t`更新于 ${updatedLabel}`}
-        </span>
-        <div className="flex-1" />
-        <span className="text-muted-foreground flex items-center gap-1.5 text-xs">
-          <Trans>刷新间隔</Trans>
-          <Select
-            value={String(intervalMs)}
-            onValueChange={(value) =>
-              setIntervalMs(Number(value) as RefreshIntervalMs)
-            }
+      {/* 一体化单行顶栏：固定高度防换行抖动，刷新态由状态灯与旋转图标传达，时间戳保持等宽占位。 */}
+      <div className="border-border/80 flex h-11 shrink-0 items-center gap-3 border-b px-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-xs">
+          <span className="text-foreground inline-flex min-w-0 items-center gap-1.5 font-medium">
+            <span
+              aria-hidden
+              className={cn(
+                "size-2 shrink-0 rounded-full",
+                error
+                  ? "bg-destructive"
+                  : loading
+                    ? "bg-warning motion-safe:animate-pulse"
+                    : ready
+                      ? "bg-success"
+                      : "bg-muted-foreground/40",
+              )}
+            />
+            <Server
+              aria-hidden
+              className="text-muted-foreground size-3.5 shrink-0"
+            />
+            <span className="truncate">
+              {ready ? (stats.hostname ?? stats.os) : session.title}
+            </span>
+          </span>
+          {ready && stats.os ? (
+            <span className="text-muted-foreground hidden shrink truncate sm:inline">
+              {stats.os}
+            </span>
+          ) : null}
+          {ready && stats.cpuCores != null ? (
+            <span className="text-muted-foreground hidden shrink-0 whitespace-nowrap tabular-nums md:inline">
+              <Plural
+                value={{ cpuCoreCount: stats.cpuCores }}
+                one="# 核"
+                other="# 核"
+              />
+            </span>
+          ) : null}
+          {ready && stats.uptimeSecs != null ? (
+            <span className="text-muted-foreground hidden shrink-0 whitespace-nowrap tabular-nums lg:inline">
+              <Trans>运行 {formatUptimeValue}</Trans>
+            </span>
+          ) : null}
+          {ready && stats.load ? (
+            <span className="text-muted-foreground hidden shrink-0 font-mono whitespace-nowrap tabular-nums xl:inline">
+              <Trans>
+                负载 {load1} / {load5} / {load15}
+              </Trans>
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2 text-xs">
+          <span
+            aria-live="off"
+            title={loading ? t`采集数据…` : updatedLabel}
+            className="text-muted-foreground hidden w-16 shrink-0 text-right font-mono text-[11px] whitespace-nowrap tabular-nums md:inline"
           >
-            <SelectTrigger
-              density="adaptive"
-              className="w-24"
-              aria-label={t`刷新间隔`}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="ui-density-adaptive">
-              <SelectGroup>
-                <SelectItem value="0">
-                  {t({
-                    context: "state",
-                    comment: "Option that turns automatic monitor refresh off",
-                    message: "关闭",
-                  })}
-                </SelectItem>
-                <SelectItem value="2000">{formatSeconds(2)}</SelectItem>
-                <SelectItem value="5000">{formatSeconds(5)}</SelectItem>
-                <SelectItem value="10000">{formatSeconds(10)}</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </span>
+            {lastUpdated ? updatedLabel : "—"}
+          </span>
+          <ToggleGroup
+            type="single"
+            value={String(intervalMs)}
+            onValueChange={(value) => {
+              if (!value) return;
+              setIntervalMs(Number(value) as RefreshIntervalMs);
+            }}
+            variant="outline"
+            size="sm"
+            aria-label={t`刷新间隔`}
+          >
+            {INTERVAL_OPTIONS.map((ms) => (
+              <ToggleGroupItem
+                key={ms}
+                value={String(ms)}
+                className="h-7 px-2 text-xs whitespace-nowrap tabular-nums"
+              >
+                {ms === 0
+                  ? t({
+                      context: "state",
+                      comment:
+                        "Option that turns automatic monitor refresh off",
+                      message: "关闭",
+                    })
+                  : formatSeconds(ms / 1000)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            title={t`刷新`}
+            aria-label={t`刷新`}
+            onClick={() => void refresh()}
+            disabled={loading}
+          >
+            <RefreshCw
+              className={loading ? "motion-safe:animate-spin" : undefined}
+            />
+          </Button>
+        </div>
       </div>
 
       {error ? (
-        <div
-          role="alert"
-          className="border-border bg-destructive/10 text-destructive flex items-start gap-2 border-b px-3 py-1.5 text-xs"
-        >
-          <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
-          <span className="min-w-0 flex-1 wrap-break-word">
-            {describeError(error, t)}
+        <div className="border-border/70 shrink-0 border-b px-3 py-2">
+          <InlineErrorBanner
+            action={
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={retry}
+                disabled={loading}
+              >
+                <RefreshCw data-icon="inline-start" />
+                <Trans>重试</Trans>
+              </Button>
+            }
+          >
+            <span>{describeError(error, t)}</span>
             {ready ? (
-              <span className="ml-2">
+              <span className="ml-2 opacity-80">
                 <Trans>当前显示上次采样</Trans>
               </span>
             ) : null}
-          </span>
-          {paused ? (
-            <span className="shrink-0">
-              <Trans>连续失败，已暂停刷新</Trans>
-            </span>
-          ) : null}
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            title={t`重试`}
-            aria-label={t`重试`}
-            onClick={retry}
-            disabled={loading}
-          >
-            <RefreshCw />
-          </Button>
+            {paused ? (
+              <span className="ml-2 opacity-80">
+                <Trans>连续失败，已暂停刷新</Trans>
+              </span>
+            ) : null}
+          </InlineErrorBanner>
         </div>
       ) : null}
 
-      <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-3 pt-3">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3">
-          {ready ? (
-            <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-0.5 text-xs">
-              <span className="text-foreground flex items-center gap-1.5 text-sm font-medium">
-                <Server className="text-muted-foreground size-4" />
-                {stats.hostname ?? stats.os}
-              </span>
-              <span>{stats.os}</span>
-              {stats.cpuCores != null ? (
-                <span>
-                  <Plural
-                    value={{
-                      cpuCoreCount: stats.cpuCores,
-                    }}
-                    one="# 核"
-                    other="# 核"
-                  />
+      <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-3 py-3 md:px-4">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4">
+          {/* 单一外框内的 4 格核心 KPI 速览条：0.5 秒掌握整机 CPU / 内存 / 网络 / 磁盘吞吐。 */}
+          <section
+            aria-label={t`核心指标`}
+            className="border-border bg-card divide-border/70 grid grid-cols-1 divide-y overflow-hidden rounded-xl border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+          >
+            {/* CPU */}
+            <div className="border-border/70 flex flex-col justify-between gap-2 p-3.5 sm:border-r sm:border-b lg:border-r-0 lg:border-b-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                  <Cpu aria-hidden className="size-3.5" />
+                  <Trans>CPU</Trans>
                 </span>
-              ) : null}
-              {stats.uptimeSecs != null ? (
-                <span>
-                  <Trans>运行 {formatUptimeValue}</Trans>
+                <span
+                  className={cn(
+                    "font-mono text-lg leading-none font-semibold tabular-nums",
+                    ready
+                      ? usageToneClass(stats.cpu.used)
+                      : "text-muted-foreground",
+                  )}
+                >
+                  {ready ? pct(stats.cpu.used) : "—"}
                 </span>
-              ) : null}
-              {stats.load ? (
-                <span>
+              </div>
+              <div className="bg-muted flex h-1.5 w-full overflow-hidden rounded-full">
+                <span
+                  className="h-full bg-(--viz-1) transition-[width] duration-300 motion-reduce:transition-none"
+                  style={{ width: `${Math.min(100, stats.cpu.user)}%` }}
+                />
+                <span
+                  className="h-full bg-(--viz-2) transition-[width] duration-300 motion-reduce:transition-none"
+                  style={{ width: `${Math.min(100, stats.cpu.system)}%` }}
+                />
+              </div>
+              <p className="text-muted-foreground truncate text-[11px] tabular-nums">
+                {ready ? (
                   <Trans>
-                    负载 {toFixedValue} / {toFixedValue2} / {toFixedValue3}
+                    用户 {cpuUserPct} · 系统 {cpuSysPct}
                   </Trans>
-                </span>
-              ) : null}
+                ) : (
+                  <Trans>等待监控数据</Trans>
+                )}
+              </p>
             </div>
-          ) : null}
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <TimeSeriesCard
-              title={<Trans>CPU</Trans>}
-              icon={<Cpu className="text-muted-foreground size-4" />}
-              headline={ready ? pct(stats.cpu.used) : "—"}
-              subline={
-                ready ? (
-                  <Trans>
-                    用户 {pctValue} · 系统 {pctValue2} · 空闲 {pctValue3}
-                  </Trans>
-                ) : null
-              }
-              series={[
-                {
-                  key: "cpu",
-                  colorVar: "--viz-1",
-                },
-              ]}
-              points={history}
-              unit="percent"
-            />
-            <TimeSeriesCard
-              title={<Trans>内存</Trans>}
-              icon={<MemoryStick className="text-muted-foreground size-4" />}
-              headline={ready ? pct(memPct) : "—"}
-              subline={
-                ready && stats.memory.total > 0 ? (
+            {/* 内存 */}
+            <div className="border-border/70 flex flex-col justify-between gap-2 p-3.5 sm:border-b lg:border-b-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                  <MemoryStick aria-hidden className="size-3.5" />
+                  <Trans>内存</Trans>
+                </span>
+                <span
+                  className={cn(
+                    "font-mono text-lg leading-none font-semibold tabular-nums",
+                    ready ? usageToneClass(memPct) : "text-muted-foreground",
+                  )}
+                >
+                  {ready ? pct(memPct) : "—"}
+                </span>
+              </div>
+              <div className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
+                <span
+                  className="block h-full rounded-full bg-(--viz-3) transition-[width] duration-300 motion-reduce:transition-none"
+                  style={{ width: `${Math.min(100, memPct)}%` }}
+                />
+              </div>
+              <p className="text-muted-foreground truncate text-[11px] tabular-nums">
+                {ready && stats.memory.total > 0 ? (
                   <>
                     {formatBytes(stats.memory.used)} /{" "}
                     {formatBytes(stats.memory.total)}
@@ -264,74 +337,212 @@ export default function SystemMonitorPanel({ session }: Props) {
                       <>
                         {" · "}
                         <Trans>
-                          交换 {formatBytesValue} / {formatBytesValue2}
+                          交换 {swapUsed} / {swapTotal}
                         </Trans>
                       </>
                     ) : null}
                   </>
-                ) : null
-              }
-              series={[
-                {
-                  key: "mem",
-                  colorVar: "--viz-3",
-                },
-              ]}
-              points={history}
-              unit="percent"
-            />
-            <TimeSeriesCard
-              title={<Trans>网络</Trans>}
-              icon={<Network className="text-muted-foreground size-4" />}
-              series={[
-                {
-                  key: "rx",
-                  colorVar: "--viz-1",
-                  label: <Trans>下载</Trans>,
-                  current: last ? `${formatBytes(last.rx)}/s` : undefined,
-                },
-                {
-                  key: "tx",
-                  colorVar: "--viz-2",
-                  label: <Trans>上传</Trans>,
-                  current: last ? `${formatBytes(last.tx)}/s` : undefined,
-                },
-              ]}
-              points={history}
-              unit="rate"
-            />
-            <TimeSeriesCard
-              title={<Trans>磁盘 I/O</Trans>}
-              icon={<Activity className="text-muted-foreground size-4" />}
-              series={[
-                {
-                  key: "read",
-                  colorVar: "--viz-1",
-                  label: <Trans>读取</Trans>,
-                  current: last ? `${formatBytes(last.read)}/s` : undefined,
-                },
-                {
-                  key: "write",
-                  colorVar: "--viz-2",
-                  label: <Trans>写入</Trans>,
-                  current: last ? `${formatBytes(last.write)}/s` : undefined,
-                },
-              ]}
-              points={history}
-              unit="rate"
-            />
+                ) : (
+                  "—"
+                )}
+              </p>
+            </div>
+
+            {/* 网络速率 */}
+            <div className="border-border/70 flex flex-col justify-between gap-2 p-3.5 sm:border-r lg:border-r-0">
+              <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                <Network aria-hidden className="size-3.5" />
+                <Trans>网络</Trans>
+              </span>
+              <div className="flex flex-col gap-1 font-mono text-xs tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground inline-flex items-center gap-1 text-[11px]">
+                    <ArrowDown aria-hidden className="size-3 text-(--viz-1)" />
+                    <Trans>下载</Trans>
+                  </span>
+                  <span className="text-foreground font-semibold">
+                    {last ? `${formatBytes(last.rx)}/s` : "—"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground inline-flex items-center gap-1 text-[11px]">
+                    <ArrowUp aria-hidden className="size-3 text-(--viz-2)" />
+                    <Trans>上传</Trans>
+                  </span>
+                  <span className="text-foreground font-semibold">
+                    {last ? `${formatBytes(last.tx)}/s` : "—"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 磁盘 I/O */}
+            <div className="flex flex-col justify-between gap-2 p-3.5">
+              <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+                <Activity aria-hidden className="size-3.5" />
+                <Trans>磁盘 I/O</Trans>
+              </span>
+              <div className="flex flex-col gap-1 font-mono text-xs tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground inline-flex items-center gap-1.5 text-[11px]">
+                    <span
+                      aria-hidden
+                      className="size-2 rounded-full bg-(--viz-1)"
+                    />
+                    <Trans>读取</Trans>
+                  </span>
+                  <span className="text-foreground font-semibold">
+                    {last ? `${formatBytes(last.read)}/s` : "—"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground inline-flex items-center gap-1.5 text-[11px]">
+                    <span
+                      aria-hidden
+                      className="size-2 rounded-full bg-(--viz-2)"
+                    />
+                    <Trans>写入</Trans>
+                  </span>
+                  <span className="text-foreground font-semibold">
+                    {last ? `${formatBytes(last.write)}/s` : "—"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 趋势图表区：支持切换「全部 / 计算 / 吞吐」聚焦查看。 */}
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-muted-foreground text-xs font-medium tracking-wide">
+                <Trans>实时趋势</Trans>
+              </h2>
+              <div className="flex items-center gap-1">
+                {(
+                  [
+                    { id: "all", label: <Trans>全部</Trans> },
+                    { id: "compute", label: <Trans>计算</Trans> },
+                    { id: "io", label: <Trans>吞吐</Trans> },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setChartFocus(item.id)}
+                    className={cn(
+                      "cursor-pointer rounded-md px-2 py-0.5 text-xs transition-colors",
+                      chartFocus === item.id
+                        ? "bg-accent-soft text-primary font-medium"
+                        : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {showCompute ? (
+                <>
+                  <TimeSeriesCard
+                    title={<Trans>CPU</Trans>}
+                    icon={<Cpu className="text-muted-foreground size-3.5" />}
+                    current={ready ? pct(stats.cpu.used) : "—"}
+                    series={[
+                      {
+                        key: "cpu",
+                        colorVar: "--viz-1",
+                        label: <Trans>CPU</Trans>,
+                      },
+                    ]}
+                    points={history}
+                    unit="percent"
+                    tall={tallCharts}
+                  />
+                  <TimeSeriesCard
+                    title={<Trans>内存</Trans>}
+                    icon={
+                      <MemoryStick className="text-muted-foreground size-3.5" />
+                    }
+                    current={ready ? pct(memPct) : "—"}
+                    series={[
+                      {
+                        key: "mem",
+                        colorVar: "--viz-3",
+                        label: <Trans>内存</Trans>,
+                      },
+                    ]}
+                    points={history}
+                    unit="percent"
+                    tall={tallCharts}
+                  />
+                </>
+              ) : null}
+              {showIo ? (
+                <>
+                  <TimeSeriesCard
+                    title={<Trans>网络</Trans>}
+                    icon={
+                      <Network className="text-muted-foreground size-3.5" />
+                    }
+                    series={[
+                      {
+                        key: "rx",
+                        colorVar: "--viz-1",
+                        label: <Trans>下载</Trans>,
+                        current: last ? `${formatBytes(last.rx)}/s` : undefined,
+                      },
+                      {
+                        key: "tx",
+                        colorVar: "--viz-2",
+                        label: <Trans>上传</Trans>,
+                        current: last ? `${formatBytes(last.tx)}/s` : undefined,
+                      },
+                    ]}
+                    points={history}
+                    unit="rate"
+                    tall={tallCharts}
+                  />
+                  <TimeSeriesCard
+                    title={<Trans>磁盘 I/O</Trans>}
+                    icon={
+                      <Activity className="text-muted-foreground size-3.5" />
+                    }
+                    series={[
+                      {
+                        key: "read",
+                        colorVar: "--viz-1",
+                        label: <Trans>读取</Trans>,
+                        current: last
+                          ? `${formatBytes(last.read)}/s`
+                          : undefined,
+                      },
+                      {
+                        key: "write",
+                        colorVar: "--viz-2",
+                        label: <Trans>写入</Trans>,
+                        current: last
+                          ? `${formatBytes(last.write)}/s`
+                          : undefined,
+                      },
+                    ]}
+                    points={history}
+                    unit="rate"
+                    tall={tallCharts}
+                  />
+                </>
+              ) : null}
+            </div>
           </div>
 
+          {/* 宽屏双栏：左磁盘挂载、右可排序可筛选的 Top 进程表。 */}
           {ready ? (
-            <>
+            <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
               <DisksSection disks={stats.disks} />
               <ProcessesSection processes={stats.topProcesses} />
-            </>
-          ) : (
-            <p role="status" className="text-muted-foreground text-sm">
-              <Trans>等待监控数据</Trans>
-            </p>
-          )}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

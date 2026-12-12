@@ -118,11 +118,11 @@ msgstr "{count} songs"
 msgid "{count} 首歌曲 · {totalSize}"
 msgstr "{count} songs · {totalSize}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:209
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:161
 msgid "{cpuCoreCount, plural, one {# 核} other {# 核}}"
 msgstr "{cpuCoreCount, plural, one {# core} other {# cores}}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:347
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:555
 msgid "{days, plural, one {# 天 {hours} 小时} other {# 天 {hours} 小时}}"
 msgstr "{days, plural, one {# day {hours} hr} other {# days {hours} hr}}"
 
@@ -135,7 +135,7 @@ msgstr "Consecutive fouls by {decisionSeat}: two. Another consecutive foul will 
 msgid "{deviceCount, plural, one {# 设备} other {# 设备}}"
 msgstr "{deviceCount, plural, one {# device} other {# devices}}"
 
-#: src/features/transfers/TransferDock.tsx:201
+#: src/features/transfers/TransferDock.tsx:202
 msgid "{failed} 个失败"
 msgstr "{failed} failed"
 
@@ -154,7 +154,7 @@ msgstr "{formattedBytes} · {count} songs"
 msgid "{foulCount, plural, one {犯规 # 次} other {犯规 # 次}}"
 msgstr "{foulCount, plural, one {# foul} other {# fouls}}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:360
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:568
 msgid "{hours, plural, one {# 小时 {minutes} 分钟} other {# 小时 {minutes} 分钟}}"
 msgstr "{hours, plural, one {# hour {minutes} min} other {# hours {minutes} min}}"
 
@@ -179,7 +179,7 @@ msgstr "Ball {id}, potted"
 msgid "{id} 号球，未进球"
 msgstr "Ball {id}, remaining"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:129
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:134
 msgid "{importedKeyCount, plural, one {已导入 # 个密钥} other {已导入 # 个密钥}}"
 msgstr "{importedKeyCount, plural, one {# key imported} other {# keys imported}}"
 
@@ -203,7 +203,7 @@ msgstr "{minutes, plural, one {# min {remainingSeconds} sec} other {# min {remai
 msgid "{minutes, plural, one {# 分} other {# 分}}"
 msgstr "{minutes, plural, one {# min} other {# min}}"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:372
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:580
 msgid "{minutes, plural, one {# 分钟} other {# 分钟}}"
 msgstr "{minutes, plural, one {# minute} other {# minutes}}"
 
@@ -430,7 +430,7 @@ msgstr "{remainingBallCount, plural, one {# ball remaining} other {# balls remai
 msgid "{rounded, plural, one {# 秒} other {# 秒}}"
 msgstr "{rounded, plural, one {# second} other {# seconds}}"
 
-#: src/features/transfers/TransferDock.tsx:199
+#: src/features/transfers/TransferDock.tsx:200
 msgid "{running} 个传输中"
 msgstr "{running} transferring"
 
@@ -444,7 +444,7 @@ msgid "{seatNameValue} 获胜"
 msgstr "{seatNameValue} wins"
 
 #. Refresh interval duration in seconds
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:74
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:82
 msgid "{seconds, plural, one {# 秒} other {# 秒}}"
 msgstr "{seconds, plural, one {# second} other {# seconds}}"
 
@@ -511,7 +511,7 @@ msgstr "{square}, {description}, legal destination"
 msgid "{statusLanguage} 格式有效"
 msgstr "Valid {statusLanguage}"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:143
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:159
 msgid "{target} · 主目录 {home} · 耗时 {latency} 毫秒"
 msgstr "{target} · Home {home} · took {latency} ms"
 
@@ -776,8 +776,10 @@ msgstr "Bilibili declined the request. The song may be unavailable or requests a
 msgid "Chat Completions"
 msgstr "Chat Completions"
 
-#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:167
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:235
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:382
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:274
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:446
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:453
 msgid "CPU"
 msgstr "CPU"
 
@@ -839,7 +841,7 @@ msgstr "Invalid MCP port, authorization name, or module permissions."
 msgid "MP4 · MOV · M4V，文件不会上传"
 msgstr "MP4 · MOV · M4V — files stay on device"
 
-#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:161
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:371
 msgid "PID"
 msgstr "PID"
 
@@ -868,11 +870,15 @@ msgstr "rsync transfer bridge failed. Please try again."
 msgid "rsync 传输桥接超时，请重试"
 msgstr "rsync transfer bridge timed out. Please try again."
 
-#: src/app/platform/without-rsync.tsx:31
+#: src/app/platform/without-rsync.tsx:42
 msgid "rsync 当前平台不可用"
 msgstr "rsync is unavailable on this platform"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:106
+#: src/app/platform/without-rsync.tsx:63
+#: src/app/platform/without-rsync.tsx:64
+#: src/features/ssh-sftp/rsync/integration.tsx:197
+#: src/features/ssh-sftp/rsync/integration.tsx:198
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:154
 msgid "rsync 暂不可用"
 msgstr "rsync is unavailable"
 
@@ -885,7 +891,7 @@ msgstr "SFTP session"
 msgid "SFTP 写入长时间没有进展，请重试"
 msgstr "The SFTP write stalled. Please try again."
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:197
+#: src/features/ssh-sftp/SshSftpTool.tsx:254
 msgid "SSH / SFTP"
 msgstr "SSH / SFTP"
 
@@ -906,7 +912,7 @@ msgstr "SSH session"
 msgid "SSH 会话不存在，请重新连接"
 msgstr "The SSH session no longer exists. Please reconnect."
 
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:120
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:173
 msgid "SSH 会话已断开"
 msgstr "SSH session disconnected"
 
@@ -923,6 +929,7 @@ msgstr "The SSH terminal has not been opened"
 msgid "SSH 终端已关闭"
 msgstr "The SSH terminal is closed"
 
+#: src/features/home/HomePage.tsx:187
 #: src/lib/errors/messages.ts:281
 msgid "SSH 连接"
 msgstr "SSH connection"
@@ -935,7 +942,7 @@ msgstr "The SSH connection or transfer timed out. Check your network and try aga
 msgid "Tauri 版本"
 msgstr "Tauri version"
 
-#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:153
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:334
 msgid "Top 进程"
 msgstr "Top Processes"
 
@@ -996,8 +1003,10 @@ msgstr "Previous month"
 
 #. 传输图标的无障碍名称，表示上传方向
 #: src/features/lan-transfer/LanTransferActivity.tsx:29
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:296
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:267
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:367
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:496
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:294
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:295
 #: src/features/transfers/TransferStatusIcon.tsx:13
 msgid "上传"
 msgstr "Upload"
@@ -1020,14 +1029,15 @@ msgstr "Uploading archive"
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:63
 #: src/features/logs/log-labels.ts:102
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:276
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:330
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:304
 msgid "上传文件"
 msgstr "Upload File"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:64
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:425
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:280
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:463
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:308
 msgid "上传文件夹"
 msgstr "Upload Folder"
 
@@ -1035,6 +1045,10 @@ msgstr "Upload Folder"
 #: src/features/transfers/transfer-phase.ts:15
 msgid "上传文件夹中"
 msgstr "Uploading folder"
+
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:309
+msgid "上传文件或新建文件夹"
+msgstr "Upload files or create a new folder"
 
 #: src/lib/errors/messages.ts:101
 msgid "上传文件的相对路径无效"
@@ -1079,8 +1093,9 @@ msgstr "The upstream file list was truncated because it is too large. It cannot 
 msgid "上移"
 msgstr "Move up"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:164
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:89
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:152
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:123
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:124
 msgid "上级目录"
 msgstr "Parent Directory"
 
@@ -1129,8 +1144,11 @@ msgstr "Move down"
 #: src/features/media-compress/components/CompressResultCard.tsx:81
 #: src/features/music/TrackActions.tsx:180
 #: src/features/music/use-music-batch.tsx:319
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:290
-#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:75
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:358
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:490
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:97
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:167
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:168
 #: src/features/transfers/TransferStatusIcon.tsx:17
 #: src/features/translation/ModelManager.tsx:135
 msgid "下载"
@@ -1167,7 +1185,7 @@ msgstr "Downloaded files"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:65
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:438
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:476
 msgid "下载文件夹"
 msgstr "Download Folder"
 
@@ -1195,7 +1213,7 @@ msgstr "Download progress"
 msgid "下面 D"
 msgstr "Down D"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:413
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:464
 msgid "不会保存，仅在测试连接时使用"
 msgstr "Not saved; used only for the connection test"
 
@@ -1283,7 +1301,7 @@ msgstr "The two names cannot be the same."
 msgid "两次输入的密码不一致"
 msgstr "Passwords do not match"
 
-#: src/features/home/HomePage.tsx:87
+#: src/features/home/HomePage.tsx:106
 #: src/features/navigation/NavigationRail.desktop.tsx:82
 msgid "个人空间"
 msgstr "Personal"
@@ -1358,7 +1376,6 @@ msgstr "The main database and key files are managed inside their own modules."
 
 #: src/features/export/sections.tsx:39
 #: src/features/logs/use-activity-logs.ts:44
-#: src/features/ssh-sftp/components/Sidebar.tsx:250
 #: src/lib/errors/messages.ts:302
 msgid "主机"
 msgstr "Hosts"
@@ -1371,7 +1388,8 @@ msgstr "Host"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:135
-#: src/features/ssh-sftp/SshSftpTool.tsx:322
+#: src/features/ssh-sftp/components/Sidebar.tsx:151
+#: src/features/ssh-sftp/SshSftpTool.tsx:409
 msgid "主机列表"
 msgstr "Host list"
 
@@ -1379,13 +1397,14 @@ msgstr "Host list"
 msgid "主机和密钥"
 msgstr "Hosts and keys"
 
-#: src/features/ssh-sftp/components/hosts/HostRow.tsx:70
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:161
 msgid "主机操作"
 msgstr "Host actions"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:155
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:99
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:143
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:134
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:135
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:174
 msgid "主目录"
 msgstr "Home Directory"
 
@@ -1455,9 +1474,9 @@ msgstr "Combat"
 msgid "交战只公开进攻方存活、防守方存活或同归于尽，不直接揭示存活敌子的身份。司令阵亡后己方军旗位置公开，终局后才公开剩余身份。"
 msgstr "Combat reveals only whether the attacker survives, the defender survives, or both are removed. A surviving enemy piece keeps its identity hidden. When a Commander is removed, that side’s flag is revealed. All remaining identities are revealed only when the game ends."
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:266
-msgid "交换 {formatBytesValue} / {formatBytesValue2}"
-msgstr "Swapped {formatBytesValue} / {formatBytesValue2}"
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:336
+msgid "交换 {swapUsed} / {swapTotal}"
+msgstr "Swap {swapUsed} / {swapTotal}"
 
 #: src/features/updater/use-updater-label.ts:70
 msgid "交给系统安装器，请先保存工作"
@@ -1556,7 +1575,7 @@ msgstr "Download “{name}” from the remote"
 msgid "代码块"
 msgstr "Code block"
 
-#: src/features/activity/ActivityCenter.tsx:50
+#: src/features/activity/ActivityCenter.tsx:59
 msgid "任务"
 msgstr "Tasks"
 
@@ -1565,11 +1584,11 @@ msgid "任务会立即停止，之后需要重新发起。"
 msgstr "The task stops immediately and must be restarted afterward."
 
 #. 活动任务工具栏的状态筛选与清除菜单
-#: src/features/activity/TransferActivityToolbar.tsx:103
+#: src/features/activity/TransferActivityToolbar.tsx:102
 msgid "任务操作"
 msgstr "Task actions"
 
-#: src/features/activity/TransferActivity.tsx:38
+#: src/features/activity/TransferActivity.tsx:39
 msgid "任务进度同步暂不可用"
 msgstr "Task progress sync is unavailable"
 
@@ -1674,7 +1693,7 @@ msgid "传输进行中，暂不可修改。"
 msgstr "A transfer is in progress and cannot be changed right now."
 
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:123
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:75
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:92
 msgid "位置"
 msgstr "Location"
 
@@ -1768,6 +1787,10 @@ msgstr "Undo used"
 msgid "例如：GitHub / 公司邮箱"
 msgstr "e.g. GitHub / Work Email"
 
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:209
+msgid "例如：生产环境 API"
+msgstr "e.g. Production API"
+
 #: src/features/mcp/McpHelpDialog.tsx:26
 msgid "供可信的本机客户端调用应用模块。"
 msgstr "Let trusted local clients access application modules."
@@ -1779,7 +1802,7 @@ msgstr "Always contact the lowest-numbered ball first; pot the 9 legally to win.
 #: src/features/ai-configuration/AiEditorDialog.tsx:342
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:424
 #: src/features/poetry/components/PoetryTranslationSection.tsx:360
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:478
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:564
 #: src/features/todo/TodoItemDialog.tsx:338
 #: src/features/vault/VaultInlineEditor.tsx:166
 msgid "保存"
@@ -1795,7 +1818,7 @@ msgstr "Save AI API key"
 msgid "保存 AI 模型"
 msgstr "Save AI model"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:478
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:564
 msgid "保存中…"
 msgstr "Saving..."
 
@@ -1881,7 +1904,7 @@ msgstr "Change client permissions?"
 msgid "修改日期"
 msgstr "Modified Date"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:81
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:112
 msgid "修改时间"
 msgstr "Modified Time"
 
@@ -1971,8 +1994,11 @@ msgid "允许"
 msgstr "Allow"
 
 #. 日志详情菜单，按需显示操作ID和统计
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:149
-#: src/features/logs/HistoryLogDetailView.tsx:87
+#. 日志详情菜单，按需显示操作ID和统计
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:148
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:268
+#: src/features/logs/HistoryLogDetailView.tsx:91
+#: src/features/logs/HistoryLogDetailView.tsx:190
 msgid "元信息"
 msgstr "Metadata"
 
@@ -2057,6 +2083,8 @@ msgstr "Select all"
 #: src/features/formatter/use-formatter.ts:59
 #: src/features/poetry/components/SearchBar.tsx:39
 #: src/features/poetry/LibraryPage.tsx:209
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:420
+#: src/features/ssh-sftp/components/Sidebar.tsx:210
 #: src/features/vault/VaultTool.tsx:190
 msgid "全部"
 msgstr "All"
@@ -2066,7 +2094,11 @@ msgstr "All"
 msgid "全部 agent"
 msgstr "All agents"
 
-#: src/features/transfers/TransferDock.tsx:215
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:113
+msgid "全部主机"
+msgstr "All hosts"
+
+#: src/features/transfers/TransferDock.tsx:216
 msgid "全部任务"
 msgstr "All tasks"
 
@@ -2095,7 +2127,7 @@ msgstr "All collections are installed."
 msgid "全部日期"
 msgstr "All dates"
 
-#: src/features/logs/LogFilters.tsx:107
+#: src/features/logs/LogFilters.tsx:119
 msgid "全部时间"
 msgstr "All Time"
 
@@ -2103,7 +2135,7 @@ msgstr "All Time"
 msgid "全部替换"
 msgstr "Replace all"
 
-#: src/features/logs/LogFilters.tsx:95
+#: src/features/logs/LogFilters.tsx:107
 msgid "全部来源"
 msgstr "All Sources"
 
@@ -2115,7 +2147,7 @@ msgstr "All modules"
 msgid "全部游戏"
 msgstr "All games"
 
-#: src/features/logs/LogFilters.tsx:101
+#: src/features/logs/LogFilters.tsx:113
 msgid "全部结果"
 msgstr "All Results"
 
@@ -2138,6 +2170,10 @@ msgstr "Six-red snooker uses the five-miss rule and ten-red follows the fifteen-
 #: src/features/poetry/components/TranslationPackManager.tsx:44
 msgid "共 {count} 条译文"
 msgstr "{count} translations"
+
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:435
+msgid "共 {totalCount} 项"
+msgstr "{totalCount} items"
 
 #: src/features/agent-sessions/SessionResults.tsx:143
 msgid "共享存储无法独立计量"
@@ -2179,18 +2215,20 @@ msgid "关于与本地数据"
 msgstr "About and local data"
 
 #. 日志元信息中关联传输任务的标识
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:248
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:289
 msgid "关联 ID"
 msgstr "Correlation ID"
 
 #. Dismiss a completed transfer notification
+#: src/app/platform/without-rsync.tsx:49
+#: src/app/platform/without-rsync.tsx:50
 #: src/components/ui/dialog-layout.tsx:62
 #: src/components/ui/dialog.tsx:115
 #: src/components/ui/dialog.tsx:162
 #: src/components/ui/sheet.tsx:91
 #: src/features/games/engine/GameRestoreDialog.tsx:100
-#: src/features/ssh-sftp/components/Sidebar.tsx:259
-#: src/features/ssh-sftp/components/Sidebar.tsx:273
+#: src/features/ssh-sftp/components/Sidebar.tsx:173
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:205
 #: src/features/todo/TodoDetailsDialog.tsx:121
 #: src/features/transfers/TransferControls.tsx:45
 #: src/features/translation/selection/SelectionPanel.tsx:387
@@ -2205,10 +2243,14 @@ msgid "关闭"
 msgstr "Close"
 
 #. Option that turns automatic monitor refresh off
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:151
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:208
 msgctxt "state"
 msgid "关闭"
 msgstr "Off"
+
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:202
+msgid "关闭其他连接"
+msgstr "Close other connections"
 
 #: src/features/media-compress/video/VideoCompressPanel.tsx:219
 msgid "关闭可进一步减小体积"
@@ -2241,9 +2283,9 @@ msgstr "Full-text search is slower while this is off."
 msgid "关闭编辑草稿"
 msgstr "Close editing draft"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:94
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:149
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:173
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:108
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:170
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:194
 msgid "关闭连接"
 msgstr "Close connection"
 
@@ -2263,7 +2305,7 @@ msgstr "Pawn promotion"
 msgid "其他游戏"
 msgstr "Other games"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:133
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:170
 msgid "其他用户"
 msgstr "Others"
 
@@ -2272,8 +2314,10 @@ msgstr "Others"
 msgid "其他结束原因"
 msgstr "Other ending"
 
-#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:170
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:255
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:389
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:311
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:461
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:470
 msgid "内存"
 msgstr "Memory"
 
@@ -2285,7 +2329,7 @@ msgstr "Content is not a valid {languageLabel}"
 msgid "内容不是有效的转义字符串"
 msgstr "Content is not a valid escaped string"
 
-#: src/features/home/HomePage.tsx:88
+#: src/features/home/HomePage.tsx:107
 #: src/features/navigation/NavigationRail.desktop.tsx:83
 msgid "内容与休闲"
 msgstr "Media & Leisure"
@@ -2337,7 +2381,9 @@ msgid "最小边长"
 msgstr "Shortest side"
 
 #. 跳到运行期日志列表顶部并恢复跟随
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:75
+#. 跳到运行期日志列表顶部并恢复跟随
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:76
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:80
 msgid "最新"
 msgstr "Latest"
 
@@ -2376,12 +2422,13 @@ msgstr "Highest break {highestBreak}"
 #. MCP 全部模块的新建和编辑权限，不包含删除，复选框与授权表头共用
 #: src/features/mcp/McpCredentialEditor.tsx:69
 #: src/features/mcp/McpCredentialsTable.tsx:91
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:316
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:114
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:401
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:521
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:152
 msgid "写入"
 msgstr "Write"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:116
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:154
 msgid "写入、执行"
 msgstr "Write and execute"
 
@@ -2445,7 +2492,7 @@ msgstr "This credential is shown only once. After closing, you can only generate
 
 #: src/features/connection-diagnostics/execution-log-stream.ts:33
 #: src/features/connection-diagnostics/execution-log-stream.ts:63
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:179
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:181
 msgid "凭据已脱敏"
 msgstr "Credentials redacted"
 
@@ -2489,6 +2536,10 @@ msgstr "Switch to Light Mode"
 msgid "切换为深色外观"
 msgstr "Switch to Dark Mode"
 
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:97
+msgid "切换到连接"
+msgstr "Switch to connection"
+
 #: src/features/games/magic-cube/MagicCubeGame.tsx:487
 msgid "切换魔方阶数？"
 msgstr "Change cube size?"
@@ -2515,7 +2566,7 @@ msgstr "Repeat all"
 msgid "刚刚"
 msgstr "Just now"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:407
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:445
 msgid "创建"
 msgstr "Create"
 
@@ -2534,7 +2585,7 @@ msgstr "Create or join a room"
 msgid "创建房间"
 msgstr "Create Room"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:78
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:107
 #: src/features/todo/TodoTimestamps.tsx:38
 msgid "创建时间"
 msgstr "Created Time"
@@ -2567,14 +2618,15 @@ msgstr "Creating folders"
 #: src/features/poetry/components/PoetryLocalManagement.tsx:125
 #: src/features/poetry/components/PoetryTranslationSection.tsx:382
 #: src/features/settings/TransferSetting.tsx:57
-#: src/features/ssh-sftp/components/hosts/HostRow.tsx:91
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:166
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:291
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:197
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:231
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:180
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:323
 #: src/features/ssh-sftp/components/sftp/DeleteConfirmDialog.tsx:48
-#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:83
-#: src/features/ssh-sftp/components/Sidebar.tsx:425
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:106
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:75
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:134
+#: src/features/ssh-sftp/SshSftpTool.tsx:470
 #: src/features/todo/TodoTool.tsx:435
 #: src/features/transfers/TransferStatusIcon.tsx:22
 #: src/features/translation/TranslationHistory.tsx:328
@@ -2622,7 +2674,7 @@ msgstr "Delete download"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:40
-#: src/features/ssh-sftp/components/Sidebar.tsx:414
+#: src/features/ssh-sftp/SshSftpTool.tsx:459
 msgid "删除主机"
 msgstr "Delete Host"
 
@@ -2653,7 +2705,7 @@ msgstr "Deletion cannot be undone. Choose a replacement from the same address wh
 msgid "删除密码条目"
 msgstr "Delete password entry"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:273
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:305
 msgid "删除密钥"
 msgstr "Delete Key"
 
@@ -2661,7 +2713,7 @@ msgstr "Delete Key"
 msgid "删除密钥？"
 msgstr "Delete key?"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:276
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:308
 msgid "删除密钥“{pendingLabel}”？使用该密钥的主机将无法连接，需重新导入。"
 msgstr "Delete key “{pendingLabel}”? Hosts using this key will no longer connect and the key must be imported again."
 
@@ -2757,16 +2809,18 @@ msgstr "Delete this account?"
 msgid "删除这条翻译？"
 msgstr "Delete this translation?"
 
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:88
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:92
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:93
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:44
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:45
 #: src/features/lan-transfer/LanHeaderActions.tsx:45
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:120
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:121
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:122
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:123
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:173
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:108
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:220
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:221
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:161
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:144
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:145
 msgid "刷新"
 msgstr "Refresh"
 
@@ -2799,8 +2853,7 @@ msgstr "Refresh status"
 msgid "刷新记录"
 msgstr "Refresh history"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:134
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:144
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:199
 msgid "刷新间隔"
 msgstr "Refresh interval"
 
@@ -2895,17 +2948,19 @@ msgstr "Encode / Decode"
 msgid "加载中"
 msgstr "Loading"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:237
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:239
 #: src/features/poetry/components/CollectionManagement.tsx:132
 #: src/features/poetry/components/PoemList.tsx:141
 #: src/features/poetry/components/PoetryLocalManagement.tsx:74
 #: src/features/poetry/components/PoetryTranslationSection.tsx:189
 #: src/features/preview/PreviewScreen.tsx:79
 #: src/features/preview/PreviewSurface.tsx:139
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:224
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:295
-#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:318
-#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:323
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:46
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:215
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:291
+#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:334
+#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:339
+#: src/features/ssh-sftp/components/Sidebar.tsx:247
 #: src/features/translation/TranslationHistory.tsx:211
 #: src/features/translation/TranslationHistory.tsx:280
 #: src/features/translation/TranslationSettings.tsx:126
@@ -2945,7 +3000,7 @@ msgstr "hex"
 msgid "十红球变体"
 msgstr "Ten-red variant"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:143
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:189
 msgid "升序"
 msgstr "Ascending"
 
@@ -2990,7 +3045,9 @@ msgid "卸载合集"
 msgstr "Uninstall collection"
 
 #. 日志详情中已持久保存的业务信息或错误
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:225
+#. 日志详情中已持久保存的业务信息或错误
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:251
+#: src/features/logs/HistoryLogDetailView.tsx:146
 msgid "历史摘要"
 msgstr "Saved summary"
 
@@ -3065,7 +3122,7 @@ msgstr "Original {metaWidth} × {metaHeight} px"
 msgid "原图预览"
 msgstr "Original preview"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:144
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:179
 msgid "原始值"
 msgstr "Raw value"
 
@@ -3188,11 +3245,11 @@ msgstr "Send request"
 
 #. Stop this transfer and discard its temporary progress
 #: src/components/ui/prompt-dialog.tsx:123
-#: src/features/about/DataManagementDialogs.tsx:92
+#: src/features/about/DataManagementDialogs.tsx:94
 #: src/features/activity/TransferActivityToolbar.tsx:156
 #: src/features/ai-configuration/AiDeleteDialog.tsx:123
 #: src/features/ai-configuration/AiEditorDialog.tsx:335
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:177
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:182
 #: src/features/export/BackupPage.tsx:201
 #: src/features/games/billiards/BilliardsConcedeDialog.tsx:48
 #: src/features/games/engine/BoardGameHeader.tsx:138
@@ -3219,15 +3276,15 @@ msgstr "Send request"
 #: src/features/poetry/components/PoetryTranslationSection.tsx:409
 #: src/features/poetry/LibraryManagePage.tsx:105
 #: src/features/settings/MusicCacheSetting.tsx:163
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:470
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:555
 #: src/features/ssh-sftp/components/hosts/PassphrasePrompt.tsx:91
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:281
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:313
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:211
 #: src/features/ssh-sftp/components/sftp/DeleteConfirmDialog.tsx:45
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:142
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:262
-#: src/features/ssh-sftp/components/Sidebar.tsx:422
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:249
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:215
+#: src/features/ssh-sftp/SshSftpTool.tsx:467
 #: src/features/todo/TodoItemDialog.tsx:96
 #: src/features/todo/TodoItemDialog.tsx:327
 #: src/features/todo/TodoTool.tsx:428
@@ -3266,7 +3323,7 @@ msgstr "Cancel download ({downloadPercent}%)"
 #: src/features/lan-transfer/LanTransferActivity.tsx:182
 #: src/features/lan-transfer/LanTransferActivity.tsx:191
 #: src/features/logs/log-labels.ts:66
-#: src/features/transfers/TransferControls.tsx:161
+#: src/features/transfers/TransferControls.tsx:162
 msgid "取消传输"
 msgstr "Cancel transfer"
 
@@ -3345,7 +3402,7 @@ msgstr "Cancel connection"
 msgid "取消静音"
 msgstr "Unmute"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:160
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:170
 msgid "口令保护"
 msgstr "Passphrase Protected"
 
@@ -3384,13 +3441,13 @@ msgstr "A draw can be claimed"
 msgid "可以直接转动复原魔方练习，也可以点击「打乱」开始挑战。首次有效转层后开始计时，每次转层记一步，180° 也记一步。切页、后台或打开帮助时暂停计时，这是练习用时，不是比赛计时。"
 msgstr "Practice freely on a solved cube, or select Scramble to start a challenge. Timing begins with your first turn. Each turn counts as one move, including a 180° turn. Timing pauses when you leave the page, put the app in the background, or open help. This measures practice time, not competition time."
 
-#: src/features/home/HomePage.tsx:156
+#: src/features/home/HomePage.tsx:212
 msgid "可在功能入口设置中重新开启需要的模块。"
 msgstr "Re-enable modules anytime in Feature Entries settings."
 
-#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:101
-msgid "可用 {formatBytesValue}"
-msgstr "Available {formatBytesValue}"
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:142
+msgid "可用 {availableText}"
+msgstr "{availableText} free"
 
 #: src/features/mcp/McpToolsTable.tsx:44
 msgid "可用工具"
@@ -3567,9 +3624,9 @@ msgstr "Devices on the same subnet"
 #: src/features/lan-transfer/LanTrustedDevices.tsx:94
 #: src/features/lan-transfer/LanTrustedDevices.tsx:95
 #: src/features/mcp/McpToolsTable.tsx:78
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:174
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:185
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:72
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:202
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:246
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:88
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:228
 msgid "名称"
 msgstr "Name"
@@ -3581,7 +3638,7 @@ msgstr "Name is required"
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:68
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:75
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:191
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:79
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:61
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:82
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:314
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:332
@@ -3625,6 +3682,10 @@ msgstr "Reveal second"
 msgid "后面 B"
 msgstr "Back B"
 
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:422
+msgid "吞吐"
+msgstr "I/O"
+
 #: src/features/settings/SettingsPage.tsx:323
 msgid "启动与系统"
 msgstr "Startup & System"
@@ -3658,17 +3719,13 @@ msgstr "Activate AI service"
 
 #. 日志元信息里的 SSH 命令字节统计
 #: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:32
-#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:173
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:395
 msgid "命令"
 msgstr "Command"
 
 #: src/features/command-palette/CommandPalette.tsx:342
 msgid "命令结果"
 msgstr "Command results"
-
-#: src/features/home/HomePage.tsx:142
-msgid "命令面板"
-msgstr "Command Palette"
 
 #: src/features/games/chess/ChessHelp.tsx:40
 #: src/features/games/chess/labels.tsx:63
@@ -3864,10 +3921,18 @@ msgstr "Image preview area"
 msgid "在上方直接输入并按回车即可快速记录"
 msgstr "Type above and press Enter to add a task quickly"
 
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:150
+msgid "在下方选择本机私钥文件导入"
+msgstr "Choose a local private key file below to import"
+
 #. 六红球特殊手中球，player 是获得摆球和击球权的决策者
 #: src/features/games/billiards/SnookerHud.tsx:184
 msgid "在全台合法位置摆放母球，由 {player} 击球。"
 msgstr "Place the cue ball anywhere legal on the table. Next shot: {player}."
+
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:101
+msgid "在左侧或下方选择主机，一键进入终端或文件管理"
+msgstr "Pick a host on the left or below to open Terminal or SFTP"
 
 #. 指向标题栏的数据管理入口
 #: src/features/poetry/LibraryPage.tsx:168
@@ -3878,11 +3943,11 @@ msgstr "Download collections on the Data Management page."
 msgid "在本机保存成功翻译的原文和译文。"
 msgstr "Save completed translations and their original text on this device."
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:87
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:127
 msgid "在本机和远端服务器上执行对应命令。"
 msgstr "Run the matching command on your local machine and the remote server."
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:89
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:129
 msgid "在本机终端执行对应命令。"
 msgstr "Run the matching command in your local terminal."
 
@@ -3911,12 +3976,12 @@ msgstr "Open in Translation"
 msgid "在访达中显示当前应用"
 msgstr "Show this app in Finder"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:90
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:130
 msgid "在远端服务器上执行对应命令。"
 msgstr "Run the matching command on the remote server."
 
 #: src/features/games/engine/online/OnlineLobby.tsx:324
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:205
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:234
 msgid "地址"
 msgstr "Address"
 
@@ -3938,6 +4003,10 @@ msgstr "Mine"
 msgctxt "棋面简称"
 msgid "地雷"
 msgstr "Mine"
+
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:86
+msgid "基本信息"
+msgstr "General"
 
 #. 文件传输模式：增量同步
 #: src/features/settings/TransferSetting.tsx:49
@@ -4055,6 +4124,11 @@ msgid "备注首图"
 msgstr "First note image"
 
 #: src/components/CopyButton.tsx:54
+#: src/features/connection-diagnostics/ExecutionLogDetails.tsx:56
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:252
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:253
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:235
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:236
 msgid "复制"
 msgstr "Copy"
 
@@ -4084,6 +4158,8 @@ msgstr "Copy image into draft"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:122
 #: src/features/lan-transfer/LanServiceCard.tsx:86
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:188
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:222
 msgid "复制地址"
 msgstr "Copy address"
 
@@ -4091,11 +4167,11 @@ msgstr "Copy address"
 msgid "复制失败"
 msgstr "Copy failed"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:98
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:141
 msgid "复制失败，请手动选择命令"
 msgstr "Copy failed. Select the command manually."
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:147
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:234
 msgid "复制安装命令"
 msgstr "Copy install command"
 
@@ -4108,8 +4184,12 @@ msgstr "Copy password"
 msgid "复制房间码"
 msgstr "Copy room code"
 
+#: src/features/logs/HistoryLogDetailView.tsx:122
+msgid "复制摘要"
+msgstr "Copy Summary"
+
 #. 复制已脱敏的当前操作与实际日志内容
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:141
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:201
 msgid "复制日志"
 msgstr "Copy log"
 
@@ -4140,6 +4220,13 @@ msgstr "Copy tool name {name}"
 #: src/features/vault/VaultInspector.tsx:173
 msgid "复制账号"
 msgstr "Copy username"
+
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:99
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:179
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:229
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:230
+msgid "复制路径"
+msgstr "Copy path"
 
 #: src/features/mcp/McpServiceBar.tsx:156
 msgid "复制连接配置模板"
@@ -4176,7 +4263,7 @@ msgstr "Select"
 msgid "多阶三维魔方自由转动"
 msgstr "Interactive 3D cube puzzle"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:74
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:90
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:231
 msgid "大小"
 msgstr "Size"
@@ -4191,7 +4278,8 @@ msgstr "HQ"
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:40
 #: src/features/lan-transfer/LanTransferActivity.tsx:23
 #: src/features/logs/use-activity-logs.ts:53
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:199
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:123
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:229
 #: src/features/transfers/transfer-phase.ts:64
 #: src/store/transfers.ts:174
 msgid "失败"
@@ -4260,9 +4348,13 @@ msgstr "Installing"
 msgid "安装后即可离线翻译。"
 msgstr "Install the model to translate offline."
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:96
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:139
 msgid "安装命令已复制"
 msgstr "Install command copied"
+
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:182
+msgid "安装指引"
+msgstr "Install guide"
 
 #: src/lib/errors/messages.ts:379
 msgid "安装未完成，可重试安装或稍后再试。"
@@ -4302,7 +4394,7 @@ msgstr "Complete a sliding puzzle to see your results here."
 msgid "完成时间"
 msgstr "Completed at"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:76
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:97
 msgid "完整路径"
 msgstr "Full Path"
 
@@ -4316,6 +4408,10 @@ msgstr "Scroll to current song"
 #: src/features/music/SleepTimerButton.tsx:179
 msgid "定时停止"
 msgstr "Sleep timer"
+
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:415
+msgid "实时趋势"
+msgstr "Live trends"
 
 #: src/features/crypto/CryptoTool.tsx:169
 msgid "实时转换就绪"
@@ -4342,8 +4438,8 @@ msgstr "Width"
 msgid "宽高比例不同会拉伸变形"
 msgstr "A different aspect ratio stretches the image."
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:298
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:315
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:339
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:356
 #: src/features/vault/VaultInlineEditor.tsx:284
 #: src/features/vault/VaultInspector.tsx:179
 msgid "密码"
@@ -4370,8 +4466,9 @@ msgid "密码条目"
 msgstr "Password entry"
 
 #: src/features/ai-configuration/ProviderDetails.tsx:99
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:301
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:339
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:342
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:384
+#: src/features/ssh-sftp/SshSftpTool.tsx:295
 msgid "密钥"
 msgstr "Key"
 
@@ -4380,7 +4477,7 @@ msgid "密钥值"
 msgstr "Key value"
 
 #. 主机表单中仅用于测试连接的密钥口令
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:402
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:453
 msgid "密钥口令（仅用于测试）"
 msgstr "Key passphrase (test only)"
 
@@ -4392,9 +4489,11 @@ msgstr "Key files"
 msgid "密钥标签须为 1–80 个字符，且不能包含控制字符"
 msgstr "Key labels must contain 1–80 characters and no control characters."
 
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:73
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:122
-#: src/features/ssh-sftp/components/Sidebar.tsx:281
-#: src/features/ssh-sftp/components/Sidebar.tsx:288
+#: src/features/ssh-sftp/components/Sidebar.tsx:157
+#: src/features/ssh-sftp/SshSftpTool.tsx:291
+#: src/features/ssh-sftp/SshSftpTool.tsx:292
 msgid "密钥管理"
 msgstr "Key Manager"
 
@@ -4501,13 +4600,13 @@ msgstr "Conversation text is encrypted"
 msgid "对话记录"
 msgstr "Conversation"
 
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:238
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:181
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:275
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:183
 msgid "对象"
 msgstr "Object"
 
 #. 历史摘要元信息中未经展示格式化的操作对象
-#: src/features/logs/HistoryLogDetailView.tsx:154
+#: src/features/logs/HistoryLogDetailView.tsx:203
 msgid "对象原值"
 msgstr "Original target"
 
@@ -4535,7 +4634,7 @@ msgstr "Import SSH key"
 msgid "导入与导出"
 msgstr "Import & Export"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:260
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:289
 msgid "导入中…"
 msgstr "Importing..."
 
@@ -4555,9 +4654,14 @@ msgstr "Import failed"
 msgid "导入完成"
 msgstr "Import complete"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:260
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:192
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:289
 msgid "导入密钥"
 msgstr "Import Key"
+
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:125
+msgid "导入并管理用于 SSH 认证的私钥文件"
+msgstr "Import and manage private keys for SSH authentication"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:72
@@ -4862,17 +4966,21 @@ msgstr "The position has changed. Please choose your move again."
 msgid "层"
 msgstr "Layer"
 
+#: src/features/ssh-sftp/components/sftp/SftpPathBreadcrumb.tsx:216
+msgid "展开上级目录"
+msgstr "Show parent directories"
+
+#: src/features/ssh-sftp/SshSftpTool.tsx:273
+#: src/features/ssh-sftp/SshSftpTool.tsx:280
+msgid "展开主机列表"
+msgstr "Expand hosts"
+
 #: src/features/navigation/NavigationRail.desktop.tsx:192
 #: src/features/navigation/NavigationRail.desktop.tsx:193
 msgid "展开侧栏"
 msgstr "Expand sidebar"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:259
-#: src/features/ssh-sftp/components/Sidebar.tsx:273
-msgid "展开侧边栏"
-msgstr "Expand Sidebar"
-
-#: src/features/transfers/TransferDock.tsx:146
+#: src/features/transfers/TransferDock.tsx:147
 msgid "展开其余 {hiddenCount} 个任务"
 msgstr "{hiddenCount, plural, one {Show # more task} other {Show # more tasks}}"
 
@@ -4889,6 +4997,10 @@ msgstr "Expand sidebar"
 #: src/features/settings/AppearanceSettings.tsx:28
 msgid "峡湾"
 msgstr "Nordic"
+
+#: src/features/home/HomePage.tsx:147
+msgid "工作台快捷概览"
+msgstr "Workbench quick overview"
 
 #. 军棋中可排雷、沿铁路转弯的棋子
 #: src/features/games/junqi/labels.tsx:38
@@ -5036,12 +5148,12 @@ msgstr "Deleted"
 msgid "已删除 {itemName}"
 msgstr "Deleted {itemName}"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:106
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:107
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:370
 msgid "已删除 {name}"
 msgstr "Deleted {name}"
 
-#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:93
+#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:140
 msgid "已删除主机 {name}"
 msgstr "Host {name} deleted"
 
@@ -5062,7 +5174,7 @@ msgid "已取消"
 msgstr "Cancelled"
 
 #. 统一日志结果筛选，包含主动取消和执行中断
-#: src/features/activity/ActivityCenter.tsx:79
+#: src/features/activity/ActivityCenter.tsx:98
 msgid "已取消 / 中断"
 msgstr "Canceled / Interrupted"
 
@@ -5093,6 +5205,9 @@ msgid "已在歌单"
 msgstr "In playlist"
 
 #: src/components/CopyButton.tsx:55
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:82
+#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:171
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:90
 #: src/features/todo/notes/TodoNoteImage.tsx:171
 msgid "已复制"
 msgstr "Copied"
@@ -5117,7 +5232,7 @@ msgstr "Installed {toLocaleStringValue3} items, about 14MB"
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:210
 #: src/features/todo/TodoInspectorPane.tsx:84
 #: src/features/todo/TodoTool.tsx:163
-#: src/features/transfers/TransferDock.tsx:203
+#: src/features/transfers/TransferDock.tsx:204
 msgid "已完成"
 msgstr "Completed"
 
@@ -5133,7 +5248,11 @@ msgstr "Board size, active time, and moves for completed puzzles."
 msgid "已导入 {packCount} 个译文包"
 msgstr "{packCount} translation packs imported"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:75
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:140
+msgid "已导入密钥"
+msgstr "Imported keys"
+
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:76
 msgid "已导入密钥 {trimValue}"
 msgstr "Imported key {trimValue}"
 
@@ -5183,7 +5302,7 @@ msgstr "Reordering songs"
 msgid "已归档"
 msgstr "Archived"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:126
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:141
 msgid "已打开的连接"
 msgstr "Open connections"
 
@@ -5219,11 +5338,12 @@ msgstr "Changed to automatic binding"
 msgid "已改为自动绑定，重启服务后生效"
 msgstr "Changed to automatic binding. Restart the service to take effect."
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:198
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:146
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:228
 msgid "已断开"
 msgstr "Disconnected"
 
-#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:76
+#: src/features/ssh-sftp/components/hosts/use-host-actions.ts:123
 msgid "已断开 {hostLabel}"
 msgstr "Disconnected from {hostLabel}"
 
@@ -5303,6 +5423,10 @@ msgstr "Generated"
 msgid "已移动 {name}"
 msgstr "Moved {name}"
 
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:431
+msgid "已筛选 {visibleCount} / {totalCount} 项"
+msgstr "Showing {visibleCount} of {totalCount} items"
+
 #: src/features/poetry/components/PoetryLocalManagement.tsx:89
 msgid "已索引 {toLocaleStringValue2} 篇"
 msgstr "{toLocaleStringValue2} poems indexed"
@@ -5320,8 +5444,9 @@ msgstr "Extracted to {outName}"
 msgid "已还原"
 msgstr "Solved"
 
-#: src/features/ssh-sftp/components/hosts/HostRow.tsx:63
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:197
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:118
+#: src/features/ssh-sftp/components/Sidebar.tsx:224
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:227
 msgid "已连接"
 msgstr "Connected"
 
@@ -5459,7 +5584,7 @@ msgstr "Abandoned at"
 msgid "建议增强"
 msgstr "Weak password"
 
-#: src/features/home/HomePage.tsx:86
+#: src/features/home/HomePage.tsx:105
 #: src/features/navigation/NavigationRail.desktop.tsx:81
 msgid "开发与工具"
 msgstr "Developer & Tools"
@@ -5579,12 +5704,12 @@ msgstr "The transfer cannot be paused at this stage"
 msgid "当前位置不可放置"
 msgstr "Cannot drop here"
 
-#: src/features/home/HomePage.tsx:155
+#: src/features/home/HomePage.tsx:211
 msgid "当前分类暂无已显示的模块"
 msgstr "No visible modules in this category"
 
 #. 日志链接不在当前有界列表或内存记录中，不能断言数据库中也已删除
-#: src/features/activity/ActivityPage.tsx:95
+#: src/features/activity/ActivityPage.tsx:94
 msgid "当前列表中未找到这条记录"
 msgstr "This record was not found in the current list"
 
@@ -5608,7 +5733,7 @@ msgstr "Active address"
 msgid "当前对局的进度将会丢失。"
 msgstr "Current match progress will be lost."
 
-#: src/app/platform/without-rsync.tsx:20
+#: src/app/platform/without-rsync.tsx:22
 #: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:51
 msgid "当前平台不支持 rsync，请选择压缩包或直连。"
 msgstr "rsync is not supported on this platform. Choose archive or direct transfer."
@@ -5634,19 +5759,19 @@ msgstr "An operation is still running. Try clearing data again later."
 msgid "当前操作无法完成，请恢复对局或重新开始。"
 msgstr "This action could not be completed. Restore the game or start again."
 
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:162
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:170
 msgid "当前日志文件和活动日志会被移除，正在运行的任务不受影响。"
 msgstr "Current log files and activity logs will be removed. Running tasks are not affected."
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:176
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:250
 msgid "当前显示上次采样"
 msgstr "Showing the previous sample"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:161
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:163
 msgid "当前显示最近 500 条历史摘要。"
 msgstr "Showing the 500 most recent saved summaries."
 
-#: src/features/logs/HistoryLogDetailView.tsx:139
+#: src/features/logs/HistoryLogDetailView.tsx:175
 msgid "当前未保留执行详情，历史摘要仍可查看。"
 msgstr "Execution details are no longer available here. The saved summary is still accessible."
 
@@ -5707,7 +5832,7 @@ msgstr "This environment lacks video encoding support."
 msgid "当前生效服务"
 msgstr "Active Provider"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:305
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:300
 msgid "当前筛选无匹配文件"
 msgstr "No files match current filter"
 
@@ -5727,6 +5852,10 @@ msgstr "Fullscreen playback is unavailable on this device"
 #: src/features/media-compress/video/VideoCompressPanel.tsx:74
 msgid "当前设备不支持视频压缩"
 msgstr "Video compression is unavailable on this device"
+
+#: src/features/ssh-sftp/components/sftp/SftpPathBreadcrumb.tsx:160
+msgid "当前路径"
+msgstr "Current path"
 
 #: src/features/lan-transfer/LanTransferTool.tsx:91
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
@@ -5824,6 +5953,10 @@ msgstr "Quick add task"
 #: src/features/todo/TodoTool.tsx:265
 msgid "快速添加待办，回车即建（支持 #分类 !高）"
 msgstr "Quick add task, press Enter (#category !high)"
+
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:108
+msgid "快速连接"
+msgstr "Quick connect"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:112
 msgid "快速预设"
@@ -5978,8 +6111,8 @@ msgstr "All clients will disconnect and unfinished operations will be interrupte
 msgid "所有小游戏在本机的已完成记录将被清空，无法恢复。"
 msgstr "All completed game records on this device will be permanently deleted."
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:88
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:130
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:99
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:168
 msgid "所有者"
 msgstr "Owner"
 
@@ -6023,7 +6156,8 @@ msgstr "Scramble"
 msgid "打乱魔方并完成还原后，成绩会显示在这里。"
 msgstr "Scramble a cube and solve it to see your results here."
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:215
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:205
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:238
 msgid "打开"
 msgstr "Open"
 
@@ -6031,9 +6165,8 @@ msgstr "Open"
 msgid "打开 MFTP"
 msgstr "Open MFTP"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:164
-#: src/features/ssh-sftp/SshSftpTool.tsx:71
-#: src/features/ssh-sftp/SshSftpTool.tsx:212
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:185
+#: src/features/ssh-sftp/SshSftpTool.tsx:261
 msgid "打开主机列表"
 msgstr "Open host list"
 
@@ -6046,8 +6179,14 @@ msgstr "Open existing item"
 msgid "打开播放器"
 msgstr "Open player"
 
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:155
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:177
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:211
+msgid "打开文件"
+msgstr "Open files"
+
 #. 打开应用专属日志文件夹
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:131
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:137
 msgid "打开日志文件夹"
 msgstr "Open log folder"
 
@@ -6057,6 +6196,9 @@ msgstr "Too many notes are open. Please close another editor first"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:50
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:146
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:173
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:207
 msgid "打开终端"
 msgstr "Open terminal"
 
@@ -6073,12 +6215,12 @@ msgstr "Open editing draft"
 msgid "打进非目标球"
 msgstr "a non-target ball was potted"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:112
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:150
 msgid "执行"
 msgstr "Execute"
 
 #. 日志操作正在 worker 中执行的短状态
-#: src/features/activity/ActivityCenter.tsx:83
+#: src/features/activity/ActivityCenter.tsx:102
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:60
 msgid "执行中"
 msgstr "Running"
@@ -6088,11 +6230,11 @@ msgid "执行日志已关闭或达到容量上限，请重新进入页面。"
 msgstr "The execution log is closed or at capacity. Reopen this page."
 
 #. 历史摘要关联的内存执行记录标识
-#: src/features/logs/HistoryLogDetailView.tsx:162
+#: src/features/logs/HistoryLogDetailView.tsx:213
 msgid "执行记录 ID"
 msgstr "Execution record ID"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:156
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:158
 msgid "执行详情仅保留最近记录，历史摘要仍可查看。"
 msgstr "Only recent execution details are retained. Saved summaries remain accessible."
 
@@ -6123,11 +6265,6 @@ msgstr "Batch actions"
 #: src/features/navigation/NavigationRail.desktop.tsx:193
 msgid "折叠侧栏"
 msgstr "Collapse sidebar"
-
-#: src/features/ssh-sftp/components/Sidebar.tsx:259
-#: src/features/ssh-sftp/components/Sidebar.tsx:273
-msgid "折叠侧边栏"
-msgstr "Collapse Sidebar"
 
 #: src/features/command-palette/CommandPalette.tsx:224
 msgid "折叠桌面侧栏"
@@ -6176,6 +6313,10 @@ msgstr "Drag a colored tile to turn a layer. It snaps into place when released; 
 #: src/features/media-compress/components/CompressDropzone.tsx:234
 msgid "拖放文件到此处或选择文件"
 msgstr "Drop a file here or choose a file"
+
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:167
+msgid "按 <0>{shortcut}</0> 可在任意页面直连已保存主机"
+msgstr "Press <0>{shortcut}</0> from anywhere to connect to a saved host"
 
 #: src/features/agent-sessions/SessionFilters.tsx:91
 msgid "按 agent 分类"
@@ -6240,7 +6381,8 @@ msgstr "Captured through protocol end"
 msgid "换个关键词或清除筛选后再试"
 msgstr "Try another keyword or clear the filter"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:364
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:307
+#: src/features/ssh-sftp/components/Sidebar.tsx:257
 msgid "换个关键词试试"
 msgstr "Try a different keyword"
 
@@ -6263,7 +6405,7 @@ msgstr "Client authorization"
 msgid "授权记录暂不可用，请重新读取设置。"
 msgstr "Client permissions unavailable. Refresh settings."
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:137
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:183
 msgid "排序"
 msgstr "Sort"
 
@@ -6375,11 +6517,11 @@ msgstr "Insert image"
 msgid "搜索"
 msgstr "Search"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:316
+#: src/features/ssh-sftp/components/Sidebar.tsx:193
 msgid "搜索…"
-msgstr "Search..."
+msgstr "Search…"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:317
+#: src/features/ssh-sftp/components/Sidebar.tsx:194
 msgid "搜索主机"
 msgstr "Search hosts"
 
@@ -6424,8 +6566,8 @@ msgstr "Search or jump"
 msgid "搜索或跳转…"
 msgstr "Search or jump…"
 
-#: src/features/logs/LogFilters.tsx:117
-#: src/features/logs/LogFilters.tsx:118
+#: src/features/logs/LogFilters.tsx:131
+#: src/features/logs/LogFilters.tsx:132
 msgid "搜索日志"
 msgstr "Search logs"
 
@@ -6438,6 +6580,7 @@ msgid "搜索标题、账号、网址"
 msgstr "Search title, username, URL"
 
 #: src/features/command-palette/CommandPalette.tsx:333
+#: src/features/home/HomePage.tsx:159
 msgid "搜索模块、SSH 主机、设置或快捷操作…"
 msgstr "Search modules, SSH hosts, settings, or actions…"
 
@@ -6565,7 +6708,7 @@ msgid "播放队列"
 msgstr "Queue"
 
 #. 客户端授权表的行操作列
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:178
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:180
 #: src/features/games/billiards/BilliardsHelp.tsx:9
 #: src/features/games/billiards/BilliardsRuleControl.tsx:60
 #: src/features/games/chess/ChessHelp.tsx:13
@@ -6576,7 +6719,7 @@ msgid "操作"
 msgstr "Actions"
 
 #. 日志元信息中的诊断操作标识
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:242
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:281
 msgid "操作 ID"
 msgstr "Operation ID"
 
@@ -6606,7 +6749,7 @@ msgid "操作失败"
 msgstr "Operation failed"
 
 #. 历史摘要元信息中的原始操作代码
-#: src/features/logs/HistoryLogDetailView.tsx:150
+#: src/features/logs/HistoryLogDetailView.tsx:195
 msgid "操作标识"
 msgstr "Action identifier"
 
@@ -6633,10 +6776,19 @@ msgid "收藏"
 msgstr "Add to favorites"
 
 #. 关闭更新弹窗并继续后台任务，不取消下载
-#: src/features/transfers/TransferDock.tsx:150
+#: src/features/transfers/TransferDock.tsx:151
 #: src/features/updater/UpdaterDialog.tsx:130
 msgid "收起"
 msgstr "Hide"
+
+#: src/features/ssh-sftp/SshSftpTool.tsx:273
+#: src/features/ssh-sftp/SshSftpTool.tsx:280
+msgid "收起主机列表"
+msgstr "Collapse hosts"
+
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:206
+msgid "收起提示"
+msgstr "Dismiss notice"
 
 #. 收起迷你播放器
 #. 收起迷你播放器
@@ -6731,9 +6883,11 @@ msgstr "Data Management"
 msgid "整理本地账号与凭据"
 msgstr "Organize local accounts & secrets"
 
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:158
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:68
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:80
-#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:334
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:59
+#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:350
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:67
 msgid "文件"
 msgstr "File"
 
@@ -6747,19 +6901,19 @@ msgstr "File transfer"
 msgid "文件传输校验失败：实际大小为 {actual} 字节，预期为 {expected} 字节"
 msgstr "Transfer verification failed: received {actual} bytes, expected {expected} bytes"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:39
-#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:76
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:49
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:98
 msgid "文件信息"
 msgstr "File information"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:471
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:509
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:77
-#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:115
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:140
 msgid "文件夹"
 msgstr "Folder"
 
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:90
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:406
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:444
 msgid "文件夹名称"
 msgstr "Folder Name"
 
@@ -6803,7 +6957,8 @@ msgstr "Disconnect device"
 #: src/features/lan-transfer/LanConnectedDevices.tsx:87
 #: src/features/lan-transfer/LanConnectedDevices.tsx:101
 #: src/features/logs/log-labels.ts:51
-#: src/features/ssh-sftp/components/hosts/HostRow.tsx:83
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:182
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:216
 msgid "断开连接"
 msgstr "Disconnect"
 
@@ -6844,7 +6999,7 @@ msgstr "Add password entry"
 msgid "新增待办"
 msgstr "Add task"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:256
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:282
 #: src/features/todo/TodoTool.tsx:130
 msgid "新建"
 msgstr "New"
@@ -6853,9 +7008,13 @@ msgstr "New"
 msgid "新建一个歌单后，即可保存喜欢的歌曲"
 msgstr "Create a playlist to organize your favorite songs"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:163
-#: src/features/ssh-sftp/components/Sidebar.tsx:296
-#: src/features/ssh-sftp/components/Sidebar.tsx:306
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:69
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:182
+#: src/features/ssh-sftp/components/Sidebar.tsx:165
+#: src/features/ssh-sftp/components/Sidebar.tsx:263
+#: src/features/ssh-sftp/SshSftpTool.tsx:301
+#: src/features/ssh-sftp/SshSftpTool.tsx:302
+#: src/features/ssh-sftp/SshSftpTool.tsx:305
 msgid "新建主机"
 msgstr "New Host"
 
@@ -6869,7 +7028,9 @@ msgstr "New Todo"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:59
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:405
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:339
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:443
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:283
 msgid "新建文件夹"
 msgstr "New Folder"
 
@@ -6916,13 +7077,14 @@ msgctxt "棋面简称"
 msgid "旅长"
 msgstr "Bde"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:244
-#: src/features/ssh-sftp/components/Sidebar.tsx:361
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:246
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:360
+#: src/features/ssh-sftp/components/Sidebar.tsx:253
 #: src/features/vault/VaultTool.tsx:219
 msgid "无匹配结果"
 msgstr "No Matches"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:160
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:173
 msgid "无口令"
 msgstr "No Passphrase"
 
@@ -6931,7 +7093,7 @@ msgstr "No Passphrase"
 msgid "无效的 IP 地址：{ip}"
 msgstr "Invalid IP address: {ip}"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:110
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:148
 msgid "无权限"
 msgstr "No access"
 
@@ -7034,7 +7196,7 @@ msgid "无法连接音源，请检查网络后重试"
 msgstr "Cannot reach the music source. Check your connection and try again."
 
 #. 活动中心页签，统一展示历史操作摘要与当前执行详情
-#: src/features/activity/ActivityCenter.tsx:53
+#: src/features/activity/ActivityCenter.tsx:67
 #: src/features/settings/SettingsOverview.tsx:72
 msgid "日志"
 msgstr "Logs"
@@ -7048,23 +7210,23 @@ msgid "日志已清空"
 msgstr "Logs cleared"
 
 #. 统一日志工具栏的刷新、跟随和清理菜单
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:101
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:107
 msgid "日志操作"
 msgstr "Log actions"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:190
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:192
 msgid "日志记录"
 msgstr "Log records"
 
 #. 单条日志详情的无障碍名称
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:210
-#: src/features/logs/HistoryLogDetailView.tsx:112
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:212
+#: src/features/logs/HistoryLogDetailView.tsx:132
 msgid "日志详情"
 msgstr "Log details"
 
 #. 单条日志详情的复制与元信息菜单
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:126
-#: src/features/logs/HistoryLogDetailView.tsx:76
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:134
+#: src/features/logs/HistoryLogDetailView.tsx:80
 msgid "日志详情操作"
 msgstr "Log detail actions"
 
@@ -7080,18 +7242,22 @@ msgstr "Japanese"
 msgid "旧版授权（需更新）"
 msgstr "Legacy authorization (update required)"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:172
-#: src/features/logs/LogFilters.tsx:104
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:174
+#: src/features/logs/LogFilters.tsx:116
 #: src/features/todo/TodoTimeSelect.desktop.tsx:33
 msgid "时间"
 msgstr "Time"
+
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:104
+msgid "时间记录"
+msgstr "Timestamps"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:230
 #: src/features/games/engine/online/OnlineLobby.tsx:347
 msgid "昵称"
 msgstr "Nickname"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:266
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:268
 msgid "显示全部"
 msgstr "Show all"
 
@@ -7158,12 +7324,14 @@ msgstr "Pause reading"
 msgid "暂停超时，未能安全停止传输。任务退出后可重试。"
 msgstr "Pausing timed out before the transfer could stop safely. Retry after the task exits."
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:361
+#. SSH/SFTP 工具在无主机时的空状态标题
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:58
+#: src/features/ssh-sftp/components/Sidebar.tsx:253
 msgid "暂无主机"
 msgstr "No hosts"
 
 #. 活动页传输中筛选的空状态
-#: src/features/activity/TransferActivity.tsx:124
+#: src/features/activity/TransferActivity.tsx:127
 #: src/features/lan-transfer/LanTransferActivity.tsx:89
 msgid "暂无任务"
 msgstr "No tasks"
@@ -7198,15 +7366,15 @@ msgid "暂无备注，点击右上角编辑可添加图文备注"
 msgstr "No notes yet. Click Edit above to add text or images."
 
 #. 活动页失败筛选的空状态
-#: src/features/activity/TransferActivity.tsx:128
+#: src/features/activity/TransferActivity.tsx:131
 msgid "暂无失败任务"
 msgstr "No failed tasks"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:145
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:149
 msgid "暂无密钥"
 msgstr "No keys"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:391
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:442
 msgid "暂无密钥，请先导入"
 msgstr "No keys yet. Import a key first."
 
@@ -7216,7 +7384,7 @@ msgid "暂无已下载语料"
 msgstr "No downloaded collections"
 
 #. 活动页已结束筛选的空状态
-#: src/features/activity/TransferActivity.tsx:132
+#: src/features/activity/TransferActivity.tsx:135
 msgid "暂无已结束任务"
 msgstr "No finished tasks"
 
@@ -7232,12 +7400,11 @@ msgstr "No results yet"
 msgid "暂无挑战记录"
 msgstr "No challenges yet"
 
-#: src/features/ssh-sftp/components/monitor/MonitorCharts.tsx:163
-#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:32
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:54
 msgid "暂无数据"
 msgstr "No data"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:246
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:248
 msgid "暂无日志"
 msgstr "No logs"
 
@@ -7286,7 +7453,7 @@ msgid "暂无账号"
 msgstr "No accounts"
 
 #. SSH/SFTP 工具在无打开会话时的空状态标题
-#: src/features/ssh-sftp/SshSftpTool.tsx:66
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:93
 msgid "暂无连接"
 msgstr "No connections"
 
@@ -7319,7 +7486,7 @@ msgstr "Strategy board & LAN play"
 
 #. Agent 会话标题栏图标，打开阅读开关下拉面板
 #: src/features/agent-sessions/SessionViewControls.tsx:24
-#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:144
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:191
 msgid "更多"
 msgstr "More"
 
@@ -7341,7 +7508,7 @@ msgid "更多操作"
 msgstr "More actions"
 
 #: src/features/ssh-sftp/components/sftp/SftpActions.mobile.tsx:25
-#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:145
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:192
 msgid "更多文件操作"
 msgstr "More file actions"
 
@@ -7390,10 +7557,6 @@ msgstr "Download or verification failed. Try again."
 #: src/features/logs/log-labels.ts:39
 msgid "更新主机"
 msgstr "Update host"
-
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:130
-msgid "更新于 {updatedLabel}"
-msgstr "Updated at {updatedLabel}"
 
 #: src/lib/errors/messages.ts:381
 msgid "更新信息已失效，请重新检查更新"
@@ -7575,7 +7738,7 @@ msgstr "Not installed; downloaded on demand only, removable anytime"
 msgid "未归档"
 msgstr "Not archived"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:36
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:58
 msgid "未找到 rsync"
 msgstr "rsync not found"
 
@@ -7673,7 +7836,7 @@ msgstr "no ball potted and no cushion contact after the first contact"
 
 #: src/features/lan-transfer/LanShareDialog.tsx:124
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:222
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:216
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:214
 msgid "未选择"
 msgstr "Not selected"
 
@@ -7686,7 +7849,7 @@ msgid "未配置驱动模型，"
 msgstr "No driver model configured,"
 
 #. 日志操作已完成但内容增量未验证
-#: src/features/activity/ActivityCenter.tsx:84
+#: src/features/activity/ActivityCenter.tsx:103
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:47
 msgid "未验证"
 msgstr "Unverified"
@@ -7707,7 +7870,7 @@ msgstr "Local favorites, playlists, and listening history"
 msgid "本地文件与数据工具"
 msgstr "Local file and data tools"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:440
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:478
 msgid "本地文件夹名称"
 msgstr "Local Folder Name"
 
@@ -7740,7 +7903,7 @@ msgstr "This frame will end; the opponent wins and the current score is saved."
 msgid "本应用的简化"
 msgstr "Simplifications in this app"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:111
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:162
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:65
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:66
 #: src/lib/errors.ts:118
@@ -7803,7 +7966,6 @@ msgstr "The content entered in this form will be cleared."
 
 #. MCP 授权表与编辑弹窗的权限组标题
 #: src/features/mcp/McpCredentialEditor.tsx:133
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:83
 msgid "权限"
 msgstr "Permissions"
 
@@ -7816,8 +7978,8 @@ msgstr "Permissions vary; update the authorization"
 msgid "杆法"
 msgstr "Spin"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:175
-#: src/features/logs/LogFilters.tsx:92
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:177
+#: src/features/logs/LogFilters.tsx:104
 msgid "来源"
 msgstr "Source"
 
@@ -7907,8 +8069,8 @@ msgstr "View log: {action}"
 msgid "查看更新"
 msgstr "View Update"
 
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:103
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:142
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:130
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:167
 msgid "查看诊断日志"
 msgstr "View Logs"
 
@@ -7990,6 +8152,10 @@ msgstr "Verifying"
 msgid "核实保存结果"
 msgstr "Verify save result"
 
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:266
+msgid "核心指标"
+msgstr "Key metrics"
+
 #: src/features/formatter/FormatterActions.tsx:31
 #: src/features/formatter/FormatterActions.tsx:32
 #: src/features/formatter/FormatterActions.tsx:38
@@ -8034,11 +8200,11 @@ msgstr "Check status"
 msgid "检测{side}的 rsync 超时，请重试"
 msgstr "rsync detection timed out ({side}). Please try again."
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:42
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:64
 msgid "检测失败"
 msgstr "Detection failed"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:40
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:62
 msgid "检测超时"
 msgstr "Detection timed out"
 
@@ -8274,7 +8440,7 @@ msgstr "Preparing cube…"
 msgid "正在删除 {name}…"
 msgstr "Deleting {name}…"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:321
+#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:337
 msgid "正在刷新…"
 msgstr "Refreshing..."
 
@@ -8285,8 +8451,6 @@ msgstr "Refreshing..."
 #: src/features/music/MusicPage.tsx:214
 #: src/features/music/PartsDialog.tsx:57
 #: src/features/music/PlaylistPickerDialog.tsx:138
-#: src/features/ssh-sftp/components/Sidebar.tsx:346
-#: src/features/ssh-sftp/components/Sidebar.tsx:347
 msgid "正在加载"
 msgstr "Loading"
 
@@ -8298,7 +8462,7 @@ msgstr "Loading media tool…"
 msgid "正在加载物理引擎…"
 msgstr "Loading physics engine..."
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:108
+#: src/features/ssh-sftp/SshSftpTool.tsx:128
 msgid "正在加载系统监控…"
 msgstr "Loading system monitor…"
 
@@ -8363,19 +8527,19 @@ msgstr "Exporting…"
 msgid "正在建立正文索引…"
 msgstr "Building full-text index…"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:320
+#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:336
 msgid "正在打开上级目录…"
 msgstr "Opening parent directory..."
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:319
+#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:335
 msgid "正在打开主目录…"
 msgstr "Opening home directory..."
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:322
+#: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:338
 msgid "正在打开文件夹…"
 msgstr "Opening folder..."
 
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:157
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:186
 msgid "正在打开终端…"
 msgstr "Opening terminal..."
 
@@ -8426,7 +8590,7 @@ msgstr "Searching…"
 msgid "正在检索会话"
 msgstr "Searching sessions"
 
-#: src/features/about/DataManagementDialogs.tsx:102
+#: src/features/about/DataManagementDialogs.tsx:104
 #: src/features/settings/MusicCacheSetting.tsx:173
 msgid "正在清理…"
 msgstr "Clearing…"
@@ -8473,7 +8637,7 @@ msgstr "Reading"
 msgid "正在读取…"
 msgstr "Reading…"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:68
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:82
 msgid "正在读取最新信息…"
 msgstr "Reading latest information..."
 
@@ -8507,7 +8671,7 @@ msgstr "Reading conversation"
 msgid "正在读取待办"
 msgstr "Loading todos"
 
-#: src/features/logs/HistoryLogDetailView.tsx:130
+#: src/features/logs/HistoryLogDetailView.tsx:164
 msgid "正在读取执行详情…"
 msgstr "Loading execution details…"
 
@@ -8519,7 +8683,7 @@ msgstr "Loading progress"
 msgid "正在进行的操作会被中断。"
 msgstr "Operations in progress will be interrupted."
 
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:66
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:92
 msgid "正在连接 {sessionTitle}…"
 msgstr "Connecting to {sessionTitle}…"
 
@@ -8553,7 +8717,7 @@ msgstr "This model ID already exists under this AI service address."
 msgid "此客户端的旧请求将失效，未完成的操作会被中断。已保存的数据不会删除。"
 msgstr "This client’s previous requests will be invalidated and unfinished operations interrupted. Saved data will not be deleted."
 
-#: src/features/logs/HistoryLogDetailView.tsx:144
+#: src/features/logs/HistoryLogDetailView.tsx:180
 msgid "此操作仅保留摘要。"
 msgstr "Only a summary is available for this operation."
 
@@ -8661,7 +8825,7 @@ msgstr "No Chinese voices available"
 msgid "没有可预览的文件，请返回来源重新打开"
 msgstr "No file to preview. Return to the source and open it again."
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:233
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:222
 msgid "没有子文件夹"
 msgstr "No child folders"
 
@@ -8705,7 +8869,7 @@ msgstr "Annotation Pack Translation"
 
 #: src/features/activity/ActivityEntry.tsx:63
 #: src/features/activity/ActivityEntry.tsx:138
-#: src/features/activity/ActivityPage.tsx:138
+#: src/features/activity/ActivityPage.tsx:137
 msgid "活动"
 msgstr "Activity"
 
@@ -8746,10 +8910,6 @@ msgstr "Activity & Logs"
 msgid "活动日志"
 msgstr "Activity logs"
 
-#: src/features/home/HomePage.tsx:122
-msgid "活跃 SSH：{activeSsh}"
-msgstr "Active SSH: {activeSsh}"
-
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:104
 msgid "流式输出"
 msgstr "Streaming output"
@@ -8769,7 +8929,7 @@ msgstr "Test AI service"
 msgid "测试 AI 流式服务"
 msgstr "Test AI streaming service"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:467
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:548
 msgid "测试中…"
 msgstr "Testing…"
 
@@ -8787,7 +8947,7 @@ msgstr "Test failed"
 msgid "测试服务"
 msgstr "Test service"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:467
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:548
 msgid "测试连接"
 msgstr "Test connection"
 
@@ -8823,6 +8983,10 @@ msgstr "Dark"
 #: src/features/todo/TodoTool.tsx:275
 msgid "添加"
 msgstr "Add"
+
+#: src/features/ssh-sftp/components/Sidebar.tsx:256
+msgid "添加 SSH 主机以开始连接"
+msgstr "Add an SSH host to connect"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:99
@@ -8871,6 +9035,10 @@ msgstr "Add a provider to use AI features across the app"
 msgid "添加模型"
 msgstr "Add model"
 
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:63
+msgid "添加第一台 SSH 主机，即可打开终端、管理文件与监控系统"
+msgstr "Add your first SSH host to use Terminal, SFTP, and System Monitor"
+
 #: src/features/formatter/FormatterActions.tsx:92
 msgid "添加转义"
 msgstr "Escape"
@@ -8917,7 +9085,7 @@ msgstr "Clear music playback cache?"
 
 #. 确认清空当前运行期日志的按钮
 #: src/features/about/AboutPanel.tsx:254
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:186
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:192
 #: src/features/crypto/CryptoTool.tsx:38
 #: src/features/formatter/FormatterActions.tsx:115
 #: src/features/media-compress/components/CompressDropzone.tsx:222
@@ -8958,12 +9126,12 @@ msgid "清空播放历史"
 msgstr "Clear listening history"
 
 #. 清理统一日志文件和当前活动日志
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:141
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:149
 msgid "清空日志"
 msgstr "Clear logs"
 
 #. 手动清理统一日志文件的确认标题
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:159
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:167
 msgid "清空日志？"
 msgstr "Clear logs?"
 
@@ -8983,6 +9151,7 @@ msgid "清空队列"
 msgstr "Clear queue"
 
 #: src/features/export/BackupPage.tsx:155
+#: src/features/logs/LogFilters.tsx:158
 msgid "清除"
 msgstr "Clear"
 
@@ -9006,10 +9175,14 @@ msgstr "Clear search"
 #. 清除面板中的来源、日期、归档条件与搜索词
 #: src/features/agent-sessions/SessionFilters.tsx:242
 #: src/features/agent-sessions/SessionResults.tsx:184
+#: src/features/logs/LogFilters.tsx:154
+#: src/features/logs/LogFilters.tsx:155
 #: src/features/mcp/McpToolsTable.tsx:173
 #: src/features/music/LocalTrackFilter.tsx:62
 #: src/features/music/MusicNotice.tsx:80
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:312
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:363
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:319
+#: src/features/ssh-sftp/components/Sidebar.tsx:274
 #: src/features/todo/TodoTool.tsx:352
 #: src/features/vault/VaultTool.tsx:234
 msgid "清除筛选"
@@ -9031,7 +9204,7 @@ msgid "游戏信息"
 msgstr "Game information"
 
 #: src/features/games/history/GameHistoryPage.tsx:56
-#: src/features/home/HomePage.tsx:107
+#: src/features/home/HomePage.tsx:137
 msgid "游戏历史"
 msgstr "Game history"
 
@@ -9144,13 +9317,9 @@ msgstr "Tap an empty intersection to play; occupied points do not respond. Undo 
 msgid "点击空位上下左右的数字块，将它滑入空位。每次只能移动相邻的一块，不能跨格或斜向移动。"
 msgstr "Select a tile next to the empty space to slide it in. Only one adjacent tile can move at a time; tiles cannot jump or move diagonally."
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:203
+#: src/features/ssh-sftp/components/sftp/SftpPathBreadcrumb.tsx:280
 msgid "点击编辑路径"
 msgstr "Click to edit path"
-
-#: src/features/ssh-sftp/components/Sidebar.tsx:364
-msgid "点右上角 + 新建"
-msgstr "Use the + at the top right to create one"
 
 #: src/features/music/MusicHighlights.tsx:90
 msgid "热门推荐"
@@ -9160,11 +9329,11 @@ msgstr "Popular picks"
 msgid "热门歌曲"
 msgstr "Popular songs"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:38
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:60
 msgid "版本不受支持（需要 3.1 或更高版本）"
 msgstr "Unsupported version (3.1 or later required)"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:138
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:173
 msgid "特殊权限"
 msgstr "Special"
 
@@ -9323,15 +9492,15 @@ msgstr "Active"
 msgid "用 Tab 进入棋盘，方向键移动焦点，Enter 或空格移动当前数字块。方向键只改变焦点，不直接移动数字。"
 msgstr "Press Tab to enter the board, arrow keys to move focus, and Enter or Space to move the focused tile. Arrow keys change focus only; they do not slide tiles."
 
-#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:164
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:378
 msgid "用户"
 msgstr "User"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:240
-msgid "用户 {pctValue} · 系统 {pctValue2} · 空闲 {pctValue3}"
-msgstr "User {pctValue} · System {pctValue2} · Idle {pctValue3}"
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:297
+msgid "用户 {cpuUserPct} · 系统 {cpuSysPct}"
+msgstr "User {cpuUserPct} · Sys {cpuSysPct}"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:260
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:296
 msgid "用户名"
 msgstr "Username"
 
@@ -9339,7 +9508,7 @@ msgstr "Username"
 msgid "用户和助手正文已加密，仅能读取工具与记忆。"
 msgstr "User and assistant text is encrypted. Only tools and memories can be read."
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:131
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:169
 msgid "用户组"
 msgstr "Group"
 
@@ -9451,12 +9620,12 @@ msgid "留空则保留现有密钥"
 msgstr "Leave blank to keep the current key"
 
 #. 主机表单用户名为空时的实际回退顺序
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:273
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:311
 msgid "留空则用 SSH 配置或系统用户"
 msgstr "Leave blank to use the SSH config or system user"
 
 #. 默认目录为空或不存在时的回退行为
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:438
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:493
 msgid "留空或目录不存在时使用主目录"
 msgstr "Uses the home directory when blank or the folder is missing"
 
@@ -9506,7 +9675,8 @@ msgstr "White wins"
 msgid "监听端口，范围 1024 至 65535"
 msgstr "Listening port, from 1024 to 65535"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:62
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:70
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:76
 msgid "监控"
 msgstr "Monitor"
 
@@ -9518,7 +9688,7 @@ msgstr "Monitor sampling timed out"
 msgid "目录中缺少所需的诗词数据来源"
 msgstr "The folder is missing required poetry sources"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:122
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:162
 msgid "目录操作"
 msgstr "Directory actions"
 
@@ -9617,9 +9787,9 @@ msgstr "OK"
 msgid "确定删除 “{value}”？"
 msgstr "Delete \"{value}\"?"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:417
+#: src/features/ssh-sftp/SshSftpTool.tsx:462
 msgid "确定删除主机 “{value}”？此操作不可撤销。"
-msgstr "Delete host \"{value}\"? This action cannot be undone."
+msgstr "Delete host “{value}”? This action cannot be undone."
 
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:109
 msgid "确定删除共享目录“{pendingName}”？"
@@ -9668,7 +9838,7 @@ msgstr "Import backup"
 msgid "确认布阵"
 msgstr "Confirm deployment"
 
-#: src/features/about/DataManagementDialogs.tsx:102
+#: src/features/about/DataManagementDialogs.tsx:104
 #: src/features/settings/MusicCacheSetting.tsx:173
 msgid "确认清理"
 msgstr "Confirm clear"
@@ -9699,13 +9869,14 @@ msgstr "Acknowledge warning"
 msgid "确认远端解压结果"
 msgstr "Checking remote extraction"
 
-#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:68
-msgid "磁盘"
-msgstr "Disks"
-
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:304
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:380
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:505
 msgid "磁盘 I/O"
 msgstr "Disk I/O"
+
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:90
+msgid "磁盘挂载"
+msgstr "Disks"
 
 #: src/lib/errors/messages.ts:105
 msgid "磁盘空间不足，无法保存上传内容"
@@ -9764,12 +9935,12 @@ msgstr "Offline translation models"
 msgid "离线阅读、收藏与 AI 译文"
 msgstr "Offline reading, favorites & AI notes"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:89
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:209
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:90
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:207
 msgid "私钥文件"
 msgstr "Private Key File"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:73
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:89
 msgid "种类"
 msgstr "Kind"
 
@@ -9788,7 +9959,7 @@ msgstr "Remove from playlist"
 msgid "移出队列"
 msgstr "Remove from queue"
 
-#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:80
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:103
 msgid "移动"
 msgstr "Move"
 
@@ -9879,13 +10050,15 @@ msgstr "Empty space, row {row}, column {column}"
 msgid "空格"
 msgstr "Empty square"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:307
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:302
 msgid "空目录"
 msgstr "Empty Directory"
 
 #: src/features/about/AboutPanel.tsx:151
 #: src/features/about/AboutPanel.tsx:156
 #: src/features/about/AboutPanel.tsx:182
+#: src/features/home/HomePage.tsx:188
+#: src/features/home/HomePage.tsx:198
 msgid "空闲"
 msgstr "Idle"
 
@@ -9909,7 +10082,7 @@ msgstr "ZCOOL KuaiLe"
 #. MCP HTTP 服务监听端口
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:128
 #: src/features/mcp/McpServiceBar.tsx:164
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:234
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:267
 msgid "端口"
 msgstr "Port"
 
@@ -10018,7 +10191,11 @@ msgstr "Waiting for opponent’s setup"
 msgid "等待对方落子…"
 msgstr "Waiting for the opponent's move..."
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:332
+#: src/features/ssh-sftp/components/monitor/MonitorCharts.tsx:163
+msgid "等待更多采样点…"
+msgstr "Waiting for more samples…"
+
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:301
 msgid "等待监控数据"
 msgstr "Waiting for monitor data"
 
@@ -10053,15 +10230,23 @@ msgstr "Filter sessions"
 msgid "筛选当前列表"
 msgstr "Filter this list"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:245
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:246
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:270
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:271
 msgid "筛选当前目录"
 msgstr "Filter folder…"
 
-#: src/features/logs/LogFilters.tsx:138
-#: src/features/logs/LogFilters.tsx:151
+#: src/features/logs/LogFilters.tsx:170
+#: src/features/logs/LogFilters.tsx:180
 msgid "筛选日志"
 msgstr "Filter logs"
+
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:348
+msgid "筛选进程"
+msgstr "Filter processes"
+
+#: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:347
+msgid "筛选进程…"
+msgstr "Filter processes…"
 
 #: src/i18n/locales.ts:8
 msgid "简体中文"
@@ -10074,7 +10259,7 @@ msgstr "Simplified Chinese"
 msgid "简单"
 msgstr "Easy"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:348
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:393
 msgid "管理 / 导入密钥"
 msgstr "Manage / Import Keys"
 
@@ -10083,7 +10268,7 @@ msgstr "Manage / Import Keys"
 msgid "管理 AI 配置"
 msgstr "Manage AI configuration"
 
-#: src/features/home/HomePage.tsx:160
+#: src/features/home/HomePage.tsx:216
 msgid "管理功能入口"
 msgstr "Manage Entries"
 
@@ -10107,7 +10292,7 @@ msgstr "Type"
 msgid "粉球"
 msgstr "Pink"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:104
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:142
 msgid "粘滞位"
 msgstr "Sticky bit"
 
@@ -10223,7 +10408,9 @@ msgstr "Practice Mode"
 msgid "终局计分"
 msgstr "Final score"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:56
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:149
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:71
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:58
 msgid "终端"
 msgstr "Terminal"
 
@@ -10268,9 +10455,9 @@ msgstr "Ending"
 msgid "结束本局"
 msgstr "End frame"
 
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:184
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:186
 #: src/features/crypto/CryptoTool.tsx:144
-#: src/features/logs/LogFilters.tsx:98
+#: src/features/logs/LogFilters.tsx:110
 msgid "结果"
 msgstr "Result"
 
@@ -10279,12 +10466,16 @@ msgid "结果摘要"
 msgstr "Result summary"
 
 #. Resume a paused file transfer
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:428
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:441
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:466
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:479
 #: src/features/transfers/TransferControls.tsx:36
 #: src/features/translation/ModelManager.tsx:128
 msgid "继续"
 msgstr "Continue"
+
+#: src/features/home/HomePage.tsx:175
+msgid "继续：{lastTitle}"
+msgstr "Continue: {lastTitle}"
 
 #. 小游戏进入页面时，询问是否恢复本地保存的进度
 #: src/features/games/engine/GameRestoreDialog.tsx:59
@@ -10384,12 +10575,13 @@ msgstr "Encoding failed"
 #: src/features/ai-configuration/RowActions.desktop.tsx:28
 #: src/features/ai-configuration/RowActions.mobile.tsx:47
 #: src/features/mcp/McpToolsTable.tsx:137
-#: src/features/ssh-sftp/components/hosts/HostRow.tsx:87
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:192
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:226
 #: src/features/vault/VaultInspector.tsx:141
 msgid "编辑"
 msgstr "Edit"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:163
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:182
 msgid "编辑主机"
 msgstr "Edit Host"
 
@@ -10436,8 +10628,8 @@ msgstr "Edit translation"
 msgid "编辑账号"
 msgstr "Edit account"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:220
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:221
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:244
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:245
 msgid "编辑路径"
 msgstr "Edit path"
 
@@ -10468,7 +10660,8 @@ msgstr "URL"
 msgid "网址需以 http:// 或 https:// 开头"
 msgstr "URL must start with http:// or https://"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:284
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:352
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:482
 msgid "网络"
 msgstr "Network"
 
@@ -10575,7 +10768,7 @@ msgid "翻转棋盘"
 msgstr "Flip board"
 
 #. 当前日志操作的执行时长
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:258
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:299
 msgid "耗时"
 msgstr "Duration"
 
@@ -10769,7 +10962,9 @@ msgstr "Rule actions"
 
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:76
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:145
-#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:78
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:101
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:178
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:179
 msgid "解压"
 msgstr "Extract"
 
@@ -10816,7 +11011,11 @@ msgstr "Scheduled for"
 msgid "计时与撤销"
 msgstr "Timing and undo"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:285
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:421
+msgid "计算"
+msgstr "Compute"
+
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:326
 msgid "认证方式"
 msgstr "Authentication"
 
@@ -10881,11 +11080,11 @@ msgstr "Set completion status"
 msgid "设置放弃状态"
 msgstr "Set abandonment status"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:102
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:140
 msgid "设置用户 ID"
 msgstr "Set user ID"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:103
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:141
 msgid "设置用户组 ID"
 msgstr "Set group ID"
 
@@ -10898,11 +11097,12 @@ msgstr "Access and permissions"
 msgid "访问局域网服务"
 msgstr "Access LAN service"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:82
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:117
 msgid "访问时间"
 msgstr "Accessed Time"
 
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:70
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:125
 msgid "访问权限"
 msgstr "Access permission"
 
@@ -11071,7 +11271,7 @@ msgid "该视频仅包含 1 个分集"
 msgstr "This video only has 1 part"
 
 #. 导入密钥表单：勾选表示该私钥需要口令
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:248
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:280
 msgid "该私钥有口令"
 msgstr "This key has a passphrase"
 
@@ -11130,6 +11330,10 @@ msgstr "Stop {participant} before clearing data"
 msgid "请先安装离线翻译模型。"
 msgstr "Install an offline translation model to get started."
 
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:417
+msgid "请先导入私钥"
+msgstr "Import a private key first"
+
 #: src/features/poetry/hooks/use-poetry-collections-manage.ts:90
 #: src/features/poetry/hooks/use-poetry-local-data.ts:65
 msgid "请先选择合集"
@@ -11163,7 +11367,7 @@ msgid "请填写 AI 模型名称，或名称过长"
 msgstr "The AI model name is empty or too long"
 
 #: src/features/ai-configuration/hooks/use-ai-editor.ts:107
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:115
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:127
 msgid "请填写必填字段"
 msgstr "Complete the required fields"
 
@@ -11210,7 +11414,7 @@ msgstr "Enter passphrase"
 msgid "请输入密钥值"
 msgstr "Enter a key value"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:125
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:139
 msgid "请输入密钥口令后再测试"
 msgstr "Enter the key passphrase before testing"
 
@@ -11226,7 +11430,7 @@ msgstr "Enter valid text and choose a supported language."
 msgid "请输入有效的目标尺寸"
 msgstr "Enter a valid target size"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:82
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:70
 msgid "请输入路径"
 msgstr "Enter a path"
 
@@ -11262,8 +11466,9 @@ msgstr "Read/Write"
 #: src/features/mcp/McpCredentialEditor.tsx:61
 #: src/features/mcp/McpCredentialsTable.tsx:86
 #: src/features/mcp/McpToolsTable.tsx:142
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:310
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:118
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:389
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:513
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:156
 msgid "读取"
 msgstr "Read"
 
@@ -11272,15 +11477,15 @@ msgstr "Read"
 msgid "读取 Android 更新清单"
 msgstr "Read Android update manifest"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:122
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:160
 msgid "读取、写入"
 msgstr "Read and write"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:124
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:162
 msgid "读取、写入、执行"
 msgstr "Read, write, and execute"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:120
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:158
 msgid "读取、执行"
 msgstr "Read and execute"
 
@@ -11292,7 +11497,7 @@ msgstr "Reading"
 msgid "读取信息"
 msgstr "Reading metadata"
 
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:193
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:228
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:136
 msgid "读取历史摘要失败"
 msgstr "Failed to load saved summaries"
@@ -11315,9 +11520,9 @@ msgstr "Read full text and images"
 msgid "读取待办失败"
 msgstr "Failed to load todos"
 
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:203
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:151
-#: src/features/logs/HistoryLogDetailView.tsx:134
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:241
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:153
+#: src/features/logs/HistoryLogDetailView.tsx:169
 msgid "读取执行详情失败"
 msgstr "Failed to load execution details"
 
@@ -11379,7 +11584,7 @@ msgstr "Reorder password entries"
 msgid "调整尺寸"
 msgstr "Resize"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:279
+#: src/features/ssh-sftp/SshSftpTool.tsx:365
 msgid "调整左侧面板宽度"
 msgstr "Resize left panel"
 
@@ -11432,9 +11637,9 @@ msgstr "Xiangqi"
 msgid "负"
 msgstr "Loss"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:225
-msgid "负载 {toFixedValue} / {toFixedValue2} / {toFixedValue3}"
-msgstr "Load {toFixedValue} / {toFixedValue2} / {toFixedValue3}"
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:175
+msgid "负载 {load1} / {load5} / {load15}"
+msgstr "Load {load1} / {load5} / {load15}"
 
 #: src/features/vault/VaultInlineEditor.tsx:238
 #: src/features/vault/VaultInspector.tsx:161
@@ -11450,7 +11655,7 @@ msgid "走棋"
 msgstr "To move"
 
 #. 日志菜单选项，持续滚动到新记录
-#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:122
+#: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:128
 msgid "跟随最新"
 msgstr "Follow latest"
 
@@ -11578,7 +11783,7 @@ msgstr "Enter text to translate"
 msgid "输入要解码的内容"
 msgstr "Enter content to decode"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:157
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:203
 msgid "输入远端路径"
 msgstr "Enter remote path"
 
@@ -11604,7 +11809,7 @@ msgstr "Output format"
 msgid "输出设置"
 msgstr "Output settings"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:220
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:170
 msgid "运行 {formatUptimeValue}"
 msgstr "Uptime {formatUptimeValue}"
 
@@ -11627,11 +11832,11 @@ msgstr "Build mode"
 msgid "运行状态"
 msgstr "Runtime status"
 
-#: src/features/logs/LogFilters.tsx:107
+#: src/features/logs/LogFilters.tsx:119
 msgid "近 7 天"
 msgstr "Last 7 Days"
 
-#: src/features/activity/ActivityPage.tsx:144
+#: src/features/activity/ActivityPage.tsx:143
 #: src/features/games/history/GameHistoryPage.tsx:64
 #: src/features/music/PartsDialog.tsx:135
 #: src/features/music/PlaylistPickerDialog.tsx:255
@@ -11667,8 +11872,8 @@ msgid "返回应用"
 msgstr "Return to app"
 
 #. 单条日志详情返回摘要列表
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:110
-#: src/features/logs/HistoryLogDetailView.tsx:63
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:119
+#: src/features/logs/HistoryLogDetailView.tsx:68
 msgid "返回日志列表"
 msgstr "Back to logs"
 
@@ -11703,7 +11908,6 @@ msgstr "Back to Music"
 
 #: src/components/ToolPageHeader.tsx:56
 #: src/components/ToolPageHeader.tsx:56
-#: src/features/ssh-sftp/SshSftpTool.tsx:201
 msgid "返回首页"
 msgstr "Back to Home"
 
@@ -11740,11 +11944,11 @@ msgstr "Attacking piece wins"
 msgid "进行中"
 msgstr "In Progress"
 
-#: src/features/home/HomePage.tsx:132
-msgid "进行中传输：{runningTransfers}"
-msgstr "Active transfers: {runningTransfers}"
+#: src/features/home/HomePage.tsx:196
+msgid "进行中传输"
+msgstr "Active Transfers"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:114
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:165
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:65
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:66
 #: src/lib/errors.ts:119
@@ -11786,7 +11990,7 @@ msgstr "The remote server rejected the rsync command. Check the server settings.
 msgid "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
 msgstr "The remote result is unconfirmed. Check the destination before retrying."
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:427
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:465
 msgid "远端文件夹名称"
 msgstr "Remote Folder Name"
 
@@ -11803,8 +12007,7 @@ msgstr "Extracting remotely"
 msgid "远端连接在终端打开前已关闭"
 msgstr "Remote connection closed before the terminal opened"
 
-#: src/features/ssh-sftp/components/hosts/HostRow.tsx:55
-#: src/features/ssh-sftp/components/hosts/HostRow.tsx:83
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:97
 #: src/features/ssh-sftp/components/hosts/PassphrasePrompt.tsx:94
 msgid "连接"
 msgstr "Connect"
@@ -11813,7 +12016,7 @@ msgstr "Connect"
 msgid "连接 AI 服务超时"
 msgstr "The connection to the AI service timed out"
 
-#: src/features/home/HomePage.tsx:85
+#: src/features/home/HomePage.tsx:104
 #: src/features/navigation/NavigationRail.desktop.tsx:80
 msgid "连接与传输"
 msgstr "Connect & Transfer"
@@ -11822,7 +12025,7 @@ msgstr "Connect & Transfer"
 msgid "连接与模型设置"
 msgstr "Connections and models"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:196
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:226
 #: src/features/updater/use-updater-label.ts:21
 msgid "连接中"
 msgstr "Connecting"
@@ -11841,8 +12044,8 @@ msgstr "Connect to host"
 msgid "连接凭据"
 msgstr "Connection credential"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:147
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:78
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:166
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:105
 msgid "连接失败"
 msgstr "Connection Failed"
 
@@ -11850,9 +12053,15 @@ msgstr "Connection Failed"
 msgid "连接已关闭"
 msgstr "Connection closed"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:142
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:161
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:514
 msgid "连接成功"
 msgstr "Connected"
+
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:63
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:72
+msgid "连接成功后可用"
+msgstr "Available once connected"
 
 #: src/features/mcp/McpHelpDialog.tsx:32
 msgid "连接服务"
@@ -11863,9 +12072,14 @@ msgstr "Connect to the service"
 msgid "连接游戏房间"
 msgstr "Connect to game room"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:54
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:55
 msgid "连接视图"
 msgstr "Connection view"
+
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:173
+#: src/features/ssh-sftp/components/hosts/HostRow.tsx:207
+msgid "连接终端"
+msgstr "Connect terminal"
 
 #: src/features/lan-transfer/LanConnectedDevices.tsx:29
 msgid "连接设备"
@@ -11885,7 +12099,7 @@ msgstr "100 moves without a capture"
 msgid "连续六十回合未吃子"
 msgstr "No capture for sixty rounds"
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:182
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:255
 msgid "连续失败，已暂停刷新"
 msgstr "Repeated failures, refresh paused"
 
@@ -11963,7 +12177,7 @@ msgstr "Nominate colour"
 
 #: src/features/lan-transfer/LanShareDialog.tsx:137
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:232
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:225
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:227
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:134
 msgid "选择"
 msgstr "Choose"
@@ -11993,6 +12207,10 @@ msgstr "Select File to Upload"
 #: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:152
 msgid "选择上传文件夹"
 msgstr "Select Folder to Upload"
+
+#: src/features/ssh-sftp/components/EmptyWorkspace.tsx:99
+msgid "选择下方主机直连，或打开完整主机列表"
+msgstr "Pick a host below to connect, or open the full host list"
 
 #: src/features/games/junqi/JunqiToolbar.tsx:188
 msgid "选择两枚己方棋子交换位置"
@@ -12040,7 +12258,7 @@ msgstr "Select size mode"
 msgid "选择已保存的候选"
 msgstr "Choose a saved value"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:265
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:252
 msgid "选择当前文件夹"
 msgstr "Select Current Folder"
 
@@ -12085,7 +12303,11 @@ msgstr "Choose target language"
 msgid "选择视频"
 msgstr "Choose video"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:88
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:418
+msgid "选择私钥"
+msgstr "Select a private key"
+
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:89
 msgid "选择私钥文件"
 msgstr "Select Private Key File"
 
@@ -12167,7 +12389,7 @@ msgstr "Some session sizes could not be measured. Available sizes are shown."
 #. 协议详情或元数据超出内存容量，复制文本也保留此不完整标记
 #. 当前操作的部分详情超过内存容量，原文并不完整
 #: src/features/connection-diagnostics/execution-log-stream.ts:195
-#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:185
+#: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:188
 msgid "部分内容已截断"
 msgstr "Some content was truncated"
 
@@ -12187,7 +12409,7 @@ msgstr "Some records are damaged, incomplete, or exceed the read limit."
 msgid "配置已更新，草稿已保留。请核对最新配置后再保存。"
 msgstr "The configuration has changed. Your draft is preserved. Review the latest configuration before saving."
 
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:130
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:185
 msgid "采集数据…"
 msgstr "Collecting…"
 
@@ -12226,9 +12448,9 @@ msgstr "Installed on restart. Save your work first"
 
 #. 重命名已下载歌曲的展示名称
 #: src/features/music/DownloadsPanel.tsx:258
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:414
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:416
-#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:81
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:452
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:454
+#: src/features/ssh-sftp/components/sftp/SftpRow.tsx:104
 msgid "重命名"
 msgstr "Rename"
 
@@ -12310,7 +12532,7 @@ msgstr "Play again"
 msgid "重新检查"
 msgstr "Check Again"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:137
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:199
 msgid "重新检测"
 msgstr "Detect again"
 
@@ -12350,8 +12572,8 @@ msgstr "Reload file"
 msgid "重新读取 MCP 设置"
 msgstr "Reload MCP settings"
 
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:97
-#: src/features/ssh-sftp/components/terminal/Terminal.tsx:136
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:124
+#: src/features/ssh-sftp/components/terminal/Terminal.tsx:161
 msgid "重新连接"
 msgstr "Reconnect"
 
@@ -12404,11 +12626,11 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #. 重新读取诗词合集列表
 #. 重新连接传输进度事件监听
 #: src/features/about/AboutPanel.tsx:129
-#: src/features/activity/TransferActivity.tsx:49
+#: src/features/activity/TransferActivity.tsx:51
 #: src/features/agent-sessions/AgentSessionsTool.tsx:93
 #: src/features/agent-sessions/AgentSessionsTool.tsx:127
 #: src/features/agent-sessions/SessionDetail.tsx:165
-#: src/features/connection-diagnostics/ExecutionLogList.tsx:145
+#: src/features/connection-diagnostics/ExecutionLogList.tsx:144
 #: src/features/games/billiards/BilliardsGame.tsx:127
 #: src/features/games/engine/GameSessionNotice.tsx:87
 #: src/features/games/junqi/render/JunqiStage.tsx:224
@@ -12428,10 +12650,9 @@ msgstr "Reset returns the cube to its solved state. It does not find a solution 
 #: src/features/preview/PreviewSurface.tsx:156
 #: src/features/settings/AutostartSetting.desktop.tsx:31
 #: src/features/settings/MusicCacheSetting.tsx:107
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:188
-#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:189
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:283
-#: src/features/ssh-sftp/components/Sidebar.tsx:337
+#: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:243
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:268
+#: src/features/ssh-sftp/components/Sidebar.tsx:240
 #: src/features/todo/notes/NoteEditorNodes.tsx:97
 #: src/features/todo/notes/TodoNoteImage.tsx:115
 #: src/features/todo/TodoDetailsDialog.tsx:96
@@ -12529,7 +12750,7 @@ msgstr "Land Battle Chess room"
 msgid "陆战棋棋盘"
 msgstr "Junqi board"
 
-#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:143
+#: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:189
 msgid "降序"
 msgstr "Descending"
 
@@ -12578,7 +12799,7 @@ msgstr "Stop the service to change this."
 msgid "需先完成自己的一手棋，并等待当前同步或协商结束。"
 msgstr "Play a move first and wait for any current synchronization or negotiation to finish."
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:381
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:432
 msgid "需口令"
 msgstr "Passphrase required"
 
@@ -12893,7 +13114,7 @@ msgstr "Default"
 msgid "默认权限"
 msgstr "Default Permission"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:429
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:482
 msgid "默认目录"
 msgstr "Default Directory"
 

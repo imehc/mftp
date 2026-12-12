@@ -1,7 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   ArrowUp,
+  Check,
   ChevronDown,
+  Copy,
   File,
   FolderPlus,
   FolderUp,
@@ -11,7 +13,8 @@ import {
   Search,
   Upload,
 } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -23,11 +26,14 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Input } from "~/components/ui/input";
+import { copyPlainText } from "~/features/ssh-sftp/components/hosts/use-host-actions";
 import {
   sftpColumnLabel,
   type SortKey,
   type SortState,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
+import SftpPathBreadcrumb from "~/features/ssh-sftp/components/sftp/SftpPathBreadcrumb";
+import { describeError } from "~/lib/errors";
 
 export default function SftpToolbar({
   cwd,
@@ -44,6 +50,7 @@ export default function SftpToolbar({
   onUploadDir,
   sort,
   onSort,
+  trailingPrefix,
 }: {
   cwd: string | null;
   loading: boolean;
@@ -59,13 +66,22 @@ export default function SftpToolbar({
   onUploadDir: () => void;
   sort: SortState;
   onSort: (key: SortKey) => void;
+  trailingPrefix?: ReactNode;
 }) {
   const { t } = useLingui();
   const [editingPath, setEditingPath] = useState(false);
   const [draftPath, setDraftPath] = useState("");
+  const [copiedPath, setCopiedPath] = useState(false);
+  const copiedTimerRef = useRef<number | null>(null);
   const sortKeys: SortKey[] = ["name", "mtime", "type", "size"];
 
-  const segments = cwd ? cwd.split("/").filter(Boolean) : [];
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
+    };
+  }, []);
 
   function startEditPath() {
     if (!cwd || loading) return;
@@ -81,51 +97,75 @@ export default function SftpToolbar({
     }
   }
 
+  async function copyCwd() {
+    if (!cwd) return;
+    try {
+      await copyPlainText(cwd);
+      setCopiedPath(true);
+      if (copiedTimerRef.current !== null) {
+        window.clearTimeout(copiedTimerRef.current);
+      }
+      copiedTimerRef.current = window.setTimeout(
+        () => setCopiedPath(false),
+        1600,
+      );
+    } catch (error) {
+      toast.error(describeError(error, t));
+    }
+  }
+
   return (
-    <div className="flex min-h-11 min-w-0 shrink-0 items-center gap-1 border-b px-3">
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={t`上级目录`}
-        onClick={onParent}
-        disabled={loading || !cwd || cwd === "/"}
-      >
-        <ArrowUp />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className="hidden md:inline-flex"
-        aria-label={t`主目录`}
-        onClick={onHome}
-        disabled={loading}
-      >
-        <Home />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={t`刷新`}
-        onClick={onRefresh}
-        disabled={loading || !cwd}
-      >
-        <RefreshCw
-          className={loading ? "motion-safe:animate-spin" : undefined}
-        />
-      </Button>
+    <div className="border-border/80 bg-background flex min-h-11 min-w-0 shrink-0 items-center gap-1.5 border-b px-2.5">
+      <div className="flex shrink-0 items-center gap-0.5">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t`上级目录`}
+          title={t`上级目录`}
+          onClick={onParent}
+          disabled={loading || !cwd || cwd === "/"}
+        >
+          <ArrowUp />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="hidden md:inline-flex"
+          aria-label={t`主目录`}
+          title={t`主目录`}
+          onClick={onHome}
+          disabled={loading}
+        >
+          <Home />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t`刷新`}
+          title={t`刷新`}
+          onClick={onRefresh}
+          disabled={loading || !cwd}
+        >
+          <RefreshCw
+            className={loading ? "motion-safe:animate-spin" : undefined}
+          />
+        </Button>
+      </div>
+
+      {/* 移动端：紧凑路径下拉菜单 */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
             size="icon-sm"
-            className="min-w-16 flex-1 justify-between px-2 md:hidden"
+            className="border-border/80 bg-muted/35 min-w-16 flex-1 justify-between rounded-lg border px-2.5 md:hidden"
             aria-label={t`目录操作`}
             title={cwd ?? undefined}
           >
             <span className="min-w-0 truncate font-mono text-xs">
               {cwd ?? "…"}
             </span>
-            <ChevronDown className="text-muted-foreground" />
+            <ChevronDown className="text-muted-foreground size-3.5 shrink-0" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="ui-density-adaptive w-48">
@@ -133,6 +173,12 @@ export default function SftpToolbar({
             <Home />
             {t`主目录`}
           </DropdownMenuItem>
+          {cwd ? (
+            <DropdownMenuItem onSelect={() => void copyCwd()}>
+              <Copy />
+              {t`复制路径`}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuLabel>{t`排序`}</DropdownMenuLabel>
           {sortKeys.map((key) => (
@@ -148,8 +194,8 @@ export default function SftpToolbar({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* 桌面端：可点击面包屑 + 原位无框路径输入 */}
-      <div className="hidden min-w-0 flex-1 items-center gap-0.5 overflow-hidden md:flex">
+      {/* 桌面端：一体式轻描边路径栏（可点击面包屑 + 原位输入 + 一键复制） */}
+      <div className="border-border/80 bg-muted/35 focus-within:border-primary/60 focus-within:bg-background hidden h-8 min-w-0 flex-1 items-center gap-1 rounded-lg border px-2 transition-colors md:flex">
         {editingPath ? (
           <input
             autoFocus
@@ -166,76 +212,55 @@ export default function SftpToolbar({
                 setEditingPath(false);
               }
             }}
-            className="border-primary min-w-0 flex-1 border-b bg-transparent py-0.5 font-mono text-xs outline-none"
+            className="min-w-0 flex-1 bg-transparent font-mono text-xs outline-none"
           />
         ) : cwd ? (
-          <div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden font-mono text-xs">
-            <button
-              type="button"
-              onClick={() => onNavigate?.("/")}
-              disabled={loading || cwd === "/" || !onNavigate}
-              className="text-muted-foreground hover:bg-accent hover:text-foreground shrink-0 cursor-pointer rounded px-1 py-0.5 transition-colors disabled:pointer-events-none"
-            >
-              /
-            </button>
-            {segments.map((segment, index) => {
-              const target = `/${segments.slice(0, index + 1).join("/")}`;
-              const last = index === segments.length - 1;
-              return (
-                <span
-                  key={target}
-                  className="flex min-w-0 items-center gap-0.5"
-                >
-                  {index > 0 ? (
-                    <span
-                      aria-hidden
-                      className="text-muted-foreground/50 shrink-0"
-                    >
-                      /
-                    </span>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      last ? startEditPath() : onNavigate?.(target)
-                    }
-                    disabled={loading || !onNavigate}
-                    title={last ? t`点击编辑路径` : target}
-                    className={
-                      last
-                        ? "text-foreground hover:bg-accent truncate rounded px-1 py-0.5 font-medium transition-colors"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground truncate rounded px-1 py-0.5 transition-colors"
-                    }
-                  >
-                    {segment}
-                  </button>
-                </span>
-              );
-            })}
-            {onNavigate ? (
+          <>
+            <SftpPathBreadcrumb
+              cwd={cwd}
+              loading={loading}
+              onNavigate={onNavigate}
+              onStartEdit={startEditPath}
+            />
+            <div className="flex shrink-0 items-center gap-0.5">
               <button
                 type="button"
-                onClick={startEditPath}
-                disabled={loading}
-                aria-label={t`编辑路径`}
-                title={t`编辑路径`}
-                className="text-muted-foreground/70 hover:bg-accent hover:text-foreground ml-1 shrink-0 cursor-pointer rounded p-1 transition-colors"
+                onClick={() => void copyCwd()}
+                aria-label={t`复制路径`}
+                title={t`复制路径`}
+                className="text-muted-foreground/75 hover:bg-accent hover:text-foreground cursor-pointer rounded p-1 transition-colors"
               >
-                <Pencil className="size-3" />
+                {copiedPath ? (
+                  <Check className="text-success size-3" />
+                ) : (
+                  <Copy className="size-3" />
+                )}
               </button>
-            ) : null}
-          </div>
+              {onNavigate ? (
+                <button
+                  type="button"
+                  onClick={startEditPath}
+                  disabled={loading}
+                  aria-label={t`编辑路径`}
+                  title={t`编辑路径`}
+                  className="text-muted-foreground/75 hover:bg-accent hover:text-foreground cursor-pointer rounded p-1 transition-colors"
+                >
+                  <Pencil className="size-3" />
+                </button>
+              ) : null}
+            </div>
+          </>
         ) : (
           <span className="text-muted-foreground font-mono text-xs">…</span>
         )}
       </div>
 
-      {/* 目录内无框实时筛选 */}
+      {/* 目录内实时筛选：与路径栏同高、同圆角、同轻描边。 */}
       {onFilterChange ? (
-        <div className="relative hidden w-36 shrink-0 lg:block">
+        <div className="relative hidden w-36 shrink-0 md:block lg:w-44">
           <Search
             aria-hidden
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
           />
           <Input
             type="search"
@@ -244,16 +269,18 @@ export default function SftpToolbar({
             onChange={(event) => onFilterChange(event.target.value)}
             placeholder={t`筛选当前目录`}
             aria-label={t`筛选当前目录`}
-            className="bg-muted/35 focus-visible:bg-background h-7 pl-7 text-xs"
+            className="h-8 pl-8 text-xs"
           />
         </div>
       ) : null}
 
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-0.5">
+        {trailingPrefix}
         <Button
           variant="ghost"
           size="icon-sm"
           aria-label={t`新建`}
+          title={t`新建文件夹`}
           onClick={onCreate}
           disabled={!cwd || busy}
         >
@@ -265,6 +292,7 @@ export default function SftpToolbar({
               variant="ghost"
               size="icon-sm"
               aria-label={t`上传`}
+              title={t`上传`}
               disabled={!cwd || busy}
             >
               <Upload />
