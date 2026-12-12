@@ -1,24 +1,127 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ArrowDownUp, Eraser } from "lucide-react";
+import { cn } from "cn";
+import { ArrowLeftRight, Eraser, Repeat2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { CopyButton } from "~/components/CopyButton";
-import FixedToggleGroup from "~/components/FixedToggleGroup";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
-import { Checkbox } from "~/components/ui/checkbox";
-import { ToggleGroupItem } from "~/components/ui/toggle-group";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
+import { formatBytes } from "~/lib/format";
 
+import { JwtDecodedView, ShaDigestView } from "./CryptoResults";
 import { type CryptoAlgorithm, useCrypto } from "./use-crypto";
 
+const ALGORITHMS: ReadonlyArray<{ id: CryptoAlgorithm; label: string }> = [
+  { id: "base64", label: "Base64" },
+  { id: "url", label: "URL" },
+  { id: "hex", label: "Hex" },
+  { id: "sha", label: "SHA" },
+  { id: "jwt", label: "JWT" },
+];
+
+/** 紧凑轻胶囊选项开关：替代旧式复选框，直接融入画布栏头。 */
+function OptionPill({
+  active,
+  onClick,
+  title,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  title?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      title={title}
+      onClick={onClick}
+      className={cn(
+        "focus-visible:ring-ring/50 h-6 shrink-0 cursor-pointer rounded-md px-2 text-[11px] font-medium transition-colors outline-none focus-visible:ring-2",
+        active
+          ? "bg-accent-soft text-primary"
+          : "text-muted-foreground hover:bg-accent hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function TextStats({
+  chars,
+  bytes,
+  className,
+}: {
+  chars: number;
+  bytes: number;
+  className?: string;
+}) {
+  const size = formatBytes(bytes);
+  return (
+    <span
+      className={cn(
+        "text-muted-foreground font-mono text-[11px] tabular-nums",
+        className,
+      )}
+    >
+      <Trans>
+        {chars} 字符 / {size}
+      </Trans>
+    </span>
+  );
+}
+
 /**
- * 加解密（全画布 IDE 双栏工作台）：
- * 取消外围卡片留白与多余表单框，采用顶部紧凑工具带 + 满高双栏画布 + 底部状态条。
+ * 加解密（极简两层双栏工作台）：
+ * 唯一融合顶栏承载算法切换，下方满高双栏就近承载方向切换、轻胶囊选项、清空与复制，
+ * 消除多层横杠叠加与底部冗余状态条。
  */
 export default function CryptoTool() {
   const { t } = useLingui();
   const crypto = useCrypto();
+  const algoLabel =
+    ALGORITHMS.find((item) => item.id === crypto.algorithm)?.label ?? "Base64";
+
+  const inputPlaceholder =
+    crypto.algorithm === "sha"
+      ? t`输入要计算哈希摘要的文本`
+      : crypto.algorithm === "jwt"
+        ? t`粘贴 JWT 令牌（支持含 Bearer 前缀）`
+        : crypto.mode === "encode"
+          ? t`输入要编码的文本`
+          : t`输入要解码的内容`;
+
+  const algorithmSelector = (
+    <Tabs
+      value={crypto.algorithm}
+      onValueChange={(value) => {
+        if (
+          value === "base64" ||
+          value === "url" ||
+          value === "hex" ||
+          value === "sha" ||
+          value === "jwt"
+        ) {
+          crypto.setAlgorithm(value);
+        }
+      }}
+      className="min-w-0 gap-0"
+    >
+      <TabsList aria-label={t`选择算法`} className="h-7.5 p-0.5">
+        {ALGORITHMS.map((item) => (
+          <TabsTrigger key={item.id} value={item.id} className="px-2.5 text-xs">
+            {item.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
+  );
+
   return (
     <main
       data-bottom-inset="scroll"
@@ -26,155 +129,195 @@ export default function CryptoTool() {
     >
       <ToolPageHeader
         title={<Trans>加解密</Trans>}
-        trailing={
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={!crypto.input}
-              onClick={() => crypto.setInput("")}
-            >
-              <Eraser data-icon="inline-start" />
-              <Trans>清空</Trans>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={!crypto.output || !!crypto.error}
-              onClick={crypto.swap}
-              title={t`将结果写回输入并切换模式`}
-            >
-              <ArrowDownUp data-icon="inline-start" />
-              <Trans>互换</Trans>
-            </Button>
-            <CopyButton
-              variant="soft"
-              size="sm"
-              value={crypto.output}
-              disabled={!crypto.output}
-              showLabel
-              label={t`复制结果`}
-              onError={(error) => toast.error(describeError(error))}
-            />
-          </div>
-        }
+        trailing={<div className="hidden md:flex">{algorithmSelector}</div>}
       />
 
-      {/* 顶部紧凑模式带 */}
-      <div className="border-border/80 bg-canvas/45 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 md:px-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <FixedToggleGroup
-            type="single"
-            variant="segmented"
-            aria-label={t`选择算法`}
-            value={crypto.algorithm}
-            onValueChange={(value) => {
-              if (value === "base64" || value === "url" || value === "hex") {
-                crypto.setAlgorithm(value as CryptoAlgorithm);
-              }
-            }}
-          >
-            <ToggleGroupItem value="base64">Base64</ToggleGroupItem>
-            <ToggleGroupItem value="url">URL</ToggleGroupItem>
-            <ToggleGroupItem value="hex">Hex</ToggleGroupItem>
-          </FixedToggleGroup>
-          <FixedToggleGroup
-            type="single"
-            variant="segmented"
-            aria-label={t`模式`}
-            value={crypto.mode}
-            onValueChange={(value) => {
-              if (value === "encode" || value === "decode")
-                crypto.setMode(value);
-            }}
-          >
-            <ToggleGroupItem value="encode">
-              <Trans>编码</Trans>
-            </ToggleGroupItem>
-            <ToggleGroupItem value="decode">
-              <Trans>解码</Trans>
-            </ToggleGroupItem>
-          </FixedToggleGroup>
-        </div>
-
-        {crypto.algorithm === "base64" ? (
-          <label
-            htmlFor="crypto-url-safe"
-            className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer items-center gap-2 text-xs transition-colors"
-          >
-            <Checkbox
-              id="crypto-url-safe"
-              checked={crypto.urlSafe}
-              onCheckedChange={(value) => crypto.setUrlSafe(value === true)}
-            />
-            <span>
-              <Trans>URL 安全字符（-_ 替代 +/）</Trans>
-            </span>
-          </label>
-        ) : null}
+      {/* 移动端：紧凑横滑算法条，避免挤占标题栏 */}
+      <div className="border-border/80 bg-canvas/45 flex shrink-0 items-center overflow-x-auto border-b px-3 py-1.5 md:hidden">
+        {algorithmSelector}
       </div>
 
-      {/* 满高双栏无缝画布 */}
+      {/* 满高双栏画布 */}
       <div className="grid min-h-0 flex-1 grid-rows-2 md:grid-cols-2 md:grid-rows-1">
+        {/* 左栏：输入与方向控制 */}
         <section className="border-border/80 flex min-h-0 min-w-0 flex-col border-b md:border-r md:border-b-0">
-          <div className="border-border/60 text-muted-foreground flex h-8 shrink-0 items-center justify-between border-b px-3 text-[11px] font-medium md:px-4">
-            <label htmlFor="crypto-input">
-              <Trans>输入</Trans>
-            </label>
-            <span className="tabular-nums">{crypto.input.length}</span>
+          <div className="border-border/70 flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
+            <div className="flex min-w-0 items-center gap-2">
+              <label
+                htmlFor="crypto-input"
+                className="text-foreground text-xs font-semibold"
+              >
+                {crypto.isBidirectional ? (
+                  crypto.mode === "encode" ? (
+                    <Trans>明文</Trans>
+                  ) : (
+                    algoLabel
+                  )
+                ) : crypto.algorithm === "jwt" ? (
+                  "JWT"
+                ) : (
+                  <Trans>输入</Trans>
+                )}
+              </label>
+
+              {crypto.isBidirectional ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    crypto.setMode(
+                      crypto.mode === "encode" ? "decode" : "encode",
+                    )
+                  }
+                  aria-label={t`切换编码与解码`}
+                  title={t`切换编码与解码`}
+                  className="bg-muted/60 text-muted-foreground hover:bg-accent hover:text-foreground inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors"
+                >
+                  <ArrowLeftRight aria-hidden className="size-3" />
+                  <span>
+                    {crypto.mode === "encode" ? (
+                      <Trans>编码</Trans>
+                    ) : (
+                      <Trans>解码</Trans>
+                    )}
+                  </span>
+                </button>
+              ) : null}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {crypto.input ? (
+                <>
+                  <TextStats
+                    chars={crypto.input.length}
+                    bytes={crypto.inputBytes}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={t`清空`}
+                    title={t`清空`}
+                    onClick={() => crypto.setInput("")}
+                  >
+                    <Eraser />
+                  </Button>
+                </>
+              ) : null}
+            </div>
           </div>
+
           <textarea
             id="crypto-input"
             value={crypto.input}
             onChange={(event) => crypto.setInput(event.target.value)}
-            placeholder={
-              crypto.mode === "encode"
-                ? t`输入要编码的文本`
-                : t`输入要解码的内容`
-            }
+            placeholder={inputPlaceholder}
             spellCheck={false}
             aria-invalid={!!crypto.error}
-            className="placeholder:text-muted-foreground/60 min-h-0 flex-1 resize-none bg-transparent p-3 font-mono text-sm leading-relaxed outline-none md:p-4"
+            className="placeholder:text-muted-foreground/55 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 font-mono text-[13.5px] leading-relaxed outline-none md:p-4"
           />
         </section>
 
-        <section className="bg-canvas/35 flex min-h-0 min-w-0 flex-col">
-          <div className="border-border/60 text-muted-foreground flex h-8 shrink-0 items-center justify-between border-b px-3 text-[11px] font-medium md:px-4">
-            <label htmlFor="crypto-output">
-              <Trans>结果</Trans>
-            </label>
-            <span className="tabular-nums">{crypto.output.length}</span>
+        {/* 右栏：结果、轻选项开关与就近操作 */}
+        <section className="bg-canvas/40 flex min-h-0 min-w-0 flex-col">
+          <div className="border-border/70 flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
+            <div className="flex min-w-0 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto">
+              <label
+                htmlFor="crypto-output"
+                className="text-foreground shrink-0 text-xs font-semibold"
+              >
+                {crypto.isBidirectional ? (
+                  crypto.mode === "encode" ? (
+                    algoLabel
+                  ) : (
+                    <Trans>明文</Trans>
+                  )
+                ) : (
+                  <Trans>结果</Trans>
+                )}
+              </label>
+
+              {crypto.algorithm === "base64" ? (
+                <OptionPill
+                  active={crypto.urlSafe}
+                  onClick={() => crypto.setUrlSafe(!crypto.urlSafe)}
+                  title={t`URL 安全字符（-_ 替代 +/）`}
+                >
+                  <Trans>URL 安全</Trans>
+                </OptionPill>
+              ) : null}
+
+              {crypto.algorithm === "sha" ||
+              (crypto.algorithm === "hex" && crypto.mode === "encode") ? (
+                <OptionPill
+                  active={crypto.uppercase}
+                  onClick={() => crypto.setUppercase(!crypto.uppercase)}
+                >
+                  <Trans>大写</Trans>
+                </OptionPill>
+              ) : null}
+
+              {crypto.algorithm === "hex" && crypto.mode === "encode" ? (
+                <OptionPill
+                  active={crypto.spacedHex}
+                  onClick={() => crypto.setSpacedHex(!crypto.spacedHex)}
+                >
+                  <Trans>空格分隔</Trans>
+                </OptionPill>
+              ) : null}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1">
+              {crypto.isBidirectional && crypto.output && !crypto.error ? (
+                <>
+                  <TextStats
+                    chars={crypto.output.length}
+                    bytes={crypto.outputBytes}
+                    className="mr-1 hidden sm:inline"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={t`互换`}
+                    title={t`将结果写回输入并切换模式`}
+                    onClick={crypto.swap}
+                  >
+                    <Repeat2 />
+                  </Button>
+                </>
+              ) : null}
+              <CopyButton
+                variant="soft"
+                size="xs"
+                value={crypto.output}
+                disabled={!crypto.output || !!crypto.error}
+                showLabel
+                label={
+                  crypto.algorithm === "sha" ? t`复制 SHA-256` : t`复制结果`
+                }
+                onError={(error) => toast.error(describeError(error, t))}
+              />
+            </div>
           </div>
-          <textarea
-            id="crypto-output"
-            value={crypto.output}
-            readOnly
-            spellCheck={false}
-            className="min-h-0 flex-1 resize-none bg-transparent p-3 font-mono text-sm leading-relaxed outline-none md:p-4"
-          />
+
+          {crypto.error ? (
+            <div className="p-3.5 md:p-4">
+              <InlineErrorBanner>{crypto.error}</InlineErrorBanner>
+            </div>
+          ) : crypto.algorithm === "sha" ? (
+            <ShaDigestView digests={crypto.shaDigests} />
+          ) : crypto.algorithm === "jwt" ? (
+            <JwtDecodedView jwt={crypto.jwt} />
+          ) : (
+            <textarea
+              id="crypto-output"
+              value={crypto.output}
+              readOnly
+              placeholder={t`转换结果将实时显示在这里`}
+              spellCheck={false}
+              className="placeholder:text-muted-foreground/50 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 font-mono text-[13.5px] leading-relaxed outline-none md:p-4"
+            />
+          )}
         </section>
       </div>
-
-      {/* 底部极细状态条 */}
-      <footer className="border-border/80 bg-canvas/55 flex min-h-7 shrink-0 items-center justify-between gap-3 border-t px-3 py-1 text-xs md:px-4">
-        <span
-          role={crypto.error ? "alert" : "status"}
-          className={
-            crypto.error ? "text-destructive" : "text-muted-foreground"
-          }
-        >
-          {crypto.error ? (
-            crypto.error
-          ) : crypto.output ? (
-            <Trans>实时转换就绪</Trans>
-          ) : (
-            <Trans>输入内容即时转换</Trans>
-          )}
-        </span>
-        <span className="text-muted-foreground font-mono text-[11px] uppercase">
-          {crypto.algorithm} · {crypto.mode}
-        </span>
-      </footer>
     </main>
   );
 }

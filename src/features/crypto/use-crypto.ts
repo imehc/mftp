@@ -1,47 +1,76 @@
 import { useLingui } from "@lingui/react/macro";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import {
+  type CryptoAlgorithm,
+  decodeHex,
+  decodeJwt,
+  digestShaAll,
+  encodeHex,
+  type JwtDecoded,
+  type ShaVariant,
+  utf8ByteLength,
+} from "./algorithms";
 import { decodeBase64, encodeBase64 } from "./base64";
 
-export type CryptoAlgorithm = "base64" | "url" | "hex";
-
-function encodeHex(text: string): string {
-  const bytes = new TextEncoder().encode(text);
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
-}
-
-function decodeHex(text: string): { ok: true; value: string } | { ok: false } {
-  const cleaned = text.replace(/\s+/g, "");
-  if (!cleaned) return { ok: true, value: "" };
-  if (cleaned.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(cleaned)) {
-    return { ok: false };
-  }
-  const bytes = new Uint8Array(cleaned.length / 2);
-  for (let i = 0; i < cleaned.length; i += 2) {
-    bytes[i / 2] = Number.parseInt(cleaned.slice(i, i + 2), 16);
-  }
-  try {
-    return {
-      ok: true,
-      value: new TextDecoder("utf-8", { fatal: true }).decode(bytes),
-    };
-  } catch {
-    return { ok: false };
-  }
-}
+export type { CryptoAlgorithm, JwtDecoded, ShaVariant };
 
 export function useCrypto() {
   const { t } = useLingui();
   const [algorithm, setAlgorithm] = useState<CryptoAlgorithm>("base64");
   const [mode, setMode] = useState<"encode" | "decode">("encode");
   const [urlSafe, setUrlSafe] = useState(false);
+  const [uppercase, setUppercase] = useState(false);
+  const [spacedHex, setSpacedHex] = useState(false);
   const [input, setInput] = useState("");
+  const [shaState, setShaState] = useState<{
+    input: string;
+    uppercase: boolean;
+    digests: Record<ShaVariant, string> | null;
+    error: string | null;
+  } | null>(null);
+
   const variant = urlSafe ? "url-safe" : "standard";
+  const isBidirectional =
+    algorithm === "base64" || algorithm === "url" || algorithm === "hex";
+
+  useEffect(() => {
+    if (algorithm !== "sha" || !input) return;
+    let cancelled = false;
+    void digestShaAll(input, uppercase)
+      .then((digests) => {
+        if (!cancelled) {
+          setShaState({ input, uppercase, digests, error: null });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setShaState({
+            input,
+            uppercase,
+            digests: null,
+            error: t`计算摘要失败`,
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [algorithm, input, uppercase, t]);
+
+  const activeSha =
+    algorithm === "sha" &&
+    input &&
+    shaState?.input === input &&
+    shaState.uppercase === uppercase
+      ? shaState
+      : null;
+  const shaDigests = activeSha?.digests ?? null;
+  const shaError = activeSha?.error ?? null;
 
   let output = "";
   let error: string | null = null;
+  let jwt: JwtDecoded | null = null;
 
   if (algorithm === "base64") {
     const outcome =
@@ -63,16 +92,29 @@ export function useCrypto() {
     } catch {
       error = t`内容无效，无法解码`;
     }
-  } else if (mode === "encode") {
-    output = encodeHex(input);
-  } else {
-    const decoded = decodeHex(input);
-    if (decoded.ok) output = decoded.value;
-    else error = t`内容无效，无法解码`;
+  } else if (algorithm === "hex") {
+    if (mode === "encode") {
+      output = encodeHex(input, { uppercase, spaced: spacedHex });
+    } else {
+      const decoded = decodeHex(input);
+      if (decoded.ok) output = decoded.value;
+      else error = t`内容无效，无法解码`;
+    }
+  } else if (algorithm === "sha") {
+    output = shaDigests?.["SHA-256"] ?? "";
+    error = shaError;
+  } else if (algorithm === "jwt" && input.trim()) {
+    const outcome = decodeJwt(input);
+    if (outcome.ok) {
+      jwt = outcome.value;
+      output = outcome.value.payload;
+    } else {
+      error = t`JWT 格式无效，无法解析`;
+    }
   }
 
   function swap() {
-    if (error || !output) return;
+    if (!isBidirectional || error || !output) return;
     setInput(output);
     setMode(mode === "encode" ? "decode" : "encode");
   }
@@ -82,11 +124,20 @@ export function useCrypto() {
     setAlgorithm,
     mode,
     setMode,
+    isBidirectional,
     urlSafe,
     setUrlSafe,
+    uppercase,
+    setUppercase,
+    spacedHex,
+    setSpacedHex,
     input,
     setInput,
+    inputBytes: utf8ByteLength(input),
     output,
+    outputBytes: utf8ByteLength(output),
+    shaDigests,
+    jwt,
     error,
     swap,
   };
