@@ -1,12 +1,27 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  Check,
+  Compass,
+  Download,
+  ListPlus,
+  Music2,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
-import type { AppError } from "~/bindings";
-import AppPageLayout from "~/components/AppPageLayout";
+import type { AppError, MusicTrack } from "~/bindings";
+import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
+import { StateView } from "~/components/workbench";
 import { BackLink } from "~/features/navigation/BackLink";
 import { toIpcError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
@@ -14,15 +29,75 @@ import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { resolveTrackTitle } from "./download-store";
 import FavoriteButton from "./FavoriteButton";
 import MusicArtwork from "./MusicArtwork";
-import { MusicEmpty, MusicError } from "./MusicNotice";
+import { MusicError } from "./MusicNotice";
 import { currentPlaybackIntent } from "./playback";
 import PlayerControls from "./PlayerControls";
+import PlaylistPickerDialog from "./PlaylistPickerDialog";
 import { downloadsQuery } from "./queries";
 import QueuePanel from "./QueuePanel";
+import QueueSheet from "./QueueSheet";
 import { controlMusic, refreshSession, useMusicSession } from "./session";
 import SleepTimerButton from "./SleepTimerButton";
 import TrackActions from "./TrackActions";
+import { useTrackDownload } from "./use-track-download";
 import VolumeControl from "./VolumeControl";
+
+function DeckDownloadButton({ track }: { track: MusicTrack }) {
+  const { t } = useLingui();
+  const download = useTrackDownload(track, true);
+  const downloadPercent = download.percent;
+
+  const label = download.activeDownload
+    ? downloadPercent !== null
+      ? t({
+          message: `取消下载（${downloadPercent}%）`,
+          comment: "取消进行中的音乐下载，括号内是当前进度百分比",
+        })
+      : t({
+          message: "取消下载",
+          comment: "取消正在排队或下载中的音乐任务",
+        })
+    : download.downloaded
+      ? t({ message: "已下载", comment: "歌曲已下载到应用内的状态标识" })
+      : download.cached
+        ? t({
+            message: "保存到已下载",
+            comment: "该歌曲已有完整播放缓存，可直接保存为已下载",
+          })
+        : t({ message: "下载", comment: "将歌曲下载到应用内" });
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          disabled={download.busy || Boolean(download.downloaded)}
+          aria-label={label}
+          className={
+            download.downloaded
+              ? "text-primary opacity-100 disabled:opacity-75"
+              : undefined
+          }
+          onClick={() => {
+            if (download.activeDownload) void download.cancel();
+            else if (!download.downloaded) void download.start();
+          }}
+        >
+          {download.activeDownload ? (
+            <X aria-hidden />
+          ) : download.downloaded ? (
+            <Check aria-hidden />
+          ) : (
+            <Download aria-hidden />
+          )}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 export default function PlayerPage() {
   const { t } = useLingui();
@@ -33,7 +108,9 @@ export default function PlayerPage() {
   const downloads = useQuery({ ...downloadsQuery(), enabled: !!track });
   const title = track ? resolveTrackTitle(track, downloads.data) : "";
   const [error, setError] = useState<AppError | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !state.currentId);
+  const [playlistOpen, setPlaylistOpen] = useState(false);
+  const previousVolume = useRef(0.8);
   const desktop = useDesktopLayout();
 
   async function read() {
@@ -41,8 +118,8 @@ export default function PlayerPage() {
     try {
       await refreshSession();
       setError(null);
-    } catch (error) {
-      setError(toIpcError(error).payload);
+    } catch (err) {
+      setError(toIpcError(err).payload);
     } finally {
       setLoading(false);
     }
@@ -51,8 +128,8 @@ export default function PlayerPage() {
   useEffect(() => {
     let disposed = false;
     void refreshSession()
-      .catch((error) => {
-        if (!disposed) setError(toIpcError(error).payload);
+      .catch((err) => {
+        if (!disposed) setError(toIpcError(err).payload);
       })
       .finally(() => {
         if (!disposed) setLoading(false);
@@ -97,6 +174,12 @@ export default function PlayerPage() {
         const delta = event.key === "ArrowUp" ? 0.05 : -0.05;
         const next = Math.min(1, Math.max(0, (snapshot.volume ?? 1) + delta));
         void controlMusic({ type: "volume", value: next }).catch(() => {});
+      } else if (event.key === "m" || event.key === "M") {
+        event.preventDefault();
+        const currentVolume = snapshot.volume ?? 1;
+        if (currentVolume > 0) previousVolume.current = currentVolume;
+        const next = currentVolume > 0 ? 0 : previousVolume.current;
+        void controlMusic({ type: "volume", value: next }).catch(() => {});
       }
     };
 
@@ -105,75 +188,168 @@ export default function PlayerPage() {
   }, [desktop]);
 
   return (
-    <AppPageLayout
-      title={<Trans comment="完整音乐播放页">正在播放</Trans>}
-      showHome={false}
-      leading={
-        <Button variant="ghost" size="icon-sm" className="shrink-0" asChild>
-          <BackLink to="/music" aria-label={t`返回音乐`} title={t`返回音乐`}>
-            <ArrowLeft />
-          </BackLink>
-        </Button>
-      }
-      scroll={desktop ? "content" : "page"}
-      bottomInset="scroll"
-      contentDensity="compact"
-      actions={track ? <SleepTimerButton /> : undefined}
+    <main
+      data-bottom-inset="scroll"
+      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
+      <ToolPageHeader
+        showHome={false}
+        title={<Trans comment="完整音乐播放页">正在播放</Trans>}
+        leading={
+          <Button variant="ghost" size="icon-sm" className="shrink-0" asChild>
+            <BackLink to="/music" aria-label={t`返回音乐`} title={t`返回音乐`}>
+              <ArrowLeft />
+            </BackLink>
+          </Button>
+        }
+        trailing={!desktop && track ? <SleepTimerButton /> : undefined}
+      />
+
       {error || state.error ? (
-        <MusicError
-          error={error ?? state.error}
-          busy={loading}
-          retry={() => {
-            if (error) void read();
-            else
-              void controlMusic({ type: "play" }).catch((error) =>
-                setError(toIpcError(error).payload),
-              );
-          }}
-        />
-      ) : null}
-      {loading ? (
-        <div className="flex justify-center">
-          <Spinner />
+        <div className="border-border/80 shrink-0 border-b px-4 py-2">
+          <MusicError
+            error={error ?? state.error}
+            busy={loading}
+            retry={() => {
+              if (error) void read();
+              else
+                void controlMusic({ type: "play" }).catch((err) =>
+                  setError(toIpcError(err).payload),
+                );
+            }}
+          />
         </div>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col md:min-h-0 md:flex-row md:gap-4 lg:gap-8">
-        <section
-          aria-label={t({
-            message: "当前歌曲",
-            comment: "完整播放器的封面与播放控件",
-          })}
-          className="mx-auto flex w-full max-w-md flex-1 flex-col md:mx-0 md:min-h-0 md:w-[46%] md:max-w-96 md:flex-none md:overflow-y-auto"
+
+      {loading && !track ? (
+        <div
+          role="status"
+          className="flex flex-1 items-center justify-center gap-2 text-xs"
         >
-          {track ? (
-            <div className="flex flex-1 flex-col gap-5 pb-2 md:my-auto md:flex-none md:gap-4 md:py-4">
-              <div className="flex flex-1 items-center justify-center py-2 md:flex-none">
-                <div className="aspect-square w-[min(92%,44dvh,22rem)] md:w-[min(85%,36dvh,16rem)]">
-                  <MusicArtwork url={track.artworkUrl} />
+          <Spinner className="size-4" />
+          <span className="text-muted-foreground">
+            <Trans>正在加载</Trans>
+          </span>
+        </div>
+      ) : !track ? (
+        <StateView
+          kind="empty"
+          className="flex-1"
+          icon={<Music2 className="size-4" />}
+          title={
+            <Trans comment="音乐本地收藏、歌单或历史为空">这里还没有音乐</Trans>
+          }
+          description={<Trans>搜索歌曲，收藏喜欢的音乐</Trans>}
+          action={
+            <Button variant="soft" size="sm" asChild>
+              <Link to="/music">
+                <Compass data-icon="inline-start" />
+                <Trans>发现音乐</Trans>
+              </Link>
+            </Button>
+          }
+        />
+      ) : (
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex-row">
+          {/* 左侧：静谧播放主舞台 */}
+          <section
+            aria-label={t({
+              message: "当前歌曲",
+              comment: "完整播放器的封面与播放控件",
+            })}
+            className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-6 md:px-8 lg:px-12"
+          >
+            <div className="mx-auto my-auto flex w-full max-w-md flex-col gap-6">
+              <div className="flex items-center justify-center">
+                <div className="aspect-square w-[min(100%,42dvh,22rem)]">
+                  <MusicArtwork
+                    url={track.artworkUrl}
+                    className="rounded-2xl shadow-sm"
+                  />
                 </div>
               </div>
-              <div className="flex w-full items-center gap-1">
+
+              <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <h2 className="line-clamp-2 text-xl leading-tight font-semibold wrap-anywhere md:text-base">
+                  <h2 className="line-clamp-2 text-xl leading-snug font-semibold wrap-anywhere">
                     {title}
                   </h2>
                   <p className="text-muted-foreground truncate text-sm">
                     {track.creator}
                   </p>
                 </div>
-                <FavoriteButton track={track} />
-                {!desktop ? <VolumeControl /> : null}
-                <TrackActions track={track} />
+                <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
+                  <FavoriteButton track={track} />
+                  {desktop ? (
+                    <>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={t({ message: "添加到歌单" })}
+                            onClick={() => setPlaylistOpen(true)}
+                          >
+                            <ListPlus aria-hidden />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <Trans>添加到歌单</Trans>
+                        </TooltipContent>
+                      </Tooltip>
+                      <DeckDownloadButton track={track} />
+                    </>
+                  ) : null}
+                  <TrackActions track={track} />
+                </div>
               </div>
-              <PlayerControls />
+
+              <PlayerControls
+                trailing={!desktop ? <QueueSheet /> : undefined}
+              />
+
+              <div className="border-border/70 flex items-center justify-between gap-3 border-t pt-4">
+                {desktop ? (
+                  <>
+                    <SleepTimerButton />
+                    <VolumeControl presentation="inline" />
+                  </>
+                ) : (
+                  <>
+                    <VolumeControl presentation="popover" />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setPlaylistOpen(true)}
+                    >
+                      <ListPlus data-icon="inline-start" aria-hidden />
+                      <Trans>添加到歌单</Trans>
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
-          ) : !loading && !error ? (
-            <MusicEmpty local />
+          </section>
+
+          {/* 右侧：桌面常驻实时播放队列 */}
+          {desktop ? (
+            <aside className="border-border/80 bg-canvas/45 flex min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l lg:w-96 xl:w-[26rem]">
+              <QueuePanel />
+            </aside>
           ) : null}
-        </section>
-        {desktop ? <QueuePanel /> : null}
-      </div>
-    </AppPageLayout>
+        </div>
+      )}
+
+      {track ? (
+        <PlaylistPickerDialog
+          open={playlistOpen}
+          onOpenChange={setPlaylistOpen}
+          tracks={[track]}
+          subtitle={title}
+        />
+      ) : null}
+    </main>
   );
 }

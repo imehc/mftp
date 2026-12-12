@@ -8,8 +8,11 @@ import type {
 
 import {
   clearActiveDownloads,
+  clearFailedDownloads,
+  dismissFailedDownload,
   downloadProgressPercent,
   findDownload,
+  formatDownloadSpeed,
   isTrackCached,
   MAX_DOWNLOAD_NAME_LENGTH,
   receiveDownloadEvent,
@@ -92,5 +95,97 @@ describe("音乐下载状态与名称解析", () => {
       error: null,
     });
     expect(useMusicDownloads.getState().active[key]).toBeUndefined();
+  });
+
+  it("保留下载失败任务并支持估算速率、重入清理与手动清除", () => {
+    const key = "bilibili:BV1xx411c7mD:1";
+    receiveDownloadEvent(
+      {
+        key,
+        track,
+        status: "downloading",
+        downloadedBytes: 1024,
+        totalBytes: 4096,
+        error: null,
+      },
+      1000,
+    );
+    receiveDownloadEvent(
+      {
+        key,
+        track,
+        status: "downloading",
+        downloadedBytes: 3072,
+        totalBytes: 4096,
+        error: null,
+      },
+      2000,
+    );
+    const speed =
+      useMusicDownloads.getState().metrics[key]?.bytesPerSec ?? null;
+    expect(speed).toBe(2048);
+    expect(formatDownloadSpeed(speed)).toContain("/s");
+
+    receiveDownloadEvent(
+      {
+        key,
+        track,
+        status: "failed",
+        downloadedBytes: 3072,
+        totalBytes: 4096,
+        error: {
+          kind: "external",
+          code: "network",
+          message: "timeout",
+          args: {},
+        },
+      },
+      2500,
+    );
+    expect(useMusicDownloads.getState().active[key]).toBeUndefined();
+    expect(useMusicDownloads.getState().failed[key]?.error?.message).toBe(
+      "timeout",
+    );
+
+    receiveDownloadEvent(
+      {
+        key,
+        track,
+        status: "queued",
+        downloadedBytes: 0,
+        totalBytes: 4096,
+        error: null,
+      },
+      3000,
+    );
+    expect(useMusicDownloads.getState().failed[key]).toBeUndefined();
+
+    receiveDownloadEvent(
+      {
+        key,
+        track,
+        status: "failed",
+        downloadedBytes: 0,
+        totalBytes: 4096,
+        error: null,
+      },
+      3500,
+    );
+    dismissFailedDownload(key);
+    expect(useMusicDownloads.getState().failed[key]).toBeUndefined();
+
+    receiveDownloadEvent(
+      {
+        key,
+        track,
+        status: "failed",
+        downloadedBytes: 0,
+        totalBytes: 4096,
+        error: null,
+      },
+      4000,
+    );
+    clearFailedDownloads();
+    expect(Object.keys(useMusicDownloads.getState().failed)).toHaveLength(0);
   });
 });

@@ -14,14 +14,8 @@ import {
   DialogLayoutFooter,
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "~/components/ui/empty";
 import PromptDialog from "~/components/ui/prompt-dialog";
-import { Spinner } from "~/components/ui/spinner";
+import { HairlineList, StateView } from "~/components/workbench";
 import { musicLibraryUpdate } from "~/lib/ipc";
 import {
   invalidateData,
@@ -132,12 +126,11 @@ export default function PlaylistPickerDialog({
   const listBody = (
     <>
       {library.isLoading ? (
-        <div role="status" className="flex justify-center py-6">
-          <Spinner />
-          <span className="sr-only">
-            <Trans>正在加载</Trans>
-          </span>
-        </div>
+        <StateView
+          kind="loading"
+          className="py-8"
+          title={<Trans>正在加载</Trans>}
+        />
       ) : null}
       {library.error ? (
         <MusicError
@@ -147,7 +140,7 @@ export default function PlaylistPickerDialog({
         />
       ) : null}
       {playlists.length ? (
-        <div className={desktop ? "flex flex-col gap-1" : "flex flex-col"}>
+        <HairlineList>
           {playlists.map((playlist) => {
             const existing = new Set(playlist.tracks.map(trackKey));
             const allAdded =
@@ -161,7 +154,7 @@ export default function PlaylistPickerDialog({
                 density={desktop ? "auto" : "row"}
                 variant="ghost"
                 disabled={actions.busy || allAdded}
-                className="justify-between gap-3"
+                className="h-10 w-full justify-between gap-3 rounded-none px-3"
                 onClick={() => void addToPlaylist(playlist.id)}
               >
                 <span className="flex min-w-0 items-center gap-2">
@@ -169,13 +162,17 @@ export default function PlaylistPickerDialog({
                     aria-hidden
                     className="text-muted-foreground size-4 shrink-0"
                   />
-                  <span className="truncate">{playlist.name}</span>
+                  <span className="truncate text-sm">{playlist.name}</span>
                 </span>
-                <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 text-xs tabular-nums">
+                <span className="text-muted-foreground flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
                   {allAdded ? (
                     <>
-                      <Check aria-hidden className="size-3.5" />
-                      <Trans comment="该歌单已包含所选全部歌曲">已在歌单</Trans>
+                      <Check aria-hidden className="text-primary size-3.5" />
+                      <span className="text-primary font-sans">
+                        <Trans comment="该歌单已包含所选全部歌曲">
+                          已在歌单
+                        </Trans>
+                      </span>
                     </>
                   ) : (
                     <Trans comment="歌单内歌曲数">{playlistCount} 首</Trans>
@@ -184,26 +181,28 @@ export default function PlaylistPickerDialog({
               </Button>
             );
           })}
-        </div>
+        </HairlineList>
       ) : !library.isLoading && !library.error ? (
-        <Empty className="py-6">
-          <EmptyHeader>
-            <EmptyTitle>
-              <Trans comment="添加到歌单时还没有任何自建歌单">还没有歌单</Trans>
-            </EmptyTitle>
-            <EmptyDescription>
-              <Trans>新建一个歌单后，即可保存喜欢的歌曲</Trans>
-            </EmptyDescription>
-          </EmptyHeader>
-          <Button
-            variant="outline"
-            disabled={actions.busy}
-            onClick={() => setCreating(true)}
-          >
-            <Plus data-icon="inline-start" />
-            <Trans>新建歌单</Trans>
-          </Button>
-        </Empty>
+        <StateView
+          kind="empty"
+          className="py-8"
+          icon={<ListMusic className="size-4" />}
+          title={
+            <Trans comment="添加到歌单时还没有任何自建歌单">还没有歌单</Trans>
+          }
+          description={<Trans>新建一个歌单后，即可保存喜欢的歌曲</Trans>}
+          action={
+            <Button
+              variant="soft"
+              size="sm"
+              disabled={actions.busy}
+              onClick={() => setCreating(true)}
+            >
+              <Plus data-icon="inline-start" />
+              <Trans>新建歌单</Trans>
+            </Button>
+          }
+        />
       ) : null}
     </>
   );
@@ -217,7 +216,11 @@ export default function PlaylistPickerDialog({
         }}
       >
         {desktop ? (
-          <DialogLayoutContent placement="center" showCloseButton={false}>
+          <DialogLayoutContent
+            placement="center"
+            className="md:max-w-md"
+            showCloseButton={false}
+          >
             <DialogLayoutHeader showCloseButton>
               <DialogTitle>
                 <Trans>添加到歌单</Trans>
@@ -232,7 +235,8 @@ export default function PlaylistPickerDialog({
             {playlists.length ? (
               <DialogLayoutFooter className="sm:justify-start">
                 <Button
-                  variant="outline"
+                  variant="soft"
+                  size="sm"
                   disabled={actions.busy}
                   onClick={() => setCreating(true)}
                 >

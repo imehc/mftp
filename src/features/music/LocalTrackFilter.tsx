@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { Search, X } from "lucide-react";
+import { ListFilter, X } from "lucide-react";
 
 import type { MusicDownloadsSnapshot, MusicTrack } from "~/bindings";
 import {
@@ -37,10 +37,10 @@ export default function LocalTrackFilter({
 }) {
   const { t } = useLingui();
   return (
-    <div className="w-full lg:max-w-sm">
-      <InputGroup>
+    <div className="w-full min-w-0 md:w-52 lg:w-60">
+      <InputGroup className="border-border/80 bg-muted/35 h-8">
         <InputGroupAddon>
-          <Search aria-hidden />
+          <ListFilter aria-hidden className="size-3.5" />
         </InputGroupAddon>
         <InputGroupInput
           value={value}
@@ -54,6 +54,7 @@ export default function LocalTrackFilter({
             message: "筛选当前列表",
             comment: "在本地音乐列表内按歌名或作者筛选的输入提示",
           })}
+          className="text-xs"
         />
         {value ? (
           <InputGroupAddon align="inline-end">
@@ -62,7 +63,7 @@ export default function LocalTrackFilter({
               aria-label={t({ message: "清除筛选" })}
               onClick={() => onChange("")}
             >
-              <X />
+              <X className="size-3.5" />
             </InputGroupButton>
           </InputGroupAddon>
         ) : null}

@@ -1,15 +1,31 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { ListChecks, Pencil, Play, Trash2, X } from "lucide-react";
+import { cn } from "cn";
+import {
+  Compass,
+  Download,
+  ListChecks,
+  Pencil,
+  Play,
+  RotateCcw,
+  Shuffle,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 
 import type { MusicDownload, MusicDownloadsSnapshot } from "~/bindings";
 import { Button } from "~/components/ui/button";
-import { Progress } from "~/components/ui/progress";
 import PromptDialog from "~/components/ui/prompt-dialog";
-import { Spinner } from "~/components/ui/spinner";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
+import { StateView } from "~/components/workbench";
 import { formatBytes } from "~/lib/format";
 import {
+  musicDownload,
   musicDownloadCancel,
   musicDownloadDelete,
   musicDownloadRename,
@@ -21,28 +37,38 @@ import {
 } from "~/lib/query-client";
 
 import {
-  downloadProgressPercent,
+  clearFailedDownloads,
+  dismissFailedDownload,
   useMusicDownloads,
   validateDownloadName,
 } from "./download-store";
+import DownloadTasksStrip from "./DownloadTasksStrip";
 import LocalTrackFilter from "./LocalTrackFilter";
 import MusicConfirm from "./MusicConfirm";
 import { MusicEmpty, MusicError } from "./MusicNotice";
-import { enqueueMusic, trackKey } from "./session";
+import { controlMusic, enqueueMusic, trackKey } from "./session";
 import TrackList from "./TrackList";
 import { useMusicActions } from "./use-music-actions";
 import { useMusicBatch } from "./use-music-batch";
 import { useTrackSelection } from "./use-track-selection";
 
+type DownloadTab = "all" | "active" | "completed" | "failed";
+
 export default function DownloadsPanel({
   read,
+  onDiscover,
 }: {
   read: UseQueryResult<MusicDownloadsSnapshot, Error>;
+  onDiscover?: () => void;
 }) {
   const { t } = useLingui();
   const actions = useMusicActions();
   const activeMap = useMusicDownloads((state) => state.active);
+  const failedMap = useMusicDownloads((state) => state.failed);
+  const metricsMap = useMusicDownloads((state) => state.metrics);
   const activeList = Object.values(activeMap);
+  const failedList = Object.values(failedMap);
+  const [tab, setTab] = useState<DownloadTab>("all");
   const [renaming, setRenaming] = useState<MusicDownload | null>(null);
   const [deleting, setDeleting] = useState<MusicDownload | null>(null);
   const [filter, setFilter] = useState("");
@@ -50,6 +76,17 @@ export default function DownloadsPanel({
   const allDownloads = read.data?.downloads ?? [];
   const query = filter.trim().toLowerCase();
   const filtering = query.length > 0;
+  const matchesTask = (title: string, creator: string) =>
+    !filtering ||
+    title.toLowerCase().includes(query) ||
+    creator.toLowerCase().includes(query);
+
+  const visibleActive = activeList.filter((task) =>
+    matchesTask(task.track.title, task.track.creator),
+  );
+  const visibleFailed = failedList.filter((task) =>
+    matchesTask(task.track.title, task.track.creator),
+  );
   const downloads = filtering
     ? allDownloads.filter(
         (item) =>
@@ -63,7 +100,7 @@ export default function DownloadsPanel({
   const totalSize = formatBytes(read.data?.downloadsBytes ?? 0);
   const selection = useTrackSelection(
     tracks.map(trackKey),
-    `downloads:${filter}`,
+    `downloads:${filter}:${tab}`,
   );
   const batch = useMusicBatch({
     tracks,
@@ -118,138 +155,292 @@ export default function DownloadsPanel({
     }
   }
 
+  async function playShuffled() {
+    if (!tracks.length) return;
+    const copy = [...tracks];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    await actions.run(async () => {
+      await enqueueMusic(copy, "replace");
+      await controlMusic({ type: "mode", value: "shuffle" });
+    });
+  }
+
+  const showActive = tab === "all" || tab === "active";
+  const showFailed = tab === "all" || tab === "failed";
+  const showCompleted = tab === "all" || tab === "completed";
+  const displayedActive = showActive ? visibleActive : [];
+  const displayedFailed = showFailed ? visibleFailed : [];
+  const allCount = activeList.length + failedList.length + allDownloads.length;
+  const hasTasks = displayedActive.length > 0 || displayedFailed.length > 0;
+  const deletingName = deleting?.displayName ?? deleting?.track.title ?? "";
+
+  const tasksHeader = hasTasks ? (
+    <DownloadTasksStrip
+      activeTasks={displayedActive}
+      failedTasks={displayedFailed}
+      metrics={metricsMap}
+      busy={actions.busy}
+      onCancel={(key) => void actions.run(() => musicDownloadCancel(key))}
+      onRetry={(task) => void actions.run(() => musicDownload(task.track))}
+      onDismissFailed={dismissFailedDownload}
+    />
+  ) : null;
+
   return (
-    <>
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       {selection.selecting ? (
         batch.header
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="truncate text-sm font-semibold">
-              <Trans>已下载</Trans>
-            </h2>
-            <p className="app-description tabular-nums">
-              {count ? (
-                <Trans comment="已下载音乐数量与占用空间">
-                  {count} 首歌曲 · {totalSize}
-                </Trans>
-              ) : (
-                <Trans comment="音乐列表中的歌曲数量">{count} 首歌曲</Trans>
-              )}
-            </p>
-          </div>
-          <div className="flex items-center gap-1">
+        <>
+          <div className="border-border/80 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b px-3.5 py-3 md:px-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="bg-muted/70 text-primary ring-border/60 flex size-11 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset">
+                <Download className="size-5" aria-hidden />
+              </span>
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <h2 className="truncate text-base font-semibold">
+                  <Trans>已下载</Trans>
+                </h2>
+                <p className="text-muted-foreground font-mono text-xs tabular-nums">
+                  {count ? (
+                    <Trans comment="已下载音乐数量与占用空间">
+                      {count} 首歌曲 · {totalSize}
+                    </Trans>
+                  ) : (
+                    <Trans comment="音乐列表中的歌曲数量">{count} 首歌曲</Trans>
+                  )}
+                </p>
+              </div>
+            </div>
+
             {tracks.length ? (
-              <>
+              <div className="flex shrink-0 items-center gap-1.5">
                 <Button
-                  variant="outline"
-                  disabled={actions.busy}
-                  onClick={selection.enter}
-                >
-                  <ListChecks data-icon="inline-start" />
-                  <Trans comment="进入歌曲多选模式进行批量操作">多选</Trans>
-                </Button>
-                <Button
-                  variant="outline"
+                  type="button"
+                  variant="soft"
+                  size="sm"
                   disabled={actions.busy}
                   onClick={() =>
                     void actions.run(() => enqueueMusic(tracks, "replace"))
                   }
                 >
-                  <Play data-icon="inline-start" />
+                  <Play data-icon="inline-start" aria-hidden />
                   <Trans>播放全部</Trans>
                 </Button>
-              </>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={actions.busy}
+                      aria-label={t({
+                        message: "随机播放",
+                        comment: "随机选择下一首歌曲",
+                      })}
+                      onClick={() => void playShuffled()}
+                    >
+                      <Shuffle aria-hidden />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <Trans>随机播放</Trans>
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={actions.busy}
+                      aria-label={t({
+                        message: "多选",
+                        comment: "进入歌曲多选模式进行批量操作",
+                      })}
+                      onClick={selection.enter}
+                    >
+                      <ListChecks aria-hidden />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <Trans>多选</Trans>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
             ) : null}
           </div>
-        </div>
-      )}
-      {read.error ? (
-        <MusicError
-          error={read.error}
-          busy={read.isFetching}
-          retry={() => void read.refetch()}
-        />
-      ) : null}
-      {activeList.length ? (
-        <section
-          aria-label={t({
-            message: "正在下载",
-            comment: "正在下载中的音乐任务列表",
-          })}
-          className="flex shrink-0 flex-col gap-2 rounded-xl border p-3"
-        >
-          {activeList.map((task) => {
-            const percent = downloadProgressPercent(task);
-            const title = task.track.title;
-            return (
-              <div
-                key={task.key}
-                role="status"
-                className="flex flex-col gap-1.5"
+
+          {allCount > 0 ? (
+            <div className="border-border/75 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 md:flex-row md:items-center md:justify-between md:px-4 md:py-0">
+              <Tabs
+                value={tab}
+                onValueChange={(value) => setTab(value as DownloadTab)}
+                className="gap-0"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{title}</p>
-                    <p className="app-description tabular-nums">
-                      {percent !== null
-                        ? `${percent}% · ${formatBytes(task.downloadedBytes)} / ${formatBytes(task.totalBytes ?? 0)}`
-                        : task.downloadedBytes > 0
-                          ? formatBytes(task.downloadedBytes)
-                          : t({
-                              message: "正在准备下载…",
-                              comment: "音乐下载任务排队或解析中",
-                            })}
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    disabled={actions.busy}
-                    aria-label={t({
-                      message: `取消下载：${title}`,
-                      comment: "取消当前歌曲的下载任务，title 是歌名",
-                    })}
-                    onClick={() =>
-                      void actions.run(() => musicDownloadCancel(task.key))
-                    }
+                <TabsList variant="line" className="h-10 w-full md:w-auto">
+                  <TabsTrigger value="all" className="gap-1.5 px-2.5 text-xs">
+                    <Trans>全部</Trans>
+                    <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                      {allCount}
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="active"
+                    className="gap-1.5 px-2.5 text-xs"
                   >
-                    <X />
-                  </Button>
-                </div>
-                <Progress
-                  value={percent ?? 0}
-                  aria-label={t({
-                    message: `${title}下载进度`,
-                    comment: "歌曲下载进度条读屏名称",
-                  })}
-                />
+                    <Trans>正在下载</Trans>
+                    <span
+                      className={cn(
+                        "font-mono text-[11px] tabular-nums",
+                        activeList.length > 0
+                          ? "text-primary font-medium"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {activeList.length}
+                    </span>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="completed"
+                    className="gap-1.5 px-2.5 text-xs"
+                  >
+                    <Trans>已完成</Trans>
+                    <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                      {allDownloads.length}
+                    </span>
+                  </TabsTrigger>
+                  {failedList.length > 0 || tab === "failed" ? (
+                    <TabsTrigger
+                      value="failed"
+                      className="gap-1.5 px-2.5 text-xs"
+                    >
+                      <Trans>失败</Trans>
+                      <span
+                        className={cn(
+                          "font-mono text-[11px] tabular-nums",
+                          failedList.length > 0
+                            ? "text-destructive font-medium"
+                            : "text-muted-foreground",
+                        )}
+                      >
+                        {failedList.length}
+                      </span>
+                    </TabsTrigger>
+                  ) : null}
+                </TabsList>
+              </Tabs>
+
+              <div className="flex min-w-0 items-center gap-1.5 md:py-1.5">
+                {tab === "failed" && failedList.length > 0 ? (
+                  <>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      disabled={actions.busy}
+                      onClick={() =>
+                        void actions.run(async () => {
+                          for (const item of failedList) {
+                            await musicDownload(item.track);
+                          }
+                        })
+                      }
+                    >
+                      <RotateCcw data-icon="inline-start" aria-hidden />
+                      <Trans>重试</Trans>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      onClick={clearFailedDownloads}
+                    >
+                      <Trans>清空</Trans>
+                    </Button>
+                  </>
+                ) : null}
+                <LocalTrackFilter value={filter} onChange={setFilter} />
               </div>
-            );
-          })}
-        </section>
-      ) : null}
-      {allDownloads.length && !selection.selecting ? (
-        <LocalTrackFilter value={filter} onChange={setFilter} />
-      ) : null}
-      {read.isLoading ? (
-        <div role="status" className="flex flex-1 items-center justify-center">
-          <Spinner />
-          <span className="sr-only">
-            <Trans>正在加载</Trans>
-          </span>
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {read.error ? (
+        <div className="shrink-0 p-3 md:px-4">
+          <MusicError
+            error={read.error}
+            busy={read.isFetching}
+            retry={() => void read.refetch()}
+          />
         </div>
-      ) : tracks.length ? (
+      ) : null}
+
+      {read.isLoading ? (
+        <StateView
+          kind="loading"
+          className="flex-1"
+          title={<Trans>正在加载</Trans>}
+        />
+      ) : showCompleted && tracks.length > 0 ? (
         <>
           <TrackList
             key="downloads"
             identity="downloads"
             tracks={tracks}
+            header={tasksHeader}
             showSize
             hideDownloadedAction
             selecting={selection.selecting}
             selectedIds={selection.selectedIds}
             onToggleSelect={selection.toggle}
+            rowActions={(index) => {
+              const item = downloads[index];
+              if (!item) return null;
+              return (
+                <>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={actions.busy}
+                    aria-label={t({
+                      message: "重命名",
+                      comment: "重命名已下载歌曲的展示名称",
+                    })}
+                    title={t({
+                      message: "重命名",
+                      comment: "重命名已下载歌曲的展示名称",
+                    })}
+                    onClick={() => setRenaming(item)}
+                  >
+                    <Pencil aria-hidden />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={actions.busy}
+                    aria-label={t({
+                      message: "删除下载",
+                      comment: "删除已下载到本地的歌曲文件",
+                    })}
+                    title={t({
+                      message: "删除下载",
+                      comment: "删除已下载到本地的歌曲文件",
+                    })}
+                    className="text-muted-foreground hover:text-destructive"
+                    onClick={() => setDeleting(item)}
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
+                </>
+              );
+            }}
             extra={(_track, index) => {
               const item = downloads[index];
               if (!item) return [];
@@ -278,13 +469,31 @@ export default function DownloadsPanel({
           />
           {batch.dock}
         </>
-      ) : !read.error && !activeList.length ? (
-        filtering ? (
-          <MusicEmpty filtered reset={() => setFilter("")} />
-        ) : (
-          <MusicEmpty local />
-        )
+      ) : hasTasks ? (
+        <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto">
+          {tasksHeader}
+        </div>
+      ) : !read.error ? (
+        <div className="flex flex-1 items-center justify-center">
+          {filtering ? (
+            <MusicEmpty filtered reset={() => setFilter("")} />
+          ) : (
+            <MusicEmpty
+              local
+              kind="downloads"
+              action={
+                onDiscover ? (
+                  <Button variant="soft" size="sm" onClick={onDiscover}>
+                    <Compass data-icon="inline-start" aria-hidden />
+                    <Trans>发现音乐</Trans>
+                  </Button>
+                ) : undefined
+              }
+            />
+          )}
+        </div>
       ) : null}
+
       {batch.dialogs}
       <PromptDialog
         busy={actions.busy}
@@ -310,10 +519,10 @@ export default function DownloadsPanel({
         onClose={() => setDeleting(null)}
         onConfirm={() => void confirmDelete()}
       >
-        <Trans>
-          将删除应用内保存的音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。
-        </Trans>
+        {deletingName
+          ? t`将删除「${deletingName}」的应用内音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。`
+          : t`将删除应用内保存的音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。`}
       </MusicConfirm>
-    </>
+    </div>
   );
 }

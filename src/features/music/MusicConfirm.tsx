@@ -19,6 +19,7 @@ export default function MusicConfirm({
   onClose,
   onConfirm,
   busy,
+  destructive = true,
 }: {
   open: boolean;
   title: ReactNode;
@@ -26,6 +27,7 @@ export default function MusicConfirm({
   onClose: () => void;
   onConfirm: () => void;
   busy?: boolean;
+  destructive?: boolean;
 }) {
   return (
     <AlertDialog
@@ -40,10 +42,11 @@ export default function MusicConfirm({
           <AlertDialogDescription>{children}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>
+          <AlertDialogCancel variant="outline" disabled={busy}>
             <Trans>取消</Trans>
           </AlertDialogCancel>
           <AlertDialogAction
+            variant={destructive ? "destructive" : "default"}
             disabled={busy}
             onClick={(event) => {
               event.preventDefault();

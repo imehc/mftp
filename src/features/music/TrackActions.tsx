@@ -3,11 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Check,
   Download,
+  Ellipsis,
   Heart,
   ListPlus,
   ListVideo,
   type LucideIcon,
-  MoreHorizontal,
   Pause,
   Play,
   Plus,
@@ -15,8 +15,7 @@ import {
   SkipForward,
   X,
 } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
+import { Fragment, useState } from "react";
 
 import type { MusicTrack } from "~/bindings";
 import { Button } from "~/components/ui/button";
@@ -35,27 +34,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { musicDownload, musicDownloadCancel } from "~/lib/ipc";
-import {
-  invalidateData,
-  queryClient,
-  queryScopeGuard,
-} from "~/lib/query-client";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
-import {
-  downloadProgressPercent,
-  findDownload,
-  isTrackCached,
-  useMusicDownloads,
-} from "./download-store";
 import { MusicError } from "./MusicNotice";
 import PartsDialog from "./PartsDialog";
 import { activateTrack, playbackLabels, trackPlayback } from "./playback";
 import PlaylistPickerDialog from "./PlaylistPickerDialog";
-import { downloadsQuery, libraryQuery } from "./queries";
+import { libraryQuery } from "./queries";
 import { enqueueMusic, trackKey, useMusicSession } from "./session";
 import { useMusicActions } from "./use-music-actions";
+import { useTrackDownload } from "./use-track-download";
 
 export interface MusicRowAction {
   label: string;
@@ -69,10 +57,14 @@ export default function TrackActions({
   track,
   extra,
   hideDownloadedAction = false,
+  triggerSize = "icon-sm",
+  triggerClassName,
 }: {
   track: MusicTrack;
   extra?: MusicRowAction[];
   hideDownloadedAction?: boolean;
+  triggerSize?: "icon-xs" | "icon-sm" | "icon";
+  triggerClassName?: string;
 }) {
   const { t } = useLingui();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -81,24 +73,20 @@ export default function TrackActions({
     null,
   );
   const desktop = useDesktopLayout();
+  const open = sheetOpen || menuOpen;
   const library = useQuery({
     ...libraryQuery(),
-    enabled: sheetOpen || menuOpen,
+    enabled: open,
   });
-  const downloads = useQuery({
-    ...downloadsQuery(),
-    enabled: sheetOpen || menuOpen,
-  });
+  const download = useTrackDownload(track, open);
   const actions = useMusicActions();
   const snapshot = useMusicSession((store) => store.snapshot);
   const key = trackKey(track);
-  const activeDownload = useMusicDownloads((store) => store.active[key]);
-  const downloaded = findDownload(track, downloads.data);
-  const cached = isTrackCached(track, downloads.data);
-  const displayTitle = downloaded?.displayName ?? track.title;
+  const displayTitle = download.downloaded?.displayName ?? track.title;
   const playback = trackPlayback(snapshot, track);
   const favorite =
     library.data?.favorites.some((item) => trackKey(item) === key) ?? false;
+  const busy = actions.busy || download.busy;
 
   async function perform(operation: () => Promise<unknown>) {
     if (await actions.run(operation)) setSheetOpen(false);
@@ -109,42 +97,8 @@ export default function TrackActions({
     setSubDialog(kind);
   }
 
-  async function startDownload() {
-    const valid = queryScopeGuard(queryClient, "music");
-    const ok = await actions.run(async () => {
-      const result = await musicDownload(track);
-      if (result.status === "completed") {
-        if (valid()) {
-          void invalidateData(["music"]);
-          void invalidateData(["about", "usage"]);
-        }
-        toast.success(
-          result.fromCache
-            ? t({
-                message: "已从播放缓存保存到已下载",
-                comment: "已缓存歌曲点击下载后直接本地保存成功的提示",
-              })
-            : t({
-                message: "已保存到已下载",
-                comment: "歌曲下载完成的短暂提示",
-              }),
-        );
-      } else {
-        toast.success(
-          t({
-            message: "已开始下载",
-            comment: "点击下载歌曲后任务已启动的短暂提示",
-          }),
-        );
-      }
-    });
-    if (ok) setSheetOpen(false);
-  }
-
-  const downloadPercent = activeDownload
-    ? downloadProgressPercent(activeDownload)
-    : null;
-  const downloadAction: MusicRowAction | null = activeDownload
+  const downloadPercent = download.percent;
+  const downloadAction: MusicRowAction | null = download.activeDownload
     ? {
         label:
           downloadPercent !== null
@@ -157,9 +111,12 @@ export default function TrackActions({
                 comment: "取消正在排队或下载中的音乐任务",
               }),
         icon: X,
-        run: () => void perform(() => musicDownloadCancel(key)),
+        run: () =>
+          void download.cancel().then((ok) => {
+            if (ok) setSheetOpen(false);
+          }),
       }
-    : downloaded
+    : download.downloaded
       ? hideDownloadedAction
         ? null
         : {
@@ -172,7 +129,7 @@ export default function TrackActions({
             run: () => {},
           }
       : {
-          label: cached
+          label: download.cached
             ? t({
                 message: "保存到已下载",
                 comment: "该歌曲已有完整播放缓存，可直接保存为已下载",
@@ -182,7 +139,10 @@ export default function TrackActions({
                 comment: "将歌曲下载到应用内",
               }),
           icon: Download,
-          run: () => void startDownload(),
+          run: () =>
+            void download.start().then((ok) => {
+              if (ok) setSheetOpen(false);
+            }),
         };
 
   const items: MusicRowAction[] = [
@@ -239,16 +199,21 @@ export default function TrackActions({
     ...(extra ?? []),
   ];
 
+  const triggerLabel = t({
+    message: "歌曲操作",
+    comment: "打开歌曲的播放、收藏和歌单菜单",
+  });
+
   const trigger = (
     <Button
+      type="button"
       variant="ghost"
-      size="icon-sm"
-      aria-label={t({
-        message: "歌曲操作",
-        comment: "打开歌曲的播放、收藏和歌单菜单",
-      })}
+      size={triggerSize}
+      className={triggerClassName}
+      aria-label={triggerLabel}
+      title={triggerLabel}
     >
-      <MoreHorizontal />
+      <Ellipsis aria-hidden />
     </Button>
   );
 
@@ -259,7 +224,6 @@ export default function TrackActions({
           <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="ui-density-adaptive"
             onCloseAutoFocus={(event) => {
               if (subDialog) event.preventDefault();
             }}
@@ -267,19 +231,19 @@ export default function TrackActions({
             <DropdownMenuGroup>
               {items.map(
                 ({ label, icon: Icon, run, disabled, destructive }, index) => (
-                  <div key={label}>
+                  <Fragment key={label}>
                     {extra?.length && index === items.length - extra.length ? (
                       <DropdownMenuSeparator />
                     ) : null}
                     <DropdownMenuItem
-                      disabled={actions.busy || disabled}
+                      disabled={busy || disabled}
                       variant={destructive ? "destructive" : "default"}
                       onSelect={run}
                     >
                       <Icon />
                       {label}
                     </DropdownMenuItem>
-                  </div>
+                  </Fragment>
                 ),
               )}
             </DropdownMenuGroup>
@@ -289,7 +253,7 @@ export default function TrackActions({
         <Dialog
           open={sheetOpen}
           onOpenChange={(value) => {
-            if (!actions.busy) setSheetOpen(value);
+            if (!busy) setSheetOpen(value);
           }}
         >
           <DialogTrigger asChild>{trigger}</DialogTrigger>
@@ -309,7 +273,7 @@ export default function TrackActions({
                 type="button"
                 density="row"
                 variant={destructive ? "destructive" : "ghost"}
-                disabled={actions.busy || disabled}
+                disabled={busy || disabled}
                 onClick={() => {
                   if (extra?.some((item) => item.label === label))
                     setSheetOpen(false);

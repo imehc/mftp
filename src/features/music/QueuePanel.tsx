@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ListChecks,
   LocateFixed,
+  PanelRightClose,
   Trash2,
   X,
 } from "lucide-react";
@@ -14,9 +15,15 @@ import { lazy, Suspense, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { SheetClose, SheetTitle } from "~/components/ui/sheet";
 import { Spinner } from "~/components/ui/spinner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 
 import MusicConfirm from "./MusicConfirm";
 import { MusicEmpty } from "./MusicNotice";
+import { PlayModeButton } from "./PlayerControls";
 import { controlMusic, useMusicSession } from "./session";
 import { useMusicActions } from "./use-music-actions";
 import { useMusicBatch } from "./use-music-batch";
@@ -24,7 +31,15 @@ import { useTrackSelection } from "./use-track-selection";
 
 const TrackList = lazy(() => import("./TrackList"));
 
-export default function QueuePanel({ inSheet = false }: { inSheet?: boolean }) {
+export default function QueuePanel({
+  inSheet = false,
+  sheetSide = "bottom",
+  onCloseDock,
+}: {
+  inSheet?: boolean;
+  sheetSide?: "right" | "bottom";
+  onCloseDock?: () => void;
+}) {
   const { t } = useLingui();
   const state = useMusicSession((store) => store.snapshot);
   const actions = useMusicActions();
@@ -53,86 +68,146 @@ export default function QueuePanel({ inSheet = false }: { inSheet?: boolean }) {
     void actions.run(() => controlMusic({ type: "reorder", value: ids }));
   }
 
+  const locateLabel = t({
+    message: "定位到当前播放",
+    comment: "在长播放队列中滚动定位到正在播放的歌曲",
+  });
+  const selectLabel = t({
+    message: "多选",
+    comment: "进入歌曲多选模式进行批量操作",
+  });
+  const clearLabel = t({
+    message: "清空队列",
+    comment: "停止音乐并删除所有队列条目",
+  });
+  const closeLabel = t({
+    message: "关闭播放队列",
+    comment: "收起播放队列底部弹层",
+  });
+
   return (
-    <div
-      className={cn(
-        "flex min-h-0 min-w-0 flex-auto flex-col gap-2",
-        inSheet && "px-3 pt-2",
-      )}
-    >
-      <div className="flex shrink-0 items-center gap-2">
-        {inSheet ? (
-          <SheetClose asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t({
-                message: "关闭播放队列",
-                comment: "收起播放队列底部弹层",
-              })}
-            >
-              <ChevronDown />
-            </Button>
-          </SheetClose>
-        ) : null}
-        <Title
-          className={cn(
-            "min-w-0 flex-1 text-sm font-medium",
-            inSheet && "text-center",
-          )}
-        >
-          <Trans>播放队列</Trans>
-          <span className="text-muted-foreground ml-2 text-xs tabular-nums">
-            {state.queue.length}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      {inSheet && sheetSide === "bottom" ? (
+        <div className="flex shrink-0 justify-center pt-2 pb-1">
+          <span aria-hidden className="bg-border h-1 w-9 rounded-full" />
+        </div>
+      ) : null}
+
+      <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-1.5 border-b px-3.5">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <Title className="truncate text-xs font-semibold">
+            <Trans>播放队列</Trans>
+          </Title>
+          <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+            {currentIndex >= 0
+              ? `${currentIndex + 1} / ${state.queue.length}`
+              : state.queue.length}
           </span>
-        </Title>
-        {currentIndex >= 0 ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t({
-              message: "定位到当前播放",
-              comment: "在长播放队列中滚动定位到正在播放的歌曲",
-            })}
-            onClick={() => setLocateTick((tick) => tick + 1)}
-          >
-            <LocateFixed />
-          </Button>
-        ) : null}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={!state.queue.length || actions.busy || selection.selecting}
-          aria-label={t({
-            message: "多选",
-            comment: "进入歌曲多选模式进行批量操作",
-          })}
-          onClick={selection.enter}
-        >
-          <ListChecks />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={!state.queue.length || actions.busy}
-          aria-label={t({
-            message: "清空队列",
-            comment: "停止音乐并删除所有队列条目",
-          })}
-          onClick={() => setClear(true)}
-        >
-          <Trash2 />
-        </Button>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-0.5">
+          <PlayModeButton size="icon-sm" />
+          {currentIndex >= 0 ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={locateLabel}
+                  onClick={() => setLocateTick((tick) => tick + 1)}
+                >
+                  <LocateFixed aria-hidden />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{locateLabel}</TooltipContent>
+            </Tooltip>
+          ) : null}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                disabled={
+                  !state.queue.length || actions.busy || selection.selecting
+                }
+                aria-label={selectLabel}
+                onClick={selection.enter}
+              >
+                <ListChecks aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{selectLabel}</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                disabled={!state.queue.length || actions.busy}
+                aria-label={clearLabel}
+                className="text-muted-foreground hover:text-destructive"
+                onClick={() => setClear(true)}
+              >
+                <Trash2 aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{clearLabel}</TooltipContent>
+          </Tooltip>
+          {onCloseDock ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={closeLabel}
+                  onClick={onCloseDock}
+                >
+                  <PanelRightClose aria-hidden />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{closeLabel}</TooltipContent>
+            </Tooltip>
+          ) : inSheet ? (
+            <SheetClose asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={closeLabel}
+                title={closeLabel}
+              >
+                {sheetSide === "bottom" ? (
+                  <ChevronDown aria-hidden />
+                ) : (
+                  <X aria-hidden />
+                )}
+              </Button>
+            </SheetClose>
+          ) : null}
+        </div>
       </div>
+
       {selection.selecting ? batch.header : null}
+
       {state.queue.length ? (
         <>
-          <Suspense fallback={<Spinner className="mx-auto" />}>
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center">
+                <Spinner />
+              </div>
+            }
+          >
             <TrackList
               identity="queue"
               entryIds={queueIds}
               tracks={queueTracks}
               queued
+              compact
               scrollToIndex={currentIndex >= 0 ? currentIndex : null}
               scrollTrigger={locateTick}
               selecting={selection.selecting}
@@ -150,13 +225,16 @@ export default function QueuePanel({ inSheet = false }: { inSheet?: boolean }) {
               }}
               rowActions={(index) => (
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon-sm"
                   disabled={actions.busy}
                   aria-label={t({ message: "移出队列" })}
+                  title={t({ message: "移出队列" })}
+                  className="text-muted-foreground hover:text-destructive"
                   onClick={() => setRemoveId(state.queue[index].id)}
                 >
-                  <X />
+                  <X aria-hidden />
                 </Button>
               )}
               extra={(_track, index) => [
@@ -185,10 +263,15 @@ export default function QueuePanel({ inSheet = false }: { inSheet?: boolean }) {
           {batch.dock}
         </>
       ) : (
-        <div className="app-scroll-safe-end flex flex-1">
-          <MusicEmpty local />
+        <div
+          className={cn(
+            "app-scroll-safe-end flex flex-1 items-center justify-center",
+          )}
+        >
+          <MusicEmpty local kind="queue" />
         </div>
       )}
+
       {batch.dialogs}
       <MusicConfirm
         open={removeId !== null}

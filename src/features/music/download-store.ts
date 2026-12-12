@@ -6,32 +6,102 @@ import type {
   MusicDownloadsSnapshot,
   MusicTrack,
 } from "~/bindings";
+import { formatBytes } from "~/lib/format";
 
 import { trackKey } from "./session";
 
 export const MAX_DOWNLOAD_NAME_LENGTH = 120;
 
-/** 仅持有进行中的下载进度投影，已完成记录由 TanStack Query 独占。 */
+export interface DownloadMetric {
+  lastBytes: number;
+  lastTime: number;
+  bytesPerSec: number | null;
+}
+
+const MIN_SPEED_WINDOW_MS = 250;
+
+/** 持有进行中与本次会话失败的下载进度投影；已完成记录由 TanStack Query 独占。 */
 export const useMusicDownloads = create<{
   active: Record<string, MusicDownloadEvent>;
+  failed: Record<string, MusicDownloadEvent>;
+  metrics: Record<string, DownloadMetric>;
 }>(() => ({
   active: {},
+  failed: {},
+  metrics: {},
 }));
 
-export function receiveDownloadEvent(event: MusicDownloadEvent) {
+export function receiveDownloadEvent(
+  event: MusicDownloadEvent,
+  now = Date.now(),
+) {
   useMusicDownloads.setState((state) => {
-    const next = { ...state.active };
+    const active = { ...state.active };
+    const failed = { ...state.failed };
+    const metrics = { ...state.metrics };
+
     if (event.status === "queued" || event.status === "downloading") {
-      next[event.key] = event;
+      active[event.key] = event;
+      delete failed[event.key];
+      const prev = metrics[event.key];
+      if (!prev || event.downloadedBytes < prev.lastBytes) {
+        metrics[event.key] = {
+          lastBytes: event.downloadedBytes,
+          lastTime: now,
+          bytesPerSec: null,
+        };
+      } else {
+        const dt = now - prev.lastTime;
+        const db = event.downloadedBytes - prev.lastBytes;
+        if (dt >= MIN_SPEED_WINDOW_MS && db > 0) {
+          const instant = (db / dt) * 1000;
+          const smoothed =
+            prev.bytesPerSec != null
+              ? prev.bytesPerSec * 0.4 + instant * 0.6
+              : instant;
+          metrics[event.key] = {
+            lastBytes: event.downloadedBytes,
+            lastTime: now,
+            bytesPerSec: smoothed,
+          };
+        }
+      }
+    } else if (event.status === "failed") {
+      delete active[event.key];
+      delete metrics[event.key];
+      failed[event.key] = event;
     } else {
-      delete next[event.key];
+      delete active[event.key];
+      delete failed[event.key];
+      delete metrics[event.key];
     }
-    return { active: next };
+
+    return { active, failed, metrics };
   });
 }
 
+export function dismissFailedDownload(key: string) {
+  useMusicDownloads.setState((state) => {
+    if (!(key in state.failed)) return state;
+    const failed = { ...state.failed };
+    delete failed[key];
+    return { failed };
+  });
+}
+
+export function clearFailedDownloads() {
+  useMusicDownloads.setState({ failed: {} });
+}
+
 export function clearActiveDownloads() {
-  useMusicDownloads.setState({ active: {} });
+  useMusicDownloads.setState({ active: {}, failed: {}, metrics: {} });
+}
+
+export function formatDownloadSpeed(bytesPerSec: number | null): string | null {
+  if (!bytesPerSec || !Number.isFinite(bytesPerSec) || bytesPerSec <= 0) {
+    return null;
+  }
+  return `${formatBytes(Math.round(bytesPerSec))}/s`;
 }
 
 export function downloadProgressPercent(

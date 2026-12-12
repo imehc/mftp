@@ -2,10 +2,10 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import {
   Download,
+  Ellipsis,
   Heart,
   ListPlus,
   type LucideIcon,
-  MoreHorizontal,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -355,10 +355,10 @@ export function useMusicBatch({
         message: "批量操作",
         comment: "歌曲多选模式下的顶部操作栏",
       })}
-      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2"
+      className="border-border/80 bg-accent-soft/35 flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 md:px-4"
     >
       <div className="flex items-center gap-3">
-        <label className="flex cursor-pointer items-center gap-2 text-sm select-none">
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium select-none">
           <Checkbox
             checked={
               selection.allSelected
@@ -374,7 +374,7 @@ export function useMusicBatch({
             <Trans>全选</Trans>
           </span>
         </label>
-        <span className="text-muted-foreground text-xs tabular-nums">
+        <span className="text-muted-foreground font-mono text-xs tabular-nums">
           <Trans comment="多选模式下已勾选的歌曲数">已选 {count} 首</Trans>
         </span>
       </div>
@@ -384,9 +384,14 @@ export function useMusicBatch({
               ({ key, label, icon: Icon, destructive, disabled, run }) => (
                 <Button
                   key={key}
-                  variant={destructive ? "destructive" : "outline"}
+                  variant="ghost"
                   size="sm"
                   disabled={disabled}
+                  className={
+                    destructive
+                      ? "text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      : undefined
+                  }
                   onClick={run}
                 >
                   <Icon data-icon="inline-start" />
@@ -395,8 +400,11 @@ export function useMusicBatch({
               ),
             )
           : null}
+        {desktop ? (
+          <span aria-hidden className="bg-border/80 mx-1 h-3.5 w-px" />
+        ) : null}
         <Button
-          variant="ghost"
+          variant="soft"
           size="sm"
           disabled={actions.busy}
           onClick={selection.exit}
@@ -415,14 +423,14 @@ export function useMusicBatch({
           message: "批量操作",
           comment: "歌曲多选模式下的移动端底部操作条",
         })}
-        className="bg-background flex shrink-0 items-center justify-between gap-1 border-t pt-2"
+        className="border-border/80 bg-background/95 flex shrink-0 items-center justify-between gap-1 border-t px-2 py-2 backdrop-blur-xs"
       >
         <div className="flex min-w-0 flex-1 items-center gap-1">
           {primaryMobileItems.map(
             ({ key, label, icon: Icon, destructive, disabled, run }) => (
               <Button
                 key={key}
-                variant={destructive ? "destructive" : "outline"}
+                variant={destructive ? "destructive" : "ghost"}
                 size="sm"
                 className="min-w-0 flex-1"
                 disabled={disabled}
@@ -438,7 +446,7 @@ export function useMusicBatch({
           <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
             <DialogTrigger asChild>
               <Button
-                variant="outline"
+                variant="ghost"
                 size="icon-sm"
                 disabled={noneSelected || actions.busy}
                 aria-label={t({
@@ -446,7 +454,7 @@ export function useMusicBatch({
                   comment: "打开移动端其余批量歌曲操作",
                 })}
               >
-                <MoreHorizontal />
+                <Ellipsis />
               </Button>
             </DialogTrigger>
             <ActionListSheetContent

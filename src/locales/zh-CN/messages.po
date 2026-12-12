@@ -69,7 +69,7 @@ msgid "{0, plural, other {# 红球}}"
 msgstr "{0, plural, other {# 红球}}"
 
 #. 歌曲行的读屏名称，action 是当前可执行的播放动作，title 是歌名
-#: src/features/music/TrackList.tsx:238
+#: src/features/music/TrackList.tsx:270
 msgid "{action}：{title}"
 msgstr "{action}：{title}"
 
@@ -106,10 +106,10 @@ msgstr "{consecutiveFouls, plural, one {连续犯规 # 次} other {连续犯规 
 msgid "{coordinate}，{contents}"
 msgstr "{coordinate}，{contents}"
 
-#: src/features/poetry/components/AuthorDirectory.tsx:137
+#: src/features/poetry/components/AuthorDirectory.tsx:134
 #: src/features/poetry/components/CollectionManagement.tsx:92
-#: src/features/poetry/components/LibraryWelcomePane.tsx:133
-#: src/features/poetry/components/LibraryWelcomePane.tsx:165
+#: src/features/poetry/components/LibraryWelcomePane.tsx:136
+#: src/features/poetry/components/LibraryWelcomePane.tsx:168
 #: src/features/poetry/components/TranslationPackManager.tsx:132
 #: src/features/poetry/LibraryManagePage.tsx:111
 msgid "{count, plural, one {# 篇} other {# 篇}}"
@@ -117,13 +117,13 @@ msgstr "{count, plural, one {# 篇} other {# 篇}}"
 
 #. 音乐列表中的歌曲数量
 #. 音乐列表中的歌曲数量
-#: src/features/music/DownloadsPanel.tsx:137
-#: src/features/music/LibraryPanel.tsx:130
+#: src/features/music/DownloadsPanel.tsx:213
+#: src/features/music/LibraryPanel.tsx:212
 msgid "{count} 首歌曲"
 msgstr "{count} 首歌曲"
 
 #. 已下载音乐数量与占用空间
-#: src/features/music/DownloadsPanel.tsx:133
+#: src/features/music/DownloadsPanel.tsx:209
 msgid "{count} 首歌曲 · {totalSize}"
 msgstr "{count} 首歌曲 · {totalSize}"
 
@@ -218,12 +218,12 @@ msgid "{minutes, plural, one {# 分钟前} other {# 分钟前}}"
 msgstr "{minutes, plural, one {# 分钟前} other {# 分钟前}}"
 
 #. 睡眠定时选项，minutes 是分钟数
-#: src/features/music/SleepTimerButton.tsx:95
+#: src/features/music/SleepTimerButton.tsx:67
 msgid "{minutes} 分钟"
 msgstr "{minutes} 分钟"
 
 #. 设置倒计时睡眠定时器的提示
-#: src/features/music/SleepTimerButton.tsx:79
+#: src/features/music/SleepTimerButton.tsx:153
 msgid "{minutes} 分钟后自动暂停"
 msgstr "{minutes} 分钟后自动暂停"
 
@@ -385,7 +385,7 @@ msgid "{playerName}执{colorName}"
 msgstr "{playerName}执{colorName}"
 
 #. 歌单内歌曲数
-#: src/features/music/PlaylistPickerDialog.tsx:181
+#: src/features/music/PlaylistPickerDialog.tsx:179
 msgid "{playlistCount} 首"
 msgstr "{playlistCount} 首"
 
@@ -512,7 +512,7 @@ msgid "{target} · 主目录 {home} · 耗时 {latency} 毫秒"
 msgstr "{target} · 主目录 {home} · 耗时 {latency} 毫秒"
 
 #. 歌曲下载进度条读屏名称
-#: src/features/music/DownloadsPanel.tsx:222
+#: src/features/music/DownloadTasksStrip.tsx:99
 msgid "{title}下载进度"
 msgstr "{title}下载进度"
 
@@ -571,7 +571,7 @@ msgstr "9 号球已复位"
 #. 本机 AI agent 历史对话工具的名称
 #: src/features/agent-sessions/AgentSessionsTool.tsx:31
 #: src/features/home/entries.tsx:71
-#: src/features/navigation/NavigationRail.desktop.tsx:89
+#: src/features/navigation/NavigationRail.desktop.tsx:99
 msgid "Agent 会话"
 msgstr "Agent 会话"
 
@@ -992,7 +992,7 @@ msgid "上一步"
 msgstr "上一步"
 
 #. 播放上一首歌曲
-#: src/features/music/PlayerControls.tsx:127
+#: src/features/music/PlayerControls.tsx:164
 #: src/features/poetry/components/PoemDetail.tsx:482
 msgid "上一首"
 msgstr "上一首"
@@ -1088,8 +1088,8 @@ msgid "上游文件清单过大被截断，无法安全同步"
 msgstr "上游文件清单过大被截断，无法安全同步"
 
 #. 将歌单歌曲向前移动一位
-#: src/features/music/LibraryPanel.tsx:245
-#: src/features/music/QueuePanel.tsx:164
+#: src/features/music/LibraryPanel.tsx:399
+#: src/features/music/QueuePanel.tsx:245
 msgid "上移"
 msgstr "上移"
 
@@ -1119,12 +1119,14 @@ msgid "下一步"
 msgstr "下一步"
 
 #. 播放下一首歌曲
-#: src/features/music/PlayerControls.tsx:159
+#. 播放下一首歌曲
+#: src/features/music/MiniPlayer.tsx:217
+#: src/features/music/PlayerControls.tsx:165
 #: src/features/poetry/components/PoemDetail.tsx:504
 msgid "下一首"
 msgstr "下一首"
 
-#: src/features/music/TrackActions.tsx:201
+#: src/features/music/TrackActions.tsx:161
 msgid "下一首播放"
 msgstr "下一首播放"
 
@@ -1134,15 +1136,17 @@ msgid "下个月"
 msgstr "下个月"
 
 #. 将歌单歌曲向后移动一位
-#: src/features/music/LibraryPanel.tsx:254
-#: src/features/music/QueuePanel.tsx:170
+#: src/features/music/LibraryPanel.tsx:408
+#: src/features/music/QueuePanel.tsx:251
 msgid "下移"
 msgstr "下移"
 
 #. 传输图标的无障碍名称，表示下载方向
 #. 将歌曲下载到应用内
+#. 将歌曲下载到应用内
 #: src/features/media-compress/components/CompressResultCard.tsx:80
-#: src/features/music/TrackActions.tsx:180
+#: src/features/music/PlayerPage.tsx:67
+#: src/features/music/TrackActions.tsx:137
 #: src/features/music/use-music-batch.tsx:319
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:359
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:491
@@ -1170,9 +1174,13 @@ msgstr "下载压缩包中"
 msgid "下载响应的范围、长度或版本不匹配，请重新下载"
 msgstr "下载响应的范围、长度或版本不匹配，请重新下载"
 
-#: src/features/poetry/components/CollectionManagement.tsx:463
+#: src/features/music/DownloadTasksStrip.tsx:125
+msgid "下载失败"
+msgstr "下载失败"
+
+#: src/features/poetry/components/CollectionManagement.tsx:457
+#: src/features/poetry/components/CollectionManagement.tsx:458
 #: src/features/poetry/components/CollectionManagement.tsx:464
-#: src/features/poetry/components/CollectionManagement.tsx:470
 msgid "下载所选"
 msgstr "下载所选"
 
@@ -1302,7 +1310,7 @@ msgid "两次输入的密码不一致"
 msgstr "两次输入的密码不一致"
 
 #: src/features/home/HomePage.tsx:106
-#: src/features/navigation/NavigationRail.desktop.tsx:82
+#: src/features/navigation/NavigationRail.desktop.tsx:92
 msgid "个人空间"
 msgstr "个人空间"
 
@@ -1505,7 +1513,7 @@ msgstr "仅上传"
 msgid "仅交给可信的本机 MCP 客户端。共享凭据等于共享数据访问权限。"
 msgstr "仅交给可信的本机 MCP 客户端。共享凭据等于共享数据访问权限。"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:380
+#: src/features/poetry/components/PoetryTranslationSection.tsx:377
 msgid "仅删除当前这条译文；如有其他历史译文，将继续显示。不影响原文和注释。"
 msgstr "仅删除当前这条译文；如有其他历史译文，将继续显示。不影响原文和注释。"
 
@@ -1563,13 +1571,13 @@ msgstr "仍有数据未清理，暂时无法完成重置"
 
 #. 诗词详情页未选中作品时的引导，列表在左侧
 #. 诗词详情页未选中作品时的引导，列表在左侧
-#: src/features/poetry/components/LibraryWelcomePane.tsx:39
+#: src/features/poetry/components/LibraryWelcomePane.tsx:45
 #: src/features/poetry/components/PoemDetail.tsx:173
 msgid "从左侧选择"
 msgstr "从左侧选择"
 
+#: src/features/poetry/components/CollectionManagement.tsx:302
 #: src/features/poetry/components/CollectionManagement.tsx:307
-#: src/features/poetry/components/CollectionManagement.tsx:312
 msgid "从本地 tar.gz 导入…"
 msgstr "从本地 tar.gz 导入…"
 
@@ -1817,7 +1825,7 @@ msgstr "依次首碰台面最低号球，合法打进 9 号球获胜。"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:342
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:469
-#: src/features/poetry/components/PoetryTranslationSection.tsx:369
+#: src/features/poetry/components/PoetryTranslationSection.tsx:366
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:564
 #: src/features/todo/TodoItemDialog.tsx:349
 #: src/features/vault/VaultInlineEditor.tsx:166
@@ -1848,7 +1856,9 @@ msgid "保存到"
 msgstr "保存到"
 
 #. 该歌曲已有完整播放缓存，可直接保存为已下载
-#: src/features/music/TrackActions.tsx:176
+#. 该歌曲已有完整播放缓存，可直接保存为已下载
+#: src/features/music/PlayerPage.tsx:63
+#: src/features/music/TrackActions.tsx:133
 msgid "保存到已下载"
 msgstr "保存到已下载"
 
@@ -1924,6 +1934,11 @@ msgstr "修改日期"
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:112
 msgid "修改时间"
 msgstr "修改时间"
+
+#. 音乐定时停止的倒计时预设标题
+#: src/features/music/SleepTimerButton.tsx:52
+msgid "倒计时暂停"
+msgstr "倒计时暂停"
 
 #: src/features/settings/SettingsPage.tsx:108
 msgid "偏好"
@@ -2094,12 +2109,13 @@ msgstr "全色球"
 #: src/features/export/ExportPanel.tsx:35
 #: src/features/music/use-music-batch.tsx:371
 #: src/features/music/use-music-batch.tsx:374
-#: src/features/poetry/components/CollectionManagement.tsx:283
+#: src/features/poetry/components/CollectionManagement.tsx:280
 msgid "全选"
 msgstr "全选"
 
 #: src/features/formatter/use-formatter.ts:61
-#: src/features/poetry/components/CollectionManagement.tsx:204
+#: src/features/music/DownloadsPanel.tsx:286
+#: src/features/poetry/components/CollectionManagement.tsx:201
 #: src/features/poetry/components/SearchBar.tsx:39
 #: src/features/poetry/LibraryPage.tsx:236
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:421
@@ -2138,7 +2154,7 @@ msgstr "全部作为新记录插入，保留原有数据。"
 msgid "全部分类"
 msgstr "全部分类"
 
-#: src/features/poetry/components/CollectionManagement.tsx:368
+#: src/features/poetry/components/CollectionManagement.tsx:363
 msgid "全部合集均已安装。"
 msgstr "全部合集均已安装。"
 
@@ -2283,17 +2299,17 @@ msgstr "关闭同步失败提示"
 msgid "关闭后，本次修改不会保存。"
 msgstr "关闭后，本次修改不会保存。"
 
-#: src/features/music/SleepTimerButton.tsx:163
-#: src/features/music/SleepTimerButton.tsx:212
+#: src/features/music/SleepTimerButton.tsx:250
+#: src/features/music/SleepTimerButton.tsx:293
 msgid "关闭定时"
 msgstr "关闭定时"
 
 #. 收起播放队列底部弹层
-#: src/features/music/QueuePanel.tsx:69
+#: src/features/music/QueuePanel.tsx:83
 msgid "关闭播放队列"
 msgstr "关闭播放队列"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:105
+#: src/features/poetry/components/PoetryLocalManagement.tsx:110
 msgid "关闭时正文搜索较慢"
 msgstr "关闭时正文搜索较慢"
 
@@ -2348,7 +2364,7 @@ msgid "内容不是有效的转义字符串"
 msgstr "内容不是有效的转义字符串"
 
 #: src/features/home/HomePage.tsx:107
-#: src/features/navigation/NavigationRail.desktop.tsx:83
+#: src/features/navigation/NavigationRail.desktop.tsx:93
 msgid "内容与休闲"
 msgstr "内容与休闲"
 
@@ -2417,8 +2433,8 @@ msgstr "最近 7 天"
 msgid "最近对局"
 msgstr "最近对局"
 
-#: src/features/music/LibraryPanel.tsx:122
-#: src/features/music/MusicNavigation.tsx:77
+#: src/features/music/LibraryPanel.tsx:204
+#: src/features/music/MusicNavigation.tsx:146
 msgid "最近播放"
 msgstr "最近播放"
 
@@ -2572,6 +2588,10 @@ msgstr "切换为通读布局"
 msgid "切换到连接"
 msgstr "切换到连接"
 
+#: src/features/music/PlayerControls.tsx:141
+msgid "切换剩余时长显示"
+msgstr "切换剩余时长显示"
+
 #: src/features/crypto/CryptoTool.tsx:171
 #: src/features/crypto/CryptoTool.tsx:172
 msgid "切换编码与解码"
@@ -2595,7 +2615,7 @@ msgid "列出目录"
 msgstr "列出目录"
 
 #. 循环播放整个音乐队列
-#: src/features/music/PlayerControls.tsx:80
+#: src/features/music/PlayerControls.tsx:51
 msgid "列表循环"
 msgstr "列表循环"
 
@@ -2652,8 +2672,8 @@ msgstr "创建目录中"
 #: src/features/mcp/McpCredentialEditor.tsx:78
 #: src/features/mcp/McpCredentialsTable.tsx:96
 #: src/features/mcp/McpToolsTable.tsx:132
-#: src/features/poetry/components/PoetryLocalManagement.tsx:199
-#: src/features/poetry/components/PoetryTranslationSection.tsx:392
+#: src/features/poetry/components/PoetryLocalManagement.tsx:204
+#: src/features/poetry/components/PoetryTranslationSection.tsx:389
 #: src/features/poetry/components/TranslationPackManager.tsx:183
 #: src/features/settings/TransferSetting.tsx:57
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:197
@@ -2675,6 +2695,7 @@ msgstr "创建目录中"
 msgid "删除"
 msgstr "删除"
 
+#: src/features/music/MusicSearch.tsx:182
 #: src/features/poetry/components/SearchBar.tsx:177
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:360
 msgid "删除 {name}"
@@ -2710,7 +2731,11 @@ msgid "删除「{deletingName}」后无法恢复，原文与已保存的人工�
 msgstr "删除「{deletingName}」后无法恢复，原文与已保存的人工修订不受影响。"
 
 #. 删除已下载到本地的歌曲文件
-#: src/features/music/DownloadsPanel.tsx:267
+#. 删除已下载到本地的歌曲文件
+#. 删除已下载到本地的歌曲文件
+#: src/features/music/DownloadsPanel.tsx:428
+#: src/features/music/DownloadsPanel.tsx:432
+#: src/features/music/DownloadsPanel.tsx:458
 #: src/features/music/use-music-batch.tsx:281
 msgid "删除下载"
 msgstr "删除下载"
@@ -2734,7 +2759,7 @@ msgstr "删除信任设备"
 msgid "删除共享目录"
 msgstr "删除共享目录"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:187
+#: src/features/poetry/components/PoetryLocalManagement.tsx:192
 msgid "删除后将移除本地译文与赏析，可随时重新安装。"
 msgstr "删除后将移除本地译文与赏析，可随时重新安装。"
 
@@ -2766,7 +2791,7 @@ msgstr "删除密钥“{pendingLabel}”？使用该密钥的主机将无法连�
 
 #. 确认删除已下载音频文件的弹窗标题
 #. 确认删除已下载音频文件的弹窗标题
-#: src/features/music/DownloadsPanel.tsx:305
+#: src/features/music/DownloadsPanel.tsx:514
 #: src/features/music/use-music-batch.tsx:241
 msgid "删除已下载歌曲"
 msgstr "删除已下载歌曲"
@@ -2817,17 +2842,18 @@ msgid "删除模型？"
 msgstr "删除模型？"
 
 #. 删除当前本地歌单
-#: src/features/music/LibraryPanel.tsx:172
-#: src/features/music/LibraryPanel.tsx:179
+#: src/features/music/LibraryPanel.tsx:306
+#: src/features/music/LibraryPanel.tsx:314
+#: src/features/music/LibraryPanel.tsx:326
 msgid "删除歌单"
 msgstr "删除歌单"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:144
-#: src/features/poetry/components/PoetryLocalManagement.tsx:145
+#: src/features/poetry/components/PoetryLocalManagement.tsx:149
+#: src/features/poetry/components/PoetryLocalManagement.tsx:150
 msgid "删除注释包"
 msgstr "删除注释包"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:184
+#: src/features/poetry/components/PoetryLocalManagement.tsx:189
 msgid "删除注释包？"
 msgstr "删除注释包？"
 
@@ -2899,7 +2925,9 @@ msgstr "刷新 MCP 状态"
 msgid "刷新房间"
 msgstr "刷新房间"
 
-#: src/features/music/MusicPage.tsx:189
+#: src/features/music/MusicPage.tsx:378
+#: src/features/music/MusicPage.tsx:399
+#: src/features/music/MusicPage.tsx:512
 msgid "刷新推荐"
 msgstr "刷新推荐"
 
@@ -2975,7 +3003,7 @@ msgstr "加入"
 msgid "加入房间"
 msgstr "加入房间"
 
-#: src/features/music/TrackActions.tsx:210
+#: src/features/music/TrackActions.tsx:170
 msgid "加入播放队列"
 msgstr "加入播放队列"
 
@@ -3002,7 +3030,7 @@ msgstr "加密导出"
 
 #: src/features/crypto/CryptoTool.tsx:131
 #: src/features/home/entries.tsx:100
-#: src/features/navigation/NavigationRail.desktop.tsx:90
+#: src/features/navigation/NavigationRail.desktop.tsx:100
 msgid "加解密"
 msgstr "加解密"
 
@@ -3012,10 +3040,10 @@ msgstr "加载中"
 
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:239
 #: src/features/poetry/components/AuthorDirectory.tsx:87
-#: src/features/poetry/components/CollectionManagement.tsx:357
+#: src/features/poetry/components/CollectionManagement.tsx:352
 #: src/features/poetry/components/PoemDetail.tsx:162
 #: src/features/poetry/components/PoemList.tsx:152
-#: src/features/poetry/components/PoetryLocalManagement.tsx:87
+#: src/features/poetry/components/PoetryLocalManagement.tsx:92
 #: src/features/poetry/components/PoetrySpeechSettings.tsx:166
 #: src/features/poetry/components/PoetryTranslationSection.tsx:198
 #: src/features/preview/PreviewScreen.tsx:79
@@ -3031,6 +3059,10 @@ msgstr "加载中"
 #: src/features/translation/TranslationSettings.tsx:126
 msgid "加载中…"
 msgstr "加载中…"
+
+#: src/features/music/MusicNotice.tsx:41
+msgid "加载失败"
+msgstr "加载失败"
 
 #. 历史会话中的 AI 回复身份标签
 #: src/features/agent-sessions/SessionConversation.tsx:32
@@ -3080,7 +3112,7 @@ msgid "协议调用（库边界）"
 msgstr "协议调用（库边界）"
 
 #. 重复播放当前歌曲
-#: src/features/music/PlayerControls.tsx:81
+#: src/features/music/PlayerControls.tsx:52
 msgid "单曲循环"
 msgstr "单曲循环"
 
@@ -3285,8 +3317,11 @@ msgstr "发现上次的魔方进度，是否继续？"
 msgid "发现新版本"
 msgstr "发现新版本"
 
-#: src/features/music/MusicNavigation.tsx:53
-#: src/features/music/MusicPage.tsx:147
+#: src/features/music/DownloadsPanel.tsx:488
+#: src/features/music/LibraryPanel.tsx:441
+#: src/features/music/MusicNavigation.tsx:127
+#: src/features/music/MusicPage.tsx:297
+#: src/features/music/PlayerPage.tsx:245
 msgid "发现音乐"
 msgstr "发现音乐"
 
@@ -3336,11 +3371,11 @@ msgstr "发送请求"
 #: src/features/mcp/McpCredentialDialogs.tsx:61
 #: src/features/mcp/McpCredentialDialogs.tsx:118
 #: src/features/mcp/McpCredentialEditor.tsx:195
-#: src/features/music/MusicConfirm.tsx:44
-#: src/features/poetry/components/PoetryLocalManagement.tsx:191
-#: src/features/poetry/components/PoetryTranslationSection.tsx:356
-#: src/features/poetry/components/PoetryTranslationSection.tsx:386
-#: src/features/poetry/components/PoetryTranslationSection.tsx:419
+#: src/features/music/MusicConfirm.tsx:46
+#: src/features/poetry/components/PoetryLocalManagement.tsx:196
+#: src/features/poetry/components/PoetryTranslationSection.tsx:353
+#: src/features/poetry/components/PoetryTranslationSection.tsx:383
+#: src/features/poetry/components/PoetryTranslationSection.tsx:416
 #: src/features/poetry/components/TranslationPackManager.tsx:178
 #: src/features/poetry/LibraryManagePage.tsx:201
 #: src/features/settings/MusicCacheSetting.tsx:163
@@ -3370,17 +3405,22 @@ msgid "取消“{pendingName}”的传输？"
 msgstr "取消“{pendingName}”的传输？"
 
 #. 取消正在排队或下载中的音乐任务
-#: src/features/music/TrackActions.tsx:155
+#. 取消正在排队或下载中的音乐任务
+#: src/features/music/DownloadTasksStrip.tsx:87
+#: src/features/music/PlayerPage.tsx:56
+#: src/features/music/TrackActions.tsx:109
 msgid "取消下载"
 msgstr "取消下载"
 
 #. 取消当前歌曲的下载任务，title 是歌名
-#: src/features/music/DownloadsPanel.tsx:209
+#: src/features/music/DownloadTasksStrip.tsx:83
 msgid "取消下载：{title}"
 msgstr "取消下载：{title}"
 
 #. 取消进行中的音乐下载，括号内是当前进度百分比
-#: src/features/music/TrackActions.tsx:151
+#. 取消进行中的音乐下载，括号内是当前进度百分比
+#: src/features/music/PlayerPage.tsx:52
+#: src/features/music/TrackActions.tsx:105
 msgid "取消下载（{downloadPercent}%）"
 msgstr "取消下载（{downloadPercent}%）"
 
@@ -3430,8 +3470,8 @@ msgid "取消处理"
 msgstr "取消处理"
 
 #. 批量取消收藏确认弹窗标题
-#: src/features/music/FavoriteButton.tsx:27
-#: src/features/music/TrackActions.tsx:217
+#: src/features/music/FavoriteButton.tsx:30
+#: src/features/music/TrackActions.tsx:177
 #: src/features/music/use-music-batch.tsx:182
 #: src/features/music/use-music-batch.tsx:278
 msgid "取消收藏"
@@ -3475,7 +3515,7 @@ msgid "口令保护"
 msgstr "口令保护"
 
 #: src/features/home/entries.tsx:164
-#: src/features/navigation/NavigationRail.desktop.tsx:96
+#: src/features/navigation/NavigationRail.desktop.tsx:106
 #: src/features/poetry/LibraryPage.tsx:194
 #: src/features/poetry/LibraryPage.tsx:468
 #: src/features/poetry/PoemDetailPage.tsx:47
@@ -3499,13 +3539,13 @@ msgstr "只读"
 
 #. 诗词数据管理页中尚未安装的合集筛选标签
 #. 诗词数据管理页中尚未安装的合集筛选标签
-#: src/features/poetry/components/CollectionManagement.tsx:210
-#: src/features/poetry/components/CollectionManagement.tsx:390
+#: src/features/poetry/components/CollectionManagement.tsx:207
+#: src/features/poetry/components/CollectionManagement.tsx:385
 msgid "可下载"
 msgstr "可下载"
 
-#: src/features/poetry/components/CollectionManagement.tsx:400
-#: src/features/poetry/components/CollectionManagement.tsx:403
+#: src/features/poetry/components/CollectionManagement.tsx:395
+#: src/features/poetry/components/CollectionManagement.tsx:398
 msgid "可下载合集"
 msgstr "可下载合集"
 
@@ -3813,7 +3853,7 @@ msgstr "命令结果"
 msgid "和棋"
 msgstr "和棋"
 
-#: src/features/poetry/components/LibraryWelcomePane.tsx:115
+#: src/features/poetry/components/LibraryWelcomePane.tsx:118
 msgid "品读全文"
 msgstr "品读全文"
 
@@ -4369,10 +4409,13 @@ msgstr "多种路数棋盘与历史回放"
 #. 进入歌曲多选模式进行批量操作
 #. 进入歌曲多选模式进行批量操作
 #. 进入歌曲多选模式进行批量操作
-#: src/features/music/DownloadsPanel.tsx:150
-#: src/features/music/LibraryPanel.tsx:142
-#: src/features/music/MusicPage.tsx:167
-#: src/features/music/QueuePanel.tsx:106
+#: src/features/music/DownloadsPanel.tsx:260
+#: src/features/music/DownloadsPanel.tsx:270
+#: src/features/music/LibraryPanel.tsx:263
+#: src/features/music/LibraryPanel.tsx:273
+#: src/features/music/MusicPage.tsx:356
+#: src/features/music/MusicPage.tsx:366
+#: src/features/music/QueuePanel.tsx:75
 msgid "多选"
 msgstr "多选"
 
@@ -4399,6 +4442,7 @@ msgstr "大本营"
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:40
 #: src/features/lan-transfer/LanTransferActivity.tsx:32
 #: src/features/logs/use-activity-logs.ts:53
+#: src/features/music/DownloadsPanel.tsx:321
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:123
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:236
 #: src/features/transfers/transfer-phase.ts:64
@@ -4417,7 +4461,7 @@ msgstr "如果相关任务仍在运行，请先完成任务后再清理。"
 
 #: src/features/home/entries.tsx:113
 #: src/features/media-compress/MediaCompressTool.tsx:67
-#: src/features/navigation/NavigationRail.desktop.tsx:91
+#: src/features/navigation/NavigationRail.desktop.tsx:101
 msgid "媒体处理"
 msgstr "媒体处理"
 
@@ -4435,7 +4479,7 @@ msgstr "子力不足"
 msgid "字体"
 msgstr "字体"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:145
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:147
 msgid "字号"
 msgstr "字号"
 
@@ -4456,7 +4500,7 @@ msgstr "安全整理常用登录账号、网址与密码"
 msgid "安全模式"
 msgstr "安全模式"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:161
+#: src/features/poetry/components/PoetryLocalManagement.tsx:166
 msgid "安装"
 msgstr "安装"
 
@@ -4490,7 +4534,7 @@ msgstr "安装注释库"
 #: src/features/lan-transfer/LanTransferActivity.tsx:31
 #: src/features/media-compress/image/ImageCompressPanel.tsx:198
 #: src/features/media-compress/video/use-video-compress.ts:191
-#: src/features/music/use-music-batch.tsx:404
+#: src/features/music/use-music-batch.tsx:412
 #: src/features/transfers/transfer-phase.ts:60
 #: src/features/updater/UpdaterDialog.tsx:124
 #: src/store/transfers.ts:171
@@ -4521,7 +4565,7 @@ msgid "完整路径"
 msgstr "完整路径"
 
 #. 在长播放队列中滚动定位到正在播放的歌曲
-#: src/features/music/QueuePanel.tsx:93
+#: src/features/music/QueuePanel.tsx:71
 msgid "定位到当前播放"
 msgstr "定位到当前播放"
 
@@ -4530,8 +4574,9 @@ msgid "定位错误"
 msgstr "定位错误"
 
 #. 音乐睡眠定时器菜单入口
-#: src/features/music/SleepTimerButton.tsx:125
-#: src/features/music/SleepTimerButton.tsx:179
+#: src/features/music/SleepTimerButton.tsx:168
+#: src/features/music/SleepTimerButton.tsx:232
+#: src/features/music/SleepTimerButton.tsx:271
 msgid "定时停止"
 msgstr "定时停止"
 
@@ -4560,7 +4605,7 @@ msgid "宽度"
 msgstr "宽度"
 
 #. 诗词阅读行距预设：宽松 2.3
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:226
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:228
 msgid "宽松"
 msgstr "宽松"
 
@@ -4586,7 +4631,7 @@ msgstr "密码库"
 #: src/features/home/entries.tsx:143
 #: src/features/logs/log-labels.ts:137
 #: src/features/logs/use-activity-logs.ts:43
-#: src/features/navigation/NavigationRail.desktop.tsx:94
+#: src/features/navigation/NavigationRail.desktop.tsx:104
 #: src/features/vault/VaultTool.tsx:85
 msgid "密码本"
 msgstr "密码本"
@@ -4718,7 +4763,7 @@ msgid "对方长时间未回应协商，对局已结束。"
 msgstr "对方长时间未回应协商，对局已结束。"
 
 #. 桌面端诗词左原文右注译分栏布局
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:274
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:276
 msgid "对照"
 msgstr "对照"
 
@@ -4751,7 +4796,7 @@ msgid "对阵顺序"
 msgstr "对阵顺序"
 
 #. 音乐搜索初始提示
-#: src/features/music/MusicNotice.tsx:55
+#: src/features/music/MusicNotice.tsx:133
 msgid "寻找喜欢的声音"
 msgstr "寻找喜欢的声音"
 
@@ -4846,7 +4891,7 @@ msgid "导航"
 msgstr "导航"
 
 #. 删除本地音乐资料的确认后果
-#: src/features/music/LibraryPanel.tsx:95
+#: src/features/music/LibraryPanel.tsx:157
 msgid "将从当前列表移除这条记录，播放队列不受影响。"
 msgstr "将从当前列表移除这条记录，播放队列不受影响。"
 
@@ -4855,7 +4900,7 @@ msgstr "将从当前列表移除这条记录，播放队列不受影响。"
 msgid "将从当前歌单移除已选的 {count} 首歌曲，收藏和已下载文件不受影响。"
 msgstr "将从当前歌单移除已选的 {count} 首歌曲，收藏和已下载文件不受影响。"
 
-#: src/features/music/QueuePanel.tsx:222
+#: src/features/music/QueuePanel.tsx:308
 msgid "将停止当前播放并移除全部队列条目，收藏和歌单会保留。"
 msgstr "将停止当前播放并移除全部队列条目，收藏和歌单会保留。"
 
@@ -4867,6 +4912,10 @@ msgstr "将军"
 #: src/features/games/chess/ChessMatch.tsx:293
 msgid "将军 · 轮到 {player}"
 msgstr "将军 · 轮到 {player}"
+
+#: src/features/music/DownloadsPanel.tsx:523
+msgid "将删除「{deletingName}」的应用内音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。"
+msgstr "将删除「{deletingName}」的应用内音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。"
 
 #: src/features/poetry/LibraryManagePage.tsx:196
 msgid "将删除「{pendingDeleteName}」的全部本地数据（{toLocaleStringValue4} 篇）。此操作不可撤销。"
@@ -4890,7 +4939,7 @@ msgstr "将删除已下载的翻译模型，之后需要重新下载。"
 msgid "将删除已选 {count} 首歌曲的应用内音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。"
 msgstr "将删除已选 {count} 首歌曲的应用内音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。"
 
-#: src/features/music/DownloadsPanel.tsx:313
+#: src/features/music/DownloadsPanel.tsx:524
 msgid "将删除应用内保存的音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。"
 msgstr "将删除应用内保存的音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。"
 
@@ -4898,11 +4947,11 @@ msgstr "将删除应用内保存的音频文件，此操作无法撤销。收藏
 msgid "将删除所有应用内数据、缓存、日志和设置，并恢复首次打开状态。下载目录和共享目录中的文件会保留。"
 msgstr "将删除所有应用内数据、缓存、日志和设置，并恢复首次打开状态。下载目录和共享目录中的文件会保留。"
 
-#: src/features/music/LibraryPanel.tsx:203
+#: src/features/music/LibraryPanel.tsx:348
 msgid "将删除本机的全部播放历史，此操作无法撤销。"
 msgstr "将删除本机的全部播放历史，此操作无法撤销。"
 
-#: src/features/music/LibraryPanel.tsx:180
+#: src/features/music/LibraryPanel.tsx:315
 msgid "将删除歌单及其中的记录，收藏和播放队列不受影响。"
 msgstr "将删除歌单及其中的记录，收藏和播放队列不受影响。"
 
@@ -4928,7 +4977,7 @@ msgid "将取消收藏已选的 {count} 首歌曲，播放队列和已下载文�
 msgstr "将取消收藏已选的 {count} 首歌曲，播放队列和已下载文件不受影响。"
 
 #. 设置播完当前歌曲后停止的提示
-#: src/features/music/SleepTimerButton.tsx:71
+#: src/features/music/SleepTimerButton.tsx:145
 msgid "将在播完当前歌曲后停止"
 msgstr "将在播完当前歌曲后停止"
 
@@ -4972,7 +5021,7 @@ msgstr "将移出已选的 {count} 首歌曲，正在播放的歌曲被移出后
 msgid "将移除已选的 {count} 条播放历史，收藏、歌单和已下载文件不受影响。"
 msgstr "将移除已选的 {count} 条播放历史，收藏、歌单和已下载文件不受影响。"
 
-#: src/features/music/QueuePanel.tsx:207
+#: src/features/music/QueuePanel.tsx:293
 msgid "将移除此队列条目，正在播放的条目移除后会切换到下一首。"
 msgstr "将移除此队列条目，正在播放的条目移除后会切换到下一首。"
 
@@ -4987,8 +5036,8 @@ msgstr "小时"
 
 #: src/features/command-palette/CommandPalette.tsx:114
 #: src/features/home/entries.tsx:47
-#: src/features/navigation/NavigationRail.desktop.tsx:141
-#: src/features/navigation/NavigationRail.desktop.tsx:142
+#: src/features/navigation/NavigationRail.desktop.tsx:151
+#: src/features/navigation/NavigationRail.desktop.tsx:152
 #: src/features/settings/FeatureEntrySettings.tsx:258
 msgid "小游戏"
 msgstr "小游戏"
@@ -4997,7 +5046,7 @@ msgstr "小游戏"
 msgid "尚未启用任何服务地址"
 msgstr "尚未启用任何服务地址"
 
-#: src/features/poetry/components/CollectionManagement.tsx:370
+#: src/features/poetry/components/CollectionManagement.tsx:365
 msgid "尚未安装合集"
 msgstr "尚未安装合集"
 
@@ -5009,7 +5058,7 @@ msgstr "尚未授权客户端，添加授权后可连接服务。"
 msgid "尚未注册工具"
 msgstr "尚未注册工具"
 
-#: src/features/poetry/components/LibraryWelcomePane.tsx:37
+#: src/features/poetry/components/LibraryWelcomePane.tsx:43
 #: src/features/poetry/components/PoemDetail.tsx:171
 msgid "尚未选择作品"
 msgstr "尚未选择作品"
@@ -5043,7 +5092,7 @@ msgstr "局域网互传、二维码与共享目录"
 #: src/features/home/entries.tsx:90
 #: src/features/lan-transfer/LanServiceCard.tsx:75
 #: src/features/lan-transfer/LanTransferTool.tsx:51
-#: src/features/navigation/NavigationRail.desktop.tsx:88
+#: src/features/navigation/NavigationRail.desktop.tsx:98
 #: src/lib/errors/messages.ts:304
 msgid "局域网传输"
 msgstr "局域网传输"
@@ -5116,8 +5165,8 @@ msgstr "展开上级目录"
 msgid "展开主机列表"
 msgstr "展开主机列表"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:192
-#: src/features/navigation/NavigationRail.desktop.tsx:193
+#: src/features/navigation/NavigationRail.desktop.tsx:187
+#: src/features/navigation/NavigationRail.desktop.tsx:188
 #: src/features/poetry/components/PoemDetail.tsx:242
 #: src/features/poetry/components/PoemDetail.tsx:243
 msgid "展开侧栏"
@@ -5131,6 +5180,11 @@ msgstr "展开其余 {hiddenCount} 个任务"
 #: src/features/agent-sessions/SessionViewControls.tsx:47
 msgid "展开工具"
 msgstr "展开工具"
+
+#. 将收纳到侧边栏的迷你播放器还原到底部
+#: src/features/music/SidebarMiniPlayer.tsx:56
+msgid "展开播放条"
+msgstr "展开播放条"
 
 #: src/features/command-palette/CommandPalette.tsx:222
 msgid "展开桌面侧栏"
@@ -5183,13 +5237,15 @@ msgstr "左面 L"
 #. 歌曲已下载到应用内的状态标识
 #. 歌曲已下载到应用内的状态标识
 #. 歌曲已下载到应用内的状态标识
-#: src/features/music/DownloadsPanel.tsx:129
-#: src/features/music/MusicHighlights.tsx:61
-#: src/features/music/MusicHighlights.tsx:68
-#: src/features/music/MusicNavigation.tsx:87
-#: src/features/music/TrackActions.tsx:166
-#: src/features/music/TrackList.tsx:308
-#: src/features/music/TrackList.tsx:318
+#. 歌曲已下载到应用内的状态标识
+#: src/features/music/DownloadsPanel.tsx:205
+#: src/features/music/MusicHighlights.tsx:82
+#: src/features/music/MusicHighlights.tsx:89
+#: src/features/music/MusicNavigation.tsx:153
+#: src/features/music/PlayerPage.tsx:61
+#: src/features/music/TrackActions.tsx:123
+#: src/features/music/TrackList.tsx:373
+#: src/features/music/TrackList.tsx:383
 msgid "已下载"
 msgstr "已下载"
 
@@ -5214,7 +5270,7 @@ msgid "已从播放缓存保存 {savedFromCache} 首歌曲"
 msgstr "已从播放缓存保存 {savedFromCache} 首歌曲"
 
 #. 已缓存歌曲点击下载后直接本地保存成功的提示
-#: src/features/music/TrackActions.tsx:123
+#: src/features/music/use-track-download.ts:47
 msgid "已从播放缓存保存到已下载"
 msgstr "已从播放缓存保存到已下载"
 
@@ -5231,7 +5287,7 @@ msgid "已保存 · 未验证"
 msgstr "已保存 · 未验证"
 
 #. 歌曲下载完成的短暂提示
-#: src/features/music/TrackActions.tsx:127
+#: src/features/music/use-track-download.ts:51
 msgid "已保存到已下载"
 msgstr "已保存到已下载"
 
@@ -5266,7 +5322,7 @@ msgid "已关闭"
 msgstr "已关闭"
 
 #. 关闭音乐睡眠定时器的提示
-#: src/features/music/SleepTimerButton.tsx:67
+#: src/features/music/SleepTimerButton.tsx:141
 msgid "已关闭定时停止"
 msgstr "已关闭定时停止"
 
@@ -5334,7 +5390,7 @@ msgstr "已取消压缩"
 msgid "已取消同步"
 msgstr "已取消同步"
 
-#: src/features/music/TrackList.tsx:159
+#: src/features/music/TrackList.tsx:170
 msgid "已取消排序"
 msgstr "已取消排序"
 
@@ -5343,7 +5399,7 @@ msgid "已取消生成"
 msgstr "已取消生成"
 
 #. 该歌单已包含所选全部歌曲
-#: src/features/music/PlaylistPickerDialog.tsx:178
+#: src/features/music/PlaylistPickerDialog.tsx:175
 msgid "已在歌单"
 msgstr "已在歌单"
 
@@ -5361,16 +5417,16 @@ msgstr "已复制"
 msgid "已存在相同的标签或模型。"
 msgstr "已存在相同的标签或模型。"
 
-#: src/features/poetry/components/CollectionManagement.tsx:218
-#: src/features/poetry/components/CollectionManagement.tsx:420
-#: src/features/poetry/components/CollectionManagement.tsx:423
-#: src/features/poetry/components/LibraryWelcomePane.tsx:130
+#: src/features/poetry/components/CollectionManagement.tsx:215
+#: src/features/poetry/components/CollectionManagement.tsx:415
+#: src/features/poetry/components/CollectionManagement.tsx:418
+#: src/features/poetry/components/LibraryWelcomePane.tsx:133
 #: src/features/poetry/LibraryManagePage.tsx:104
 #: src/features/translation/ModelManager.tsx:278
 msgid "已安装"
 msgstr "已安装"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:134
+#: src/features/poetry/components/PoetryLocalManagement.tsx:139
 msgid "已安装 {toLocaleStringValue3} 条，约 14MB"
 msgstr "已安装 {toLocaleStringValue3} 条，约 14MB"
 
@@ -5378,6 +5434,7 @@ msgstr "已安装 {toLocaleStringValue3} 条，约 14MB"
 #: src/features/about/ResetBoundary.tsx:152
 #: src/features/games/history/history-summary.tsx:142
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:210
+#: src/features/music/DownloadsPanel.tsx:311
 #: src/features/todo/TodoInspectorPane.tsx:83
 #: src/features/todo/TodoTool.tsx:177
 #: src/features/transfers/TransferDock.tsx:204
@@ -5410,7 +5467,7 @@ msgid "已将 {count} 首歌曲加入播放队列"
 msgstr "已将 {count} 首歌曲加入播放队列"
 
 #. 批量歌曲添加到歌单成功的短暂提示
-#: src/features/music/PlaylistPickerDialog.tsx:78
+#: src/features/music/PlaylistPickerDialog.tsx:72
 msgid "已将 {count} 首歌曲添加到歌单"
 msgstr "已将 {count} 首歌曲添加到歌单"
 
@@ -5426,7 +5483,7 @@ msgid "已开启开机自启"
 msgstr "已开启开机自启"
 
 #. 点击下载歌曲后任务已启动的短暂提示
-#: src/features/music/TrackActions.tsx:134
+#: src/features/music/use-track-download.ts:58
 msgid "已开始下载"
 msgstr "已开始下载"
 
@@ -5436,7 +5493,7 @@ msgid "已开始下载 {total} 首歌曲"
 msgstr "已开始下载 {total} 首歌曲"
 
 #. 开始拖动歌曲后的读屏提示
-#: src/features/music/TrackList.tsx:142
+#: src/features/music/TrackList.tsx:153
 msgid "已开始调整歌曲顺序"
 msgstr "已开始调整歌曲顺序"
 
@@ -5496,12 +5553,12 @@ msgid "已断开设备"
 msgstr "已断开设备"
 
 #. 在歌单选择器内新建歌单并批量添加成功提示
-#: src/features/music/PlaylistPickerDialog.tsx:109
+#: src/features/music/PlaylistPickerDialog.tsx:103
 msgid "已新建歌单并添加 {count} 首歌曲"
 msgstr "已新建歌单并添加 {count} 首歌曲"
 
 #. 在歌单选择器内新建歌单并添加单首歌曲成功提示
-#: src/features/music/PlaylistPickerDialog.tsx:113
+#: src/features/music/PlaylistPickerDialog.tsx:107
 msgid "已新建歌单并添加歌曲"
 msgstr "已新建歌单并添加歌曲"
 
@@ -5539,7 +5596,7 @@ msgid "已添加共享目录"
 msgstr "已添加共享目录"
 
 #. 单首歌曲添加到歌单成功的短暂提示
-#: src/features/music/PlaylistPickerDialog.tsx:74
+#: src/features/music/PlaylistPickerDialog.tsx:68
 msgid "已添加到歌单"
 msgstr "已添加到歌单"
 
@@ -5571,7 +5628,7 @@ msgstr "已移动 {name}"
 msgid "已筛选 {visibleCount} / {totalCount} 项"
 msgstr "已筛选 {visibleCount} / {totalCount} 项"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:104
+#: src/features/poetry/components/PoetryLocalManagement.tsx:109
 msgid "已索引 {toLocaleStringValue2} 篇"
 msgstr "已索引 {toLocaleStringValue2} 篇"
 
@@ -5601,16 +5658,16 @@ msgstr "已连接"
 #. 多选模式下已勾选的歌曲数
 #. 多选模式下已勾选的歌曲数
 #: src/features/music/use-music-batch.tsx:378
-#: src/features/music/use-music-batch.tsx:456
+#: src/features/music/use-music-batch.tsx:464
 msgid "已选 {count} 首"
 msgstr "已选 {count} 首"
 
 #. 添加到歌单弹窗中显示的已选歌曲数
-#: src/features/music/PlaylistPickerDialog.tsx:126
+#: src/features/music/PlaylistPickerDialog.tsx:120
 msgid "已选 {count} 首歌曲"
 msgstr "已选 {count} 首歌曲"
 
-#: src/features/poetry/components/CollectionManagement.tsx:258
+#: src/features/poetry/components/CollectionManagement.tsx:255
 msgid "已选 {selectedCount} 项"
 msgstr "已选 {selectedCount} 项"
 
@@ -5671,7 +5728,7 @@ msgid "应用"
 msgstr "应用"
 
 #: src/features/navigation/BottomNavigation.mobile.tsx:17
-#: src/features/navigation/NavigationRail.desktop.tsx:233
+#: src/features/navigation/NavigationRail.desktop.tsx:228
 msgid "应用主导航"
 msgstr "应用主导航"
 
@@ -5738,7 +5795,7 @@ msgid "建议增强"
 msgstr "建议增强"
 
 #: src/features/home/HomePage.tsx:105
-#: src/features/navigation/NavigationRail.desktop.tsx:81
+#: src/features/navigation/NavigationRail.desktop.tsx:91
 msgid "开发与工具"
 msgstr "开发与工具"
 
@@ -5852,7 +5909,7 @@ msgstr "当前任务尚未退出，请停止后再试"
 msgid "当前传输阶段无法暂停"
 msgstr "当前传输阶段无法暂停"
 
-#: src/features/music/TrackList.tsx:156
+#: src/features/music/TrackList.tsx:167
 msgid "当前位置不可放置"
 msgstr "当前位置不可放置"
 
@@ -5937,7 +5994,7 @@ msgid "当前模型"
 msgstr "当前模型"
 
 #. 完整播放器的封面与播放控件
-#: src/features/music/PlayerPage.tsx:143
+#: src/features/music/PlayerPage.tsx:254
 msgid "当前歌曲"
 msgstr "当前歌曲"
 
@@ -6028,7 +6085,7 @@ msgstr "待办"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/home/entries.tsx:153
 #: src/features/logs/log-labels.ts:132
-#: src/features/navigation/NavigationRail.desktop.tsx:95
+#: src/features/navigation/NavigationRail.desktop.tsx:105
 #: src/features/todo/mcp-presentation.ts:4
 #: src/features/todo/TodoTool.tsx:126
 msgid "待办事项"
@@ -6198,8 +6255,8 @@ msgstr "成绩记录"
 msgid "我先开球"
 msgstr "我先开球"
 
-#: src/features/music/LibraryPanel.tsx:126
-#: src/features/music/MusicNavigation.tsx:67
+#: src/features/music/LibraryPanel.tsx:208
+#: src/features/music/MusicNavigation.tsx:139
 msgid "我喜欢的"
 msgstr "我喜欢的"
 
@@ -6207,14 +6264,14 @@ msgstr "我喜欢的"
 msgid "我已保存"
 msgstr "我已保存"
 
-#: src/features/music/MusicNavigation.tsx:92
+#: src/features/music/MusicNavigation.tsx:164
 msgid "我的歌单"
 msgstr "我的歌单"
 
-#: src/features/music/MusicNavigation.tsx:57
-#: src/features/music/MusicNavigation.tsx:142
-#: src/features/music/MusicNavigation.tsx:145
-#: src/features/music/MusicNavigation.tsx:154
+#: src/features/music/MusicNavigation.tsx:135
+#: src/features/music/MusicNavigation.tsx:221
+#: src/features/music/MusicPage.tsx:196
+#: src/features/music/MusicPage.tsx:197
 msgid "我的音乐"
 msgstr "我的音乐"
 
@@ -6328,7 +6385,8 @@ msgstr "打开主机列表"
 msgid "打开已有项"
 msgstr "打开已有项"
 
-#: src/features/music/MusicPage.tsx:115
+#: src/features/music/MusicPage.tsx:231
+#: src/features/music/MusicPage.tsx:238
 msgid "打开播放器"
 msgstr "打开播放器"
 
@@ -6410,14 +6468,9 @@ msgstr "批准访问申请"
 #. 歌曲多选模式下的移动端底部操作条
 #. 歌曲多选模式下的顶部操作栏
 #: src/features/music/use-music-batch.tsx:354
-#: src/features/music/use-music-batch.tsx:414
+#: src/features/music/use-music-batch.tsx:422
 msgid "批量操作"
 msgstr "批量操作"
-
-#: src/features/navigation/NavigationRail.desktop.tsx:192
-#: src/features/navigation/NavigationRail.desktop.tsx:193
-msgid "折叠侧栏"
-msgstr "折叠侧栏"
 
 #: src/features/command-palette/CommandPalette.tsx:224
 msgid "折叠桌面侧栏"
@@ -6451,7 +6504,7 @@ msgid "拖动左侧手柄可调整顺序，关闭后将从侧栏与首页隐藏"
 msgstr "拖动左侧手柄可调整顺序，关闭后将从侧栏与首页隐藏"
 
 #. 拖动歌曲调整播放顺序，也支持键盘空格和方向键
-#: src/features/music/SortableTrack.tsx:42
+#: src/features/music/SortableTrack.tsx:62
 #: src/features/settings/FeatureEntrySettings.tsx:79
 #: src/features/settings/FeatureEntrySettings.tsx:80
 #: src/features/ssh-sftp/components/hosts/SortableHostRow.tsx:39
@@ -6495,6 +6548,11 @@ msgstr "按尺寸"
 msgid "按归档状态筛选"
 msgstr "按归档状态筛选"
 
+#. 按当前正在播放的歌曲手动更新相似推荐列表
+#: src/features/music/MusicHighlights.tsx:151
+msgid "按当前播放更新"
+msgstr "按当前播放更新"
+
 #. 会话日期筛选，选择任意历史月份
 #: src/features/agent-sessions/SessionFilters.tsx:219
 msgid "按月份"
@@ -6510,7 +6568,7 @@ msgstr "按比例"
 
 #. 歌曲队列的键盘排序操作说明
 #. 键盘用户在功能入口拖拽排序时听到的操作说明
-#: src/features/music/TrackList.tsx:134
+#: src/features/music/TrackList.tsx:145
 #: src/features/settings/FeatureEntrySettings.tsx:129
 msgid "按空格开始排序，用方向键移动，再按空格确认，按 Escape 取消。"
 msgstr "按空格开始排序，用方向键移动，再按空格确认，按 Escape 取消。"
@@ -6529,7 +6587,7 @@ msgstr "挑战记录"
 msgid "捕获至协议结束事件"
 msgstr "捕获至协议结束事件"
 
-#: src/features/music/MusicNotice.tsx:68
+#: src/features/music/MusicNotice.tsx:146
 msgid "换个关键词或清除筛选后再试"
 msgstr "换个关键词或清除筛选后再试"
 
@@ -6561,7 +6619,7 @@ msgstr "授权记录暂不可用，请重新读取设置。"
 msgid "排序"
 msgstr "排序"
 
-#: src/features/music/TrackList.tsx:158
+#: src/features/music/TrackList.tsx:169
 msgid "排序操作结束"
 msgstr "排序操作结束"
 
@@ -6666,7 +6724,7 @@ msgstr "插入图片"
 #: src/features/formatter/FormatterActions.tsx:73
 #: src/features/formatter/FormatterActions.tsx:74
 #: src/features/formatter/FormatterActions.tsx:167
-#: src/features/music/MusicSearch.tsx:65
+#: src/features/music/MusicSearch.tsx:140
 #: src/features/vault/VaultTool.tsx:150
 msgid "搜索"
 msgstr "搜索"
@@ -6684,6 +6742,7 @@ msgstr "搜索主机"
 msgid "搜索作者"
 msgstr "搜索作者"
 
+#: src/features/music/MusicSearch.tsx:155
 #: src/features/poetry/components/SearchBar.tsx:139
 msgid "搜索历史"
 msgstr "搜索历史"
@@ -6693,8 +6752,8 @@ msgstr "搜索历史"
 msgid "搜索原文或译文"
 msgstr "搜索原文或译文"
 
-#: src/features/poetry/components/CollectionManagement.tsx:234
-#: src/features/poetry/components/CollectionManagement.tsx:235
+#: src/features/poetry/components/CollectionManagement.tsx:231
+#: src/features/poetry/components/CollectionManagement.tsx:232
 msgid "搜索合集"
 msgstr "搜索合集"
 
@@ -6721,12 +6780,12 @@ msgstr "搜索并跳转模块、主机、设置或执行快捷操作"
 msgid "搜索待办"
 msgstr "搜索待办"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:209
-#: src/features/navigation/NavigationRail.desktop.tsx:210
+#: src/features/navigation/NavigationRail.desktop.tsx:204
+#: src/features/navigation/NavigationRail.desktop.tsx:205
 msgid "搜索或跳转"
 msgstr "搜索或跳转"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:220
+#: src/features/navigation/NavigationRail.desktop.tsx:215
 msgid "搜索或跳转…"
 msgstr "搜索或跳转…"
 
@@ -6748,21 +6807,22 @@ msgstr "搜索标题、账号、网址"
 msgid "搜索模块、SSH 主机、设置或快捷操作…"
 msgstr "搜索模块、SSH 主机、设置或快捷操作…"
 
-#: src/features/music/MusicSearch.tsx:46
+#: src/features/music/MusicSearch.tsx:114
 msgid "搜索歌曲"
 msgstr "搜索歌曲"
 
-#: src/features/music/MusicNotice.tsx:72
+#: src/features/music/MusicNotice.tsx:150
+#: src/features/music/PlayerPage.tsx:240
 msgid "搜索歌曲，收藏喜欢的音乐"
 msgstr "搜索歌曲，收藏喜欢的音乐"
 
 #. 音乐搜索框提示，同时支持粘贴 B站视频链接或 BV号直达分集
-#: src/features/music/MusicSearch.tsx:42
+#: src/features/music/MusicSearch.tsx:110
 msgid "搜索歌曲或粘贴 B站链接 / BV号"
 msgstr "搜索歌曲或粘贴 B站链接 / BV号"
 
 #. 翻译历史搜索命中列表的标题
-#: src/features/music/MusicPage.tsx:145
+#: src/features/music/MusicPage.tsx:295
 #: src/features/translation/TranslationHistory.tsx:214
 msgid "搜索结果"
 msgstr "搜索结果"
@@ -6811,12 +6871,12 @@ msgid "撤销转动"
 msgstr "撤销转动"
 
 #. 睡眠定时选项：播完当前曲目后暂停
-#: src/features/music/SleepTimerButton.tsx:104
+#: src/features/music/SleepTimerButton.tsx:89
 msgid "播完当前歌曲后停止"
 msgstr "播完当前歌曲后停止"
 
 #. 睡眠定时已开启播完本首的简短状态
-#: src/features/music/SleepTimerButton.tsx:115
+#: src/features/music/SleepTimerButton.tsx:163
 msgid "播完本首"
 msgstr "播完本首"
 
@@ -6826,7 +6886,7 @@ msgid "播放"
 msgstr "播放"
 
 #. 播放推荐歌曲
-#: src/features/music/MusicHighlights.tsx:40
+#: src/features/music/MusicHighlights.tsx:57
 msgid "播放 {title}"
 msgstr "播放 {title}"
 
@@ -6835,12 +6895,12 @@ msgstr "播放 {title}"
 msgid "播放中断，请重试"
 msgstr "播放中断，请重试"
 
-#: src/features/music/DownloadsPanel.tsx:160
-#: src/features/music/MusicPage.tsx:181
+#: src/features/music/DownloadsPanel.tsx:231
+#: src/features/music/MusicPage.tsx:327
 msgid "播放全部"
 msgstr "播放全部"
 
-#: src/features/music/LibraryPanel.tsx:152
+#: src/features/music/LibraryPanel.tsx:234
 msgid "播放列表"
 msgstr "播放列表"
 
@@ -6855,19 +6915,25 @@ msgid "播放已取消"
 msgstr "播放已取消"
 
 #. 音乐歌曲时间轴
-#: src/features/music/MiniPlayer.tsx:89
-#: src/features/music/PlayerControls.tsx:46
+#: src/features/music/MiniPlayer.tsx:145
+#: src/features/music/PlayerControls.tsx:124
 #: src/features/preview/MediaPlayer.tsx:158
 msgid "播放进度"
 msgstr "播放进度"
 
-#: src/features/music/MiniPlayer.tsx:75
+#: src/features/music/MiniPlayer.tsx:131
 msgid "播放遇到问题，点此重试"
 msgstr "播放遇到问题，点此重试"
 
 #. 打开播放队列
-#: src/features/music/QueuePanel.tsx:84
-#: src/features/music/QueueSheet.tsx:19
+#. 打开播放队列
+#. 打开播放队列
+#: src/features/music/MiniPlayer.tsx:248
+#: src/features/music/MiniPlayer.tsx:258
+#: src/features/music/MusicPage.tsx:211
+#: src/features/music/MusicPage.tsx:222
+#: src/features/music/QueuePanel.tsx:102
+#: src/features/music/QueueSheet.tsx:23
 msgid "播放队列"
 msgstr "播放队列"
 
@@ -6933,8 +6999,8 @@ msgstr "支持本应用导出的 JSON 明文或加密备份文件。"
 msgid "支持王车易位、吃过路兵和兵的升变。易位不能穿过受攻击的格子；升变可选择后、车、象或马。"
 msgstr "支持王车易位、吃过路兵和兵的升变。易位不能穿过受攻击的格子；升变可选择后、车、象或马。"
 
-#: src/features/music/FavoriteButton.tsx:27
-#: src/features/music/TrackActions.tsx:217
+#: src/features/music/FavoriteButton.tsx:31
+#: src/features/music/TrackActions.tsx:177
 #: src/features/music/use-music-batch.tsx:308
 msgid "收藏"
 msgstr "收藏"
@@ -6950,29 +7016,29 @@ msgstr "收起"
 msgid "收起主机列表"
 msgstr "收起主机列表"
 
+#: src/features/navigation/NavigationRail.desktop.tsx:187
+#: src/features/navigation/NavigationRail.desktop.tsx:188
 #: src/features/poetry/components/PoemDetail.tsx:242
 #: src/features/poetry/components/PoemDetail.tsx:243
 msgid "收起侧栏"
 msgstr "收起侧栏"
 
+#. 将桌面底部迷你播放器收纳到侧边栏，不中断播放
+#: src/features/music/MiniPlayer.tsx:98
+msgid "收起到侧栏"
+msgstr "收起到侧栏"
+
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:206
 msgid "收起提示"
 msgstr "收起提示"
-
-#. 收起迷你播放器
-#. 收起迷你播放器
-#: src/features/music/MiniPlayer.tsx:133
-#: src/features/music/MiniPlayer.tsx:134
-msgid "收起播放条"
-msgstr "收起播放条"
 
 #: src/features/lan-transfer/LanTransferTool.tsx:90
 msgid "改为自动选择"
 msgstr "改为自动选择"
 
 #: src/features/media-compress/resize/ImageResizePanel.tsx:193
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:179
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:180
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:181
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:182
 #: src/features/preview/ImagePreview.tsx:118
 msgid "放大"
 msgstr "放大"
@@ -7043,7 +7109,7 @@ msgstr "数据备份与导入导出"
 msgid "数据导入与导出"
 msgstr "数据导入与导出"
 
-#: src/features/poetry/components/LibraryWelcomePane.tsx:139
+#: src/features/poetry/components/LibraryWelcomePane.tsx:142
 #: src/features/poetry/LibraryPage.tsx:176
 #: src/features/poetry/LibraryPage.tsx:177
 #: src/features/poetry/PoemDetailPage.tsx:62
@@ -7176,7 +7242,7 @@ msgstr "新增待办"
 msgid "新建"
 msgstr "新建"
 
-#: src/features/music/PlaylistPickerDialog.tsx:195
+#: src/features/music/PlaylistPickerDialog.tsx:194
 msgid "新建一个歌单后，即可保存喜欢的歌曲"
 msgstr "新建一个歌单后，即可保存喜欢的歌曲"
 
@@ -7215,13 +7281,13 @@ msgid "新建文字待办"
 msgstr "新建文字待办"
 
 #. 创建音乐歌单
-#: src/features/music/LibraryPanel.tsx:289
-#: src/features/music/MusicNavigation.tsx:98
-#: src/features/music/MusicNavigation.tsx:164
-#: src/features/music/PlaylistPickerDialog.tsx:204
-#: src/features/music/PlaylistPickerDialog.tsx:240
-#: src/features/music/PlaylistPickerDialog.tsx:276
-#: src/features/music/PlaylistPickerDialog.tsx:292
+#: src/features/music/MusicNavigation.tsx:173
+#: src/features/music/MusicNavigation.tsx:186
+#: src/features/music/MusicNavigation.tsx:232
+#: src/features/music/PlaylistPickerDialog.tsx:203
+#: src/features/music/PlaylistPickerDialog.tsx:245
+#: src/features/music/PlaylistPickerDialog.tsx:281
+#: src/features/music/PlaylistPickerDialog.tsx:297
 msgid "新建歌单"
 msgstr "新建歌单"
 
@@ -7648,7 +7714,7 @@ msgid "暂时无法预览，文件可能尚未下载完整或编码不受支持"
 msgstr "暂时无法预览，文件可能尚未下载完整或编码不受支持"
 
 #. 音乐来源没有返回条目
-#: src/features/music/MusicNotice.tsx:61
+#: src/features/music/MusicNotice.tsx:139
 msgid "暂时没有可用内容"
 msgstr "暂时没有可用内容"
 
@@ -7672,7 +7738,7 @@ msgid "更多 AI 设置"
 msgstr "更多 AI 设置"
 
 #. 打开移动端其余批量歌曲操作
-#: src/features/music/use-music-batch.tsx:444
+#: src/features/music/use-music-batch.tsx:452
 msgid "更多批量操作"
 msgstr "更多批量操作"
 
@@ -7911,7 +7977,7 @@ msgstr "未安排"
 msgid "未安装"
 msgstr "未安装"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:135
+#: src/features/poetry/components/PoetryLocalManagement.tsx:140
 msgid "未安装；仅点击时下载，可随时删除"
 msgstr "未安装；仅点击时下载，可随时删除"
 
@@ -8218,9 +8284,9 @@ msgstr "查看共享目录"
 #. 查看 B站视频的多 P 分集列表
 #. 查看 B站视频的多 P 分集弹窗标题
 #. 查看 B站视频的多 P 分集弹窗标题
-#: src/features/music/PartsDialog.tsx:118
-#: src/features/music/PartsDialog.tsx:143
-#: src/features/music/TrackActions.tsx:232
+#: src/features/music/PartsDialog.tsx:133
+#: src/features/music/PartsDialog.tsx:158
+#: src/features/music/TrackActions.tsx:192
 msgid "查看分集"
 msgstr "查看分集"
 
@@ -8361,7 +8427,7 @@ msgstr "核心指标"
 #: src/features/formatter/FormatterActions.tsx:51
 #: src/features/formatter/FormatterTool.tsx:98
 #: src/features/home/entries.tsx:123
-#: src/features/navigation/NavigationRail.desktop.tsx:92
+#: src/features/navigation/NavigationRail.desktop.tsx:102
 msgid "格式化"
 msgstr "格式化"
 
@@ -8496,8 +8562,8 @@ msgstr "楚 河"
 msgid "楚河汉界棋盘与 AI 博弈"
 msgstr "楚河汉界棋盘与 AI 博弈"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:240
-#: src/features/navigation/NavigationRail.desktop.tsx:261
+#: src/features/navigation/NavigationRail.desktop.tsx:235
+#: src/features/navigation/NavigationRail.desktop.tsx:256
 msgid "概览"
 msgstr "概览"
 
@@ -8549,9 +8615,9 @@ msgstr "横、竖或斜向连成五子即获胜。超过五子的长连同样算
 msgid "横、竖或斜线先连成五子的一方获胜。"
 msgstr "横、竖或斜线先连成五子的一方获胜。"
 
-#: src/features/music/LibraryPanel.tsx:296
-#: src/features/music/MusicNavigation.tsx:167
-#: src/features/music/PlaylistPickerDialog.tsx:295
+#: src/features/music/LibraryPanel.tsx:460
+#: src/features/music/MusicNavigation.tsx:235
+#: src/features/music/PlaylistPickerDialog.tsx:300
 msgid "歌单名称最多 80 个字符"
 msgstr "歌单名称最多 80 个字符"
 
@@ -8561,17 +8627,17 @@ msgid "歌曲下载失败，请稍后重试"
 msgstr "歌曲下载失败，请稍后重试"
 
 #. 重命名已下载歌曲时的非法字符校验提示
-#: src/features/music/DownloadsPanel.tsx:83
+#: src/features/music/DownloadsPanel.tsx:120
 msgid "歌曲名称不能包含 / 或 \\"
 msgstr "歌曲名称不能包含 / 或 \\"
 
 #. 重命名已下载歌曲时的长度上限校验提示
-#: src/features/music/DownloadsPanel.tsx:77
+#: src/features/music/DownloadsPanel.tsx:114
 msgid "歌曲名称最多 120 个字符"
 msgstr "歌曲名称最多 120 个字符"
 
 #. 打开歌曲的播放、收藏和歌单菜单
-#: src/features/music/TrackActions.tsx:246
+#: src/features/music/TrackActions.tsx:202
 msgid "歌曲操作"
 msgstr "歌曲操作"
 
@@ -8583,8 +8649,7 @@ msgstr "正上方俯视"
 msgid "正则"
 msgstr "正则"
 
-#. 正在下载中的音乐任务列表
-#: src/features/music/DownloadsPanel.tsx:176
+#: src/features/music/DownloadsPanel.tsx:295
 #: src/features/poetry/components/PoetrySyncStatus.tsx:54
 msgid "正在下载"
 msgstr "正在下载"
@@ -8612,7 +8677,7 @@ msgid "正在停止朗读"
 msgstr "正在停止朗读"
 
 #. 音乐下载任务排队或解析中
-#: src/features/music/DownloadsPanel.tsx:199
+#: src/features/music/DownloadTasksStrip.tsx:52
 msgid "正在准备下载…"
 msgstr "正在准备下载…"
 
@@ -8650,10 +8715,12 @@ msgstr "正在刷新…"
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:125
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:45
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:46
-#: src/features/music/DownloadsPanel.tsx:239
-#: src/features/music/MusicPage.tsx:214
-#: src/features/music/PartsDialog.tsx:57
-#: src/features/music/PlaylistPickerDialog.tsx:138
+#: src/features/music/DownloadsPanel.tsx:387
+#: src/features/music/LibraryPanel.tsx:381
+#: src/features/music/MusicPage.tsx:422
+#: src/features/music/PartsDialog.tsx:58
+#: src/features/music/PlayerPage.tsx:231
+#: src/features/music/PlaylistPickerDialog.tsx:132
 msgid "正在加载"
 msgstr "正在加载"
 
@@ -8755,7 +8822,7 @@ msgid "正在搜索…"
 msgstr "正在搜索…"
 
 #. 完整音乐播放页
-#: src/features/music/PlayerPage.tsx:109
+#: src/features/music/PlayerPage.tsx:197
 msgid "正在播放"
 msgstr "正在播放"
 
@@ -8900,8 +8967,8 @@ msgstr "正在连接 {sessionTitle}…"
 msgid "正文"
 msgstr "正文"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:99
-#: src/features/poetry/components/PoetryLocalManagement.tsx:112
+#: src/features/poetry/components/PoetryLocalManagement.tsx:104
+#: src/features/poetry/components/PoetryLocalManagement.tsx:117
 msgid "正文全文索引"
 msgstr "正文全文索引"
 
@@ -8997,8 +9064,8 @@ msgstr "每个游戏保留最近 50 条"
 msgid "每方 25 枚棋子。军旗放大本营，地雷放最后两排，炸弹不能放第一排，行营初始为空。点击两枚己方棋子交换位置，或随机布阵；双方确认后红方先行。"
 msgstr "每方 25 枚棋子。军旗放大本营，地雷放最后两排，炸弹不能放第一排，行营初始为空。点击两枚己方棋子交换位置，或随机布阵；双方确认后红方先行。"
 
-#: src/features/poetry/components/DailyPoemLink.tsx:37
-#: src/features/poetry/components/LibraryWelcomePane.tsx:64
+#: src/features/poetry/components/DailyPoemLink.tsx:35
+#: src/features/poetry/components/LibraryWelcomePane.tsx:70
 msgid "每日一诗"
 msgstr "每日一诗"
 
@@ -9040,7 +9107,7 @@ msgstr "没有可预览的文件，请返回来源重新打开"
 msgid "没有子文件夹"
 msgstr "没有子文件夹"
 
-#: src/features/poetry/components/CollectionManagement.tsx:366
+#: src/features/poetry/components/CollectionManagement.tsx:361
 #: src/features/poetry/components/PoemList.tsx:180
 #: src/features/poetry/LibraryPage.tsx:381
 #: src/features/poetry/LibraryPage.tsx:433
@@ -9057,7 +9124,7 @@ msgid "没有找到相关待办"
 msgstr "没有找到相关待办"
 
 #. 音乐搜索无匹配结果
-#: src/features/music/MusicNotice.tsx:57
+#: src/features/music/MusicNotice.tsx:135
 msgid "没有找到相关歌曲"
 msgstr "没有找到相关歌曲"
 
@@ -9075,7 +9142,7 @@ msgstr "注释"
 msgid "注释包"
 msgstr "注释包"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:129
+#: src/features/poetry/components/PoetryLocalManagement.tsx:134
 msgid "注释包（译文 / 赏析）"
 msgstr "注释包（译文 / 赏析）"
 
@@ -9225,9 +9292,12 @@ msgstr "添加信任设备"
 msgid "添加共享目录"
 msgstr "添加共享目录"
 
-#: src/features/music/PlaylistPickerDialog.tsx:223
-#: src/features/music/PlaylistPickerDialog.tsx:263
-#: src/features/music/TrackActions.tsx:226
+#: src/features/music/PlayerPage.tsx:289
+#: src/features/music/PlayerPage.tsx:296
+#: src/features/music/PlayerPage.tsx:326
+#: src/features/music/PlaylistPickerDialog.tsx:227
+#: src/features/music/PlaylistPickerDialog.tsx:268
+#: src/features/music/TrackActions.tsx:186
 #: src/features/music/use-music-batch.tsx:299
 msgid "添加到歌单"
 msgstr "添加到歌单"
@@ -9324,7 +9394,9 @@ msgstr "清理音乐播放缓存？"
 #: src/features/crypto/CryptoTool.tsx:198
 #: src/features/formatter/FormatterActions.tsx:174
 #: src/features/media-compress/components/CompressDropzone.tsx:218
-#: src/features/poetry/components/CollectionManagement.tsx:293
+#: src/features/music/DownloadsPanel.tsx:362
+#: src/features/music/MusicSearch.tsx:165
+#: src/features/poetry/components/CollectionManagement.tsx:290
 #: src/features/poetry/components/SearchBar.tsx:150
 #: src/features/translation/TranslationTool.tsx:260
 #: src/features/translation/TranslationTool.tsx:261
@@ -9353,14 +9425,15 @@ msgid "清空所有数据？"
 msgstr "清空所有数据？"
 
 #: src/features/poetry/components/AuthorDirectory.tsx:57
-#: src/features/poetry/components/CollectionManagement.tsx:242
+#: src/features/poetry/components/CollectionManagement.tsx:239
 #: src/features/poetry/components/SearchBar.tsx:97
 msgid "清空搜索"
 msgstr "清空搜索"
 
 #. 删除全部本地音乐播放历史
-#: src/features/music/LibraryPanel.tsx:195
-#: src/features/music/LibraryPanel.tsx:202
+#: src/features/music/LibraryPanel.tsx:339
+#: src/features/music/LibraryPanel.tsx:347
+#: src/features/music/LibraryPanel.tsx:358
 msgid "清空播放历史"
 msgstr "清空播放历史"
 
@@ -9384,8 +9457,8 @@ msgid "清空记录"
 msgstr "清空记录"
 
 #. 停止音乐并删除所有队列条目
-#: src/features/music/QueuePanel.tsx:118
-#: src/features/music/QueuePanel.tsx:211
+#: src/features/music/QueuePanel.tsx:79
+#: src/features/music/QueuePanel.tsx:297
 msgid "清空队列"
 msgstr "清空队列"
 
@@ -9405,8 +9478,10 @@ msgid "清除已结束的任务？"
 msgstr "清除已结束的任务？"
 
 #. 清除翻译历史的搜索条件
-#: src/features/music/MusicNotice.tsx:80
-#: src/features/music/MusicSearch.tsx:52
+#: src/features/music/MusicNotice.tsx:122
+#: src/features/music/MusicPage.tsx:281
+#: src/features/music/MusicPage.tsx:282
+#: src/features/music/MusicSearch.tsx:126
 #: src/features/translation/TranslationHistory.tsx:105
 msgid "清除搜索"
 msgstr "清除搜索"
@@ -9418,9 +9493,9 @@ msgstr "清除搜索"
 #: src/features/logs/LogFilters.tsx:154
 #: src/features/logs/LogFilters.tsx:155
 #: src/features/mcp/McpToolsTable.tsx:173
-#: src/features/music/LocalTrackFilter.tsx:62
-#: src/features/music/MusicNotice.tsx:80
-#: src/features/poetry/components/CollectionManagement.tsx:381
+#: src/features/music/LocalTrackFilter.tsx:63
+#: src/features/music/MusicNotice.tsx:122
+#: src/features/poetry/components/CollectionManagement.tsx:376
 #: src/features/poetry/LibraryPage.tsx:285
 #: src/features/poetry/LibraryPage.tsx:344
 #: src/features/poetry/LibraryPage.tsx:345
@@ -9567,11 +9642,11 @@ msgstr "点击空位上下左右的数字块，将它滑入空位。每次只能
 msgid "点击编辑路径"
 msgstr "点击编辑路径"
 
-#: src/features/music/MusicHighlights.tsx:90
+#: src/features/music/MusicHighlights.tsx:113
 msgid "热门推荐"
 msgstr "热门推荐"
 
-#: src/features/music/MusicHighlights.tsx:104
+#: src/features/music/MusicHighlights.tsx:170
 msgid "热门歌曲"
 msgstr "热门歌曲"
 
@@ -10003,7 +10078,7 @@ msgstr "目标高度"
 msgid "直连"
 msgstr "直连"
 
-#: src/features/music/MusicHighlights.tsx:98
+#: src/features/music/MusicHighlights.tsx:123
 msgid "相似推荐"
 msgstr "相似推荐"
 
@@ -10021,7 +10096,7 @@ msgid "知道了"
 msgstr "知道了"
 
 #: src/components/ui/prompt-dialog.tsx:126
-#: src/features/music/MusicConfirm.tsx:53
+#: src/features/music/MusicConfirm.tsx:56
 #: src/features/todo/TodoSchedulePicker.tsx:149
 msgid "确定"
 msgstr "确定"
@@ -10053,7 +10128,7 @@ msgstr "确认修改"
 msgid "确认删除"
 msgstr "确认删除"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:378
+#: src/features/poetry/components/PoetryTranslationSection.tsx:375
 msgid "确认删除？"
 msgstr "确认删除？"
 
@@ -10132,7 +10207,7 @@ msgid "视角与翻转"
 msgstr "视角与翻转"
 
 #. 通过粘贴 B站链接或 BV号直达的视频分集列表标题
-#: src/features/music/MusicPage.tsx:141
+#: src/features/music/MusicPage.tsx:291
 msgid "视频分集"
 msgstr "视频分集"
 
@@ -10192,9 +10267,10 @@ msgid "移出歌单"
 msgstr "移出歌单"
 
 #. 批量移出播放队列的确认标题
-#: src/features/music/QueuePanel.tsx:156
-#: src/features/music/QueuePanel.tsx:176
-#: src/features/music/QueuePanel.tsx:195
+#: src/features/music/QueuePanel.tsx:235
+#: src/features/music/QueuePanel.tsx:236
+#: src/features/music/QueuePanel.tsx:257
+#: src/features/music/QueuePanel.tsx:281
 #: src/features/music/use-music-batch.tsx:262
 #: src/features/music/use-music-batch.tsx:282
 msgid "移出队列"
@@ -10205,7 +10281,7 @@ msgid "移动"
 msgstr "移动"
 
 #. 拖动排序的位置提示
-#: src/features/music/TrackList.tsx:152
+#: src/features/music/TrackList.tsx:163
 msgid "移动到第 {position} 项"
 msgstr "移动到第 {position} 项"
 
@@ -10221,6 +10297,8 @@ msgstr "移动端不支持从本地导入诗词库"
 msgid "移动端不支持导入本地译文包"
 msgstr "移动端不支持导入本地译文包"
 
+#: src/features/music/DownloadTasksStrip.tsx:143
+#: src/features/music/DownloadTasksStrip.tsx:144
 #: src/features/music/use-music-batch.tsx:279
 #: src/features/translation/ModelManager.tsx:307
 #: src/features/translation/ModelManager.tsx:308
@@ -10250,8 +10328,8 @@ msgid "移除模型"
 msgstr "移除模型"
 
 #. 从收藏、歌单或历史移除音乐的确认标题
-#: src/features/music/LibraryPanel.tsx:91
-#: src/features/music/LibraryPanel.tsx:265
+#: src/features/music/LibraryPanel.tsx:153
+#: src/features/music/LibraryPanel.tsx:419
 msgid "移除歌曲"
 msgstr "移除歌曲"
 
@@ -10267,7 +10345,7 @@ msgstr "移除转义"
 msgid "稍后"
 msgstr "稍后"
 
-#: src/features/music/MusicNotice.tsx:74
+#: src/features/music/MusicNotice.tsx:152
 msgid "稍后刷新再试"
 msgstr "稍后刷新再试"
 
@@ -10647,7 +10725,7 @@ msgid "约原体积的 {ratioPercent}%"
 msgstr "约原体积的 {ratioPercent}%"
 
 #. 诗词阅读行距预设：紧凑 1.6
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:222
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:224
 msgid "紧凑"
 msgstr "紧凑"
 
@@ -10880,7 +10958,7 @@ msgstr "编辑模型"
 
 #: src/features/poetry/components/PoetryTranslationSection.tsx:121
 #: src/features/poetry/components/PoetryTranslationSection.tsx:122
-#: src/features/poetry/components/PoetryTranslationSection.tsx:338
+#: src/features/poetry/components/PoetryTranslationSection.tsx:335
 msgid "编辑译文"
 msgstr "编辑译文"
 
@@ -10894,8 +10972,8 @@ msgid "编辑路径"
 msgstr "编辑路径"
 
 #: src/features/media-compress/resize/ImageResizePanel.tsx:190
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:157
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:158
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:159
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:160
 #: src/features/preview/ImagePreview.tsx:98
 msgid "缩小"
 msgstr "缩小"
@@ -10946,7 +11024,7 @@ msgid "翻棋"
 msgstr "翻棋"
 
 #: src/features/home/entries.tsx:133
-#: src/features/navigation/NavigationRail.desktop.tsx:93
+#: src/features/navigation/NavigationRail.desktop.tsx:103
 #: src/features/settings/SettingsOverview.tsx:48
 #: src/features/translation/TranslationTool.tsx:154
 #: src/features/translation/TranslationTool.tsx:319
@@ -11189,7 +11267,7 @@ msgstr "行营内棋子不能被攻击，但可以走出。翻棋中大本营视
 msgid "行营内的棋子不能被攻击，但可以主动走出。棋子进入大本营后不能再移动。地雷和军旗始终不能移动。"
 msgstr "行营内的棋子不能被攻击，但可以主动走出。棋子进入大本营后不能再移动。地雷和军旗始终不能移动。"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:195
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:197
 msgid "行距"
 msgstr "行距"
 
@@ -11324,8 +11402,8 @@ msgstr "设备名"
 #: src/features/command-palette/CommandPalette.tsx:188
 #: src/features/command-palette/CommandPalette.tsx:197
 #: src/features/navigation/NavigationItems.tsx:51
-#: src/features/navigation/NavigationRail.desktop.tsx:350
-#: src/features/navigation/NavigationRail.desktop.tsx:374
+#: src/features/navigation/NavigationRail.desktop.tsx:352
+#: src/features/navigation/NavigationRail.desktop.tsx:376
 #: src/features/settings/SettingsPage.tsx:82
 msgid "设置"
 msgstr "设置"
@@ -11386,11 +11464,11 @@ msgstr "访问设备"
 msgid "译文"
 msgstr "译文"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:75
+#: src/features/poetry/components/PoetryLocalManagement.tsx:80
 msgid "译文与本地语料"
 msgstr "译文与本地语料"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:345
+#: src/features/poetry/components/PoetryTranslationSection.tsx:342
 msgid "译文内容"
 msgstr "译文内容"
 
@@ -11429,7 +11507,7 @@ msgstr "试听音色"
 msgid "试试其他关键词或清除筛选"
 msgstr "试试其他关键词或清除筛选"
 
-#: src/features/music/MusicNotice.tsx:70
+#: src/features/music/MusicNotice.tsx:148
 msgid "试试其他歌名"
 msgstr "试试其他歌名"
 
@@ -11532,7 +11610,7 @@ msgid "该模型不存在或不属于此 AI 服务地址"
 msgstr "该模型不存在或不属于此 AI 服务地址"
 
 #. B站视频只有单个分集时的说明
-#: src/features/music/PartsDialog.tsx:72
+#: src/features/music/PartsDialog.tsx:70
 msgid "该视频仅包含 1 个分集"
 msgstr "该视频仅包含 1 个分集"
 
@@ -11600,7 +11678,7 @@ msgstr "请先安装离线翻译模型。"
 msgid "请先导入私钥"
 msgstr "请先导入私钥"
 
-#: src/features/poetry/components/CollectionManagement.tsx:306
+#: src/features/poetry/components/CollectionManagement.tsx:302
 #: src/features/poetry/hooks/use-poetry-collections-manage.ts:102
 #: src/features/poetry/hooks/use-poetry-local-data.ts:65
 msgid "请先选择合集"
@@ -11773,7 +11851,7 @@ msgstr "读取历史摘要失败"
 msgid "读取图片"
 msgstr "读取图片"
 
-#: src/features/poetry/components/CollectionManagement.tsx:341
+#: src/features/poetry/components/CollectionManagement.tsx:336
 #: src/features/poetry/components/PoetryReadError.tsx:26
 msgid "读取失败"
 msgstr "读取失败"
@@ -12028,7 +12106,7 @@ msgstr "输入密钥口令"
 msgid "输入导出此备份时设置的密码。"
 msgstr "输入导出此备份时设置的密码。"
 
-#: src/features/music/MusicNotice.tsx:66
+#: src/features/music/MusicNotice.tsx:144
 msgid "输入歌名，找到喜欢的音乐"
 msgstr "输入歌名，找到喜欢的音乐"
 
@@ -12095,8 +12173,8 @@ msgstr "近 7 天"
 
 #: src/features/activity/ActivityPage.tsx:143
 #: src/features/games/history/GameHistoryPage.tsx:64
-#: src/features/music/PartsDialog.tsx:135
-#: src/features/music/PlaylistPickerDialog.tsx:255
+#: src/features/music/PartsDialog.tsx:150
+#: src/features/music/PlaylistPickerDialog.tsx:260
 msgid "返回"
 msgstr "返回"
 
@@ -12158,8 +12236,8 @@ msgstr "返回诗词"
 msgid "返回选择"
 msgstr "返回选择"
 
-#: src/features/music/PlayerPage.tsx:113
-#: src/features/music/PlayerPage.tsx:113
+#: src/features/music/PlayerPage.tsx:200
+#: src/features/music/PlayerPage.tsx:200
 msgid "返回音乐"
 msgstr "返回音乐"
 
@@ -12182,7 +12260,9 @@ msgid "这条记录的信息不完整。"
 msgstr "这条记录的信息不完整。"
 
 #. 音乐本地收藏、歌单或历史为空
-#: src/features/music/MusicNotice.tsx:59
+#. 音乐本地收藏、歌单或历史为空
+#: src/features/music/MusicNotice.tsx:137
+#: src/features/music/PlayerPage.tsx:239
 msgid "这里还没有音乐"
 msgstr "这里还没有音乐"
 
@@ -12274,7 +12354,7 @@ msgid "连接 AI 服务超时"
 msgstr "连接 AI 服务超时"
 
 #: src/features/home/HomePage.tsx:104
-#: src/features/navigation/NavigationRail.desktop.tsx:80
+#: src/features/navigation/NavigationRail.desktop.tsx:90
 msgid "连接与传输"
 msgstr "连接与传输"
 
@@ -12372,7 +12452,7 @@ msgid "连长"
 msgstr "连长"
 
 #. 全局底部音乐控制栏
-#: src/features/music/MiniPlayer.tsx:84
+#: src/features/music/MiniPlayer.tsx:140
 msgid "迷你播放器"
 msgstr "迷你播放器"
 
@@ -12613,7 +12693,7 @@ msgid "选择面和层，再转动选中层。"
 msgstr "选择面和层，再转动选中层。"
 
 #. 一键勾选推荐的诗词合集
-#: src/features/poetry/components/CollectionManagement.tsx:269
+#: src/features/poetry/components/CollectionManagement.tsx:266
 msgid "选推荐"
 msgstr "选推荐"
 
@@ -12628,7 +12708,7 @@ msgid "通用与外观"
 msgstr "通用与外观"
 
 #. 桌面端诗词上下单栏通读布局
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:288
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:290
 msgid "通读"
 msgstr "通读"
 
@@ -12714,7 +12794,11 @@ msgid "重启时安装，请先保存工作"
 msgstr "重启时安装，请先保存工作"
 
 #. 重命名已下载歌曲的展示名称
-#: src/features/music/DownloadsPanel.tsx:258
+#. 重命名已下载歌曲的展示名称
+#. 重命名已下载歌曲的展示名称
+#: src/features/music/DownloadsPanel.tsx:411
+#: src/features/music/DownloadsPanel.tsx:415
+#: src/features/music/DownloadsPanel.tsx:449
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:452
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:454
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:104
@@ -12731,13 +12815,14 @@ msgid "重命名文件"
 msgstr "重命名文件"
 
 #. 修改当前歌单名称
-#: src/features/music/LibraryPanel.tsx:161
-#: src/features/music/LibraryPanel.tsx:288
+#: src/features/music/LibraryPanel.tsx:287
+#: src/features/music/LibraryPanel.tsx:297
+#: src/features/music/LibraryPanel.tsx:454
 msgid "重命名歌单"
 msgstr "重命名歌单"
 
 #. 修改已下载歌曲名称的弹窗标题
-#: src/features/music/DownloadsPanel.tsx:292
+#: src/features/music/DownloadsPanel.tsx:501
 msgid "重命名歌曲"
 msgstr "重命名歌曲"
 
@@ -12805,7 +12890,7 @@ msgstr "重新检测"
 
 #: src/features/poetry/components/PoetryTranslationSection.tsx:132
 #: src/features/poetry/components/PoetryTranslationSection.tsx:133
-#: src/features/poetry/components/PoetryTranslationSection.tsx:421
+#: src/features/poetry/components/PoetryTranslationSection.tsx:418
 msgid "重新生成"
 msgstr "重新生成"
 
@@ -12817,16 +12902,16 @@ msgstr "重新生成凭据"
 msgid "重新生成凭据？"
 msgstr "重新生成凭据？"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:412
+#: src/features/poetry/components/PoetryTranslationSection.tsx:409
 msgid "重新生成后将显示新的现代文译文，当前人工修订会保留为历史译文。"
 msgstr "重新生成后将显示新的现代文译文，当前人工修订会保留为历史译文。"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:408
+#: src/features/poetry/components/PoetryTranslationSection.tsx:405
 msgid "重新生成将覆盖已有现代文译文中的人工修订。其他历史译文会保留。"
 msgstr "重新生成将覆盖已有现代文译文中的人工修订。其他历史译文会保留。"
 
 #. 用户已编辑过译文，重新生成前的确认标题
-#: src/features/poetry/components/PoetryTranslationSection.tsx:402
+#: src/features/poetry/components/PoetryTranslationSection.tsx:399
 msgid "重新生成译文？"
 msgstr "重新生成译文？"
 
@@ -12853,7 +12938,7 @@ msgid "重新预览"
 msgstr "重新预览"
 
 #: src/features/about/AboutPanel.tsx:239
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:119
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:121
 msgid "重置"
 msgstr "重置"
 
@@ -12910,13 +12995,16 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/games/reversi/ReversiStage.tsx:67
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:262
 #: src/features/lan-transfer/LanTransferTool.tsx:67
-#: src/features/music/MusicNotice.tsx:29
+#: src/features/music/DownloadsPanel.tsx:354
+#: src/features/music/DownloadTasksStrip.tsx:137
+#: src/features/music/MusicNotice.tsx:46
+#: src/features/music/MusicNotice.tsx:60
 #: src/features/poetry/components/AuthorDirectory.tsx:76
-#: src/features/poetry/components/CollectionManagement.tsx:336
+#: src/features/poetry/components/CollectionManagement.tsx:331
 #: src/features/poetry/components/PoemDetail.tsx:308
 #: src/features/poetry/components/PoemDetail.tsx:387
 #: src/features/poetry/components/PoemList.tsx:168
-#: src/features/poetry/components/PoetryLocalManagement.tsx:65
+#: src/features/poetry/components/PoetryLocalManagement.tsx:70
 #: src/features/poetry/components/PoetryReadError.tsx:21
 #: src/features/poetry/components/PoetrySpeechSettings.tsx:236
 #: src/features/preview/PreviewSurface.tsx:156
@@ -12952,7 +13040,7 @@ msgid "重试播放"
 msgstr "重试播放"
 
 #. 迷你播放器出错时直接重试播放
-#: src/features/music/MiniPlayer.tsx:112
+#: src/features/music/MiniPlayer.tsx:166
 msgid "重试播放：{title}"
 msgstr "重试播放：{title}"
 
@@ -12978,13 +13066,13 @@ msgid "键降序"
 msgstr "键降序"
 
 #. 桌面端诗词阅读的分栏或单栏布局选项
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:253
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:255
 msgid "阅读布局"
 msgstr "阅读布局"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:88
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:89
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:108
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:90
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:91
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:110
 msgid "阅读设置"
 msgstr "阅读设置"
 
@@ -13048,8 +13136,8 @@ msgstr "隐藏身份"
 msgid "隐藏面标识"
 msgstr "隐藏面标识"
 
-#: src/features/poetry/components/LibraryWelcomePane.tsx:46
-#: src/features/poetry/components/LibraryWelcomePane.tsx:119
+#: src/features/poetry/components/LibraryWelcomePane.tsx:52
+#: src/features/poetry/components/LibraryWelcomePane.tsx:122
 #: src/features/poetry/components/PoemDetail.tsx:181
 #: src/features/poetry/components/PoemDetail.tsx:493
 #: src/features/poetry/LibraryPage.tsx:475
@@ -13064,7 +13152,16 @@ msgid "随机布阵"
 msgstr "随机布阵"
 
 #. 随机选择下一首歌曲
-#: src/features/music/PlayerControls.tsx:82
+#. 随机选择下一首歌曲
+#. 随机选择下一首歌曲
+#. 随机选择下一首歌曲
+#: src/features/music/DownloadsPanel.tsx:240
+#: src/features/music/DownloadsPanel.tsx:250
+#: src/features/music/LibraryPanel.tsx:243
+#: src/features/music/LibraryPanel.tsx:253
+#: src/features/music/MusicPage.tsx:336
+#: src/features/music/MusicPage.tsx:346
+#: src/features/music/PlayerControls.tsx:53
 msgid "随机播放"
 msgstr "随机播放"
 
@@ -13125,13 +13222,13 @@ msgstr "韩语"
 #. 独立音乐导航分类
 #: src/features/home/entries.tsx:46
 #: src/features/home/entries.tsx:171
-#: src/features/music/MusicPage.tsx:108
-#: src/features/navigation/NavigationRail.desktop.tsx:97
+#: src/features/music/MusicPage.tsx:181
+#: src/features/navigation/NavigationRail.desktop.tsx:107
 msgid "音乐"
 msgstr "音乐"
 
 #. 音乐发现、收藏与歌单导航
-#: src/features/music/MusicNavigation.tsx:128
+#: src/features/music/MusicNavigation.tsx:208
 msgid "音乐导航"
 msgstr "音乐导航"
 
@@ -13203,15 +13300,16 @@ msgid "音色和语速将在下次朗读时使用。试听会替换当前朗读�
 msgstr "音色和语速将在下次朗读时使用。试听会替换当前朗读。"
 
 #. 打开音乐音量控制
-#: src/features/music/VolumeControl.tsx:41
-#: src/features/music/VolumeControl.tsx:78
-#: src/features/music/VolumeControl.tsx:87
+#: src/features/music/VolumeControl.tsx:84
+#: src/features/music/VolumeControl.tsx:110
+#: src/features/music/VolumeControl.tsx:116
+#: src/features/music/VolumeControl.tsx:129
 #: src/features/preview/MediaPlayer.tsx:187
 msgid "音量"
 msgstr "音量"
 
 #. 依次播放队列中的歌曲
-#: src/features/music/PlayerControls.tsx:79
+#: src/features/music/PlayerControls.tsx:50
 msgid "顺序播放"
 msgstr "顺序播放"
 
@@ -13390,7 +13488,7 @@ msgid "黑胜"
 msgstr "黑胜"
 
 #: src/features/poetry/components/CollectionManagement.tsx:49
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:224
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:226
 #: src/features/settings/AppearanceSettings.tsx:26
 msgid "默认"
 msgstr "默认"

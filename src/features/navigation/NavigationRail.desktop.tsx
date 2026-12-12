@@ -10,11 +10,17 @@ import {
   Search,
   Settings,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
 
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
 import { availableHomeEntries } from "~/features/home/entries";
+import { useMusicSession } from "~/features/music/session";
+import { useMusicViewStore } from "~/features/music/view-state";
+
+const SidebarMiniPlayer = lazy(
+  () => import("~/features/music/SidebarMiniPlayer"),
+);
 import {
   type ModuleDomain,
   type ModuleId,
@@ -74,6 +80,10 @@ export default function NavigationRailDesktop({
     (state) =>
       state.sessions.filter((session) => session.status === "connected").length,
   );
+  const miniPlayerMinimized = useMusicViewStore(
+    (state) => state.miniPlayerMinimized,
+  );
+  const hasActiveTrack = useMusicSession((state) => !!state.snapshot.currentId);
   const macos = isMacosPlatform();
 
   const domainLabels: Record<ModuleDomain, ReactNode> = {
@@ -166,31 +176,16 @@ export default function NavigationRailDesktop({
         navCollapsed ? "w-14" : "w-52",
       )}
     >
-      {/* 顶部集成拖拽区：macOS Overlay 标题栏下为红黄绿交通灯留出安全空间。 */}
+      {/* 顶部侧栏折叠/展开区：全桌面端统一为与右侧 ToolPageHeader 等高的 h-11，展开与折叠按钮固定在同一坐标。 */}
       <div
         data-tauri-drag-region
-        className={cn(
-          "flex shrink-0 items-center gap-1 px-2.5",
-          macos && navCollapsed
-            ? "flex-col pt-9 pb-1.5"
-            : macos
-              ? "h-11 justify-end pl-20"
-              : "h-11 justify-between",
-        )}
+        className="flex h-11 shrink-0 items-center px-3.5"
       >
-        {!macos && !navCollapsed ? (
-          <span
-            data-tauri-drag-region
-            className="px-1.5 text-xs font-semibold tracking-tight"
-          >
-            MFTP
-          </span>
-        ) : null}
         <button
           type="button"
           onClick={() => setNavCollapsed(!navCollapsed)}
-          aria-label={navCollapsed ? t`展开侧栏` : t`折叠侧栏`}
-          title={navCollapsed ? t`展开侧栏` : t`折叠侧栏`}
+          aria-label={navCollapsed ? t`展开侧栏` : t`收起侧栏`}
+          title={navCollapsed ? t`展开侧栏` : t`收起侧栏`}
           className="text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2"
         >
           {navCollapsed ? (
@@ -201,7 +196,7 @@ export default function NavigationRailDesktop({
         </button>
       </div>
 
-      {/* 全局 ⌘K 命令面板入口：与全站输入控件保持统一轻描边语言。 */}
+      {/* 全局 ⌘K 命令面板入口：与下方导航项保持同一垂直中轴线。 */}
       <div className="px-2 pb-2">
         <button
           type="button"
@@ -340,6 +335,13 @@ export default function NavigationRailDesktop({
           );
         })}
       </nav>
+
+      {/* 底部播放条收纳进侧栏时的轻量微胶囊（按需懒加载，不影响首屏体积） */}
+      {miniPlayerMinimized && hasActiveTrack ? (
+        <Suspense fallback={null}>
+          <SidebarMiniPlayer collapsed={navCollapsed} />
+        </Suspense>
+      ) : null}
 
       {/* 底部常驻：统一活动/任务入口 + 设置 */}
       <div className="border-sidebar-border flex shrink-0 flex-col gap-0.5 border-t px-2 pt-2 pb-[max(0.5rem,var(--safe-bottom,0px))]">

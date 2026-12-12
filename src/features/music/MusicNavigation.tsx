@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
 import {
   Clock3,
   Compass,
   Download,
   Heart,
-  Library,
   ListMusic,
   Plus,
 } from "lucide-react";
@@ -12,141 +12,208 @@ import { useState } from "react";
 
 import type { MusicPlaylist } from "~/bindings";
 import { Button } from "~/components/ui/button";
-import { Dialog, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
+import { Dialog, DialogTitle } from "~/components/ui/dialog";
 import { ActionListSheetContent } from "~/components/ui/dialog-layout";
 import PromptDialog from "~/components/ui/prompt-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 
 import { useMusicActions } from "./use-music-actions";
+
+export interface MusicNavCounts {
+  favorites: number;
+  recent: number;
+  downloads: number;
+  activeDownloads: number;
+}
 
 export default function MusicNavigation({
   active,
   playlists,
+  counts,
+  mobileOpen,
+  onMobileOpenChange,
   select,
-  mobile = false,
 }: {
-  mobile?: boolean;
   active: string;
   playlists: MusicPlaylist[];
+  counts: MusicNavCounts;
+  mobileOpen: boolean;
+  onMobileOpenChange: (open: boolean) => void;
   select: (id: string) => void;
 }) {
   const { t } = useLingui();
-  const [open, setOpen] = useState(false);
   const [create, setCreate] = useState(false);
   const actions = useMusicActions();
-  const density = mobile ? "row" : "auto";
 
   function choose(id: string) {
     select(id);
-    setOpen(false);
+    onMobileOpenChange(false);
   }
 
-  const items = (
-    <>
+  function renderNavRow({
+    id,
+    label,
+    icon: Icon,
+    count,
+    badge,
+    mobile,
+  }: {
+    id: string;
+    label: React.ReactNode;
+    icon: typeof Compass;
+    count?: number;
+    badge?: number;
+    mobile: boolean;
+  }) {
+    const isActive = active === id;
+    return (
       <Button
-        density={density}
-        aria-current={active === "discover"}
-        variant={active === "discover" ? "secondary" : "ghost"}
-        className="justify-start"
-        onClick={() => choose("discover")}
+        key={id}
+        type="button"
+        density={mobile ? "row" : "auto"}
+        variant="ghost"
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          "relative w-full justify-between gap-2 px-2.5 text-xs",
+          isActive
+            ? "bg-accent/80 text-foreground hover:bg-accent/80 font-medium"
+            : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+        )}
+        onClick={() => choose(id)}
       >
-        <Compass data-icon="inline-start" />
-        <Trans>发现音乐</Trans>
+        {isActive && !mobile ? (
+          <span
+            aria-hidden
+            className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"
+          />
+        ) : null}
+        <span className="flex min-w-0 items-center gap-2">
+          <Icon
+            aria-hidden
+            className={cn(
+              "size-4 shrink-0",
+              isActive ? "text-primary" : "opacity-80",
+            )}
+          />
+          <span className="truncate">{label}</span>
+        </span>
+        {badge && badge > 0 ? (
+          <span className="bg-accent-soft text-primary inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] leading-none font-medium tabular-nums">
+            <span
+              aria-hidden
+              className="bg-primary size-1.5 rounded-full motion-safe:animate-pulse"
+            />
+            {badge}
+          </span>
+        ) : count !== undefined && count > 0 ? (
+          <span className="text-muted-foreground/80 shrink-0 font-mono text-[11px] tabular-nums">
+            {count}
+          </span>
+        ) : null}
       </Button>
-      <div className="flex flex-col pt-4 md:gap-1">
-        <span className="text-muted-foreground px-4 pb-1 text-xs md:px-3">
-          <Trans>我的音乐</Trans>
-        </span>
-        <Button
-          density={density}
-          aria-current={active === "favorites"}
-          variant={active === "favorites" ? "secondary" : "ghost"}
-          className="justify-start"
-          onClick={() => choose("favorites")}
-        >
-          <Heart data-icon="inline-start" />
-          <Trans>我喜欢的</Trans>
-        </Button>
-        <Button
-          density={density}
-          aria-current={active === "recent"}
-          variant={active === "recent" ? "secondary" : "ghost"}
-          className="justify-start"
-          onClick={() => choose("recent")}
-        >
-          <Clock3 data-icon="inline-start" />
-          <Trans>最近播放</Trans>
-        </Button>
-        <Button
-          density={density}
-          aria-current={active === "downloads"}
-          variant={active === "downloads" ? "secondary" : "ghost"}
-          className="justify-start"
-          onClick={() => choose("downloads")}
-        >
-          <Download data-icon="inline-start" />
-          <Trans>已下载</Trans>
-        </Button>
+    );
+  }
+
+  function renderGroups(mobile: boolean) {
+    return (
+      <div className={cn("flex flex-col", mobile ? "gap-1" : "gap-3 p-2")}>
+        <div className="flex flex-col gap-0.5">
+          {renderNavRow({
+            id: "discover",
+            label: <Trans>发现音乐</Trans>,
+            icon: Compass,
+            mobile,
+          })}
+        </div>
+
+        <div className="border-border/60 flex flex-col gap-0.5 border-t pt-2.5">
+          <span className="text-muted-foreground/85 px-2.5 pb-1 text-[11px] font-medium">
+            <Trans>我的音乐</Trans>
+          </span>
+          {renderNavRow({
+            id: "favorites",
+            label: <Trans>我喜欢的</Trans>,
+            icon: Heart,
+            count: counts.favorites,
+            mobile,
+          })}
+          {renderNavRow({
+            id: "recent",
+            label: <Trans>最近播放</Trans>,
+            icon: Clock3,
+            count: counts.recent,
+            mobile,
+          })}
+          {renderNavRow({
+            id: "downloads",
+            label: <Trans>已下载</Trans>,
+            icon: Download,
+            count: counts.downloads,
+            badge: counts.activeDownloads,
+            mobile,
+          })}
+        </div>
+
+        <div className="border-border/60 flex flex-col gap-0.5 border-t pt-2.5">
+          <div className="flex items-center justify-between gap-2 px-2.5 pb-1">
+            <span className="text-muted-foreground/85 text-[11px] font-medium">
+              <Trans>我的歌单</Trans>
+            </span>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={actions.busy}
+                  aria-label={t({
+                    message: "新建歌单",
+                    comment: "创建音乐歌单",
+                  })}
+                  onClick={() => {
+                    onMobileOpenChange(false);
+                    setCreate(true);
+                  }}
+                >
+                  <Plus aria-hidden />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <Trans>新建歌单</Trans>
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          {playlists.map((playlist) =>
+            renderNavRow({
+              id: playlist.id,
+              label: playlist.name,
+              icon: ListMusic,
+              count: playlist.tracks.length,
+              mobile,
+            }),
+          )}
+        </div>
       </div>
-      <div className="flex items-center justify-between gap-2 px-4 pt-2 md:px-3 md:pt-4">
-        <span className="text-muted-foreground text-xs">
-          <Trans>我的歌单</Trans>
-        </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          disabled={actions.busy}
-          aria-label={t({ message: "新建歌单", comment: "创建音乐歌单" })}
-          onClick={() => {
-            setOpen(false);
-            setCreate(true);
-          }}
-        >
-          <Plus />
-        </Button>
-      </div>
-      {playlists.map((playlist) => (
-        <Button
-          key={playlist.id}
-          density={density}
-          aria-current={active === playlist.id}
-          variant={active === playlist.id ? "secondary" : "ghost"}
-          className="justify-start"
-          onClick={() => choose(playlist.id)}
-        >
-          <ListMusic data-icon="inline-start" />
-          <span className="truncate">{playlist.name}</span>
-        </Button>
-      ))}
-    </>
-  );
+    );
+  }
 
   return (
     <>
-      {!mobile ? (
-        <aside
-          className="hidden w-44 shrink-0 flex-col gap-1 overflow-y-auto border-r pr-3 lg:flex"
-          aria-label={t({
-            message: "音乐导航",
-            comment: "音乐发现、收藏与歌单导航",
-          })}
-        >
-          {items}
-        </aside>
-      ) : null}
-      <Dialog open={open} onOpenChange={setOpen}>
-        {mobile ? (
-          <DialogTrigger asChild>
-            <Button variant="outline" className="shrink-0 lg:hidden">
-              <Library data-icon="inline-start" />
-              <span className="hidden sm:inline">
-                <Trans>我的音乐</Trans>
-              </span>
-              <span className="sr-only sm:hidden">
-                <Trans>我的音乐</Trans>
-              </span>
-            </Button>
-          </DialogTrigger>
-        ) : null}
+      <aside
+        className="border-border/80 bg-canvas/50 app-scroll-safe-end hidden w-52 shrink-0 flex-col overflow-y-auto border-r md:flex lg:w-56"
+        aria-label={t({
+          message: "音乐导航",
+          comment: "音乐发现、收藏与歌单导航",
+        })}
+      >
+        {renderGroups(false)}
+      </aside>
+
+      <Dialog open={mobileOpen} onOpenChange={onMobileOpenChange}>
         <ActionListSheetContent
           aria-describedby={undefined}
           header={
@@ -155,9 +222,10 @@ export default function MusicNavigation({
             </DialogTitle>
           }
         >
-          {items}
+          {renderGroups(true)}
         </ActionListSheetContent>
       </Dialog>
+
       <PromptDialog
         busy={actions.busy}
         open={create}
