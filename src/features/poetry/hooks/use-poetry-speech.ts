@@ -113,6 +113,7 @@ export function usePoetrySpeech(scope: string | null) {
     snapshot,
     error: error ?? catalogRead.error ?? snapshot?.error,
     busy: pending > 0 || catalogRead.isFetching,
+    refreshing: catalogRead.isFetching,
     ready: ready && !!catalog,
     run,
     refresh,

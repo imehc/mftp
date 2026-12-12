@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
 import {
-  Headphones,
+  CircleAlert,
   LoaderCircle,
   Pause,
   Play,
@@ -10,7 +11,6 @@ import {
 } from "lucide-react";
 import { useId, useState } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -21,28 +21,32 @@ import {
 import {
   DialogLayoutBody,
   DialogLayoutContent,
+  DialogLayoutFooter,
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
-import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
-import { Slider } from "~/components/ui/slider";
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { describeError } from "~/lib/errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import type { usePoetrySpeech } from "../hooks/use-poetry-speech";
 import type { PoetrySpeechDocument } from "../speech-document";
 import { usePoetryStore } from "../store/poetry-store";
+import {
+  SpeechPreviewFooter,
+  SpeechSettingsBody,
+} from "./PoetrySpeechSettings";
 
 export default function PoetrySpeech({
   speech,
@@ -54,6 +58,7 @@ export default function PoetrySpeech({
   onSettingsOpenChange: (open: boolean) => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const voicePreference = usePoetryStore((state) => state.speechVoiceId);
   const ratePreference = usePoetryStore((state) => state.speechRate);
   const setVoice = usePoetryStore((state) => state.setSpeechVoiceId);
@@ -62,6 +67,9 @@ export default function PoetrySpeech({
   const [preview, setPreview] = useState(false);
   const voiceLabel = useId();
   const rateLabel = useId();
+  const titleId = useId();
+  const descId = useId();
+
   const voices =
     speech.catalog?.voices.filter((voice) =>
       /^(zh|cmn|yue)(-|$)/i.test(voice.language),
@@ -80,8 +88,10 @@ export default function PoetrySpeech({
   const active =
     playing || paused || phase === "preparing" || phase === "stopping";
   const waiting = speech.busy || phase === "preparing" || phase === "stopping";
+  const previewActive = preview && active;
   const paragraph = (speech.snapshot?.segmentIndex ?? 0) + 1;
   const paragraphCount = speech.snapshot?.segmentCount ?? 0;
+
   const settingsLabel = t({
     message: "朗读设置",
     comment: "古诗词系统朗读的音色和语速设置入口",
@@ -110,28 +120,94 @@ export default function PoetrySpeech({
     );
   }
 
+  function handleSettingsOpenChange(open: boolean) {
+    setSettingsOpen(open);
+    onSettingsOpenChange(open);
+    if (!open && preview && active) {
+      void speech.run((session) => session.control("stop"));
+    }
+  }
+
   if (speech.catalog?.available === false) return null;
+
+  const previewDisabled = previewActive
+    ? speech.busy
+    : !speech.ready || !selected || !segments.length || waiting;
+
+  const settingsBody = (
+    <SpeechSettingsBody
+      voices={voices}
+      selected={selected}
+      rate={rate}
+      voiceLabel={voiceLabel}
+      rateLabel={rateLabel}
+      catalogLoaded={speech.catalog !== null}
+      error={speech.error}
+      busy={speech.busy}
+      refreshing={Boolean(speech.refreshing)}
+      onSelectVoice={setVoice}
+      onSelectRate={setRate}
+      onRefresh={() => void speech.refresh()}
+    />
+  );
+
+  const previewFooter = (
+    <SpeechPreviewFooter
+      selected={selected}
+      rate={rate}
+      previewActive={previewActive}
+      phase={phase}
+      disabled={previewDisabled}
+      onTogglePreview={() => {
+        if (previewActive) {
+          void speech.run((session) => session.control("stop"));
+        } else {
+          start(true);
+        }
+      }}
+    />
+  );
+
+  const settingsTriggerButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      aria-label={settingsLabel}
+      className={cn(
+        settingsOpen
+          ? "bg-background/85 text-foreground shadow-2xs"
+          : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      <Settings2 aria-hidden />
+    </Button>
+  );
+
   return (
-    <div className="flex max-w-full min-w-0 flex-col items-end gap-2 font-sans">
-      <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
-        {active && !preview && paragraphCount > 0 ? (
-          <span
-            className="text-muted-foreground text-xs tabular-nums"
-            aria-hidden
-          >
-            {paragraph} / {paragraphCount}
-          </span>
-        ) : null}
+    <div className="inline-flex shrink-0 items-center font-sans">
+      {/* 单行一体化朗读胶囊：不加 overflow-hidden，以免裁切移动触控伪元素热区。 */}
+      <div
+        className={cn(
+          "inline-flex h-7 items-center gap-0.5 rounded-lg border px-0.5 transition-colors duration-150 motion-reduce:transition-none",
+          playing || phase === "preparing"
+            ? "border-primary/25 bg-accent-soft/75"
+            : active
+              ? "border-border/80 bg-muted/55"
+              : "border-border/70 bg-muted/35",
+        )}
+      >
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
+              type="button"
               variant="ghost"
-              size="icon-sm"
-              density="adaptive"
+              size="icon-xs"
               aria-label={playbackLabel}
               disabled={
                 !speech.ready || !selected || !segments.length || waiting
               }
+              className={cn(playing && "text-primary hover:text-primary")}
               onClick={() => {
                 if (playing)
                   void speech.run((session) => session.control("pause"));
@@ -141,7 +217,10 @@ export default function PoetrySpeech({
               }}
             >
               {waiting ? (
-                <LoaderCircle className="animate-spin" aria-hidden />
+                <LoaderCircle
+                  className="motion-safe:animate-spin"
+                  aria-hidden
+                />
               ) : playing ? (
                 <Pause aria-hidden />
               ) : paused ? (
@@ -153,13 +232,31 @@ export default function PoetrySpeech({
           </TooltipTrigger>
           <TooltipContent>{playbackLabel}</TooltipContent>
         </Tooltip>
+
+        {active && !preview && paragraphCount > 0 ? (
+          <span
+            className="text-foreground/85 inline-flex items-center gap-1 px-1 font-mono text-[11px] font-medium tabular-nums select-none"
+            aria-hidden
+          >
+            <span
+              className={cn(
+                "size-1.5 rounded-full",
+                playing
+                  ? "bg-primary motion-safe:animate-pulse"
+                  : "bg-muted-foreground/50",
+              )}
+            />
+            {paragraph}/{paragraphCount}
+          </span>
+        ) : null}
+
         {active ? (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
+                type="button"
                 variant="ghost"
-                size="icon-sm"
-                density="adaptive"
+                size="icon-xs"
                 aria-label={stopLabel}
                 disabled={speech.busy}
                 onClick={() =>
@@ -172,152 +269,101 @@ export default function PoetrySpeech({
             <TooltipContent>{stopLabel}</TooltipContent>
           </Tooltip>
         ) : null}
-        <Dialog
-          open={settingsOpen}
-          onOpenChange={(open) => {
-            setSettingsOpen(open);
-            onSettingsOpenChange(open);
-            if (!open && preview && active)
-              void speech.run((session) => session.control("stop"));
-          }}
-        >
+
+        {speech.error && !settingsOpen ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <DialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  density="adaptive"
-                  aria-label={settingsLabel}
-                >
-                  <Settings2 aria-hidden />
-                </Button>
-              </DialogTrigger>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={describeError(speech.error, t)}
+                className="text-destructive hover:text-destructive"
+                onClick={() => handleSettingsOpenChange(true)}
+              >
+                <CircleAlert aria-hidden />
+              </Button>
             </TooltipTrigger>
-            <TooltipContent>{settingsLabel}</TooltipContent>
+            <TooltipContent>{describeError(speech.error, t)}</TooltipContent>
           </Tooltip>
-          <DialogLayoutContent
-            placement="responsive-sheet"
-            className="md:max-w-sm"
+        ) : null}
+
+        <span aria-hidden className="bg-border/80 mx-0.5 h-3.5 w-px shrink-0" />
+
+        {desktop ? (
+          <Popover
+            modal={false}
+            open={settingsOpen}
+            onOpenChange={handleSettingsOpenChange}
           >
-            <DialogLayoutHeader>
-              <DialogTitle>{settingsLabel}</DialogTitle>
-              <DialogDescription>
-                <Trans>
-                  音色和语速将在下次朗读时使用。试听会替换当前朗读。
-                </Trans>
-              </DialogDescription>
-            </DialogLayoutHeader>
-            <DialogLayoutBody>
-              <FieldGroup>
-                <Field>
-                  <FieldLabel id={voiceLabel}>
-                    <Trans comment="系统语音合成使用的发声音色">音色</Trans>
-                  </FieldLabel>
-                  <Select
-                    value={selected?.id ?? ""}
-                    onValueChange={setVoice}
-                    disabled={!voices.length}
-                  >
-                    <SelectTrigger
-                      aria-labelledby={voiceLabel}
-                      className="w-full"
-                    >
-                      <SelectValue placeholder={t`没有可用的中文音色`} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {voices.map((voice) => (
-                          <SelectItem key={voice.id} value={voice.id}>
-                            {voice.name} · {voice.language}
-                            {voice.quality > 1
-                              ? ` · ${t({ message: "高质量", comment: "系统标记为增强或优质的语音音色" })}`
-                              : ""}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field>
-                  <FieldLabel id={rateLabel} className="flex justify-between">
-                    <Trans comment="诗词朗读速度，相对于系统正常语速">
-                      语速
-                    </Trans>
-                    <span>{rate.toFixed(1)}×</span>
-                  </FieldLabel>
-                  <Slider
-                    value={[rate]}
-                    min={0.5}
-                    max={1.5}
-                    step={0.1}
-                    onValueChange={([value]) => setRate(value)}
-                    aria-labelledby={rateLabel}
-                  />
-                </Field>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={
-                      preview && active
-                        ? speech.busy
-                        : !speech.ready ||
-                          !selected ||
-                          !segments.length ||
-                          waiting
-                    }
-                    onClick={() => {
-                      if (preview && active)
-                        void speech.run((session) => session.control("stop"));
-                      else start(true);
-                    }}
-                  >
-                    {preview && active ? (
-                      <Square data-icon="inline-start" aria-hidden />
-                    ) : (
-                      <Headphones data-icon="inline-start" aria-hidden />
-                    )}
-                    {preview && active ? (
-                      <Trans comment="停止当前设置弹窗中的音色样本播放">
-                        停止试听
-                      </Trans>
-                    ) : (
-                      <Trans comment="用当前音色朗读题目、作者信息与诗词第一段作为样本">
-                        试听音色
-                      </Trans>
-                    )}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={speech.busy}
-                    onClick={() => void speech.refresh()}
-                  >
-                    <Trans comment="重新查询设备已安装的语音音色">
-                      刷新音色
-                    </Trans>
-                  </Button>
-                </div>
-                {speech.catalog && !voices.length ? (
-                  <p className="app-description">
-                    <Trans>
-                      请在系统设置的辅助功能中下载中文语音，再刷新音色列表。
-                    </Trans>
-                  </p>
-                ) : null}
-                {speech.error ? (
-                  <Alert variant="destructive">
-                    <AlertDescription>
-                      {describeError(speech.error, t)}
-                    </AlertDescription>
-                  </Alert>
-                ) : null}
-              </FieldGroup>
-            </DialogLayoutBody>
-          </DialogLayoutContent>
-        </Dialog>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <PopoverTrigger asChild>{settingsTriggerButton}</PopoverTrigger>
+              </TooltipTrigger>
+              <TooltipContent>{settingsLabel}</TooltipContent>
+            </Tooltip>
+            <PopoverContent
+              align="end"
+              sideOffset={6}
+              collisionPadding={12}
+              aria-labelledby={titleId}
+              aria-describedby={descId}
+              className="ui-density-adaptive w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-xl p-0 font-sans"
+            >
+              <PopoverHeader className="border-border/80 gap-1 border-b px-3.5 py-2.5">
+                <PopoverTitle id={titleId} className="text-xs font-semibold">
+                  {settingsLabel}
+                </PopoverTitle>
+                <PopoverDescription
+                  id={descId}
+                  className="text-muted-foreground text-xs leading-relaxed"
+                >
+                  <Trans>
+                    音色和语速将在下次朗读时使用。试听会替换当前朗读。
+                  </Trans>
+                </PopoverDescription>
+              </PopoverHeader>
+              <div className="max-h-[min(24rem,var(--radix-popover-content-available-height))] overflow-y-auto px-3.5 py-3">
+                {settingsBody}
+              </div>
+              <div className="border-border/80 bg-canvas/55 flex items-center justify-between gap-2 border-t px-3.5 py-2.5">
+                {previewFooter}
+              </div>
+            </PopoverContent>
+          </Popover>
+        ) : (
+          <Dialog open={settingsOpen} onOpenChange={handleSettingsOpenChange}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DialogTrigger asChild>{settingsTriggerButton}</DialogTrigger>
+              </TooltipTrigger>
+              <TooltipContent>{settingsLabel}</TooltipContent>
+            </Tooltip>
+            <DialogLayoutContent
+              placement="responsive-sheet"
+              className="md:max-w-sm"
+              showCloseButton={false}
+            >
+              <DialogLayoutHeader showCloseButton>
+                <DialogTitle>{settingsLabel}</DialogTitle>
+                <DialogDescription>
+                  <Trans>
+                    音色和语速将在下次朗读时使用。试听会替换当前朗读。
+                  </Trans>
+                </DialogDescription>
+              </DialogLayoutHeader>
+              <DialogLayoutBody>{settingsBody}</DialogLayoutBody>
+              <DialogLayoutFooter
+                surface="muted"
+                className="flex-row items-center justify-between gap-2 max-md:[&>button]:flex-none"
+              >
+                {previewFooter}
+              </DialogLayoutFooter>
+            </DialogLayoutContent>
+          </Dialog>
+        )}
       </div>
+
       {active ? (
         <p className="sr-only" role="status">
           {phase === "preparing" ? (
@@ -334,11 +380,6 @@ export default function PoetrySpeech({
             </Trans>
           )}
         </p>
-      ) : null}
-      {speech.error && !settingsOpen ? (
-        <Alert variant="destructive" className="text-start">
-          <AlertDescription>{describeError(speech.error, t)}</AlertDescription>
-        </Alert>
       ) : null}
     </div>
   );

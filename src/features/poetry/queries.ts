@@ -39,15 +39,16 @@ export const searchQuery = (
   };
 };
 
-export function browseQuery(ids: string[]) {
+export function browseQuery(ids: string[], author?: string | null) {
   const collectionIds = collectionIdsKey(ids);
+  const trimmedAuthor = author?.trim() || null;
   return infiniteQueryOptions({
-    queryKey: ["poetry", "browse", collectionIds],
+    queryKey: ["poetry", "browse", collectionIds, trimmedAuthor],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
       ipc.poetryBrowse({
         collectionIds: collectionIds.length ? collectionIds : null,
-        author: null,
+        author: trimmedAuthor,
         cursor: pageParam,
         limit: 60,
       }),
@@ -55,6 +56,22 @@ export function browseQuery(ids: string[]) {
     gcTime: 60_000,
   });
 }
+
+export const authorsQuery = (ids: string[], keyword: string) => {
+  const collectionIds = collectionIdsKey(ids);
+  const trimmed = keyword.trim();
+  return {
+    ...ipcQuery(["poetry", "authors", collectionIds, trimmed], () =>
+      ipc.poetryAuthors({
+        collectionIds: collectionIds.length ? collectionIds : null,
+        keyword: trimmed || null,
+        limit: 80,
+        offset: 0,
+      }),
+    ),
+    gcTime: 60_000,
+  };
+};
 
 export const poetryIndexQuery = () =>
   ipcQuery(["poetry", "index"], ipc.poetryContentIndexStatus);

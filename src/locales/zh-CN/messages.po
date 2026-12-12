@@ -106,7 +106,12 @@ msgstr "{consecutiveFouls, plural, one {连续犯规 # 次} other {连续犯规 
 msgid "{coordinate}，{contents}"
 msgstr "{coordinate}，{contents}"
 
-#: src/features/poetry/components/CollectionManagement.tsx:56
+#: src/features/poetry/components/AuthorDirectory.tsx:137
+#: src/features/poetry/components/CollectionManagement.tsx:92
+#: src/features/poetry/components/LibraryWelcomePane.tsx:133
+#: src/features/poetry/components/LibraryWelcomePane.tsx:165
+#: src/features/poetry/components/TranslationPackManager.tsx:132
+#: src/features/poetry/LibraryManagePage.tsx:111
 msgid "{count, plural, one {# 篇} other {# 篇}}"
 msgstr "{count, plural, one {# 篇} other {# 篇}}"
 
@@ -674,7 +679,7 @@ msgstr "AI 模型"
 msgid "AI 流式请求标识无效"
 msgstr "AI 流式请求标识无效"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:110
+#: src/features/poetry/components/PoetryTranslationSection.tsx:107
 msgid "AI 生成"
 msgstr "AI 生成"
 
@@ -988,6 +993,7 @@ msgstr "上一步"
 
 #. 播放上一首歌曲
 #: src/features/music/PlayerControls.tsx:127
+#: src/features/poetry/components/PoemDetail.tsx:482
 msgid "上一首"
 msgstr "上一首"
 
@@ -1114,6 +1120,7 @@ msgstr "下一步"
 
 #. 播放下一首歌曲
 #: src/features/music/PlayerControls.tsx:159
+#: src/features/poetry/components/PoemDetail.tsx:504
 msgid "下一首"
 msgstr "下一首"
 
@@ -1163,9 +1170,9 @@ msgstr "下载压缩包中"
 msgid "下载响应的范围、长度或版本不匹配，请重新下载"
 msgstr "下载响应的范围、长度或版本不匹配，请重新下载"
 
-#: src/features/poetry/components/CollectionManagement.tsx:177
-#: src/features/poetry/components/CollectionManagement.tsx:178
-#: src/features/poetry/components/CollectionManagement.tsx:184
+#: src/features/poetry/components/CollectionManagement.tsx:463
+#: src/features/poetry/components/CollectionManagement.tsx:464
+#: src/features/poetry/components/CollectionManagement.tsx:470
 msgid "下载所选"
 msgstr "下载所选"
 
@@ -1300,9 +1307,9 @@ msgid "个人空间"
 msgstr "个人空间"
 
 #: src/features/todo/TodoDetailsDialog.tsx:86
-#: src/features/todo/TodoItemDialog.tsx:244
+#: src/features/todo/TodoItemDialog.tsx:249
 #: src/features/todo/TodoRow.tsx:105
-#: src/features/todo/TodoTool.tsx:229
+#: src/features/todo/TodoTool.tsx:230
 msgid "中"
 msgstr "中"
 
@@ -1480,7 +1487,7 @@ msgstr "交换 {swapUsed} / {swapTotal}"
 msgid "交给系统安装器，请先保存工作"
 msgstr "交给系统安装器，请先保存工作"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:110
+#: src/features/poetry/components/PoetryTranslationSection.tsx:107
 msgid "人工修订"
 msgstr "人工修订"
 
@@ -1498,11 +1505,11 @@ msgstr "仅上传"
 msgid "仅交给可信的本机 MCP 客户端。共享凭据等于共享数据访问权限。"
 msgstr "仅交给可信的本机 MCP 客户端。共享凭据等于共享数据访问权限。"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:371
+#: src/features/poetry/components/PoetryTranslationSection.tsx:380
 msgid "仅删除当前这条译文；如有其他历史译文，将继续显示。不影响原文和注释。"
 msgstr "仅删除当前这条译文；如有其他历史译文，将继续显示。不影响原文和注释。"
 
-#: src/features/poetry/components/TranslationPackManager.tsx:79
+#: src/features/poetry/components/TranslationPackManager.tsx:112
 msgid "仅导入带作者、来源和许可证的本地 JSON"
 msgstr "仅导入带作者、来源和许可证的本地 JSON"
 
@@ -1555,11 +1562,14 @@ msgid "仍有数据未清理，暂时无法完成重置"
 msgstr "仍有数据未清理，暂时无法完成重置"
 
 #. 诗词详情页未选中作品时的引导，列表在左侧
-#: src/features/poetry/components/PoemDetail.tsx:136
+#. 诗词详情页未选中作品时的引导，列表在左侧
+#: src/features/poetry/components/LibraryWelcomePane.tsx:39
+#: src/features/poetry/components/PoemDetail.tsx:173
 msgid "从左侧选择"
 msgstr "从左侧选择"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:53
+#: src/features/poetry/components/CollectionManagement.tsx:307
+#: src/features/poetry/components/CollectionManagement.tsx:312
 msgid "从本地 tar.gz 导入…"
 msgstr "从本地 tar.gz 导入…"
 
@@ -1591,8 +1601,8 @@ msgid "任务进度同步暂不可用"
 msgstr "任务进度同步暂不可用"
 
 #. 按优先级筛选待办列表
-#: src/features/todo/TodoItemDialog.tsx:222
-#: src/features/todo/TodoTool.tsx:212
+#: src/features/todo/TodoItemDialog.tsx:227
+#: src/features/todo/TodoTool.tsx:213
 msgid "优先级"
 msgstr "优先级"
 
@@ -1697,9 +1707,9 @@ msgid "位置"
 msgstr "位置"
 
 #: src/features/todo/TodoDetailsDialog.tsx:88
-#: src/features/todo/TodoItemDialog.tsx:247
+#: src/features/todo/TodoItemDialog.tsx:252
 #: src/features/todo/TodoRow.tsx:106
-#: src/features/todo/TodoTool.tsx:231
+#: src/features/todo/TodoTool.tsx:232
 msgid "低"
 msgstr "低"
 
@@ -1708,7 +1718,13 @@ msgstr "低"
 msgid "低优先级"
 msgstr "低优先级"
 
+#: src/features/poetry/LibraryPage.tsx:271
+msgid "作品"
+msgstr "作品"
+
+#: src/features/poetry/components/AuthorDirectory.tsx:99
 #: src/features/poetry/components/SearchBar.tsx:47
+#: src/features/poetry/LibraryPage.tsx:274
 msgid "作者"
 msgstr "作者"
 
@@ -1801,9 +1817,9 @@ msgstr "依次首碰台面最低号球，合法打进 9 号球获胜。"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:342
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:469
-#: src/features/poetry/components/PoetryTranslationSection.tsx:360
+#: src/features/poetry/components/PoetryTranslationSection.tsx:369
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:564
-#: src/features/todo/TodoItemDialog.tsx:344
+#: src/features/todo/TodoItemDialog.tsx:349
 #: src/features/vault/VaultInlineEditor.tsx:166
 msgid "保存"
 msgstr "保存"
@@ -1977,12 +1993,12 @@ msgid "停止服务后可修改监听端口"
 msgstr "停止服务后可修改监听端口"
 
 #. 结束当前诗词朗读或音色试听
-#: src/features/poetry/components/PoetrySpeech.tsx:97
+#: src/features/poetry/components/PoetrySpeech.tsx:107
 msgid "停止朗读"
 msgstr "停止朗读"
 
 #. 停止当前设置弹窗中的音色样本播放
-#: src/features/poetry/components/PoetrySpeech.tsx:282
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:307
 msgid "停止试听"
 msgstr "停止试听"
 
@@ -2078,12 +2094,14 @@ msgstr "全色球"
 #: src/features/export/ExportPanel.tsx:35
 #: src/features/music/use-music-batch.tsx:371
 #: src/features/music/use-music-batch.tsx:374
+#: src/features/poetry/components/CollectionManagement.tsx:283
 msgid "全选"
 msgstr "全选"
 
 #: src/features/formatter/use-formatter.ts:61
+#: src/features/poetry/components/CollectionManagement.tsx:204
 #: src/features/poetry/components/SearchBar.tsx:39
-#: src/features/poetry/LibraryPage.tsx:209
+#: src/features/poetry/LibraryPage.tsx:236
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:421
 #: src/features/ssh-sftp/components/Sidebar.tsx:210
 #: src/features/vault/VaultTool.tsx:190
@@ -2103,7 +2121,7 @@ msgstr "全部主机"
 msgid "全部任务"
 msgstr "全部任务"
 
-#: src/features/todo/TodoTool.tsx:222
+#: src/features/todo/TodoTool.tsx:223
 msgid "全部优先级"
 msgstr "全部优先级"
 
@@ -2116,11 +2134,11 @@ msgstr "全部会话"
 msgid "全部作为新记录插入，保留原有数据。"
 msgstr "全部作为新记录插入，保留原有数据。"
 
-#: src/features/todo/TodoTool.tsx:249
+#: src/features/todo/TodoTool.tsx:250
 msgid "全部分类"
 msgstr "全部分类"
 
-#: src/features/poetry/components/CollectionManagement.tsx:141
+#: src/features/poetry/components/CollectionManagement.tsx:368
 msgid "全部合集均已安装。"
 msgstr "全部合集均已安装。"
 
@@ -2168,7 +2186,7 @@ msgstr "六红球"
 msgid "六红球采用五次漏击规则，十红球沿用十五红球的流程。自动裁判只对「明确直达却没有击中目标球」判漏击，目标球被完全遮挡时只判普通犯规，不判断主观是否尽力。"
 msgstr "六红球采用五次漏击规则，十红球沿用十五红球的流程。自动裁判只对「明确直达却没有击中目标球」判漏击，目标球被完全遮挡时只判普通犯规，不判断主观是否尽力。"
 
-#: src/features/poetry/components/TranslationPackManager.tsx:44
+#: src/features/poetry/components/TranslationPackManager.tsx:55
 msgid "共 {count} 条译文"
 msgstr "共 {count} 条译文"
 
@@ -2237,7 +2255,7 @@ msgstr "关闭"
 
 #. Button that closes the CodeMirror search panel
 #: src/features/formatter/use-formatter.ts:67
-#: src/features/poetry/components/SearchBar.tsx:156
+#: src/features/poetry/components/SearchBar.tsx:157
 msgctxt "action"
 msgid "关闭"
 msgstr "关闭"
@@ -2256,8 +2274,8 @@ msgstr "关闭其他连接"
 msgid "关闭可进一步减小体积"
 msgstr "关闭可进一步减小体积"
 
-#: src/features/poetry/components/PoetrySyncStatus.tsx:146
-#: src/features/poetry/components/PoetrySyncStatus.tsx:147
+#: src/features/poetry/components/PoetrySyncStatus.tsx:150
+#: src/features/poetry/components/PoetrySyncStatus.tsx:151
 msgid "关闭同步失败提示"
 msgstr "关闭同步失败提示"
 
@@ -2275,7 +2293,7 @@ msgstr "关闭定时"
 msgid "关闭播放队列"
 msgstr "关闭播放队列"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:90
+#: src/features/poetry/components/PoetryLocalManagement.tsx:105
 msgid "关闭时正文搜索较慢"
 msgstr "关闭时正文搜索较慢"
 
@@ -2508,8 +2526,8 @@ msgstr "击球方式与犯规判定见「玩法说明」。"
 msgid "击球顺序"
 msgstr "击球顺序"
 
-#: src/features/todo/TodoItemDialog.tsx:206
-#: src/features/todo/TodoTool.tsx:242
+#: src/features/todo/TodoItemDialog.tsx:211
+#: src/features/todo/TodoTool.tsx:243
 #: src/features/vault/VaultInlineEditor.tsx:218
 msgid "分类"
 msgstr "分类"
@@ -2532,6 +2550,11 @@ msgstr "分钟"
 msgid "切换 AI 模型"
 msgstr "切换 AI 模型"
 
+#: src/features/poetry/components/PoemDetail.tsx:279
+#: src/features/poetry/components/PoemDetail.tsx:280
+msgid "切换为对照布局"
+msgstr "切换为对照布局"
+
 #: src/features/command-palette/CommandPalette.tsx:205
 msgid "切换为浅色外观"
 msgstr "切换为浅色外观"
@@ -2539,6 +2562,11 @@ msgstr "切换为浅色外观"
 #: src/features/command-palette/CommandPalette.tsx:207
 msgid "切换为深色外观"
 msgstr "切换为深色外观"
+
+#: src/features/poetry/components/PoemDetail.tsx:279
+#: src/features/poetry/components/PoemDetail.tsx:280
+msgid "切换为通读布局"
+msgstr "切换为通读布局"
 
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:97
 msgid "切换到连接"
@@ -2624,8 +2652,9 @@ msgstr "创建目录中"
 #: src/features/mcp/McpCredentialEditor.tsx:78
 #: src/features/mcp/McpCredentialsTable.tsx:96
 #: src/features/mcp/McpToolsTable.tsx:132
-#: src/features/poetry/components/PoetryLocalManagement.tsx:125
-#: src/features/poetry/components/PoetryTranslationSection.tsx:382
+#: src/features/poetry/components/PoetryLocalManagement.tsx:199
+#: src/features/poetry/components/PoetryTranslationSection.tsx:392
+#: src/features/poetry/components/TranslationPackManager.tsx:183
 #: src/features/settings/TransferSetting.tsx:57
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:197
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:231
@@ -2636,7 +2665,7 @@ msgstr "创建目录中"
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:75
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:134
 #: src/features/ssh-sftp/SshSftpTool.tsx:469
-#: src/features/todo/TodoTool.tsx:450
+#: src/features/todo/TodoTool.tsx:453
 #: src/features/transfers/TransferStatusIcon.tsx:22
 #: src/features/translation/TranslationHistory.tsx:330
 #: src/features/translation/TranslationHistory.tsx:514
@@ -2646,12 +2675,13 @@ msgstr "创建目录中"
 msgid "删除"
 msgstr "删除"
 
-#: src/features/poetry/components/SearchBar.tsx:176
+#: src/features/poetry/components/SearchBar.tsx:177
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:360
 msgid "删除 {name}"
 msgstr "删除 {name}"
 
-#: src/features/poetry/components/TranslationPackManager.tsx:107
+#: src/features/poetry/components/TranslationPackManager.tsx:149
+#: src/features/poetry/components/TranslationPackManager.tsx:150
 msgid "删除 {packName}"
 msgstr "删除 {packName}"
 
@@ -2674,6 +2704,10 @@ msgstr "删除 AI 模型"
 #: src/features/logs/log-labels.ts:43
 msgid "删除 SSH 密钥"
 msgstr "删除 SSH 密钥"
+
+#: src/features/poetry/components/TranslationPackManager.tsx:173
+msgid "删除「{deletingName}」后无法恢复，原文与已保存的人工修订不受影响。"
+msgstr "删除「{deletingName}」后无法恢复，原文与已保存的人工修订不受影响。"
 
 #. 删除已下载到本地的歌曲文件
 #: src/features/music/DownloadsPanel.tsx:267
@@ -2700,7 +2734,11 @@ msgstr "删除信任设备"
 msgid "删除共享目录"
 msgstr "删除共享目录"
 
-#: src/features/todo/TodoTool.tsx:433
+#: src/features/poetry/components/PoetryLocalManagement.tsx:187
+msgid "删除后将移除本地译文与赏析，可随时重新安装。"
+msgstr "删除后将移除本地译文与赏析，可随时重新安装。"
+
+#: src/features/todo/TodoTool.tsx:434
 #: src/features/translation/TranslationHistory.tsx:315
 msgid "删除后无法恢复。"
 msgstr "删除后无法恢复。"
@@ -2747,7 +2785,7 @@ msgstr "删除当前密钥或模型前，请选择此地址下的其他项作为
 msgid "删除待办"
 msgstr "删除待办"
 
-#: src/features/todo/TodoTool.tsx:430
+#: src/features/todo/TodoTool.tsx:431
 msgid "删除待办？"
 msgstr "删除待办？"
 
@@ -2784,6 +2822,15 @@ msgstr "删除模型？"
 msgid "删除歌单"
 msgstr "删除歌单"
 
+#: src/features/poetry/components/PoetryLocalManagement.tsx:144
+#: src/features/poetry/components/PoetryLocalManagement.tsx:145
+msgid "删除注释包"
+msgstr "删除注释包"
+
+#: src/features/poetry/components/PoetryLocalManagement.tsx:184
+msgid "删除注释包？"
+msgstr "删除注释包？"
+
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:87
 msgid "删除注释库"
@@ -2795,8 +2842,8 @@ msgstr "删除注释库"
 msgid "删除白名单"
 msgstr "删除白名单"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:146
-#: src/features/poetry/components/PoetryTranslationSection.tsx:147
+#: src/features/poetry/components/PoetryTranslationSection.tsx:143
+#: src/features/poetry/components/PoetryTranslationSection.tsx:144
 msgid "删除译文"
 msgstr "删除译文"
 
@@ -2804,6 +2851,10 @@ msgstr "删除译文"
 #: src/features/logs/log-labels.ts:89
 msgid "删除译文包"
 msgstr "删除译文包"
+
+#: src/features/poetry/components/TranslationPackManager.tsx:169
+msgid "删除译文包？"
+msgstr "删除译文包？"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/logs/log-labels.ts:84
@@ -2825,6 +2876,8 @@ msgstr "删除这条翻译？"
 #: src/features/lan-transfer/LanHeaderActions.tsx:45
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:113
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:114
+#: src/features/poetry/LibraryManagePage.tsx:128
+#: src/features/poetry/LibraryManagePage.tsx:129
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:219
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:220
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:161
@@ -2867,11 +2920,11 @@ msgid "刷新间隔"
 msgstr "刷新间隔"
 
 #. 重新查询设备已安装的语音音色
-#: src/features/poetry/components/PoetrySpeech.tsx:297
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:64
 msgid "刷新音色"
 msgstr "刷新音色"
 
-#: src/features/poetry/LibraryPage.tsx:174
+#: src/features/poetry/LibraryPage.tsx:214
 msgid "前往下载合集"
 msgstr "前往下载合集"
 
@@ -2958,10 +3011,13 @@ msgid "加载中"
 msgstr "加载中"
 
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:239
-#: src/features/poetry/components/CollectionManagement.tsx:132
-#: src/features/poetry/components/PoemList.tsx:141
-#: src/features/poetry/components/PoetryLocalManagement.tsx:74
-#: src/features/poetry/components/PoetryTranslationSection.tsx:189
+#: src/features/poetry/components/AuthorDirectory.tsx:87
+#: src/features/poetry/components/CollectionManagement.tsx:357
+#: src/features/poetry/components/PoemDetail.tsx:162
+#: src/features/poetry/components/PoemList.tsx:152
+#: src/features/poetry/components/PoetryLocalManagement.tsx:87
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:166
+#: src/features/poetry/components/PoetryTranslationSection.tsx:198
 #: src/features/preview/PreviewScreen.tsx:79
 #: src/features/preview/PreviewSurface.tsx:139
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:46
@@ -3041,15 +3097,16 @@ msgstr "单线表示公路，双轨表示铁路，圆形表示行营，方框表
 msgid "占用最大优先"
 msgstr "占用最大优先"
 
-#: src/features/poetry/LibraryManagePage.tsx:107
+#: src/features/poetry/LibraryManagePage.tsx:206
 msgid "卸载"
 msgstr "卸载"
 
-#: src/features/poetry/components/CollectionManagement.tsx:80
+#: src/features/poetry/components/CollectionManagement.tsx:100
+#: src/features/poetry/components/CollectionManagement.tsx:101
 msgid "卸载 {name}"
 msgstr "卸载 {name}"
 
-#: src/features/poetry/LibraryManagePage.tsx:97
+#: src/features/poetry/LibraryManagePage.tsx:193
 msgid "卸载合集"
 msgstr "卸载合集"
 
@@ -3147,7 +3204,8 @@ msgid "原始字节（十六进制）"
 msgstr "原始字节（十六进制）"
 
 #. 翻译历史详情中的源文本标签
-#: src/features/poetry/components/PoemDetail.tsx:197
+#: src/features/poetry/components/PoemDetail.tsx:254
+#: src/features/poetry/components/PoemDetail.tsx:354
 #: src/features/poetry/components/ReadingModeTabs.tsx:19
 #: src/features/translation/TranslationHistory.tsx:469
 msgid "原文"
@@ -3162,7 +3220,7 @@ msgstr "原文超出模型上下文限制，请缩短文本后重试"
 msgid "去下载"
 msgstr "去下载"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:179
+#: src/features/poetry/components/PoetryTranslationSection.tsx:189
 msgid "去设置"
 msgstr "去设置"
 
@@ -3279,10 +3337,12 @@ msgstr "发送请求"
 #: src/features/mcp/McpCredentialDialogs.tsx:118
 #: src/features/mcp/McpCredentialEditor.tsx:195
 #: src/features/music/MusicConfirm.tsx:44
-#: src/features/poetry/components/PoetryTranslationSection.tsx:347
-#: src/features/poetry/components/PoetryTranslationSection.tsx:377
-#: src/features/poetry/components/PoetryTranslationSection.tsx:409
-#: src/features/poetry/LibraryManagePage.tsx:105
+#: src/features/poetry/components/PoetryLocalManagement.tsx:191
+#: src/features/poetry/components/PoetryTranslationSection.tsx:356
+#: src/features/poetry/components/PoetryTranslationSection.tsx:386
+#: src/features/poetry/components/PoetryTranslationSection.tsx:419
+#: src/features/poetry/components/TranslationPackManager.tsx:178
+#: src/features/poetry/LibraryManagePage.tsx:201
 #: src/features/settings/MusicCacheSetting.tsx:163
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:555
 #: src/features/ssh-sftp/components/hosts/PassphrasePrompt.tsx:91
@@ -3293,9 +3353,9 @@ msgstr "发送请求"
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:249
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:215
 #: src/features/ssh-sftp/SshSftpTool.tsx:466
-#: src/features/todo/TodoItemDialog.tsx:102
-#: src/features/todo/TodoItemDialog.tsx:333
-#: src/features/todo/TodoTool.tsx:443
+#: src/features/todo/TodoItemDialog.tsx:107
+#: src/features/todo/TodoItemDialog.tsx:338
+#: src/features/todo/TodoTool.tsx:446
 #: src/features/transfers/TransferControls.tsx:41
 #: src/features/translation/ModelManager.tsx:361
 #: src/features/translation/TranslationHistory.tsx:320
@@ -3344,7 +3404,7 @@ msgstr "取消传输任务"
 msgid "取消全选"
 msgstr "取消全选"
 
-#: src/features/poetry/components/PoetrySyncStatus.tsx:139
+#: src/features/poetry/components/PoetrySyncStatus.tsx:143
 msgid "取消同步"
 msgstr "取消同步"
 
@@ -3377,7 +3437,7 @@ msgstr "取消处理"
 msgid "取消收藏"
 msgstr "取消收藏"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:237
+#: src/features/poetry/components/PoetryTranslationSection.tsx:246
 msgid "取消生成"
 msgstr "取消生成"
 
@@ -3416,9 +3476,9 @@ msgstr "口令保护"
 
 #: src/features/home/entries.tsx:164
 #: src/features/navigation/NavigationRail.desktop.tsx:96
-#: src/features/poetry/LibraryPage.tsx:154
-#: src/features/poetry/LibraryPage.tsx:324
-#: src/features/poetry/PoemDetailPage.tsx:44
+#: src/features/poetry/LibraryPage.tsx:194
+#: src/features/poetry/LibraryPage.tsx:468
+#: src/features/poetry/PoemDetailPage.tsx:47
 msgid "古诗词"
 msgstr "古诗词"
 
@@ -3437,7 +3497,15 @@ msgstr "只能在桌面应用中检查更新"
 msgid "只读"
 msgstr "只读"
 
-#: src/features/poetry/components/CollectionManagement.tsx:135
+#. 诗词数据管理页中尚未安装的合集筛选标签
+#. 诗词数据管理页中尚未安装的合集筛选标签
+#: src/features/poetry/components/CollectionManagement.tsx:210
+#: src/features/poetry/components/CollectionManagement.tsx:390
+msgid "可下载"
+msgstr "可下载"
+
+#: src/features/poetry/components/CollectionManagement.tsx:400
+#: src/features/poetry/components/CollectionManagement.tsx:403
 msgid "可下载合集"
 msgstr "可下载合集"
 
@@ -3469,7 +3537,7 @@ msgstr "可用模型"
 msgid "可落子"
 msgstr "可落子"
 
-#: src/features/poetry/components/CollectionManagement.tsx:49
+#: src/features/poetry/components/CollectionManagement.tsx:55
 msgid "可选"
 msgstr "可选"
 
@@ -3745,6 +3813,10 @@ msgstr "命令结果"
 msgid "和棋"
 msgstr "和棋"
 
+#: src/features/poetry/components/LibraryWelcomePane.tsx:115
+msgid "品读全文"
+msgstr "品读全文"
+
 #. 日志元信息里的 HTTP 响应正文字节统计
 #: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:54
 msgid "响应"
@@ -3926,7 +3998,7 @@ msgstr "图片超过 1200 万像素限制，请先缩小后再添加"
 msgid "图片预览区域"
 msgstr "图片预览区域"
 
-#: src/features/todo/TodoTool.tsx:365
+#: src/features/todo/TodoTool.tsx:366
 msgid "在上方直接输入并按回车即可快速记录"
 msgstr "在上方直接输入并按回车即可快速记录"
 
@@ -3948,7 +4020,7 @@ msgid "在左侧或下方选择主机，一键进入终端或文件管理"
 msgstr "在左侧或下方选择主机，一键进入终端或文件管理"
 
 #. 指向标题栏的数据管理入口
-#: src/features/poetry/LibraryPage.tsx:168
+#: src/features/poetry/LibraryPage.tsx:207
 msgid "在数据管理页下载合集。"
 msgstr "在数据管理页下载合集。"
 
@@ -4109,7 +4181,7 @@ msgstr "备份文件解密失败：密码错误或文件已损坏"
 
 #: src/features/todo/notes/TodoNoteEditor.tsx:81
 #: src/features/todo/TodoDetailsDialog.tsx:133
-#: src/features/todo/TodoItemDialog.tsx:294
+#: src/features/todo/TodoItemDialog.tsx:299
 #: src/features/todo/TodoRow.tsx:205
 #: src/features/vault/VaultInlineEditor.tsx:337
 #: src/features/vault/VaultInspector.tsx:266
@@ -4154,6 +4226,10 @@ msgstr "备注首图"
 #: src/features/connection-diagnostics/ExecutionLogDetails.tsx:56
 #: src/features/crypto/CryptoResults.tsx:40
 #: src/features/crypto/CryptoResults.tsx:41
+#: src/features/poetry/components/PoemDetail.tsx:269
+#: src/features/poetry/components/PoemDetail.tsx:270
+#: src/features/poetry/components/PoemDetail.tsx:367
+#: src/features/poetry/components/PoemDetail.tsx:368
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:252
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:253
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:235
@@ -4197,6 +4273,7 @@ msgstr "复制图片到草稿"
 msgid "复制地址"
 msgstr "复制地址"
 
+#: src/features/poetry/components/PoemDetail.tsx:207
 #: src/features/todo/notes/TodoNoteContent.tsx:55
 msgid "复制失败"
 msgstr "复制失败"
@@ -4358,7 +4435,7 @@ msgstr "子力不足"
 msgid "字体"
 msgstr "字体"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:52
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:145
 msgid "字号"
 msgstr "字号"
 
@@ -4379,7 +4456,7 @@ msgstr "安全整理常用登录账号、网址与密码"
 msgid "安全模式"
 msgstr "安全模式"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:134
+#: src/features/poetry/components/PoetryLocalManagement.tsx:161
 msgid "安装"
 msgstr "安装"
 
@@ -4481,6 +4558,11 @@ msgstr "客户端授权"
 #: src/features/media-compress/resize/ImageResizePanel.tsx:234
 msgid "宽度"
 msgstr "宽度"
+
+#. 诗词阅读行距预设：宽松 2.3
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:226
+msgid "宽松"
+msgstr "宽松"
 
 #. 固定宽高与原图比例不同时的后果
 #: src/features/media-compress/resize/ImageResizePanel.tsx:271
@@ -4635,6 +4717,11 @@ msgstr "对方走棋"
 msgid "对方长时间未回应协商，对局已结束。"
 msgstr "对方长时间未回应协商，对局已结束。"
 
+#. 桌面端诗词左原文右注译分栏布局
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:274
+msgid "对照"
+msgstr "对照"
+
 #: src/features/agent-sessions/SessionImage.tsx:95
 #: src/features/agent-sessions/SessionImage.tsx:104
 #: src/features/agent-sessions/SessionImage.tsx:110
@@ -4669,7 +4756,7 @@ msgid "寻找喜欢的声音"
 msgstr "寻找喜欢的声音"
 
 #: src/features/export/BackupPage.tsx:85
-#: src/features/poetry/components/TranslationPackManager.tsx:89
+#: src/features/poetry/components/TranslationPackManager.tsx:105
 msgid "导入"
 msgstr "导入"
 
@@ -4695,7 +4782,7 @@ msgstr "导入其他文件"
 msgid "导入图片"
 msgstr "导入图片"
 
-#: src/features/poetry/components/TranslationPackManager.tsx:46
+#: src/features/poetry/components/TranslationPackManager.tsx:57
 msgid "导入失败"
 msgstr "导入失败"
 
@@ -4781,7 +4868,7 @@ msgstr "将军"
 msgid "将军 · 轮到 {player}"
 msgstr "将军 · 轮到 {player}"
 
-#: src/features/poetry/LibraryManagePage.tsx:100
+#: src/features/poetry/LibraryManagePage.tsx:196
 msgid "将删除「{pendingDeleteName}」的全部本地数据（{toLocaleStringValue4} 篇）。此操作不可撤销。"
 msgstr "将删除「{pendingDeleteName}」的全部本地数据（{toLocaleStringValue4} 篇）。此操作不可撤销。"
 
@@ -4910,7 +4997,7 @@ msgstr "小游戏"
 msgid "尚未启用任何服务地址"
 msgstr "尚未启用任何服务地址"
 
-#: src/features/poetry/components/CollectionManagement.tsx:151
+#: src/features/poetry/components/CollectionManagement.tsx:370
 msgid "尚未安装合集"
 msgstr "尚未安装合集"
 
@@ -4922,7 +5009,8 @@ msgstr "尚未授权客户端，添加授权后可连接服务。"
 msgid "尚未注册工具"
 msgstr "尚未注册工具"
 
-#: src/features/poetry/components/PoemDetail.tsx:133
+#: src/features/poetry/components/LibraryWelcomePane.tsx:37
+#: src/features/poetry/components/PoemDetail.tsx:171
 msgid "尚未选择作品"
 msgstr "尚未选择作品"
 
@@ -4930,7 +5018,7 @@ msgstr "尚未选择作品"
 msgid "尚未选择备份文件"
 msgstr "尚未选择备份文件"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:164
+#: src/features/poetry/components/PoetryTranslationSection.tsx:171
 msgid "尚未配置 AI 服务"
 msgstr "尚未配置 AI 服务"
 
@@ -5030,6 +5118,8 @@ msgstr "展开主机列表"
 
 #: src/features/navigation/NavigationRail.desktop.tsx:192
 #: src/features/navigation/NavigationRail.desktop.tsx:193
+#: src/features/poetry/components/PoemDetail.tsx:242
+#: src/features/poetry/components/PoemDetail.tsx:243
 msgid "展开侧栏"
 msgstr "展开侧栏"
 
@@ -5189,7 +5279,7 @@ msgid "已创建 {trimmed}"
 msgstr "已创建 {trimmed}"
 
 #. 待办删除成功的提示
-#: src/features/poetry/components/TranslationPackManager.tsx:60
+#: src/features/poetry/components/TranslationPackManager.tsx:73
 #: src/features/poetry/hooks/use-poetry-local-data.ts:115
 #: src/features/poetry/hooks/use-poetry-translations.ts:201
 #: src/features/todo/hooks/use-todo.ts:138
@@ -5197,7 +5287,7 @@ msgstr "已创建 {trimmed}"
 msgid "已删除"
 msgstr "已删除"
 
-#: src/features/poetry/hooks/use-poetry-collections-manage.ts:120
+#: src/features/poetry/hooks/use-poetry-collections-manage.ts:132
 msgid "已删除 {itemName}"
 msgstr "已删除 {itemName}"
 
@@ -5259,6 +5349,7 @@ msgstr "已在歌单"
 
 #: src/components/CopyButton.tsx:55
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:82
+#: src/features/poetry/components/PoemDetail.tsx:205
 #: src/features/ssh-sftp/components/hosts/use-host-actions.ts:162
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:90
 #: src/features/todo/notes/TodoNoteImage.tsx:171
@@ -5270,12 +5361,16 @@ msgstr "已复制"
 msgid "已存在相同的标签或模型。"
 msgstr "已存在相同的标签或模型。"
 
-#: src/features/poetry/components/CollectionManagement.tsx:145
+#: src/features/poetry/components/CollectionManagement.tsx:218
+#: src/features/poetry/components/CollectionManagement.tsx:420
+#: src/features/poetry/components/CollectionManagement.tsx:423
+#: src/features/poetry/components/LibraryWelcomePane.tsx:130
+#: src/features/poetry/LibraryManagePage.tsx:104
 #: src/features/translation/ModelManager.tsx:278
 msgid "已安装"
 msgstr "已安装"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:113
+#: src/features/poetry/components/PoetryLocalManagement.tsx:134
 msgid "已安装 {toLocaleStringValue3} 条，约 14MB"
 msgstr "已安装 {toLocaleStringValue3} 条，约 14MB"
 
@@ -5284,7 +5379,7 @@ msgstr "已安装 {toLocaleStringValue3} 条，约 14MB"
 #: src/features/games/history/history-summary.tsx:142
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:210
 #: src/features/todo/TodoInspectorPane.tsx:83
-#: src/features/todo/TodoTool.tsx:176
+#: src/features/todo/TodoTool.tsx:177
 #: src/features/transfers/TransferDock.tsx:204
 msgid "已完成"
 msgstr "已完成"
@@ -5296,10 +5391,6 @@ msgstr "已完成挑战的阶数、有效用时和步数。"
 #: src/features/games/sliding-puzzle/SlidingPuzzleDialogs.tsx:39
 msgid "已完成棋盘的大小、有效用时与步数。"
 msgstr "已完成棋盘的大小、有效用时与步数。"
-
-#: src/features/poetry/components/TranslationPackManager.tsx:78
-msgid "已导入 {packCount} 个译文包"
-msgstr "已导入 {packCount} 个译文包"
 
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:140
 msgid "已导入密钥"
@@ -5326,7 +5417,7 @@ msgstr "已将 {count} 首歌曲添加到歌单"
 #: src/features/todo/TodoDetailsDialog.tsx:99
 #: src/features/todo/TodoInspectorPane.tsx:164
 #: src/features/todo/TodoRow.tsx:324
-#: src/features/todo/TodoTool.tsx:182
+#: src/features/todo/TodoTool.tsx:183
 msgid "已废弃"
 msgstr "已废弃"
 
@@ -5480,7 +5571,7 @@ msgstr "已移动 {name}"
 msgid "已筛选 {visibleCount} / {totalCount} 项"
 msgstr "已筛选 {visibleCount} / {totalCount} 项"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:89
+#: src/features/poetry/components/PoetryLocalManagement.tsx:104
 msgid "已索引 {toLocaleStringValue2} 篇"
 msgstr "已索引 {toLocaleStringValue2} 篇"
 
@@ -5519,6 +5610,10 @@ msgstr "已选 {count} 首"
 msgid "已选 {count} 首歌曲"
 msgstr "已选 {count} 首歌曲"
 
+#: src/features/poetry/components/CollectionManagement.tsx:258
+msgid "已选 {selectedCount} 项"
+msgstr "已选 {selectedCount} 项"
+
 #: src/features/export/BackupPage.tsx:113
 msgid "已选 {selectedCount} 项模块"
 msgstr "已选 {selectedCount} 项模块"
@@ -5528,7 +5623,7 @@ msgstr "已选 {selectedCount} 项模块"
 msgid "已选择"
 msgstr "已选择"
 
-#: src/features/todo/TodoTool.tsx:163
+#: src/features/todo/TodoTool.tsx:164
 msgid "已逾期"
 msgstr "已逾期"
 
@@ -5557,7 +5652,7 @@ msgstr "师长"
 msgid "常规"
 msgstr "常规"
 
-#: src/features/poetry/components/PoemAnnotations.tsx:59
+#: src/features/poetry/components/PoemAnnotations.tsx:83
 msgid "平仄"
 msgstr "平仄"
 
@@ -5647,10 +5742,6 @@ msgstr "建议增强"
 msgid "开发与工具"
 msgstr "开发与工具"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:102
-msgid "开启"
-msgstr "开启"
-
 #: src/features/settings/FeatureEntrySettings.tsx:277
 msgid "开启后在侧栏与首页显示小游戏，并可单独控制每款游戏"
 msgstr "开启后在侧栏与首页显示小游戏，并可单独控制每款游戏"
@@ -5692,11 +5783,11 @@ msgstr "开放"
 msgid "开放模式会跳过确认码"
 msgstr "开放模式会跳过确认码"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:278
+#: src/features/poetry/components/PoetryTranslationSection.tsx:287
 msgid "开放译文"
 msgstr "开放译文"
 
-#: src/features/poetry/components/TranslationPackManager.tsx:74
+#: src/features/poetry/components/TranslationPackManager.tsx:89
 msgid "开放译文包"
 msgstr "开放译文包"
 
@@ -5898,7 +5989,7 @@ msgid "当前筛选无匹配文件"
 msgstr "当前筛选无匹配文件"
 
 #. 待办在分类、优先级或状态筛选下无结果
-#: src/features/todo/TodoTool.tsx:356
+#: src/features/todo/TodoTool.tsx:357
 msgid "当前筛选暂无待办"
 msgstr "当前筛选暂无待办"
 
@@ -5939,7 +6030,7 @@ msgstr "待办"
 #: src/features/logs/log-labels.ts:132
 #: src/features/navigation/NavigationRail.desktop.tsx:95
 #: src/features/todo/mcp-presentation.ts:4
-#: src/features/todo/TodoTool.tsx:125
+#: src/features/todo/TodoTool.tsx:126
 msgid "待办事项"
 msgstr "待办事项"
 
@@ -5961,7 +6052,7 @@ msgid "待办标题不能为空"
 msgstr "待办标题不能为空"
 
 #. 切换进行中、逾期、已完成和已废弃待办的标签栏
-#: src/features/todo/TodoTool.tsx:150
+#: src/features/todo/TodoTool.tsx:151
 msgid "待办状态"
 msgstr "待办状态"
 
@@ -5970,7 +6061,7 @@ msgid "待办计划时间无效"
 msgstr "待办计划时间无效"
 
 #: src/features/todo/TodoDetailsDialog.tsx:44
-#: src/features/todo/TodoTool.tsx:399
+#: src/features/todo/TodoTool.tsx:400
 msgid "待办详情"
 msgstr "待办详情"
 
@@ -6008,11 +6099,11 @@ msgstr "德语"
 msgid "快捷操作"
 msgstr "快捷操作"
 
-#: src/features/todo/TodoTool.tsx:290
+#: src/features/todo/TodoTool.tsx:291
 msgid "快速添加待办"
 msgstr "快速添加待办"
 
-#: src/features/todo/TodoTool.tsx:289
+#: src/features/todo/TodoTool.tsx:290
 msgid "快速添加待办，回车即建（支持 #分类 !高）"
 msgstr "快速添加待办，回车即建（支持 #分类 !高）"
 
@@ -6396,11 +6487,6 @@ msgstr "按最后活动日期筛选"
 msgid "按分类与优先级管理待办"
 msgstr "按分类与优先级管理待办"
 
-#: src/features/poetry/LibraryPage.tsx:193
-#: src/features/poetry/LibraryPage.tsx:194
-msgid "按合集筛选"
-msgstr "按合集筛选"
-
 #: src/features/media-compress/resize/ResizeControls.tsx:85
 msgid "按尺寸"
 msgstr "按尺寸"
@@ -6539,7 +6625,7 @@ msgid "推杆"
 msgstr "推杆"
 
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:232
-#: src/features/poetry/components/CollectionManagement.tsx:46
+#: src/features/poetry/components/CollectionManagement.tsx:42
 #: src/features/translation/ModelManager.tsx:272
 msgid "推荐"
 msgstr "推荐"
@@ -6593,7 +6679,12 @@ msgstr "搜索…"
 msgid "搜索主机"
 msgstr "搜索主机"
 
-#: src/features/poetry/components/SearchBar.tsx:138
+#: src/features/poetry/components/AuthorDirectory.tsx:49
+#: src/features/poetry/components/AuthorDirectory.tsx:50
+msgid "搜索作者"
+msgstr "搜索作者"
+
+#: src/features/poetry/components/SearchBar.tsx:139
 msgid "搜索历史"
 msgstr "搜索历史"
 
@@ -6601,6 +6692,11 @@ msgstr "搜索历史"
 #: src/features/translation/TranslationHistory.tsx:101
 msgid "搜索原文或译文"
 msgstr "搜索原文或译文"
+
+#: src/features/poetry/components/CollectionManagement.tsx:234
+#: src/features/poetry/components/CollectionManagement.tsx:235
+msgid "搜索合集"
+msgstr "搜索合集"
 
 #: src/features/mcp/McpToolsTable.tsx:67
 msgid "搜索名称或调用名称"
@@ -6620,8 +6716,8 @@ msgstr "搜索工具名称或调用名称"
 msgid "搜索并跳转模块、主机、设置或执行快捷操作"
 msgstr "搜索并跳转模块、主机、设置或执行快捷操作"
 
-#: src/features/todo/TodoTool.tsx:200
 #: src/features/todo/TodoTool.tsx:201
+#: src/features/todo/TodoTool.tsx:202
 msgid "搜索待办"
 msgstr "搜索待办"
 
@@ -6671,7 +6767,7 @@ msgstr "搜索歌曲或粘贴 B站链接 / BV号"
 msgid "搜索结果"
 msgstr "搜索结果"
 
-#: src/features/poetry/components/SearchBar.tsx:109
+#: src/features/poetry/components/SearchBar.tsx:110
 msgid "搜索范围"
 msgstr "搜索范围"
 
@@ -6803,10 +6899,10 @@ msgid "操作发送失败，对局已停止，不会自动重发。"
 msgstr "操作发送失败，对局已停止，不会自动重发。"
 
 #: src/features/activity/PoetrySyncActivity.tsx:21
-#: src/features/poetry/components/TranslationPackManager.tsx:62
-#: src/features/poetry/hooks/use-poetry-collections-manage.ts:98
-#: src/features/poetry/hooks/use-poetry-collections-manage.ts:109
-#: src/features/poetry/hooks/use-poetry-collections-manage.ts:123
+#: src/features/poetry/components/TranslationPackManager.tsx:75
+#: src/features/poetry/hooks/use-poetry-collections-manage.ts:110
+#: src/features/poetry/hooks/use-poetry-collections-manage.ts:121
+#: src/features/poetry/hooks/use-poetry-collections-manage.ts:135
 #: src/features/poetry/hooks/use-poetry-library.ts:112
 #: src/features/poetry/hooks/use-poetry-local-data.ts:76
 #: src/features/poetry/hooks/use-poetry-local-data.ts:95
@@ -6854,6 +6950,11 @@ msgstr "收起"
 msgid "收起主机列表"
 msgstr "收起主机列表"
 
+#: src/features/poetry/components/PoemDetail.tsx:242
+#: src/features/poetry/components/PoemDetail.tsx:243
+msgid "收起侧栏"
+msgstr "收起侧栏"
+
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:206
 msgid "收起提示"
 msgstr "收起提示"
@@ -6870,18 +6971,20 @@ msgid "改为自动选择"
 msgstr "改为自动选择"
 
 #: src/features/media-compress/resize/ImageResizePanel.tsx:193
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:179
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:180
 #: src/features/preview/ImagePreview.tsx:118
 msgid "放大"
 msgstr "放大"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:370
-#: src/features/todo/TodoItemDialog.tsx:366
+#: src/features/todo/TodoItemDialog.tsx:371
 #: src/features/vault/VaultInlineEditor.tsx:375
 msgid "放弃修改"
 msgstr "放弃修改"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:351
-#: src/features/todo/TodoItemDialog.tsx:355
+#: src/features/todo/TodoItemDialog.tsx:360
 #: src/features/vault/VaultInlineEditor.tsx:358
 msgid "放弃未保存的修改？"
 msgstr "放弃未保存的修改？"
@@ -6940,10 +7043,11 @@ msgstr "数据备份与导入导出"
 msgid "数据导入与导出"
 msgstr "数据导入与导出"
 
-#: src/features/poetry/LibraryPage.tsx:137
-#: src/features/poetry/LibraryPage.tsx:138
-#: src/features/poetry/PoemDetailPage.tsx:57
-#: src/features/poetry/PoemDetailPage.tsx:58
+#: src/features/poetry/components/LibraryWelcomePane.tsx:139
+#: src/features/poetry/LibraryPage.tsx:176
+#: src/features/poetry/LibraryPage.tsx:177
+#: src/features/poetry/PoemDetailPage.tsx:62
+#: src/features/poetry/PoemDetailPage.tsx:63
 msgid "数据管理"
 msgstr "数据管理"
 
@@ -7068,7 +7172,7 @@ msgid "新增待办"
 msgstr "新增待办"
 
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:282
-#: src/features/todo/TodoTool.tsx:136
+#: src/features/todo/TodoTool.tsx:137
 msgid "新建"
 msgstr "新建"
 
@@ -7087,10 +7191,10 @@ msgid "新建主机"
 msgstr "新建主机"
 
 #: src/features/todo/TodoItemDialog.tsx:76
-#: src/features/todo/TodoItemDialog.tsx:153
-#: src/features/todo/TodoTool.tsx:130
+#: src/features/todo/TodoItemDialog.tsx:158
 #: src/features/todo/TodoTool.tsx:131
-#: src/features/todo/TodoTool.tsx:376
+#: src/features/todo/TodoTool.tsx:132
+#: src/features/todo/TodoTool.tsx:377
 msgid "新建待办"
 msgstr "新建待办"
 
@@ -7389,7 +7493,7 @@ msgid "暂停回放"
 msgstr "暂停回放"
 
 #. 暂停当前诗词朗读
-#: src/features/poetry/components/PoetrySpeech.tsx:90
+#: src/features/poetry/components/PoetrySpeech.tsx:100
 msgid "暂停朗读"
 msgstr "暂停朗读"
 
@@ -7413,7 +7517,7 @@ msgstr "暂无任务"
 msgid "暂无会话记录"
 msgstr "暂无会话记录"
 
-#: src/features/poetry/components/PoemAnnotations.tsx:131
+#: src/features/poetry/components/PoemAnnotations.tsx:159
 msgid "暂无作者小传。"
 msgstr "暂无作者小传。"
 
@@ -7452,7 +7556,7 @@ msgid "暂无密钥，请先导入"
 msgstr "暂无密钥，请先导入"
 
 #. 诗词库在未下载任何语料合集时的空状态
-#: src/features/poetry/LibraryPage.tsx:163
+#: src/features/poetry/LibraryPage.tsx:202
 msgid "暂无已下载语料"
 msgstr "暂无已下载语料"
 
@@ -7461,7 +7565,7 @@ msgstr "暂无已下载语料"
 msgid "暂无已结束任务"
 msgstr "暂无已结束任务"
 
-#: src/features/todo/TodoTool.tsx:354
+#: src/features/todo/TodoTool.tsx:355
 msgid "暂无待办"
 msgstr "暂无待办"
 
@@ -7491,7 +7595,7 @@ msgid "暂无此游戏记录"
 msgstr "暂无此游戏记录"
 
 #. 当前诗词没有注释、赏析或源注释时的阅读空态
-#: src/features/poetry/components/PoemAnnotations.tsx:89
+#: src/features/poetry/components/PoemAnnotations.tsx:113
 msgid "暂无注释"
 msgstr "暂无注释"
 
@@ -7517,7 +7621,7 @@ msgstr "暂无记录"
 msgid "暂无设备"
 msgstr "暂无设备"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:259
+#: src/features/poetry/components/PoetryTranslationSection.tsx:268
 msgid "暂无译文"
 msgstr "暂无译文"
 
@@ -7699,7 +7803,7 @@ msgstr "有效用时"
 msgid "有效范围 1024 – 65535"
 msgstr "有效范围 1024 – 65535"
 
-#: src/features/poetry/components/PoemDetail.tsx:239
+#: src/features/poetry/components/PoemDetail.tsx:440
 msgid "有朗诵"
 msgstr "有朗诵"
 
@@ -7742,12 +7846,12 @@ msgid "朗读内容过长或参数无效"
 msgstr "朗读内容过长或参数无效"
 
 #. 使用系统语音朗读当前诗词原文
-#: src/features/poetry/components/PoetrySpeech.tsx:93
+#: src/features/poetry/components/PoetrySpeech.tsx:103
 msgid "朗读原文"
 msgstr "朗读原文"
 
 #. 诗词朗读或试听已暂停
-#: src/features/poetry/components/PoetrySpeech.tsx:328
+#: src/features/poetry/components/PoetrySpeech.tsx:374
 msgid "朗读已暂停"
 msgstr "朗读已暂停"
 
@@ -7756,7 +7860,7 @@ msgid "朗读操作尚未完成，请稍后重试"
 msgstr "朗读操作尚未完成，请稍后重试"
 
 #. 古诗词系统朗读的音色和语速设置入口
-#: src/features/poetry/components/PoetrySpeech.tsx:85
+#: src/features/poetry/components/PoetrySpeech.tsx:95
 msgid "朗读设置"
 msgstr "朗读设置"
 
@@ -7768,7 +7872,7 @@ msgstr "未使用撤销"
 msgid "未保存密钥"
 msgstr "未保存密钥"
 
-#: src/features/todo/TodoItemDialog.tsx:358
+#: src/features/todo/TodoItemDialog.tsx:363
 msgid "未保存的文字和图片将被丢弃，已保存的备注不受影响。"
 msgstr "未保存的文字和图片将被丢弃，已保存的备注不受影响。"
 
@@ -7807,7 +7911,7 @@ msgstr "未安排"
 msgid "未安装"
 msgstr "未安装"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:114
+#: src/features/poetry/components/PoetryLocalManagement.tsx:135
 msgid "未安装；仅点击时下载，可随时删除"
 msgstr "未安装；仅点击时下载，可随时删除"
 
@@ -8094,6 +8198,10 @@ msgstr "查找"
 msgid "查看下载文件信息"
 msgstr "查看下载文件信息"
 
+#: src/features/poetry/components/PoemAnnotations.tsx:173
+msgid "查看作者作品"
+msgstr "查看作者作品"
+
 #: src/features/games/engine/GameHistory.tsx:243
 msgid "查看全部"
 msgstr "查看全部"
@@ -8210,7 +8318,7 @@ msgid "标记完成"
 msgstr "标记完成"
 
 #: src/features/poetry/components/SearchBar.tsx:43
-#: src/features/todo/TodoItemDialog.tsx:173
+#: src/features/todo/TodoItemDialog.tsx:178
 #: src/features/vault/VaultInlineEditor.tsx:191
 msgid "标题"
 msgstr "标题"
@@ -8498,7 +8606,8 @@ msgstr "正在停止"
 msgid "正在停止…"
 msgstr "正在停止…"
 
-#: src/features/poetry/components/PoetrySpeech.tsx:326
+#: src/features/poetry/components/PoetrySpeech.tsx:372
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:276
 msgid "正在停止朗读"
 msgstr "正在停止朗读"
 
@@ -8511,7 +8620,8 @@ msgstr "正在准备下载…"
 msgid "正在准备对局…"
 msgstr "正在准备对局…"
 
-#: src/features/poetry/components/PoetrySpeech.tsx:324
+#: src/features/poetry/components/PoetrySpeech.tsx:370
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:274
 msgid "正在准备朗读"
 msgstr "正在准备朗读"
 
@@ -8559,7 +8669,7 @@ msgstr "正在加载物理引擎…"
 msgid "正在加载系统监控…"
 msgstr "正在加载系统监控…"
 
-#: src/features/todo/TodoItemDialog.tsx:304
+#: src/features/todo/TodoItemDialog.tsx:309
 msgid "正在加载编辑器"
 msgstr "正在加载编辑器"
 
@@ -8675,7 +8785,7 @@ msgstr "正在检查重置状态"
 msgid "正在检测 rsync 并生成同步预览…"
 msgstr "正在检测 rsync 并生成同步预览…"
 
-#: src/features/poetry/LibraryPage.tsx:249
+#: src/features/poetry/LibraryPage.tsx:365
 msgid "正在检索…"
 msgstr "正在检索…"
 
@@ -8692,14 +8802,14 @@ msgstr "正在清理…"
 msgid "正在清理应用数据"
 msgstr "正在清理应用数据"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:234
+#: src/features/poetry/components/PoetryTranslationSection.tsx:243
 msgid "正在生成"
 msgstr "正在生成"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:208
-#: src/features/poetry/components/PoetryTranslationSection.tsx:209
-#: src/features/poetry/components/PoetryTranslationSection.tsx:222
-#: src/features/poetry/components/PoetryTranslationSection.tsx:223
+#: src/features/poetry/components/PoetryTranslationSection.tsx:217
+#: src/features/poetry/components/PoetryTranslationSection.tsx:218
+#: src/features/poetry/components/PoetryTranslationSection.tsx:231
+#: src/features/poetry/components/PoetryTranslationSection.tsx:232
 msgid "正在生成，点击取消"
 msgstr "正在生成，点击取消"
 
@@ -8722,7 +8832,9 @@ msgid "正在解压 {name}…"
 msgstr "正在解压 {name}…"
 
 #. 当前播放是音色样本
-#: src/features/poetry/components/PoetrySpeech.tsx:330
+#. 当前播放是音色样本
+#: src/features/poetry/components/PoetrySpeech.tsx:376
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:278
 msgid "正在试听"
 msgstr "正在试听"
 
@@ -8748,7 +8860,7 @@ msgid "正在读取图片"
 msgstr "正在读取图片"
 
 #: src/features/todo/TodoDetailsDialog.tsx:128
-#: src/features/todo/TodoItemDialog.tsx:96
+#: src/features/todo/TodoItemDialog.tsx:101
 msgid "正在读取备注"
 msgstr "正在读取备注"
 
@@ -8764,7 +8876,7 @@ msgstr "正在读取对局存档…"
 msgid "正在读取对话"
 msgstr "正在读取对话"
 
-#: src/features/todo/TodoTool.tsx:343
+#: src/features/todo/TodoTool.tsx:344
 msgid "正在读取待办"
 msgstr "正在读取待办"
 
@@ -8788,8 +8900,8 @@ msgstr "正在连接 {sessionTitle}…"
 msgid "正文"
 msgstr "正文"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:85
-#: src/features/poetry/components/PoetryLocalManagement.tsx:100
+#: src/features/poetry/components/PoetryLocalManagement.tsx:99
+#: src/features/poetry/components/PoetryLocalManagement.tsx:112
 msgid "正文全文索引"
 msgstr "正文全文索引"
 
@@ -8885,7 +8997,8 @@ msgstr "每个游戏保留最近 50 条"
 msgid "每方 25 枚棋子。军旗放大本营，地雷放最后两排，炸弹不能放第一排，行营初始为空。点击两枚己方棋子交换位置，或随机布阵；双方确认后红方先行。"
 msgstr "每方 25 枚棋子。军旗放大本营，地雷放最后两排，炸弹不能放第一排，行营初始为空。点击两枚己方棋子交换位置，或随机布阵；双方确认后红方先行。"
 
-#: src/features/poetry/components/DailyPoemLink.tsx:22
+#: src/features/poetry/components/DailyPoemLink.tsx:37
+#: src/features/poetry/components/LibraryWelcomePane.tsx:64
 msgid "每日一诗"
 msgstr "每日一诗"
 
@@ -8914,7 +9027,8 @@ msgstr "没有匹配的翻译"
 msgid "没有匹配项"
 msgstr "没有匹配项"
 
-#: src/features/poetry/components/PoetrySpeech.tsx:226
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:104
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:288
 msgid "没有可用的中文音色"
 msgstr "没有可用的中文音色"
 
@@ -8926,14 +9040,19 @@ msgstr "没有可预览的文件，请返回来源重新打开"
 msgid "没有子文件夹"
 msgstr "没有子文件夹"
 
-#: src/features/poetry/components/PoemList.tsx:158
-#: src/features/poetry/LibraryPage.tsx:263
-#: src/features/poetry/LibraryPage.tsx:298
-#: src/features/poetry/PoemDetailPage.tsx:84
+#: src/features/poetry/components/CollectionManagement.tsx:366
+#: src/features/poetry/components/PoemList.tsx:180
+#: src/features/poetry/LibraryPage.tsx:381
+#: src/features/poetry/LibraryPage.tsx:433
+#: src/features/poetry/PoemDetailPage.tsx:92
 msgid "没有找到作品"
 msgstr "没有找到作品"
 
-#: src/features/todo/TodoTool.tsx:352
+#: src/features/poetry/components/AuthorDirectory.tsx:94
+msgid "没有找到作者"
+msgstr "没有找到作者"
+
+#: src/features/todo/TodoTool.tsx:353
 msgid "没有找到相关待办"
 msgstr "没有找到相关待办"
 
@@ -8947,12 +9066,16 @@ msgid "法语"
 msgstr "法语"
 
 #. 诗词阅读标签，展示注释、赏析和源注释
-#: src/features/poetry/components/PoemAnnotations.tsx:97
+#: src/features/poetry/components/PoemAnnotations.tsx:121
 #: src/features/poetry/components/ReadingModeTabs.tsx:25
 msgid "注释"
 msgstr "注释"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:109
+#: src/features/poetry/components/PoetrySyncStatus.tsx:72
+msgid "注释包"
+msgstr "注释包"
+
+#: src/features/poetry/components/PoetryLocalManagement.tsx:129
 msgid "注释包（译文 / 赏析）"
 msgstr "注释包（译文 / 赏析）"
 
@@ -8960,7 +9083,7 @@ msgstr "注释包（译文 / 赏析）"
 msgid "注释包下载仅支持桌面端"
 msgstr "注释包下载仅支持桌面端"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:309
+#: src/features/poetry/components/PoetryTranslationSection.tsx:318
 msgid "注释包译文"
 msgstr "注释包译文"
 
@@ -9082,7 +9205,7 @@ msgstr "深色"
 #: src/features/lan-transfer/LanTransferTool.tsx:164
 #: src/features/lan-transfer/LanTransferTool.tsx:227
 #: src/features/lan-transfer/LanTrustedDevices.tsx:137
-#: src/features/todo/TodoTool.tsx:299
+#: src/features/todo/TodoTool.tsx:300
 msgid "添加"
 msgstr "添加"
 
@@ -9201,7 +9324,8 @@ msgstr "清理音乐播放缓存？"
 #: src/features/crypto/CryptoTool.tsx:198
 #: src/features/formatter/FormatterActions.tsx:174
 #: src/features/media-compress/components/CompressDropzone.tsx:218
-#: src/features/poetry/components/SearchBar.tsx:149
+#: src/features/poetry/components/CollectionManagement.tsx:293
+#: src/features/poetry/components/SearchBar.tsx:150
 #: src/features/translation/TranslationTool.tsx:260
 #: src/features/translation/TranslationTool.tsx:261
 msgid "清空"
@@ -9228,7 +9352,9 @@ msgstr "清空所有数据"
 msgid "清空所有数据？"
 msgstr "清空所有数据？"
 
-#: src/features/poetry/components/SearchBar.tsx:96
+#: src/features/poetry/components/AuthorDirectory.tsx:57
+#: src/features/poetry/components/CollectionManagement.tsx:242
+#: src/features/poetry/components/SearchBar.tsx:97
 msgid "清空搜索"
 msgstr "清空搜索"
 
@@ -9294,12 +9420,16 @@ msgstr "清除搜索"
 #: src/features/mcp/McpToolsTable.tsx:173
 #: src/features/music/LocalTrackFilter.tsx:62
 #: src/features/music/MusicNotice.tsx:80
+#: src/features/poetry/components/CollectionManagement.tsx:381
+#: src/features/poetry/LibraryPage.tsx:285
+#: src/features/poetry/LibraryPage.tsx:344
+#: src/features/poetry/LibraryPage.tsx:345
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:363
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:319
 #: src/features/ssh-sftp/components/Sidebar.tsx:274
-#: src/features/todo/TodoTool.tsx:263
 #: src/features/todo/TodoTool.tsx:264
-#: src/features/todo/TodoTool.tsx:371
+#: src/features/todo/TodoTool.tsx:265
+#: src/features/todo/TodoTool.tsx:372
 #: src/features/vault/VaultTool.tsx:234
 msgid "清除筛选"
 msgstr "清除筛选"
@@ -9366,7 +9496,7 @@ msgstr "游戏音量"
 msgid "源文件"
 msgstr "源文件"
 
-#: src/features/poetry/components/PoemAnnotations.tsx:101
+#: src/features/poetry/components/PoemAnnotations.tsx:125
 msgid "源注释"
 msgstr "源注释"
 
@@ -9575,7 +9705,7 @@ msgid "球桌显示已中断，请重开对局。"
 msgstr "球桌显示已中断，请重开对局。"
 
 #. 生成当前诗词的现代汉语译文
-#: src/features/poetry/components/PoetryTranslationSection.tsx:270
+#: src/features/poetry/components/PoetryTranslationSection.tsx:279
 msgid "生成"
 msgstr "生成"
 
@@ -9923,7 +10053,7 @@ msgstr "确认修改"
 msgid "确认删除"
 msgstr "确认删除"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:369
+#: src/features/poetry/components/PoetryTranslationSection.tsx:378
 msgid "确认删除？"
 msgstr "确认删除？"
 
@@ -10237,7 +10367,7 @@ msgid "第 {layer} 层"
 msgstr "第 {layer} 层"
 
 #. 当前朗读段落与整首诗的总段数
-#: src/features/poetry/components/PoetrySpeech.tsx:332
+#: src/features/poetry/components/PoetrySpeech.tsx:378
 msgid "第 {paragraph} / {paragraphCount} 段"
 msgstr "第 {paragraph} / {paragraphCount} 段"
 
@@ -10516,6 +10646,11 @@ msgstr "红胜"
 msgid "约原体积的 {ratioPercent}%"
 msgstr "约原体积的 {ratioPercent}%"
 
+#. 诗词阅读行距预设：紧凑 1.6
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:222
+msgid "紧凑"
+msgstr "紧凑"
+
 #: src/features/games/history/history-summary.tsx:202
 msgid "练习"
 msgstr "练习"
@@ -10642,7 +10777,7 @@ msgid "继续播放"
 msgstr "继续播放"
 
 #. 从暂停位置继续播放诗词
-#: src/features/poetry/components/PoetrySpeech.tsx:92
+#: src/features/poetry/components/PoetrySpeech.tsx:102
 msgid "继续朗读"
 msgstr "继续朗读"
 
@@ -10651,7 +10786,7 @@ msgid "继续游戏"
 msgstr "继续游戏"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:359
-#: src/features/todo/TodoItemDialog.tsx:363
+#: src/features/todo/TodoItemDialog.tsx:368
 #: src/features/vault/VaultInlineEditor.tsx:366
 msgid "继续编辑"
 msgstr "继续编辑"
@@ -10724,7 +10859,7 @@ msgstr "编辑密钥"
 #: src/features/todo/TodoInspectorPane.tsx:90
 #: src/features/todo/TodoInspectorPane.tsx:91
 #: src/features/todo/TodoItemDialog.tsx:76
-#: src/features/todo/TodoItemDialog.tsx:153
+#: src/features/todo/TodoItemDialog.tsx:158
 #: src/features/todo/TodoRowActions.desktop.tsx:25
 #: src/features/todo/TodoRowActions.desktop.tsx:26
 #: src/features/todo/TodoRowActions.mobile.tsx:51
@@ -10743,9 +10878,9 @@ msgstr "编辑权限"
 msgid "编辑模型"
 msgstr "编辑模型"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:124
-#: src/features/poetry/components/PoetryTranslationSection.tsx:125
-#: src/features/poetry/components/PoetryTranslationSection.tsx:329
+#: src/features/poetry/components/PoetryTranslationSection.tsx:121
+#: src/features/poetry/components/PoetryTranslationSection.tsx:122
+#: src/features/poetry/components/PoetryTranslationSection.tsx:338
 msgid "编辑译文"
 msgstr "编辑译文"
 
@@ -10759,6 +10894,8 @@ msgid "编辑路径"
 msgstr "编辑路径"
 
 #: src/features/media-compress/resize/ImageResizePanel.tsx:190
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:157
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:158
 #: src/features/preview/ImagePreview.tsx:98
 msgid "缩小"
 msgstr "缩小"
@@ -11052,7 +11189,7 @@ msgstr "行营内棋子不能被攻击，但可以走出。翻棋中大本营视
 msgid "行营内的棋子不能被攻击，但可以主动走出。棋子进入大本营后不能再移动。地雷和军旗始终不能移动。"
 msgstr "行营内的棋子不能被攻击，但可以主动走出。棋子进入大本营后不能再移动。地雷和军旗始终不能移动。"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:66
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:195
 msgid "行距"
 msgstr "行距"
 
@@ -11121,7 +11258,7 @@ msgctxt "timestamp label"
 msgid "计划"
 msgstr "计划"
 
-#: src/features/todo/TodoItemDialog.tsx:266
+#: src/features/todo/TodoItemDialog.tsx:271
 #: src/features/todo/TodoScheduleDialog.mobile.tsx:32
 #: src/features/todo/TodoSchedulePopover.desktop.tsx:25
 #: src/features/todo/TodoTimestamps.tsx:78
@@ -11243,17 +11380,17 @@ msgstr "访问设备"
 
 #. 古诗词正文的现代汉语译文区域
 #. 翻译历史详情中的翻译结果标签
-#: src/features/poetry/components/PoetryTranslationSection.tsx:102
+#: src/features/poetry/components/PoetryTranslationSection.tsx:101
 #: src/features/poetry/components/ReadingModeTabs.tsx:30
 #: src/features/translation/TranslationHistory.tsx:480
 msgid "译文"
 msgstr "译文"
 
-#: src/features/poetry/components/PoetryLocalManagement.tsx:37
+#: src/features/poetry/components/PoetryLocalManagement.tsx:75
 msgid "译文与本地语料"
 msgstr "译文与本地语料"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:336
+#: src/features/poetry/components/PoetryTranslationSection.tsx:345
 msgid "译文内容"
 msgstr "译文内容"
 
@@ -11266,7 +11403,7 @@ msgstr "译文包"
 msgid "译文包内容无效"
 msgstr "译文包内容无效"
 
-#: src/features/poetry/components/TranslationPackManager.tsx:44
+#: src/features/poetry/components/TranslationPackManager.tsx:55
 msgid "译文包已导入"
 msgstr "译文包已导入"
 
@@ -11284,11 +11421,11 @@ msgid "译文达到输出上限，当前结果不完整，请分段翻译"
 msgstr "译文达到输出上限，当前结果不完整，请分段翻译"
 
 #. 用当前音色朗读题目、作者信息与诗词第一段作为样本
-#: src/features/poetry/components/PoetrySpeech.tsx:286
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:309
 msgid "试听音色"
 msgstr "试听音色"
 
-#: src/features/todo/TodoTool.tsx:363
+#: src/features/todo/TodoTool.tsx:364
 msgid "试试其他关键词或清除筛选"
 msgstr "试试其他关键词或清除筛选"
 
@@ -11300,7 +11437,7 @@ msgstr "试试其他歌名"
 msgid "诗词内容过大，无法发起 AI 翻译"
 msgstr "诗词内容过大，无法发起 AI 翻译"
 
-#: src/features/poetry/components/PoemList.tsx:90
+#: src/features/poetry/components/PoemList.tsx:103
 msgid "诗词列表"
 msgstr "诗词列表"
 
@@ -11308,7 +11445,7 @@ msgstr "诗词列表"
 msgid "诗词同步"
 msgstr "诗词同步"
 
-#: src/features/poetry/components/PoetrySyncStatus.tsx:158
+#: src/features/poetry/components/PoetrySyncStatus.tsx:162
 msgid "诗词同步进度"
 msgstr "诗词同步进度"
 
@@ -11336,7 +11473,7 @@ msgstr "诗词库同步已取消"
 msgid "诗词数据库"
 msgstr "诗词数据库"
 
-#: src/features/poetry/LibraryManagePage.tsx:53
+#: src/features/poetry/LibraryManagePage.tsx:73
 msgid "诗词数据管理"
 msgstr "诗词数据管理"
 
@@ -11417,7 +11554,7 @@ msgid "语言"
 msgstr "语言"
 
 #. 诗词朗读速度，相对于系统正常语速
-#: src/features/poetry/components/PoetrySpeech.tsx:244
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:174
 msgid "语速"
 msgstr "语速"
 
@@ -11463,7 +11600,8 @@ msgstr "请先安装离线翻译模型。"
 msgid "请先导入私钥"
 msgstr "请先导入私钥"
 
-#: src/features/poetry/hooks/use-poetry-collections-manage.ts:90
+#: src/features/poetry/components/CollectionManagement.tsx:306
+#: src/features/poetry/hooks/use-poetry-collections-manage.ts:102
 #: src/features/poetry/hooks/use-poetry-local-data.ts:65
 msgid "请先选择合集"
 msgstr "请先选择合集"
@@ -11478,7 +11616,7 @@ msgid "请先选择视频文件"
 msgstr "请先选择视频文件"
 
 #. 未配置 AI 服务时无法生成译文
-#: src/features/poetry/components/PoetryTranslationSection.tsx:166
+#: src/features/poetry/components/PoetryTranslationSection.tsx:173
 msgid "请先配置 AI 服务。"
 msgstr "请先配置 AI 服务。"
 
@@ -11487,7 +11625,7 @@ msgstr "请先配置 AI 服务。"
 msgid "请勿关闭应用"
 msgstr "请勿关闭应用"
 
-#: src/features/poetry/components/PoetrySpeech.tsx:304
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:141
 msgid "请在系统设置的辅助功能中下载中文语音，再刷新音色列表。"
 msgstr "请在系统设置的辅助功能中下载中文语音，再刷新音色列表。"
 
@@ -11635,8 +11773,8 @@ msgstr "读取历史摘要失败"
 msgid "读取图片"
 msgstr "读取图片"
 
-#: src/features/poetry/components/CollectionManagement.tsx:110
-#: src/features/poetry/components/PoetryReadError.tsx:20
+#: src/features/poetry/components/CollectionManagement.tsx:341
+#: src/features/poetry/components/PoetryReadError.tsx:26
 msgid "读取失败"
 msgstr "读取失败"
 
@@ -11644,7 +11782,7 @@ msgstr "读取失败"
 msgid "读取完整图文"
 msgstr "读取完整图文"
 
-#: src/features/todo/TodoTool.tsx:331
+#: src/features/todo/TodoTool.tsx:332
 msgid "读取待办失败"
 msgstr "读取待办失败"
 
@@ -11699,7 +11837,7 @@ msgstr "调整主机顺序"
 msgid "调整全文索引"
 msgstr "调整全文索引"
 
-#: src/features/poetry/LibraryPage.tsx:384
+#: src/features/poetry/LibraryPage.tsx:523
 msgid "调整双栏宽度"
 msgstr "调整双栏宽度"
 
@@ -11774,7 +11912,7 @@ msgstr "负载 {load1} / {load5} / {load15}"
 msgid "账号"
 msgstr "账号"
 
-#: src/features/poetry/components/PoemAnnotations.tsx:98
+#: src/features/poetry/components/PoemAnnotations.tsx:122
 msgid "赏析"
 msgstr "赏析"
 
@@ -11966,7 +12104,7 @@ msgstr "返回"
 msgid "返回会话列表"
 msgstr "返回会话列表"
 
-#: src/features/poetry/LibraryPage.tsx:364
+#: src/features/poetry/LibraryPage.tsx:501
 #: src/features/vault/VaultInspector.tsx:113
 msgid "返回列表"
 msgstr "返回列表"
@@ -11975,10 +12113,10 @@ msgstr "返回列表"
 msgid "返回历史记录"
 msgstr "返回历史记录"
 
-#: src/features/poetry/LibraryManagePage.tsx:57
-#: src/features/poetry/LibraryManagePage.tsx:58
-#: src/features/poetry/PoemDetailPage.tsx:68
-#: src/features/poetry/PoemDetailPage.tsx:69
+#: src/features/poetry/LibraryManagePage.tsx:77
+#: src/features/poetry/LibraryManagePage.tsx:78
+#: src/features/poetry/PoemDetailPage.tsx:73
+#: src/features/poetry/PoemDetailPage.tsx:74
 msgid "返回古诗词"
 msgstr "返回古诗词"
 
@@ -12059,7 +12197,7 @@ msgstr "进攻方获胜"
 
 #: src/features/activity/TransferActivityToolbar.tsx:52
 #: src/features/lan-transfer/LanTransferActivity.tsx:30
-#: src/features/todo/TodoTool.tsx:157
+#: src/features/todo/TodoTool.tsx:158
 msgid "进行中"
 msgstr "进行中"
 
@@ -12474,6 +12612,11 @@ msgstr "选择输出格式"
 msgid "选择面和层，再转动选中层。"
 msgstr "选择面和层，再转动选中层。"
 
+#. 一键勾选推荐的诗词合集
+#: src/features/poetry/components/CollectionManagement.tsx:269
+msgid "选推荐"
+msgstr "选推荐"
+
 #: src/features/ai-configuration/RowActions.desktop.tsx:19
 #: src/features/ai-configuration/RowActions.mobile.tsx:26
 msgid "选用"
@@ -12483,6 +12626,11 @@ msgstr "选用"
 #: src/features/settings/SettingsPage.tsx:112
 msgid "通用与外观"
 msgstr "通用与外观"
+
+#. 桌面端诗词上下单栏通读布局
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:288
+msgid "通读"
+msgstr "通读"
 
 #: src/features/games/magic-cube/MagicCubeHelp.tsx:31
 msgid "通过「精确转动」选择一个面和层号，再点击转动按钮。层号从所选面向内数，第一层是最外层。方向以正对所选面为准，镜头旋转不会改变面名称；可在更多菜单开启面标识。"
@@ -12655,9 +12803,9 @@ msgstr "重新检查"
 msgid "重新检测"
 msgstr "重新检测"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:135
-#: src/features/poetry/components/PoetryTranslationSection.tsx:136
-#: src/features/poetry/components/PoetryTranslationSection.tsx:411
+#: src/features/poetry/components/PoetryTranslationSection.tsx:132
+#: src/features/poetry/components/PoetryTranslationSection.tsx:133
+#: src/features/poetry/components/PoetryTranslationSection.tsx:421
 msgid "重新生成"
 msgstr "重新生成"
 
@@ -12669,16 +12817,16 @@ msgstr "重新生成凭据"
 msgid "重新生成凭据？"
 msgstr "重新生成凭据？"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:402
+#: src/features/poetry/components/PoetryTranslationSection.tsx:412
 msgid "重新生成后将显示新的现代文译文，当前人工修订会保留为历史译文。"
 msgstr "重新生成后将显示新的现代文译文，当前人工修订会保留为历史译文。"
 
-#: src/features/poetry/components/PoetryTranslationSection.tsx:398
+#: src/features/poetry/components/PoetryTranslationSection.tsx:408
 msgid "重新生成将覆盖已有现代文译文中的人工修订。其他历史译文会保留。"
 msgstr "重新生成将覆盖已有现代文译文中的人工修订。其他历史译文会保留。"
 
 #. 用户已编辑过译文，重新生成前的确认标题
-#: src/features/poetry/components/PoetryTranslationSection.tsx:392
+#: src/features/poetry/components/PoetryTranslationSection.tsx:402
 msgid "重新生成译文？"
 msgstr "重新生成译文？"
 
@@ -12705,6 +12853,7 @@ msgid "重新预览"
 msgstr "重新预览"
 
 #: src/features/about/AboutPanel.tsx:239
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:119
 msgid "重置"
 msgstr "重置"
 
@@ -12762,10 +12911,14 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:262
 #: src/features/lan-transfer/LanTransferTool.tsx:67
 #: src/features/music/MusicNotice.tsx:29
-#: src/features/poetry/components/CollectionManagement.tsx:122
-#: src/features/poetry/components/PoemList.tsx:152
-#: src/features/poetry/components/PoetryLocalManagement.tsx:69
-#: src/features/poetry/components/PoetryReadError.tsx:26
+#: src/features/poetry/components/AuthorDirectory.tsx:76
+#: src/features/poetry/components/CollectionManagement.tsx:336
+#: src/features/poetry/components/PoemDetail.tsx:308
+#: src/features/poetry/components/PoemDetail.tsx:387
+#: src/features/poetry/components/PoemList.tsx:168
+#: src/features/poetry/components/PoetryLocalManagement.tsx:65
+#: src/features/poetry/components/PoetryReadError.tsx:21
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:236
 #: src/features/preview/PreviewSurface.tsx:156
 #: src/features/settings/AutostartSetting.desktop.tsx:31
 #: src/features/settings/MusicCacheSetting.tsx:107
@@ -12776,9 +12929,9 @@ msgstr "重置魔方回到复原状态，不会自动求解或记为挑战成功
 #: src/features/todo/notes/TodoNoteImage.tsx:115
 #: src/features/todo/TodoDetailsDialog.tsx:116
 #: src/features/todo/TodoInspectorPane.tsx:180
-#: src/features/todo/TodoItemDialog.tsx:84
-#: src/features/todo/TodoTool.tsx:317
-#: src/features/todo/TodoTool.tsx:335
+#: src/features/todo/TodoItemDialog.tsx:89
+#: src/features/todo/TodoTool.tsx:318
+#: src/features/todo/TodoTool.tsx:336
 #: src/features/transfers/TransferControls.tsx:49
 #: src/features/translation/ModelManager.tsx:132
 #: src/features/translation/ModelManager.tsx:226
@@ -12824,9 +12977,14 @@ msgstr "键盘操作"
 msgid "键降序"
 msgstr "键降序"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:34
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:35
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:47
+#. 桌面端诗词阅读的分栏或单栏布局选项
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:253
+msgid "阅读布局"
+msgstr "阅读布局"
+
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:88
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:89
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:108
 msgid "阅读设置"
 msgstr "阅读设置"
 
@@ -12890,7 +13048,13 @@ msgstr "隐藏身份"
 msgid "隐藏面标识"
 msgstr "隐藏面标识"
 
-#: src/features/poetry/LibraryPage.tsx:339
+#: src/features/poetry/components/LibraryWelcomePane.tsx:46
+#: src/features/poetry/components/LibraryWelcomePane.tsx:119
+#: src/features/poetry/components/PoemDetail.tsx:181
+#: src/features/poetry/components/PoemDetail.tsx:493
+#: src/features/poetry/LibraryPage.tsx:475
+#: src/features/poetry/LibraryPage.tsx:476
+#: src/features/poetry/LibraryPage.tsx:479
 msgid "随机"
 msgstr "随机"
 
@@ -13029,11 +13193,12 @@ msgid "音源返回的数据无效，请稍后重试"
 msgstr "音源返回的数据无效，请稍后重试"
 
 #. 系统语音合成使用的发声音色
-#: src/features/poetry/components/PoetrySpeech.tsx:215
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:74
 msgid "音色"
 msgstr "音色"
 
-#: src/features/poetry/components/PoetrySpeech.tsx:206
+#: src/features/poetry/components/PoetrySpeech.tsx:321
+#: src/features/poetry/components/PoetrySpeech.tsx:350
 msgid "音色和语速将在下次朗读时使用。试听会替换当前朗读。"
 msgstr "音色和语速将在下次朗读时使用。试听会替换当前朗读。"
 
@@ -13088,9 +13253,9 @@ msgid "验证访问权限"
 msgstr "验证访问权限"
 
 #: src/features/todo/TodoDetailsDialog.tsx:84
-#: src/features/todo/TodoItemDialog.tsx:241
+#: src/features/todo/TodoItemDialog.tsx:246
 #: src/features/todo/TodoRow.tsx:103
-#: src/features/todo/TodoTool.tsx:227
+#: src/features/todo/TodoTool.tsx:228
 msgid "高"
 msgstr "高"
 
@@ -13115,7 +13280,7 @@ msgstr "高清"
 
 #. 系统标记为增强或优质的语音音色
 #: src/features/media-compress/components/CompressQualityField.tsx:90
-#: src/features/poetry/components/PoetrySpeech.tsx:234
+#: src/features/poetry/components/PoetrySpeechSettings.tsx:30
 msgid "高质量"
 msgstr "高质量"
 
@@ -13224,7 +13389,8 @@ msgstr "黑白棋棋盘"
 msgid "黑胜"
 msgstr "黑胜"
 
-#: src/features/poetry/components/CollectionManagement.tsx:48
+#: src/features/poetry/components/CollectionManagement.tsx:49
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:224
 #: src/features/settings/AppearanceSettings.tsx:26
 msgid "默认"
 msgstr "默认"

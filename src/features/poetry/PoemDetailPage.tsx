@@ -1,9 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, BookOpen, SlidersHorizontal } from "lucide-react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
+import { StateView } from "~/components/workbench";
 import { BackLink } from "~/features/navigation/BackLink";
 
 import PoemDetail from "./components/PoemDetail";
@@ -31,8 +32,10 @@ export default function PoemDetailPage({
   const { t } = useLingui();
   const fontSize = usePoetryStore((s) => s.fontSize);
   const lineHeight = usePoetryStore((s) => s.lineHeight);
+  const readingLayout = usePoetryStore((s) => s.readingLayout);
   const setFontSize = usePoetryStore((s) => s.setFontSize);
   const setLineHeight = usePoetryStore((s) => s.setLineHeight);
+  const setReadingLayout = usePoetryStore((s) => s.setReadingLayout);
   const { detail, error, loading, retry } = usePoemRead(uid);
   return (
     <main
@@ -47,8 +50,10 @@ export default function PoemDetailPage({
             <ReadingSettingsPopover
               fontSize={fontSize}
               lineHeight={lineHeight}
+              readingLayout={readingLayout}
               onFontSizeChange={setFontSize}
               onLineHeightChange={setLineHeight}
+              onReadingLayoutChange={setReadingLayout}
             />
             <Button variant="ghost" size="icon-sm" asChild>
               <Link
@@ -80,9 +85,12 @@ export default function PoemDetailPage({
       />
       {error ? <PoetryReadError error={error} onRetry={retry} /> : null}
       {error && !detail ? null : !loading && !detail ? (
-        <p className="text-muted-foreground p-4 text-center text-sm">
-          <Trans>没有找到作品</Trans>
-        </p>
+        <StateView
+          kind="empty"
+          className="flex-1"
+          icon={<BookOpen className="size-4" />}
+          title={<Trans>没有找到作品</Trans>}
+        />
       ) : (
         <PoemDetail
           settingsInHeader

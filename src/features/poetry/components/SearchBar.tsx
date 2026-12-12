@@ -66,9 +66,9 @@ export default function SearchBar({
   const { t } = useLingui();
   const [historyOpen, setHistoryOpen] = useState(false);
   return (
-    <div className="border-border flex shrink-0 items-center gap-2 border-b px-3 py-1.5 md:px-5">
+    <div className="border-border/80 flex shrink-0 items-center gap-1.5 border-b px-3 py-2">
       <div className="relative min-w-0 flex-1">
-        <InputGroup className="pointer-coarse:h-11">
+        <InputGroup className="h-8 pointer-coarse:h-10">
           <InputGroupAddon>
             <Search aria-hidden />
           </InputGroupAddon>
@@ -88,6 +88,7 @@ export default function SearchBar({
             }}
             placeholder={t`标题、作者、正文`}
             aria-label={t`搜索诗词`}
+            className="text-xs"
           />
           {input ? (
             <InputGroupAddon align="inline-end">
@@ -106,7 +107,7 @@ export default function SearchBar({
           <InputGroupAddon align="inline-end">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <InputGroupButton aria-label={t`搜索范围`}>
+                <InputGroupButton aria-label={t`搜索范围`} className="text-xs">
                   <span>
                     {SCOPES.find((item) => item.value === scope)?.label}
                   </span>
@@ -140,7 +141,7 @@ export default function SearchBar({
               <span className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="hover:text-foreground"
+                  className="hover:text-foreground cursor-pointer"
                   onClick={() => {
                     onClearHistory?.();
                     setHistoryOpen(false);
@@ -150,7 +151,7 @@ export default function SearchBar({
                 </button>
                 <button
                   type="button"
-                  className="hover:text-foreground"
+                  className="hover:text-foreground cursor-pointer"
                   onClick={() => setHistoryOpen(false)}
                 >
                   <Trans context="action">关闭</Trans>
@@ -161,7 +162,7 @@ export default function SearchBar({
               <div key={name} className="flex items-center gap-0.5">
                 <button
                   type="button"
-                  className="hover:bg-accent min-w-0 flex-1 truncate rounded-sm px-2 py-1.5 text-left text-sm"
+                  className="hover:bg-accent min-w-0 flex-1 cursor-pointer truncate rounded-sm px-2 py-1.5 text-left text-xs"
                   onClick={() => {
                     onInputChange(name);
                     onSubmit?.(name);
@@ -174,7 +175,7 @@ export default function SearchBar({
                   type="button"
                   // 变量名用 name，以复用目录里已有的 `删除 {name}` 而非新增近似条目。
                   aria-label={t`删除 ${name}`}
-                  className="text-muted-foreground hover:text-foreground shrink-0 rounded-sm p-1"
+                  className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded-sm p-1"
                   onClick={() => onRemoveHistory?.(name)}
                 >
                   <X className="size-3" />

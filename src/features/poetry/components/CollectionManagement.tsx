@@ -1,13 +1,30 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { Download, LoaderCircle, Trash2 } from "lucide-react";
-import { type ReactNode } from "react";
+import {
+  BookMarked,
+  Download,
+  FolderInput,
+  LoaderCircle,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useState } from "react";
 
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "~/components/ui/input-group";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
+import { isDesktopPlatform } from "~/lib/platform";
 import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { PoetryCollectionStatus } from "~/types";
@@ -16,18 +33,27 @@ import type { usePoetryCollectionsManage } from "../hooks/use-poetry-collections
 
 type Controller = ReturnType<typeof usePoetryCollectionsManage>;
 
-export function CollectionSection({
-  title,
-  children,
-}: {
-  title: ReactNode;
-  children: ReactNode;
-}) {
+type CollectionTab = "all" | "pending" | "installed";
+
+function TierBadge({ tier }: { tier: PoetryCollectionStatus["tier"] }) {
+  if (tier === "recommended") {
+    return (
+      <span className="bg-primary/10 text-primary shrink-0 rounded px-1.5 py-0.5 text-[11px] leading-none font-medium">
+        <Trans>推荐</Trans>
+      </span>
+    );
+  }
+  if (tier === "default") {
+    return (
+      <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.5 text-[11px] leading-none font-medium">
+        <Trans>默认</Trans>
+      </span>
+    );
+  }
   return (
-    <section className="bg-card flex flex-col gap-2 rounded-xl border p-3">
-      <h2 className="text-sm font-semibold">{title}</h2>
-      {children}
-    </section>
+    <span className="text-muted-foreground/75 shrink-0 text-[11px] leading-none">
+      <Trans>可选</Trans>
+    </span>
   );
 }
 
@@ -41,118 +67,373 @@ function CollectionRow({
   const { t } = useLingui();
   const name = item.name;
   const count = item.poemCount;
-  const tier =
-    item.tier === "recommended"
-      ? t`推荐`
-      : item.tier === "default"
-        ? t`默认`
-        : t`可选`;
-  const contents = (
-    <>
-      <span className="min-w-0 flex-1 md:flex md:items-baseline md:justify-between md:gap-3">
-        <span className="block truncate text-sm">{name}</span>
-        <span className="text-muted-foreground block text-xs">
-          {item.installed ? (
-            <Plural value={count} one="# 篇" other="# 篇" />
-          ) : (
-            [item.dynasty, tier].filter(Boolean).join(" · ")
-          )}
-          {item.installed
-            ? ` · ${formatBytes(Math.max(0, item.bytesUsed))}`
-            : null}
-        </span>
-      </span>
-    </>
-  );
-  // 行内容保持桌面比例，窄屏与粗指针由共享触控类扩大可点区域。
+  const checked = !item.installed && controller.selected.has(item.id);
   const rowClass = cn(
-    "flex min-h-9 items-center gap-3 rounded-lg px-2 py-1.5",
+    "group border-border/60 flex min-h-11 items-center gap-3 border-b px-3.5 py-2 transition-colors md:px-4",
     TOUCH_TARGET_CLASS,
   );
-  return item.installed ? (
-    <div className={rowClass}>
-      {contents}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        density="adaptive"
-        disabled={controller.busy}
-        aria-label={t`卸载 ${name}`}
-        onClick={() => controller.setPendingDelete(item)}
-      >
-        <Trash2 />
-      </Button>
-    </div>
-  ) : (
-    <label className={cn(rowClass, "hover:bg-accent/50 cursor-pointer")}>
+
+  if (item.installed) {
+    return (
+      <div className={cn(rowClass, "hover:bg-accent/40")}>
+        <span
+          aria-hidden
+          className="bg-primary/70 size-1.5 shrink-0 rounded-full"
+        />
+        <div className="flex min-w-0 flex-1 items-baseline gap-2">
+          <span className="min-w-0 truncate text-sm font-medium">{name}</span>
+          {item.dynasty ? (
+            <span className="text-muted-foreground shrink-0 text-xs">
+              {item.dynasty}
+            </span>
+          ) : null}
+        </div>
+        <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+          <Plural value={count} one="# 篇" other="# 篇" />
+          {` · ${formatBytes(Math.max(0, item.bytesUsed))}`}
+        </span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          disabled={controller.busy}
+          aria-label={t`卸载 ${name}`}
+          title={t`卸载 ${name}`}
+          className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity focus-visible:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+          onClick={() => controller.setPendingDelete(item)}
+        >
+          <Trash2 aria-hidden />
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <label
+      className={cn(
+        rowClass,
+        "cursor-pointer",
+        checked ? "bg-primary/6 hover:bg-primary/10" : "hover:bg-accent/45",
+      )}
+    >
       <Checkbox
-        checked={controller.selected.has(item.id)}
+        checked={checked}
         disabled={controller.busy || controller.loading || !!controller.error}
         onCheckedChange={() => controller.toggle(item.id)}
         aria-label={name}
       />
-      {contents}
+      <div className="flex min-w-0 flex-1 items-baseline gap-2">
+        <span className="min-w-0 truncate text-sm font-medium">{name}</span>
+        {item.dynasty ? (
+          <span className="text-muted-foreground shrink-0 text-xs">
+            {item.dynasty}
+          </span>
+        ) : null}
+      </div>
+      <TierBadge tier={item.tier} />
     </label>
   );
 }
 
-export function CollectionGroups({ controller }: { controller: Controller }) {
-  const { error, loading, pending, installed, refresh } = controller;
+export function CollectionCatalog({
+  controller,
+  extrasBusy = false,
+  onImportLocal,
+  scrollable = false,
+}: {
+  controller: Controller;
+  extrasBusy?: boolean;
+  onImportLocal?: () => void;
+  scrollable?: boolean;
+}) {
+  const { t } = useLingui();
+  const [tab, setTab] = useState<CollectionTab>("all");
+  const [query, setQuery] = useState("");
+  const localDataAvailable = isDesktopPlatform();
+  const {
+    collections,
+    error,
+    loading,
+    pending,
+    installed,
+    selectedPendingIds,
+    refresh,
+  } = controller;
+
+  const normalized = query.trim().toLocaleLowerCase();
+  const matches = (item: PoetryCollectionStatus) =>
+    !normalized ||
+    item.name.toLocaleLowerCase().includes(normalized) ||
+    item.dynasty.toLocaleLowerCase().includes(normalized);
+
+  const visiblePending = pending.filter(matches);
+  const visibleInstalled = installed.filter(matches);
+  const recommendedPendingCount = pending.filter(
+    (item) => item.tier === "recommended",
+  ).length;
+  const showPendingSection = tab !== "installed";
+  const showInstalledSection = tab !== "pending";
+  const showBatchBar =
+    !loading && !error && pending.length > 0 && tab !== "installed";
+  const selectedCount = selectedPendingIds.length;
+  const importDisabled =
+    controller.busy || extrasBusy || loading || !!error || selectedCount === 0;
+  const totalVisible =
+    (showPendingSection ? visiblePending.length : 0) +
+    (showInstalledSection ? visibleInstalled.length : 0);
+
   return (
-    <>
-      {error ? (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3"
+    <div
+      className={cn(
+        "flex min-w-0 flex-col",
+        scrollable && "min-h-0 flex-1 overflow-hidden",
+      )}
+    >
+      {/* 极细底线筛选页签 + 同高搜索框 */}
+      <div className="border-border/80 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 md:flex-row md:items-center md:justify-between md:px-4 md:py-0">
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setTab(value as CollectionTab)}
+          className="gap-0"
         >
-          <div className="min-w-0 text-sm">
-            <p>
-              <Trans>读取失败</Trans>
-            </p>
-            <p className="text-muted-foreground text-xs wrap-break-word">
-              {describeError(error)}
-            </p>
+          <TabsList variant="line" className="h-10 w-full md:w-auto">
+            <TabsTrigger value="all" className="gap-1.5 px-2.5 text-xs">
+              <Trans>全部</Trans>
+              <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                {collections.length}
+              </span>
+            </TabsTrigger>
+            <TabsTrigger value="pending" className="gap-1.5 px-2.5 text-xs">
+              <Trans comment="诗词数据管理页中尚未安装的合集筛选标签">
+                可下载
+              </Trans>
+              <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                {pending.length}
+              </span>
+            </TabsTrigger>
+            <TabsTrigger value="installed" className="gap-1.5 px-2.5 text-xs">
+              <Trans>已安装</Trans>
+              <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                {installed.length}
+              </span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <div className="min-w-0 md:w-56 md:py-1.5">
+          <InputGroup className="border-border/80 bg-muted/35 h-8">
+            <InputGroupAddon>
+              <Search aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t`搜索合集`}
+              aria-label={t`搜索合集`}
+              className="text-xs"
+            />
+            {query ? (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  size="icon-xs"
+                  aria-label={t`清空搜索`}
+                  onClick={() => setQuery("")}
+                >
+                  <X />
+                </InputGroupButton>
+              </InputGroupAddon>
+            ) : null}
+          </InputGroup>
+        </div>
+      </div>
+
+      {/* 上下文批量选择条：将本地 tar.gz 导入放回其真正依赖的待选合集语境中。 */}
+      {showBatchBar ? (
+        <div className="border-border/70 bg-canvas/40 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 md:px-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-muted-foreground text-xs tabular-nums">
+              <Trans>已选 {selectedCount} 项</Trans>
+            </span>
+            <span aria-hidden className="bg-border/80 h-3 w-px" />
+            {recommendedPendingCount > 0 ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                disabled={controller.busy}
+                onClick={() => controller.selectRecommended()}
+              >
+                <Trans comment="一键勾选推荐的诗词合集">选推荐</Trans>
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              disabled={controller.busy || visiblePending.length === 0}
+              onClick={() =>
+                controller.selectPendingIds(
+                  visiblePending.map((item) => item.id),
+                )
+              }
+            >
+              <Trans>全选</Trans>
+            </Button>
+            {selectedCount > 0 ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                disabled={controller.busy}
+                onClick={() => controller.clearSelection()}
+              >
+                <Trans>清空</Trans>
+              </Button>
+            ) : null}
           </div>
-          <Button
-            variant="outline"
-            density="adaptive"
-            disabled={loading}
-            onClick={() => void refresh()}
-          >
-            <Trans comment="重新读取诗词合集列表">重试</Trans>
-          </Button>
+
+          {localDataAvailable && onImportLocal ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              disabled={importDisabled}
+              title={
+                selectedCount === 0 ? t`请先选择合集` : t`从本地 tar.gz 导入…`
+              }
+              onClick={onImportLocal}
+            >
+              <FolderInput data-icon="inline-start" aria-hidden />
+              <Trans>从本地 tar.gz 导入…</Trans>
+            </Button>
+          ) : null}
         </div>
       ) : null}
-      {loading ? (
-        <p
-          role="status"
-          className="text-muted-foreground flex items-center gap-2 text-sm"
-        >
-          <LoaderCircle className="size-4 animate-spin" />
-          <Trans>加载中…</Trans>
-        </p>
-      ) : null}
-      <CollectionSection title={<Trans>可下载合集</Trans>}>
-        {pending.map((item) => (
-          <CollectionRow key={item.id} item={item} controller={controller} />
-        ))}
-        {!loading && !error && pending.length === 0 ? (
-          <p className="text-muted-foreground text-xs">
-            <Trans>全部合集均已安装。</Trans>
-          </p>
-        ) : null}
-      </CollectionSection>
-      <CollectionSection title={<Trans>已安装</Trans>}>
-        {installed.map((item) => (
-          <CollectionRow key={item.id} item={item} controller={controller} />
-        ))}
-        {!loading && !error && installed.length === 0 ? (
-          <p className="text-muted-foreground text-xs">
-            <Trans>尚未安装合集</Trans>
-          </p>
-        ) : null}
-      </CollectionSection>
-    </>
+
+      <div
+        className={cn(
+          "flex flex-col",
+          scrollable &&
+            "app-scroll-safe-end min-h-0 flex-1 overflow-y-auto overscroll-y-contain",
+        )}
+      >
+        {error ? (
+          <div className="p-3 md:p-4">
+            <InlineErrorBanner
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  disabled={loading}
+                  onClick={() => void refresh()}
+                >
+                  <Trans comment="重新读取诗词合集列表">重试</Trans>
+                </Button>
+              }
+            >
+              <span className="font-medium">
+                <Trans>读取失败</Trans>
+              </span>
+              <span className="text-muted-foreground mt-0.5 block">
+                {describeError(error, t)}
+              </span>
+            </InlineErrorBanner>
+          </div>
+        ) : loading ? (
+          <div
+            role="status"
+            className="text-muted-foreground flex items-center justify-center gap-2 py-12 text-xs"
+          >
+            <LoaderCircle
+              aria-hidden
+              className="size-3.5 motion-safe:animate-spin"
+            />
+            <Trans>加载中…</Trans>
+          </div>
+        ) : totalVisible === 0 ? (
+          <StateView
+            kind="empty"
+            className="py-12"
+            icon={<BookMarked className="size-4" />}
+            title={
+              normalized ? (
+                <Trans>没有找到作品</Trans>
+              ) : tab === "pending" ? (
+                <Trans>全部合集均已安装。</Trans>
+              ) : (
+                <Trans>尚未安装合集</Trans>
+              )
+            }
+            action={
+              normalized ? (
+                <Button
+                  type="button"
+                  variant="soft"
+                  size="sm"
+                  onClick={() => setQuery("")}
+                >
+                  <Trans>清除筛选</Trans>
+                </Button>
+              ) : tab === "installed" && pending.length > 0 ? (
+                <Button
+                  type="button"
+                  variant="soft"
+                  size="sm"
+                  onClick={() => setTab("pending")}
+                >
+                  <Trans comment="诗词数据管理页中尚未安装的合集筛选标签">
+                    可下载
+                  </Trans>
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          <>
+            {showPendingSection && visiblePending.length > 0 ? (
+              <section aria-label={t`可下载合集`}>
+                {tab === "all" ? (
+                  <div className="border-border/60 bg-canvas/55 text-muted-foreground flex h-7.5 items-center gap-1.5 border-b px-3.5 text-[11px] font-medium md:px-4">
+                    <Trans>可下载合集</Trans>
+                    <span className="font-mono tabular-nums opacity-75">
+                      · {visiblePending.length}
+                    </span>
+                  </div>
+                ) : null}
+                {visiblePending.map((item) => (
+                  <CollectionRow
+                    key={item.id}
+                    item={item}
+                    controller={controller}
+                  />
+                ))}
+              </section>
+            ) : null}
+
+            {showInstalledSection && visibleInstalled.length > 0 ? (
+              <section aria-label={t`已安装`}>
+                {tab === "all" ? (
+                  <div className="border-border/60 bg-canvas/55 text-muted-foreground flex h-7.5 items-center gap-1.5 border-b px-3.5 text-[11px] font-medium md:px-4">
+                    <Trans>已安装</Trans>
+                    <span className="font-mono tabular-nums opacity-75">
+                      · {visibleInstalled.length}
+                    </span>
+                  </div>
+                ) : null}
+                {visibleInstalled.map((item) => (
+                  <CollectionRow
+                    key={item.id}
+                    item={item}
+                    controller={controller}
+                  />
+                ))}
+              </section>
+            ) : null}
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -170,9 +451,8 @@ export function CollectionDownloadButton({
   const desktop = useDesktopLayout();
   return (
     <Button
-      variant={desktop ? "outline" : "ghost"}
+      variant={desktop ? "soft" : "ghost"}
       size={desktop ? "sm" : "icon-sm"}
-      density="adaptive"
       disabled={disabled}
       aria-label={t`下载所选`}
       title={t`下载所选`}
@@ -182,7 +462,7 @@ export function CollectionDownloadButton({
       {desktop ? (
         <>
           <Trans>下载所选</Trans>
-          <span className="tabular-nums" aria-hidden>
+          <span className="font-mono text-xs tabular-nums" aria-hidden>
             {count}
           </span>
         </>

@@ -84,6 +84,18 @@ export function usePoetryCollectionsManage() {
       return next;
     });
 
+  const selectPendingIds = (ids: string[]) =>
+    setSelected(new Set(ids.filter((id) => pending.some((c) => c.id === id))));
+
+  const selectRecommended = () =>
+    selectPendingIds(
+      pending
+        .filter((collection) => collection.tier === "recommended")
+        .map((collection) => collection.id),
+    );
+
+  const clearSelection = () => setSelected(new Set());
+
   const startSync = async () => {
     if (startingRef.current || progress.active || loading || error) return;
     if (selectedPendingIds.length === 0) {
@@ -135,6 +147,9 @@ export function usePoetryCollectionsManage() {
     selected,
     selectedPendingIds,
     toggle,
+    selectPendingIds,
+    selectRecommended,
+    clearSelection,
     starting,
     busy: progress.active || starting,
     pendingDelete,
