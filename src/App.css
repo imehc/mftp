@@ -90,11 +90,17 @@
   &[data-variant="secondary"] {
     --button-surface: var(--secondary);
   }
+  &[data-variant="soft"] {
+    --button-surface: var(--accent-soft);
+  }
   &[data-variant="destructive"] {
     --button-surface: color-mix(in oklch, var(--destructive) 10%, transparent);
   }
   &:is(:hover, [aria-expanded="true"]):not(:disabled) {
     --button-surface: var(--muted);
+  }
+  &[data-variant="soft"]:hover:not(:disabled) {
+    --button-surface: var(--primary);
   }
   &[data-variant="default"]:hover:not(:disabled) {
     --button-surface: color-mix(in oklch, var(--primary) 80%, transparent);
