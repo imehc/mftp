@@ -137,6 +137,7 @@ impl MusicService {
                     player: None,
                     resolver: None,
                     generation: 0,
+                    seek_epoch: 0,
                     pending: false,
                     playing: false,
                     loaded: false,
@@ -263,6 +264,7 @@ struct Worker {
     player: Option<Player>,
     resolver: Option<JoinHandle<()>>,
     generation: u32,
+    seek_epoch: u64,
     pending: bool,
     playing: bool,
     loaded: bool,
@@ -420,11 +422,24 @@ impl Worker {
         if event.generation != self.generation || !self.loaded {
             return;
         }
-        if event.position.is_finite() {
-            state.position = event.position.clamp(0.0, state.duration.max(0.0));
+        // Discard pre-seek progress ticks already buffered in NativeInbox.
+        if cfg!(desktop)
+            && matches!(event.event.as_str(), "playing" | "paused")
+            && event.seek_epoch < self.seek_epoch
+        {
+            return;
         }
+        // Update duration before clamping position so accurate decoder duration
+        // takes effect on the very first event instead of clamping against stale metadata.
         if event.duration.is_finite() && event.duration > 0.0 {
             state.duration = event.duration;
+        }
+        if event.position.is_finite() {
+            state.position = if state.duration > 0.0 {
+                event.position.clamp(0.0, state.duration)
+            } else {
+                event.position.max(0.0)
+            };
         }
         match event.event.as_str() {
             "playing" | "paused" => {
@@ -436,6 +451,10 @@ impl Worker {
                 if !self.playing {
                     if let Some(p) = &mut self.player {
                         let _ = p.control(&MusicAction::Pause);
+                    }
+                } else if event.event == "paused" {
+                    if let Some(p) = &mut self.player {
+                        let _ = p.control(&MusicAction::Play);
                     }
                 }
                 if !self.counted

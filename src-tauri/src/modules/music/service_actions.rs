@@ -155,6 +155,9 @@ impl Worker {
                     if self.loaded {
                         if let Some(p) = &mut self.player {
                             p.control(&MusicAction::Seek(position))?;
+                            if cfg!(desktop) {
+                                self.seek_epoch += 1;
+                            }
                         }
                     }
                     state.position = position;
@@ -198,7 +201,9 @@ impl Worker {
             .iter()
             .find(|e| Some(&e.id) == state.current_id.as_ref())
         {
-            state.duration = entry.track.duration_seconds;
+            if state.duration <= 0.0 {
+                state.duration = entry.track.duration_seconds;
+            }
         }
         Ok(())
     }
@@ -273,6 +278,7 @@ impl Worker {
                 self.operations.clone(),
                 self.diagnostics.clone(),
                 self.activity.clone(),
+                self.assets.repo().paths().covers_dir(),
             )?);
         }
         if let Some(entry) = state
@@ -291,6 +297,7 @@ impl Worker {
         }
         self.playback_lease = Some(self.operations.begin()?);
         if let Some(player) = &mut self.player {
+            self.seek_epoch = 0;
             player.load(
                 self.generation,
                 player_track,

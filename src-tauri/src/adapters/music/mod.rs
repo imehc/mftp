@@ -3,9 +3,15 @@ use serde::Deserialize;
 use std::sync::Arc;
 
 #[cfg(desktop)]
+mod artwork;
+#[cfg(desktop)]
+mod decoder;
+#[cfg(desktop)]
 mod desktop;
 #[cfg(mobile)]
 mod mobile;
+#[cfg(desktop)]
+mod os_controls;
 #[cfg(desktop)]
 mod range_reader;
 
@@ -19,6 +25,8 @@ pub(crate) use mobile::Player;
 pub(crate) struct NativeEvent {
     #[serde(default)]
     pub generation: u32,
+    #[serde(default)]
+    pub seek_epoch: u64,
     pub event: String,
     #[serde(default)]
     pub position: f64,
@@ -34,12 +42,19 @@ impl NativeEvent {
     pub(crate) fn state(generation: u32, event: &str, position: f64, duration: f64) -> Self {
         Self {
             generation,
+            seek_epoch: 0,
             event: event.into(),
             position,
             duration,
             action: None,
             error: None,
         }
+    }
+
+    #[cfg(desktop)]
+    pub(crate) fn with_seek_epoch(mut self, seek_epoch: u64) -> Self {
+        self.seek_epoch = seek_epoch;
+        self
     }
 }
 

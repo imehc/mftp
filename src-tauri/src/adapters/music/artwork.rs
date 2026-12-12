@@ -1,0 +1,137 @@
+use reqwest::header::{HeaderMap, HeaderValue, REFERER, USER_AGENT};
+use sha2::{Digest, Sha256};
+use std::{
+    fs,
+    io::Read,
+    path::{Path, PathBuf},
+    time::Duration,
+};
+use url::Url;
+
+const MAX_COVER_BYTES: usize = 5 * 1024 * 1024;
+const MAX_CACHED_COVERS: usize = 80;
+const BILIBILI_REFERER: &str = "https://www.bilibili.com/";
+const BILIBILI_UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+fn cover_path_for(covers_dir: &Path, artwork_url: &str) -> Option<PathBuf> {
+    let url = Url::parse(artwork_url).ok()?;
+    if url.scheme() != "https" {
+        return None;
+    }
+    let digest = Sha256::digest(artwork_url.as_bytes());
+    let mut hex = String::with_capacity(68);
+    for byte in digest {
+        use std::fmt::Write as _;
+        let _ = write!(&mut hex, "{byte:02x}");
+    }
+    hex.push_str(".jpg");
+    Some(covers_dir.join(hex))
+}
+
+/// Returns the local cached JPEG path for a track cover if already stored.
+pub(super) fn cached_cover(covers_dir: &Path, artwork_url: &str) -> Option<PathBuf> {
+    let path = cover_path_for(covers_dir, artwork_url)?;
+    let meta = fs::metadata(&path).ok()?;
+    (meta.is_file() && meta.len() > 0).then_some(path)
+}
+
+/// Downloads, validates, normalizes to JPEG (so WebP covers work universally on
+/// macOS/Windows/Linux OS media controls), and caches the cover locally.
+pub(super) fn fetch_and_cache_cover(covers_dir: &Path, artwork_url: &str) -> Option<PathBuf> {
+    let target = cover_path_for(covers_dir, artwork_url)?;
+    if let Ok(meta) = fs::metadata(&target) {
+        if meta.is_file() && meta.len() > 0 {
+            return Some(target);
+        }
+    }
+    let mut headers = HeaderMap::new();
+    headers.insert(REFERER, HeaderValue::from_static(BILIBILI_REFERER));
+    headers.insert(USER_AGENT, HeaderValue::from_static(BILIBILI_UA));
+    let client = reqwest::blocking::Client::builder()
+        .default_headers(headers)
+        .timeout(Duration::from_secs(6))
+        .build()
+        .ok()?;
+    let response = client.get(artwork_url).send().ok()?;
+    if !response.status().is_success() {
+        return None;
+    }
+    let mut bytes = Vec::new();
+    response
+        .take((MAX_COVER_BYTES + 1) as u64)
+        .read_to_end(&mut bytes)
+        .ok()?;
+    if bytes.is_empty() || bytes.len() > MAX_COVER_BYTES {
+        return None;
+    }
+    // Decode and re-encode as JPEG via the bundled `image` crate so corrupt
+    // payloads are rejected and WebP covers render cleanly in macOS/Windows SMTC.
+    let img = image::load_from_memory(&bytes).ok()?;
+    let resized = if img.width() > 600 || img.height() > 600 {
+        img.thumbnail(600, 600)
+    } else {
+        img
+    };
+    fs::create_dir_all(covers_dir).ok()?;
+    let tmp = target.with_extension("jpg.tmp");
+    let mut file = fs::File::create(&tmp).ok()?;
+    if resized
+        .to_rgb8()
+        .write_to(&mut file, image::ImageFormat::Jpeg)
+        .is_err()
+    {
+        let _ = fs::remove_file(&tmp);
+        return None;
+    }
+    drop(file);
+    if fs::rename(&tmp, &target).is_err() {
+        let _ = fs::remove_file(&tmp);
+        return None;
+    }
+    prune_old_covers(covers_dir);
+    Some(target)
+}
+
+fn prune_old_covers(covers_dir: &Path) {
+    let Ok(entries) = fs::read_dir(covers_dir) else {
+        return;
+    };
+    let mut files: Vec<(PathBuf, std::time::SystemTime)> = entries
+        .flatten()
+        .filter_map(|entry| {
+            let meta = entry.metadata().ok()?;
+            if !meta.is_file() {
+                return None;
+            }
+            let modified = meta
+                .modified()
+                .unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+            Some((entry.path(), modified))
+        })
+        .collect();
+    if files.len() <= MAX_CACHED_COVERS {
+        return;
+    }
+    files.sort_by_key(|(_, modified)| *modified);
+    let excess = files.len() - MAX_CACHED_COVERS;
+    for (path, _) in files.into_iter().take(excess) {
+        let _ = fs::remove_file(path);
+    }
+}
+
+/// Formats a local cover path to match souvlaki 0.8.3's platform-specific parser:
+/// - macOS / Linux MPRIS require standard percent-encoded `file:///...` URIs
+///   (macOS `NSURL(string:)` fails on spaces like `Application Support`).
+/// - Windows souvlaki strips `"file://"` directly and passes the remainder to
+///   WinRT `StorageFile::GetFileFromPathAsync`, which requires a native path.
+pub(super) fn format_souvlaki_cover_url(path: &Path) -> Option<String> {
+    #[cfg(target_os = "windows")]
+    {
+        let raw = path.to_string_lossy();
+        (!raw.is_empty()).then(|| format!("file://{raw}"))
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        Url::from_file_path(path).ok().map(String::from)
+    }
+}

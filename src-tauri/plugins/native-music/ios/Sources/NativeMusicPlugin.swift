@@ -6,6 +6,7 @@ import Tauri
 private struct Track: Decodable {
     let title: String
     let creator: String
+    let artworkUrl: String
     let durationSeconds: Double
 }
 
@@ -46,6 +47,8 @@ final class NativeMusicPlugin: Plugin {
     private var remotes: [(MPRemoteCommand, Any)] = []
     private var timer: Any?
     private var transitionTask: UIBackgroundTaskIdentifier = .invalid
+    private var artwork: MPMediaItemArtwork?
+    private var artworkTask: URLSessionDataTask?
 
     @objc public func load(_ invoke: Invoke) throws {
         let args = try invoke.parseArgs(Load.self)
@@ -139,7 +142,33 @@ final class NativeMusicPlugin: Plugin {
             self.action("pause")
         })
         player.replaceCurrentItem(with: item)
+        loadArtwork(attempt: attempt)
         updateNowPlaying()
+    }
+
+    private func loadArtwork(attempt: UInt32) {
+        artworkTask?.cancel()
+        artworkTask = nil
+        artwork = nil
+        guard let raw = track?.artworkUrl, !raw.isEmpty,
+              let url = URL(string: raw), url.scheme == "https" else { return }
+        var request = URLRequest(url: url, timeoutInterval: 8)
+        request.setValue("https://www.bilibili.com/", forHTTPHeaderField: "Referer")
+        request.setValue("Mozilla/5.0 Chrome/131.0.0.0 Safari/537.36", forHTTPHeaderField: "User-Agent")
+        let task = URLSession.shared.dataTask(with: request) { [weak self] data, response, _ in
+            guard let data = data,
+                  let http = response as? HTTPURLResponse,
+                  (200...299).contains(http.statusCode),
+                  let image = UIImage(data: data) else { return }
+            let itemArtwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            DispatchQueue.main.async {
+                guard let self = self, self.revision == attempt else { return }
+                self.artwork = itemArtwork
+                self.updateNowPlaying()
+            }
+        }
+        artworkTask = task
+        task.resume()
     }
 
     @objc public func control(_ invoke: Invoke) throws {
@@ -223,16 +252,25 @@ final class NativeMusicPlugin: Plugin {
     private func updateNowPlaying() {
         guard let track = track else { return }
         let position = player.currentTime().seconds
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
-            MPMediaItemPropertyTitle: track.title, MPMediaItemPropertyArtist: track.creator,
-            MPMediaItemPropertyPlaybackDuration: track.durationSeconds,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: position.isFinite ? position : 0,
+        let duration = player.currentItem?.duration.seconds ?? 0
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: track.title,
+            MPMediaItemPropertyArtist: track.creator,
+            MPMediaItemPropertyPlaybackDuration: duration.isFinite && duration > 0 ? duration : track.durationSeconds,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: position.isFinite ? max(0, position) : 0,
             MPNowPlayingInfoPropertyPlaybackRate: player.rate
         ]
+        if let artwork = artwork {
+            info[MPMediaItemPropertyArtwork] = artwork
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
     private func stop() {
         revision &+= 1
+        artworkTask?.cancel()
+        artworkTask = nil
+        artwork = nil
         expectedPlaying = false
         observations.removeAll()
         notifications.forEach { NotificationCenter.default.removeObserver($0) }

@@ -17,6 +17,7 @@ import app.tauri.plugin.Plugin
 class MusicTrack {
     var title = ""
     var creator = ""
+    var artworkUrl = ""
     var durationSeconds = 0.0
 }
 

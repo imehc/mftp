@@ -38,6 +38,10 @@ impl MusicAssetPaths {
         self.music_dir().join("tmp")
     }
 
+    pub(crate) fn covers_dir(&self) -> PathBuf {
+        self.music_dir().join("covers")
+    }
+
     pub(crate) fn ensure_downloads_dir(&self) -> AppResult<PathBuf> {
         let dir = self.downloads_dir();
         fs::create_dir_all(&dir)?;
@@ -136,6 +140,10 @@ impl MusicAssetPaths {
                     Err(err) => return Err(err.into()),
                 }
             }
+        }
+        let covers = self.covers_dir();
+        if covers.try_exists()? {
+            let _ = fs::remove_dir_all(&covers);
         }
         Ok(removed)
     }

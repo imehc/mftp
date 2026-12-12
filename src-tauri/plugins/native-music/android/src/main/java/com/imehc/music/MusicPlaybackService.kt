@@ -13,15 +13,19 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import app.tauri.plugin.Channel
 import app.tauri.plugin.JSObject
+import com.google.common.util.concurrent.MoreExecutors
 import java.io.File
+import java.util.concurrent.Executors
 
 @androidx.media3.common.util.UnstableApi
 class MusicPlaybackService : MediaSessionService() {
@@ -37,6 +41,7 @@ class MusicPlaybackService : MediaSessionService() {
     private var mirror = 0
     private var title = ""
     private var creator = ""
+    private var artworkUrl = ""
     private var expectedDuration = 0.0
     private val main = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
@@ -80,7 +85,15 @@ class MusicPlaybackService : MediaSessionService() {
             override fun pause() { action("pause") }
             override fun stop() { action("stop") }
         }
-        session = MediaSession.Builder(this, forwarding).build()
+        val bitmapLoader = CacheBitmapLoader(
+            DataSourceBitmapLoader(
+                MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor()),
+                dataSource,
+            ),
+        )
+        session = MediaSession.Builder(this, forwarding)
+            .setBitmapLoader(bitmapLoader)
+            .build()
         main.post(ticker)
     }
 
@@ -105,6 +118,7 @@ class MusicPlaybackService : MediaSessionService() {
         mirror = 0
         title = args.track.title
         creator = args.track.creator
+        artworkUrl = args.track.artworkUrl
         expectedDuration = args.track.durationSeconds
         player?.volume = args.volume
         player?.playWhenReady = args.playing
@@ -141,10 +155,16 @@ class MusicPlaybackService : MediaSessionService() {
         }
         playbackListener = listener
         native.addListener(listener)
+        val metadataBuilder = MediaMetadata.Builder()
+            .setTitle(title)
+            .setArtist(creator)
+        if (artworkUrl.startsWith("https://")) {
+            metadataBuilder.setArtworkUri(Uri.parse(artworkUrl))
+        }
         val item = MediaItem.Builder().setUri(mirrors[mirror])
             .setMediaId("$loadedGeneration:$attempt")
             .setMimeType("audio/mp4")
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(creator).build()).build()
+            .setMediaMetadata(metadataBuilder.build()).build()
         player?.setMediaItem(item, position)
         player?.prepare()
     }

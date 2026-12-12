@@ -32,6 +32,7 @@ impl Player {
         _: Arc<Operations>,
         _: Arc<Diagnostics>,
         _: Arc<dyn ActivitySink>,
+        _: std::path::PathBuf,
     ) -> AppResult<Self> {
         let events = Channel::new(move |body| {
             if let InvokeResponseBody::Json(json) = body {
