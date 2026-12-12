@@ -298,6 +298,7 @@ impl Worker {
         self.playback_lease = Some(self.operations.begin()?);
         if let Some(player) = &mut self.player {
             self.seek_epoch = 0;
+            player.set_capabilities(queue_capabilities(state));
             player.load(
                 self.generation,
                 player_track,
@@ -309,6 +310,12 @@ impl Worker {
         }
         self.loaded = true;
         Ok(())
+    }
+
+    pub(super) fn sync_capabilities(&mut self, state: &MusicSnapshot) {
+        if let Some(player) = &mut self.player {
+            player.set_capabilities(queue_capabilities(state));
+        }
     }
 
     pub(super) fn release_local(&mut self, download_keys: Option<&[String]>) {
@@ -354,6 +361,20 @@ fn current_index(state: &MusicSnapshot) -> Option<usize> {
         .queue
         .iter()
         .position(|e| Some(&e.id) == state.current_id.as_ref())
+}
+
+pub(crate) fn queue_capabilities(state: &MusicSnapshot) -> QueueCapabilities {
+    let queue_count = state.queue.len() as u32;
+    let queue_index = current_index(state).unwrap_or(0) as u32;
+    // Previous either restarts the current track (>3s) or jumps to the previous/first track.
+    let can_previous = state.current_id.is_some() && !state.queue.is_empty();
+    let can_next = next_index(state, false, false).is_some();
+    QueueCapabilities {
+        can_previous,
+        can_next,
+        queue_index,
+        queue_count,
+    }
 }
 
 pub(crate) fn next_index(state: &MusicSnapshot, previous: bool, automatic: bool) -> Option<usize> {

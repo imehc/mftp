@@ -30,6 +30,7 @@ pub(crate) fn run() -> AppResult<()> {
     #[cfg(desktop)]
     let app = app.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
         if let Some(window) = app.get_webview_window("main") {
+            let _ = window.unminimize();
             let _ = window.show();
             let _ = window.set_focus();
         }

@@ -1,9 +1,10 @@
 use super::{
     artwork::{cached_cover, fetch_and_cache_cover},
+    audio_source::{AudioSource, PcmChunk},
     decoder::{AudioDecoder, SeekOutcome},
-    os_controls,
+    os_controls::OsControls,
     range_reader::RangeReader,
-    Listener, NativeEvent,
+    Listener, NativeEvent, QueueCapabilities,
 };
 use crate::{
     core::{
@@ -15,10 +16,10 @@ use crate::{
     modules::music::model::*,
 };
 use parking_lot::Mutex;
-use rodio::{OutputStream, OutputStreamBuilder, Sink, Source};
+use rodio::{OutputStream, OutputStreamBuilder, Sink};
 use std::{
     fs::File,
-    io::{self, BufReader, Read, Seek, SeekFrom},
+    io::BufReader,
     path::PathBuf,
     sync::{
         atomic::{AtomicU32, AtomicU64, Ordering},
@@ -28,56 +29,12 @@ use std::{
     thread::JoinHandle,
     time::{Duration, Instant},
 };
-use symphonia::core::io::MediaSource;
-
-enum AudioSource {
-    Remote(RangeReader),
-    Local {
-        reader: BufReader<File>,
-        length: u64,
-    },
-}
-
-impl AudioSource {
-    fn length(&self) -> u64 {
-        match self {
-            Self::Remote(reader) => reader.length(),
-            Self::Local { length, .. } => *length,
-        }
-    }
-}
-
-impl Read for AudioSource {
-    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        match self {
-            Self::Remote(reader) => reader.read(buf),
-            Self::Local { reader, .. } => reader.read(buf),
-        }
-    }
-}
-
-impl Seek for AudioSource {
-    fn seek(&mut self, pos: SeekFrom) -> io::Result<u64> {
-        match self {
-            Self::Remote(reader) => reader.seek(pos),
-            Self::Local { reader, .. } => reader.seek(pos),
-        }
-    }
-}
-
-impl MediaSource for AudioSource {
-    fn is_seekable(&self) -> bool {
-        true
-    }
-
-    fn byte_len(&self) -> Option<u64> {
-        Some(self.length())
-    }
-}
 
 enum Command {
     Load(u32, Box<MusicTrack>, MusicStream, f64, f32, bool),
     Seek(u64, f64),
+    PlaybackSync(bool),
+    Capabilities(QueueCapabilities),
     ArtworkReady(u32, PathBuf),
     Stop,
     Quit,
@@ -115,10 +72,8 @@ impl Player {
                 .map(|h| h.0 as usize)
         };
         #[cfg(not(windows))]
-        let hwnd: Option<usize> = {
-            let _ = app;
-            None
-        };
+        let hwnd: Option<usize> = None;
+        let app_handle = app.clone();
         let worker = std::thread::Builder::new()
             .name("music-decoder".into())
             .spawn(move || {
@@ -133,6 +88,7 @@ impl Player {
                     diagnostics,
                     activity,
                     covers_dir,
+                    app_handle,
                     hwnd,
                 );
             })?;
@@ -187,8 +143,14 @@ impl Player {
             _ => {
                 if let Some(sink) = self.sink.lock().as_ref() {
                     match action {
-                        MusicAction::Play => sink.play(),
-                        MusicAction::Pause => sink.pause(),
+                        MusicAction::Play => {
+                            sink.play();
+                            let _ = self.tx.try_send(Command::PlaybackSync(true));
+                        }
+                        MusicAction::Pause => {
+                            sink.pause();
+                            let _ = self.tx.try_send(Command::PlaybackSync(false));
+                        }
                         MusicAction::Volume(v) => sink.set_volume(*v),
                         _ => {}
                     }
@@ -196,6 +158,10 @@ impl Player {
             }
         }
         Ok(())
+    }
+
+    pub(crate) fn set_capabilities(&mut self, caps: QueueCapabilities) {
+        let _ = self.tx.try_send(Command::Capabilities(caps));
     }
 
     fn send(&self, command: Command) -> AppResult<()> {
@@ -249,42 +215,6 @@ impl Active {
     }
 }
 
-// Audio callbacks only pull PCM already decoded on this worker. The bound is
-// eight quarter-second chunks, plus one 256 KiB compressed HTTP range.
-struct PcmChunk {
-    samples: std::vec::IntoIter<f32>,
-    channels: u16,
-    rate: u32,
-    consumed: Arc<AtomicU64>,
-}
-
-impl Iterator for PcmChunk {
-    type Item = f32;
-    fn next(&mut self) -> Option<f32> {
-        let value = self.samples.next()?;
-        self.consumed.fetch_add(1, Ordering::Relaxed);
-        Some(value)
-    }
-    fn size_hint(&self) -> (usize, Option<usize>) {
-        self.samples.size_hint()
-    }
-}
-
-impl Source for PcmChunk {
-    fn current_span_len(&self) -> Option<usize> {
-        Some(self.samples.len())
-    }
-    fn channels(&self) -> u16 {
-        self.channels
-    }
-    fn sample_rate(&self) -> u32 {
-        self.rate
-    }
-    fn total_duration(&self) -> Option<Duration> {
-        None
-    }
-}
-
 #[allow(clippy::too_many_arguments)]
 fn run(
     rx: Receiver<Command>,
@@ -297,9 +227,10 @@ fn run(
     diagnostics: Arc<Diagnostics>,
     activity: Arc<dyn ActivitySink>,
     covers_dir: PathBuf,
+    app: tauri::AppHandle,
     hwnd: Option<usize>,
 ) {
-    let mut controls = os_controls::attach_controls(listener.clone(), hwnd);
+    let mut controls = OsControls::attach(listener.clone(), app, hwnd);
     let mut active: Option<Active> = None;
     let mut notified = Instant::now();
     loop {
@@ -314,7 +245,17 @@ fn run(
                 active = None;
                 *output.lock() = None;
                 if let Some(c) = &mut controls {
-                    let _ = c.set_playback(souvlaki::MediaPlayback::Stopped);
+                    c.set_stopped();
+                }
+            }
+            Some(Command::Capabilities(caps)) => {
+                if let Some(c) = &mut controls {
+                    c.set_capabilities(caps);
+                }
+            }
+            Some(Command::PlaybackSync(playing)) => {
+                if let (Some(c), Some(value)) = (&mut controls, &active) {
+                    c.set_playback(playing, value.position());
                 }
             }
             Some(Command::ArtworkReady(generation, path)) => {
@@ -322,14 +263,15 @@ fn run(
                     if value.generation == generation
                         && current.load(Ordering::Acquire) == generation
                     {
-                        os_controls::set_metadata(
-                            &mut controls,
-                            &value.track,
-                            value.duration,
-                            !value.sink.is_paused(),
-                            value.position(),
-                            Some(&path),
-                        );
+                        if let Some(c) = &mut controls {
+                            c.set_metadata(
+                                &value.track,
+                                value.duration,
+                                !value.sink.is_paused(),
+                                value.position(),
+                                Some(&path),
+                            );
+                        }
                     }
                 }
             }
@@ -410,14 +352,15 @@ fn run(
                 match result {
                     Ok(value) => {
                         let cached = cached_cover(&covers_dir, &value.track.artwork_url);
-                        os_controls::set_metadata(
-                            &mut controls,
-                            &value.track,
-                            value.duration,
-                            playing,
-                            value.base,
-                            cached.as_deref(),
-                        );
+                        if let Some(c) = &mut controls {
+                            c.set_metadata(
+                                &value.track,
+                                value.duration,
+                                playing,
+                                value.base,
+                                cached.as_deref(),
+                            );
+                        }
                         if cached.is_none() && !value.track.artwork_url.is_empty() {
                             let url = value.track.artwork_url.clone();
                             let dir = covers_dir.clone();
@@ -488,7 +431,9 @@ fn run(
                                 )
                                 .with_seek_epoch(epoch),
                             );
-                            os_controls::set_playback(&mut controls, playing, landed);
+                            if let Some(c) = &mut controls {
+                                c.set_playback(playing, landed);
+                            }
                             notified = Instant::now();
                         }
                         Ok(SeekOutcome::EndOfStream) => {
@@ -571,7 +516,6 @@ fn run(
                     )
                     .with_seek_epoch(value.seek_epoch),
                 );
-                os_controls::set_playback(&mut controls, playing, position);
             }
             notified = Instant::now();
         }

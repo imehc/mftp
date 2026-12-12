@@ -31,6 +31,13 @@ private struct Control: Decodable {
     let action: Action
 }
 
+private struct Capabilities: Decodable {
+    let canPrevious: Bool
+    let canNext: Bool
+    let queueIndex: UInt32
+    let queueCount: UInt32
+}
+
 /// The retained AVPlayer and Rust channel outlive the WebView's JS execution.
 final class NativeMusicPlugin: Plugin {
     private let player = AVPlayer()
@@ -49,6 +56,10 @@ final class NativeMusicPlugin: Plugin {
     private var transitionTask: UIBackgroundTaskIdentifier = .invalid
     private var artwork: MPMediaItemArtwork?
     private var artworkTask: URLSessionDataTask?
+    private var canPrevious = true
+    private var canNext = true
+    private var queueIndex: UInt32 = 0
+    private var queueCount: UInt32 = 0
 
     @objc public func load(_ invoke: Invoke) throws {
         let args = try invoke.parseArgs(Load.self)
@@ -209,9 +220,35 @@ final class NativeMusicPlugin: Plugin {
         events?.send(data.mapValues { Optional($0) })
     }
 
-    private func installControls() {
-        guard remotes.isEmpty else { return }
+    @objc public func capabilities(_ invoke: Invoke) throws {
+        let args = try invoke.parseArgs(Capabilities.self)
+        DispatchQueue.main.async { [self] in
+            canPrevious = args.canPrevious
+            canNext = args.canNext
+            queueIndex = args.queueIndex
+            queueCount = args.queueCount
+            applyCommandCapabilities()
+            updateNowPlaying()
+            invoke.resolve()
+        }
+    }
+
+    private func applyCommandCapabilities() {
         let center = MPRemoteCommandCenter.shared()
+        center.skipBackwardCommand.isEnabled = false
+        center.skipForwardCommand.isEnabled = false
+        center.previousTrackCommand.isEnabled = canPrevious
+        center.nextTrackCommand.isEnabled = canNext
+    }
+
+    private func installControls() {
+        guard remotes.isEmpty else {
+            applyCommandCapabilities()
+            return
+        }
+        let center = MPRemoteCommandCenter.shared()
+        center.skipBackwardCommand.isEnabled = false
+        center.skipForwardCommand.isEnabled = false
         for (command, type) in [(center.playCommand, "play"), (center.pauseCommand, "pause"),
                                 (center.nextTrackCommand, "next"), (center.previousTrackCommand, "previous"),
                                 (center.stopCommand, "stop")] {
@@ -222,6 +259,7 @@ final class NativeMusicPlugin: Plugin {
             }
             remotes.append((command, target))
         }
+        applyCommandCapabilities()
         let seek = center.changePlaybackPositionCommand
         seek.isEnabled = true
         let target = seek.addTarget { [weak self] event in
@@ -258,8 +296,13 @@ final class NativeMusicPlugin: Plugin {
             MPMediaItemPropertyArtist: track.creator,
             MPMediaItemPropertyPlaybackDuration: duration.isFinite && duration > 0 ? duration : track.durationSeconds,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: position.isFinite ? max(0, position) : 0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
             MPNowPlayingInfoPropertyPlaybackRate: player.rate
         ]
+        if queueCount > 0 {
+            info[MPNowPlayingInfoPropertyPlaybackQueueCount] = Int(queueCount)
+            info[MPNowPlayingInfoPropertyPlaybackQueueIndex] = Int(queueIndex)
+        }
         if let artwork = artwork {
             info[MPMediaItemPropertyArtwork] = artwork
         }

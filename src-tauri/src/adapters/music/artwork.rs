@@ -124,6 +124,7 @@ fn prune_old_covers(covers_dir: &Path) {
 ///   (macOS `NSURL(string:)` fails on spaces like `Application Support`).
 /// - Windows souvlaki strips `"file://"` directly and passes the remainder to
 ///   WinRT `StorageFile::GetFileFromPathAsync`, which requires a native path.
+#[cfg_attr(target_os = "macos", allow(dead_code))]
 pub(super) fn format_souvlaki_cover_url(path: &Path) -> Option<String> {
     #[cfg(target_os = "windows")]
     {

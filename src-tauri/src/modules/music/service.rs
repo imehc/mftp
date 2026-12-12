@@ -9,7 +9,7 @@ use super::{
 use crate::{
     adapters::{
         activity_log::StorageActivityLog,
-        music::{Listener, NativeEvent, Player},
+        music::{Listener, NativeEvent, Player, QueueCapabilities},
     },
     core::{
         diagnostics::Diagnostics,
@@ -302,6 +302,7 @@ impl Worker {
                         let mut state = self.state.lock().clone();
                         let result = self.work(work, &mut state);
                         if result.is_ok() {
+                            self.sync_capabilities(&state);
                             self.publish(state.clone());
                             if let Err(error) = self.repository.save(&state) {
                                 state.error = Some(error);
@@ -414,7 +415,10 @@ impl Worker {
                 MusicAction::Play
             });
             match self.work(Work::Action(action), &mut state) {
-                Ok(()) => self.publish(state),
+                Ok(()) => {
+                    self.sync_capabilities(&state);
+                    self.publish(state);
+                }
                 Err(error) => self.fail(error),
             }
             return;

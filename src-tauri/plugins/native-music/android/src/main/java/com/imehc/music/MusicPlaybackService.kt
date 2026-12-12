@@ -1,5 +1,6 @@
 package com.imehc.music
 
+import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.os.Binder
@@ -43,6 +44,8 @@ class MusicPlaybackService : MediaSessionService() {
     private var creator = ""
     private var artworkUrl = ""
     private var expectedDuration = 0.0
+    private var canPrevious = true
+    private var canNext = true
     private val main = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() { emitState(); main.postDelayed(this, 500) }
@@ -53,9 +56,22 @@ class MusicPlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
-    private fun action(type: String) {
+    private fun action(type: String, value: Double? = null) {
+        val payload = JSObject().put("type", type)
+        if (value != null) payload.put("value", value)
         events?.send(JSObject().put("event", "action").put("generation", generation)
-            .put("action", JSObject().put("type", type)))
+            .put("action", payload))
+    }
+
+    private fun launchPendingIntent(): PendingIntent? {
+        val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return null
+        launch.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        return PendingIntent.getActivity(
+            this,
+            0,
+            launch,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     private fun preparePlayer() {
@@ -73,14 +89,34 @@ class MusicPlaybackService : MediaSessionService() {
         native.setWakeMode(C.WAKE_MODE_LOCAL)
         player = native
         val forwarding = object : ForwardingPlayer(native) {
-            override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon()
-                .add(Player.COMMAND_SEEK_TO_NEXT).add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
-                .add(Player.COMMAND_SEEK_TO_PREVIOUS).add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM).build()
+            override fun getAvailableCommands(): Player.Commands {
+                val builder = super.getAvailableCommands().buildUpon()
+                    .add(Player.COMMAND_PLAY_PAUSE)
+                    .add(Player.COMMAND_STOP)
+                    .add(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
+                if (canNext) {
+                    builder.add(Player.COMMAND_SEEK_TO_NEXT).add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                } else {
+                    builder.remove(Player.COMMAND_SEEK_TO_NEXT).remove(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                }
+                if (canPrevious) {
+                    builder.add(Player.COMMAND_SEEK_TO_PREVIOUS).add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                } else {
+                    builder.remove(Player.COMMAND_SEEK_TO_PREVIOUS).remove(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                }
+                return builder.build()
+            }
             override fun isCommandAvailable(command: Int): Boolean = availableCommands.contains(command)
+            override fun hasNextMediaItem(): Boolean = canNext
+            override fun hasPreviousMediaItem(): Boolean = canPrevious
             override fun seekToNext() { action("next") }
             override fun seekToNextMediaItem() { action("next") }
             override fun seekToPrevious() { action("previous") }
             override fun seekToPreviousMediaItem() { action("previous") }
+            override fun seekTo(positionMs: Long) {
+                super.seekTo(positionMs)
+                action("seek", positionMs.coerceAtLeast(0L) / 1000.0)
+            }
             override fun play() { action("play") }
             override fun pause() { action("pause") }
             override fun stop() { action("stop") }
@@ -91,10 +127,16 @@ class MusicPlaybackService : MediaSessionService() {
                 dataSource,
             ),
         )
-        session = MediaSession.Builder(this, forwarding)
+        val sessionBuilder = MediaSession.Builder(this, forwarding)
             .setBitmapLoader(bitmapLoader)
-            .build()
+        launchPendingIntent()?.let { sessionBuilder.setSessionActivity(it) }
+        session = sessionBuilder.build()
         main.post(ticker)
+    }
+
+    fun setCapabilities(args: CapabilitiesArgs) {
+        canPrevious = args.canPrevious
+        canNext = args.canNext
     }
 
     private fun safeLocalUri(rawPath: String?): String? {

@@ -1,9 +1,20 @@
 use crate::{error::AppError, modules::music::model::*};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::sync::Arc;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct QueueCapabilities {
+    pub can_previous: bool,
+    pub can_next: bool,
+    pub queue_index: u32,
+    pub queue_count: u32,
+}
 
 #[cfg(desktop)]
 mod artwork;
+#[cfg(desktop)]
+mod audio_source;
 #[cfg(desktop)]
 mod decoder;
 #[cfg(desktop)]
