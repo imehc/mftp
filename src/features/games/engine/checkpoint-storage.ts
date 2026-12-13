@@ -4,6 +4,22 @@ export interface CheckpointStorage {
   remove(gameId: string): Promise<void>;
 }
 
+/** 轻量存档摘要：仅用于大厅与恢复弹窗展示，不持有棋盘权威状态或渲染器依赖。 */
+export interface CheckpointSummary {
+  gameId: string;
+  savedAt: number | null;
+  modeKind?: "ai" | "hotseat" | "online" | "practice";
+  difficulty?: "easy" | "medium" | "hard";
+  discipline?: "eight-ball" | "nine-ball" | "snooker";
+  variant?: "open" | "hidden" | "flip";
+  boardSize?: number;
+  reds?: number;
+  order?: number;
+  size?: number;
+  moveCount: number;
+  elapsedMs?: number;
+}
+
 const DATABASE = "mftp-game-checkpoints";
 const TABLE = "sessions";
 let pending: Promise<unknown> = Promise.resolve();
@@ -72,4 +88,110 @@ export const checkpointStorage: CheckpointStorage = {
 
 export async function clearGameCheckpoints(): Promise<void> {
   await transaction("readwrite", (table) => table.clear());
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function finiteNumber(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
+}
+
+/** 将原始存档对象安全投影为只读展示摘要；已完成或损坏记录返回 null。 */
+export function summarizeCheckpoint(raw: unknown): CheckpointSummary | null {
+  const record = asRecord(raw);
+  if (!record || typeof record.gameId !== "string") return null;
+  const gameId = record.gameId;
+
+  if (gameId === "magic-cube") {
+    if (record.completed === true) return null;
+    const base = asRecord(record.base);
+    const order = finiteNumber(base?.order);
+    const cursor = finiteNumber(record.cursor) ?? 0;
+    const offset = finiteNumber(record.offset) ?? 0;
+    const moveCount = Math.max(0, offset + cursor);
+    if (!record.started && !record.challenge && moveCount === 0) return null;
+    return {
+      gameId,
+      savedAt: finiteNumber(record.savedAt) ?? null,
+      order,
+      moveCount,
+      elapsedMs: finiteNumber(record.elapsedMs),
+    };
+  }
+
+  if (gameId === "sliding-puzzle") {
+    if (record.completed === true || record.started !== true) return null;
+    const base = asRecord(record.base);
+    const size = finiteNumber(base?.size);
+    const cursor = finiteNumber(record.cursor) ?? 0;
+    const offset = finiteNumber(record.offset) ?? 0;
+    return {
+      gameId,
+      savedAt: finiteNumber(record.savedAt) ?? null,
+      size,
+      moveCount: Math.max(0, offset + cursor),
+      elapsedMs: finiteNumber(record.elapsedMs),
+    };
+  }
+
+  const mode = asRecord(record.mode);
+  const history = Array.isArray(record.history) ? record.history : null;
+  if (!mode || !history || history.length === 0) return null;
+  const modeKind =
+    mode.kind === "ai" ||
+    mode.kind === "hotseat" ||
+    mode.kind === "online" ||
+    mode.kind === "practice"
+      ? mode.kind
+      : undefined;
+  const difficulty =
+    mode.difficulty === "easy" ||
+    mode.difficulty === "medium" ||
+    mode.difficulty === "hard"
+      ? mode.difficulty
+      : undefined;
+  const discipline =
+    mode.discipline === "eight-ball" ||
+    mode.discipline === "nine-ball" ||
+    mode.discipline === "snooker"
+      ? mode.discipline
+      : undefined;
+  const variant =
+    mode.variant === "open" ||
+    mode.variant === "hidden" ||
+    mode.variant === "flip"
+      ? mode.variant
+      : undefined;
+
+  return {
+    gameId,
+    savedAt: finiteNumber(record.savedAt) ?? null,
+    modeKind,
+    difficulty,
+    discipline,
+    variant,
+    boardSize: finiteNumber(mode.boardSize),
+    reds: finiteNumber(mode.reds),
+    moveCount: Math.max(0, history.length - 1),
+  };
+}
+
+/** 扫描本地未完成游戏存档摘要（按保存时间倒序）；IndexedDB 不可用时安全返回空数组。 */
+export async function listCheckpointSummaries(): Promise<CheckpointSummary[]> {
+  if (typeof indexedDB === "undefined") return [];
+  try {
+    const entries = await transaction("readonly", (table) => table.getAll());
+    return entries
+      .map(summarizeCheckpoint)
+      .filter((item): item is CheckpointSummary => item !== null)
+      .sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
+  } catch {
+    return [];
+  }
 }

@@ -5,7 +5,6 @@ import {
   Activity,
   ArrowUpRight,
   ChevronRight,
-  History,
   Search,
   SlidersHorizontal,
   TerminalSquare,
@@ -17,6 +16,7 @@ import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { StateView } from "~/components/workbench";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
+import GamesHubPage from "~/features/games/hub/GamesHubPage";
 import { type ModuleDomain, moduleMetadata } from "~/lib/module-metadata";
 import { isMacosPlatform } from "~/lib/platform";
 import { useSessionsStore } from "~/store/sessions";
@@ -121,25 +121,14 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
       )
     : [];
 
+  if (selected === "games") return <GamesHubPage />;
+
   return (
     <main
       data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
-      <ToolPageHeader
-        showHome={false}
-        title={homeCategoryLabels[selected]}
-        trailing={
-          selected === "games" ? (
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/games/history">
-                <History />
-                <Trans>游戏历史</Trans>
-              </Link>
-            </Button>
-          ) : undefined
-        }
-      />
+      <ToolPageHeader showHome={false} title={homeCategoryLabels[selected]} />
       <AppPageContent bottomInset="scroll">
         <div className="flex flex-col gap-5">
           {isToolsHub ? (
