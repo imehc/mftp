@@ -153,7 +153,7 @@ function SlidingPuzzleGameContent() {
                         }
                       }}
                       className={cn(
-                        "focus-visible:ring-ring flex min-h-8 cursor-pointer items-center justify-center rounded-md border px-2 text-xs tabular-nums transition-colors outline-none focus-visible:ring-2",
+                        "focus-visible:ring-ring flex min-h-8 cursor-pointer items-center justify-center rounded-md border px-2 text-xs tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
                         active
                           ? "border-primary/35 bg-accent-soft text-primary font-medium"
                           : "border-border/75 bg-muted/35 text-muted-foreground hover:text-foreground",
@@ -211,7 +211,7 @@ function SlidingPuzzleGameContent() {
                     if (!active) request({ kind: "new", size: value });
                   }}
                   className={cn(
-                    "focus-visible:ring-ring cursor-pointer rounded-sm px-2 py-0.5 text-[11px] tabular-nums transition-colors outline-none focus-visible:ring-2",
+                    "focus-visible:ring-ring cursor-pointer rounded-sm px-2 py-0.5 text-[11px] tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
                     active
                       ? "bg-background text-foreground font-medium shadow-2xs"
                       : "text-muted-foreground hover:text-foreground",

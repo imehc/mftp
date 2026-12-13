@@ -62,7 +62,7 @@ export function PromotionDialog({
                 key={piece}
                 type="button"
                 onClick={() => onChoose(piece)}
-                className="border-border/80 bg-card/70 hover:border-primary/40 hover:bg-accent-soft/60 focus-visible:ring-ring flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border p-3 transition-colors outline-none focus-visible:ring-2"
+                className="border-border/80 bg-card/70 hover:border-primary/40 hover:bg-accent-soft/60 focus-visible:ring-ring flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border p-3 transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none"
               >
                 <span aria-hidden className="text-2xl leading-none">
                   {PROMOTION_SYMBOLS[piece]}

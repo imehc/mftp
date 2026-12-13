@@ -234,7 +234,7 @@ function FilterChip({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        "focus-visible:ring-ring inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors outline-none focus-visible:ring-2",
+        "focus-visible:ring-ring inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
         active
           ? "border-primary/35 bg-accent-soft text-primary font-medium"
           : muted

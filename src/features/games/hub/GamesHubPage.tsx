@@ -133,7 +133,7 @@ export default function GamesHubPage() {
                       <Link
                         key={item.gameId}
                         {...entry.link}
-                        className="group hover:bg-accent/55 focus-visible:ring-ring -mx-2 flex min-h-12 min-w-0 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors outline-none focus-visible:ring-2"
+                        className="group hover:bg-accent/55 focus-visible:ring-ring -mx-2 flex min-h-12 min-w-0 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none"
                       >
                         <span className="bg-accent-soft text-primary flex size-8 shrink-0 items-center justify-center rounded-lg">
                           <Icon aria-hidden className="size-4" />
@@ -263,10 +263,10 @@ function GameEntryGrid({
           <Link
             key={entry.id}
             {...entry.link}
-            className="group border-border/80 bg-card/70 hover:border-border hover:bg-accent/55 focus-visible:ring-ring flex min-w-0 flex-col gap-2.5 rounded-xl border p-3.5 transition-colors outline-none focus-visible:ring-2"
+            className="group border-border/80 bg-card/70 hover:border-border hover:bg-accent/55 focus-visible:ring-ring flex min-w-0 flex-col gap-2.5 rounded-xl border p-3.5 transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none"
           >
             <div className="flex min-w-0 items-start gap-3">
-              <span className="bg-muted/65 text-muted-foreground group-hover:bg-accent-soft group-hover:text-primary flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors">
+              <span className="bg-muted/65 text-muted-foreground group-hover:bg-accent-soft group-hover:text-primary flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors motion-reduce:transition-none">
                 <Icon aria-hidden className="size-4.5" />
               </span>
               <span className="min-w-0 flex-1">
@@ -292,7 +292,7 @@ function GameEntryGrid({
               </span>
               <ChevronRight
                 aria-hidden
-                className="text-muted-foreground/50 group-hover:text-muted-foreground mt-0.5 size-4 shrink-0 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 pointer-coarse:opacity-100"
+                className="text-muted-foreground/50 group-hover:text-muted-foreground mt-0.5 size-4 shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 pointer-coarse:opacity-100"
               />
             </div>
 

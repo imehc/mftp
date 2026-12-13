@@ -50,7 +50,7 @@ export function PuzzleHistorySheet({
         side={desktop ? "right" : "bottom"}
         className={cn(
           "gap-0 p-0",
-          desktop ? "w-full sm:max-w-md" : "max-h-[85dvh] rounded-t-2xl",
+          desktop ? "w-full md:max-w-md" : "max-h-[85dvh] rounded-t-2xl",
         )}
       >
         <SheetHeader className="border-border/80 border-b pr-12">

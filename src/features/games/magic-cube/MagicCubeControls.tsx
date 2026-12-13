@@ -53,7 +53,7 @@ export function MagicCubeControls({
                 aria-checked={active}
                 onClick={() => onFace(value)}
                 className={cn(
-                  "focus-visible:ring-ring flex min-h-9 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs transition-colors outline-none focus-visible:ring-2 md:min-h-8",
+                  "focus-visible:ring-ring flex min-h-9 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
                   active
                     ? "border-primary/35 bg-accent-soft text-primary font-medium"
                     : "border-border/80 bg-muted/35 text-muted-foreground hover:text-foreground",
@@ -93,7 +93,7 @@ export function MagicCubeControls({
                 aria-label={label}
                 onClick={() => onDepth(layer)}
                 className={cn(
-                  "focus-visible:ring-ring flex min-h-9 min-w-9 flex-1 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs tabular-nums transition-colors outline-none focus-visible:ring-2 md:min-h-8",
+                  "focus-visible:ring-ring flex min-h-9 min-w-9 flex-1 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
                   active
                     ? "border-primary/35 bg-accent-soft text-primary font-medium"
                     : "border-border/80 bg-muted/35 text-muted-foreground hover:text-foreground",

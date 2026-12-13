@@ -229,7 +229,7 @@ export function GameSetupLayout({
 
   const historySheet = (
     <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md">
+      <SheetContent side="right" className="w-full gap-0 p-0 md:max-w-md">
         <SheetHeader className="border-border/80 border-b pr-12">
           <SheetTitle>
             {meta ? (
