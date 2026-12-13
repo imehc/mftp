@@ -10,12 +10,19 @@ import {
   type GoMode,
 } from "./types";
 
-export function GoModeMenu({ onStart }: { onStart(mode: GoMode): void }) {
+export function GoModeMenu({
+  floating = false,
+  onStart,
+}: {
+  floating?: boolean;
+  onStart(mode: GoMode): void;
+}) {
   const [preference, update] = useGameSetup(GO_GAME_ID);
   const boardSize = preference.boardSize ?? DEFAULT_BOARD_SIZE;
   return (
     <BoardModeMenu
       gameId={GO_GAME_ID}
+      floating={floating}
       onStart={(mode) => onStart({ ...mode, boardSize })}
       options={
         <GameSelect

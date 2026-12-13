@@ -358,12 +358,14 @@ function createScene(
         if (!motion.allowed()) {
           checkLayer.alpha = 1;
         } else {
-          gsap.to(checkLayer, {
-            alpha: 0.28,
-            duration: 0.48,
-            repeat: -1,
-            yoyo: true,
-          });
+          motion.track(
+            gsap.to(checkLayer, {
+              alpha: 0.28,
+              duration: 0.48,
+              repeat: -1,
+              yoyo: true,
+            }),
+          );
         }
       }
     }
@@ -512,6 +514,7 @@ export function XiangqiStage(props: XiangqiStageProps) {
     if (!host) return;
     let disposed = false;
     let app: Application | null = null;
+    let observer: ResizeObserver | null = null;
     void (async () => {
       const nextApp = new Application();
       await nextApp.init({
@@ -539,6 +542,11 @@ export function XiangqiStage(props: XiangqiStageProps) {
         },
       );
       sceneRef.current = scene;
+      observer = new ResizeObserver(() => {
+        if (!disposed) nextApp.resize();
+      });
+      observer.observe(host);
+      nextApp.resize();
       const current = propsRef.current;
       scene.setState({
         board: current.board,
@@ -548,11 +556,13 @@ export function XiangqiStage(props: XiangqiStageProps) {
         inCheck: current.inCheck,
         interactive: current.interactive,
         flipped: current.flipped,
+        animate: current.animate,
         accentColor: accentRef.current,
       });
     })();
     return () => {
       disposed = true;
+      observer?.disconnect();
       sceneRef.current?.destroy();
       sceneRef.current = null;
       app?.destroy(true, {
@@ -570,6 +580,7 @@ export function XiangqiStage(props: XiangqiStageProps) {
       inCheck: props.inCheck,
       interactive: props.interactive,
       flipped: props.flipped,
+      animate: props.animate,
       accentColor,
     });
   }, [
@@ -580,6 +591,7 @@ export function XiangqiStage(props: XiangqiStageProps) {
     props.inCheck,
     props.interactive,
     props.flipped,
+    props.animate,
     accentColor,
   ]);
   return (

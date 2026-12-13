@@ -331,6 +331,7 @@ export function GomokuStage(props: GomokuStageProps) {
     if (!host) return;
     let disposed = false;
     let app: Application | null = null;
+    let observer: ResizeObserver | null = null;
 
     void (async () => {
       const nextApp = new Application();
@@ -351,6 +352,11 @@ export function GomokuStage(props: GomokuStageProps) {
         onPlay: (move) => propsRef.current.onPlay(move),
       });
       sceneRef.current = scene;
+      observer = new ResizeObserver(() => {
+        if (!disposed) nextApp.resize();
+      });
+      observer.observe(host);
+      nextApp.resize();
       const current = propsRef.current;
       scene.setState({
         animate: current.animate,
@@ -364,6 +370,7 @@ export function GomokuStage(props: GomokuStageProps) {
 
     return () => {
       disposed = true;
+      observer?.disconnect();
       sceneRef.current?.destroy();
       sceneRef.current = null;
       // texture: false —— 棋盘/棋子纹理为模块级缓存，会在下次挂载时复用。

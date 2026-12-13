@@ -1,8 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
-import { Spinner } from "~/components/ui/spinner";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { useSettingsStore } from "~/store/settings";
 
@@ -23,9 +22,11 @@ import type { JunqiVariant } from "./types";
 
 export function JunqiOnlineFlow({
   variant,
+  onLobbyExit,
   onExit,
 }: {
   variant: JunqiVariant;
+  onLobbyExit?(): void;
   onExit(): void;
 }) {
   const [room] = useState(() => junqiRoom(variant));
@@ -42,7 +43,7 @@ export function JunqiOnlineFlow({
         gameId={junqiRoomGameId(variant)}
         parseMove={parseJunqiFrame}
         owner={room.owner}
-        onExit={onExit}
+        onExit={onLobbyExit ?? onExit}
       />
     );
   return (
@@ -102,29 +103,26 @@ function OnlineMatch({
     <>
       <GameSessionNotice store={junqiSessions} />
       {s.error || s.rejected ? (
-        <div className="px-3 py-1">
-          <Alert variant="destructive">
-            <AlertDescription>
-              {s.error
-                ? describeError(s.error, t)
-                : s.rejected === "stale"
-                  ? t`局面已更新，请重新选择走法。`
-                  : t`该操作不符合当前规则，请重新选择。`}
-            </AlertDescription>
-          </Alert>
-        </div>
-      ) : null}
-      {s.pending ? (
-        <div
-          role="status"
-          className="text-muted-foreground flex items-center gap-2 px-3 text-xs"
-        >
-          <Spinner />
-          <Trans>正在同步对局…</Trans>
+        <div className="shrink-0 px-3 pt-2 md:px-4">
+          <InlineErrorBanner>
+            {s.error
+              ? describeError(s.error, t)
+              : s.rejected === "stale"
+                ? t`局面已更新，请重新选择走法。`
+                : t`该操作不符合当前规则，请重新选择。`}
+          </InlineErrorBanner>
         </div>
       ) : null}
     </>
   );
+  const effectiveLightNotice =
+    lightNotice ??
+    (s.pending && s.view
+      ? {
+          id: "junqi-online-sync",
+          message: t`正在同步对局…`,
+        }
+      : null);
   return (
     <>
       {s.view ? (
@@ -153,7 +151,7 @@ function OnlineMatch({
           onExit={onExit}
           rematchWaiting={s.rematch?.direction === "outgoing"}
           notice={notice}
-          lightNotice={lightNotice}
+          lightNotice={effectiveLightNotice}
         />
       ) : (
         <>
@@ -167,13 +165,11 @@ function OnlineMatch({
             help={<JunqiHelp variant={variant} online />}
           />
           {notice}
-          <div
-            role="status"
-            className="flex flex-1 items-center justify-center gap-2"
-          >
-            <Spinner />
-            <Trans>正在同步对局…</Trans>
-          </div>
+          <StateView
+            kind="loading"
+            className="min-h-0 flex-1"
+            title={<Trans>正在同步对局…</Trans>}
+          />
         </>
       )}
       <OnlineMatchDialogs

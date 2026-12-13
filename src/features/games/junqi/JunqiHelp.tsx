@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
+import { BoardFlipHelp } from "../engine/game-help-shared";
 import { GameHelpDialog } from "../engine/GameHelpDialog";
 import { JunqiUndoInformation } from "./JunqiUndoDialog";
 import { VariantLabel } from "./labels";
@@ -139,10 +140,10 @@ export function JunqiHelp({
           title: <Trans>操作与悔棋</Trans>,
           paragraphs: [
             <Trans>
-              点击己方棋子，再点击标记位置移动。方向键选择位置，Enter
-              或空格确认，Esc
-              取消选择。更多菜单可以翻转棋盘、认输或退出，翻转只改变显示方向。
+              点击己方棋子，再点击标记位置移动；支持方向键、Enter/空格与 Esc
+              操作。
             </Trans>,
+            <BoardFlipHelp />,
             variant === "flip" ? (
               <Trans>
                 点击盖子立即翻开，或选择已翻开的己方棋子，再点击标记位置移动。
@@ -159,7 +160,7 @@ export function JunqiHelp({
             online ? (
               <>
                 <Trans>
-                  对局中可在更多菜单申请悔棋：撤销自己刚走的 1
+                  对局中可在标题栏右侧申请悔棋：撤销自己刚走的 1
                   手；对方已回应时撤销 2
                   手，回到自己的回合。翻子也算一手，须对方同意；布阵和终局不可悔棋，最多保留最近
                   100 手供回退。

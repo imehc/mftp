@@ -1,92 +1,90 @@
-import { Trans } from "@lingui/react/macro";
+import type { ReactNode } from "react";
 
-import { Spinner } from "~/components/ui/spinner";
 import { useSettingsStore } from "~/store/settings";
 
-import { BoardGameHeader } from "../engine/BoardGameHeader";
-import type { LocalGameSession } from "../engine/game-session-store";
 import { GameSessionNotice } from "../engine/GameSessionNotice";
-import { useMatchSnapshot } from "../engine/match";
+import { useOptionalMatchSnapshot } from "../engine/match";
 import { useLocalGameSession } from "../engine/use-game-session";
-import { playJunqiMove } from "./audio";
-import { JunqiHelp } from "./JunqiHelp";
+import { junqiAudio, playJunqiMove } from "./audio";
 import { JunqiMatchView } from "./JunqiMatchView";
+import { createInitialState } from "./rules";
 import { junqiSessions } from "./session";
-import type {
-  JunqiLocalMode,
-  JunqiMove,
-  JunqiPresentation,
-  JunqiState,
-} from "./types";
-import type { JunqiObservation } from "./view-types";
+import type { JunqiLocalMode, JunqiVariant, Side } from "./types";
+import type { JunqiView } from "./view-types";
+import { projectView } from "./visibility";
+
+const PREVIEW_VIEWS = new Map<JunqiVariant, JunqiView>();
+
+function previewViewFor(variant: JunqiVariant): JunqiView {
+  let cached = PREVIEW_VIEWS.get(variant);
+  if (!cached) {
+    cached = projectView(createInitialState(variant, 1), 0);
+    PREVIEW_VIEWS.set(variant, cached);
+  }
+  return cached;
+}
 
 interface MatchProps {
-  mode: JunqiLocalMode;
+  mode: JunqiLocalMode | null;
+  setupVariant: JunqiVariant;
+  setupLocalSeat: Side;
+  setupOverlay?: ReactNode;
   onRestart(): void;
   onExit(): void;
 }
 
-export function JunqiMatch(props: MatchProps) {
+export function JunqiMatch({
+  mode,
+  setupVariant,
+  setupLocalSeat,
+  setupOverlay = null,
+  onRestart,
+  onExit,
+}: MatchProps) {
   const volume = useSettingsStore((state) => state.gamesVolume);
   const session = useLocalGameSession(junqiSessions, ({ resolution }) => {
     if (resolution.presentation.moved)
       playJunqiMove(volume, resolution.presentation.capture);
   });
-  if (!session)
-    return (
-      <>
-        <BoardGameHeader
-          title={<Trans>陆战棋</Trans>}
-          active
-          finished={false}
-          canRestart
-          onRestart={props.onRestart}
-          onExit={props.onExit}
-          help={<JunqiHelp variant={props.mode.variant} />}
-        />
-        <GameSessionNotice store={junqiSessions} />
-        <div
-          role="status"
-          className="flex flex-1 items-center justify-center gap-2"
-        >
-          <Spinner />
-          <Trans>正在准备对局…</Trans>
-        </div>
-      </>
-    );
-  return <LocalMatch {...props} session={session} />;
-}
-
-function LocalMatch({
-  mode,
-  onRestart,
-  onExit,
-  session,
-}: MatchProps & {
-  session: LocalGameSession<
-    JunqiState,
-    JunqiMove,
-    JunqiPresentation,
-    JunqiObservation
-  >;
-}) {
-  const { runner, local } = session;
-  const snapshot = useMatchSnapshot(runner);
+  const runner = session?.runner ?? null;
+  const local = session?.local ?? null;
+  const snapshot = useOptionalMatchSnapshot(runner);
+  const live = Boolean(mode && runner && snapshot);
+  const activeMode: JunqiLocalMode = mode ?? {
+    kind: "ai",
+    difficulty: "medium",
+    variant: setupVariant,
+    localSeat: setupLocalSeat,
+  };
+  const view = snapshot?.state.view ?? previewViewFor(setupVariant);
   const interactive =
-    snapshot.phase === "awaiting-move" &&
-    snapshot.activeSeat === mode.localSeat;
+    live &&
+    snapshot!.phase === "awaiting-move" &&
+    snapshot!.activeSeat === activeMode.localSeat;
+
   return (
     <JunqiMatchView
-      mode={mode}
-      view={snapshot.state.view}
-      localSeat={mode.localSeat}
+      mode={activeMode}
+      view={view}
+      localSeat={activeMode.localSeat}
       interactive={interactive}
-      recordId={runner.id}
+      recordId={runner?.id ?? "preview"}
+      canRecord={live}
+      setupOverlay={!live ? setupOverlay : null}
+      setupActive={!live}
       onRestart={onRestart}
       onExit={onExit}
-      notice={<GameSessionNotice store={junqiSessions} />}
+      notice={
+        <GameSessionNotice
+          store={junqiSessions}
+          onRestore={junqiAudio.unlock}
+        />
+      }
       onAction={(action) => {
         if (
+          !live ||
+          !runner ||
+          !local ||
           runner.getSnapshot() !== snapshot ||
           !local.awaitingInput ||
           !interactive

@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { FlagIcon, RotateCw, Undo2 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 
@@ -49,6 +49,8 @@ export function JunqiMatchView({
   peerName,
   rematchWaiting = false,
   canRecord = true,
+  setupOverlay = null,
+  setupActive = false,
   undo,
 }: {
   mode: JunqiMode;
@@ -64,6 +66,8 @@ export function JunqiMatchView({
   peerName?: string;
   rematchWaiting?: boolean;
   canRecord?: boolean;
+  setupOverlay?: ReactNode;
+  setupActive?: boolean;
   undo?: { enabled: boolean; waiting: boolean; request(): void };
 }) {
   const { t } = useLingui();
@@ -71,13 +75,20 @@ export function JunqiMatchView({
     revision: number;
     index: number;
   } | null>(null);
-  const [flipped, setFlipped] = useState(localSeat === 1);
+  const [flippedOverride, setFlippedOverride] = useState<{
+    recordId: string;
+    value: boolean;
+  } | null>(null);
+  const flipped =
+    !setupActive && flippedOverride?.recordId === recordId
+      ? flippedOverride.value
+      : localSeat === 1;
   const [confirmConcede, setConfirmConcede] = useState(false);
   const [confirmArrange, setConfirmArrange] = useState(false);
   const [undoRevision, setUndoRevision] = useState<number | null>(null);
   const addRecord = useGamesHistoryStore((store) => store.addRecord);
-  const finished = view.phase === "finished",
-    deployment = view.phase === "deployment";
+  const finished = !setupActive && view.phase === "finished",
+    deployment = !setupActive && view.phase === "deployment";
   const deploymentBoard = view.board.map((piece) =>
     piece?.face === "known" ? piece : null,
   );
@@ -155,89 +166,125 @@ export function JunqiMatchView({
     <>
       <BoardGameHeader
         title={<Trans>陆战棋</Trans>}
-        active
+        active={!setupActive}
         finished={finished}
-        canRestart={mode.kind === "ai"}
+        canRestart={!setupActive && mode.kind === "ai"}
         onRestart={onRestart}
         onExit={onExit}
         help={
           <JunqiHelp variant={mode.variant} online={mode.kind === "online"} />
         }
-        extraActions={(closeThen) => (
-          <>
-            <Button
-              variant="ghost"
-              size="sm"
-              density="row"
-              aria-pressed={flipped}
-              onClick={() => closeThen(() => setFlipped((value) => !value))}
-            >
-              <RotateCw data-icon="inline-start" />
-              <Trans>翻转棋盘</Trans>
-            </Button>
-            {!deployment && !finished && view.turnSide !== null ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                density="row"
-                disabled={!interactive}
-                title={!interactive ? t`轮到你时可以认输` : undefined}
-                onClick={() => closeThen(() => setConfirmConcede(true))}
-              >
-                <FlagIcon data-icon="inline-start" />
-                <Trans>认输</Trans>
-              </Button>
-            ) : null}
-          </>
-        )}
+        extraActions={
+          setupActive
+            ? undefined
+            : (closeThen) => (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    density="row"
+                    aria-pressed={flipped}
+                    onClick={() =>
+                      closeThen(() =>
+                        setFlippedOverride({ recordId, value: !flipped }),
+                      )
+                    }
+                  >
+                    <RotateCw data-icon="inline-start" />
+                    <Trans>翻转棋盘</Trans>
+                  </Button>
+                  {!deployment && !finished && view.turnSide !== null ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      density="row"
+                      disabled={!interactive}
+                      title={!interactive ? t`轮到你时可以认输` : undefined}
+                      onClick={() => closeThen(() => setConfirmConcede(true))}
+                    >
+                      <FlagIcon data-icon="inline-start" />
+                      <Trans>认输</Trans>
+                    </Button>
+                  ) : null}
+                </>
+              )
+        }
       />
       {notice}
-      <JunqiToolbar
-        actions={
-          undo && !deployment && !finished ? (
-            <GameToolbarAction
-              icon={Undo2}
-              label={t({
-                message: "悔棋",
-                comment: "联机棋局的操作按钮，向对方申请撤销最近的走棋",
-              })}
-              disabled={!undo.enabled}
-              title={
-                !undo.enabled
-                  ? t`需先完成自己的一手棋，并等待当前同步或协商结束。`
-                  : undefined
-              }
-              onClick={() =>
-                view.variant === "open"
-                  ? undo.request()
-                  : setUndoRevision(view.revision)
-              }
-            />
-          ) : null
-        }
-        mode={mode}
-        state={view}
-        localSeat={localSeat}
-        peerName={peerName}
-        undoWaiting={undo?.waiting}
-        interactive={interactive}
-        onArrange={() => setConfirmArrange(true)}
-        onReady={() => submit({ type: "ready" })}
-      />
-      <JunqiStage
-        notice={lightNotice}
-        board={view.board}
-        moveCount={view.ply}
-        flipped={flipped}
-        interactive={interactive}
-        deployment={deployment}
-        selectable={selectable}
-        selected={selected}
-        targets={targets}
-        lastMove={view.lastMove}
-        onCell={selectCell}
-        onCancel={() => setSelection(null)}
-      />
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+        {setupActive ? (
+          <div aria-hidden className="h-9 shrink-0" />
+        ) : (
+          <JunqiToolbar
+            actions={
+              undo && !deployment && !finished ? (
+                <GameToolbarAction
+                  icon={Undo2}
+                  label={t({
+                    message: "悔棋",
+                    comment: "联机棋局的操作按钮，向对方申请撤销最近的走棋",
+                  })}
+                  disabled={!undo.enabled}
+                  title={
+                    !undo.enabled
+                      ? t`需先完成自己的一手棋，并等待当前同步或协商结束。`
+                      : undefined
+                  }
+                  onClick={() =>
+                    view.variant === "open"
+                      ? undo.request()
+                      : setUndoRevision(view.revision)
+                  }
+                />
+              ) : null
+            }
+            mode={mode}
+            state={view}
+            localSeat={localSeat}
+            peerName={peerName}
+            undoWaiting={undo?.waiting}
+            interactive={interactive}
+            onArrange={() => setConfirmArrange(true)}
+            onReady={() => submit({ type: "ready" })}
+          />
+        )}
+        <JunqiStage
+          notice={
+            setupActive
+              ? null
+              : (lightNotice ??
+                (deployment && interactive
+                  ? {
+                      id: `junqi-deploy-${recordId}`,
+                      message: t`选择两枚己方棋子交换位置`,
+                    }
+                  : !deployment && !finished && view.lastCombat
+                    ? {
+                        id: `junqi-combat-${view.ply}-${view.lastCombat}`,
+                        message:
+                          view.lastCombat === "both"
+                            ? t`双方棋子同归于尽`
+                            : view.lastCombat === "attacker"
+                              ? t`进攻方获胜`
+                              : t`防守方获胜`,
+                      }
+                    : null))
+          }
+          board={view.board}
+          viewOnly={setupActive}
+          moveCount={view.ply}
+          flipped={flipped}
+          interactive={!setupActive && interactive}
+          deployment={deployment}
+          selectable={setupActive ? [] : selectable}
+          selected={setupActive ? null : selected}
+          targets={setupActive ? [] : targets}
+          lastMove={setupActive ? null : view.lastMove}
+          onCell={selectCell}
+          onCancel={() => setSelection(null)}
+        />
+        {setupOverlay}
+      </div>
       {finished ? (
         <GameResultBar
           title={
@@ -247,8 +294,26 @@ export function JunqiMatchView({
               online={mode.kind === "online"}
             />
           }
-          details={view.reason ? t(REASON_LABELS[view.reason]) : null}
+          tone={
+            view.winner === null
+              ? "draw"
+              : view.winner === view.viewerSide
+                ? "win"
+                : "loss"
+          }
+          details={
+            <>
+              {view.reason ? <>{t(REASON_LABELS[view.reason])} · </> : null}
+              <Plural
+                value={{ moveCount: view.ply }}
+                one="共 # 手"
+                other="共 # 手"
+              />
+            </>
+          }
           celebrate={view.winner !== null && view.winner === view.viewerSide}
+          replayRecordId={recordId}
+          replayFrom="/games/junqi"
           rematchWaiting={rematchWaiting}
           onRematch={onRestart}
           onExit={onExit}
@@ -269,6 +334,7 @@ export function JunqiMatchView({
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               disabled={!interactive || finished}
               onClick={() => submit({ type: "concede" })}
             >
@@ -303,6 +369,7 @@ export function JunqiMatchView({
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               disabled={!interactive || !deployment}
               onClick={() =>
                 submit({

@@ -66,9 +66,15 @@ export function JunqiToolbar({
         activity: undoWaiting ? (
           <Trans>等待对方同意悔棋…</Trans>
         ) : finished ? null : deployment ? (
-          <Trans>布阵</Trans>
+          opponentTurn ? (
+            <Trans>等待对方布阵</Trans>
+          ) : (
+            <Trans>布阵</Trans>
+          )
         ) : opponentTurn && mode.kind === "ai" ? (
           <GameThinkingIndicator />
+        ) : opponentTurn && mode.kind === "online" ? (
+          <Trans>等待对方落子…</Trans>
         ) : state.turnSide === null ? (
           <Trans>翻子定边</Trans>
         ) : null,
@@ -130,7 +136,7 @@ export function JunqiToolbar({
               <GameToolbarAction
                 icon={Check}
                 label={t`确认布阵`}
-                variant="default"
+                variant="soft"
                 disabled={!interactive}
                 onClick={onReady}
               />

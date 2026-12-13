@@ -1,12 +1,11 @@
 /**
  * 本地对局装配（人机 / 同屏）以及本地与联机共用的对局视图：状态栏、
- * 棋盘舞台与结果条。
+ * 持久化棋盘舞台与结果条。桌面端开局配置浮窗直接叠在同一棋盘实例上，零闪烁衔接。
  */
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Undo2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
-import type { LightNoticeMessage } from "~/components/LightNotice";
 import { useSettingsStore } from "~/store/settings";
 
 import { BoardMatchLayout } from "../engine/BoardMatchLayout";
@@ -14,12 +13,13 @@ import { GameResultBar } from "../engine/GameResultBar";
 import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
 import { GameToolbarAction } from "../engine/GameToolbar";
 import { useGamesHistoryStore } from "../engine/history";
-import { useMatchSnapshot } from "../engine/match";
-import type { SeatIndex } from "../engine/types";
+import { useOptionalMatchSnapshot } from "../engine/match";
+import type { OnlineViewProps } from "../engine/online/matchTypes";
 import { useLocalGameSession } from "../engine/use-game-session";
 import { playFinishSound, playStoneSound } from "./audio";
 import { GomokuStage } from "./GomokuStage";
 import { matchResultLabel, seatName } from "./labels";
+import { createInitialGomokuState } from "./rules";
 import { gomokuSessions } from "./session";
 import {
   GOMOKU_GAME_ID,
@@ -28,23 +28,20 @@ import {
   type GomokuSession,
 } from "./types";
 
-/** 对局走局域网房间通道时额外的视图状态。 */
-export interface OnlineViewProps {
-  notice?: LightNoticeMessage | null;
-  peerName: string;
-  localSeat: SeatIndex;
-  undoWaiting: boolean;
-  rematchWaiting: boolean;
-  onRequestUndo(plies: number): void;
-}
+export type { OnlineViewProps };
+
+const PREVIEW_STATE = createInitialGomokuState();
+const PREVIEW_MODE: GomokuMode = { kind: "hotseat" };
 
 export function GomokuMatch({
   mode,
+  setupOverlay = null,
   onRematch,
   onExit,
   onFinishedChange,
 }: {
-  mode: GomokuMode;
+  mode: Exclude<GomokuMode, { kind: "online" }> | null;
+  setupOverlay?: ReactNode;
   onRematch: () => void;
   onExit: () => void;
   onFinishedChange: (finished: boolean) => void;
@@ -54,11 +51,11 @@ export function GomokuMatch({
     playStoneSound(volume);
     if (resolution.state.finished) playFinishSound(volume);
   });
-  if (!session) return <div className="flex-1" />;
   return (
     <GomokuMatchView
       mode={mode}
       session={session}
+      setupOverlay={setupOverlay}
       onRematch={onRematch}
       onExit={onExit}
       onFinishedChange={onFinishedChange}
@@ -69,55 +66,65 @@ export function GomokuMatch({
 export function GomokuMatchView({
   mode,
   session,
+  setupOverlay = null,
   onRematch,
   onExit,
   online,
   onFinishedChange,
 }: {
-  mode: GomokuMode;
-  session: GomokuSession;
+  mode: GomokuMode | null;
+  session: GomokuSession | null;
+  setupOverlay?: ReactNode;
   onRematch: () => void;
   onExit: () => void;
   online?: OnlineViewProps;
   onFinishedChange: (finished: boolean) => void;
 }) {
-  const { runner, local } = session;
-  const snapshot = useMatchSnapshot(runner);
-  const state = snapshot.state;
+  const { t } = useLingui();
+  const runner = session?.runner ?? null;
+  const local = session?.local ?? null;
+  const snapshot = useOptionalMatchSnapshot(runner);
+  const live = Boolean(mode && runner && snapshot);
+  const activeMode = mode ?? PREVIEW_MODE;
+  const state = snapshot?.state ?? PREVIEW_STATE;
   const addRecord = useGamesHistoryStore((s) => s.addRecord);
-  const recordedRef = useRef(false);
-  // 先压住结果条，让获胜连线闪烁先显示出来。
+  const recordedIdRef = useRef<string | null>(null);
+
   const activeIsLocal =
-    snapshot.phase === "awaiting-move" &&
-    snapshot.activeSeat !== null &&
-    runner.controllers[snapshot.activeSeat]?.kind === "local";
+    live &&
+    snapshot!.phase === "awaiting-move" &&
+    snapshot!.activeSeat !== null &&
+    runner!.controllers[snapshot!.activeSeat]?.kind === "local";
   const computerThinking =
-    snapshot.phase === "awaiting-move" &&
-    snapshot.activeSeat !== null &&
-    runner.controllers[snapshot.activeSeat]?.kind === "computer";
+    live &&
+    snapshot!.phase === "awaiting-move" &&
+    snapshot!.activeSeat !== null &&
+    runner!.controllers[snapshot!.activeSeat]?.kind === "computer";
   const localSeat =
-    mode.kind === "online"
+    activeMode.kind === "online"
       ? (online?.localSeat ?? 0)
-      : mode.kind === "ai"
-        ? mode.localSeat
+      : activeMode.kind === "ai"
+        ? activeMode.localSeat
         : 0;
-  // 悔棋回退到本地玩家的回合：对方（电脑或远程对手）已回应则退两步，
-  // 对方仍在思考则退一步。联机模式走同意请求而非直接悔棋。
   const undoPlies =
-    (mode.kind === "ai" || mode.kind === "online") &&
-    snapshot.activeSeat === localSeat
+    (activeMode.kind === "ai" || activeMode.kind === "online") &&
+    snapshot?.activeSeat === localSeat
       ? 2
       : 1;
   const canUndo =
-    snapshot.phase === "awaiting-move" &&
+    live &&
+    snapshot!.phase === "awaiting-move" &&
     state.moveCount >= undoPlies &&
     !online?.undoWaiting;
+
   useEffect(() => {
-    onFinishedChange(state.finished);
-  }, [onFinishedChange, state.finished]);
+    onFinishedChange(live && state.finished);
+  }, [onFinishedChange, live, state.finished]);
+
   useEffect(() => {
-    if (!state.finished || recordedRef.current) return;
-    recordedRef.current = true;
+    if (!live || !state.finished || !runner || !mode || !snapshot) return;
+    if (recordedIdRef.current === runner.id) return;
+    recordedIdRef.current = runner.id;
     addRecord({
       id: runner.id,
       gameId: GOMOKU_GAME_ID,
@@ -135,46 +142,47 @@ export function GomokuMatchView({
               : undefined,
       } satisfies GomokuHistoryPayload,
     });
-    // 上面的 recordedRef 保证只记录一条；这里的每个依赖项在本 keyed
-    // 对局实例的整个生命周期内都是稳定的。
   }, [
     addRecord,
-    runner.id,
+    live,
+    runner,
     mode,
     online,
-    snapshot.winnerSeat,
+    snapshot,
     state.finished,
     state.moveCount,
   ]);
-  const { t } = useLingui();
-  const seatNameValue = seatName(mode, state.turnSeat, online);
+
+  const seatNameValue = seatName(activeMode, state.turnSeat, online);
+  const winnerSeat = snapshot?.winnerSeat ?? null;
+
   return (
     <>
       <BoardMatchLayout
+        setupActive={!live}
+        setupOverlay={!live ? setupOverlay : null}
         notice={online?.notice}
         title={
           state.finished ? (
-            matchResultLabel(mode, snapshot.winnerSeat, online)
+            matchResultLabel(activeMode, winnerSeat, online)
           ) : (
             <Trans>轮到 {seatNameValue}</Trans>
           )
         }
-        mode={mode}
+        mode={activeMode}
         localSeat={localSeat}
-        activeSeat={snapshot.activeSeat}
+        activeSeat={snapshot?.activeSeat ?? null}
         finished={state.finished}
         metrics={
-          <>
-            <span>
-              <Plural
-                value={{
-                  moveNumber: state.moveCount + (state.finished ? 0 : 1),
-                }}
-                one="第 # 手"
-                other="第 # 手"
-              />
-            </span>
-          </>
+          <span>
+            <Plural
+              value={{
+                moveNumber: state.moveCount + (state.finished ? 0 : 1),
+              }}
+              one="第 # 手"
+              other="第 # 手"
+            />
+          </span>
         }
         activity={
           !state.finished ? (
@@ -182,24 +190,20 @@ export function GomokuMatchView({
               <Trans>等待对方同意悔棋…</Trans>
             ) : computerThinking ? (
               <GameThinkingIndicator />
-            ) : online && snapshot.activeSeat !== online.localSeat ? (
+            ) : online && snapshot?.activeSeat !== online.localSeat ? (
               <Trans>等待对方落子…</Trans>
             ) : null
           ) : null
         }
         controls={
-          <>
-            <GameToolbarAction
-              icon={Undo2}
-              label={t`悔棋`}
-              disabled={!canUndo}
-              onClick={() =>
-                online
-                  ? online.onRequestUndo(undoPlies)
-                  : runner.undo(undoPlies)
-              }
-            />
-          </>
+          <GameToolbarAction
+            icon={Undo2}
+            label={t`悔棋`}
+            disabled={!canUndo}
+            onClick={() =>
+              online ? online.onRequestUndo(undoPlies) : runner?.undo(undoPlies)
+            }
+          />
         }
       >
         <GomokuStage
@@ -208,12 +212,21 @@ export function GomokuMatchView({
           winningLine={state.winningLine}
           ghostSeat={state.turnSeat}
           interactive={activeIsLocal && !state.finished}
-          onPlay={(move) => local.submit(move)}
+          onPlay={(move) => {
+            if (live) local?.submit(move);
+          }}
         />
       </BoardMatchLayout>
-      {state.finished ? (
+      {live && state.finished && runner ? (
         <GameResultBar
-          title={matchResultLabel(mode, snapshot.winnerSeat, online)}
+          title={matchResultLabel(activeMode, winnerSeat, online)}
+          tone={
+            winnerSeat === null
+              ? "draw"
+              : activeMode.kind === "hotseat" || winnerSeat === localSeat
+                ? "win"
+                : "loss"
+          }
           details={
             <Plural
               value={{
@@ -224,9 +237,11 @@ export function GomokuMatchView({
             />
           }
           celebrate={
-            snapshot.winnerSeat !== null &&
-            (mode.kind === "hotseat" || snapshot.winnerSeat === localSeat)
+            winnerSeat !== null &&
+            (activeMode.kind === "hotseat" || winnerSeat === localSeat)
           }
+          replayRecordId={runner.id}
+          replayFrom="/games/gomoku"
           rematchWaiting={online?.rematchWaiting}
           onRematch={onRematch}
           onExit={onExit}

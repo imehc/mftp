@@ -336,6 +336,7 @@ export function GoStage(props: GoStageProps) {
     if (!host) return;
     let disposed = false;
     let app: Application | null = null;
+    let observer: ResizeObserver | null = null;
 
     void (async () => {
       const nextApp = new Application();
@@ -356,6 +357,11 @@ export function GoStage(props: GoStageProps) {
         onPlay: (move) => propsRef.current.onPlay(move),
       });
       sceneRef.current = scene;
+      observer = new ResizeObserver(() => {
+        if (!disposed) nextApp.resize();
+      });
+      observer.observe(host);
+      nextApp.resize();
       const current = propsRef.current;
       scene.setState({
         animate: current.animate,
@@ -370,6 +376,7 @@ export function GoStage(props: GoStageProps) {
 
     return () => {
       disposed = true;
+      observer?.disconnect();
       sceneRef.current?.destroy();
       sceneRef.current = null;
       app?.destroy(true, { children: true });

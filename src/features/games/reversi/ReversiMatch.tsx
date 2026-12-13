@@ -1,23 +1,22 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Undo2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
-import type { LightNoticeMessage } from "~/components/LightNotice";
 import { useSettingsStore } from "~/store/settings";
 
-import { boardPlayers } from "../engine/board-players";
+import { BoardMatchLayout } from "../engine/BoardMatchLayout";
 import { GameAnimatedNumber } from "../engine/GameAnimatedNumber";
 import { GameResultBar } from "../engine/GameResultBar";
 import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
-import { GameToolbar, GameToolbarAction } from "../engine/GameToolbar";
+import { GameToolbarAction } from "../engine/GameToolbar";
 import { useGamesHistoryStore } from "../engine/history";
-import { historyModeLabel } from "../engine/history-labels";
-import { useMatchSnapshot } from "../engine/match";
+import { useOptionalMatchSnapshot } from "../engine/match";
+import type { OnlineViewProps } from "../engine/online/matchTypes";
 import { useLocalGameSession } from "../engine/use-game-session";
 import { playFinishSound, playStoneSound } from "./audio";
 import { matchResultLabel, seatName } from "./labels";
 import { ReversiStage } from "./ReversiStage";
-import { countStones } from "./rules";
+import { countStones, createInitialReversiState } from "./rules";
 import { reversiSessions } from "./session";
 import {
   REVERSI_GAME_ID,
@@ -28,17 +27,12 @@ import {
 import { matchUndoPlies } from "./undo";
 import { useReversiPassNotice } from "./use-reversi-pass-notice";
 
-interface OnlineViewProps {
-  notice?: LightNoticeMessage | null;
-  peerName: string;
-  localSeat: number;
-  undoWaiting: boolean;
-  rematchWaiting: boolean;
-  onRequestUndo(plies: number): void;
-}
+const PREVIEW_STATE = createInitialReversiState();
+const PREVIEW_MODE: ReversiMode = { kind: "hotseat" };
 
 interface MatchProps {
-  mode: ReversiMode;
+  mode: ReversiMode | null;
+  setupOverlay?: ReactNode;
   onRematch(): void;
   onExit(): void;
   onFinishedChange(finished: boolean): void;
@@ -50,54 +44,69 @@ export function ReversiMatch(props: MatchProps) {
     playStoneSound(volume);
     if (resolution.state.finished) playFinishSound(volume);
   });
-  if (!session) return <div className="flex-1" />;
   return <ReversiMatchView {...props} session={session} />;
 }
 
 export function ReversiMatchView({
   mode,
   session,
+  setupOverlay = null,
   onRematch,
   onExit,
   online,
   onFinishedChange,
-}: MatchProps & { session: ReversiSession; online?: OnlineViewProps }) {
-  const { runner, local } = session;
-  const snapshot = useMatchSnapshot(runner);
-  const state = snapshot.state;
-  const passNotice = useReversiPassNotice(runner.id, state);
+}: MatchProps & { session: ReversiSession | null; online?: OnlineViewProps }) {
+  const { t } = useLingui();
+  const runner = session?.runner ?? null;
+  const local = session?.local ?? null;
+  const snapshot = useOptionalMatchSnapshot(runner);
+  const live = Boolean(mode && runner && snapshot);
+  const activeMode = mode ?? PREVIEW_MODE;
+  const state = snapshot?.state ?? PREVIEW_STATE;
+  const passNotice = useReversiPassNotice(runner?.id ?? "preview", state);
   const addRecord = useGamesHistoryStore((store) => store.addRecord);
-  const recorded = useRef(false);
+  const recordedIdRef = useRef<string | null>(null);
+
   const activeKind =
-    snapshot.activeSeat === null
-      ? null
-      : runner.controllers[snapshot.activeSeat]?.kind;
+    live && snapshot!.activeSeat !== null
+      ? runner!.controllers[snapshot!.activeSeat]?.kind
+      : null;
   const activeIsLocal =
-    snapshot.phase === "awaiting-move" &&
+    live &&
+    snapshot!.phase === "awaiting-move" &&
     activeKind === "local" &&
     !online?.undoWaiting;
   const computerThinking =
-    snapshot.phase === "awaiting-move" && activeKind === "computer";
+    live && snapshot!.phase === "awaiting-move" && activeKind === "computer";
   const localSeat =
-    mode.kind === "online"
+    activeMode.kind === "online"
       ? (online?.localSeat ?? 0)
-      : mode.kind === "ai"
-        ? mode.localSeat
+      : activeMode.kind === "ai"
+        ? activeMode.localSeat
         : 0;
-  const undoPlies = matchUndoPlies(
-    runner,
-    snapshot,
-    mode.kind === "hotseat" ? undefined : localSeat,
-  );
+  const undoPlies =
+    live && runner && snapshot
+      ? matchUndoPlies(
+          runner,
+          snapshot,
+          activeMode.kind === "hotseat" ? undefined : localSeat,
+        )
+      : 0;
   const canUndo =
-    snapshot.phase === "awaiting-move" && undoPlies > 0 && !online?.undoWaiting;
+    live &&
+    snapshot!.phase === "awaiting-move" &&
+    undoPlies > 0 &&
+    !online?.undoWaiting;
   const { black, white } = countStones(state.board);
+
   useEffect(() => {
-    onFinishedChange(state.finished);
-  }, [onFinishedChange, state.finished]);
+    onFinishedChange(live && state.finished);
+  }, [onFinishedChange, live, state.finished]);
+
   useEffect(() => {
-    if (!state.finished || recorded.current) return;
-    recorded.current = true;
+    if (!live || !state.finished || !runner || !mode) return;
+    if (recordedIdRef.current === runner.id) return;
+    recordedIdRef.current = runner.id;
     addRecord({
       id: runner.id,
       gameId: REVERSI_GAME_ID,
@@ -114,7 +123,8 @@ export function ReversiMatchView({
     });
   }, [
     addRecord,
-    runner.id,
+    live,
+    runner,
     mode,
     state.finished,
     state.moveCount,
@@ -123,124 +133,113 @@ export function ReversiMatchView({
     black,
     white,
   ]);
-  const { t } = useLingui();
-  const currentPlayer = seatName(mode, state.turnSeat, online);
+
+  const currentPlayer = seatName(activeMode, state.turnSeat, online);
+  const celebrate =
+    state.winnerSeat !== null &&
+    (activeMode.kind === "hotseat" || state.winnerSeat === localSeat);
+  const tone = state.winnerSeat === null ? "draw" : celebrate ? "win" : "loss";
+
   return (
     <>
-      <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-auto">
-        <GameToolbar
-          players={boardPlayers({
-            kind: mode.kind,
-            localSeat,
-            activeSeat: snapshot.activeSeat,
-            stats: {
-              local: (
-                <Trans comment="黑白棋当前拥有的棋子数量">
-                  棋子{" "}
-                  <GameAnimatedNumber
-                    value={localSeat === 0 ? black : white}
-                    sequence={state.moveCount}
-                  />
-                </Trans>
-              ),
-              opponent: (
-                <Trans comment="黑白棋当前拥有的棋子数量">
-                  棋子{" "}
-                  <GameAnimatedNumber
-                    value={localSeat === 0 ? white : black}
-                    sequence={state.moveCount}
-                  />
-                </Trans>
-              ),
-            },
-            activity: !state.finished ? (
-              online?.undoWaiting ? (
-                <Trans>等待协商结果…</Trans>
-              ) : computerThinking ? (
-                <GameThinkingIndicator />
-              ) : online && activeKind === "remote" ? (
-                <Trans>等待对方落子…</Trans>
-              ) : null
-            ) : null,
-          })}
-          context={
-            <>
-              <span>
-                {historyModeLabel({
-                  mode: mode.kind,
-                  difficulty: mode.kind === "ai" ? mode.difficulty : undefined,
-                })}
-              </span>
-              {mode.kind !== "hotseat" ? (
-                <span>
-                  {localSeat === 0 ? (
-                    <Trans>你执黑</Trans>
-                  ) : (
-                    <Trans>你执白</Trans>
-                  )}
-                </span>
-              ) : null}
-            </>
-          }
-          actions={
-            !state.finished ? (
-              <GameToolbarAction
-                icon={Undo2}
-                label={t`悔棋`}
-                disabled={!canUndo}
-                onClick={() =>
-                  online
-                    ? online.onRequestUndo(undoPlies)
-                    : runner.undo(undoPlies)
-                }
+      <BoardMatchLayout
+        setupActive={!live}
+        setupOverlay={!live ? setupOverlay : null}
+        title={
+          state.finished ? (
+            matchResultLabel(activeMode, state.winnerSeat, online)
+          ) : (
+            <Trans>轮到 {currentPlayer}</Trans>
+          )
+        }
+        mode={activeMode}
+        localSeat={localSeat}
+        activeSeat={snapshot?.activeSeat ?? null}
+        finished={state.finished}
+        stageClassName="flex flex-col px-0 pt-0"
+        playerStats={{
+          local: (
+            <Trans comment="黑白棋当前拥有的棋子数量">
+              棋子{" "}
+              <GameAnimatedNumber
+                value={localSeat === 0 ? black : white}
+                sequence={state.moveCount}
               />
-            ) : null
-          }
-          status={
-            state.finished ? (
-              matchResultLabel(mode, state.winnerSeat, online)
-            ) : online?.undoWaiting ? (
-              <Trans>等待协商结果…</Trans>
+            </Trans>
+          ),
+          opponent: (
+            <Trans comment="黑白棋当前拥有的棋子数量">
+              棋子{" "}
+              <GameAnimatedNumber
+                value={localSeat === 0 ? white : black}
+                sequence={state.moveCount}
+              />
+            </Trans>
+          ),
+        }}
+        activity={
+          !state.finished ? (
+            online?.undoWaiting ? (
+              <Trans>等待对方同意悔棋…</Trans>
             ) : computerThinking ? (
               <GameThinkingIndicator />
             ) : online && activeKind === "remote" ? (
               <Trans>等待对方落子…</Trans>
-            ) : (
-              <Trans>轮到 {currentPlayer}</Trans>
-            )
-          }
-          metrics={
-            <>
-              <span>
-                <Plural
-                  value={{ moveCount: state.moveCount }}
-                  one="# 手"
-                  other="# 手"
-                />
-              </span>
-            </>
-          }
-        />
+            ) : null
+          ) : null
+        }
+        metrics={
+          <span>
+            <Plural
+              value={{
+                moveNumber: state.moveCount + (state.finished ? 0 : 1),
+              }}
+              one="第 # 手"
+              other="第 # 手"
+            />
+          </span>
+        }
+        controls={
+          <GameToolbarAction
+            icon={Undo2}
+            label={t`悔棋`}
+            disabled={!canUndo}
+            onClick={() =>
+              online ? online.onRequestUndo(undoPlies) : runner?.undo(undoPlies)
+            }
+          />
+        }
+      >
         <ReversiStage
           state={state}
-          notice={passNotice}
+          notice={live ? passNotice : null}
           onlineNotice={online?.notice ?? null}
           interactive={activeIsLocal}
-          onPlay={(move) => local.submit(move)}
+          onPlay={(move) => {
+            if (live) local?.submit(move);
+          }}
         />
-      </div>
-      {state.finished && (
+      </BoardMatchLayout>
+      {live && state.finished && runner && (
         <GameResultBar
-          title={matchResultLabel(mode, state.winnerSeat, online)}
+          title={matchResultLabel(activeMode, state.winnerSeat, online)}
+          tone={tone}
           details={
-            <Trans comment="黑白棋终局计分，黑白分别为棋子数量">
-              黑 {black} : 白 {white}
-            </Trans>
+            <>
+              <Trans comment="黑白棋终局计分，黑白分别为棋子数量">
+                黑 {black} : 白 {white}
+              </Trans>{" "}
+              ·{" "}
+              <Plural
+                value={{ moveCount: state.moveCount }}
+                one="共 # 手"
+                other="共 # 手"
+              />
+            </>
           }
-          celebrate={
-            state.winnerSeat !== null &&
-            (mode.kind === "hotseat" || state.winnerSeat === localSeat)
-          }
+          celebrate={celebrate}
+          replayRecordId={runner.id}
+          replayFrom="/games/reversi"
           rematchWaiting={online?.rematchWaiting}
           onRematch={onRematch}
           onExit={onExit}

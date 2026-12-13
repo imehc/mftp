@@ -5,10 +5,12 @@ import { VARIANT_LABELS } from "./labels";
 import { JUNQI_GAME_ID, type JunqiMode, type JunqiVariant } from "./types";
 
 export function JunqiModeMenu({
+  floating = false,
   onStart,
   variant,
   onVariant,
 }: {
+  floating?: boolean;
   onStart(mode: JunqiMode): void;
   variant: JunqiVariant;
   onVariant(variant: JunqiVariant): void;
@@ -19,6 +21,8 @@ export function JunqiModeMenu({
       gameId={JUNQI_GAME_ID}
       red
       allowHotseat={false}
+      floating={floating}
+      seatColors={variant === "flip" ? null : ["red", "black"]}
       setup={
         <GameSelect
           label={<Trans comment="军棋开局选择明棋、暗棋或翻棋">玩法</Trans>}
