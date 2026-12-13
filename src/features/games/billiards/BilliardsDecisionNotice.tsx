@@ -18,7 +18,7 @@ export function BilliardsDecisionNotice({
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={onOpen}
-      className="billiards-decision-notice bg-muted/50 hover:bg-accent focus-visible:ring-ring mx-auto flex h-full w-full max-w-6xl min-w-0 items-center justify-between gap-3 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset md:px-4"
+      className="billiards-decision-notice bg-muted/50 hover:bg-accent focus-visible:ring-ring mx-auto flex h-full w-full max-w-6xl min-w-0 cursor-pointer items-center justify-between gap-3 px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset motion-safe:transition-colors md:px-4"
     >
       <span className="flex min-w-0 items-center gap-2">
         <ListChecksIcon aria-hidden="true" className="size-4 shrink-0" />

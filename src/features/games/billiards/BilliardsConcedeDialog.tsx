@@ -25,7 +25,6 @@ export function BilliardsConcedeDialog({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
-        className="ui-density-adaptive"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           document
@@ -47,7 +46,11 @@ export function BilliardsConcedeDialog({
           <AlertDialogCancel>
             <Trans>取消</Trans>
           </AlertDialogCancel>
-          <AlertDialogAction disabled={!enabled} onClick={onConcede}>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={!enabled}
+            onClick={onConcede}
+          >
             <Trans>认输</Trans>
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -36,7 +36,7 @@ export function SnookerBall({ id }: { id: number }) {
     <span className="inline-flex items-center gap-1.5">
       <span
         aria-hidden="true"
-        className="inline-block size-4 shrink-0 rounded-full ring-1 ring-black/25 dark:ring-white/30"
+        className="ring-foreground/25 inline-block size-4 shrink-0 rounded-full ring-1"
         style={{ backgroundColor: ballDefinition(id, "snooker").color }}
       />
       {name(id)}

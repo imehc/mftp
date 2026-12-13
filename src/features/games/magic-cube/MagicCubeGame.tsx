@@ -1,6 +1,7 @@
 import "./magic-cube.css";
 
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
 import {
   Eye,
   History,
@@ -10,11 +11,11 @@ import {
   Shuffle,
   SlidersHorizontal,
   Tags,
+  TriangleAlert,
   Undo2,
 } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,23 +33,24 @@ import {
   DialogLayoutContent,
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
-import { Spinner } from "~/components/ui/spinner";
+import { Separator } from "~/components/ui/separator";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError, frontendError } from "~/lib/errors";
 import { useMediaQuery } from "~/lib/use-media-query";
 import { useSettingsStore } from "~/store/settings";
 
 import { BoardGameHeader } from "../engine/BoardGameHeader";
+import { summarizeCheckpoint } from "../engine/checkpoint-storage";
 import { formatGameTime } from "../engine/format-game-time";
 import { GameHeaderActionsProvider } from "../engine/GameHeaderActions";
 import { GameRestoreDialog } from "../engine/GameRestoreDialog";
-import { GameSetupSelect } from "../engine/GameSetupSelect";
+import { GameResultBar } from "../engine/GameResultBar";
 import { GameToolbar, GameToolbarAction } from "../engine/GameToolbar";
+import { PuzzleHistorySheet } from "../engine/PuzzleHistorySheet";
 import { useGameAudio } from "../engine/use-game-audio";
-import { useVictoryCelebration } from "../engine/use-victory-celebration";
 import { createCubeAudio } from "./audio";
 import { faceMove } from "./engine";
 import { MagicCubeControls } from "./MagicCubeControls";
-import { MagicCubeHistory } from "./MagicCubeDialogs";
 import { MagicCubeHelp } from "./MagicCubeHelp";
 import { type CubeStageHandle, MagicCubeStage } from "./render/MagicCubeStage";
 import { getCubeSession } from "./session";
@@ -100,8 +102,6 @@ function MagicCubeGameContent() {
   const blocked = actionBlocked || menu;
   const disabled = blocked || state.busy || state.data.completed;
   useGameAudio(audio);
-  // 还原动作的转动动画结束后再庆祝，避免彩带盖住最后一步。
-  useVictoryCelebration(state.data.completed && !state.busy);
 
   useEffect(() => {
     void store.load();
@@ -158,8 +158,11 @@ function MagicCubeGameContent() {
     if (useSettingsStore.getState().gamesVolume > 0) audio.unlock();
   };
 
+  const totalMoves = state.data.offset + state.data.cursor;
+
   return (
-    <div
+    <main
+      data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
       onPointerDownCapture={unlock}
       onKeyDownCapture={unlock}
@@ -178,69 +181,71 @@ function MagicCubeGameContent() {
         help={<MagicCubeHelp open={help} onOpenChange={setHelp} />}
         extraActions={(closeThen) => (
           <>
-            <GameSetupSelect
-              density="adaptive"
-              wrapValue={false}
-              label={
+            <div className="flex flex-col gap-1.5 px-3 py-1.5 md:px-1.5">
+              <span className="text-muted-foreground text-xs font-medium">
                 <Trans comment="魔方每条边的小块数量，例如二阶、三阶">
                   阶数
                 </Trans>
-              }
-              value={String(order)}
-              onChange={(value) =>
-                closeThen(() =>
-                  requestNew({
-                    kind: "order",
-                    order: Number(value) as CubeOrder,
-                  }),
-                )
-              }
-              options={ORDERS.map((value) => ({
-                value: String(value),
-                label: t({
-                  message: `${value} 阶`,
-                  comment: "魔方阶数，value 为每边小块数量",
-                }),
-              }))}
-            />
-            <div className="flex flex-col md:gap-1">
-              <Button
-                variant="ghost"
-                density="row"
-                aria-pressed={observe}
-                onClick={() => setObserve(!observe)}
+              </span>
+              <div
+                role="radiogroup"
+                aria-label={t({
+                  message: "阶数",
+                  comment: "魔方每条边的小块数量，例如二阶、三阶",
+                })}
+                className="grid grid-cols-3 gap-1"
               >
-                <Eye data-icon="inline-start" />
-                <Trans>观察模式</Trans>
-              </Button>
-              <Button
-                variant="ghost"
-                density="row"
-                className="magic-cube-controls-trigger"
-                onClick={() => closeThen(() => setControls(true))}
-              >
-                <SlidersHorizontal data-icon="inline-start" />
-                <Trans>精确转动</Trans>
-              </Button>
+                {ORDERS.map((value) => {
+                  const active = value === order;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      disabled={state.status !== "ready" || !!state.saved}
+                      onClick={() => {
+                        if (!active) {
+                          closeThen(() =>
+                            requestNew({ kind: "order", order: value }),
+                          );
+                        }
+                      }}
+                      className={cn(
+                        "focus-visible:ring-ring flex min-h-8 cursor-pointer items-center justify-center rounded-md border px-2 text-xs tabular-nums transition-colors outline-none focus-visible:ring-2",
+                        active
+                          ? "border-primary/35 bg-accent-soft text-primary font-medium"
+                          : "border-border/75 bg-muted/35 text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {t({
+                        message: `${value} 阶`,
+                        comment: "魔方阶数，value 为每边小块数量",
+                      })}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+            <Separator className="my-1" />
             <Button
               variant="ghost"
               density="row"
-              disabled={state.status !== "ready" || !!state.saved}
-              onClick={() =>
-                closeThen(() => requestNew({ kind: "reset", order }))
-              }
+              aria-pressed={observe}
+              className="aria-pressed:bg-accent-soft aria-pressed:text-primary"
+              onClick={() => setObserve(!observe)}
             >
-              <RotateCcw data-icon="inline-start" />
-              <Trans>重置魔方</Trans>
+              <Eye data-icon="inline-start" />
+              <Trans>观察模式</Trans>
             </Button>
             <Button
               variant="ghost"
               density="row"
-              onClick={() => closeThen(() => stage.current?.resetCamera())}
+              className="magic-cube-controls-trigger"
+              onClick={() => closeThen(() => setControls(true))}
             >
-              <Scan data-icon="inline-start" />
-              <Trans>重置视角</Trans>
+              <SlidersHorizontal data-icon="inline-start" />
+              <Trans>精确转动</Trans>
             </Button>
             <Button
               variant="ghost"
@@ -254,19 +259,41 @@ function MagicCubeGameContent() {
             <Button
               variant="ghost"
               density="row"
+              onClick={() => closeThen(() => stage.current?.resetCamera())}
+            >
+              <Scan data-icon="inline-start" />
+              <Trans>重置视角</Trans>
+            </Button>
+            <Separator className="my-1" />
+            <Button
+              variant="ghost"
+              density="row"
               onClick={() => closeThen(() => setHistory(true))}
             >
               <History data-icon="inline-start" />
               <Trans>挑战记录</Trans>
+            </Button>
+            <Button
+              variant="ghost"
+              density="row"
+              disabled={state.status !== "ready" || !!state.saved}
+              onClick={() =>
+                closeThen(() => requestNew({ kind: "reset", order }))
+              }
+            >
+              <RotateCcw data-icon="inline-start" />
+              <Trans>重置魔方</Trans>
             </Button>
           </>
         )}
       />
       <GameToolbar
         context={
-          <Trans comment="魔方阶数，order 是每条边的小块数量">
-            {order} 阶魔方
-          </Trans>
+          <span className="bg-muted/55 text-foreground/85 rounded-md px-2 py-0.5 text-[11px] font-medium tabular-nums">
+            <Trans comment="魔方阶数，order 是每条边的小块数量">
+              {order} 阶魔方
+            </Trans>
+          </span>
         }
         actions={
           <>
@@ -296,10 +323,14 @@ function MagicCubeGameContent() {
             <GameToolbarAction
               secondary
               icon={Shuffle}
-              label={t({
-                message: "打乱",
-                comment: "用合法转动打乱魔方并开始新挑战",
-              })}
+              label={
+                state.data.completed
+                  ? t`再来一局`
+                  : t({
+                      message: "打乱",
+                      comment: "用合法转动打乱魔方并开始新挑战",
+                    })
+              }
               disabled={actionBlocked || state.busy}
               onClick={() => requestNew({ kind: "scramble", order })}
             />
@@ -307,7 +338,7 @@ function MagicCubeGameContent() {
         }
         status={
           state.data.completed ? (
-            <span className="text-success">
+            <span className="text-success font-medium">
               <Trans>已还原</Trans>
             </span>
           ) : state.data.challenge ? (
@@ -326,10 +357,7 @@ function MagicCubeGameContent() {
               {formatGameTime(state.elapsedMs)}
             </span>
             <span>
-              <Plural
-                value={state.data.offset + state.data.cursor}
-                other="# 步"
-              />
+              <Plural value={totalMoves} other="# 步" />
             </span>
           </>
         }
@@ -339,6 +367,7 @@ function MagicCubeGameContent() {
       {state.saved && (
         <GameRestoreDialog
           description={<Trans>发现上次的魔方进度，是否继续？</Trans>}
+          summary={summarizeCheckpoint(state.saved)}
           busy={state.busy}
           error={state.error ? describeError(state.error, t) : undefined}
           onRestore={() => {
@@ -350,28 +379,25 @@ function MagicCubeGameContent() {
       )}
 
       {state.error && !state.saved && (
-        <div className="shrink-0 p-3">
-          <Alert variant="destructive">
-            <AlertDescription className="flex flex-col gap-2">
-              <span>{describeError(state.error, t)}</span>
-              <div className="flex flex-wrap gap-2">
-                {state.error && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      if (state.error?.code === "games:checkpoint_delete")
-                        void store.discard();
-                      else if (state.status === "error") void store.load();
-                      else store.save();
-                    }}
-                  >
-                    <Trans>重试</Trans>
-                  </Button>
-                )}
+        <div className="shrink-0 px-3 pt-2 md:px-4">
+          <InlineErrorBanner
+            action={
+              <div className="flex flex-wrap gap-1.5">
+                <Button
+                  size="xs"
+                  variant="outline"
+                  onClick={() => {
+                    if (state.error?.code === "games:checkpoint_delete")
+                      void store.discard();
+                    else if (state.status === "error") void store.load();
+                    else store.save();
+                  }}
+                >
+                  <Trans>重试</Trans>
+                </Button>
                 {state.status === "error" && (
                   <Button
-                    size="sm"
+                    size="xs"
                     variant="outline"
                     disabled={state.busy}
                     onClick={() => setConfirm({ kind: "discard" })}
@@ -380,8 +406,10 @@ function MagicCubeGameContent() {
                   </Button>
                 )}
               </div>
-            </AlertDescription>
-          </Alert>
+            }
+          >
+            {describeError(state.error, t)}
+          </InlineErrorBanner>
         </div>
       )}
 
@@ -390,7 +418,7 @@ function MagicCubeGameContent() {
         data-interacting={interacting}
       >
         <div className="magic-cube-stage">
-          <div className="absolute bottom-3 left-3 z-10">
+          <div className="absolute top-3 left-[max(0.75rem,var(--safe-left,0px))] z-10">
             <Button
               className="magic-cube-scroll-toggle"
               size="sm"
@@ -421,33 +449,30 @@ function MagicCubeGameContent() {
             />
           )}
           {(!ready || state.status === "loading") && !renderError && (
-            <div
-              role="status"
-              className="text-muted-foreground pointer-events-none absolute inset-0 flex items-center justify-center gap-2 text-sm"
-            >
-              <Spinner />
-              <Trans>正在准备魔方…</Trans>
-            </div>
+            <StateView
+              kind="loading"
+              className="pointer-events-none absolute inset-0"
+              title={<Trans>正在准备魔方…</Trans>}
+            />
           )}
           {renderError && (
-            <div className="absolute inset-0 flex items-center justify-center p-4">
-              <Alert variant="destructive" className="max-w-sm">
-                <AlertDescription className="flex flex-col gap-3">
-                  <span>
-                    {describeError(
-                      frontendError(
-                        "magic-cube:render",
-                        "Cube WebGL rendering unavailable",
-                      ),
-                      t,
-                    )}
-                  </span>
-                  <Button variant="outline" onClick={retryRender}>
-                    <Trans>重新加载画布</Trans>
-                  </Button>
-                </AlertDescription>
-              </Alert>
-            </div>
+            <StateView
+              kind="error"
+              className="absolute inset-0"
+              icon={<TriangleAlert className="size-4" />}
+              title={describeError(
+                frontendError(
+                  "magic-cube:render",
+                  "Cube WebGL rendering unavailable",
+                ),
+                t,
+              )}
+              action={
+                <Button variant="soft" size="sm" onClick={retryRender}>
+                  <Trans>重新加载画布</Trans>
+                </Button>
+              }
+            />
           )}
         </div>
         <aside className="magic-cube-side app-scroll-safe-end">
@@ -458,9 +483,35 @@ function MagicCubeGameContent() {
         </aside>
       </div>
 
+      {state.data.completed && !state.busy ? (
+        <GameResultBar
+          title={<Trans>已还原</Trans>}
+          tone="win"
+          celebrate
+          details={
+            <>
+              <Trans>{order} 阶</Trans> · {formatGameTime(state.elapsedMs)} ·{" "}
+              <Plural value={totalMoves} other="# 步" />
+              {state.data.assisted ? (
+                <>
+                  {" "}
+                  · <Trans>使用过撤销</Trans>
+                </>
+              ) : null}
+            </>
+          }
+          replayRecordId={state.data.id}
+          replayFrom="/games/magic-cube"
+          onRematch={() => requestNew({ kind: "scramble", order })}
+        />
+      ) : null}
+
       <Dialog open={controls} onOpenChange={setControls}>
-        <DialogLayoutContent placement="responsive-sheet">
-          <DialogLayoutHeader>
+        <DialogLayoutContent
+          placement="responsive-sheet"
+          showCloseButton={false}
+        >
+          <DialogLayoutHeader showCloseButton>
             <DialogTitle>
               <Trans>精确转动</Trans>
             </DialogTitle>
@@ -471,7 +522,19 @@ function MagicCubeGameContent() {
           <DialogLayoutBody>{precision}</DialogLayoutBody>
         </DialogLayoutContent>
       </Dialog>
-      <MagicCubeHistory open={history} onOpenChange={setHistory} />
+
+      <PuzzleHistorySheet
+        gameId="magic-cube"
+        title={<Trans>魔方挑战记录</Trans>}
+        description={<Trans>已完成挑战的阶数、有效用时和步数。</Trans>}
+        emptyTitle={<Trans>暂无挑战记录</Trans>}
+        emptyDescription={
+          <Trans>打乱魔方并完成还原后，成绩会显示在这里。</Trans>
+        }
+        open={history}
+        onOpenChange={setHistory}
+      />
+
       <AlertDialog
         open={confirm !== null}
         onOpenChange={(open) => {
@@ -492,7 +555,11 @@ function MagicCubeGameContent() {
               )}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              <Trans>当前魔方进度和撤销记录将被替换，无法恢复。</Trans>
+              {confirm?.kind === "discard" ? (
+                <Trans>此操作会删除该游戏的存档，无法继续上次的对局。</Trans>
+              ) : (
+                <Trans>当前魔方进度和撤销记录将被替换，无法恢复。</Trans>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -500,6 +567,7 @@ function MagicCubeGameContent() {
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               onClick={() => {
                 const action = confirm;
                 setConfirm(null);
@@ -511,6 +579,6 @@ function MagicCubeGameContent() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </main>
   );
 }

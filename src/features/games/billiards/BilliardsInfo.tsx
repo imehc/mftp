@@ -1,6 +1,5 @@
 import { Plural, Trans } from "@lingui/react/macro";
 
-import { Badge } from "~/components/ui/badge";
 import { Separator } from "~/components/ui/separator";
 
 import { BallTray, seatName, seatTray } from "./BilliardsScore";
@@ -27,7 +26,7 @@ export function BilliardsInfo({
     state.variant === "snooker" ? availablePoints(state) : 0;
   const currentBreak = state.variant === "snooker" ? state.currentBreak : 0;
   return (
-    <div className="flex flex-col gap-3 text-sm">
+    <div className="flex flex-col gap-3 text-sm tabular-nums">
       <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
         {mode.kind === "practice" ? (
           <Plural value={{ shotCount }} one="总杆数 #" other="总杆数 #" />
@@ -77,8 +76,8 @@ export function BilliardsInfo({
                 key={seat}
                 className="flex flex-wrap items-center gap-x-3 gap-y-2"
               >
-                <h3>
-                  <Badge variant="secondary">{seatName(mode, seat)}</Badge>
+                <h3 className="text-foreground text-xs font-semibold">
+                  {seatName(mode, seat)}
                 </h3>
                 {state.variant === "snooker" ? (
                   <>

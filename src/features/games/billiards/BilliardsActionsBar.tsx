@@ -1,8 +1,11 @@
 /** 对局页底部动作区：结算按钮、待处理提示与击球控件三选一。 */
 import { Trans } from "@lingui/react/macro";
+import { Link } from "@tanstack/react-router";
+import { Play } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 
+import { useGamesHistoryStore } from "../engine/history";
 import type {
   BilliardsMatchContext,
   BilliardsStageRef,
@@ -52,17 +55,36 @@ export function BilliardsActionsBar({
 }) {
   const { state, snapshot, panel, activeIsLocal, onPanel, onMove } = match;
   const { runner } = session;
+  const replayReady = useGamesHistoryStore((store) =>
+    state.finished
+      ? store.records.some(
+          (record) => record.id === runner.id && record.replay === "ready",
+        )
+      : false,
+  );
   const decisionPending =
     (state.variant === "snooker" || state.variant === "nine-ball") &&
     !!state.decision;
   return (
     <div className="billiards-actions">
       {state.finished ? (
-        <div className="billiards-result flex h-full items-center justify-center gap-2 px-2">
-          <Button size="sm" density="adaptive" onClick={onRematch}>
+        <div className="billiards-result flex h-full flex-wrap items-center justify-center gap-2 px-2">
+          {replayReady ? (
+            <Button size="sm" variant="outline" asChild>
+              <Link
+                to="/games/replay/$recordId"
+                params={{ recordId: runner.id }}
+                search={{ from: "/games/billiards" }}
+              >
+                <Play data-icon="inline-start" />
+                <Trans comment="终局结果条一键查看本局回放">查看回放</Trans>
+              </Link>
+            </Button>
+          ) : null}
+          <Button size="sm" variant="soft" onClick={onRematch}>
             <Trans>再来一局</Trans>
           </Button>
-          <Button size="sm" density="adaptive" variant="ghost" onClick={onExit}>
+          <Button size="sm" variant="outline" onClick={onExit}>
             <Trans>退出</Trans>
           </Button>
         </div>
@@ -77,6 +99,21 @@ export function BilliardsActionsBar({
               onPanel("rules");
           }}
         />
+      ) : match.nominationPending && activeIsLocal && panel !== "target" ? (
+        <div className="flex h-full items-center justify-center gap-2 px-3">
+          <Button
+            size="sm"
+            variant="soft"
+            onClick={() => {
+              if (
+                canSubmitRuleMove(snapshot, runner.getSnapshot(), activeIsLocal)
+              )
+                onPanel("target");
+            }}
+          >
+            <Trans comment="斯诺克出杆前选择目标彩球">选择目标球</Trans>
+          </Button>
+        </div>
       ) : (
         <BilliardsControls
           followDraw={power.followDraw}

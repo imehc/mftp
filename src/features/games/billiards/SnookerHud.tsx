@@ -1,12 +1,9 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { ChevronRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { AnimatedNumber } from "~/components/AnimatedNumber";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { FieldGroup } from "~/components/ui/field";
-import { Spinner } from "~/components/ui/spinner";
 
 import { FoulSummary } from "./BilliardsFoulFeedback";
 import { seatName } from "./BilliardsScore";
@@ -14,58 +11,6 @@ import { foulFeedback } from "./foul-feedback";
 import { availablePoints, needsPenaltyPoints } from "./snooker";
 import { snookerRuleActions } from "./snooker-rule-actions";
 import type { BilliardsMode, BilliardsMove, SnookerState } from "./types";
-
-export function SnookerScore({
-  state,
-  mode,
-  activeSeat,
-  aiThinking = false,
-  target,
-}: {
-  state: SnookerState;
-  mode: BilliardsMode;
-  activeSeat: number | null;
-  /** AI 正在思考时，在其座位徽章处显示旋转指示。 */
-  aiThinking?: boolean;
-  target: ReactNode;
-}) {
-  const { t } = useLingui();
-  const currentBreak = state.currentBreak;
-  return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-      {[0, 1].map((seat) => (
-        <div
-          key={seat}
-          className={
-            seat
-              ? "col-start-3 row-start-1 flex min-w-0 items-center justify-end gap-2"
-              : "flex min-w-0 items-center gap-2"
-          }
-        >
-          <Badge
-            className="max-w-full"
-            variant={activeSeat === seat ? "secondary" : "outline"}
-          >
-            <span className="truncate">{seatName(mode, seat)}</span>
-            {aiThinking && activeSeat === seat ? (
-              <Spinner aria-label={t`电脑思考中…`} />
-            ) : null}
-          </Badge>
-          <AnimatedNumber
-            value={state.scores[seat]}
-            className="text-lg font-semibold"
-          />
-        </div>
-      ))}
-      <div className="billiards-target col-start-2 row-start-1 flex min-w-0 items-center justify-center gap-2">
-        {target}
-        <span className="text-muted-foreground whitespace-nowrap">
-          <Trans comment="斯诺克当前连续得分">单杆 {currentBreak}</Trans>
-        </span>
-      </div>
-    </div>
-  );
-}
 
 export function SnookerActions({
   state,

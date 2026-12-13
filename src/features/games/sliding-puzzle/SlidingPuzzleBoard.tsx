@@ -38,6 +38,7 @@ export function SlidingPuzzleBoard({
     if (!container) return;
 
     const measure = () => {
+      if (container.clientWidth <= 0) return;
       const parent = container.parentElement;
       const font = parseFloat(
         getComputedStyle(document.documentElement).fontSize,

@@ -1,8 +1,6 @@
 /** 对局页比分条：按玩法切换练习、斯诺克、九球与八球的计分呈现。 */
 import { Plural, Trans } from "@lingui/react/macro";
 
-import { Badge } from "~/components/ui/badge";
-
 import { GameDisplayBar } from "../engine/GameToolbar";
 import type { BilliardsMatchContext } from "./billiards-match-view-types";
 import { BilliardsMatchScore } from "./BilliardsMatchScore";
@@ -24,7 +22,6 @@ export function BilliardsScoreBar({
   const remaining = state.balls.filter(
     (ball) => !ball.potted && ball.id !== 0,
   ).length;
-  // 下面两处渲染点都由 `snapshot.winnerSeat !== null` 保护。
   const winnerSeatLabel =
     snapshot.winnerSeat !== null ? seatName(mode, snapshot.winnerSeat) : "";
   if (mode.kind !== "practice") {
@@ -37,9 +34,20 @@ export function BilliardsScoreBar({
           data-finished={state.finished}
         >
           <BilliardsMatchScore match={match} aiThinking={aiThinking} />
-          {state.variant === "eight-ball" && !state.finished && (
+          {state.finished ? (
+            <p
+              aria-live="polite"
+              className="text-primary text-center text-xs font-semibold"
+            >
+              {snapshot.winnerSeat !== null ? (
+                <Trans>{winnerSeatLabel} 获胜</Trans>
+              ) : (
+                <Trans>对局结束</Trans>
+              )}
+            </p>
+          ) : state.variant === "eight-ball" ? (
             <BilliardsTargets state={state} />
-          )}
+          ) : null}
         </div>
       </GameDisplayBar>
     );
@@ -48,17 +56,14 @@ export function BilliardsScoreBar({
     <GameDisplayBar className="billiards-score text-xs">
       <div className="billiards-summary w-full min-w-0">
         {state.finished ? (
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            <Badge variant="secondary">
-              {state.variant === "practice" ? (
-                <Trans>清台完成！</Trans>
-              ) : snapshot.winnerSeat !== null ? (
-                <Trans>{winnerSeatLabel} 获胜</Trans>
-              ) : (
-                <Trans>对局结束</Trans>
-              )}
-            </Badge>
-            <Badge variant="outline">
+          <div
+            aria-live="polite"
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 tabular-nums"
+          >
+            <span className="text-primary font-semibold">
+              <Trans>清台完成！</Trans>
+            </span>
+            <span className="text-muted-foreground">
               <Plural
                 value={{
                   shotCount: state.shotCount,
@@ -66,11 +71,11 @@ export function BilliardsScoreBar({
                 one="共 # 杆"
                 other="共 # 杆"
               />
-            </Badge>
+            </span>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-center gap-1.5">
-            <Badge variant="outline">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 tabular-nums">
+            <span className="font-medium">
               <Plural
                 value={{
                   shotNumber: state.shotCount + 1,
@@ -78,8 +83,8 @@ export function BilliardsScoreBar({
                 one="第 # 杆"
                 other="第 # 杆"
               />
-            </Badge>
-            <Badge variant="outline">
+            </span>
+            <span className="text-muted-foreground">
               <Plural
                 value={{
                   remainingBallCount: remaining,
@@ -87,7 +92,7 @@ export function BilliardsScoreBar({
                 one="剩余 # 球"
                 other="剩余 # 球"
               />
-            </Badge>
+            </span>
             {desktop ? (
               <BallTray
                 state={state}

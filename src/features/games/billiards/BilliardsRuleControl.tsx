@@ -36,7 +36,6 @@ export function BilliardsRuleControl({
   return (
     <Button
       size="sm"
-      density="adaptive"
       variant="outline"
       className="billiards-rule-trigger"
       aria-haspopup={direct ? undefined : "dialog"}
@@ -48,17 +47,17 @@ export function BilliardsRuleControl({
         else onOpenChange(!open);
       }}
     >
-      {directReposition ? (
-        <Trans>调整母球</Trans>
-      ) : directStalemate ? (
-        <span className="truncate">
+      <span className="truncate">
+        {directReposition ? (
+          <Trans>调整母球</Trans>
+        ) : directStalemate ? (
           <Trans comment="台球对局请求双方同意重新摆球">提议重摆</Trans>
-        </span>
-      ) : pushOut ? (
-        <Trans>本杆推杆</Trans>
-      ) : (
-        <Trans>操作</Trans>
-      )}
+        ) : pushOut ? (
+          <Trans>本杆推杆</Trans>
+        ) : (
+          <Trans>操作</Trans>
+        )}
+      </span>
     </Button>
   );
 }

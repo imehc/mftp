@@ -84,7 +84,7 @@
 }
 
 .sliding-puzzle-tile:focus-visible {
-  outline: 3px solid #1e695a;
+  outline: 3px solid var(--ring);
   outline-offset: -5px;
   z-index: 2;
 }
@@ -96,7 +96,12 @@
 }
 
 .sliding-puzzle-tile[data-tile="0"]:focus-visible {
-  outline-color: #fff4d8;
+  outline-color: var(--primary);
+}
+@media (forced-colors: active) {
+  .sliding-puzzle-tile:focus-visible {
+    outline: 3px solid Highlight;
+  }
 }
 
 .sliding-puzzle-target {

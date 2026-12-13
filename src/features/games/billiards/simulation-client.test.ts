@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   createSimulationClient,
+  releaseWarmWorker,
   type SimulationResponse,
+  warmSimulationWorker,
 } from "./simulation-client";
 
 /** 只记录收发，不真正启动 worker：用于验证就绪协议本身。 */
@@ -27,6 +29,7 @@ class TestWorker {
 }
 
 afterEach(() => {
+  releaseWarmWorker();
   vi.unstubAllGlobals();
   TestWorker.instances = [];
 });
@@ -62,5 +65,19 @@ describe("台球模拟 worker 客户端", () => {
     const client = createSimulationClient();
     client.dispose();
     await expect(client.ready()).rejects.toThrow("Disposed");
+  });
+
+  it("预热 worker 会被后续对局直接接管，无需重复初始化", async () => {
+    vi.stubGlobal("Worker", TestWorker);
+    const warmed = warmSimulationWorker();
+    expect(TestWorker.instances).toHaveLength(1);
+    TestWorker.instances[0].reply({ id: 0, result: null });
+    await expect(warmed).resolves.toBeUndefined();
+
+    const client = createSimulationClient("snooker");
+    expect(TestWorker.instances).toHaveLength(1);
+    await expect(client.ready()).resolves.toBeUndefined();
+    expect(TestWorker.instances[0].posted).toEqual([{ id: 0, kind: "ready" }]);
+    client.dispose();
   });
 });

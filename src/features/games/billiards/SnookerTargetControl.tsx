@@ -60,7 +60,6 @@ export function SnookerTargetControl({
       <Button
         ref={trigger}
         size="sm"
-        density="adaptive"
         variant={selection.colors.length ? "outline" : "ghost"}
         disabled={
           !enabled ||
@@ -85,7 +84,6 @@ export function SnookerTargetControl({
       {state.freeBall && !compact ? (
         <Button
           size="icon-sm"
-          density="adaptive"
           variant="ghost"
           disabled={
             !enabled ||
@@ -110,7 +108,7 @@ export function SnookerTargetControl({
           ) : (
             <span
               aria-hidden="true"
-              className="size-4 rounded-full ring-1 ring-black/25"
+              className="ring-foreground/25 size-4 rounded-full ring-1"
               style={{
                 backgroundColor: ballDefinition(state.nominatedFree, "snooker")
                   .color,
@@ -122,7 +120,6 @@ export function SnookerTargetControl({
       {state.freeBall && state.nominatedFree !== null && !compact ? (
         <Button
           size="icon-sm"
-          density="adaptive"
           variant="ghost"
           disabled={!enabled || open}
           aria-label={t({

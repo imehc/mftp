@@ -1,7 +1,9 @@
 /** 对局订阅、规则状态与结果呈现。 */
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { AppError } from "~/types";
@@ -54,6 +56,7 @@ export function MatchView({
   stageError: AppError | null;
   headerProps: BilliardsHeaderProps;
 }) {
+  const { t } = useLingui();
   const desktop = useDesktopLayout();
   const aimOnly = useBilliardsPreferences((state) => state.aimOnly);
   const { runner, local } = session;
@@ -231,10 +234,20 @@ export function MatchView({
       <div className="billiards-session-notice flex shrink-0 flex-col">
         <GameSessionNotice store={billiardsSessions} />
         {stageError ? (
-          <div className="p-3">
-            <Alert variant="destructive">
-              <AlertDescription>{describeError(stageError)}</AlertDescription>
-            </Alert>
+          <div className="px-3 pt-2 md:px-4">
+            <InlineErrorBanner
+              action={
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={headerProps.onRestart}
+                >
+                  <Trans>重试</Trans>
+                </Button>
+              }
+            >
+              {describeError(stageError, t)}
+            </InlineErrorBanner>
           </div>
         ) : null}
       </div>

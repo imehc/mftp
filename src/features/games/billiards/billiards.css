@@ -92,6 +92,7 @@
   flex: 0 0 calc(3.5rem + var(--safe-bottom, 0px));
   padding-bottom: var(--safe-bottom, 0px);
   min-height: 44px;
+  border-top: 1px solid var(--border);
 }
 .billiards-actions > .billiards-controls {
   height: 100%;
@@ -131,6 +132,8 @@
   grid-template-columns: 7rem minmax(0, 1fr) 7rem;
   /* 第一行留给存档/保存失败提示；无提示时高度为 0。 */
   grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr);
+  padding-left: var(--safe-left, 0px);
+  padding-right: var(--safe-right, 0px);
   padding-bottom: var(--safe-bottom, 0px);
 }
 .billiards-game[data-landscape="true"] .billiards-session-notice {
@@ -192,6 +195,9 @@
   grid-row: 2 / -1;
   height: 100%;
   max-height: 100%;
+  padding-bottom: 0;
+  border-top: 0;
+  border-left: 1px solid var(--border);
 }
 .billiards-game[data-landscape="true"] .billiards-controls {
   padding: 0.5rem 0.25rem;
@@ -218,11 +224,12 @@
   width: 6rem;
 }
 .billiards-game[data-landscape="true"] .billiards-power {
-  height: 100%;
+  flex: 1 1 0%;
+  min-height: 0;
   flex-direction: column;
 }
 .billiards-game[data-landscape="true"] .billiards-power-slider {
-  min-height: 2rem;
+  min-height: 3.5rem;
 }
 
 .billiards-game[data-landscape="true"] .billiards-result {

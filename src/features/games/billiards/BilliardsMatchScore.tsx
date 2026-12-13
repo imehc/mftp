@@ -17,7 +17,12 @@ export function BilliardsMatchScore({
   aiThinking: boolean;
 }) {
   const { mode, state, snapshot } = match;
-  const active = snapshot.activeSeat === 0 ? "local" : "opponent";
+  const active =
+    snapshot.activeSeat === 0
+      ? "local"
+      : snapshot.activeSeat === 1
+        ? "opponent"
+        : undefined;
 
   const statistic = (seat: number) => {
     if (state.variant === "snooker")

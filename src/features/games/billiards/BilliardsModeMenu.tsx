@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Bot, Target, Users } from "lucide-react";
 
 import type { Difficulty } from "../engine/ai";
 import {
@@ -17,10 +18,12 @@ import {
 export function BilliardsModeMenu({
   discipline,
   onDisciplineChange,
+  onBeforeStart,
   onStart,
 }: {
   discipline: BilliardsDiscipline;
   onDisciplineChange(discipline: BilliardsDiscipline): void;
+  onBeforeStart?(): Promise<void>;
   onStart(mode: BilliardsMode): void;
 }) {
   const { t } = useLingui();
@@ -34,9 +37,11 @@ export function BilliardsModeMenu({
   const playerBreaks = preference.playerBreaks ?? true;
   const config =
     discipline === "snooker" ? ({ discipline, reds } as const) : { discipline };
+
   return (
     <GameSetupLayout
       gameId={BILLIARDS_GAME_ID}
+      onBeforeStart={onBeforeStart}
       mode={
         <GameModeSelect
           label={<Trans>对局模式</Trans>}
@@ -45,9 +50,21 @@ export function BilliardsModeMenu({
             update({ mode: value as "ai" | "hotseat" | "practice" })
           }
           options={[
-            { value: "ai", label: t({ message: "电脑对战" }) },
-            { value: "hotseat", label: t({ message: "双人对战" }) },
-            { value: "practice", label: t({ message: "练习模式" }) },
+            {
+              value: "ai",
+              label: t({ message: "电脑对战" }),
+              icon: <Bot aria-hidden className="size-3.5 shrink-0" />,
+            },
+            {
+              value: "hotseat",
+              label: t({ message: "双人对战" }),
+              icon: <Users aria-hidden className="size-3.5 shrink-0" />,
+            },
+            {
+              value: "practice",
+              label: t({ message: "练习模式" }),
+              icon: <Target aria-hidden className="size-3.5 shrink-0" />,
+            },
           ]}
         />
       }
@@ -77,7 +94,7 @@ export function BilliardsModeMenu({
           onChange={(value) => update({ reds: Number(value) as RedCount })}
           options={[
             { value: "6", label: t({ message: "六红球" }) },
-            { value: "10", label: t({ message: "十红球变体" }) },
+            { value: "10", label: t({ message: "十红球" }) },
             { value: "15", label: t({ message: "十五红球" }) },
           ]}
         />

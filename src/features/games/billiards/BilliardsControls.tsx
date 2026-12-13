@@ -43,7 +43,7 @@ export function BilliardsControls({
     { value: "0.7", label: t`推杆` },
   ];
   return (
-    <footer className="billiards-controls flex min-w-0 shrink-0 items-center">
+    <footer className="billiards-controls motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 flex min-w-0 shrink-0 items-center motion-safe:duration-200">
       <div className="billiards-control-content mx-auto flex w-full max-w-6xl min-w-0 items-center gap-2 px-3 md:px-4">
         <div className="billiards-power flex min-w-0 flex-1 items-center gap-2 text-xs">
           <span>
@@ -67,7 +67,6 @@ export function BilliardsControls({
             onValueChange={(value) => onFollowDraw(Number(value))}
           >
             <SelectTrigger
-              density="adaptive"
               className="billiards-stroke shrink-0"
               aria-label={t`杆法`}
             >

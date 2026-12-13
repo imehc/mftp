@@ -2,54 +2,8 @@ import { Trans } from "@lingui/react/macro";
 
 import { Button } from "~/components/ui/button";
 
-import { BallIcon, SeatCell, seatName } from "./BilliardsScore";
-import { lowestBall } from "./nine-ball";
+import { seatName } from "./BilliardsScore";
 import type { BilliardsMode, BilliardsMove, NineBallState } from "./types";
-
-export function NineBallScore({
-  state,
-  mode,
-  activeSeat,
-  aiThinking = false,
-}: {
-  state: NineBallState;
-  mode: BilliardsMode;
-  activeSeat: number | null;
-  /** AI 正在思考时，在其座位徽章处显示旋转指示。 */
-  aiThinking?: boolean;
-}) {
-  const targetId = lowestBall(state);
-  return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-      <SeatCell
-        state={state}
-        mode={mode}
-        seat={0}
-        active={activeSeat === 0}
-        align="start"
-        thinking={aiThinking && activeSeat === 0}
-      />
-      <div className="flex flex-col items-center gap-1">
-        <span className="text-inherit">
-          <Trans comment="九球计分栏，必须首先击中的最低号目标球">
-            最低目标
-          </Trans>
-        </span>
-        <span className="inline-flex items-center justify-center gap-1">
-          {targetId !== null ? <BallIcon id={targetId} potted={false} /> : null}
-        </span>
-      </div>
-      <SeatCell
-        state={state}
-        mode={mode}
-        seat={1}
-        active={activeSeat === 1}
-        align="end"
-        thinking={aiThinking && activeSeat === 1}
-      />
-    </div>
-  );
-}
 
 export function NineBallActions({
   state,

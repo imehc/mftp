@@ -1,9 +1,6 @@
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import type { CSSProperties } from "react";
-
-import { Badge } from "~/components/ui/badge";
-import { Spinner } from "~/components/ui/spinner";
 
 import { ballDefinition } from "./ball-definitions";
 import type { EquipmentId } from "./equipment";
@@ -43,7 +40,7 @@ export function BallIcon({
       data-ball-motion={motionId}
       aria-label={label}
       className={cn(
-        "relative inline-flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-black/25 motion-safe:transition-opacity motion-safe:duration-200 dark:ring-white/30",
+        "ring-foreground/25 relative inline-flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 motion-safe:transition-opacity motion-safe:duration-200",
         potted && "opacity-25 saturate-0",
       )}
       style={{
@@ -108,9 +105,6 @@ export function BallTray({
 
 const SOLID_TRAY = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 const STRIPE_TRAY = [9, 10, 11, 12, 13, 14, 15, 8] as const;
-export const ALL_TRAY = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-] as const;
 
 export function seatTray(
   state: BilliardsState,
@@ -121,60 +115,4 @@ export function seatTray(
   if (group === "solids") return SOLID_TRAY;
   if (group === "stripes") return STRIPE_TRAY;
   return null;
-}
-
-/** 对战 HUD 的一侧：玩家徽章 + 剩余球托盘。 */
-export function SeatCell({
-  mode,
-  state,
-  seat,
-  active,
-  align,
-  thinking = false,
-}: {
-  mode: BilliardsMode;
-  state: BilliardsState;
-  seat: number;
-  active: boolean;
-  align: "start" | "end";
-  /** 该座位是 AI 且正在思考时，在徽章处显示旋转指示。 */
-  thinking?: boolean;
-}) {
-  const { t } = useLingui();
-  const tray = seatTray(state, seat);
-  return (
-    <div
-      className={cn(
-        "flex min-w-0 flex-col gap-1",
-        align === "end"
-          ? "items-end justify-self-end"
-          : "items-start justify-self-start",
-      )}
-    >
-      <Badge className="max-w-full" variant={active ? "secondary" : "outline"}>
-        <span className="truncate">{seatName(mode, seat)}</span>
-        {thinking ? <Spinner aria-label={t`电脑思考中…`} /> : null}
-      </Badge>
-      <div className="flex min-w-0 items-center gap-1.5">
-        <span className="text-muted-foreground text-xs">
-          {state.variant === "nine-ball" ? (
-            <Plural
-              value={{ consecutiveFouls: state.consecutiveFouls[seat] }}
-              one="连续犯规 # 次"
-              other="连续犯规 # 次"
-            />
-          ) : state.variant === "snooker" ? (
-            state.scores[seat]
-          ) : state.groups[seat] === "solids" ? (
-            <Trans>全色球</Trans>
-          ) : state.groups[seat] === "stripes" ? (
-            <Trans>花色球</Trans>
-          ) : (
-            <Trans>未分组</Trans>
-          )}
-        </span>
-        {tray ? <BallTray state={state} ids={tray} /> : null}
-      </div>
-    </div>
-  );
 }
