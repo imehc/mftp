@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { TriangleAlert } from "lucide-react";
 import { type ReactNode, useState, useSyncExternalStore } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,9 +13,13 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
-import { Spinner } from "~/components/ui/spinner";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 
+import {
+  type CheckpointSummary,
+  summarizeCheckpoint,
+} from "./checkpoint-storage";
 import type { GameSessionStore } from "./game-session-store";
 import { GameRestoreDialog } from "./GameRestoreDialog";
 
@@ -37,22 +41,28 @@ export function GameSessionNotice<
   const { t } = useLingui();
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot);
   const [discardOpen, setDiscardOpen] = useState(false);
-  if (state.status === "loading")
+
+  if (state.status === "loading") {
     return (
-      <div
-        role="status"
-        className="text-muted-foreground flex min-h-0 flex-1 items-center justify-center gap-2 p-3 text-center text-sm"
-      >
-        <Spinner />
-        <Trans>正在读取对局存档…</Trans>
-      </div>
+      <StateView
+        kind="loading"
+        className="min-h-0 flex-1"
+        title={<Trans>正在读取对局存档…</Trans>}
+      />
     );
-  if (state.saved)
+  }
+
+  if (state.saved) {
+    const summary: CheckpointSummary | null = summarizeCheckpoint({
+      ...state.saved,
+      history: Array.from({ length: (state.saved.moveCount ?? 0) + 1 }),
+    });
     return (
       <GameRestoreDialog
         description={
           restoreDescription ?? <Trans>发现上次的对局存档，是否继续？</Trans>
         }
+        summary={summary}
         busy={state.transitioning}
         error={state.error ? describeError(state.error, t) : undefined}
         onRestore={() => {
@@ -64,33 +74,38 @@ export function GameSessionNotice<
         }}
       />
     );
+  }
+
   if (!state.error) return null;
+
+  const message = describeError(state.error, t);
+
+  const retry = () => {
+    if (state.status === "error") void store.load();
+    else if (state.error?.code === "games:checkpoint_delete") void store.exit();
+    else store.retrySave();
+  };
+
   return (
-    <div className="shrink-0 p-3">
-      <Alert variant={state.error ? "destructive" : "default"}>
-        <AlertDescription className="flex flex-col gap-2">
-          <span>{describeError(state.error, t)}</span>
-          <div className="flex flex-wrap items-center gap-2">
-            {state.error ? (
+    <>
+      {state.status === "error" ? (
+        <StateView
+          kind="error"
+          className="min-h-0 flex-1"
+          icon={<TriangleAlert className="size-4" />}
+          title={message}
+          action={
+            <>
               <Button
                 size="sm"
-                density="adaptive"
-                variant="outline"
+                variant="soft"
                 disabled={state.transitioning}
-                onClick={() => {
-                  if (state.status === "error") void store.load();
-                  else if (state.error?.code === "games:checkpoint_delete")
-                    void store.exit();
-                  else store.retrySave();
-                }}
+                onClick={retry}
               >
                 <Trans>重试</Trans>
               </Button>
-            ) : null}
-            {state.status === "error" ? (
               <Button
                 size="sm"
-                density="adaptive"
                 variant="outline"
                 disabled={state.transitioning}
                 onClick={() => setDiscardOpen(true)}
@@ -99,10 +114,28 @@ export function GameSessionNotice<
                   丢弃存档
                 </Trans>
               </Button>
-            ) : null}
-          </div>
-        </AlertDescription>
-      </Alert>
+            </>
+          }
+        />
+      ) : (
+        <div className="shrink-0 px-3 pt-2 md:px-4">
+          <InlineErrorBanner
+            action={
+              <Button
+                size="xs"
+                variant="outline"
+                disabled={state.transitioning}
+                onClick={retry}
+              >
+                <Trans>重试</Trans>
+              </Button>
+            }
+          >
+            {message}
+          </InlineErrorBanner>
+        </div>
+      )}
+
       <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -118,6 +151,7 @@ export function GameSessionNotice<
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               onClick={() => {
                 void store.exit();
               }}
@@ -127,6 +161,6 @@ export function GameSessionNotice<
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

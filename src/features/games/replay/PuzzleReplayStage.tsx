@@ -2,10 +2,11 @@ import "../magic-cube/magic-cube.css";
 import "../sliding-puzzle/sliding-puzzle.css";
 
 import { Trans } from "@lingui/react/macro";
+import { TriangleAlert } from "lucide-react";
 import { lazy, useState, useSyncExternalStore } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import { StateView } from "~/components/workbench";
 
 import type { CubeMove, CubeState } from "../magic-cube/types";
 import type { PuzzleBoard } from "../sliding-puzzle/types";
@@ -38,22 +39,24 @@ export default function PuzzleReplayStage({
   const frame = controller.document.frames[state.index];
   if (error)
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center p-4">
-        <Alert variant="destructive" className="max-w-md">
-          <AlertDescription>
-            <Trans>棋盘加载失败</Trans>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setError(false);
-                setRetry((value) => value + 1);
-              }}
-            >
-              <Trans>重试</Trans>
-            </Button>
-          </AlertDescription>
-        </Alert>
-      </div>
+      <StateView
+        kind="error"
+        className="min-h-0 flex-1"
+        icon={<TriangleAlert className="size-4" />}
+        title={<Trans>棋盘加载失败</Trans>}
+        action={
+          <Button
+            variant="soft"
+            size="sm"
+            onClick={() => {
+              setError(false);
+              setRetry((value) => value + 1);
+            }}
+          >
+            <Trans>重试</Trans>
+          </Button>
+        }
+      />
     );
   if (controller.document.gameId === "sliding-puzzle")
     return (

@@ -27,7 +27,7 @@ export function GameDisplayBar({
     <div
       data-slot="game-display-bar"
       className={cn(
-        "game-toolbar border-border shrink-0 border-b px-3 py-1.5 md:px-4",
+        "game-toolbar border-border motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 flex min-h-9 shrink-0 items-center border-b px-3 py-1.5 motion-safe:duration-200 md:px-4 [&>*]:w-full",
         className,
       )}
     >
@@ -40,6 +40,7 @@ export function GameDisplayBar({
 export function GameToolbarAction({
   icon: Icon,
   label,
+  title,
   className,
   secondary = false,
   ...props
@@ -74,7 +75,7 @@ export function GameToolbarAction({
           </Button>
         </span>
       </TooltipTrigger>
-      <TooltipContent>{props.title || label}</TooltipContent>
+      <TooltipContent>{title || label}</TooltipContent>
     </Tooltip>
   );
 }

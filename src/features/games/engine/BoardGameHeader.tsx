@@ -1,23 +1,14 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { ArrowLeft } from "lucide-react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { BackLink } from "~/features/navigation/BackLink";
 
 import { GameActionsMenu } from "./GameActionsMenu";
 import { GameHeaderActionsSlot } from "./GameHeaderActions";
+import { ExitMatchConfirmDialog } from "./GameHeaderControls";
 import { GameVolumeControl } from "./GameVolumeControl";
 
 /**
@@ -83,7 +74,7 @@ export function BoardGameHeader({
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label={t`返回模式选择`}
+      aria-label={t`退出对局`}
       onClick={() => (finished ? onExit() : setConfirm(true))}
     >
       <ArrowLeft />
@@ -123,26 +114,11 @@ export function BoardGameHeader({
         />
       )}
       {puzzle || replay ? null : (
-        <AlertDialog open={confirm} onOpenChange={setConfirm}>
-          <AlertDialogContent className="ui-density-adaptive">
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                <Trans>退出当前对局？</Trans>
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                <Trans>当前对局的进度将会丢失。</Trans>
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>
-                <Trans>取消</Trans>
-              </AlertDialogCancel>
-              <AlertDialogAction onClick={onExit}>
-                <Trans>退出</Trans>
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ExitMatchConfirmDialog
+          open={confirm}
+          onOpenChange={setConfirm}
+          onExit={onExit}
+        />
       )}
     </>
   );

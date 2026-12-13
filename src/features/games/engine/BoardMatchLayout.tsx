@@ -1,22 +1,30 @@
 import { Trans } from "@lingui/react/macro";
+import { cn } from "cn";
 import type { ReactNode } from "react";
 
 import { LightNotice, type LightNoticeMessage } from "~/components/LightNotice";
 
 import type { Difficulty } from "./ai";
 import { boardPlayers } from "./board-players";
+import type { GamePlayerColor } from "./GamePlayerLabel";
 import { GameToolbar } from "./GameToolbar";
 import { historyModeLabel } from "./history-labels";
 import type { SeatIndex } from "./types";
 
-/** 棋盘独立适配剩余空间，操作与状态共用顶部工具栏。 */
+/**
+ * 棋盘共享舞台骨架：
+ * 顶栏槽位（开局时为等高占位，对局时为 GameToolbar）、持久化舞台容器与浮层保持固定子节点顺序，
+ * 使开局浮窗退场后直接复用同一个棋盘画布实例，零卸载、零闪烁、零位移。
+ */
 export function BoardMatchLayout({
   title,
   mode,
   localSeat,
   activeSeat,
   red = false,
+  firstColor,
   details,
+  parameters,
   playerStats,
   metrics,
   activity,
@@ -27,6 +35,10 @@ export function BoardMatchLayout({
   children,
   notice = null,
   modeLabel,
+  stageClassName,
+  setupOverlay = null,
+  setupActive = false,
+  onInfoOpenChange,
 }: {
   title: ReactNode;
   mode: {
@@ -38,7 +50,11 @@ export function BoardMatchLayout({
   localSeat: SeatIndex;
   activeSeat?: SeatIndex | null;
   red?: boolean;
+  /** 先手方棋色，默认根据 `red` 推断为黑/红；国际象棋显式传 `"white"`。 */
+  firstColor?: GamePlayerColor;
   details?: ReactNode;
+  /** 游戏信息弹窗里的附加参数区（例如视角与开关）。 */
+  parameters?: ReactNode;
   playerStats?: { local?: ReactNode; opponent?: ReactNode };
   metrics: ReactNode;
   activity?: ReactNode;
@@ -50,55 +66,84 @@ export function BoardMatchLayout({
   finished: boolean;
   children: ReactNode;
   notice?: LightNoticeMessage | null;
+  stageClassName?: string;
+  /** 桌面端开局配置浮窗；存在时隐藏对局顶栏并以等高占位保持棋盘坐标完全重合。 */
+  setupOverlay?: ReactNode;
+  /** 开局准备态（含弹窗恢复与会话初始化瞬间），避免顶栏提前闪现预览数据。 */
+  setupActive?: boolean;
+  onInfoOpenChange?(open: boolean): void;
 }) {
+  const isSetup = setupActive || Boolean(setupOverlay);
+  const resolvedFirstColor: GamePlayerColor =
+    firstColor ?? (red ? "red" : "black");
+  const localColorLabel =
+    resolvedFirstColor === "white" ? (
+      localSeat === 0 ? (
+        <Trans>你执白</Trans>
+      ) : (
+        <Trans>你执黑</Trans>
+      )
+    ) : resolvedFirstColor === "red" ? (
+      localSeat === 0 ? (
+        <Trans>你执红</Trans>
+      ) : (
+        <Trans>你执黑</Trans>
+      )
+    ) : localSeat === 0 ? (
+      <Trans>你执黑</Trans>
+    ) : (
+      <Trans>你执白</Trans>
+    );
+
   return (
-    <>
-      <GameToolbar
-        context={
-          <>
-            <span>
-              {modeLabel ??
-                historyModeLabel({
-                  mode: mode.kind,
-                  difficulty: mode.difficulty,
-                })}
-            </span>
-            {mode.kind !== "hotseat" ? (
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+      {isSetup ? (
+        <div aria-hidden className="h-9 shrink-0" />
+      ) : (
+        <GameToolbar
+          context={
+            <>
               <span>
-                {localSeat === 0 ? (
-                  red ? (
-                    <Trans>你执红</Trans>
-                  ) : (
-                    <Trans>你执黑</Trans>
-                  )
-                ) : red ? (
-                  <Trans>你执黑</Trans>
-                ) : (
-                  <Trans>你执白</Trans>
-                )}
+                {modeLabel ??
+                  historyModeLabel({
+                    mode: mode.kind,
+                    difficulty: mode.difficulty,
+                  })}
               </span>
-            ) : null}
-          </>
-        }
-        actions={finished ? null : controls}
-        status={activity || title}
-        statusActions={activityActions}
-        players={boardPlayers({
-          kind: mode.kind,
-          localSeat,
-          activeSeat,
-          firstColor: red ? "red" : "black",
-          activity,
-          stats: playerStats,
-        })}
-        metrics={metrics}
-        details={details}
-        menuActions={menuActions}
-      />
-      <div className="relative z-0 min-h-0 flex-1 overflow-hidden px-3 py-2 md:px-4">
+              {mode.kind !== "hotseat" ? <span>{localColorLabel}</span> : null}
+            </>
+          }
+          actions={finished ? null : controls}
+          status={activity || title}
+          statusActions={activityActions}
+          players={boardPlayers({
+            kind: mode.kind,
+            localSeat,
+            activeSeat,
+            firstColor: resolvedFirstColor,
+            activity,
+            stats: playerStats,
+          })}
+          metrics={metrics}
+          details={details}
+          parameters={parameters}
+          menuActions={menuActions}
+          onInfoOpenChange={onInfoOpenChange}
+        />
+      )}
+      <div
+        aria-hidden={isSetup || undefined}
+        inert={isSetup || undefined}
+        className={cn(
+          "relative z-0 min-h-0 flex-1 overflow-hidden px-3 pt-2 pb-[max(0.5rem,var(--safe-bottom,0px))] md:px-4",
+          isSetup && "pointer-events-none",
+          stageClassName,
+        )}
+      >
         {children}
-        <LightNotice notice={notice} />
+        {!isSetup ? <LightNotice notice={notice} /> : null}
       </div>
-    </>
+      {setupOverlay}
+    </div>
   );
 }

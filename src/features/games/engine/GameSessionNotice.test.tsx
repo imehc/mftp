@@ -125,7 +125,7 @@ it("丢弃需要确认，取消和关闭均保留存档", async () => {
 it("读取失败时仍可重试，不伪装成正常恢复弹窗", async () => {
   await render(false, true);
   expect(document.querySelector('[role="alertdialog"]')).toBeNull();
-  expect(document.querySelector('[data-slot="alert"]')).not.toBeNull();
+  expect(document.querySelector('[role="alert"]')).not.toBeNull();
   await click("重试");
   expect(load).toHaveBeenCalledOnce();
   expect(restore).not.toHaveBeenCalled();

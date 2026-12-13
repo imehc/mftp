@@ -1,79 +1,119 @@
 import { Trans } from "@lingui/react/macro";
+import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { ArrowLeft, RefreshCw, Trophy } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Flag,
+  Play,
+  RefreshCw,
+  Scale,
+  Trophy,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "~/components/ui/button";
 
+import { useGamesHistoryStore } from "./history";
 import { VictoryConfetti } from "./VictoryConfetti";
 
+export type GameResultTone = "win" | "loss" | "draw" | "neutral";
+
+/** 终局结果条：语义结果徽记 + 一键回放直达 + 再来一局 / 返回出口。 */
 export function GameResultBar({
-  presentation = "bar",
   title,
   details,
+  tone,
   rematchWaiting = false,
   celebrate = false,
+  replayRecordId,
+  replayFrom,
+  rematchLabel,
+  exitLabel,
   onRematch,
   onExit,
 }: {
-  presentation?: "bar" | "page" | "actions";
   title: ReactNode;
   details?: ReactNode;
+  tone?: GameResultTone;
   rematchWaiting?: boolean;
   celebrate?: boolean;
+  replayRecordId?: string;
+  replayFrom?: string;
+  rematchLabel?: ReactNode;
+  exitLabel?: ReactNode;
   onRematch: () => void;
-  onExit: () => void;
+  onExit?: () => void;
 }) {
+  const replayReady = useGamesHistoryStore((state) =>
+    replayRecordId
+      ? state.records.some(
+          (record) => record.id === replayRecordId && record.replay === "ready",
+        )
+      : false,
+  );
+  const resolvedTone: GameResultTone = tone ?? (celebrate ? "win" : "neutral");
+  const Icon =
+    resolvedTone === "win"
+      ? Trophy
+      : resolvedTone === "draw"
+        ? Scale
+        : resolvedTone === "loss"
+          ? Flag
+          : CheckCircle2;
+
   return (
     <>
       {celebrate ? <VictoryConfetti /> : null}
       <section
         aria-live="polite"
-        className={cn(
-          "border-border bg-background pointer-events-auto relative z-30 px-3 py-2",
-          presentation === "page"
-            ? "app-scroll-safe-end flex min-h-0 flex-1 overflow-auto"
-            : "motion-safe:animate-in motion-safe:slide-in-from-bottom-2 shrink-0 border-t motion-safe:duration-200",
-        )}
-        style={{
-          paddingBottom: "calc(var(--safe-bottom, 0px) + 0.5rem)",
-        }}
+        className="border-border/80 bg-surface/95 motion-safe:animate-in motion-safe:slide-in-from-bottom-2 pointer-events-auto relative z-30 shrink-0 border-t px-3 pt-2.5 pb-[max(0.625rem,var(--safe-bottom,0px))] backdrop-blur-md motion-safe:duration-200 md:px-4"
       >
-        <div
-          className={cn(
-            "mx-auto flex w-full max-w-4xl flex-col items-center gap-3",
-            presentation === "page"
-              ? "my-auto py-8"
-              : "gap-2 md:flex-row md:justify-between",
-          )}
-        >
-          {presentation === "page" ? (
-            <Trophy className="bg-muted size-12 rounded-xl p-3" />
-          ) : null}
-          <div
-            className={cn(
-              "min-w-0 text-center",
-              presentation === "actions" && "sr-only",
-              presentation === "bar" && "md:text-left",
-            )}
-          >
-            <div className="text-sm font-semibold">{title}</div>
-            {details ? (
-              <div className="text-muted-foreground mt-0.5 text-xs">
-                {details}
-              </div>
-            ) : null}
+        <div className="mx-auto flex w-full max-w-4xl flex-col items-center gap-2.5 md:flex-row md:justify-between">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              className={cn(
+                "flex size-8 shrink-0 items-center justify-center rounded-lg",
+                resolvedTone === "win"
+                  ? "bg-success/15 text-success"
+                  : resolvedTone === "neutral"
+                    ? "bg-accent-soft text-primary"
+                    : "bg-muted text-muted-foreground",
+              )}
+            >
+              <Icon aria-hidden className="size-4" />
+            </span>
+            <div className="min-w-0 text-left">
+              <div className="text-sm font-semibold">{title}</div>
+              {details ? (
+                <div className="text-muted-foreground mt-0.5 text-xs tabular-nums">
+                  {details}
+                </div>
+              ) : null}
+            </div>
           </div>
-          <div
-            className={cn(
-              "flex w-full shrink-0 gap-2 md:w-auto",
-              presentation === "page" && "max-w-sm",
-            )}
-          >
+          <div className="flex w-full shrink-0 flex-wrap gap-2 md:w-auto">
+            {replayReady && replayRecordId ? (
+              <Button
+                size="sm"
+                variant="outline"
+                className="flex-1 md:flex-initial"
+                asChild
+              >
+                <Link
+                  to="/games/replay/$recordId"
+                  params={{ recordId: replayRecordId }}
+                  search={{ from: replayFrom ?? "/games/history" }}
+                >
+                  <Play data-icon="inline-start" />
+                  <Trans comment="终局结果条一键查看本局回放">查看回放</Trans>
+                </Link>
+              </Button>
+            ) : null}
             <Button
               size="sm"
-              density="adaptive"
-              className="flex-1 md:min-w-28"
+              variant="soft"
+              className="flex-1 md:min-w-28 md:flex-initial"
               disabled={rematchWaiting}
               onClick={onRematch}
             >
@@ -81,19 +121,20 @@ export function GameResultBar({
               {rematchWaiting ? (
                 <Trans>等待对方…</Trans>
               ) : (
-                <Trans>再来一局</Trans>
+                (rematchLabel ?? <Trans>再来一局</Trans>)
               )}
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              density="adaptive"
-              className="flex-1 md:min-w-28"
-              onClick={onExit}
-            >
-              <ArrowLeft data-icon="inline-start" />
-              <Trans>返回选择</Trans>
-            </Button>
+            {onExit ? (
+              <Button
+                size="sm"
+                variant="outline"
+                className="flex-1 md:min-w-28 md:flex-initial"
+                onClick={onExit}
+              >
+                <ArrowLeft data-icon="inline-start" />
+                {exitLabel ?? <Trans>退出</Trans>}
+              </Button>
+            ) : null}
           </div>
         </div>
       </section>

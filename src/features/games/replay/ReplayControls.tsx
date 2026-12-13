@@ -1,4 +1,4 @@
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
   ChevronFirst,
   ChevronLast,
@@ -18,11 +18,11 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { Slider } from "~/components/ui/slider";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 
 import type { ReplayController } from "./controller";
 import { formatReplayTime } from "./timing";
 
+/** 回放控制条：时间轴 + 步数/杆数进度 + 对称播控 + 倍速与快捷键微提示。 */
 export function ReplayControls({
   controller,
 }: {
@@ -34,6 +34,7 @@ export function ReplayControls({
     controller.getSnapshot,
   );
   const last = controller.document.frames.length - 1;
+  const stepIndex = state.index;
   const continuous = controller.document.gameId === "billiards";
   const position = controller.timeline.starts[state.index] + state.time;
   const total = controller.timeline.total;
@@ -92,10 +93,10 @@ export function ReplayControls({
   ];
   return (
     <div
-      className="border-border bg-background app-scroll-safe-end grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 border-t px-3 py-2 md:px-4"
+      className="border-border/80 bg-surface/95 flex shrink-0 flex-col gap-2 border-t px-3 pt-2.5 pb-[max(0.625rem,var(--safe-bottom,0px))] backdrop-blur-md md:px-4"
       data-replay-controls
     >
-      <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3 md:col-span-2">
+      <div className="mx-auto flex w-full max-w-4xl min-w-0 items-center gap-3">
         <Slider
           aria-label={t({
             message: "回放进度",
@@ -115,60 +116,91 @@ export function ReplayControls({
           }}
         />
         <span
-          className="text-muted-foreground shrink-0 text-xs tabular-nums"
+          className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums"
           aria-live="off"
         >
           {elapsedTime} / {totalTime}
         </span>
       </div>
-      <div
-        className="col-span-2 col-start-1 row-start-2 flex items-center justify-center md:col-span-1 md:justify-start md:gap-1"
-        data-replay-transport
-      >
-        {controls.map(({ icon: Icon, label, disabled, action }, index) => (
-          <Button
-            key={index}
-            variant={index === 2 ? "secondary" : "ghost"}
-            size="icon-sm"
-            title={label}
-            aria-label={label}
-            disabled={disabled}
-            onClick={action}
-          >
-            <Icon />
-          </Button>
-        ))}
-      </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="col-start-2 row-start-1 w-12 tabular-nums md:row-start-2"
-            aria-label={speedLabel}
-            title={speedLabel}
-          >
-            {state.speed}×
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" side="top">
-          <DropdownMenuRadioGroup
-            value={String(state.speed)}
-            onValueChange={(value) => controller.setSpeed(Number(value))}
-            aria-label={speedLabel}
-          >
-            {[0.5, 1, 2, 4].map((speed) => (
-              <DropdownMenuRadioItem
-                key={speed}
-                value={String(speed)}
-                className={TOUCH_TARGET_CLASS}
+
+      <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+        <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs tabular-nums">
+          <span className="bg-muted/55 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap">
+            {continuous ? (
+              <Trans comment="台球回放当前杆数与总杆数">
+                第 {stepIndex} / {last} 杆
+              </Trans>
+            ) : (
+              <Trans comment="棋类与谜题回放当前步数与总步数">
+                第 {stepIndex} / {last} 步
+              </Trans>
+            )}
+          </span>
+          <span className="text-muted-foreground/70 hidden items-center gap-1 text-[11px] lg:inline-flex">
+            <kbd className="border-border/70 bg-muted/40 rounded border px-1 font-mono text-[10px]">
+              Space
+            </kbd>
+            <kbd className="border-border/70 bg-muted/40 rounded border px-1 font-mono text-[10px]">
+              ←
+            </kbd>
+            <kbd className="border-border/70 bg-muted/40 rounded border px-1 font-mono text-[10px]">
+              →
+            </kbd>
+          </span>
+        </div>
+
+        <div
+          className="flex items-center justify-center gap-0.5 md:gap-1"
+          data-replay-transport
+        >
+          {controls.map(({ icon: Icon, label, disabled, action }, index) => (
+            <Button
+              key={index}
+              variant={index === 2 ? "soft" : "ghost"}
+              size="icon-sm"
+              title={label}
+              aria-label={label}
+              disabled={disabled}
+              onClick={action}
+            >
+              <Icon />
+            </Button>
+          ))}
+        </div>
+
+        <div className="flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-12 tabular-nums"
+                aria-label={speedLabel}
+                title={speedLabel}
               >
-                {speed}×
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+                {state.speed}×
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              side="top"
+              className="ui-density-adaptive"
+            >
+              <DropdownMenuRadioGroup
+                value={String(state.speed)}
+                onValueChange={(value) => controller.setSpeed(Number(value))}
+                aria-label={speedLabel}
+              >
+                {[0.5, 1, 2, 4].map((speed) => (
+                  <DropdownMenuRadioItem key={speed} value={String(speed)}>
+                    {speed}×
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
     </div>
   );
 }

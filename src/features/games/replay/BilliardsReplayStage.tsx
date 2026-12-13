@@ -1,10 +1,11 @@
 import "../billiards/billiards.css";
 
 import { Trans, useLingui } from "@lingui/react/macro";
+import { TriangleAlert } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import { StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
@@ -90,22 +91,24 @@ export default function BilliardsReplayStage({
       {/* 球桌画布挂在 body 的 z-20，提示层沿用正常对局的 z-30。 */}
       <div className="billiards-stage relative z-30 min-h-0 flex-1">
         {error ? (
-          <div className="absolute inset-0 flex items-center justify-center p-4">
-            <Alert variant="destructive" className="max-w-md">
-              <AlertDescription>
-                {describeError(error, t)}
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setError(null);
-                    setRetry((value) => value + 1);
-                  }}
-                >
-                  <Trans>重试</Trans>
-                </Button>
-              </AlertDescription>
-            </Alert>
-          </div>
+          <StateView
+            kind="error"
+            className="absolute inset-0"
+            icon={<TriangleAlert className="size-4" />}
+            title={describeError(error, t)}
+            action={
+              <Button
+                variant="soft"
+                size="sm"
+                onClick={() => {
+                  setError(null);
+                  setRetry((value) => value + 1);
+                }}
+              >
+                <Trans>重试</Trans>
+              </Button>
+            }
+          />
         ) : (
           <BilliardsStage
             key={retry}

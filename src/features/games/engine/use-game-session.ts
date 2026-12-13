@@ -12,14 +12,13 @@ export function useGameLifecycle<Mode, State, Move, Presentation, Observation>(
   }, [store]);
   const mode = snapshot.active?.mode ?? null;
   return {
+    status: snapshot.status,
     mode,
     matchKey: snapshot.active?.id ?? "none",
     canStart:
       snapshot.status === "ready" && !snapshot.saved && !snapshot.transitioning,
     start: store.start,
-    exit: () => {
-      void store.exit();
-    },
+    exit: () => store.exit(),
     restart: () => {
       if (mode) void store.replace(mode);
     },

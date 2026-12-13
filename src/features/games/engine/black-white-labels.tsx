@@ -24,6 +24,7 @@ export function seatName(
     return (
       <span className="inline-flex items-center gap-1">
         <Circle
+          aria-hidden
           className={
             seat === 0 ? "size-3 fill-current" : "fill-background size-3"
           }
@@ -41,12 +42,12 @@ export function seatName(
   }
   return seat === 0 ? (
     <span className="inline-flex items-center gap-1">
-      <Circle className="size-3 fill-current" />
+      <Circle aria-hidden className="size-3 fill-current" />
       <Trans>黑棋</Trans>
     </span>
   ) : (
     <span className="inline-flex items-center gap-1">
-      <Circle className="fill-background size-3" />
+      <Circle aria-hidden className="fill-background size-3" />
       <Trans>白棋</Trans>
     </span>
   );

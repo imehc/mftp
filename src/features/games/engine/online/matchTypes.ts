@@ -1,10 +1,21 @@
 import type { AppError } from "~/bindings";
+import type { LightNoticeMessage } from "~/components/LightNotice";
 
 import type { LocalController } from "../controllers";
 import type { MatchRunner } from "../match";
-import type { GameDefinition, MoveResolution } from "../types";
+import type { GameDefinition, MoveResolution, SeatIndex } from "../types";
 import type { MatchControlMessage } from "./protocol";
 import type { OnlineMatchSession } from "./session";
+
+/** 联机对局注入到共享棋盘视图的附加状态与动作。 */
+export interface OnlineViewProps {
+  notice?: LightNoticeMessage | null;
+  peerName: string;
+  localSeat: SeatIndex;
+  undoWaiting: boolean;
+  rematchWaiting: boolean;
+  onRequestUndo(plies: number): void;
+}
 
 export type NegotiationRequest = Extract<
   MatchControlMessage,

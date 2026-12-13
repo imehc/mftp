@@ -1,9 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
-import { X } from "lucide-react";
+import { History, X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -13,25 +12,41 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
+import { InlineErrorBanner, SurfacePanel } from "~/components/workbench";
 
-/** 恢复选择与丢弃确认共用一个弹层，避免占据游戏画布或叠加模态层。 */
+import type { CheckpointSummary } from "./checkpoint-storage";
+import { CheckpointDetailLine } from "./CheckpointDetailLine";
+
+/** 恢复选择与丢弃确认共用一个弹层，展示上次进度摘要，关闭保留存档。 */
 export function GameRestoreDialog({
   description,
+  summary,
   busy,
   error,
   onRestore,
   onDiscard,
 }: {
   description: ReactNode;
+  summary?: CheckpointSummary | null;
   busy: boolean;
   error?: string;
   onRestore(): void;
   onDiscard(): void;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const navigate = useNavigate();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const continueButton = useRef<HTMLButtonElement>(null);
+  const formatter = new Intl.DateTimeFormat(i18n.locale, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const savedAtLabel = summary?.savedAt
+    ? formatter.format(summary.savedAt)
+    : null;
 
   const leave = () => {
     if (!busy) void navigate({ to: "/", search: { category: "games" } });
@@ -52,7 +67,7 @@ export function GameRestoreDialog({
         }}
       >
         <AlertDialogHeader>
-          <AlertDialogTitle className="w-full pr-10">
+          <AlertDialogTitle className="w-full max-md:px-10 md:pr-10">
             {confirmDiscard ? (
               <Trans>丢弃对局存档？</Trans>
             ) : (
@@ -69,14 +84,29 @@ export function GameRestoreDialog({
             )}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
+        {!confirmDiscard && summary ? (
+          <SurfacePanel variant="subtle" className="px-3 py-2.5">
+            <div className="flex min-w-0 items-center gap-2.5 text-xs">
+              <History
+                aria-hidden
+                className="text-muted-foreground size-4 shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="text-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5 font-medium tabular-nums">
+                  <CheckpointDetailLine summary={summary} />
+                </div>
+                {savedAtLabel ? (
+                  <p className="text-muted-foreground mt-0.5 tabular-nums">
+                    <Trans>保存于 {savedAtLabel}</Trans>
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          </SurfacePanel>
+        ) : null}
+        {error ? <InlineErrorBanner>{error}</InlineErrorBanner> : null}
         <AlertDialogFooter>
           <Button
-            size="sm"
             variant="outline"
             disabled={busy}
             onClick={() => setConfirmDiscard(!confirmDiscard)}
@@ -85,7 +115,6 @@ export function GameRestoreDialog({
           </Button>
           <Button
             ref={continueButton}
-            size="sm"
             variant={confirmDiscard ? "destructive" : "default"}
             disabled={busy}
             onClick={confirmDiscard ? onDiscard : onRestore}

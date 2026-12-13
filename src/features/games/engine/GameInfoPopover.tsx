@@ -67,7 +67,7 @@ export function GameInfoPopover({
           </PopoverTrigger>
           <PopoverContent
             align="end"
-            className="ui-density-adaptive app-scroll-safe-end max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-1.5rem)] overflow-y-auto"
+            className="ui-density-adaptive max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-1.5rem)] overflow-y-auto pb-[max(0.625rem,var(--safe-bottom,0px))]"
           >
             <PopoverHeader>
               <PopoverTitle>{label}</PopoverTitle>

@@ -32,8 +32,12 @@ export function GameMatchDisplay({
       )}
     >
       <PlayerCell side="local" players={players} actions={statusActions} />
-      <div className="text-muted-foreground flex shrink-0 items-center justify-center gap-2 whitespace-nowrap tabular-nums">
-        {metrics}
+      <div className="flex shrink-0 items-center justify-center">
+        {metrics ? (
+          <div className="bg-muted/55 text-muted-foreground flex shrink-0 items-center justify-center gap-2 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap tabular-nums">
+            {metrics}
+          </div>
+        ) : null}
       </div>
       <PlayerCell side="opponent" players={players} actions={statusActions} />
       {details ? (
@@ -55,10 +59,11 @@ function PlayerCell({
   actions?: ReactNode;
 }) {
   const showActivity = players.activitySide === side;
+  const isActive = players.active === side;
   return (
     <div
       data-player-side={side}
-      aria-current={players.active === side ? "true" : undefined}
+      aria-current={isActive ? "true" : undefined}
       className={cn(
         "flex min-w-0 items-center gap-1 md:gap-2",
         side === "opponent" && "justify-end text-right",
@@ -66,9 +71,11 @@ function PlayerCell({
     >
       <span
         className={cn(
-          "max-w-[calc(100%-1.25rem)] min-w-0 shrink-0 truncate font-medium tabular-nums motion-safe:transition-colors motion-safe:duration-150 md:max-w-[calc(100%-1.5rem)]",
+          "inline-flex max-w-[calc(100%-1.25rem)] min-w-0 shrink-0 items-center truncate rounded-md px-2 py-0.5 font-medium tabular-nums motion-safe:transition-colors motion-safe:duration-150 md:max-w-[calc(100%-1.5rem)]",
           side === "opponent" && "order-3",
-          players.active === side ? "text-foreground" : "text-muted-foreground",
+          isActive
+            ? "bg-accent-soft/85 text-foreground ring-primary/20 ring-1"
+            : "text-muted-foreground",
         )}
       >
         {players[side]}
@@ -76,7 +83,7 @@ function PlayerCell({
       {/* 状态槽始终占据两侧剩余空间，思考图标显隐不挤压身份与计数。 */}
       <span
         className={cn(
-          "flex h-4 min-w-4 flex-1 items-center motion-safe:transition-opacity motion-safe:duration-150",
+          "text-muted-foreground flex h-4 min-w-4 flex-1 items-center motion-safe:transition-opacity motion-safe:duration-150",
           side === "opponent" && "order-1 justify-end",
           !(showActivity && players.activity) && "opacity-0",
         )}

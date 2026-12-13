@@ -1,9 +1,36 @@
 import { useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
 
 export type GamePlayerIdentity =
   "you" | "computer" | "opponent" | "player1" | "player2";
 
 export type GamePlayerColor = "black" | "white" | "red";
+
+/** 跨主题高对比棋色圆点标识，开局配置与对局状态栏共用。 */
+export function GameColorDot({
+  color,
+  className,
+}: {
+  color: GamePlayerColor;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      data-piece-color={color}
+      className={cn(
+        "inline-block size-2.5 shrink-0 rounded-full border shadow-2xs",
+        color === "black" &&
+          "border-foreground/30 bg-zinc-900 dark:border-zinc-400/75 dark:bg-zinc-950",
+        color === "white" &&
+          "border-foreground/35 bg-zinc-50 dark:border-zinc-500/60 dark:bg-zinc-100",
+        color === "red" &&
+          "border-red-900/35 bg-red-600 dark:border-red-300/50 dark:bg-red-500",
+        className,
+      )}
+    />
+  );
+}
 
 /** 玩家身份与棋色明确绑定，不由当前回合或棋盘朝向推断。 */
 export function GamePlayerLabel({
@@ -93,14 +120,15 @@ export function GamePlayerLabel({
       })
     : compactPlayerName;
   return (
-    <>
-      <span className="hidden md:inline" aria-hidden="true">
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      {color ? <GameColorDot color={color} /> : null}
+      <span className="hidden truncate md:inline" aria-hidden="true">
         {fullLabel}
       </span>
-      <span className="md:hidden" aria-hidden="true">
+      <span className="truncate md:hidden" aria-hidden="true">
         {compactLabel}
       </span>
       <span className="sr-only">{fullLabel}</span>
-    </>
+    </span>
   );
 }

@@ -26,10 +26,48 @@ function RestartButton(props: ComponentProps<typeof Button>) {
 
 function ExitButton(props: ComponentProps<typeof Button>) {
   return (
-    <Button variant="ghost" density="row" {...props}>
+    <Button
+      variant="ghost"
+      density="row"
+      {...props}
+      className="hover:text-destructive"
+    >
       <LogOut data-icon="inline-start" />
       <Trans>退出对局</Trans>
     </Button>
+  );
+}
+
+export function ExitMatchConfirmDialog({
+  open,
+  onOpenChange,
+  onExit,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onExit: () => void;
+}) {
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            <Trans>退出当前对局？</Trans>
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            <Trans>当前对局的进度将会丢失。</Trans>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>
+            <Trans>取消</Trans>
+          </AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={onExit}>
+            <Trans>退出</Trans>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -67,7 +105,7 @@ export function GameMatchActions({
                 <AlertDialogCancel>
                   <Trans>取消</Trans>
                 </AlertDialogCancel>
-                <AlertDialogAction onClick={onRestart}>
+                <AlertDialogAction variant="destructive" onClick={onRestart}>
                   <Trans>重开</Trans>
                 </AlertDialogAction>
               </AlertDialogFooter>
@@ -95,7 +133,7 @@ export function GameMatchActions({
               <AlertDialogCancel>
                 <Trans>取消</Trans>
               </AlertDialogCancel>
-              <AlertDialogAction onClick={onExit}>
+              <AlertDialogAction variant="destructive" onClick={onExit}>
                 <Trans>退出</Trans>
               </AlertDialogAction>
             </AlertDialogFooter>

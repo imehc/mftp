@@ -61,33 +61,38 @@ export function GameHelpDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          density="adaptive"
-          aria-label={label}
-          title={label}
-        >
+        <Button size="icon-sm" variant="ghost" aria-label={label} title={label}>
           <CircleHelp />
         </Button>
       </DialogTrigger>
-      <DialogLayoutContent placement="responsive-sheet">
-        <DialogLayoutHeader>
+      <DialogLayoutContent
+        placement="responsive-sheet"
+        className="md:max-w-md"
+        showCloseButton={false}
+      >
+        <DialogLayoutHeader showCloseButton>
           <DialogTitle>
             <Trans>{name}玩法</Trans>
           </DialogTitle>
           <DialogDescription>{summary}</DialogDescription>
         </DialogLayoutHeader>
-        <DialogLayoutBody className="flex flex-col gap-4 text-sm leading-relaxed">
+        <DialogLayoutBody className="divide-border/70 flex flex-col divide-y text-[13px] leading-relaxed">
           {sections.map((section, index) => (
-            <section key={index} className="flex flex-col gap-2">
-              <h3 className="font-medium">{section.title}</h3>
+            <section
+              key={index}
+              className="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0"
+            >
+              <h3 className="text-foreground text-xs font-semibold tracking-wide">
+                {section.title}
+              </h3>
               {section.content}
               {section.paragraphs?.map((paragraph, paragraphIndex) => (
-                <p key={paragraphIndex}>{paragraph}</p>
+                <p key={paragraphIndex} className="text-muted-foreground">
+                  {paragraph}
+                </p>
               ))}
               {section.items ? (
-                <ol className="flex list-decimal flex-col gap-2 pl-5">
+                <ol className="text-muted-foreground flex list-decimal flex-col gap-1.5 pl-4">
                   {section.items.map((item, itemIndex) => (
                     <li key={itemIndex}>{item}</li>
                   ))}

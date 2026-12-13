@@ -65,7 +65,7 @@ describe("棋类共享页面扩展", () => {
       <BoardGameHeader {...base} active help={<span data-help />} />,
     );
     expect(markup).toMatch(
-      /data-leading[^>]*>.*返回模式选择.*<\/div><div data-trailing[^>]*><span data-help/,
+      /data-leading[^>]*>.*退出对局.*<\/div><div data-trailing[^>]*><span data-help/,
     );
     expect(markup).toContain("data-actions");
   });
@@ -73,7 +73,7 @@ describe("棋类共享页面扩展", () => {
   it("未进入对局时返回按钮指向小游戏列表", () => {
     const markup = render(<BoardGameHeader {...base} active={false} />);
     expect(markup).toContain("返回小游戏列表");
-    expect(markup).not.toContain("返回模式选择");
+    expect(markup).not.toContain("退出对局");
   });
 
   it("横屏对局只保留操作区，不渲染标题与返回", () => {

@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { MoreHorizontal } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -8,12 +8,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
+import { Separator } from "~/components/ui/separator";
 
 import { GameMenuActionsSlot } from "./GameHeaderActions";
 import { GameMatchActions } from "./GameHeaderControls";
 import { GameVolumeControl } from "./GameVolumeControl";
 
-/** 棋类与台球共用操作弹层，行宽由最长文案决定，图标和文字统一左对齐。 */
+/** 棋类、台球与谜题共用操作弹层：顶部行内音量条 + 清晰分层动作区。 */
 export function GameActionsMenu({
   extraActions,
   onOpenChange,
@@ -34,6 +35,13 @@ export function GameActionsMenu({
     onOpenChange?.(next);
   };
 
+  const closeThen = (action: () => void) => {
+    setPendingAction(() => action);
+    changeOpen(false);
+  };
+
+  const extra = extraActions?.(closeThen);
+
   return (
     <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger asChild>
@@ -41,14 +49,15 @@ export function GameActionsMenu({
           variant="ghost"
           size="icon-sm"
           aria-label={t`更多操作`}
+          title={t`更多操作`}
           data-game-more
         >
-          <MoreHorizontal />
+          <Ellipsis />
         </Button>
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="ui-density-adaptive app-scroll-safe-end flex max-h-(--radix-popover-content-available-height) w-fit max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-y-auto p-0 motion-safe:data-closed:animate-none max-md:max-h-[calc(var(--radix-popover-content-available-height)-var(--safe-bottom,0px))] md:gap-1 md:p-2 max-md:[&>[data-slot=field]]:px-4"
+        className="ui-density-adaptive flex max-h-(--radix-popover-content-available-height) w-fit max-w-[calc(100vw-2rem)] min-w-56 flex-col gap-0 overflow-y-auto px-0 pt-1 pb-(--safe-bottom,0px) motion-safe:data-closed:animate-none max-md:max-h-[calc(var(--radix-popover-content-available-height)-var(--safe-bottom,0px))] md:gap-1 md:p-2 max-md:[&>[data-slot=field]]:px-4"
         onCloseAutoFocus={(event) => {
           const action = pendingAction;
           setPendingAction(null);
@@ -59,17 +68,19 @@ export function GameActionsMenu({
         }}
       >
         <GameVolumeControl presentation="menu" />
-        <GameMenuActionsSlot
-          closeThen={(action) => {
-            setPendingAction(() => action);
-            changeOpen(false);
-          }}
-        />
-        {extraActions?.((action) => {
-          setPendingAction(() => action);
-          changeOpen(false);
-        })}
-        {showMatchActions ? <GameMatchActions {...props} /> : null}
+        <Separator className="my-1" />
+        <GameMenuActionsSlot closeThen={closeThen} />
+        {extra ? (
+          <div className="flex flex-col gap-0 md:gap-0.5">{extra}</div>
+        ) : null}
+        {showMatchActions ? (
+          <>
+            {extra ? <Separator className="my-1" /> : null}
+            <div className="flex flex-col gap-0 md:gap-0.5">
+              <GameMatchActions {...props} />
+            </div>
+          </>
+        ) : null}
       </PopoverContent>
     </Popover>
   );
