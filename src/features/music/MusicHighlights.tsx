@@ -94,7 +94,7 @@ export default function MusicHighlights({
                     </span>
                   ) : null}
                 </span>
-                <span className="shrink-0 transition-opacity group-has-data-[state=open]/card:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within/card:opacity-100 md:group-hover/card:opacity-100">
+                <span className="shrink-0 transition-opacity group-has-data-[state=open]/card:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within/card:opacity-100 md:group-hover/card:opacity-100 pointer-coarse:opacity-100">
                   <TrackActions track={track} triggerSize="icon-xs" />
                 </span>
               </div>

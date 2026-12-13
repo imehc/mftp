@@ -57,7 +57,7 @@ export default function SortableTrack({
             "text-muted-foreground shrink-0 cursor-grab touch-none transition-opacity active:cursor-grabbing motion-reduce:transition-none",
             isDragging
               ? "opacity-100"
-              : "opacity-100 md:opacity-0 md:group-focus-within/row:opacity-100 md:group-hover/row:opacity-100",
+              : "opacity-100 md:opacity-0 md:group-focus-within/row:opacity-100 md:group-hover/row:opacity-100 pointer-coarse:opacity-100",
           )}
           aria-label={t({
             message: "拖动排序",

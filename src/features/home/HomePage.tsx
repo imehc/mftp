@@ -332,7 +332,7 @@ function EntryGrid({
             </span>
             <ChevronRight
               aria-hidden
-              className="text-muted-foreground/50 group-hover:text-muted-foreground size-4 shrink-0 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100"
+              className="text-muted-foreground/50 group-hover:text-muted-foreground size-4 shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 pointer-coarse:opacity-100"
             />
           </Link>
         );

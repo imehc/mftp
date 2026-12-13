@@ -105,7 +105,7 @@ export default function LanShareDialog({
                         readOnly
                         value={field.state.value}
                         placeholder={t`未选择`}
-                        className="min-w-0 flex-1 font-mono text-xs"
+                        className="min-w-0 flex-1 font-mono text-base md:text-xs"
                         aria-invalid={!!error}
                         aria-describedby={
                           error ? "lan-share-path-error" : undefined

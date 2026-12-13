@@ -67,7 +67,7 @@ function DialogContent({
       <DialogOverlay
         className={
           focusMode
-            ? "bg-black/30 supports-backdrop-filter:backdrop-blur-sm"
+            ? "bg-(--scrim) supports-backdrop-filter:backdrop-blur-sm"
             : undefined
         }
       />
