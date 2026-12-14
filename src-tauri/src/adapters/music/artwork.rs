@@ -103,9 +103,7 @@ fn prune_old_covers(covers_dir: &Path) {
             if !meta.is_file() {
                 return None;
             }
-            let modified = meta
-                .modified()
-                .unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+            let modified = meta.modified().unwrap_or(std::time::SystemTime::UNIX_EPOCH);
             Some((entry.path(), modified))
         })
         .collect();

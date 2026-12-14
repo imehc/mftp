@@ -303,9 +303,7 @@ fn run(
                         )?)
                     };
                     let mut decoder = AudioDecoder::open(reader)?;
-                    let duration = decoder
-                        .total_duration()
-                        .unwrap_or(track.duration_seconds);
+                    let duration = decoder.total_duration().unwrap_or(track.duration_seconds);
                     let start_pos = if duration > 0.0 {
                         position.clamp(0.0, duration)
                     } else {

@@ -91,9 +91,8 @@ pub(super) fn cancel_tasks_for_share(tasks: &SharedTasks, share_id: &str) {
         let matching_ids: Vec<String> = registry
             .share_ids
             .iter()
-            .filter_map(|(task_id, current_share)| {
-                (current_share == share_id).then(|| task_id.clone())
-            })
+            .filter(|(_, current_share)| current_share.as_str() == share_id)
+            .map(|(task_id, _)| task_id.clone())
             .collect();
         let mut handles = Vec::new();
         for id in matching_ids {

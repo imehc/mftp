@@ -156,8 +156,7 @@ fn build_minimal_fmp4() -> Vec<u8> {
             trun_payload.extend_from_slice(&sample_size.to_be_bytes());
         }
         let dummy_trun = full_box(b"trun", 0, 0x00_0301, &trun_payload);
-        let moof_size =
-            8 + mfhd_box.len() + 8 + tfhd_box.len() + tfdt_box.len() + dummy_trun.len();
+        let moof_size = 8 + mfhd_box.len() + 8 + tfhd_box.len() + tfdt_box.len() + dummy_trun.len();
         let data_offset = (moof_size + 8) as i32;
         trun_payload[offset_pos..offset_pos + 4].copy_from_slice(&data_offset.to_be_bytes());
         let trun_box = full_box(b"trun", 0, 0x00_0301, &trun_payload);

@@ -81,7 +81,11 @@ mod macos_native {
     pub(in crate::adapters::music) struct OsControls;
 
     impl OsControls {
-        pub(in crate::adapters::music) fn attach(listener: Listener, _app: tauri::AppHandle, _hwnd: Option<usize>) -> Option<Self> {
+        pub(in crate::adapters::music) fn attach(
+            listener: Listener,
+            _app: tauri::AppHandle,
+            _hwnd: Option<usize>,
+        ) -> Option<Self> {
             *LISTENER.lock() = Some(listener);
             unsafe {
                 mftp_music_now_playing_attach(on_command);

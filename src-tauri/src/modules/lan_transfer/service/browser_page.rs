@@ -20,7 +20,10 @@ pub(super) fn browser_home(
         appearance.version
     );
     if appearance.theme != "default" {
-        html_attrs.push_str(&format!(r#" data-theme="{}""#, html_escape(&appearance.theme)));
+        html_attrs.push_str(&format!(
+            r#" data-theme="{}""#,
+            html_escape(&appearance.theme)
+        ));
     }
     let template = super::browser_client::BROWSER_HTML;
     template
