@@ -2,17 +2,32 @@ import { cn } from "cn";
 import { Music2 } from "lucide-react";
 import { useState } from "react";
 
+import { useCustomArtwork } from "./custom-artwork";
+
 export default function MusicArtwork({
   url,
+  customKey,
+  hasCustomArtwork = false,
+  customRevision = 0,
   className,
 }: {
   url: string;
+  customKey?: string;
+  hasCustomArtwork?: boolean;
+  customRevision?: number;
   className?: string;
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  return url && failedUrl !== url ? (
+  const customUrl = useCustomArtwork(
+    customKey,
+    hasCustomArtwork,
+    customRevision,
+  );
+  const effectiveUrl = customUrl || url;
+
+  return effectiveUrl && failedUrl !== effectiveUrl ? (
     <img
-      src={url}
+      src={effectiveUrl}
       alt=""
       loading="lazy"
       referrerPolicy="no-referrer"
@@ -20,7 +35,7 @@ export default function MusicArtwork({
         "ring-border/60 aspect-square size-full rounded-lg object-cover ring-1 ring-inset",
         className,
       )}
-      onError={() => setFailedUrl(url)}
+      onError={() => setFailedUrl(effectiveUrl)}
     />
   ) : (
     <span

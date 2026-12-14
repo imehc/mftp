@@ -131,6 +131,42 @@ export function resolveTrackTitle(
   return findDownload(track, snapshot)?.displayName ?? track.title;
 }
 
+/** 优先展示用户自定义歌手，未设置时回退原 UP 主/歌手名。 */
+export function resolveTrackCreator(
+  track: MusicTrack,
+  snapshot?: MusicDownloadsSnapshot,
+): string {
+  return findDownload(track, snapshot)?.customCreator ?? track.creator;
+}
+
+export interface ResolvedTrackMeta {
+  key: string;
+  title: string;
+  creator: string;
+  download?: MusicDownload;
+  hasCustomArtwork: boolean;
+  artworkRevision: number;
+  isCustomRenamed: boolean;
+}
+
+/** 统一投影曲目的展示歌名、歌手与自定义本地封面状态，供列表与播放器全端共用。 */
+export function resolveTrackMeta(
+  track: MusicTrack,
+  snapshot?: MusicDownloadsSnapshot,
+): ResolvedTrackMeta {
+  const key = trackKey(track);
+  const download = findDownload(track, snapshot);
+  return {
+    key,
+    title: download?.displayName ?? track.title,
+    creator: download?.customCreator ?? track.creator,
+    download,
+    hasCustomArtwork: download?.hasCustomArtwork ?? false,
+    artworkRevision: download?.updatedAt ?? 0,
+    isCustomRenamed: download?.isCustomRenamed ?? false,
+  };
+}
+
 export function isTrackCached(
   track: MusicTrack,
   snapshot?: MusicDownloadsSnapshot,

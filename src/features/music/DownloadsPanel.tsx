@@ -15,7 +15,6 @@ import { useState } from "react";
 
 import type { MusicDownload, MusicDownloadsSnapshot } from "~/bindings";
 import { Button } from "~/components/ui/button";
-import PromptDialog from "~/components/ui/prompt-dialog";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import {
   Tooltip,
@@ -28,7 +27,6 @@ import {
   musicDownload,
   musicDownloadCancel,
   musicDownloadDelete,
-  musicDownloadRename,
 } from "~/lib/ipc";
 import {
   invalidateData,
@@ -36,11 +34,11 @@ import {
   queryScopeGuard,
 } from "~/lib/query-client";
 
+import { invalidateCustomArtwork } from "./custom-artwork";
 import {
   clearFailedDownloads,
   dismissFailedDownload,
   useMusicDownloads,
-  validateDownloadName,
 } from "./download-store";
 import DownloadTasksStrip from "./DownloadTasksStrip";
 import LocalTrackFilter from "./LocalTrackFilter";
@@ -48,6 +46,7 @@ import MusicConfirm from "./MusicConfirm";
 import { MusicEmpty, MusicError } from "./MusicNotice";
 import { controlMusic, enqueueMusic, trackKey } from "./session";
 import TrackList from "./TrackList";
+import TrackMetadataDialog from "./TrackMetadataDialog";
 import { useMusicActions } from "./use-music-actions";
 import { useMusicBatch } from "./use-music-batch";
 import { useTrackSelection } from "./use-track-selection";
@@ -69,7 +68,7 @@ export default function DownloadsPanel({
   const activeList = Object.values(activeMap);
   const failedList = Object.values(failedMap);
   const [tab, setTab] = useState<DownloadTab>("all");
-  const [renaming, setRenaming] = useState<MusicDownload | null>(null);
+  const [editing, setEditing] = useState<MusicDownload | null>(null);
   const [deleting, setDeleting] = useState<MusicDownload | null>(null);
   const [filter, setFilter] = useState("");
 
@@ -91,6 +90,7 @@ export default function DownloadsPanel({
     ? allDownloads.filter(
         (item) =>
           item.displayName.toLowerCase().includes(query) ||
+          (item.customCreator?.toLowerCase().includes(query) ?? false) ||
           item.track.title.toLowerCase().includes(query) ||
           item.track.creator.toLowerCase().includes(query),
       )
@@ -108,45 +108,13 @@ export default function DownloadsPanel({
     scope: "downloads",
   });
 
-  function validateName(value: string) {
-    const issue = validateDownloadName(value);
-    if (issue === "tooLong") {
-      return t({
-        message: "歌曲名称最多 120 个字符",
-        comment: "重命名已下载歌曲时的长度上限校验提示",
-      });
-    }
-    if (issue === "invalidChars") {
-      return t({
-        message: "歌曲名称不能包含 / 或 \\",
-        comment: "重命名已下载歌曲时的非法字符校验提示",
-      });
-    }
-    return null;
-  }
-
-  async function confirmRename(value: string) {
-    if (!renaming) return;
-    const valid = queryScopeGuard(queryClient, "music");
-    const ok = await actions.run(() =>
-      musicDownloadRename(trackKey(renaming.track), value),
-    );
-    if (ok) {
-      setRenaming(null);
-      if (valid()) {
-        void invalidateData(["music"]);
-        void invalidateData(["about", "usage"]);
-      }
-    }
-  }
-
   async function confirmDelete() {
     if (!deleting) return;
+    const deletedKey = trackKey(deleting.track);
     const valid = queryScopeGuard(queryClient, "music");
-    const ok = await actions.run(() =>
-      musicDownloadDelete(trackKey(deleting.track)),
-    );
+    const ok = await actions.run(() => musicDownloadDelete(deletedKey));
     if (ok) {
+      invalidateCustomArtwork(deletedKey);
       setDeleting(null);
       if (valid()) {
         void invalidateData(["music"]);
@@ -408,15 +376,9 @@ export default function DownloadsPanel({
                     variant="ghost"
                     size="icon-sm"
                     disabled={actions.busy}
-                    aria-label={t({
-                      message: "重命名",
-                      comment: "重命名已下载歌曲的展示名称",
-                    })}
-                    title={t({
-                      message: "重命名",
-                      comment: "重命名已下载歌曲的展示名称",
-                    })}
-                    onClick={() => setRenaming(item)}
+                    aria-label={t`编辑歌曲信息`}
+                    title={t`编辑歌曲信息`}
+                    onClick={() => setEditing(item)}
                   >
                     <Pencil aria-hidden />
                   </Button>
@@ -446,13 +408,10 @@ export default function DownloadsPanel({
               if (!item) return [];
               return [
                 {
-                  label: t({
-                    message: "重命名",
-                    comment: "重命名已下载歌曲的展示名称",
-                  }),
+                  label: t`编辑歌曲信息`,
                   icon: Pencil,
                   disabled: actions.busy,
-                  run: () => setRenaming(item),
+                  run: () => setEditing(item),
                 },
                 {
                   label: t({
@@ -495,19 +454,11 @@ export default function DownloadsPanel({
       ) : null}
 
       {batch.dialogs}
-      <PromptDialog
-        busy={actions.busy}
-        open={renaming !== null}
-        title={t({
-          message: "重命名歌曲",
-          comment: "修改已下载歌曲名称的弹窗标题",
-        })}
-        initialValue={renaming?.displayName ?? ""}
+      <TrackMetadataDialog
+        download={editing}
         onOpenChange={(open) => {
-          if (!open) setRenaming(null);
+          if (!open) setEditing(null);
         }}
-        validate={validateName}
-        onConfirm={(value) => void confirmRename(value)}
       />
       <MusicConfirm
         open={deleting !== null}

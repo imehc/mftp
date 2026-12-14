@@ -12,7 +12,7 @@ import {
   TooltipTrigger,
 } from "~/components/ui/tooltip";
 
-import { resolveTrackTitle } from "./download-store";
+import { resolveTrackMeta } from "./download-store";
 import MusicArtwork from "./MusicArtwork";
 import { currentPlaybackIntent, playbackLabels } from "./playback";
 import { downloadsQuery } from "./queries";
@@ -46,7 +46,8 @@ export default function SidebarMiniPlayer({
 
   if (!visible || !track) return null;
 
-  const title = resolveTrackTitle(track, downloads.data);
+  const meta = resolveTrackMeta(track, downloads.data);
+  const title = meta.title;
   const intent = currentPlaybackIntent(state.status);
   const playing = state.status === "playing";
   const progress =
@@ -60,7 +61,13 @@ export default function SidebarMiniPlayer({
 
   const artworkNode = (
     <span className="relative block size-8 shrink-0">
-      <MusicArtwork url={track.artworkUrl} className="rounded-md" />
+      <MusicArtwork
+        url={track.artworkUrl}
+        customKey={meta.key}
+        hasCustomArtwork={meta.hasCustomArtwork}
+        customRevision={meta.artworkRevision}
+        className="rounded-md"
+      />
       {playing ? (
         <span
           aria-hidden
@@ -124,7 +131,7 @@ export default function SidebarMiniPlayer({
             >
               <span className="truncate text-xs font-medium">{title}</span>
               <span className="text-muted-foreground truncate text-[10px]">
-                {track.creator}
+                {meta.creator}
               </span>
             </Link>
 

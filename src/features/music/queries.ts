@@ -4,6 +4,7 @@ import { toIpcError } from "~/lib/errors";
 import {
   musicDownloads,
   musicLibrary,
+  musicLyricsGet,
   musicParts,
   musicRecommendations,
   musicSearch,
@@ -13,6 +14,10 @@ import { ipcQuery } from "~/lib/query-client";
 export const libraryQuery = () => ipcQuery(["music", "library"], musicLibrary);
 export const downloadsQuery = () =>
   ipcQuery(["music", "downloads"], musicDownloads);
+export const lyricsQuery = (trackKey: string) => ({
+  ...ipcQuery(["music", "lyrics", trackKey], () => musicLyricsGet(trackKey)),
+  enabled: trackKey.length > 0,
+});
 export const recommendationsQuery = (videoId: string | null) =>
   ipcQuery(["music", "recommendations", "bilibili", videoId], () =>
     musicRecommendations(videoId),

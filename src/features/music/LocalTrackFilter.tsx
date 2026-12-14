@@ -9,7 +9,7 @@ import {
   InputGroupInput,
 } from "~/components/ui/input-group";
 
-import { resolveTrackTitle } from "./download-store";
+import { resolveTrackCreator, resolveTrackTitle } from "./download-store";
 
 export function filterLocalTracks(
   tracks: MusicTrack[],
@@ -20,8 +20,10 @@ export function filterLocalTracks(
   if (!query) return tracks;
   return tracks.filter((track) => {
     const displayName = resolveTrackTitle(track, downloads).toLowerCase();
+    const displayCreator = resolveTrackCreator(track, downloads).toLowerCase();
     return (
       displayName.includes(query) ||
+      displayCreator.includes(query) ||
       track.title.toLowerCase().includes(query) ||
       track.creator.toLowerCase().includes(query)
     );

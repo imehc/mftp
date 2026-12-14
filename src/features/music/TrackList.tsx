@@ -209,10 +209,11 @@ export default function TrackList({
               const action = t(
                 playbackLabels[active ? playback.intent : "play"],
               );
+              const creator = downloaded?.customCreator ?? track.creator;
               const subtitle =
                 showSize && downloaded
-                  ? `${track.creator} · ${formatBytes(downloaded.sizeBytes)}`
-                  : track.creator;
+                  ? `${creator} · ${formatBytes(downloaded.sizeBytes)}`
+                  : creator;
 
               return (
                 <div
@@ -310,6 +311,9 @@ export default function TrackList({
                       >
                         <MusicArtwork
                           url={track.artworkUrl}
+                          customKey={key}
+                          hasCustomArtwork={downloaded?.hasCustomArtwork}
+                          customRevision={downloaded?.updatedAt}
                           className="rounded-md"
                         />
                         {!selecting ? (

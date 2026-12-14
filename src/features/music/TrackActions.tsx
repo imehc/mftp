@@ -9,6 +9,7 @@ import {
   ListVideo,
   type LucideIcon,
   Pause,
+  Pencil,
   Play,
   Plus,
   RotateCcw,
@@ -40,8 +41,9 @@ import { MusicError } from "./MusicNotice";
 import PartsDialog from "./PartsDialog";
 import { activateTrack, playbackLabels, trackPlayback } from "./playback";
 import PlaylistPickerDialog from "./PlaylistPickerDialog";
-import { libraryQuery } from "./queries";
+import { downloadsQuery, libraryQuery } from "./queries";
 import { enqueueMusic, trackKey, useMusicSession } from "./session";
+import TrackMetadataDialog from "./TrackMetadataDialog";
 import { useMusicActions } from "./use-music-actions";
 import { useTrackDownload } from "./use-track-download";
 
@@ -69,20 +71,28 @@ export default function TrackActions({
   const { t } = useLingui();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [subDialog, setSubDialog] = useState<"playlists" | "parts" | null>(
-    null,
-  );
+  const [subDialog, setSubDialog] = useState<
+    "playlists" | "parts" | "metadata" | null
+  >(null);
   const desktop = useDesktopLayout();
   const open = sheetOpen || menuOpen;
   const library = useQuery({
     ...libraryQuery(),
     enabled: open,
   });
+  const downloads = useQuery({
+    ...downloadsQuery(),
+    enabled: open || subDialog === "metadata",
+  });
   const download = useTrackDownload(track, open);
   const actions = useMusicActions();
   const snapshot = useMusicSession((store) => store.snapshot);
   const key = trackKey(track);
-  const displayTitle = download.downloaded?.displayName ?? track.title;
+  const matchedDownload =
+    download.downloaded ??
+    downloads.data?.downloads.find((item) => trackKey(item.track) === key);
+  const displayTitle = matchedDownload?.displayName ?? track.title;
+  const displayCreator = matchedDownload?.customCreator ?? track.creator;
   const playback = trackPlayback(snapshot, track);
   const favorite =
     library.data?.favorites.some((item) => trackKey(item) === key) ?? false;
@@ -92,7 +102,7 @@ export default function TrackActions({
     if (await actions.run(operation)) setSheetOpen(false);
   }
 
-  function openSub(kind: "playlists" | "parts") {
+  function openSub(kind: "playlists" | "parts" | "metadata") {
     setSheetOpen(false);
     setSubDialog(kind);
   }
@@ -188,6 +198,15 @@ export default function TrackActions({
       run: () => openSub("playlists"),
     },
     ...(downloadAction ? [downloadAction] : []),
+    ...(matchedDownload && !hideDownloadedAction
+      ? [
+          {
+            label: t`编辑歌曲信息`,
+            icon: Pencil,
+            run: () => openSub("metadata"),
+          },
+        ]
+      : []),
     {
       label: t({
         message: "查看分集",
@@ -262,7 +281,7 @@ export default function TrackActions({
               <>
                 <DialogTitle className="truncate">{displayTitle}</DialogTitle>
                 <DialogDescription className="truncate">
-                  {track.creator}
+                  {displayCreator}
                 </DialogDescription>
               </>
             }
@@ -309,6 +328,12 @@ export default function TrackActions({
                 setSheetOpen(true);
               }
         }
+      />
+      <TrackMetadataDialog
+        download={subDialog === "metadata" ? (matchedDownload ?? null) : null}
+        onOpenChange={(value) => {
+          if (!value) setSubDialog(null);
+        }}
       />
       <PartsDialog
         open={subDialog === "parts"}

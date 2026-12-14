@@ -25,8 +25,9 @@ import { BackLink } from "~/features/navigation/BackLink";
 import { toIpcError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
-import { resolveTrackTitle } from "./download-store";
+import { resolveTrackMeta } from "./download-store";
 import FavoriteButton from "./FavoriteButton";
+import LyricsView from "./LyricsView";
 import MusicArtwork from "./MusicArtwork";
 import { MusicError } from "./MusicNotice";
 import { currentPlaybackIntent } from "./playback";
@@ -105,10 +106,13 @@ export default function PlayerPage() {
     (entry) => entry.id === state.currentId,
   )?.track;
   const downloads = useQuery({ ...downloadsQuery(), enabled: !!track });
-  const title = track ? resolveTrackTitle(track, downloads.data) : "";
+  const meta = track ? resolveTrackMeta(track, downloads.data) : null;
+  const title = meta?.title ?? "";
+  const creator = meta?.creator ?? "";
   const [error, setError] = useState<AppError | null>(null);
   const [loading, setLoading] = useState(() => !state.currentId);
   const [playlistOpen, setPlaylistOpen] = useState(false);
+  const [showLyrics, setShowLyrics] = useState(false);
   const previousVolume = useRef(0.8);
   const desktop = useDesktopLayout();
 
@@ -179,6 +183,8 @@ export default function PlayerPage() {
         if (currentVolume > 0) previousVolume.current = currentVolume;
         const next = currentVolume > 0 ? 0 : previousVolume.current;
         void controlMusic({ type: "volume", value: next }).catch(() => {});
+      } else if (event.key === "Escape") {
+        setShowLyrics(false);
       }
     };
 
@@ -201,7 +207,9 @@ export default function PlayerPage() {
             </BackLink>
           </Button>
         }
-        trailing={!desktop && track ? <SleepTimerButton /> : undefined}
+        trailing={
+          !desktop && track && !showLyrics ? <SleepTimerButton /> : undefined
+        }
       />
 
       {error || state.error ? (
@@ -226,7 +234,7 @@ export default function PlayerPage() {
           className="flex-1"
           title={<Trans>加载中…</Trans>}
         />
-      ) : !track ? (
+      ) : !track || !meta ? (
         <StateView
           kind="empty"
           className="flex-1"
@@ -246,87 +254,109 @@ export default function PlayerPage() {
         />
       ) : (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex-row">
-          {/* 左侧：静谧播放主舞台 */}
-          <section
-            aria-label={t({
-              message: "当前歌曲",
-              comment: "完整播放器的封面与播放控件",
-            })}
-            className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-6 md:px-8 lg:px-12"
-          >
-            <div className="mx-auto my-auto flex w-full max-w-md flex-col gap-6">
-              <div className="flex items-center justify-center">
-                <div className="aspect-square w-[min(100%,42dvh,22rem)]">
-                  <MusicArtwork
-                    url={track.artworkUrl}
-                    className="rounded-2xl shadow-sm"
-                  />
+          {/* 左侧主舞台：封面模式与全区沉浸歌词模式切换（桌面与移动端统一） */}
+          {showLyrics ? (
+            <section
+              aria-label={t`歌词`}
+              className="flex min-h-0 flex-1 flex-col overflow-hidden"
+            >
+              <LyricsView
+                track={track}
+                meta={meta}
+                onClose={() => setShowLyrics(false)}
+              />
+            </section>
+          ) : (
+            <section
+              aria-label={t({
+                message: "当前歌曲",
+                comment: "完整播放器的封面与播放控件",
+              })}
+              className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-6 md:px-8 lg:px-12"
+            >
+              <div className="mx-auto my-auto flex w-full max-w-md flex-col gap-6">
+                {/* 封面：点击切换沉浸式歌词 */}
+                <div className="flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowLyrics(true)}
+                    aria-label={t`查看歌词`}
+                    className="focus-visible:ring-ring motion-safe:animate-in motion-safe:fade-in-0 relative aspect-square w-[min(100%,42dvh,22rem)] cursor-pointer overflow-hidden rounded-2xl outline-none focus-visible:ring-2 motion-safe:duration-200"
+                  >
+                    <MusicArtwork
+                      url={track.artworkUrl}
+                      customKey={meta.key}
+                      hasCustomArtwork={meta.hasCustomArtwork}
+                      customRevision={meta.artworkRevision}
+                      className="rounded-2xl shadow-sm"
+                    />
+                  </button>
                 </div>
-              </div>
 
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <h2 className="line-clamp-2 text-xl leading-snug font-semibold wrap-anywhere">
-                    {title}
-                  </h2>
-                  <p className="text-muted-foreground truncate text-sm">
-                    {track.creator}
-                  </p>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <h2 className="line-clamp-2 text-xl leading-snug font-semibold wrap-anywhere">
+                      {title}
+                    </h2>
+                    <p className="text-muted-foreground truncate text-sm">
+                      {creator}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
+                    <FavoriteButton track={track} />
+                    {desktop ? (
+                      <>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-label={t({ message: "添加到歌单" })}
+                              onClick={() => setPlaylistOpen(true)}
+                            >
+                              <ListPlus aria-hidden />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <Trans>添加到歌单</Trans>
+                          </TooltipContent>
+                        </Tooltip>
+                        <DeckDownloadButton track={track} />
+                      </>
+                    ) : null}
+                    <TrackActions track={track} />
+                  </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-0.5 pt-0.5">
-                  <FavoriteButton track={track} />
+
+                <PlayerControls
+                  trailing={!desktop ? <QueueSheet /> : undefined}
+                />
+
+                <div className="border-border/70 flex items-center justify-between gap-3 border-t pt-4">
                   {desktop ? (
                     <>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon-sm"
-                            aria-label={t({ message: "添加到歌单" })}
-                            onClick={() => setPlaylistOpen(true)}
-                          >
-                            <ListPlus aria-hidden />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <Trans>添加到歌单</Trans>
-                        </TooltipContent>
-                      </Tooltip>
-                      <DeckDownloadButton track={track} />
+                      <SleepTimerButton />
+                      <VolumeControl presentation="inline" />
                     </>
-                  ) : null}
-                  <TrackActions track={track} />
+                  ) : (
+                    <>
+                      <VolumeControl presentation="popover" />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setPlaylistOpen(true)}
+                      >
+                        <ListPlus data-icon="inline-start" aria-hidden />
+                        <Trans>添加到歌单</Trans>
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
-
-              <PlayerControls
-                trailing={!desktop ? <QueueSheet /> : undefined}
-              />
-
-              <div className="border-border/70 flex items-center justify-between gap-3 border-t pt-4">
-                {desktop ? (
-                  <>
-                    <SleepTimerButton />
-                    <VolumeControl presentation="inline" />
-                  </>
-                ) : (
-                  <>
-                    <VolumeControl presentation="popover" />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setPlaylistOpen(true)}
-                    >
-                      <ListPlus data-icon="inline-start" aria-hidden />
-                      <Trans>添加到歌单</Trans>
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           {/* 右侧：桌面常驻实时播放队列 */}
           {desktop ? (

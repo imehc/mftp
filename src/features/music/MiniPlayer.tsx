@@ -24,7 +24,7 @@ import { useDockOffsetStore } from "~/features/transfers/dock-offset";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useMediaQuery } from "~/lib/use-media-query";
 
-import { resolveTrackTitle } from "./download-store";
+import { resolveTrackMeta } from "./download-store";
 import FavoriteButton from "./FavoriteButton";
 import MusicArtwork from "./MusicArtwork";
 import { currentPlaybackIntent, playbackLabels } from "./playback";
@@ -90,7 +90,8 @@ export default function MiniPlayer() {
   }, [hidden, setMiniPlayerHeight]);
 
   if (hidden || !track) return null;
-  const title = resolveTrackTitle(track, downloads.data);
+  const meta = resolveTrackMeta(track, downloads.data);
+  const title = meta.title;
   const intent = currentPlaybackIntent(state.status);
   // 与 MusicPage 右侧停靠队列的 `lg`（64rem）断点保持完全一致，避免 768–1023px 间按钮无响应。
   const canToggleDockedQueue = wide && path === "/music";
@@ -106,7 +107,13 @@ export default function MiniPlayer() {
   const trackMeta = (
     <>
       <span className="group/art relative size-9 shrink-0">
-        <MusicArtwork url={track.artworkUrl} className="rounded-md" />
+        <MusicArtwork
+          url={track.artworkUrl}
+          customKey={meta.key}
+          hasCustomArtwork={meta.hasCustomArtwork}
+          customRevision={meta.artworkRevision}
+          className="rounded-md"
+        />
         {!state.error ? (
           <span
             aria-hidden
@@ -131,7 +138,7 @@ export default function MiniPlayer() {
             state.error ? "text-destructive" : "text-muted-foreground",
           )}
         >
-          {state.error ? <Trans>播放遇到问题，点此重试</Trans> : track.creator}
+          {state.error ? <Trans>播放遇到问题，点此重试</Trans> : meta.creator}
         </span>
       </span>
     </>
