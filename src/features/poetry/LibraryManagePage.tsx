@@ -14,6 +14,8 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { BackLink } from "~/features/navigation/BackLink";
+import PoetryLocalManagement from "~/features/poetry/components/PoetryLocalManagement";
+import { usePoetryLocalData } from "~/features/poetry/hooks/use-poetry-local-data";
 import { formatBytes } from "~/lib/format";
 import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
@@ -22,10 +24,8 @@ import {
   CollectionCatalog,
   CollectionDownloadButton,
 } from "./components/CollectionManagement";
-import PoetryLocalManagement from "./components/PoetryLocalManagement";
 import PoetrySyncStatus from "./components/PoetrySyncStatus";
 import { usePoetryCollectionsManage } from "./hooks/use-poetry-collections-manage";
-import { usePoetryLocalData } from "./hooks/use-poetry-local-data";
 import {
   poetryManageReturnLink,
   type PoetryManageSearch,

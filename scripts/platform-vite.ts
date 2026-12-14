@@ -43,9 +43,12 @@ export function platformAliases(target: string | null) {
   if (!supports(target, "rsync"))
     replacements["~/features/ssh-sftp/rsync/integration"] =
       "src/app/platform/without-rsync.tsx";
-  if (!supports(target, "poetryLocal"))
+  if (!supports(target, "poetryLocal")) {
     replacements["~/features/poetry/components/PoetryLocalManagement"] =
       "src/app/platform/without-poetry-local.tsx";
+    replacements["~/features/poetry/hooks/use-poetry-local-data"] =
+      "src/app/platform/without-poetry-local-data.ts";
+  }
   return Object.fromEntries(
     Object.entries(replacements).map(([key, file]) => [
       key,
