@@ -16,7 +16,12 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import type { MusicLibrary, MusicLibraryAction, MusicTrack } from "~/bindings";
+import type {
+  MusicDownloadsSnapshot,
+  MusicLibrary,
+  MusicLibraryAction,
+  MusicTrack,
+} from "~/bindings";
 import { Button } from "~/components/ui/button";
 import PromptDialog from "~/components/ui/prompt-dialog";
 import {
@@ -26,6 +31,7 @@ import {
 } from "~/components/ui/tooltip";
 import { StateView } from "~/components/workbench";
 
+import { resolveTrackMeta } from "./download-store";
 import LocalTrackFilter, { filterLocalTracks } from "./LocalTrackFilter";
 import MusicArtwork from "./MusicArtwork";
 import MusicConfirm from "./MusicConfirm";
@@ -39,38 +45,57 @@ import { useTrackSelection } from "./use-track-selection";
 
 function CollectionArtwork({
   tracks,
+  downloads,
   history,
   isPlaylist,
 }: {
   tracks: MusicTrack[];
+  downloads: MusicDownloadsSnapshot | undefined;
   history: boolean;
   isPlaylist: boolean;
 }) {
+  const seen = new Set<string>();
   const covers = tracks
-    .map((track) => track.artworkUrl)
-    .filter((url, index, list) => url && list.indexOf(url) === index)
+    .map((track) => ({
+      track,
+      meta: resolveTrackMeta(track, downloads),
+    }))
+    .filter(({ track, meta }) => {
+      const identity = meta.hasCustomArtwork
+        ? `custom:${meta.key}:${meta.artworkRevision}`
+        : track.artworkUrl;
+      if (!identity || seen.has(identity)) return false;
+      seen.add(identity);
+      return true;
+    })
     .slice(0, 4);
 
   if (covers.length >= 4 && !history) {
     return (
       <span className="ring-border/60 grid size-11 shrink-0 grid-cols-2 grid-rows-2 gap-px overflow-hidden rounded-lg ring-1 ring-inset">
-        {covers.map((url, index) => (
-          <img
-            key={index}
-            src={url}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="size-full object-cover"
+        {covers.map(({ track, meta }) => (
+          <MusicArtwork
+            key={meta.key}
+            url={track.artworkUrl}
+            customKey={meta.key}
+            hasCustomArtwork={meta.hasCustomArtwork}
+            customRevision={meta.artworkRevision}
+            className="rounded-none ring-0"
           />
         ))}
       </span>
     );
   }
   if (covers.length >= 1 && !history) {
+    const first = covers[0];
     return (
       <span className="size-11 shrink-0">
-        <MusicArtwork url={covers[0]} />
+        <MusicArtwork
+          url={first.track.artworkUrl}
+          customKey={first.meta.key}
+          hasCustomArtwork={first.meta.hasCustomArtwork}
+          customRevision={first.meta.artworkRevision}
+        />
       </span>
     );
   }
@@ -195,6 +220,7 @@ export default function LibraryPanel({
             <div className="flex min-w-0 items-center gap-3">
               <CollectionArtwork
                 tracks={allTracks}
+                downloads={downloads.data}
                 history={history}
                 isPlaylist={Boolean(playlist)}
               />

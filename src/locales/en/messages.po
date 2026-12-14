@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/features/music/LyricsMatchDialog.tsx:491
+#: src/features/music/LyricsMatchDialog.tsx:487
 msgid "[00:12.00] 粘贴或导入歌词内容…"
 msgstr "[00:12.00] Paste or import lyrics…"
 
@@ -131,7 +131,7 @@ msgstr "{count, plural, one {# poem} other {# poems}}"
 #. 音乐列表中的歌曲数量
 #. 音乐列表中的歌曲数量
 #: src/features/music/DownloadsPanel.tsx:181
-#: src/features/music/LibraryPanel.tsx:212
+#: src/features/music/LibraryPanel.tsx:238
 msgid "{count} 首歌曲"
 msgstr "{count} songs"
 
@@ -1131,7 +1131,7 @@ msgid "上游文件清单过大被截断，无法安全同步"
 msgstr "The upstream file list was truncated because it is too large. It cannot be synced safely."
 
 #. 将歌单歌曲向前移动一位
-#: src/features/music/LibraryPanel.tsx:400
+#: src/features/music/LibraryPanel.tsx:426
 #: src/features/music/QueuePanel.tsx:242
 msgid "上移"
 msgstr "Move up"
@@ -1165,7 +1165,7 @@ msgstr "Next step"
 #. 播放下一首歌曲
 #. 播放下一首歌曲
 #. 播放下一首歌曲
-#: src/features/music/LyricsView.tsx:179
+#: src/features/music/LyricsView.tsx:180
 #: src/features/music/MiniPlayer.tsx:227
 #: src/features/music/PlayerControls.tsx:165
 #: src/features/poetry/components/PoemDetail.tsx:504
@@ -1182,7 +1182,7 @@ msgid "下个月"
 msgstr "Next month"
 
 #. 将歌单歌曲向后移动一位
-#: src/features/music/LibraryPanel.tsx:409
+#: src/features/music/LibraryPanel.tsx:435
 #: src/features/music/QueuePanel.tsx:248
 msgid "下移"
 msgstr "Move down"
@@ -1878,7 +1878,7 @@ msgstr "Always contact the lowest-numbered ball first; pot the 9 legally to win.
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:342
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:466
-#: src/features/music/TrackMetadataDialog.tsx:492
+#: src/features/music/TrackMetadataDialog.tsx:518
 #: src/features/poetry/components/PoetryTranslationSection.tsx:372
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:564
 #: src/features/todo/TodoItemDialog.tsx:349
@@ -1896,8 +1896,8 @@ msgstr "Save AI API key"
 msgid "保存 AI 模型"
 msgstr "Save AI model"
 
-#: src/features/music/LyricsMatchDialog.tsx:547
-#: src/features/music/TrackMetadataDialog.tsx:492
+#: src/features/music/LyricsMatchDialog.tsx:543
+#: src/features/music/TrackMetadataDialog.tsx:518
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:564
 msgid "保存中…"
 msgstr "Saving..."
@@ -1943,7 +1943,7 @@ msgstr "Failed to save todo"
 msgid "保存权限"
 msgstr "Save permissions"
 
-#: src/features/music/LyricsMatchDialog.tsx:547
+#: src/features/music/LyricsMatchDialog.tsx:543
 msgid "保存歌词"
 msgstr "Save lyrics"
 
@@ -1999,7 +1999,7 @@ msgstr "Modified Date"
 msgid "修改时间"
 msgstr "Modified Time"
 
-#: src/features/music/TrackMetadataDialog.tsx:408
+#: src/features/music/TrackMetadataDialog.tsx:430
 msgid "修改歌名与歌手后会自动匹配封面，也可上传本地图片。"
 msgstr "Cover auto-matches as you edit title and artist, or upload an image."
 
@@ -2329,7 +2329,7 @@ msgstr "Correlation ID"
 #: src/components/ui/dialog.tsx:162
 #: src/components/ui/sheet.tsx:93
 #: src/features/games/engine/GameRestoreDialog.tsx:129
-#: src/features/music/LyricsMatchDialog.tsx:538
+#: src/features/music/LyricsMatchDialog.tsx:534
 #: src/features/ssh-sftp/components/Sidebar.tsx:173
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:202
 #: src/features/todo/TodoDetailsDialog.tsx:147
@@ -2512,7 +2512,7 @@ msgstr "Last 7 days"
 msgid "最近对局"
 msgstr "Recent games"
 
-#: src/features/music/LibraryPanel.tsx:204
+#: src/features/music/LibraryPanel.tsx:230
 #: src/features/music/MusicNavigation.tsx:146
 msgid "最近播放"
 msgstr "Recently played"
@@ -2922,9 +2922,9 @@ msgid "删除模型？"
 msgstr "Delete model?"
 
 #. 删除当前本地歌单
-#: src/features/music/LibraryPanel.tsx:306
-#: src/features/music/LibraryPanel.tsx:314
-#: src/features/music/LibraryPanel.tsx:326
+#: src/features/music/LibraryPanel.tsx:332
+#: src/features/music/LibraryPanel.tsx:340
+#: src/features/music/LibraryPanel.tsx:352
 msgid "删除歌单"
 msgstr "Delete playlist"
 
@@ -3170,14 +3170,14 @@ msgstr "Included"
 msgid "包含 {previewCount} 个数据模块，可在下方核对范围。"
 msgstr "Contains {previewCount} data modules. Review below."
 
-#: src/features/music/TrackMetadataDialog.tsx:329
+#: src/features/music/TrackMetadataDialog.tsx:345
 msgid "匹配封面"
 msgstr "Match cover"
 
-#: src/features/music/LyricsMatchDialog.tsx:269
-#: src/features/music/LyricsView.tsx:203
-#: src/features/music/LyricsView.tsx:210
-#: src/features/music/LyricsView.tsx:347
+#: src/features/music/LyricsMatchDialog.tsx:265
+#: src/features/music/LyricsView.tsx:205
+#: src/features/music/LyricsView.tsx:212
+#: src/features/music/LyricsView.tsx:351
 msgid "匹配歌词"
 msgstr "Match lyrics"
 
@@ -3427,7 +3427,7 @@ msgid "发现新版本"
 msgstr "New version available"
 
 #: src/features/music/DownloadsPanel.tsx:447
-#: src/features/music/LibraryPanel.tsx:442
+#: src/features/music/LibraryPanel.tsx:468
 #: src/features/music/MusicNavigation.tsx:127
 #: src/features/music/MusicPage.tsx:299
 #: src/features/music/PlayerPage.tsx:250
@@ -3481,9 +3481,9 @@ msgstr "Send request"
 #: src/features/mcp/McpCredentialDialogs.tsx:61
 #: src/features/mcp/McpCredentialDialogs.tsx:120
 #: src/features/mcp/McpCredentialEditor.tsx:196
-#: src/features/music/LyricsMatchDialog.tsx:566
+#: src/features/music/LyricsMatchDialog.tsx:562
 #: src/features/music/MusicConfirm.tsx:46
-#: src/features/music/TrackMetadataDialog.tsx:484
+#: src/features/music/TrackMetadataDialog.tsx:510
 #: src/features/poetry/components/PoetryLocalManagement.tsx:196
 #: src/features/poetry/components/PoetryTranslationSection.tsx:359
 #: src/features/poetry/components/PoetryTranslationSection.tsx:389
@@ -3675,7 +3675,7 @@ msgstr "Replayable"
 msgid "可在功能入口设置中重新开启需要的模块。"
 msgstr "Re-enable modules anytime in Feature Entries settings."
 
-#: src/features/music/LyricsView.tsx:336
+#: src/features/music/LyricsView.tsx:340
 msgid "可手动输入歌名和歌手搜索，或导入本地 .lrc 歌词。"
 msgstr "Search manually by title and artist, or import a local .lrc file."
 
@@ -3695,7 +3695,7 @@ msgstr "Available models"
 msgid "可落子"
 msgstr "Legal move"
 
-#: src/features/music/LyricsMatchDialog.tsx:440
+#: src/features/music/LyricsMatchDialog.tsx:432
 msgid "可调整歌名或歌手重搜，或切换到本地粘贴导入。"
 msgstr "Try adjusting the title or artist, or switch to Local / Paste."
 
@@ -3997,11 +3997,11 @@ msgstr "Replay not saved yet"
 msgid "回放已移除"
 msgstr "Replay removed"
 
-#: src/lib/errors/messages.ts:371
+#: src/lib/errors/messages.ts:395
 msgid "回放数据损坏或版本不兼容。"
 msgstr "Replay data is damaged or incompatible."
 
-#: src/lib/errors/messages.ts:372
+#: src/lib/errors/messages.ts:396
 msgid "回放超出存储上限，结果记录已保留。"
 msgstr "Replay exceeds the storage limit. The result has been kept."
 
@@ -4200,7 +4200,7 @@ msgstr "Online"
 msgid "在线发现、离线缓存与歌单播放"
 msgstr "Discover, offline cache & playlists"
 
-#: src/features/music/LyricsMatchDialog.tsx:280
+#: src/features/music/LyricsMatchDialog.tsx:276
 msgid "在线搜索"
 msgstr "Online search"
 
@@ -4516,8 +4516,8 @@ msgstr "Multi-tab terminal, SFTP & monitor"
 #. 进入歌曲多选模式进行批量操作
 #: src/features/music/DownloadsPanel.tsx:228
 #: src/features/music/DownloadsPanel.tsx:238
-#: src/features/music/LibraryPanel.tsx:263
-#: src/features/music/LibraryPanel.tsx:273
+#: src/features/music/LibraryPanel.tsx:289
+#: src/features/music/LibraryPanel.tsx:299
 #: src/features/music/MusicPage.tsx:358
 #: src/features/music/MusicPage.tsx:368
 #: src/features/music/QueuePanel.tsx:75
@@ -4609,7 +4609,7 @@ msgstr "Installing"
 msgid "安装指引"
 msgstr "Install guide"
 
-#: src/lib/errors/messages.ts:379
+#: src/lib/errors/messages.ts:403
 msgid "安装未完成，可重试安装或稍后再试。"
 msgstr "Installation did not finish. Retry the installation or try again later."
 
@@ -4778,11 +4778,11 @@ msgstr "Game Interrupted"
 msgid "对局回放"
 msgstr "Match replay"
 
-#: src/lib/errors/messages.ts:367
+#: src/lib/errors/messages.ts:391
 msgid "对局存档损坏或版本不兼容，无法恢复。原存档未被删除。"
 msgstr "This saved game is damaged or uses an incompatible version and cannot be restored. The original save has not been deleted."
 
-#: src/lib/errors/messages.ts:368
+#: src/lib/errors/messages.ts:392
 msgid "对局尚未成功保存，请重试。异常退出后可能丢失最新进度。"
 msgstr "The game has not been saved successfully. Please retry. The latest progress may be lost if the app exits unexpectedly."
 
@@ -4942,7 +4942,7 @@ msgstr "Import Key"
 msgid "导入应用数据"
 msgstr "Import app data"
 
-#: src/features/music/LyricsMatchDialog.tsx:477
+#: src/features/music/LyricsMatchDialog.tsx:473
 msgid "导入文件"
 msgstr "Import file"
 
@@ -4987,16 +4987,28 @@ msgstr "Export selected data"
 msgid "导航"
 msgstr "Navigation"
 
-#: src/features/music/TrackMetadataDialog.tsx:284
+#: src/features/music/TrackMetadataDialog.tsx:295
 msgid "封面"
 msgstr "Cover"
 
-#: src/features/music/TrackMetadataDialog.tsx:188
+#. 上传或拉取的歌曲封面超过大小上限
+#: src/features/music/TrackMetadataDialog.tsx:199
+#: src/lib/errors/messages.ts:372
 msgid "封面图片不能超过 5 MB"
 msgstr "Cover image cannot exceed 5 MB"
 
+#. 解码或规范化歌曲自定义封面图片失败
+#: src/lib/errors/messages.ts:376
+msgid "封面图片格式不受支持或已损坏"
+msgstr "Cover image format is unsupported or corrupted"
+
+#. 在线封面搜索接口响应解析失败
+#: src/lib/errors/messages.ts:368
+msgid "封面搜索返回的数据无效，请稍后重试"
+msgstr "Cover search returned invalid data. Please try again later."
+
 #. 删除本地音乐资料的确认后果
-#: src/features/music/LibraryPanel.tsx:157
+#: src/features/music/LibraryPanel.tsx:182
 msgid "将从当前列表移除这条记录，播放队列不受影响。"
 msgstr "This song will be removed from this list. Your queue will stay the same."
 
@@ -5052,11 +5064,11 @@ msgstr "Deletes the audio file saved in the app. This cannot be undone. Favorite
 msgid "将删除所有应用内数据、缓存、日志和设置，并恢复首次打开状态。下载目录和共享目录中的文件会保留。"
 msgstr "This deletes all app data, cache, logs, and settings, then restores the first-launch state. Download and shared-folder files are preserved."
 
-#: src/features/music/LibraryPanel.tsx:348
+#: src/features/music/LibraryPanel.tsx:374
 msgid "将删除本机的全部播放历史，此操作无法撤销。"
 msgstr "All listening history on this device will be deleted. This cannot be undone."
 
-#: src/features/music/LibraryPanel.tsx:315
+#: src/features/music/LibraryPanel.tsx:341
 msgid "将删除歌单及其中的记录，收藏和播放队列不受影响。"
 msgstr "This playlist and its entries will be deleted. Your favorites and queue will stay the same."
 
@@ -5117,7 +5129,7 @@ msgstr "Checkmate the opponent king to win; stalemate or insufficient material d
 msgid "将移出已选的 {count} 首歌曲，正在播放的歌曲被移出后会自动切换。"
 msgstr "Removes {count} selected songs from the queue. If the playing song is removed, playback switches automatically."
 
-#: src/features/music/LyricsMatchDialog.tsx:561
+#: src/features/music/LyricsMatchDialog.tsx:557
 msgid "将移除已绑定或导入的本地歌词，后续可随时重新匹配。"
 msgstr "This removes the saved lyrics for this track. You can match again anytime."
 
@@ -5347,8 +5359,8 @@ msgstr "Left L"
 #. 歌曲已下载到应用内的状态标识
 #. 歌曲已下载到应用内的状态标识
 #: src/features/music/DownloadsPanel.tsx:173
-#: src/features/music/MusicHighlights.tsx:82
-#: src/features/music/MusicHighlights.tsx:89
+#: src/features/music/MusicHighlights.tsx:87
+#: src/features/music/MusicHighlights.tsx:94
 #: src/features/music/MusicNavigation.tsx:153
 #: src/features/music/PlayerPage.tsx:61
 #: src/features/music/TrackActions.tsx:133
@@ -6077,7 +6089,7 @@ msgid "当前操作尚未完成，请稍后重试清理数据"
 msgstr "An operation is still running. Try clearing data again later."
 
 #. 军棋规则或对局状态校验失败，原始诊断保留在错误协议中
-#: src/lib/errors/messages.ts:387
+#: src/lib/errors/messages.ts:411
 msgid "当前操作无法完成，请恢复对局或重新开始。"
 msgstr "This action could not be completed. Restore the game or start again."
 
@@ -6107,7 +6119,7 @@ msgid "当前模型"
 msgstr "Current model"
 
 #. 完整播放器的封面与播放控件
-#: src/features/music/PlayerPage.tsx:271
+#: src/features/music/PlayerPage.tsx:272
 msgid "当前歌曲"
 msgstr "Current song"
 
@@ -6328,7 +6340,7 @@ msgstr "Return to the original arrangement and reset time and moves. Your curren
 msgid "恢复首次打开状态，下载目录与共享目录中的文件会保留。"
 msgstr "Restore initial state. Files in download and shared folders are kept."
 
-#: src/features/music/TrackMetadataDialog.tsx:356
+#: src/features/music/TrackMetadataDialog.tsx:372
 msgid "恢复默认"
 msgstr "Reset default"
 
@@ -6366,7 +6378,7 @@ msgstr "Results"
 msgid "我先开球"
 msgstr "I break"
 
-#: src/features/music/LibraryPanel.tsx:208
+#: src/features/music/LibraryPanel.tsx:234
 #: src/features/music/MusicNavigation.tsx:139
 msgid "我喜欢的"
 msgstr "Favorites"
@@ -6660,7 +6672,7 @@ msgid "按归档状态筛选"
 msgstr "Filter by archive status"
 
 #. 按当前正在播放的歌曲手动更新相似推荐列表
-#: src/features/music/MusicHighlights.tsx:151
+#: src/features/music/MusicHighlights.tsx:156
 msgid "按当前播放更新"
 msgstr "Update for current track"
 
@@ -6839,7 +6851,7 @@ msgstr "Insert image"
 #: src/features/formatter/FormatterActions.tsx:73
 #: src/features/formatter/FormatterActions.tsx:74
 #: src/features/formatter/FormatterActions.tsx:167
-#: src/features/music/LyricsMatchDialog.tsx:340
+#: src/features/music/LyricsMatchDialog.tsx:333
 #: src/features/music/MusicSearch.tsx:140
 #: src/features/vault/VaultTool.tsx:154
 msgid "搜索"
@@ -6853,7 +6865,7 @@ msgstr "Search…"
 msgid "搜索中"
 msgstr "Scanning"
 
-#: src/features/music/LyricsMatchDialog.tsx:338
+#: src/features/music/LyricsMatchDialog.tsx:333
 msgid "搜索中…"
 msgstr "Searching…"
 
@@ -6945,7 +6957,7 @@ msgstr "Search songs and save your favorites"
 msgid "搜索歌曲或粘贴 B站链接 / BV号"
 msgstr "Search songs or paste Bilibili link / BV ID"
 
-#: src/features/music/LyricsMatchDialog.tsx:448
+#: src/features/music/LyricsMatchDialog.tsx:442
 msgid "搜索歌词"
 msgstr "Search lyrics"
 
@@ -7020,7 +7032,7 @@ msgstr "Playback was interrupted. Try again."
 msgid "播放全部"
 msgstr "Play all"
 
-#: src/features/music/LibraryPanel.tsx:234
+#: src/features/music/LibraryPanel.tsx:260
 msgid "播放列表"
 msgstr "Play all"
 
@@ -7036,7 +7048,7 @@ msgstr "Playback canceled"
 
 #. 音乐歌曲时间轴
 #. 音乐歌曲时间轴
-#: src/features/music/LyricsView.tsx:359
+#: src/features/music/LyricsView.tsx:363
 #: src/features/music/MiniPlayer.tsx:155
 #: src/features/music/PlayerControls.tsx:124
 #: src/features/preview/MediaPlayer.tsx:157
@@ -7121,7 +7133,7 @@ msgstr "Supports 9×9, 13×13, and 19×19 boards with Chinese area scoring (ston
 msgid "支持本应用导出的 JSON 明文或加密备份文件。"
 msgstr "Supports plain JSON or encrypted backups exported by MFTP."
 
-#: src/features/music/LyricsMatchDialog.tsx:460
+#: src/features/music/LyricsMatchDialog.tsx:456
 msgid "支持标准 .lrc 时间轴歌词或纯文本歌词。"
 msgstr "Supports timed .lrc files or plain text lyrics."
 
@@ -7207,7 +7219,7 @@ msgstr "Numbers increase from left to right and top to bottom. The last cell is 
 msgid "数字华容道"
 msgstr "Sliding puzzle"
 
-#: src/lib/errors/messages.ts:376
+#: src/lib/errors/messages.ts:400
 msgid "数字华容道已完成，但成绩尚未保存，请重试。"
 msgstr "The puzzle is complete, but the result has not been saved. Please retry."
 
@@ -7490,7 +7502,7 @@ msgstr "Stones with no liberties are captured. Suicide and superko (repeating an
 msgid "无法创建画布上下文"
 msgstr "Cannot create canvas context"
 
-#: src/lib/errors/messages.ts:369
+#: src/lib/errors/messages.ts:393
 msgid "无法删除对局存档，请重试。"
 msgstr "Unable to delete the saved game. Please retry."
 
@@ -7502,15 +7514,15 @@ msgstr "Sessions in shared databases with unknown individual sizes are excluded 
 msgid "无法播放，请重试或使用系统应用打开"
 msgstr "Unable to play. Retry or open with a system app."
 
-#: src/lib/errors/messages.ts:374
+#: src/lib/errors/messages.ts:398
 msgid "无法显示 3D 魔方。请重新加载画布；已提交的转动进度会保留。"
 msgstr "The 3D cube could not be displayed. Reload the canvas; committed turns will be preserved."
 
-#: src/lib/errors/messages.ts:365
+#: src/lib/errors/messages.ts:389
 msgid "无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。"
 msgstr "The chess board could not be displayed. Reload the board; your current game will be kept."
 
-#: src/lib/errors/messages.ts:377
+#: src/lib/errors/messages.ts:401
 msgid "无法检查更新，请稍后重试。"
 msgstr "Couldn't check for updates. Try again later."
 
@@ -7519,7 +7531,7 @@ msgstr "Couldn't check for updates. Try again later."
 msgid "无法检测{side}的 rsync：{detail}"
 msgstr "Unable to detect rsync ({side}): {detail}"
 
-#: src/lib/errors/messages.ts:373
+#: src/lib/errors/messages.ts:397
 msgid "无法清理回放数据，请重试。"
 msgstr "Unable to delete replay data. Please retry."
 
@@ -7531,6 +7543,11 @@ msgstr "Cannot be measured separately"
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:117
 msgid "无法生成同步预览"
 msgstr "Unable to generate sync preview"
+
+#. 在线匹配或下载歌曲封面时发生网络或服务错误
+#: src/lib/errors/messages.ts:364
+msgid "无法获取封面，请检查网络后重试"
+msgstr "Unable to fetch cover. Check your connection and try again."
 
 #: src/lib/errors/messages.ts:134
 msgid "无法获取本地用户名，请手动填写 SSH 用户名"
@@ -7544,11 +7561,11 @@ msgstr "Could not identify the remote operating system"
 msgid "无法读取会话目录，请检查访问权限"
 msgstr "Cannot read the session folder. Check access permissions."
 
-#: src/lib/errors/messages.ts:370
+#: src/lib/errors/messages.ts:394
 msgid "无法读取回放，请重试。"
 msgstr "Unable to read the replay. Please retry."
 
-#: src/lib/errors/messages.ts:366
+#: src/lib/errors/messages.ts:390
 msgid "无法读取对局存档，请重试。原存档未被删除。"
 msgstr "Unable to read the saved game. Please retry. The original save has not been deleted."
 
@@ -7567,6 +7584,11 @@ msgstr "Unable to convert this video. The codec may be unsupported."
 #: src/features/media-compress/video/compress.ts:457
 msgid "无法转换该视频（{detail}）"
 msgstr "Unable to convert this video ({detail})"
+
+#. 在线搜索或自动匹配歌词时发生网络或服务错误
+#: src/lib/errors/messages.ts:380
+msgid "无法连接歌词服务，请检查网络后重试"
+msgstr "Unable to reach the lyrics service. Check your connection and try again."
 
 #. 音乐来源请求网络错误
 #: src/lib/errors/messages.ts:332
@@ -7801,7 +7823,7 @@ msgstr "No logs"
 msgid "暂无服务地址"
 msgstr "No service endpoints"
 
-#: src/features/music/LyricsView.tsx:331
+#: src/features/music/LyricsView.tsx:333
 msgid "暂无歌词"
 msgstr "No lyrics yet"
 
@@ -7938,7 +7960,7 @@ msgstr "Update AI service"
 msgid "更新 AI 流式设置"
 msgstr "Update AI streaming settings"
 
-#: src/lib/errors/messages.ts:378
+#: src/lib/errors/messages.ts:402
 msgid "更新下载或校验失败，请重试。"
 msgstr "Download or verification failed. Try again."
 
@@ -7947,7 +7969,7 @@ msgstr "Download or verification failed. Try again."
 msgid "更新主机"
 msgstr "Update host"
 
-#: src/lib/errors/messages.ts:381
+#: src/lib/errors/messages.ts:405
 msgid "更新信息已失效，请重新检查更新"
 msgstr "Update information expired. Check for updates again."
 
@@ -8134,7 +8156,11 @@ msgstr "Not archived"
 msgid "未找到 rsync"
 msgstr "rsync not found"
 
-#: src/features/music/LyricsMatchDialog.tsx:438
+#: src/features/music/TrackMetadataDialog.tsx:424
+msgid "未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。"
+msgstr "No matching cover found. Adjust title or artist, or upload an image."
+
+#: src/features/music/LyricsMatchDialog.tsx:430
 msgid "未找到匹配的歌词"
 msgstr "No matching lyrics found"
 
@@ -8204,7 +8230,7 @@ msgstr "no ball contacted"
 msgid "未翻棋子"
 msgstr "Covered piece"
 
-#: src/features/music/LyricsView.tsx:334
+#: src/features/music/LyricsView.tsx:336
 msgid "未能自动匹配到歌词，可手动输入歌名和歌手搜索或导入。"
 msgstr "Auto-match found no lyrics. Search by title and artist or import a file."
 
@@ -8258,11 +8284,11 @@ msgstr "No driver model configured,"
 msgid "未验证"
 msgstr "Unverified"
 
-#: src/features/music/LyricsMatchDialog.tsx:283
+#: src/features/music/LyricsMatchDialog.tsx:279
 msgid "本地 / 粘贴"
 msgstr "Local / Paste"
 
-#: src/features/music/TrackMetadataDialog.tsx:339
+#: src/features/music/TrackMetadataDialog.tsx:355
 msgid "本地上传"
 msgstr "Upload"
 
@@ -8505,7 +8531,7 @@ msgstr "View log: {action}"
 msgid "查看更新"
 msgstr "View Update"
 
-#: src/features/music/PlayerPage.tsx:283
+#: src/features/music/PlayerPage.tsx:284
 msgid "查看歌词"
 msgstr "Show lyrics"
 
@@ -8685,7 +8711,7 @@ msgid "棋盘加载失败"
 msgstr "Unable to load the board"
 
 #. 军棋二维棋盘初始化失败
-#: src/lib/errors/messages.ts:383
+#: src/lib/errors/messages.ts:407
 msgid "棋盘加载失败，请重试。"
 msgstr "The board could not load. Please try again."
 
@@ -8694,7 +8720,7 @@ msgid "棋盘大小"
 msgstr "Board Size"
 
 #. 军棋 WebGL 上下文丢失，可重建渲染器
-#: src/lib/errors/messages.ts:391
+#: src/lib/errors/messages.ts:415
 msgid "棋盘显示已中断，对局仍保留，请重试。"
 msgstr "The board display was interrupted. Your game is preserved. Please try again."
 
@@ -8773,26 +8799,26 @@ msgstr "Model verification failed. Remove the incomplete download and try again.
 msgid "横、竖或斜线先连成五子的一方获胜。"
 msgstr "The first side to line up five stones wins."
 
-#: src/features/music/LibraryPanel.tsx:461
+#: src/features/music/LibraryPanel.tsx:487
 #: src/features/music/MusicNavigation.tsx:235
 #: src/features/music/PlaylistPickerDialog.tsx:299
 msgid "歌单名称最多 80 个字符"
 msgstr "Playlist names can contain up to 80 characters"
 
-#: src/features/music/LyricsMatchDialog.tsx:319
-#: src/features/music/TrackMetadataDialog.tsx:441
+#: src/features/music/LyricsMatchDialog.tsx:315
+#: src/features/music/TrackMetadataDialog.tsx:465
 msgid "歌手"
 msgstr "Artist"
 
-#: src/features/music/LyricsMatchDialog.tsx:325
+#: src/features/music/LyricsMatchDialog.tsx:321
 msgid "歌手（可选）"
 msgstr "Artist (optional)"
 
-#: src/features/music/TrackMetadataDialog.tsx:174
+#: src/features/music/TrackMetadataDialog.tsx:185
 msgid "歌手名称不能包含 / 或 \\"
 msgstr "Artist name cannot contain / or \\"
 
-#: src/features/music/TrackMetadataDialog.tsx:173
+#: src/features/music/TrackMetadataDialog.tsx:184
 msgid "歌手名称最多 120 个字符"
 msgstr "Artist name can be at most 120 characters"
 
@@ -8801,23 +8827,23 @@ msgstr "Artist name can be at most 120 characters"
 msgid "歌曲下载失败，请稍后重试"
 msgstr "Song download failed. Please try again later."
 
-#: src/features/music/LyricsMatchDialog.tsx:301
-#: src/features/music/LyricsMatchDialog.tsx:307
-#: src/features/music/TrackMetadataDialog.tsx:416
+#: src/features/music/LyricsMatchDialog.tsx:297
+#: src/features/music/LyricsMatchDialog.tsx:303
+#: src/features/music/TrackMetadataDialog.tsx:440
 msgid "歌曲名称"
 msgstr "Song title"
 
-#: src/features/music/TrackMetadataDialog.tsx:154
+#: src/features/music/TrackMetadataDialog.tsx:165
 msgid "歌曲名称不能为空"
 msgstr "Song title cannot be empty"
 
 #. 重命名已下载歌曲时的非法字符校验提示
-#: src/features/music/TrackMetadataDialog.tsx:162
+#: src/features/music/TrackMetadataDialog.tsx:173
 msgid "歌曲名称不能包含 / 或 \\"
 msgstr "Song name cannot contain / or \\"
 
 #. 重命名已下载歌曲时的长度上限校验提示
-#: src/features/music/TrackMetadataDialog.tsx:156
+#: src/features/music/TrackMetadataDialog.tsx:167
 msgid "歌曲名称最多 120 个字符"
 msgstr "Song name can be at most 120 characters"
 
@@ -8830,23 +8856,28 @@ msgstr "Song actions"
 msgid "歌词"
 msgstr "Lyrics"
 
-#: src/features/music/LyricsMatchDialog.tsx:485
+#: src/features/music/LyricsMatchDialog.tsx:481
 msgid "歌词内容"
 msgstr "Lyrics content"
 
-#: src/features/music/LyricsView.tsx:405
-#: src/features/music/LyricsView.tsx:406
+#: src/features/music/LyricsView.tsx:411
+#: src/features/music/LyricsView.tsx:412
 msgid "歌词延后 0.5 秒"
 msgstr "Delay lyrics by 0.5s"
 
-#: src/features/music/LyricsView.tsx:381
-#: src/features/music/LyricsView.tsx:382
+#: src/features/music/LyricsView.tsx:385
+#: src/features/music/LyricsView.tsx:386
 msgid "歌词提前 0.5 秒"
 msgstr "Advance lyrics by 0.5s"
 
-#: src/features/music/LyricsMatchDialog.tsx:194
+#: src/features/music/LyricsMatchDialog.tsx:190
 msgid "歌词文件不能超过 200 KB"
 msgstr "Lyrics file cannot exceed 200 KB"
+
+#. 在线歌词搜索接口响应解析失败
+#: src/lib/errors/messages.ts:384
+msgid "歌词服务返回的数据无效，请稍后重试"
+msgstr "Lyrics service returned invalid data. Please try again later."
 
 #: src/features/games/chess/ChessMatch.tsx:92
 msgid "正上方俯视"
@@ -8916,7 +8947,7 @@ msgid "正在刷新…"
 msgstr "Refreshing..."
 
 #: src/features/music/DownloadsPanel.tsx:355
-#: src/features/music/LibraryPanel.tsx:382
+#: src/features/music/LibraryPanel.tsx:408
 #: src/features/music/MusicPage.tsx:425
 #: src/features/music/PartsDialog.tsx:58
 msgid "正在加载"
@@ -8926,7 +8957,7 @@ msgstr "Loading"
 msgid "正在加载处理工具…"
 msgstr "Loading media tool…"
 
-#: src/features/music/LyricsView.tsx:258
+#: src/features/music/LyricsView.tsx:260
 msgid "正在加载歌词…"
 msgstr "Loading lyrics…"
 
@@ -9015,7 +9046,7 @@ msgstr "Scanning local sessions"
 msgid "正在搜索…"
 msgstr "Scanning…"
 
-#: src/features/music/LyricsMatchDialog.tsx:373
+#: src/features/music/LyricsMatchDialog.tsx:365
 msgid "正在搜索歌词…"
 msgstr "Searching lyrics…"
 
@@ -9091,7 +9122,7 @@ msgstr "Resuming"
 msgid "正在翻译…"
 msgstr "Translating…"
 
-#: src/features/music/LyricsView.tsx:256
+#: src/features/music/LyricsView.tsx:258
 msgid "正在自动匹配歌词…"
 msgstr "Auto-matching lyrics…"
 
@@ -9483,9 +9514,9 @@ msgstr "Add trusted device"
 msgid "添加共享目录"
 msgstr "Add Shared Folder"
 
-#: src/features/music/PlayerPage.tsx:315
-#: src/features/music/PlayerPage.tsx:322
-#: src/features/music/PlayerPage.tsx:352
+#: src/features/music/PlayerPage.tsx:316
+#: src/features/music/PlayerPage.tsx:323
+#: src/features/music/PlayerPage.tsx:353
 #: src/features/music/PlaylistPickerDialog.tsx:226
 #: src/features/music/PlaylistPickerDialog.tsx:267
 #: src/features/music/TrackActions.tsx:196
@@ -9620,9 +9651,9 @@ msgid "清空搜索"
 msgstr "Clear search"
 
 #. 删除全部本地音乐播放历史
-#: src/features/music/LibraryPanel.tsx:339
-#: src/features/music/LibraryPanel.tsx:347
-#: src/features/music/LibraryPanel.tsx:359
+#: src/features/music/LibraryPanel.tsx:365
+#: src/features/music/LibraryPanel.tsx:373
+#: src/features/music/LibraryPanel.tsx:385
 msgid "清空播放历史"
 msgstr "Clear listening history"
 
@@ -9666,7 +9697,7 @@ msgstr "Clear finished"
 msgid "清除已结束的任务？"
 msgstr "Clear finished tasks?"
 
-#: src/features/music/LyricsMatchDialog.tsx:558
+#: src/features/music/LyricsMatchDialog.tsx:554
 msgid "清除当前歌曲歌词？"
 msgstr "Clear lyrics for this song?"
 
@@ -9685,7 +9716,7 @@ msgstr "Clear lyrics for this song?"
 msgid "清除搜索"
 msgstr "Clear search"
 
-#: src/features/music/LyricsMatchDialog.tsx:529
+#: src/features/music/LyricsMatchDialog.tsx:525
 msgid "清除歌词"
 msgstr "Clear lyrics"
 
@@ -9841,15 +9872,15 @@ msgstr "Tap a tile adjacent to the empty slot to slide it, or use arrow keys wit
 msgid "点击编辑路径"
 msgstr "Click to edit path"
 
-#: src/features/music/LyricsView.tsx:393
+#: src/features/music/LyricsView.tsx:399
 msgid "点击重置时间偏移"
 msgstr "Click to reset timing offset"
 
-#: src/features/music/MusicHighlights.tsx:113
+#: src/features/music/MusicHighlights.tsx:118
 msgid "热门推荐"
 msgstr "Popular picks"
 
-#: src/features/music/MusicHighlights.tsx:170
+#: src/features/music/MusicHighlights.tsx:175
 msgid "热门歌曲"
 msgstr "Popular songs"
 
@@ -9974,7 +10005,7 @@ msgid "环境信息"
 msgstr "Environment"
 
 #. 台球图形上下文丢失，当前对局已停止；通过已有重开操作恢复
-#: src/lib/errors/messages.ts:395
+#: src/lib/errors/messages.ts:419
 msgid "球桌显示已中断，请重开对局。"
 msgstr "The table display was interrupted. Restart the match to continue."
 
@@ -10122,11 +10153,11 @@ msgstr "Computer is thinking"
 msgid "电脑获胜"
 msgstr "Computer wins"
 
-#: src/lib/errors/messages.ts:364
+#: src/lib/errors/messages.ts:388
 msgid "电脑走棋失败，请重新开始或恢复对局后重试。"
 msgstr "The computer could not make a move. Restart or restore the game and try again."
 
-#: src/features/music/TrackMetadataDialog.tsx:464
+#: src/features/music/TrackMetadataDialog.tsx:488
 msgid "留空使用默认来源名称，修改后将自动尝试匹配歌词。"
 msgstr "Leave empty to use the original source name; saving automatically matches lyrics."
 
@@ -10272,7 +10303,7 @@ msgstr "Target height"
 msgid "直连"
 msgstr "Direct"
 
-#: src/features/music/MusicHighlights.tsx:123
+#: src/features/music/MusicHighlights.tsx:128
 msgid "相似推荐"
 msgstr "More like this"
 
@@ -10360,7 +10391,7 @@ msgstr "Confirm clear"
 msgid "确认清空"
 msgstr "Confirm clear"
 
-#: src/features/music/LyricsMatchDialog.tsx:576
+#: src/features/music/LyricsMatchDialog.tsx:572
 msgid "确认清除"
 msgstr "Clear"
 
@@ -10522,8 +10553,8 @@ msgid "移除模型"
 msgstr "Remove model"
 
 #. 从收藏、歌单或历史移除音乐的确认标题
-#: src/features/music/LibraryPanel.tsx:153
-#: src/features/music/LibraryPanel.tsx:420
+#: src/features/music/LibraryPanel.tsx:178
+#: src/features/music/LibraryPanel.tsx:446
 msgid "移除歌曲"
 msgstr "Remove song"
 
@@ -10930,7 +10961,7 @@ msgstr "About {ratioPercent}% of original size"
 msgid "紧凑"
 msgstr "Compact"
 
-#: src/features/music/LyricsMatchDialog.tsx:400
+#: src/features/music/LyricsMatchDialog.tsx:392
 msgid "纯文本"
 msgstr "Plain text"
 
@@ -11165,7 +11196,7 @@ msgstr "Edit model"
 #: src/features/music/DownloadsPanel.tsx:380
 #: src/features/music/DownloadsPanel.tsx:411
 #: src/features/music/TrackActions.tsx:204
-#: src/features/music/TrackMetadataDialog.tsx:269
+#: src/features/music/TrackMetadataDialog.tsx:280
 msgid "编辑歌曲信息"
 msgstr "Edit track info"
 
@@ -11985,7 +12016,7 @@ msgstr "Enter the key passphrase before testing"
 msgid "请输入待办标题"
 msgstr "Enter a todo title"
 
-#: src/features/music/LyricsMatchDialog.tsx:208
+#: src/features/music/LyricsMatchDialog.tsx:204
 msgid "请输入或导入歌词内容"
 msgstr "Enter or import lyrics"
 
@@ -11997,7 +12028,7 @@ msgstr "Enter valid text and choose a supported language."
 msgid "请输入有效的目标尺寸"
 msgstr "Enter a valid target size"
 
-#: src/features/music/LyricsMatchDialog.tsx:139
+#: src/features/music/LyricsMatchDialog.tsx:135
 msgid "请输入歌曲名称"
 msgstr "Enter a song title"
 
@@ -12005,7 +12036,7 @@ msgstr "Enter a song title"
 msgid "请输入路径"
 msgstr "Enter a path"
 
-#: src/features/music/TrackMetadataDialog.tsx:184
+#: src/features/music/TrackMetadataDialog.tsx:195
 msgid "请选择 PNG、JPG 或 WebP 图片"
 msgstr "Choose a PNG, JPG, or WebP image"
 
@@ -12090,7 +12121,7 @@ msgstr "Failed to load"
 msgid "读取完整图文"
 msgstr "Read full text and images"
 
-#: src/features/music/TrackMetadataDialog.tsx:198
+#: src/features/music/TrackMetadataDialog.tsx:209
 msgid "读取封面图片失败"
 msgstr "Failed to read cover image"
 
@@ -12113,7 +12144,7 @@ msgstr "Read file information"
 msgid "读取未完成"
 msgstr "Read incomplete"
 
-#: src/features/music/LyricsMatchDialog.tsx:201
+#: src/features/music/LyricsMatchDialog.tsx:197
 msgid "读取歌词文件失败"
 msgstr "Failed to read lyrics file"
 
@@ -12336,7 +12367,7 @@ msgstr "Enter the password used when exporting this backup."
 msgid "输入歌名，找到喜欢的音乐"
 msgstr "Search for a song to find music you love"
 
-#: src/features/music/LyricsMatchDialog.tsx:450
+#: src/features/music/LyricsMatchDialog.tsx:444
 msgid "输入歌名与歌手后点击搜索，从候选结果中选用即可。"
 msgstr "Enter the song title and artist to search and pick a match."
 
@@ -12429,8 +12460,8 @@ msgstr "Back to history"
 msgid "返回古诗词"
 msgstr "Back to Classical Poetry"
 
-#: src/features/music/LyricsView.tsx:219
-#: src/features/music/LyricsView.tsx:226
+#: src/features/music/LyricsView.tsx:221
+#: src/features/music/LyricsView.tsx:228
 msgid "返回封面"
 msgstr "Back to cover"
 
@@ -12574,7 +12605,7 @@ msgstr "rsync is not installed on the remote server. Install it and detect again
 msgid "远端解压中"
 msgstr "Extracting remotely"
 
-#: src/lib/errors/messages.ts:382
+#: src/lib/errors/messages.ts:406
 msgid "远端连接在终端打开前已关闭"
 msgstr "Remote connection closed before the terminal opened"
 
@@ -12939,15 +12970,15 @@ msgstr "Recommended"
 
 #: src/features/ai-configuration/RowActions.desktop.tsx:19
 #: src/features/ai-configuration/RowActions.mobile.tsx:26
-#: src/features/music/LyricsMatchDialog.tsx:426
+#: src/features/music/LyricsMatchDialog.tsx:418
 msgid "选用"
 msgstr "Use"
 
-#: src/features/music/TrackMetadataDialog.tsx:375
+#: src/features/music/TrackMetadataDialog.tsx:391
 msgid "选用封面：{candidateTitle}"
 msgstr "Use cover: {candidateTitle}"
 
-#: src/features/music/LyricsMatchDialog.tsx:398
+#: src/features/music/LyricsMatchDialog.tsx:390
 msgid "逐行同步"
 msgstr "Synced"
 
@@ -13018,7 +13049,7 @@ msgstr "Redo turn"
 msgid "重启中"
 msgstr "Restarting"
 
-#: src/lib/errors/messages.ts:380
+#: src/lib/errors/messages.ts:404
 msgid "重启失败，请重试或手动重新打开应用。"
 msgstr "Could not restart. Try again or reopen the app manually."
 
@@ -13050,9 +13081,9 @@ msgid "重命名文件"
 msgstr "Rename file"
 
 #. 修改当前歌单名称
-#: src/features/music/LibraryPanel.tsx:287
-#: src/features/music/LibraryPanel.tsx:297
-#: src/features/music/LibraryPanel.tsx:455
+#: src/features/music/LibraryPanel.tsx:313
+#: src/features/music/LibraryPanel.tsx:323
+#: src/features/music/LibraryPanel.tsx:481
 msgid "重命名歌单"
 msgstr "Rename playlist"
 
@@ -13211,8 +13242,8 @@ msgstr "Reset cube?"
 #: src/features/lan-transfer/LanTransferTool.tsx:67
 #: src/features/music/DownloadsPanel.tsx:322
 #: src/features/music/DownloadTasksStrip.tsx:137
-#: src/features/music/LyricsMatchDialog.tsx:363
-#: src/features/music/LyricsView.tsx:243
+#: src/features/music/LyricsMatchDialog.tsx:355
+#: src/features/music/LyricsView.tsx:245
 #: src/features/music/MusicNotice.tsx:46
 #: src/features/music/MusicNotice.tsx:60
 #: src/features/poetry/components/AuthorDirectory.tsx:77
@@ -13372,8 +13403,8 @@ msgstr "Randomize"
 #. 随机选择下一首歌曲
 #: src/features/music/DownloadsPanel.tsx:208
 #: src/features/music/DownloadsPanel.tsx:218
-#: src/features/music/LibraryPanel.tsx:243
-#: src/features/music/LibraryPanel.tsx:253
+#: src/features/music/LibraryPanel.tsx:269
+#: src/features/music/LibraryPanel.tsx:279
 #: src/features/music/MusicPage.tsx:338
 #: src/features/music/MusicPage.tsx:348
 #: src/features/music/PlayerControls.tsx:53
@@ -13613,7 +13644,7 @@ msgstr "High quality"
 msgid "魔方"
 msgstr "Magic cube"
 
-#: src/lib/errors/messages.ts:375
+#: src/lib/errors/messages.ts:399
 msgid "魔方已还原，但挑战记录尚未保存，请重试。"
 msgstr "The cube is solved, but the challenge result has not been saved. Please retry."
 

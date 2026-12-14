@@ -361,6 +361,30 @@ export const frontendErrorMessages = {
     message: "缓存文件已失效，请重新下载",
     comment: "尝试将播放缓存保存为已下载时缓存文件不存在",
   }),
+  "music:artwork_network": msg({
+    message: "无法获取封面，请检查网络后重试",
+    comment: "在线匹配或下载歌曲封面时发生网络或服务错误",
+  }),
+  "music:artwork_parse": msg({
+    message: "封面搜索返回的数据无效，请稍后重试",
+    comment: "在线封面搜索接口响应解析失败",
+  }),
+  "music:artwork_too_large": msg({
+    message: "封面图片不能超过 5 MB",
+    comment: "上传或拉取的歌曲封面超过大小上限",
+  }),
+  "music:artwork_invalid": msg({
+    message: "封面图片格式不受支持或已损坏",
+    comment: "解码或规范化歌曲自定义封面图片失败",
+  }),
+  "music:lyrics_network": msg({
+    message: "无法连接歌词服务，请检查网络后重试",
+    comment: "在线搜索或自动匹配歌词时发生网络或服务错误",
+  }),
+  "music:lyrics_parse": msg({
+    message: "歌词服务返回的数据无效，请稍后重试",
+    comment: "在线歌词搜索接口响应解析失败",
+  }),
   "chess:ai": msg`电脑走棋失败，请重新开始或恢复对局后重试。`,
   "chess:render": msg`无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。`,
   "games:checkpoint_read": msg`无法读取对局存档，请重试。原存档未被删除。`,

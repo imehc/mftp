@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import type { MusicTrack } from "~/bindings";
 import { Button } from "~/components/ui/button";
@@ -167,8 +168,8 @@ export default function LyricsView({
         offsetMs: clamped,
       });
       if (valid()) void invalidateData(["music", "lyrics", meta.key]);
-    } catch {
-      // 偏移微调失败时保持现状，不干扰播放。
+    } catch (error) {
+      toast.error(describeError(error, t));
     } finally {
       setOffsetSaving(false);
     }

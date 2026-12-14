@@ -6,10 +6,10 @@ import { Check, Play, RefreshCw } from "lucide-react";
 import type { MusicTrack } from "~/bindings";
 import { Button } from "~/components/ui/button";
 
-import { findDownload } from "./download-store";
+import { resolveTrackMeta } from "./download-store";
 import MusicArtwork from "./MusicArtwork";
 import { downloadsQuery } from "./queries";
-import { enqueueMusic, trackKey } from "./session";
+import { enqueueMusic } from "./session";
 import TrackActions from "./TrackActions";
 import { useMusicActions } from "./use-music-actions";
 
@@ -40,11 +40,11 @@ export default function MusicHighlights({
     return (
       <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 xl:grid-cols-6">
         {items.slice(0, 6).map((track) => {
-          const downloaded = findDownload(track, downloads.data);
-          const title = downloaded?.displayName ?? track.title;
+          const meta = resolveTrackMeta(track, downloads.data);
+          const { title, creator, download: downloaded } = meta;
           return (
             <div
-              key={trackKey(track)}
+              key={meta.key}
               className="group/card flex min-w-0 flex-col gap-1.5"
             >
               <button
@@ -61,7 +61,12 @@ export default function MusicHighlights({
                 className="focus-visible:ring-ring flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg text-left outline-none focus-visible:ring-2"
               >
                 <span className="relative aspect-square w-full overflow-hidden rounded-lg">
-                  <MusicArtwork url={track.artworkUrl} />
+                  <MusicArtwork
+                    url={track.artworkUrl}
+                    customKey={meta.key}
+                    hasCustomArtwork={meta.hasCustomArtwork}
+                    customRevision={meta.artworkRevision}
+                  />
                   <span
                     aria-hidden
                     className="bg-background/85 text-foreground ring-border/70 absolute right-2 bottom-2 flex size-8 items-center justify-center rounded-full opacity-0 shadow-sm ring-1 backdrop-blur-xs transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 motion-reduce:transition-none"
@@ -75,7 +80,7 @@ export default function MusicHighlights({
               </button>
               <div className="flex items-center justify-between gap-1">
                 <span className="text-muted-foreground flex min-w-0 flex-1 items-center gap-1 text-[11px]">
-                  <span className="truncate">{track.creator}</span>
+                  <span className="truncate">{creator}</span>
                   {downloaded ? (
                     <span
                       className="inline-flex shrink-0 items-center"

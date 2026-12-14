@@ -91,6 +91,7 @@ function TrackMetadataDialogForm({
   const [clearArtwork, setClearArtwork] = useState(false);
   const [candidates, setCandidates] = useState<MusicArtworkCandidate[]>([]);
   const [matchingCover, setMatchingCover] = useState(false);
+  const [coverEmptyHint, setCoverEmptyHint] = useState(false);
   const [titleError, setTitleError] = useState<string | null>(null);
   const [creatorError, setCreatorError] = useState<string | null>(null);
   const [artworkError, setArtworkError] = useState<string | null>(null);
@@ -108,27 +109,29 @@ function TrackMetadataDialogForm({
     trimmedTitle !== download.displayName ||
     trimmedCreator !== (download.customCreator ?? "");
 
-  async function searchArtwork(
-    searchTitle: string,
-    searchArtist: string,
-    autoSelect: boolean,
-  ) {
+  async function searchArtwork(searchTitle: string, searchArtist: string) {
     const cleanTitle = searchTitle.trim();
     if (!cleanTitle) return;
     const seq = ++searchSeqRef.current;
     setMatchingCover(true);
+    setCoverEmptyHint(false);
     setArtworkError(null);
     try {
       const results = await musicArtworkSearch(cleanTitle, searchArtist.trim());
       if (seq !== searchSeqRef.current) return;
       setCandidates(results);
-      if (autoSelect && results.length > 0) {
+      if (results.length === 0) {
+        setCoverEmptyHint(true);
+      } else {
         setSelectedArtworkUrl(results[0].artworkUrl);
         setPendingArtwork(null);
         setClearArtwork(false);
       }
-    } catch {
-      if (seq === searchSeqRef.current) setCandidates([]);
+    } catch (error) {
+      if (seq === searchSeqRef.current) {
+        setCandidates([]);
+        setArtworkError(describeError(error, t));
+      }
     } finally {
       if (seq === searchSeqRef.current) setMatchingCover(false);
     }
@@ -139,7 +142,26 @@ function TrackMetadataDialogForm({
     if (!fieldsChanged || !trimmedTitle) return;
     const timer = window.setTimeout(() => {
       const shouldAutoSelect = !download.hasCustomArtwork && !artworkTouched;
-      void searchArtwork(trimmedTitle, trimmedCreator, shouldAutoSelect);
+      const seq = ++searchSeqRef.current;
+      setMatchingCover(true);
+      setCoverEmptyHint(false);
+      setArtworkError(null);
+      void musicArtworkSearch(trimmedTitle, trimmedCreator)
+        .then((results) => {
+          if (seq !== searchSeqRef.current) return;
+          setCandidates(results);
+          if (shouldAutoSelect && results.length > 0) {
+            setSelectedArtworkUrl(results[0].artworkUrl);
+            setPendingArtwork(null);
+            setClearArtwork(false);
+          }
+        })
+        .catch(() => {
+          if (seq === searchSeqRef.current) setCandidates([]);
+        })
+        .finally(() => {
+          if (seq === searchSeqRef.current) setMatchingCover(false);
+        });
     }, AUTO_COVER_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [
@@ -323,7 +345,7 @@ function TrackMetadataDialogForm({
                     size="sm"
                     disabled={saving || matchingCover || !trimmedTitle}
                     onClick={() =>
-                      void searchArtwork(trimmedTitle, trimmedCreator, true)
+                      void searchArtwork(trimmedTitle, trimmedCreator)
                     }
                   >
                     <Sparkles data-icon="inline-start" aria-hidden />
@@ -404,6 +426,12 @@ function TrackMetadataDialogForm({
 
               {artworkError ? (
                 <FieldError id="music-artwork-error">{artworkError}</FieldError>
+              ) : coverEmptyHint ? (
+                <FieldDescription>
+                  <Trans>
+                    未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。
+                  </Trans>
+                </FieldDescription>
               ) : (
                 <FieldDescription>
                   <Trans>
