@@ -49,7 +49,8 @@ impl Storage {
         let poetry_database_bytes = file_family_size(&poetry)?;
         let translation_model_bytes = self.translation_model_bytes()?;
         let keys_bytes = dir_size(&self.root.join("keys"))?;
-        let music_downloads_bytes = dir_size(&self.root.join("music").join("downloads"))?;
+        let music_downloads_bytes = dir_size(&self.root.join("music").join("downloads"))?
+            .saturating_add(dir_size(&self.root.join("music").join("custom-covers"))?);
         let music_cache_bytes = dir_size(&self.root.join("music").join("cache"))?;
         let activity_logs_bytes = self.logs.usage()?;
         // “Total usage” refers to the actual usage of the application data directory. It includes elements like models and caches, which cannot be cleaned up individually.
@@ -120,7 +121,8 @@ impl Storage {
             music_bytes: query_bytes(
                 &conn,
                 "SELECT (SELECT COALESCE(SUM(LENGTH(CAST(value AS BLOB))),0) FROM music_data)
-                      + (SELECT COALESCE(SUM(LENGTH(CAST(track_json AS BLOB)) + LENGTH(CAST(display_name AS BLOB))),0) FROM music_downloads)",
+                      + (SELECT COALESCE(SUM(LENGTH(CAST(track_json AS BLOB)) + LENGTH(CAST(display_name AS BLOB)) + LENGTH(CAST(COALESCE(custom_creator, '') AS BLOB))),0) FROM music_downloads)
+                      + (SELECT COALESCE(SUM(LENGTH(CAST(COALESCE(synced_lyrics, '') AS BLOB)) + LENGTH(CAST(COALESCE(plain_lyrics, '') AS BLOB))),0) FROM music_lyrics)",
             )?,
             music_downloads_bytes,
             music_cache_bytes,

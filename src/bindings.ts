@@ -179,8 +179,34 @@ export const commands = {
 	musicDownload: (track: MusicTrack) => typedError<MusicDownloadResult, AppError>(__TAURI_INVOKE("music_download", { track })),
 	musicDownloadCancel: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_cancel", { key })),
 	musicDownloadRename: (key: string, name: string) => typedError<MusicDownload, AppError>(__TAURI_INVOKE("music_download_rename", { key, name })),
+	musicDownloadUpdateMetadata: (input: MusicDownloadMetadataInput) => typedError<MusicDownload, AppError>(__TAURI_INVOKE("music_download_update_metadata", { input })),
+	musicDownloadArtwork: (key: string) => typedError<string | null, AppError>(__TAURI_INVOKE("music_download_artwork", { key })),
+	musicArtworkSearch: (title: string, artist: string) => typedError<MusicArtworkCandidate[], AppError>(__TAURI_INVOKE("music_artwork_search", { title, artist })),
 	musicDownloadDelete: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_delete", { key })),
 	musicDownloadDeleteMany: (keys: string[]) => typedError<null, AppError>(__TAURI_INVOKE("music_download_delete_many", { keys })),
+	musicLyricsGet: (key: string) => typedError<{
+	trackKey: string,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+	matchedTitle: string | null,
+	matchedArtist: string | null,
+	offsetMs: number,
+	updatedAt: number,
+} | null, AppError>(__TAURI_INVOKE("music_lyrics_get", { key })),
+	musicLyricsSearch: (title: string, artist: string, durationSeconds: number | null) => typedError<MusicLyricsCandidate[], AppError>(__TAURI_INVOKE("music_lyrics_search", { title, artist, durationSeconds })),
+	musicLyricsAutoMatch: (key: string, title: string, artist: string, durationSeconds: number | null) => typedError<{
+	trackKey: string,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+	matchedTitle: string | null,
+	matchedArtist: string | null,
+	offsetMs: number,
+	updatedAt: number,
+} | null, AppError>(__TAURI_INVOKE("music_lyrics_auto_match", { key, title, artist, durationSeconds })),
+	musicLyricsSave: (input: MusicLyricsSaveInput) => typedError<MusicLyrics, AppError>(__TAURI_INVOKE("music_lyrics_save", { input })),
+	musicLyricsDelete: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_lyrics_delete", { key })),
 	musicSnapshot: () => __TAURI_INVOKE<MusicSnapshot>("music_snapshot"),
 	musicControl: (action: MusicAction) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_control", { action })),
 	musicEnqueue: (tracks: MusicTrack[], mode: MusicEnqueueMode) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_enqueue", { tracks, mode })),
@@ -1195,9 +1221,21 @@ export type ModuleGrant = {
 
 export type MusicAction = { type: "play" } | { type: "pause" } | { type: "stop" } | { type: "next" } | { type: "previous" } | { type: "seek"; value: number } | { type: "volume"; value: number } | { type: "mode"; value: MusicMode } | { type: "sleepTimer"; value: MusicSleepTimerOption } | { type: "jump"; value: string } | { type: "remove"; value: string } | { type: "removeMany"; value: string[] } | { type: "reorder"; value: string[] } | { type: "clear" };
 
+export type MusicArtworkCandidate = {
+	id: string,
+	title: string,
+	artist: string,
+	album: string | null,
+	artworkUrl: string,
+	previewUrl: string,
+};
+
 export type MusicDownload = {
 	track: MusicTrack,
 	displayName: string,
+	customCreator?: string | null,
+	hasCustomArtwork?: boolean,
+	isCustomRenamed?: boolean,
 	sizeBytes: number,
 	downloadedAt: number,
 	updatedAt: number,
@@ -1210,6 +1248,18 @@ export type MusicDownloadEvent = {
 	downloadedBytes: number,
 	totalBytes: number | null,
 	error: AppError | null,
+};
+
+export type MusicDownloadMetadataInput = {
+	key: string,
+	displayName: string | null,
+	// `Some("")` clears custom creator back to the original upstream creator.
+	creator: string | null,
+	// Base64-encoded image bytes (PNG/JPEG/WebP, optional `data:...;base64,` prefix).
+	artworkBase64: string | null,
+	// Verified remote artwork URL returned by `music_artwork_search` (fetched server-side).
+	artworkUrl?: string | null,
+	clearArtwork?: boolean,
 };
 
 export type MusicDownloadResult = {
@@ -1243,6 +1293,40 @@ export type MusicLibrary = {
 };
 
 export type MusicLibraryAction = { type: "favorite"; track: MusicTrack; favorite: boolean } | { type: "favoriteMany"; tracks: MusicTrack[]; favorite: boolean } | { type: "createPlaylist"; name: string } | { type: "renamePlaylist"; id: string; name: string } | { type: "deletePlaylist"; id: string } | { type: "addToPlaylist"; id: string; track: MusicTrack } | { type: "addManyToPlaylist"; id: string; tracks: MusicTrack[] } | { type: "removeFromPlaylist"; id: string; key: string } | { type: "removeManyFromPlaylist"; id: string; keys: string[] } | { type: "reorderPlaylist"; id: string; keys: string[] } | { type: "removeHistory"; key: string } | { type: "removeManyHistory"; keys: string[] } | { type: "clearHistory" };
+
+export type MusicLyrics = {
+	trackKey: string,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+	matchedTitle: string | null,
+	matchedArtist: string | null,
+	offsetMs: number,
+	updatedAt: number,
+};
+
+export type MusicLyricsCandidate = {
+	id: string,
+	title: string,
+	artist: string,
+	album: string | null,
+	durationSeconds: number | null,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+};
+
+export type MusicLyricsSaveInput = {
+	key: string,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+	matchedTitle: string | null,
+	matchedArtist: string | null,
+	offsetMs: number | null,
+};
+
+export type MusicLyricsSource = "lrclib" | "manual" | "none";
 
 export type MusicMode = "sequential" | "loop" | "repeatOne" | "shuffle";
 

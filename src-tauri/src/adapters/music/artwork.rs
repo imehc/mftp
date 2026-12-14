@@ -28,8 +28,25 @@ fn cover_path_for(covers_dir: &Path, artwork_url: &str) -> Option<PathBuf> {
     Some(covers_dir.join(hex))
 }
 
-/// Returns the local cached JPEG path for a track cover if already stored.
+/// Returns the local cached JPEG path for a track cover if already stored,
+/// or resolves an internal `local-cover:<sha256>.jpg` custom downloaded cover.
 pub(super) fn cached_cover(covers_dir: &Path, artwork_url: &str) -> Option<PathBuf> {
+    if let Some(name) = artwork_url.strip_prefix("local-cover:") {
+        let valid_stem = name
+            .strip_suffix(".jpg")
+            .filter(|s| {
+                s.len() == 64
+                    && s.bytes()
+                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            })
+            .is_some();
+        if !valid_stem {
+            return None;
+        }
+        let path = covers_dir.parent()?.join("custom-covers").join(name);
+        let meta = fs::metadata(&path).ok()?;
+        return (meta.is_file() && meta.len() > 0).then_some(path);
+    }
     let path = cover_path_for(covers_dir, artwork_url)?;
     let meta = fs::metadata(&path).ok()?;
     (meta.is_file() && meta.len() > 0).then_some(path)

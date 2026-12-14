@@ -1,5 +1,6 @@
 use super::invalid;
 use crate::error::{AppError, AppResult};
+use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use sha2::{Digest, Sha256};
 use std::{
     collections::HashSet,
@@ -11,6 +12,8 @@ use std::{
 pub(crate) const MAX_CACHE_ENTRIES: usize = 50;
 pub(crate) const MAX_AUDIO_BYTES: u64 = 512 * 1024 * 1024;
 pub(crate) const MAX_DISPLAY_NAME_CHARS: usize = 120;
+pub(crate) const MAX_CUSTOM_COVER_INPUT_BYTES: usize = 5 * 1024 * 1024;
+pub(crate) const MAX_CUSTOM_COVER_DIM: u32 = 600;
 
 #[derive(Clone, Debug)]
 pub(crate) struct MusicAssetPaths {
@@ -40,6 +43,21 @@ impl MusicAssetPaths {
 
     pub(crate) fn covers_dir(&self) -> PathBuf {
         self.music_dir().join("covers")
+    }
+
+    pub(crate) fn custom_covers_dir(&self) -> PathBuf {
+        self.music_dir().join("custom-covers")
+    }
+
+    pub(crate) fn ensure_custom_covers_dir(&self) -> AppResult<PathBuf> {
+        let dir = self.custom_covers_dir();
+        fs::create_dir_all(&dir)?;
+        Ok(dir)
+    }
+
+    pub(crate) fn custom_cover_path(&self, file_name: &str) -> AppResult<PathBuf> {
+        validate_cover_file_name(file_name)?;
+        Ok(self.custom_covers_dir().join(file_name))
     }
 
     pub(crate) fn ensure_downloads_dir(&self) -> AppResult<PathBuf> {
@@ -109,7 +127,12 @@ impl MusicAssetPaths {
     }
 
     pub(crate) fn cleanup_stale_parts(&self, active_parts: &HashSet<PathBuf>) {
-        for dir in [self.tmp_dir(), self.downloads_dir(), self.cache_dir()] {
+        for dir in [
+            self.tmp_dir(),
+            self.downloads_dir(),
+            self.cache_dir(),
+            self.custom_covers_dir(),
+        ] {
             let Ok(entries) = fs::read_dir(&dir) else {
                 continue;
             };
@@ -180,6 +203,112 @@ pub(crate) fn validate_file_name(name: &str) -> AppResult<()> {
         return Err(invalid());
     }
     Ok(())
+}
+
+pub(crate) fn custom_cover_file_name(key: &str) -> String {
+    let digest = Sha256::digest(key.as_bytes());
+    let mut hex = String::with_capacity(68);
+    for byte in digest {
+        use std::fmt::Write as _;
+        let _ = write!(&mut hex, "{byte:02x}");
+    }
+    hex.push_str(".jpg");
+    hex
+}
+
+pub(crate) fn validate_cover_file_name(name: &str) -> AppResult<()> {
+    let Some(stem) = name.strip_suffix(".jpg") else {
+        return Err(invalid());
+    };
+    if stem.len() != 64
+        || !stem
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(invalid());
+    }
+    Ok(())
+}
+
+/// Decodes raw image bytes (PNG/JPEG/WebP), thumbnails to a bounded JPEG (<= 600x600),
+/// and writes atomically into `custom-covers/`.
+pub(crate) fn store_custom_cover_bytes(
+    paths: &MusicAssetPaths,
+    key: &str,
+    decoded: &[u8],
+) -> AppResult<String> {
+    if decoded.is_empty() || decoded.len() > MAX_CUSTOM_COVER_INPUT_BYTES {
+        return Err(AppError::external(
+            "music:artwork_too_large",
+            "Artwork image exceeds 5 MiB limit",
+        ));
+    }
+    let img = image::load_from_memory(decoded)
+        .map_err(|_| AppError::external("music:artwork_invalid", "Unsupported artwork image"))?;
+    let resized = if img.width() > MAX_CUSTOM_COVER_DIM || img.height() > MAX_CUSTOM_COVER_DIM {
+        img.thumbnail(MAX_CUSTOM_COVER_DIM, MAX_CUSTOM_COVER_DIM)
+    } else {
+        img
+    };
+    let file_name = custom_cover_file_name(key);
+    let dir = paths.ensure_custom_covers_dir()?;
+    let target = dir.join(&file_name);
+    let part = part_path(&target);
+    let write_res = (|| -> AppResult<()> {
+        let mut file = File::create(&part)?;
+        resized
+            .to_rgb8()
+            .write_to(&mut file, image::ImageFormat::Jpeg)
+            .map_err(|_| AppError::external("music:artwork_invalid", "Failed to encode artwork"))?;
+        file.flush()?;
+        Ok(())
+    })();
+    if let Err(error) = write_res {
+        let _ = fs::remove_file(&part);
+        return Err(error);
+    }
+    if let Err(error) = replace_atomic(&part, &target) {
+        let _ = fs::remove_file(&part);
+        return Err(error.into());
+    }
+    Ok(file_name)
+}
+
+/// Decodes user-supplied base64 image data, validates and thumbnails to a bounded
+/// JPEG (<= 600x600), and writes atomically into `custom-covers/`.
+pub(crate) fn store_custom_cover(
+    paths: &MusicAssetPaths,
+    key: &str,
+    data_base64: &str,
+) -> AppResult<String> {
+    let payload = data_base64
+        .trim()
+        .strip_prefix("data:")
+        .and_then(|rest| rest.split_once(";base64,").map(|(_, b64)| b64))
+        .unwrap_or_else(|| data_base64.trim());
+    // Quick upper-bound check before allocating decoded bytes.
+    if payload.is_empty() || payload.len() > (MAX_CUSTOM_COVER_INPUT_BYTES / 3 + 2) * 4 {
+        return Err(AppError::external(
+            "music:artwork_too_large",
+            "Artwork image exceeds 5 MiB limit",
+        ));
+    }
+    let decoded = BASE64
+        .decode(payload)
+        .map_err(|_| AppError::external("music:artwork_invalid", "Invalid artwork image data"))?;
+    store_custom_cover_bytes(paths, key, &decoded)
+}
+
+pub(crate) fn read_custom_cover_data_url(path: &Path) -> AppResult<Option<String>> {
+    match fs::read(path) {
+        Ok(bytes) if !bytes.is_empty() => Ok(Some(format!(
+            "data:image/jpeg;base64,{}",
+            BASE64.encode(bytes)
+        ))),
+        Ok(_) => Ok(None),
+        Err(err) if err.kind() == ErrorKind::NotFound => Ok(None),
+        Err(err) => Err(err.into()),
+    }
 }
 
 pub(crate) fn validate_track_key(key: &str) -> AppResult<()> {

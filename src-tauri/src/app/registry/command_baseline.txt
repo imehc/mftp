@@ -124,8 +124,16 @@ common music_downloads
 common music_download
 common music_download_cancel
 common music_download_rename
+common music_download_update_metadata
+common music_download_artwork
+common music_artwork_search
 common music_download_delete
 common music_download_delete_many
+common music_lyrics_get
+common music_lyrics_search
+common music_lyrics_auto_match
+common music_lyrics_save
+common music_lyrics_delete
 common music_snapshot
 common music_control
 common music_enqueue

@@ -1,8 +1,11 @@
+pub(crate) mod artwork_search;
 pub(crate) mod assets;
 pub(crate) mod assets_repo;
 pub(crate) mod bilibili;
 pub mod commands;
 pub(crate) mod downloader;
+pub(crate) mod lyrics;
+pub(crate) mod lyrics_repo;
 pub mod model;
 pub(crate) mod repository;
 pub(crate) mod schema;

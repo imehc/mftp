@@ -292,8 +292,15 @@ impl Worker {
         self.current_local_kind = local_kind;
         self.current_stream = local_kind.is_none().then(|| (track.key(), stream.clone()));
         let mut player_track = track.clone();
-        if let Ok(Some(display_name)) = self.assets.repo().display_name_for(&track.key()) {
-            player_track.title = display_name;
+        if let Ok(Some(meta)) = self.assets.repo().playback_metadata_for(&track.key()) {
+            player_track.title = meta.display_name;
+            if let Some(creator) = meta.custom_creator {
+                player_track.creator = creator;
+            }
+            #[cfg(desktop)]
+            if let Some(cover_file) = meta.custom_artwork_file {
+                player_track.artwork_url = format!("local-cover:{cover_file}");
+            }
         }
         self.playback_lease = Some(self.operations.begin()?);
         if let Some(player) = &mut self.player {

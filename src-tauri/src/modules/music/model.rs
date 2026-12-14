@@ -43,9 +43,89 @@ pub struct MusicPage {
 pub struct MusicDownload {
     pub track: MusicTrack,
     pub display_name: String,
+    #[serde(default)]
+    pub custom_creator: Option<String>,
+    #[serde(default)]
+    pub has_custom_artwork: bool,
+    #[serde(default)]
+    pub is_custom_renamed: bool,
     pub size_bytes: u64,
     pub downloaded_at: f64,
     pub updated_at: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MusicDownloadMetadataInput {
+    pub key: String,
+    pub display_name: Option<String>,
+    /// `Some("")` clears custom creator back to the original upstream creator.
+    pub creator: Option<String>,
+    /// Base64-encoded image bytes (PNG/JPEG/WebP, optional `data:...;base64,` prefix).
+    pub artwork_base64: Option<String>,
+    /// Verified remote artwork URL returned by `music_artwork_search` (fetched server-side).
+    #[serde(default)]
+    pub artwork_url: Option<String>,
+    #[serde(default)]
+    pub clear_artwork: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct MusicArtworkCandidate {
+    pub id: String,
+    pub title: String,
+    pub artist: String,
+    pub album: Option<String>,
+    pub artwork_url: String,
+    pub preview_url: String,
+}
+
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, Type, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum MusicLyricsSource {
+    Lrclib,
+    Manual,
+    #[default]
+    None,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct MusicLyrics {
+    pub track_key: String,
+    pub synced_lyrics: Option<String>,
+    pub plain_lyrics: Option<String>,
+    pub source: MusicLyricsSource,
+    pub matched_title: Option<String>,
+    pub matched_artist: Option<String>,
+    pub offset_ms: i32,
+    pub updated_at: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct MusicLyricsCandidate {
+    pub id: String,
+    pub title: String,
+    pub artist: String,
+    pub album: Option<String>,
+    pub duration_seconds: Option<f64>,
+    pub synced_lyrics: Option<String>,
+    pub plain_lyrics: Option<String>,
+    pub source: MusicLyricsSource,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MusicLyricsSaveInput {
+    pub key: String,
+    pub synced_lyrics: Option<String>,
+    pub plain_lyrics: Option<String>,
+    pub source: MusicLyricsSource,
+    pub matched_title: Option<String>,
+    pub matched_artist: Option<String>,
+    pub offset_ms: Option<i32>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, Type)]

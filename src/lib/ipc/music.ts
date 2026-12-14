@@ -1,8 +1,10 @@
 import {
   commands,
   type MusicAction,
+  type MusicDownloadMetadataInput,
   type MusicEnqueueMode,
   type MusicLibraryAction,
+  type MusicLyricsSaveInput,
   type MusicTrack,
 } from "~/bindings";
 import { unwrapCommand } from "~/lib/ipc-result";
@@ -23,10 +25,37 @@ export const musicDownloadCancel = (key: string) =>
   unwrapCommand(commands.musicDownloadCancel(key));
 export const musicDownloadRename = (key: string, name: string) =>
   unwrapCommand(commands.musicDownloadRename(key, name));
+export const musicDownloadUpdateMetadata = (
+  input: MusicDownloadMetadataInput,
+) => unwrapCommand(commands.musicDownloadUpdateMetadata(input));
+export const musicDownloadArtwork = (key: string) =>
+  unwrapCommand(commands.musicDownloadArtwork(key));
+export const musicArtworkSearch = (title: string, artist: string) =>
+  unwrapCommand(commands.musicArtworkSearch(title, artist));
 export const musicDownloadDelete = (key: string) =>
   unwrapCommand(commands.musicDownloadDelete(key));
 export const musicDownloadDeleteMany = (keys: string[]) =>
   unwrapCommand(commands.musicDownloadDeleteMany(keys));
+export const musicLyricsGet = (key: string) =>
+  unwrapCommand(commands.musicLyricsGet(key));
+export const musicLyricsSearch = (
+  title: string,
+  artist: string,
+  durationSeconds: number | null,
+) => unwrapCommand(commands.musicLyricsSearch(title, artist, durationSeconds));
+export const musicLyricsAutoMatch = (
+  key: string,
+  title: string,
+  artist: string,
+  durationSeconds: number | null,
+) =>
+  unwrapCommand(
+    commands.musicLyricsAutoMatch(key, title, artist, durationSeconds),
+  );
+export const musicLyricsSave = (input: MusicLyricsSaveInput) =>
+  unwrapCommand(commands.musicLyricsSave(input));
+export const musicLyricsDelete = (key: string) =>
+  unwrapCommand(commands.musicLyricsDelete(key));
 export const musicSnapshot = () => commands.musicSnapshot();
 export const musicControl = (action: MusicAction) =>
   unwrapCommand(commands.musicControl(action));

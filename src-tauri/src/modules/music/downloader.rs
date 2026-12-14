@@ -317,6 +317,15 @@ impl MusicAssetCoordinator {
         Ok(updated)
     }
 
+    pub(crate) fn update_download_metadata(
+        &self,
+        input: MusicDownloadMetadataInput,
+    ) -> AppResult<MusicDownload> {
+        let updated = self.repo.update_download_metadata(input)?;
+        (self.on_library)();
+        Ok(updated)
+    }
+
     pub(crate) fn delete_downloads(
         &self,
         keys: &[String],

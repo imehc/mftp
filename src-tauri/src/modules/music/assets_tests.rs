@@ -101,7 +101,7 @@ fn schema_migrates_from_v1_to_v2_idempotently_and_preserves_music_data() {
             |row| row.get(0),
         )
         .expect("version");
-    assert_eq!(version, "2");
+    assert_eq!(version, "3");
     let saved: String = conn
         .query_row(
             "SELECT value FROM music_data WHERE key='library'",
@@ -114,6 +114,10 @@ fn schema_migrates_from_v1_to_v2_idempotently_and_preserves_music_data() {
         .query_row("SELECT COUNT(*) FROM music_downloads", [], |r| r.get(0))
         .expect("downloads table");
     assert_eq!(count, 0);
+    let lyrics_count: i64 = conn
+        .query_row("SELECT COUNT(*) FROM music_lyrics", [], |r| r.get(0))
+        .expect("lyrics table");
+    assert_eq!(lyrics_count, 0);
 }
 
 #[test]
@@ -320,4 +324,123 @@ fn batch_delete_downloads_removes_only_selected_records_and_files() {
     let snap = f.repo.downloads_snapshot().expect("snapshot");
     assert_eq!(snap.downloads.len(), 1);
     assert_eq!(snap.downloads[0].track.key(), t2.key());
+}
+
+#[test]
+fn update_download_metadata_handles_creator_and_custom_artwork_lifecycle() {
+    use super::model::MusicDownloadMetadataInput;
+    use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
+    use image::{ImageBuffer, Rgb};
+
+    let f = Fixture::new("metadata");
+    let t1 = sample_track(1, "Original", "Uploader");
+    f.write_download(&t1, b"audio-bytes");
+
+    let mut png_bytes = Vec::new();
+    let img: ImageBuffer<Rgb<u8>, Vec<u8>> = ImageBuffer::from_pixel(4, 4, Rgb([20, 120, 220]));
+    img.write_to(
+        &mut std::io::Cursor::new(&mut png_bytes),
+        image::ImageFormat::Png,
+    )
+    .expect("encode png");
+    let data_url = format!("data:image/png;base64,{}", BASE64.encode(&png_bytes));
+
+    let updated = f
+        .repo
+        .update_download_metadata(MusicDownloadMetadataInput {
+            key: t1.key(),
+            display_name: Some("晴天".into()),
+            creator: Some("周杰伦".into()),
+            artwork_base64: Some(data_url),
+            artwork_url: None,
+            clear_artwork: false,
+        })
+        .expect("update metadata");
+    assert_eq!(updated.display_name, "晴天");
+    assert_eq!(updated.custom_creator.as_deref(), Some("周杰伦"));
+    assert!(updated.has_custom_artwork);
+    assert!(updated.is_custom_renamed);
+
+    let cover = f
+        .repo
+        .custom_artwork_data_url(&t1.key())
+        .expect("read cover")
+        .expect("present");
+    assert!(cover.starts_with("data:image/jpeg;base64,"));
+
+    let found = f.repo.search_downloads("周杰伦").expect("search creator");
+    assert_eq!(found.len(), 1);
+
+    let cleared = f
+        .repo
+        .update_download_metadata(MusicDownloadMetadataInput {
+            key: t1.key(),
+            display_name: None,
+            creator: Some(String::new()),
+            artwork_base64: None,
+            artwork_url: None,
+            clear_artwork: true,
+        })
+        .expect("clear metadata");
+    assert_eq!(cleared.custom_creator, None);
+    assert!(!cleared.has_custom_artwork);
+    assert_eq!(
+        f.repo
+            .custom_artwork_data_url(&t1.key())
+            .expect("read cleared"),
+        None
+    );
+}
+
+#[test]
+fn lyrics_repository_saves_clamps_offset_and_clears_negative_cache() {
+    use super::{
+        lyrics_repo::MusicLyricsRepository,
+        model::{MusicLyricsSaveInput, MusicLyricsSource},
+    };
+
+    let f = Fixture::new("lyrics");
+    let lyrics_repo = MusicLyricsRepository(f.storage.clone());
+    let key = sample_track(1, "晴天", "周杰伦").key();
+
+    let miss = lyrics_repo
+        .save(MusicLyricsSaveInput {
+            key: key.clone(),
+            synced_lyrics: None,
+            plain_lyrics: None,
+            source: MusicLyricsSource::None,
+            matched_title: Some("晴天".into()),
+            matched_artist: Some("周杰伦".into()),
+            offset_ms: Some(0),
+        })
+        .expect("save miss");
+    assert_eq!(miss.source, MusicLyricsSource::None);
+    lyrics_repo
+        .clear_negative_cache(&key)
+        .expect("clear negative");
+    assert!(lyrics_repo.get(&key).expect("get after clear").is_none());
+
+    let saved = lyrics_repo
+        .save(MusicLyricsSaveInput {
+            key: key.clone(),
+            synced_lyrics: Some("[00:10.00]故事的小黄花".into()),
+            plain_lyrics: Some("故事的小黄花".into()),
+            source: MusicLyricsSource::Manual,
+            matched_title: Some("晴天".into()),
+            matched_artist: Some("周杰伦".into()),
+            offset_ms: Some(99_999),
+        })
+        .expect("save lyrics");
+    assert_eq!(saved.offset_ms, 30_000);
+    assert_eq!(
+        lyrics_repo
+            .get(&key)
+            .expect("get saved")
+            .unwrap()
+            .synced_lyrics
+            .as_deref(),
+        Some("[00:10.00]故事的小黄花")
+    );
+    lyrics_repo.delete(&key).expect("delete");
+    assert!(lyrics_repo.get(&key).expect("deleted").is_none());
 }
