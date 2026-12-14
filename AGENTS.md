@@ -61,13 +61,14 @@ src-tauri/src/
 - TS/TSX/Rust 文件最多 600 行；shadcn `components/ui/`、`bindings.ts`、`routeTree.gen.ts` 除外。
 - 前端注释用中文，Rust 注释用英文；解释非直观逻辑、协议、并发和生命周期的原因。
 - 业务归所属 feature/module，公共层只放共用能力；临时状态留页面，跨页资源按自身生命周期管理。
+- 功能目录（`src/features/<feature>` 与 `src-tauri/src/modules/<module>`）体量较小时保持扁平；当顶层文件超过约 25 个且跨多个子域时，顶层只保留页面、契约入口与共享状态，其余按单层业务子域归类，避免平铺过载或无意义深层嵌套。
 - 可缓存的后端读取由 TanStack Query 持有唯一响应，查询 key 包含完整资源身份；查询定义归 feature，Zustand 保留偏好、草稿和运行期准入。沿用共享客户端的离线可读、禁用自动重试与焦点/重连刷新默认值。
 - 密码、token、配对码、临时访问 URL、原始文件字节和原生句柄不得进入 Query/Mutation 缓存。写操作、认证、流式任务和 worker 生命周期保持显式控制；取消查询只放弃旧结果，不视为原生任务已退出。写后失效覆盖源/目标资源，刷新错误不改变写入成功事实；分区清理和 reset 使用共享清理入口，迟到写回须核对数据分区与运行期代次。
 - IPC 统一走 `src/lib/ipc.ts`，事件统一走 `src/lib/events.ts`；契约在 Rust 定义，由 Specta 自动生成前端类型。
 - IPC 契约变更后运行 `pnpm bindings:generate`；开发类型包含所有平台命令，应用注册表按目标裁剪。
 - Tauri 核心与官方插件的前端包和 Rust crate 保持相同主次版本；前端运行时包限定次版本，升级时同步检查 `pnpm-lock.yaml` 与 `Cargo.lock`，运行 `pnpm check:tauri`。
 - 新功能沿用统一注册入口：前端接入路由、模块元数据和平台守卫；后端在 `app/registry` 登记命令与事件类型，同步 `command_baseline.txt`，由 `app/services` 装配。
-- 错误统一为 `AppError { kind, code, message, args }`，全链路保留；按 kind/code 判断，前端用 `describeError` 展示。React 组件使用 `describeError(error, t)`，`t` 来自 `useLingui()`，确保 React Compiler 能追踪语言切换。业务错误用英文诊断，展示文案走 Lingui。
+- 错误统一为 `AppError { kind, code, message, args }`，全链路保留；按 kind/code 判断，前端用 `describeError` 展示。React 组件使用 `describeError(error, t)`，`t` 来自 `useLingui()`，确保 React Compiler 能追踪语言切换。业务错误用英文诊断，展示文案走 Lingui；新增面向用户的 `external` 错误码须同步在 `src/lib/errors/messages.ts` 登记本地化文案。
 - 与外部交互的功能统一接入共享执行日志，覆盖 HTTP/AI、SSH、SFTP 及后续协议；口径是“与外部交互时能看到发送了什么参数、执行了什么命令、接收了什么数据、报了什么错”，**包含入站连接与对等连接**（LAN 服务端、游戏房间），不限于我们主动调用外部服务。由各协议在实际执行边界采集请求/操作、参数或命令、返回结果和原始错误，按操作身份关联现有操作摘要。不得以 IPC 入参、推测内容或诊断摘要冒充实际收发内容，也不得为新功能另建独立日志体系。判定能否接入看**协议边界是否由我们实现**：边界在我们手里（我们调 reqwest/ssh2、我们自己写的路由或 framing）可接入；边界在第三方库里且库未暴露注入点（如 librqbit）不可接入，此时应加强该模块自己的结构化状态展示而非塞进面板。
 - 执行日志是**全局、统一文件存储、可丢弃**的活动视图：进程内只有一个作用域，桌面左侧导航与移动标题栏提供入口，进入独立活动页查看，不使用底部日志区；切页和返回不清空。日志写入当前 app 专属日志目录的 JSONL 文件，由单 writer 异步追加、按天和容量轮转，默认保留 7 天、总预算 100 MiB；页面以事件推送（`diagnostics://activity`）触发分页投影重读，兜底轮询仅在事件丢失时生效，游标和清理 generation 是权威信号。
 - 操作摘要与执行详情统一在活动日志页展示，仅按明确的 `operationId` 关联，旧记录不得按时间或对象猜测合并。列表只读取摘要投影，详情通过 `logs_detail` 按 ID 重建；手动清空统一日志文件和当前内存投影，按文件范围清理，不影响运行任务；协议正文不得迁入业务数据库，用户可查看日志并打开日志目录。
