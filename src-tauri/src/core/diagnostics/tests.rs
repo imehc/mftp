@@ -250,3 +250,21 @@ fn redaction_expansion_has_an_explicit_view_budget() {
     assert_eq!(body.text.len(), recorder::VIEW_LIMIT);
     assert!(!body.text.contains('x'));
 }
+
+#[test]
+fn interrupted_utf8_stream_split_mid_codepoint_keeps_valid_utf8_prefix() {
+    let hub = Diagnostics::default();
+    let mut log = hub.begin("ai", "test", "model").unwrap();
+    log.http_response(200, vec![]);
+    let raw = "data: 真实结果".as_bytes();
+    // Cut right inside a 3-byte Chinese UTF-8 character.
+    log.response_bytes(&raw[..raw.len() - 1]);
+    log.response_end(DiagnosticBodyEnd::Interrupted);
+    log.finish(None);
+    let operation = hub.snapshot(0).operations.unwrap().remove(0);
+    let DiagnosticDetail::HttpResponse { body, .. } = &operation.details[0] else {
+        panic!("response missing")
+    };
+    assert_eq!(body.encoding, "utf8");
+    assert_eq!(body.text, "data: 真实结");
+}

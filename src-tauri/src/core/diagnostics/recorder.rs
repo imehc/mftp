@@ -46,7 +46,7 @@ impl RawBody {
                 DiagnosticBodyEnd::Complete | DiagnosticBodyEnd::ProtocolEnd
             );
         let (bytes, redacted) = redactor.bytes(&self.bytes, partial);
-        let (text, encoding) = display_bytes(bytes);
+        let (text, encoding) = display_bytes(bytes, partial);
         let truncated = truncated || text.len() > VIEW_LIMIT;
         let text = bounded(&text, VIEW_LIMIT);
         DiagnosticText {
@@ -161,7 +161,7 @@ impl DiagnosticRecorder {
             } else {
                 self.redactor.bytes(&value, false)
             };
-            let (value, encoding) = display_bytes(value);
+            let (value, encoding) = display_bytes(value, false);
             result.push(DiagnosticHeader {
                 name,
                 value,
@@ -443,18 +443,31 @@ pub(super) fn bounded(value: &str, limit: usize) -> String {
     value[..end].into()
 }
 
-fn display_bytes(bytes: Vec<u8>) -> (String, &'static str) {
+fn display_bytes(bytes: Vec<u8>, partial: bool) -> (String, &'static str) {
     match String::from_utf8(bytes) {
         Ok(text) => (text, "utf8"),
-        // Hex preserves invalid UTF-8 bytes exactly after credential redaction.
-        Err(error) => (
-            error
-                .into_bytes()
-                .iter()
-                .map(|byte| format!("{byte:02x}"))
-                .collect::<Vec<_>>()
-                .join(" "),
-            "hex",
-        ),
+        Err(error) => {
+            // An interrupted or truncated UTF-8 stream may end mid-codepoint; keep
+            // the complete UTF-8 prefix instead of turning Chinese/UTF-8 text into hex.
+            let valid_up_to = error.utf8_error().valid_up_to();
+            if partial && error.utf8_error().error_len().is_none() && valid_up_to > 0 {
+                let mut valid = error.into_bytes();
+                valid.truncate(valid_up_to);
+                if let Ok(text) = String::from_utf8(valid) {
+                    return (text, "utf8");
+                }
+                return (String::new(), "utf8");
+            }
+            // Hex preserves invalid UTF-8 bytes exactly after credential redaction.
+            (
+                error
+                    .into_bytes()
+                    .iter()
+                    .map(|byte| format!("{byte:02x}"))
+                    .collect::<Vec<_>>()
+                    .join(" "),
+                "hex",
+            )
+        }
     }
 }
