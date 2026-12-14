@@ -210,7 +210,7 @@ export default function TranslationTool({
               >
                 <SelectTrigger
                   size="sm"
-                  className="h-7.5 w-auto max-w-36 min-w-0 text-xs"
+                  className="h-7.5 w-auto max-w-48 min-w-0 text-xs"
                   aria-label={t`选择源语言`}
                 >
                   <SelectValue>
@@ -335,7 +335,7 @@ export default function TranslationTool({
               >
                 <SelectTrigger
                   size="sm"
-                  className="h-7.5 w-auto max-w-36 min-w-0 text-xs"
+                  className="h-7.5 w-auto max-w-48 min-w-0 text-xs"
                   aria-label={t`选择目标语言`}
                 >
                   <SelectValue>

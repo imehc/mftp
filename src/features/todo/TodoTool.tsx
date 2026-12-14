@@ -209,7 +209,7 @@ function TodoWorkspace() {
           >
             <SelectTrigger
               size="sm"
-              className="h-8 w-24 shrink-0 text-xs"
+              className="h-8 w-fit min-w-28 shrink-0 text-xs"
               aria-label={t({
                 message: "优先级",
                 comment: "按优先级筛选待办列表",
@@ -239,7 +239,7 @@ function TodoWorkspace() {
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger
               size="sm"
-              className="h-8 w-28 shrink-0 text-xs"
+              className="h-8 w-fit max-w-44 min-w-28 shrink-0 text-xs"
               aria-label={t`分类`}
             >
               <SelectValue />

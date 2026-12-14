@@ -23,7 +23,10 @@ export default function McpModuleFilter({
   if (modules.length < 2) return null;
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={t`筛选 MCP 模块`} className="w-40 max-w-full">
+      <SelectTrigger
+        aria-label={t`筛选 MCP 模块`}
+        className="w-fit max-w-full min-w-36 sm:max-w-52"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

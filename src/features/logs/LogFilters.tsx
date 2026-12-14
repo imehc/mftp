@@ -55,7 +55,11 @@ function FilterSelect({
       <SelectTrigger
         size={compact ? "sm" : "default"}
         aria-label={label}
-        className={compact ? "w-28 shrink-0 text-xs lg:w-32" : "w-full min-w-0"}
+        className={
+          compact
+            ? "h-8 w-fit max-w-44 min-w-28 shrink-0 text-xs"
+            : "w-full min-w-0"
+        }
       >
         <SelectValue />
       </SelectTrigger>
