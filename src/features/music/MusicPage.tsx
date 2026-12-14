@@ -30,14 +30,13 @@ import {
 import { StateView } from "~/components/workbench";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
-import { extractBilibiliVideoId } from "./bilibili-link";
-import { useMusicDownloads } from "./download-store";
-import DownloadsPanel from "./DownloadsPanel";
-import LibraryPanel from "./LibraryPanel";
-import MusicHighlights from "./MusicHighlights";
-import MusicNavigation from "./MusicNavigation";
-import { MusicEmpty, MusicError } from "./MusicNotice";
-import MusicSearch from "./MusicSearch";
+import { useMusicDownloads } from "./downloads/download-store";
+import DownloadsPanel from "./downloads/DownloadsPanel";
+import { extractBilibiliVideoId } from "./library/bilibili-link";
+import LibraryPanel from "./library/LibraryPanel";
+import MusicHighlights from "./library/MusicHighlights";
+import MusicNavigation from "./library/MusicNavigation";
+import MusicSearch from "./library/MusicSearch";
 import {
   downloadsQuery,
   libraryQuery,
@@ -45,7 +44,7 @@ import {
   recommendationsQuery,
   searchQuery,
 } from "./queries";
-import QueuePanel from "./QueuePanel";
+import QueuePanel from "./queue/QueuePanel";
 import {
   controlMusic,
   enqueueMusic,
@@ -53,10 +52,11 @@ import {
   uniqueTracks,
   useMusicSession,
 } from "./session";
-import TrackList from "./TrackList";
-import { useMusicActions } from "./use-music-actions";
-import { useMusicBatch } from "./use-music-batch";
-import { useTrackSelection } from "./use-track-selection";
+import { MusicEmpty, MusicError } from "./tracks/MusicNotice";
+import TrackList from "./tracks/TrackList";
+import { useMusicActions } from "./tracks/use-music-actions";
+import { useMusicBatch } from "./tracks/use-music-batch";
+import { useTrackSelection } from "./tracks/use-track-selection";
 import { useMusicViewStore } from "./view-state";
 
 export default function MusicPage() {

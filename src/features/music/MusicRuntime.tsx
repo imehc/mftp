@@ -7,7 +7,7 @@ import { describeError } from "~/lib/errors";
 import { listenMusic } from "~/lib/events";
 import { invalidateData } from "~/lib/query-client";
 
-import { receiveDownloadEvent } from "./download-store";
+import { receiveDownloadEvent } from "./downloads/download-store";
 import { receiveProgress, receiveSnapshot, refreshSession } from "./session";
 
 export default function MusicRuntime() {

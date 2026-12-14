@@ -8,7 +8,7 @@ import BottomNavigationMobile from "./BottomNavigation.mobile";
 import { navigationItems, type NavigationSection } from "./NavigationItems";
 import NavigationRailDesktop from "./NavigationRail.desktop";
 
-const MiniPlayer = lazy(() => import("~/features/music/MiniPlayer"));
+const MiniPlayer = lazy(() => import("~/features/music/player/MiniPlayer"));
 
 function ActiveMiniPlayer() {
   const hasCurrentTrack = useMusicSession(({ snapshot }) =>

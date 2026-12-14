@@ -1,0 +1,492 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import { useQuery } from "@tanstack/react-query";
+import { cn } from "cn";
+import {
+  Captions,
+  FileText,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  SkipForward,
+  X,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+
+import type { MusicTrack } from "~/bindings";
+import { Button } from "~/components/ui/button";
+import { Spinner } from "~/components/ui/spinner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { describeError } from "~/lib/errors";
+import { musicLyricsAutoMatch, musicLyricsSave } from "~/lib/ipc";
+import {
+  invalidateData,
+  queryClient,
+  queryScopeGuard,
+} from "~/lib/query-client";
+
+import type { ResolvedTrackMeta } from "../downloads/download-store";
+import { currentPlaybackIntent, playbackLabels } from "../player/playback";
+import { lyricsQuery } from "../queries";
+import { controlMusic, timestamp, useMusicSession } from "../session";
+import { useMusicActions } from "../tracks/use-music-actions";
+import { findActiveLyricIndex, parseLrc } from "./lrc";
+import LyricsMatchDialog from "./LyricsMatchDialog";
+
+const OFFSET_STEP_MS = 500;
+const AUTO_MATCH_ATTEMPTED = new Set<string>();
+
+/** 沉浸式全屏歌词舞台：顶部曲目与关闭返回封面，中部整区滚动歌词，底部只读进度与暂停/下一首。 */
+export default function LyricsView({
+  track,
+  meta,
+  onClose,
+}: {
+  track: MusicTrack;
+  meta: ResolvedTrackMeta;
+  onClose: () => void;
+}) {
+  const { t } = useLingui();
+  const state = useMusicSession((store) => store.snapshot);
+  const actions = useMusicActions();
+  const [matchOpen, setMatchOpen] = useState(false);
+  const [settledAttemptKey, setSettledAttemptKey] = useState<string | null>(
+    null,
+  );
+  const [userScrolling, setUserScrolling] = useState(false);
+  const [offsetSaving, setOffsetSaving] = useState(false);
+  const scrollTimerRef = useRef<number | null>(null);
+  const activeRowRef = useRef<HTMLButtonElement | null>(null);
+
+  const lyrics = useQuery(lyricsQuery(meta.key));
+  const record = lyrics.data ?? null;
+  const hasLyrics = Boolean(
+    record &&
+    record.source !== "none" &&
+    (record.syncedLyrics || record.plainLyrics),
+  );
+
+  // 仅当曲目已下载、经用户重命名整理过，且本地尚无任何歌词/未命中记录时自动静默匹配一次。
+  const autoAttemptKey = `${meta.key}:${meta.artworkRevision}`;
+  const needsAutoMatch =
+    Boolean(meta.download) &&
+    meta.isCustomRenamed &&
+    lyrics.isSuccess &&
+    record === null;
+  const autoMatching = needsAutoMatch && settledAttemptKey !== autoAttemptKey;
+
+  useEffect(() => {
+    if (!needsAutoMatch || AUTO_MATCH_ATTEMPTED.has(autoAttemptKey)) {
+      return;
+    }
+    AUTO_MATCH_ATTEMPTED.add(autoAttemptKey);
+    let cancelled = false;
+    const valid = queryScopeGuard(queryClient, "music");
+    const duration = track.durationSeconds > 0 ? track.durationSeconds : null;
+    void musicLyricsAutoMatch(meta.key, meta.title, meta.creator, duration)
+      .then(() => {
+        if (!cancelled && valid()) {
+          void invalidateData(["music", "lyrics", meta.key]);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setSettledAttemptKey(autoAttemptKey);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    autoAttemptKey,
+    needsAutoMatch,
+    meta.creator,
+    meta.key,
+    meta.title,
+    track.durationSeconds,
+  ]);
+
+  const rawText = record?.syncedLyrics ?? record?.plainLyrics ?? "";
+  const parsed = rawText ? parseLrc(rawText) : null;
+  const totalOffsetMs = (record?.offsetMs ?? 0) + (parsed?.offsetMs ?? 0);
+  const activeIndex =
+    parsed && parsed.synced
+      ? findActiveLyricIndex(parsed.lines, state.position, totalOffsetMs)
+      : -1;
+
+  useEffect(() => {
+    if (userScrolling || activeIndex < 0) return;
+    const el = activeRowRef.current;
+    if (!el) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({
+      block: "center",
+      behavior: reduced ? "auto" : "smooth",
+    });
+  }, [activeIndex, userScrolling]);
+
+  useEffect(
+    () => () => {
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  function markManualScroll() {
+    setUserScrolling(true);
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+    }
+    scrollTimerRef.current = window.setTimeout(() => {
+      setUserScrolling(false);
+    }, 4000);
+  }
+
+  async function adjustOffset(nextMs: number) {
+    if (!record || !hasLyrics || offsetSaving) return;
+    const clamped = Math.max(-30_000, Math.min(30_000, nextMs));
+    setOffsetSaving(true);
+    const valid = queryScopeGuard(queryClient, "music");
+    try {
+      await musicLyricsSave({
+        key: meta.key,
+        syncedLyrics: record.syncedLyrics,
+        plainLyrics: record.plainLyrics,
+        source: record.source,
+        matchedTitle: record.matchedTitle,
+        matchedArtist: record.matchedArtist,
+        offsetMs: clamped,
+      });
+      if (valid()) void invalidateData(["music", "lyrics", meta.key]);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    } finally {
+      setOffsetSaving(false);
+    }
+  }
+
+  const intent = currentPlaybackIntent(state.status);
+  const playLabel = t(playbackLabels[intent]);
+  const nextLabel = t({ message: "下一首", comment: "播放下一首歌曲" });
+  const controlDisabled = !state.currentId || actions.busy;
+  const duration = state.duration > 0 ? state.duration : 0;
+  const current =
+    duration > 0 ? Math.min(Math.max(0, state.position), duration) : 0;
+  const progressPercent = duration > 0 ? (current / duration) * 100 : 0;
+  const offsetSeconds = ((record?.offsetMs ?? 0) / 1000).toFixed(1);
+
+  return (
+    <div className="motion-safe:animate-in motion-safe:fade-in-0 flex min-h-0 flex-1 flex-col overflow-hidden motion-safe:duration-200">
+      {/* 顶部曲目栏：点击右侧关闭按钮直接回到封面页 */}
+      <div className="border-border/60 flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2.5 md:px-6">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold">{meta.title}</p>
+          <p className="text-muted-foreground truncate text-xs">
+            {meta.creator}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`匹配歌词`}
+                onClick={() => setMatchOpen(true)}
+              >
+                <Captions aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <Trans>匹配歌词</Trans>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`返回封面`}
+                onClick={onClose}
+              >
+                <X aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <Trans>返回封面</Trans>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </div>
+
+      {/* 中部沉浸歌词滚动区：占满主舞台剩余全部高度 */}
+      {lyrics.error ? (
+        <div className="flex flex-1 items-center justify-center p-4">
+          <InlineErrorBanner
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => void lyrics.refetch()}
+              >
+                <Trans>重试</Trans>
+              </Button>
+            }
+          >
+            {describeError(lyrics.error, t)}
+          </InlineErrorBanner>
+        </div>
+      ) : lyrics.isLoading || autoMatching ? (
+        <StateView
+          kind="loading"
+          className="flex-1"
+          title={
+            autoMatching ? (
+              <Trans>正在自动匹配歌词…</Trans>
+            ) : (
+              <Trans>正在加载歌词…</Trans>
+            )
+          }
+        />
+      ) : hasLyrics && parsed && parsed.lines.length > 0 ? (
+        <div
+          onWheel={markManualScroll}
+          onTouchMove={markManualScroll}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_8%,black_92%,transparent)] px-5 py-16 md:px-10 md:py-24"
+        >
+          <div className="mx-auto flex max-w-lg flex-col gap-3 text-center">
+            {parsed.lines.map((line, index) => {
+              const isActive = parsed.synced && index === activeIndex;
+              const canSeek = parsed.synced && line.time !== null;
+              if (canSeek) {
+                return (
+                  <button
+                    key={`${line.time}-${index}`}
+                    ref={isActive ? activeRowRef : undefined}
+                    type="button"
+                    onClick={() => {
+                      if (line.time === null) return;
+                      const target = Math.max(
+                        0,
+                        line.time - totalOffsetMs / 1000,
+                      );
+                      setUserScrolling(false);
+                      void controlMusic({
+                        type: "seek",
+                        value: target,
+                      }).catch(() => {});
+                    }}
+                    className={cn(
+                      "focus-visible:ring-ring hover:text-foreground mx-auto max-w-full cursor-pointer rounded-lg px-3 py-1.5 transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                      isActive
+                        ? "text-foreground text-lg font-semibold md:text-xl"
+                        : "text-muted-foreground/70 text-sm md:text-base",
+                    )}
+                  >
+                    <span className="block leading-relaxed wrap-anywhere">
+                      {line.text}
+                    </span>
+                    {line.translation ? (
+                      <span
+                        className={cn(
+                          "mt-0.5 block leading-relaxed font-normal wrap-anywhere",
+                          isActive
+                            ? "text-muted-foreground text-sm"
+                            : "text-muted-foreground/65 text-xs",
+                        )}
+                      >
+                        {line.translation}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              }
+              return (
+                <p
+                  key={index}
+                  className="text-muted-foreground px-2 py-0.5 text-sm leading-relaxed wrap-anywhere md:text-base"
+                >
+                  {line.text}
+                </p>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <StateView
+          kind="empty"
+          className="flex-1"
+          icon={<FileText className="size-4" />}
+          title={<Trans>暂无歌词</Trans>}
+          description={
+            record?.source === "none" ? (
+              <Trans>
+                未能自动匹配到歌词，可手动输入歌名和歌手搜索或导入。
+              </Trans>
+            ) : (
+              <Trans>可手动输入歌名和歌手搜索，或导入本地 .lrc 歌词。</Trans>
+            )
+          }
+          action={
+            <Button
+              type="button"
+              variant="soft"
+              size="sm"
+              onClick={() => setMatchOpen(true)}
+            >
+              <Captions data-icon="inline-start" aria-hidden />
+              <Trans>匹配歌词</Trans>
+            </Button>
+          }
+        />
+      )}
+
+      {/* 底部极简控制条：仅保留只读进度条 + 偏移微调 + 侧边暂停/下一首，无定时与音量 */}
+      <div className="border-border/60 shrink-0 border-t px-4 py-3 pb-[calc(0.75rem+var(--safe-bottom,0px))] md:px-6 md:pb-3">
+        <div className="mx-auto flex max-w-lg items-center gap-3.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div
+              role="progressbar"
+              aria-label={t({ message: "播放进度", comment: "音乐歌曲时间轴" })}
+              aria-valuemin={0}
+              aria-valuemax={Math.round(duration)}
+              aria-valuenow={Math.round(current)}
+              className="bg-muted h-1 w-full overflow-hidden rounded-full"
+            >
+              <div
+                className="bg-primary h-full rounded-full transition-[width] duration-150 motion-reduce:transition-none"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-mono tabular-nums">
+                {timestamp(current)} / {timestamp(duration)}
+              </span>
+              {hasLyrics && parsed?.synced ? (
+                <div className="flex items-center gap-0.5">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    disabled={offsetSaving}
+                    aria-label={t`歌词提前 0.5 秒`}
+                    title={t`歌词提前 0.5 秒`}
+                    onClick={() =>
+                      void adjustOffset(
+                        (record?.offsetMs ?? 0) - OFFSET_STEP_MS,
+                      )
+                    }
+                  >
+                    <Minus aria-hidden />
+                  </Button>
+                  <button
+                    type="button"
+                    disabled={offsetSaving || (record?.offsetMs ?? 0) === 0}
+                    onClick={() => void adjustOffset(0)}
+                    title={t`点击重置时间偏移`}
+                    className="hover:text-foreground min-w-10 cursor-pointer text-center font-mono text-[11px] tabular-nums disabled:cursor-default disabled:opacity-70"
+                  >
+                    {(record?.offsetMs ?? 0) > 0
+                      ? `+${offsetSeconds}s`
+                      : `${offsetSeconds}s`}
+                  </button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    disabled={offsetSaving}
+                    aria-label={t`歌词延后 0.5 秒`}
+                    title={t`歌词延后 0.5 秒`}
+                    onClick={() =>
+                      void adjustOffset(
+                        (record?.offsetMs ?? 0) + OFFSET_STEP_MS,
+                      )
+                    }
+                  >
+                    <Plus aria-hidden />
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="soft"
+                  size="icon"
+                  className="rounded-full"
+                  disabled={controlDisabled}
+                  aria-label={playLabel}
+                  onClick={() =>
+                    void actions.run(() =>
+                      controlMusic({
+                        type: intent === "pause" ? "pause" : "play",
+                      }),
+                    )
+                  }
+                >
+                  {state.status === "loading" ? (
+                    <Spinner className="size-4" />
+                  ) : intent === "pause" ? (
+                    <Pause aria-hidden />
+                  ) : intent === "retry" || intent === "replay" ? (
+                    <RotateCcw aria-hidden />
+                  ) : (
+                    <Play aria-hidden className="translate-x-px" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{playLabel}</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="rounded-full"
+                  disabled={controlDisabled}
+                  aria-label={nextLabel}
+                  onClick={() =>
+                    void actions.run(() => controlMusic({ type: "next" }))
+                  }
+                >
+                  <SkipForward aria-hidden />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{nextLabel}</TooltipContent>
+            </Tooltip>
+          </div>
+        </div>
+      </div>
+
+      <LyricsMatchDialog
+        open={matchOpen}
+        onOpenChange={setMatchOpen}
+        track={track}
+        trackKey={meta.key}
+        displayTitle={meta.title}
+        displayCreator={meta.creator}
+        isCustomRenamed={meta.isCustomRenamed}
+        currentLyrics={record}
+      />
+    </div>
+  );
+}

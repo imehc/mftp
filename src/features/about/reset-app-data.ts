@@ -2,7 +2,7 @@ import type { AppDataResetResult } from "~/bindings";
 import { clearGameCheckpoints } from "~/features/games/engine/checkpoint-storage";
 import { disposeGameResources } from "~/features/games/engine/session-registry";
 import { clearGameReplays } from "~/features/games/replay/repository";
-import { clearActiveDownloads } from "~/features/music/download-store";
+import { clearActiveDownloads } from "~/features/music/downloads/download-store";
 import { toIpcError } from "~/lib/errors";
 import {
   appDataReset,

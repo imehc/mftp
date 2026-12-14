@@ -25,22 +25,22 @@ import { BackLink } from "~/features/navigation/BackLink";
 import { toIpcError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
-import { resolveTrackMeta } from "./download-store";
-import FavoriteButton from "./FavoriteButton";
-import LyricsView from "./LyricsView";
-import MusicArtwork from "./MusicArtwork";
-import { MusicError } from "./MusicNotice";
-import { currentPlaybackIntent } from "./playback";
-import PlayerControls from "./PlayerControls";
-import PlaylistPickerDialog from "./PlaylistPickerDialog";
+import { resolveTrackMeta } from "./downloads/download-store";
+import { useTrackDownload } from "./downloads/use-track-download";
+import PlaylistPickerDialog from "./library/PlaylistPickerDialog";
+import LyricsView from "./lyrics/LyricsView";
+import { currentPlaybackIntent } from "./player/playback";
+import PlayerControls from "./player/PlayerControls";
+import SleepTimerButton from "./player/SleepTimerButton";
+import VolumeControl from "./player/VolumeControl";
 import { downloadsQuery } from "./queries";
-import QueuePanel from "./QueuePanel";
-import QueueSheet from "./QueueSheet";
+import QueuePanel from "./queue/QueuePanel";
+import QueueSheet from "./queue/QueueSheet";
 import { controlMusic, refreshSession, useMusicSession } from "./session";
-import SleepTimerButton from "./SleepTimerButton";
-import TrackActions from "./TrackActions";
-import { useTrackDownload } from "./use-track-download";
-import VolumeControl from "./VolumeControl";
+import FavoriteButton from "./tracks/FavoriteButton";
+import MusicArtwork from "./tracks/MusicArtwork";
+import { MusicError } from "./tracks/MusicNotice";
+import TrackActions from "./tracks/TrackActions";
 
 function DeckDownloadButton({ track }: { track: MusicTrack }) {
   const { t } = useLingui();

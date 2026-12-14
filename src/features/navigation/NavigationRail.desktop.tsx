@@ -19,7 +19,7 @@ import { useMusicSession } from "~/features/music/session";
 import { useMusicViewStore } from "~/features/music/view-state";
 
 const SidebarMiniPlayer = lazy(
-  () => import("~/features/music/SidebarMiniPlayer"),
+  () => import("~/features/music/player/SidebarMiniPlayer"),
 );
 import {
   type ModuleDomain,
