@@ -5,7 +5,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{atomic::AtomicBool, Arc};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const DB_FILE: &str = "mftp.sqlite3";
 pub(crate) mod activity;
@@ -14,15 +14,18 @@ mod export;
 mod helpers;
 mod import;
 mod reset;
+pub(crate) mod secrets;
 mod usage;
 
 pub(crate) use helpers::{add_column_if_missing, bool_to_int};
 
 use helpers::prepare_database;
+use secrets::{host_password_aad, ssh_key_aad, SecretCipher};
 
 #[derive(Clone)]
 pub struct Storage {
     pub(crate) logs: Arc<crate::core::logging::LogService>,
+    secrets: SecretCipher,
     root: PathBuf,
     db_path: PathBuf,
     reset_pending: Arc<AtomicBool>,
@@ -38,17 +41,24 @@ pub fn now_ms() -> i64 {
 impl Storage {
     #[cfg(test)]
     pub fn new(root: PathBuf) -> AppResult<Self> {
+        Self::with_secrets(root, SecretCipher::in_memory())
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_secrets(root: PathBuf, secrets: SecretCipher) -> AppResult<Self> {
         let logs = crate::core::logging::LogService::open(root.join("logs"));
-        Self::with_logs(root, logs)
+        Self::with_logs(root, logs, secrets)
     }
 
     pub(crate) fn with_logs(
         root: PathBuf,
         logs: Arc<crate::core::logging::LogService>,
+        secrets: SecretCipher,
     ) -> AppResult<Self> {
         fs::create_dir_all(&root)?;
         let storage = Storage {
             logs,
+            secrets,
             db_path: root.join(DB_FILE),
             root,
             reset_pending: Arc::new(AtomicBool::new(false)),
@@ -65,6 +75,7 @@ impl Storage {
 
     pub(super) fn conn(&self) -> AppResult<Connection> {
         let conn = Connection::open(&self.db_path)?;
+        conn.busy_timeout(Duration::from_secs(5))?;
         conn.pragma_update(None, "foreign_keys", "ON")?;
         Ok(conn)
     }
@@ -110,6 +121,7 @@ impl Storage {
         crate::modules::translation::preferences::init(&mut conn)?;
         crate::modules::hosts::schema::init(&conn)?;
         crate::modules::keys::schema::init(&conn)?;
+        crate::modules::ssh::known_hosts::init_schema(&conn)?;
         crate::modules::lan_transfer::schema::init(&mut conn)?;
         crate::modules::vault::schema::init(&conn)?;
         crate::modules::todo::schema::init(&mut conn)?;
@@ -183,6 +195,9 @@ impl Storage {
         let tx = conn.transaction()?;
 
         for (index, host) in hosts.iter().enumerate() {
+            let encrypted_password = self
+                .secrets
+                .encrypt_opt(&host_password_aad(&host.id), host.password.as_deref())?;
             tx.execute(
                 r#"
                 INSERT OR IGNORE INTO hosts(
@@ -198,7 +213,7 @@ impl Storage {
                     host.port,
                     host.username,
                     auth_type_to_db(host.auth_type.clone()),
-                    host.password,
+                    encrypted_password,
                     host.key_id,
                     host.default_path,
                     index as i64,
@@ -217,6 +232,7 @@ impl Storage {
                     .context("failed to migrate legacy SSH key")
                     .with_arg("filename", &key.filename)
             })?;
+            let encrypted_key = self.secrets.encrypt(&ssh_key_aad(&key.id), &private_key)?;
             tx.execute(
                 r#"
                 INSERT OR IGNORE INTO ssh_keys(
@@ -228,7 +244,7 @@ impl Storage {
                     key.id,
                     key.label,
                     key.filename,
-                    private_key,
+                    encrypted_key,
                     bool_to_int(key.has_passphrase),
                     key.created_at,
                 ],
@@ -249,5 +265,18 @@ impl Storage {
 
     pub(crate) fn root_path(&self) -> &Path {
         &self.root
+    }
+
+    pub(crate) fn secrets(&self) -> &SecretCipher {
+        &self.secrets
+    }
+
+    pub(crate) fn clear_secret_key(&self) -> AppResult<()> {
+        self.secrets.clear()
+    }
+
+    #[cfg(target_os = "android")]
+    pub(crate) fn clear_secret_cache(&self) {
+        self.secrets.clear_cache();
     }
 }

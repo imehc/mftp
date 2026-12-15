@@ -16,7 +16,7 @@ use crate::modules::vault::VaultRepository;
 use crate::modules::{
     ai::{AiConfigurationService, AiRepository, AiTaskManager},
     poetry::sync::PoetryLibrary,
-    ssh::Manager,
+    ssh::{KnownHostsRepository, Manager},
 };
 use crate::storage::Storage;
 
@@ -38,6 +38,7 @@ pub struct AppServices {
     pub(crate) lan_repository: LanRepository,
     pub(crate) host_repository: HostRepository,
     pub(crate) key_repository: KeyRepository,
+    pub(crate) known_hosts_repository: KnownHostsRepository,
     pub(crate) vault_repository: VaultRepository,
     pub(crate) todo_repository: TodoRepository,
     pub(crate) todo_notes: Arc<crate::modules::todo::note_service::TodoNoteService>,
@@ -56,7 +57,8 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
     let data_dir = app.path().app_data_dir()?;
     let logs = crate::core::logging::LogService::open(app.path().app_log_dir()?);
     crate::core::logging::install_runtime(&logs);
-    let storage = Storage::with_logs(data_dir.clone(), logs.clone())?;
+    let secrets = crate::adapters::secrets::install(app);
+    let storage = Storage::with_logs(data_dir.clone(), logs.clone(), secrets)?;
     let operations = Arc::new(Operations::with_reset_gate(storage.reset_gate()));
     // One process-wide activity panel backs every external-service protocol.
     // Each revision is announced so the UI can update without polling; the
@@ -219,6 +221,7 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
         lan_repository: LanRepository::new(storage.clone()),
         host_repository: HostRepository::new(storage.clone()),
         key_repository: KeyRepository::new(storage.clone()),
+        known_hosts_repository: KnownHostsRepository::new(storage.clone()),
         vault_repository: VaultRepository::new(storage.clone()),
         todo_repository,
         todo_notes,

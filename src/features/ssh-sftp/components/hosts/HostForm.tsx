@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
 import { CircleCheck, KeyRound, LoaderCircle, PlugZap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 
 import ToggleGroup from "~/components/FixedToggleGroup";
 import { Badge } from "~/components/ui/badge";
@@ -35,14 +34,14 @@ import { ToggleGroupItem } from "~/components/ui/toggle-group";
 import { InlineErrorBanner } from "~/components/workbench";
 import {
   createHostFormSchema,
-  createHostTestSchema,
   hostFormValuesToInput,
   hostToFormValues,
 } from "~/features/ssh-sftp/components/hosts/HostForm.schema";
+import HostKeyPrompt from "~/features/ssh-sftp/components/hosts/HostKeyPrompt";
+import { useHostTestConnection } from "~/features/ssh-sftp/components/hosts/use-host-test";
 import KeyManager from "~/features/ssh-sftp/components/keys/KeyManager";
 import { describeError } from "~/lib/errors";
 import { firstFormError } from "~/lib/form-errors";
-import * as ipc from "~/lib/ipc";
 import { useHostsStore } from "~/store/hosts";
 import type { Host } from "~/types";
 
@@ -53,23 +52,15 @@ interface Props {
   host: Host | null;
 }
 
-type TestFeedback =
-  | { kind: "success"; detail: string }
-  | { kind: "error"; detail: string }
-  | null;
-
 export default function HostForm({ open, onOpenChange, host }: Props) {
   const { t } = useLingui();
   const keys = useHostsStore((s) => s.keys);
   const createHost = useHostsStore((s) => s.createHost);
   const updateHost = useHostsStore((s) => s.updateHost);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isTesting, setIsTesting] = useState(false);
-  const [testFeedback, setTestFeedback] = useState<TestFeedback>(null);
   const [keyManagerOpen, setKeyManagerOpen] = useState(false);
   // 口令不进入表单状态与保存载荷，只在测试连接时读取。
   const passphraseRef = useRef<HTMLInputElement>(null);
-  const testRequest = useRef(0);
   const form = useForm({
     defaultValues: hostToFormValues(null),
     validators: {
@@ -87,6 +78,16 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
       }
     },
   });
+  const {
+    isTesting,
+    testFeedback,
+    hostKeyChallenge,
+    trustingHostKey,
+    resetTestState,
+    testConnection,
+    trustAndRetest,
+    cancelHostKey,
+  } = useHostTestConnection(keys, passphraseRef, () => form.state.values);
 
   useEffect(() => {
     if (!open) return;
@@ -96,77 +97,24 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
       form.reset(hostToFormValues(host), { keepDefaultValues: true });
       if (passphraseRef.current) passphraseRef.current.value = "";
       setSubmitError(null);
-      setTestFeedback(null);
+      resetTestState();
     });
-  }, [form, host, open]);
+  }, [form, host, open, resetTestState]);
 
   useEffect(() => {
     // 字段变化后旧结果不再对应当前配置，直接清除并作废进行中的请求。
     const subscription = form.store.subscribe(() => {
-      testRequest.current += 1;
-      setIsTesting(false);
-      setTestFeedback(null);
+      resetTestState();
     });
     return () => subscription.unsubscribe();
-  }, [form]);
+  }, [form, resetTestState]);
 
   function handleOpenChange(next: boolean) {
     if (!next) {
-      testRequest.current += 1;
-      setIsTesting(false);
-      setTestFeedback(null);
+      resetTestState();
       if (passphraseRef.current) passphraseRef.current.value = "";
     }
     onOpenChange(next);
-  }
-
-  async function testConnection() {
-    const values = form.state.values;
-    const validation = createHostTestSchema(t).safeParse(values);
-    if (!validation.success) {
-      const msg = validation.error.issues[0]?.message ?? t`请填写必填字段`;
-      setTestFeedback({ kind: "error", detail: msg });
-      toast.error(msg);
-      return;
-    }
-    const selectedKey = keys.find((key) => key.id === values.keyId);
-    const passphrase = passphraseRef.current?.value ?? "";
-    if (
-      values.authType === "key" &&
-      selectedKey?.hasPassphrase &&
-      !passphrase
-    ) {
-      const msg = t`请输入密钥口令后再测试`;
-      setTestFeedback({ kind: "error", detail: msg });
-      toast.error(msg);
-      return;
-    }
-    const request = ++testRequest.current;
-    setIsTesting(true);
-    setTestFeedback(null);
-    try {
-      const result = await ipc.sshTestConnection(
-        hostFormValuesToInput(values),
-        values.authType === "key" && passphrase ? passphrase : undefined,
-      );
-      if (testRequest.current !== request) return;
-      const username = result.username;
-      const target = username
-        ? `${username}@${result.host}:${result.port}`
-        : `${result.host}:${result.port}`;
-      const home = result.home;
-      const latency = result.latencyMs;
-      const detail = t`${target} · 主目录 ${home} · 耗时 ${latency} 毫秒`;
-      setTestFeedback({ kind: "success", detail });
-      toast.success(t`连接成功`, { description: detail });
-    } catch (error) {
-      if (testRequest.current !== request) return;
-      const detail = describeError(error, t);
-      setTestFeedback({ kind: "error", detail });
-      toast.error(t`连接失败`, { description: detail });
-    } finally {
-      if (testRequest.current === request) setIsTesting(false);
-    }
   }
 
   return (
@@ -569,6 +517,12 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
         </DialogLayoutContent>
       </Dialog>
       <KeyManager open={keyManagerOpen} onOpenChange={setKeyManagerOpen} />
+      <HostKeyPrompt
+        challenge={hostKeyChallenge}
+        busy={trustingHostKey}
+        onCancel={cancelHostKey}
+        onTrust={(challenge) => void trustAndRetest(challenge)}
+      />
     </>
   );
 }

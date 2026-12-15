@@ -29,6 +29,7 @@ fn setup() -> (Fixture, Arc<Diagnostics>) {
                 passphrase: None,
             },
             identity_files: vec![],
+            host_key_verifier: crate::modules::ssh::known_hosts::accept_any_for_tests(),
         },
     );
     let hub = fixture.manager.diagnostics.clone();

@@ -57,6 +57,9 @@ common ssh_write
 common ssh_resize
 common ssh_disconnect
 common ssh_system_stats
+common ssh_known_hosts_list
+common ssh_known_host_trust
+common ssh_known_host_delete
 common sftp_home
 common sftp_start_dir
 common sftp_list
@@ -163,7 +166,8 @@ common generate_poetry_translation
 common cancel_poetry_translation
 common update_poetry_translation
 common delete_poetry_translation
-common filesystem_allow_path
+common filesystem_pick_files
+common filesystem_save_file
 common android_update_check
 common android_update_download
 common android_update_cancel

@@ -135,6 +135,29 @@ pub struct SshConnectionTest {
     pub latency_ms: u32,
 }
 
+/// Trusted SSH server host key record stored for TOFU verification.
+#[derive(Debug, Clone, Serialize, Deserialize, Type, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SshKnownHost {
+    pub host: String,
+    pub port: u16,
+    pub key_type: String,
+    pub fingerprint: String,
+    pub public_key: String,
+    pub trusted_at: i64,
+}
+
+/// Payload submitted by the UI after the user explicitly trusts a host key.
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SshKnownHostInput {
+    pub host: String,
+    pub port: u16,
+    pub key_type: String,
+    pub fingerprint: String,
+    pub public_key: String,
+}
+
 /// CPU usage percentages computed over a ~1s measurement window.
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]

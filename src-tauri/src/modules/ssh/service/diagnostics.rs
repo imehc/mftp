@@ -132,6 +132,12 @@ impl ProtocolError for std::io::Error {
     }
 }
 
+impl ProtocolError for crate::error::AppError {
+    fn diagnostic(&self) -> Value {
+        json!({"domain":"app","code":self.code,"message":self.message,"args":self.args})
+    }
+}
+
 pub(super) fn call<T, E: ProtocolError>(
     method: &str,
     params: Value,

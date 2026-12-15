@@ -14,6 +14,7 @@ import {
   type PanelImperativeHandle,
   Separator,
 } from "react-resizable-panels";
+import { toast } from "sonner";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import {
@@ -35,6 +36,10 @@ import {
 } from "~/components/ui/tooltip";
 import EmptyWorkspace from "~/features/ssh-sftp/components/EmptyWorkspace";
 import HostForm from "~/features/ssh-sftp/components/hosts/HostForm";
+import HostKeyPrompt, {
+  type HostKeyChallenge,
+  parseHostKeyChallenge,
+} from "~/features/ssh-sftp/components/hosts/HostKeyPrompt";
 import PassphrasePrompt from "~/features/ssh-sftp/components/hosts/PassphrasePrompt";
 import { useHostActions } from "~/features/ssh-sftp/components/hosts/use-host-actions";
 import KeyManager from "~/features/ssh-sftp/components/keys/KeyManager";
@@ -42,6 +47,10 @@ import SftpPanel from "~/features/ssh-sftp/components/sftp/SftpPanel";
 import Sidebar from "~/features/ssh-sftp/components/Sidebar";
 import TabBar from "~/features/ssh-sftp/components/terminal/TabBar";
 import Terminal from "~/features/ssh-sftp/components/terminal/Terminal";
+import { retryTerminalSession } from "~/features/ssh-sftp/runtime/terminalRuntime";
+import { describeError } from "~/lib/errors";
+import * as ipc from "~/lib/ipc";
+import { invalidateData } from "~/lib/query-client";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useHostsStore } from "~/store/hosts";
 import { useSessionsStore } from "~/store/sessions";
@@ -168,6 +177,8 @@ export default function SshSftpTool() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingHost, setEditingHost] = useState<Host | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [trustingHostKey, setTrustingHostKey] = useState(false);
+  const [dismissedError, setDismissedError] = useState<unknown>(null);
 
   const {
     activeId,
@@ -187,6 +198,34 @@ export default function SshSftpTool() {
 
   // 从抽屉里连接 / 切换会话后自动收起抽屉。
   const sessions = useSessionsStore((s) => s.sessions);
+  const activeSession = sessions.find((s) => s.id === activeId) ?? null;
+  const activeHostKeyChallenge =
+    activeSession?.status === "error" &&
+    activeSession.error &&
+    activeSession.error !== dismissedError
+      ? parseHostKeyChallenge(activeSession.error)
+      : null;
+
+  async function handleTrustSessionHostKey(challenge: HostKeyChallenge) {
+    if (!activeSession || trustingHostKey) return;
+    setTrustingHostKey(true);
+    try {
+      await ipc.sshKnownHostTrust({
+        host: challenge.host,
+        port: challenge.port,
+        keyType: challenge.keyType,
+        fingerprint: challenge.fingerprint,
+        publicKey: challenge.publicKey,
+      });
+      void invalidateData(["ssh-known-hosts"]);
+      retryTerminalSession(activeSession.id);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    } finally {
+      setTrustingHostKey(false);
+    }
+  }
+
   const sessionCount = sessions.length;
   const previousRef = useRef({
     sessionCount,
@@ -449,6 +488,14 @@ export default function SshSftpTool() {
         host={pendingHost}
         onClose={() => setPendingHost(null)}
         onSubmit={submitPassphrase}
+      />
+      <HostKeyPrompt
+        challenge={activeHostKeyChallenge}
+        busy={trustingHostKey}
+        onCancel={() => {
+          if (activeSession?.error) setDismissedError(activeSession.error);
+        }}
+        onTrust={(challenge) => void handleTrustSessionHostKey(challenge)}
       />
 
       <AlertDialog

@@ -132,6 +132,10 @@ export const customErrorMessages = {
   "ssh:invalid_write_payload": msg`终端输入数据格式无效`,
   "ssh:no_auth_method": msg`未找到可用的 SSH 代理或本地私钥`,
   "ssh:username_unavailable": msg`无法获取本地用户名，请手动填写 SSH 用户名`,
+  "ssh:host_key_unknown": msg`尚未信任该主机的 SSH 密钥指纹，请确认指纹后再连接`,
+  "ssh:host_key_changed": msg`该主机的 SSH 密钥指纹已变更，可能存在中间人攻击或服务器重装，请核对后再决定是否信任`,
+  "ssh:host_key_unavailable": msg`远端 SSH 服务器未返回有效的主机密钥`,
+  "ssh:known_host_invalid": msg`SSH 已知主机记录无效`,
   "sftp:transfer_not_found": msg`传输任务尚未开始或已结束`,
   "sftp:transfer_not_pausable": msg`当前传输阶段无法暂停`,
   "sftp:cancel_timed_out": msg`取消超时，请等待任务结束后重试。`,
@@ -419,6 +423,14 @@ export const frontendErrorMessages = {
   "billiards:context_lost": msg({
     message: "球桌显示已中断，请重开对局。",
     comment: "台球图形上下文丢失，当前对局已停止；通过已有重开操作恢复",
+  }),
+  "credential:store": msg({
+    message: "无法访问系统凭据存储，请检查系统钥匙串或生物识别权限后重试。",
+    comment: "读写系统钥匙串、凭据管理器或 Android Keystore 失败",
+  }),
+  "credential:decrypt": msg({
+    message: "无法解密本地保存的凭据，请确认当前设备的系统钥匙串未被清除。",
+    comment: "使用本地密钥解密数据库中的密码或私钥失败",
   }),
 };
 

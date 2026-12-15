@@ -31,7 +31,9 @@ impl Storage {
             }
             AppDataModule::Vault => tx.execute("DELETE FROM vault_entries", [])?,
             AppDataModule::Hosts => {
-                tx.execute("DELETE FROM hosts", [])? + tx.execute("DELETE FROM ssh_keys", [])?
+                tx.execute("DELETE FROM hosts", [])?
+                    + tx.execute("DELETE FROM ssh_keys", [])?
+                    + tx.execute("DELETE FROM ssh_known_hosts", [])?
             }
             AppDataModule::Todo => {
                 tx.execute("DELETE FROM todo_note_drafts", [])?;
@@ -114,6 +116,7 @@ impl Storage {
         let tables = [
             "hosts",
             "ssh_keys",
+            "ssh_known_hosts",
             "activity_logs",
             "vault_entries",
             "todo_items",
@@ -139,6 +142,7 @@ impl Storage {
             changed += match table {
                 "hosts" => tx.execute("DELETE FROM hosts", [])?,
                 "ssh_keys" => tx.execute("DELETE FROM ssh_keys", [])?,
+                "ssh_known_hosts" => tx.execute("DELETE FROM ssh_known_hosts", [])?,
                 "activity_logs" => tx.execute("DELETE FROM activity_logs", [])?,
                 "vault_entries" => tx.execute("DELETE FROM vault_entries", [])?,
                 "todo_items" => {

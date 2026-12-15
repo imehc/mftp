@@ -1,6 +1,8 @@
-import { commands } from "~/bindings";
+import { commands, type FilePickDialogOptions } from "~/bindings";
 
-// ---- 用户选中路径的运行时授权 ----
-/** 让 fs 插件在本次会话内放行一个由原生对话框选中的路径。 */
-export const filesystemAllowPath = (path: string) =>
-  commands.filesystemAllowPath(path);
+// ---- 原生文件选择/保存对话框（由 Rust 侧对对话框真实返回路径授予会话级 fs:scope） ----
+export const filesystemPickFiles = (options: FilePickDialogOptions) =>
+  commands.filesystemPickFiles(options);
+
+export const filesystemSaveFile = (title?: string, defaultPath?: string) =>
+  commands.filesystemSaveFile(title ?? null, defaultPath ?? null);

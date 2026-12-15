@@ -48,6 +48,7 @@ impl Network {
                         passphrase: None,
                     },
                     identity_files: vec![],
+                    host_key_verifier: crate::modules::ssh::known_hosts::accept_any_for_tests(),
                 },
             );
         }

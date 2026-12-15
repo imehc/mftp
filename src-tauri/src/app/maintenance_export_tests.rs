@@ -92,6 +92,7 @@ impl Fixture {
             lan_repository: LanRepository::new(storage.clone()),
             host_repository: crate::modules::hosts::HostRepository::new(storage.clone()),
             key_repository: crate::modules::keys::KeyRepository::new(storage.clone()),
+            known_hosts_repository: crate::modules::ssh::KnownHostsRepository::new(storage.clone()),
             vault_repository: crate::modules::vault::VaultRepository::new(storage.clone()),
             todo_repository,
             todo_notes,

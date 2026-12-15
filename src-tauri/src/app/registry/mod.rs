@@ -110,6 +110,9 @@ macro_rules! common_modules {
                     ssh::commands::ssh_resize,
                     ssh::commands::ssh_disconnect,
                     ssh::commands::ssh_system_stats,
+                    ssh::commands::ssh_known_hosts_list,
+                    ssh::commands::ssh_known_host_trust,
+                    ssh::commands::ssh_known_host_delete,
                 ],
                 types: [
                     ssh::RsyncStatus,
@@ -264,7 +267,10 @@ macro_rules! common_modules {
                 types: [poetry::model::PoetrySyncProgress, poetry::model::PoetryTranslationStreamEvent],
             },
             "filesystem" => {
-                commands: [filesystem::filesystem_allow_path],
+                commands: [
+                    filesystem::filesystem_pick_files,
+                    filesystem::filesystem_save_file,
+                ],
                 types: [],
             },
             "updater" => {

@@ -102,6 +102,13 @@ impl Storage {
                                 LENGTH(CAST(COALESCE(filename, '') AS BLOB)) +
                                 LENGTH(CAST(COALESCE(private_key, '') AS BLOB))
                             ), 0) FROM ssh_keys
+                        ) + (
+                            SELECT COALESCE(SUM(
+                                LENGTH(CAST(COALESCE(host, '') AS BLOB)) +
+                                LENGTH(CAST(COALESCE(key_type, '') AS BLOB)) +
+                                LENGTH(CAST(COALESCE(fingerprint, '') AS BLOB)) +
+                                LENGTH(CAST(COALESCE(public_key, '') AS BLOB))
+                            ), 0) FROM ssh_known_hosts
                         )",
             )?,
             query_bytes(

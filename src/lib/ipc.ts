@@ -14,6 +14,7 @@ export * from "~/lib/ipc/selection";
 import type {
   AppDataModule,
   McpCredentialInput,
+  SshKnownHostInput,
   TodoNoteSaveInput,
 } from "~/bindings";
 import {
@@ -165,6 +166,12 @@ export const sshDisconnect = (sessionId: string) =>
   voidCommand(commands.sshDisconnect(sessionId));
 export const sshSystemStats = (sessionId: string) =>
   unwrapCommand(commands.sshSystemStats(sessionId));
+export const sshKnownHostsList = () =>
+  unwrapCommand(commands.sshKnownHostsList());
+export const sshKnownHostTrust = (input: SshKnownHostInput) =>
+  unwrapCommand(commands.sshKnownHostTrust(input));
+export const sshKnownHostDelete = (host: string, port: number) =>
+  voidCommand(commands.sshKnownHostDelete(host, port));
 
 // ---- SFTP 命令 ----
 export const sftpHome = (sessionId: string) =>

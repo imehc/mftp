@@ -18,6 +18,8 @@ import { useHostsStore } from "~/store/hosts";
 import { useSessionsStore } from "~/store/sessions";
 import type { Session } from "~/types";
 
+import MobileTerminalKeyBar from "./MobileTerminalKeyBar";
+
 interface Props {
   session: Session;
 }
@@ -41,11 +43,14 @@ export default function Terminal({ session }: Props) {
   const hasBackendSession = !session.id.startsWith("tab-");
   const matchedHost = hosts.find((host) => host.id === session.hostId);
 
+  const isError = session.status === "error";
+
   useEffect(() => {
+    if (isError) return;
     const element = containerRef.current;
     if (!element) return;
     return acquireTerminal(session.id, element, setShellOpening);
-  }, [session.id]);
+  }, [session.id, isError]);
 
   async function doReconnect(passphrase?: string) {
     if (!matchedHost || reconnecting) return;
@@ -174,7 +179,7 @@ export default function Terminal({ session }: Props) {
           </InlineErrorBanner>
         </div>
       ) : null}
-      <div className="relative min-h-0 flex-1 pb-[max(0.25rem,var(--safe-bottom,0px))] md:pb-0">
+      <div className="relative min-h-0 flex-1">
         <div ref={containerRef} className="h-full w-full p-1" />
         {session.status === "connecting" || shellOpening ? (
           <div
@@ -188,6 +193,11 @@ export default function Terminal({ session }: Props) {
           </div>
         ) : null}
       </div>
+      {session.status === "connected" && !shellOpening ? (
+        <MobileTerminalKeyBar sessionId={session.id} />
+      ) : (
+        <div className="shrink-0 pb-[max(0.25rem,var(--safe-bottom,0px))] md:hidden" />
+      )}
       {passphraseDialog}
     </div>
   );
