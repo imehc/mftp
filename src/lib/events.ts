@@ -1,7 +1,11 @@
 import { Channel } from "@tauri-apps/api/core";
 import type { PhysicalPosition } from "@tauri-apps/api/dpi";
 
-import type { GamePartyEvent, TranslationOutput } from "~/bindings";
+import type {
+  AgentSessionScanProgress,
+  GamePartyEvent,
+  TranslationOutput,
+} from "~/bindings";
 
 /** Android 原生宿主发送标准返回按键；preventDefault 表示本次已消费。 */
 export function listenMobileBack(onBack: () => boolean) {
@@ -34,6 +38,17 @@ export function listenMobileBack(onBack: () => boolean) {
  */
 export const TRANSFER_PROGRESS = "sftp-transfer-progress";
 export const TRANSFER_CONTROL = "sftp://transfer-control";
+
+export async function listenAgentSessionScan(
+  requestId: string,
+  receive: (progress: AgentSessionScanProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<AgentSessionScanProgress>(
+    `agent-sessions://scan/${requestId}`,
+    (event) => receive(event.payload),
+  );
+}
 
 /** 由 `src-tauri/src/adapters/room_events.rs` 发出，对应游戏房间的生命周期。 */
 export const GAME_ROOM_PEER = "game-room://peer";

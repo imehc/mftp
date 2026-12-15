@@ -8,6 +8,7 @@ import { Button } from "~/components/ui/button";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 
+import { agentName } from "./agents";
 import { SessionDetail, SessionDetailEmpty } from "./SessionDetail";
 import { SessionFilters } from "./SessionFilters";
 import { SessionResults } from "./SessionResults";
@@ -25,6 +26,10 @@ export default function AgentSessionsTool() {
   );
   const failure = c.refreshError ?? c.sources.error ?? c.error;
   const issues = [...(c.sources.data?.issues ?? []), ...(c.page?.issues ?? [])];
+  const progress = c.progress;
+  const source = progress ? agentName(progress.agent) : "";
+  const processed = progress?.processed;
+  const total = progress?.total;
 
   return (
     <AppPageLayout
@@ -167,6 +172,19 @@ export default function AgentSessionsTool() {
           kind="loading"
           className="min-h-64 flex-1"
           title={<Trans>正在扫描本机会话</Trans>}
+          description={
+            progress ? (
+              <span className="tabular-nums">
+                {total === null ? (
+                  <Trans>正在查找 {source} 会话…</Trans>
+                ) : (
+                  <Trans>
+                    正在读取 {source} · 已处理 {processed} / {total} 条
+                  </Trans>
+                )}
+              </span>
+            ) : undefined
+          }
         />
       ) : (
         c.sources.data && (

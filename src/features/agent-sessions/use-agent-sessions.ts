@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type {
   AgentSessionPage,
+  AgentSessionScanProgress,
   AgentSessionSummary,
   SessionAgent,
 } from "~/bindings";
@@ -19,7 +20,10 @@ import { agentSourcesQuery, agentStorageQuery } from "./queries";
 
 export function useAgentSessions() {
   const client = useQueryClient();
-  const sources = useQuery(agentSourcesQuery());
+  const [progress, setProgress] = useState<AgentSessionScanProgress | null>(
+    null,
+  );
+  const sources = useQuery(agentSourcesQuery(setProgress));
   const [agent, setAgent] = useState<SessionAgent | "all">("all");
   const [archive, setArchive] = useState<"all" | "active" | "archived">("all");
   const [sort, setSort] = useState<"updated" | "size">("updated");
@@ -221,6 +225,7 @@ export function useAgentSessions() {
 
   return {
     sources,
+    progress,
     storage,
     agent,
     setAgent,

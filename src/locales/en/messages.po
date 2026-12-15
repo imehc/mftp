@@ -627,7 +627,7 @@ msgid "9 号球已复位"
 msgstr "9-ball re-spotted"
 
 #. 本机 AI agent 历史对话工具的名称
-#: src/features/agent-sessions/AgentSessionsTool.tsx:31
+#: src/features/agent-sessions/AgentSessionsTool.tsx:36
 #: src/features/home/entries.tsx:73
 #: src/features/navigation/NavigationRail.desktop.tsx:99
 msgid "Agent 会话"
@@ -3048,8 +3048,8 @@ msgstr "Refresh status"
 
 #. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
 #. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
-#: src/features/agent-sessions/AgentSessionsTool.tsx:41
-#: src/features/agent-sessions/AgentSessionsTool.tsx:45
+#: src/features/agent-sessions/AgentSessionsTool.tsx:46
+#: src/features/agent-sessions/AgentSessionsTool.tsx:50
 msgid "刷新记录"
 msgstr "Refresh history"
 
@@ -4649,7 +4649,7 @@ msgstr "Font"
 msgid "字号"
 msgstr "Font size"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:112
+#: src/features/agent-sessions/AgentSessionsTool.tsx:117
 msgid "存储占用统计失败"
 msgstr "Storage usage could not be measured."
 
@@ -8632,7 +8632,7 @@ msgid "查看分集"
 msgstr "View parts"
 
 #. 查看会话扫描失败或超限的来源文件
-#: src/features/agent-sessions/AgentSessionsTool.tsx:131
+#: src/features/agent-sessions/AgentSessionsTool.tsx:136
 msgid "查看原因"
 msgstr "View details"
 
@@ -9195,7 +9195,7 @@ msgstr "Opening folder..."
 msgid "正在打开终端…"
 msgstr "Opening terminal..."
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:169
+#: src/features/agent-sessions/AgentSessionsTool.tsx:174
 msgid "正在扫描本机会话"
 msgstr "Scanning local sessions"
 
@@ -9215,6 +9215,10 @@ msgstr "Now playing"
 #: src/features/transfers/TransferMetadata.tsx:16
 msgid "正在暂停"
 msgstr "Pausing"
+
+#: src/features/agent-sessions/AgentSessionsTool.tsx:179
+msgid "正在查找 {source} 会话…"
+msgstr "Looking for {source} sessions…"
 
 #: src/features/poetry/components/PoetrySyncStatus.tsx:50
 msgid "正在校验"
@@ -9298,6 +9302,10 @@ msgstr "Previewing voice"
 #: src/features/mcp/McpServiceBar.tsx:58
 msgid "正在读取"
 msgstr "Reading"
+
+#: src/features/agent-sessions/AgentSessionsTool.tsx:181
+msgid "正在读取 {source} · 已处理 {processed} / {total} 条"
+msgstr "Reading {source} · {processed} of {total} processed"
 
 #: src/features/export/ImportPanel.tsx:79
 msgid "正在读取…"
@@ -13194,7 +13202,7 @@ msgstr "Stalemate"
 msgid "道路与安全区"
 msgstr "Roads and protected spaces"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:160
+#: src/features/agent-sessions/AgentSessionsTool.tsx:165
 msgid "部分会话占用未能计量，已显示可确认的记录大小。"
 msgstr "Some session sizes could not be measured. Available sizes are shown."
 
@@ -13205,7 +13213,7 @@ msgstr "Some session sizes could not be measured. Available sizes are shown."
 msgid "部分内容已截断"
 msgstr "Some content was truncated"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:127
+#: src/features/agent-sessions/AgentSessionsTool.tsx:132
 msgid "部分来源无法读取"
 msgstr "Some sources could not be read"
 
@@ -13420,8 +13428,8 @@ msgstr "Reset cube?"
 #: src/components/AppErrorBoundary.tsx:106
 #: src/features/about/AboutPanel.tsx:128
 #: src/features/activity/TransferActivity.tsx:44
-#: src/features/agent-sessions/AgentSessionsTool.tsx:92
-#: src/features/agent-sessions/AgentSessionsTool.tsx:108
+#: src/features/agent-sessions/AgentSessionsTool.tsx:97
+#: src/features/agent-sessions/AgentSessionsTool.tsx:113
 #: src/features/agent-sessions/SessionDetail.tsx:256
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:130
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:62
