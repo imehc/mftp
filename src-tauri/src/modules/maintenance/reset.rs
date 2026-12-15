@@ -89,6 +89,11 @@ pub(super) async fn run_owned(
                         run_blocking(move || storage.clear_poetry_database()).await?
                     }
                     AppDataResetStep::Credentials => {
+                        #[cfg(target_os = "macos")]
+                        {
+                            let sessions = state.agent_sessions.clone();
+                            run_blocking(move || sessions.clear_cache()).await?;
+                        }
                         state
                             .ai_configuration
                             .cleanup_after_reset(maintenance.clone())

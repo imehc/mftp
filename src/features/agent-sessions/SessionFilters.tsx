@@ -29,7 +29,10 @@ type Controller = ReturnType<typeof useAgentSessions>;
 
 export function SessionFilters({ controller: c }: { controller: Controller }) {
   const { t } = useLingui();
-  const agents = availableSessionAgents(c.sources.data?.sources ?? []);
+  const agents = availableSessionAgents(
+    c.snapshot?.sources ?? [],
+    c.snapshot?.complete === false,
+  );
   const label = t({
     message: "筛选会话",
     comment: "搜索工具栏图标，打开 agent、日期与归档状态筛选面板",

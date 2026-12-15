@@ -18,6 +18,7 @@ import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { SplitWorkbench } from "~/components/workbench";
 import AboutPanel from "~/features/about/AboutPanel";
+import AgentCacheSetting from "~/features/agent-sessions/AgentCacheSetting";
 import AiConfigurationSettings from "~/features/ai-configuration/AiConfigurationSettings";
 import AiWorkspaceMenu from "~/features/ai-configuration/AiWorkspaceMenu";
 import BackupPage from "~/features/export/BackupPage";
@@ -328,6 +329,7 @@ export default function SettingsPage({
                 <SettingsGroup title={t`传输与缓存`}>
                   <TransferSetting />
                   <MusicCacheSetting />
+                  <AgentCacheSetting />
                 </SettingsGroup>
               </div>
             </AppPageContent>

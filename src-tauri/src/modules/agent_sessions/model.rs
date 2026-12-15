@@ -65,6 +65,7 @@ pub struct AgentSessionScanProgress {
     pub agent: SessionAgent,
     pub processed: u32,
     pub total: Option<u32>,
+    pub preview: Option<AgentSessionsSnapshot>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]

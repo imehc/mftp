@@ -405,6 +405,7 @@ macro_rules! agent_sessions_module {
         $next! { $($modules)*
             "agent_sessions" => {
                 commands: [crate::modules::agent_sessions::commands::agent_sessions_snapshot,
+                    crate::modules::agent_sessions::commands::agent_sessions_clear_cache,
                     crate::modules::agent_sessions::commands::agent_sessions_query,
                     crate::modules::agent_sessions::commands::agent_session_detail,
                     crate::modules::agent_sessions::commands::agent_sessions_cancel,

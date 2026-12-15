@@ -1,8 +1,8 @@
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
 import { MessagesSquare } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import type { AgentSessionPage, AgentSessionSummary } from "~/bindings";
 import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
@@ -17,6 +17,7 @@ import { AgentIcon, agentName } from "./agents";
 const emptyItems: AgentSessionSummary[] = [];
 
 interface Props {
+  updating?: boolean;
   page: AgentSessionPage | null;
   selected: string | null;
   busy: boolean;
@@ -30,6 +31,7 @@ interface Props {
 
 export function SessionResults({
   page,
+  updating,
   selected,
   busy,
   filtered,
@@ -53,6 +55,32 @@ export function SessionResults({
   useEffect(() => {
     virtualizer.measure();
   }, [size, items, virtualizer]);
+  // 按首个可见会话恢复位置，避免后台完成重排时跳到另一行。
+  const anchor = useRef<{
+    key: string;
+    inset: number;
+    generation: string;
+  } | null>(null);
+  const generation = page?.generation;
+  useLayoutEffect(() => {
+    const previous = anchor.current;
+    if (!previous || previous.generation === generation) return;
+    const index = items.findIndex((item) => item.key === previous.key);
+    if (index < 0) return;
+    anchor.current = null;
+    virtualizer.scrollToIndex(index, { align: "start" });
+    virtualizer.scrollBy(previous.inset);
+  }, [generation, items, virtualizer]);
+
+  function rememberPosition() {
+    const top = scroll.current?.scrollTop ?? 0;
+    const first = virtualizer.getVirtualItems().find((row) => row.end > top);
+    anchor.current =
+      first && generation && top > 0
+        ? { key: items[first.index].key, inset: top - first.start, generation }
+        : null;
+  }
+
   const date = new Intl.DateTimeFormat(i18n.locale, {
     month: "short",
     day: "numeric",
@@ -67,18 +95,17 @@ export function SessionResults({
           <Trans comment="会话检索结果列表标题">会话</Trans>
         </h2>
         <span className="app-description tabular-nums" role="status">
-          {busy ? (
+          {updating ? (
+            <Trans>正在更新…</Trans>
+          ) : busy ? (
             <Spinner className="size-3.5" />
-          ) : (
-            page && (
-              <Plural value={page.total} one="# 个结果" other="# 个结果" />
-            )
-          )}
+          ) : null}
         </span>
       </div>
 
       <div
         ref={scroll}
+        onScroll={rememberPosition}
         className="app-scroll-safe-end relative min-h-0 flex-1 overflow-auto overscroll-y-contain"
       >
         {items.length ? (
@@ -162,11 +189,11 @@ export function SessionResults({
           </div>
         ) : (
           <StateView
-            kind={busy ? "loading" : "empty"}
+            kind={busy || updating ? "loading" : "empty"}
             className="min-h-64"
             icon={<MessagesSquare className="size-4" />}
             title={
-              busy ? (
+              busy || updating ? (
                 <Trans>正在检索会话</Trans>
               ) : filtered ? (
                 <Trans>没有匹配的会话</Trans>
@@ -175,7 +202,7 @@ export function SessionResults({
               )
             }
             action={
-              filtered && !busy ? (
+              filtered && !busy && !updating ? (
                 <Button variant="soft" size="sm" onClick={onClear}>
                   <Trans>清除筛选</Trans>
                 </Button>

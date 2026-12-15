@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import AgentCacheSetting from "~/features/agent-sessions/AgentCacheSetting";
 import { McpSettingsEntry } from "~/features/mcp/integration";
 import {
   DesktopAutostartSettings,
@@ -63,6 +64,7 @@ export default function SettingsOverview({ onAi }: { onAi: () => void }) {
         />
         <TransferSetting />
         <MusicCacheSetting />
+        <AgentCacheSetting />
         <DesktopAutostartSettings />
       </SettingsGroup>
       <SettingsGroup title={t`应用`}>

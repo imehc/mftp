@@ -24,7 +24,7 @@ export function useAgentSessions() {
     null,
   );
   const sources = useQuery(agentSourcesQuery(setProgress));
-  const [agent, setAgent] = useState<SessionAgent | "all">("all");
+  const [requestedAgent, setAgent] = useState<SessionAgent | "all">("all");
   const [archive, setArchive] = useState<"all" | "active" | "archived">("all");
   const [sort, setSort] = useState<"updated" | "size">("updated");
   const [minBytes, setMinBytes] = useState<number | null>(null);
@@ -40,6 +40,7 @@ export function useAgentSessions() {
   const [position, setPosition] = useState({ filter: "", offset: 0 });
   const [outcome, setOutcome] = useState<{
     identity: string;
+    criteria: string;
     filter: string;
     page: AgentSessionPage | null;
     error: ReturnType<typeof toIpcError> | null;
@@ -56,10 +57,20 @@ export function useAgentSessions() {
   const refreshRequest = useRef<string | null>(null);
   const mounted = useRef(true);
   const bounds = sessionDateBounds(range, from, to, new Date(), month);
-  const generation = sources.data?.generation ?? "";
-  const storage = useQuery(agentStorageQuery(generation));
-  const filterIdentity = JSON.stringify([
-    generation,
+  const snapshot =
+    sources.data ?? (sources.isPending ? progress?.preview : null);
+  const updating = !!snapshot && !sources.data;
+  const generation = snapshot?.generation ?? "";
+  // 扫描期间可提前选中来源，完成后移除确认为空的分类。
+  const agent =
+    requestedAgent !== "all" &&
+    snapshot?.complete &&
+    !snapshot.sources.some(
+      (source) => source.agent === requestedAgent && source.count > 0,
+    )
+      ? "all"
+      : requestedAgent;
+  const criteria = JSON.stringify([
     agent,
     archive,
     sort,
@@ -69,12 +80,18 @@ export function useAgentSessions() {
     bounds.to,
     bounds.valid,
   ]);
+  const filterIdentity = JSON.stringify([generation, criteria]);
   const offset = position.filter === filterIdentity ? position.offset : 0;
-  const selected =
-    selection?.filter === filterIdentity ? selection.session : null;
   const identity = JSON.stringify([filterIdentity, offset, retry]);
   const current = outcome?.identity === identity ? outcome : null;
-  const page = outcome?.filter === filterIdentity ? outcome.page : null;
+  const page = outcome?.criteria === criteria ? outcome.page : null;
+  const chosen = selection?.filter === criteria ? selection.session : null;
+  const selected = chosen
+    ? (page?.items.find((item) => item.key === chosen.key) ?? chosen)
+    : null;
+  const storage = useQuery(
+    agentStorageQuery(generation, !updating && page?.generation === generation),
+  );
   const error = current?.error ?? null;
   const busy = !!generation && bounds.valid && !current;
 
@@ -83,7 +100,7 @@ export function useAgentSessions() {
   }
 
   function setSelected(session: AgentSessionSummary | null) {
-    setSelection({ filter: filterIdentity, session });
+    setSelection({ filter: criteria, session });
   }
 
   useEffect(() => {
@@ -120,6 +137,7 @@ export function useAgentSessions() {
                 : null;
             return {
               identity,
+              criteria,
               filter: filterIdentity,
               page: earlier
                 ? {
@@ -151,6 +169,7 @@ export function useAgentSessions() {
         if (active)
           setOutcome((previous) => ({
             identity,
+            criteria,
             filter: filterIdentity,
             page: previous?.filter === filterIdentity ? previous.page : null,
             error: toIpcError(failure),
@@ -172,6 +191,7 @@ export function useAgentSessions() {
     bounds.valid,
     offset,
     identity,
+    criteria,
     filterIdentity,
   ]);
 
@@ -194,6 +214,7 @@ export function useAgentSessions() {
     try {
       const snapshot = await agentSessionsSnapshot(true, requestId);
       if (mounted.current && currentScope()) {
+        setSelected(null);
         setAgent((selected) =>
           selected === "all" ||
           snapshot.sources.some(
@@ -225,7 +246,10 @@ export function useAgentSessions() {
 
   return {
     sources,
-    progress,
+    snapshot,
+    updating,
+    criteria,
+    progress: sources.isPending ? progress : null,
     storage,
     agent,
     setAgent,

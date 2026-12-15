@@ -22,6 +22,18 @@ macro_rules! mac_source {
 
 #[tauri::command]
 #[specta::specta]
+pub async fn agent_sessions_clear_cache(state: State<'_, AppServices>) -> AppResult<()> {
+    mac_source!((state), {
+        let service = state.agent_sessions.clone();
+        state
+            .executor
+            .blocking_unlogged(move || service.clear_cache())
+            .await
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn agent_sessions_storage(
     state: State<'_, AppServices>,
     generation: String,

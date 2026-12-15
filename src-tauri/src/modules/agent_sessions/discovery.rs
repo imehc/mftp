@@ -164,6 +164,7 @@ pub(super) fn cc_switch_roots(
 pub(super) fn discover(
     home: &Path,
     reader: &mut Reader,
+    cache: &mut super::cache::ScanCache,
     cancel: &AtomicBool,
     scan: &mut super::scan::Scan<'_>,
 ) -> AppResult<Discovery> {
@@ -219,6 +220,7 @@ pub(super) fn discover(
             &root,
             archived,
             reader,
+            cache,
             cancel,
             &mut result,
             &started,
@@ -241,6 +243,7 @@ fn discover_root(
     root: &Path,
     archived: bool,
     reader: &mut Reader,
+    cache: &mut super::cache::ScanCache,
     cancel: &AtomicBool,
     result: &mut Discovery,
     started: &Instant,
@@ -248,8 +251,18 @@ fn discover_root(
 ) -> AppResult<()> {
     let canonical_root = root.canonicalize()?;
     if matches!(agent, SessionAgent::Opencode | SessionAgent::Qoder) {
-        let snapshot = reader.snapshot(&canonical_root, cancel)?;
-        for id in database::sessions(snapshot.connection(), agent, cancel)? {
+        let digest = Sha256::digest(canonical_root.as_os_str().as_encoded_bytes());
+        let key = format!("catalog:{}:{}", agent.slug(), super::revision::hex(&digest));
+        let revision = super::sqlite_snapshot::fingerprint(&canonical_root)?.0;
+        let ids = if let Some(ids) = cache.sessions(&key, &revision) {
+            ids
+        } else {
+            let snapshot = reader.snapshot(&canonical_root, cancel)?;
+            let ids = database::sessions(snapshot.connection(), agent, cancel)?;
+            cache.save_sessions(&key, snapshot.revision(), &ids);
+            ids
+        };
+        for id in ids {
             check_budget(cancel, started, result.candidates.len())?;
             result.candidates.push(Candidate {
                 agent,

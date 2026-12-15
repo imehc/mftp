@@ -213,6 +213,7 @@ macos,windows selection_action
 macos,windows selection_status
 macos,windows selection_current
 macos agent_sessions_snapshot
+macos agent_sessions_clear_cache
 macos agent_sessions_query
 macos agent_session_detail
 macos agent_sessions_cancel

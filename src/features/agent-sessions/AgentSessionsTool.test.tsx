@@ -150,15 +150,32 @@ describe("Agent 会话原页面布局", () => {
       false,
       vi.mocked(listenAgentSessionScan).mock.lastCall?.[0],
     ]);
-    report({ agent: "gemini", processed: 0, total: null });
+    report({ agent: "gemini", preview: null, processed: 0, total: null });
     await act(async () => vi.advanceTimersByTimeAsync(200));
     expect(element.textContent).toContain("正在查找 Gemini CLI 会话");
     expect(element.textContent).not.toContain("已处理");
-    report({ agent: "antigravity", processed: 2, total: 18 });
-    report({ agent: "antigravity", processed: 8, total: 18 });
+    report({ agent: "antigravity", preview: null, processed: 2, total: 18 });
+    report({ agent: "antigravity", preview: null, processed: 8, total: 18 });
     await act(async () => vi.advanceTimersByTimeAsync(200));
     expect(element.textContent).toContain(
       "正在读取 Antigravity CLI · 已处理 8 / 18 条",
+    );
+    await act(async () => {
+      report({
+        agent: "codex",
+        processed: 12,
+        total: 18,
+        preview: { ...snapshot, generation: "partial", complete: false },
+      });
+    });
+    expect(element.textContent).toContain("正在更新");
+    expect(ipc.agentSessionsQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ generation: "partial" }),
+      expect.any(String),
+    );
+    expect(ipc.agentSessionsStorage).not.toHaveBeenCalledWith(
+      "partial",
+      expect.any(String),
     );
     await act(async () => {
       finish(snapshot);
@@ -187,6 +204,7 @@ describe("Agent 会话原页面布局", () => {
     await result;
     vi.mocked(listenAgentSessionScan).mock.lastCall?.[1]({
       agent: "codex",
+      preview: null,
       processed: 1,
       total: 2,
     });

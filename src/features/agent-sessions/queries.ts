@@ -21,12 +21,13 @@ export const agentSourcesQuery = (
       let pending: AgentSessionScanProgress | null = null;
       let closed = false;
 
-      function close() {
+      function close(completed = false) {
         if (closed) return;
         closed = true;
         clearTimeout(timer);
         unlisten?.();
-        report?.(null);
+        // 查询完成通知可能晚于 finally，避免在两次渲染间卸载已显示的列表。
+        if (!completed || !pending?.preview) report?.(null);
       }
 
       function cancel() {
@@ -40,7 +41,14 @@ export const agentSourcesQuery = (
         if (report) {
           unlisten = await listenAgentSessionScan(requestId, (progress) => {
             if (closed) return;
+            // 首批立即发布，并保留到最终快照返回。
+            if (pending?.preview) return;
             pending = progress;
+            if (progress.preview) {
+              clearTimeout(timer);
+              report(progress);
+              return;
+            }
             if (timer !== undefined) return;
             timer = setTimeout(() => {
               timer = undefined;
@@ -52,7 +60,9 @@ export const agentSourcesQuery = (
             signal.throwIfAborted();
           }
         }
-        return await agentSessionsSnapshot(false, requestId);
+        const result = await agentSessionsSnapshot(false, requestId);
+        close(true);
+        return result;
       } finally {
         signal.removeEventListener("abort", cancel);
         close();

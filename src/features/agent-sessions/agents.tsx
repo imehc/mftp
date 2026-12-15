@@ -27,9 +27,16 @@ export const sessionAgents = [
   { id: "antigravity", label: "Antigravity CLI", icon: antigravityIcon },
 ] as const;
 
-export function availableSessionAgents(sources: SessionSource[]) {
+export function availableSessionAgents(
+  sources: SessionSource[],
+  updating = false,
+) {
   return sessionAgents.filter((agent) =>
-    sources.some((source) => source.agent === agent.id && source.count > 0),
+    sources.some(
+      (source) =>
+        source.agent === agent.id &&
+        (source.count > 0 || (updating && source.available)),
+    ),
   );
 }
 

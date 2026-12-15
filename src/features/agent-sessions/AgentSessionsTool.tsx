@@ -25,7 +25,7 @@ export default function AgentSessionsTool() {
     c.storage.data?.items.map((item) => [item.key, item.bytes]) ?? [],
   );
   const failure = c.refreshError ?? c.sources.error ?? c.error;
-  const issues = [...(c.sources.data?.issues ?? []), ...(c.page?.issues ?? [])];
+  const issues = [...(c.snapshot?.issues ?? []), ...(c.page?.issues ?? [])];
   const progress = c.progress;
   const source = progress ? agentName(progress.agent) : "";
   const processed = progress?.processed;
@@ -167,7 +167,7 @@ export default function AgentSessionsTool() {
         </div>
       ) : null}
 
-      {c.sources.isPending ? (
+      {c.sources.isPending && !c.snapshot ? (
         <StateView
           kind="loading"
           className="min-h-64 flex-1"
@@ -187,10 +187,10 @@ export default function AgentSessionsTool() {
           }
         />
       ) : (
-        c.sources.data && (
+        c.snapshot && (
           <div className="border-border bg-background grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-xl border @[44rem]/session:grid-cols-[20rem_minmax(0,1fr)] @[56rem]/session:grid-cols-[15rem_20rem_minmax(0,1fr)]">
             <SessionSources
-              snapshot={c.sources.data}
+              snapshot={c.snapshot}
               selected={c.agent}
               onSelect={c.setAgent}
               storage={c.storage.data?.sources}
@@ -203,7 +203,8 @@ export default function AgentSessionsTool() {
                 )}
               >
                 <SessionResults
-                  key={c.filterIdentity}
+                  key={c.criteria}
+                  updating={c.updating}
                   page={c.page}
                   selected={c.selected?.key ?? null}
                   busy={c.busy}
@@ -217,9 +218,9 @@ export default function AgentSessionsTool() {
               </div>
               {c.selected ? (
                 <SessionDetail
-                  key={`${c.sources.data.generation}:${c.selected.key}`}
+                  key={`${c.snapshot.generation}:${c.selected.key}`}
                   session={c.selected}
-                  generation={c.sources.data.generation}
+                  generation={c.snapshot.generation}
                   search={c.search}
                   onlyChat={onlyChat}
                   expanded={expanded}

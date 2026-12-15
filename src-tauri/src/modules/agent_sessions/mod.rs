@@ -4,6 +4,8 @@ mod antigravity;
 #[cfg(target_os = "macos")]
 mod antigravity_steps;
 #[cfg(target_os = "macos")]
+mod cache;
+#[cfg(target_os = "macos")]
 mod codebuddy;
 pub(crate) mod commands;
 #[cfg(target_os = "macos")]
@@ -35,6 +37,8 @@ mod reader;
 mod revision;
 #[cfg(target_os = "macos")]
 mod scan;
+#[cfg(target_os = "macos")]
+mod indexing;
 #[cfg(target_os = "macos")]
 mod service;
 #[cfg(target_os = "macos")]
@@ -77,3 +81,5 @@ mod input_tests;
 mod sqlite_snapshot_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod vscode_tests;
+#[cfg(all(test, target_os = "macos"))]
+mod index_tests;

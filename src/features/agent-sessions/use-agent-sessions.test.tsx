@@ -61,7 +61,9 @@ beforeEach(async () => {
     items: [],
     complete: true,
   });
-  vi.mocked(ipc.agentSessionsQuery).mockResolvedValue(empty);
+  vi.mocked(ipc.agentSessionsQuery).mockImplementation(
+    async ({ generation }) => ({ ...empty, generation }),
+  );
   vi.mocked(ipc.agentSessionsCancel).mockResolvedValue();
   element = document.createElement("div");
   document.body.append(element);

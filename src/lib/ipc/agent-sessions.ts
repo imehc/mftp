@@ -1,6 +1,8 @@
 import { type AgentSessionQuery, commands } from "~/bindings";
 import { unwrapCommand } from "~/lib/ipc-result";
 
+export const agentSessionsClearCache = () =>
+  unwrapCommand(commands.agentSessionsClearCache());
 export const agentSessionsSnapshot = (refresh: boolean, requestId: string) =>
   unwrapCommand(commands.agentSessionsSnapshot(refresh, requestId));
 export const agentSessionsQuery = (

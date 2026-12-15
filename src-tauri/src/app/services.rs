@@ -82,9 +82,10 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
     #[cfg(target_os = "macos")]
     let agent_sessions = lifecycle.install(
         "agent_sessions",
-        Arc::new(crate::modules::agent_sessions::AgentSessionService::new(
-            app.path().home_dir()?,
-        )),
+        Arc::new(
+            crate::modules::agent_sessions::AgentSessionService::new(app.path().home_dir()?)
+                .with_cache(app.path().app_cache_dir().ok(), storage.secrets().clone()),
+        ),
         crate::modules::agent_sessions::AgentSessionService::shutdown,
         crate::modules::agent_sessions::AgentSessionService::is_busy,
     );

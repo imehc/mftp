@@ -9,7 +9,11 @@ const BATCH_PER_AGENT: usize = 16;
 // Share the global deadline across sources without switching on every file.
 // Multiple roots of the same agent share a quota. Presentation order is set
 // independently, after indexing.
-pub(super) fn index_order(candidates: Vec<Candidate>) -> impl Iterator<Item = Candidate> {
+pub(super) fn index_order(mut candidates: Vec<Candidate>) -> impl Iterator<Item = Candidate> {
+    // File time is a scheduling hint only. The final index uses transcript time.
+    candidates.sort_by_cached_key(|candidate| {
+        std::cmp::Reverse(candidate.path.metadata().and_then(|m| m.modified()).ok())
+    });
     let mut counts = HashMap::new();
     let mut rounds = Vec::new();
     for candidate in candidates {
@@ -62,6 +66,22 @@ impl<'a> Scan<'a> {
             agent,
             processed,
             total,
+            preview: None,
+        });
+    }
+
+    pub fn preview(
+        &mut self,
+        snapshot: super::model::AgentSessionsSnapshot,
+        agent: SessionAgent,
+        processed: u32,
+        total: u32,
+    ) {
+        (self.send)(AgentSessionScanProgress {
+            agent,
+            processed,
+            total: Some(total),
+            preview: Some(snapshot),
         });
     }
 }

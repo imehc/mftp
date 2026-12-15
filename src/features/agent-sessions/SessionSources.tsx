@@ -28,7 +28,7 @@ export function SessionSources({
   storage?: AgentSessionStorageSource[];
 }) {
   const { t } = useLingui();
-  const agents = availableSessionAgents(snapshot.sources);
+  const agents = availableSessionAgents(snapshot.sources, !snapshot.complete);
   const totalBytes =
     snapshot.complete &&
     storage?.every((source) => source.complete) &&
@@ -68,24 +68,26 @@ export function SessionSources({
           <span className="min-w-0 flex-1">
             <Trans comment="显示所有 agent 的会话">全部会话</Trans>
           </span>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="ml-auto flex shrink-0">
-                <span
-                  className="bg-muted/80 text-muted-foreground shrink-0 rounded-full px-1.5 py-0.25 font-mono text-[11px] tabular-nums"
-                  role="img"
-                  aria-label={t({
-                    message: `会话数量：${count}；会话存储占用：${storageSize}`,
-                    comment:
-                      "来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位",
-                  })}
-                >
-                  {snapshot.total}
+          {snapshot.complete && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="ml-auto flex shrink-0">
+                  <span
+                    className="bg-muted/80 text-muted-foreground shrink-0 rounded-full px-1.5 py-0.25 font-mono text-[11px] tabular-nums"
+                    role="img"
+                    aria-label={t({
+                      message: `会话数量：${count}；会话存储占用：${storageSize}`,
+                      comment:
+                        "来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位",
+                    })}
+                  >
+                    {snapshot.total}
+                  </span>
                 </span>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{storageSize}</TooltipContent>
-          </Tooltip>
+              </TooltipTrigger>
+              <TooltipContent>{storageSize}</TooltipContent>
+            </Tooltip>
+          )}
         </button>
 
         {agents.map((agent) => {
@@ -116,24 +118,26 @@ export function SessionSources({
               >
                 {agent.label}
               </span>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="ml-auto flex shrink-0">
-                    <span
-                      className="bg-muted/80 text-muted-foreground shrink-0 rounded-full px-1.5 py-0.25 font-mono text-[11px] tabular-nums"
-                      role="img"
-                      aria-label={t({
-                        message: `会话数量：${count}；会话存储占用：${storageSize}`,
-                        comment:
-                          "来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位",
-                      })}
-                    >
-                      {count}
+              {snapshot.complete && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="ml-auto flex shrink-0">
+                      <span
+                        className="bg-muted/80 text-muted-foreground shrink-0 rounded-full px-1.5 py-0.25 font-mono text-[11px] tabular-nums"
+                        role="img"
+                        aria-label={t({
+                          message: `会话数量：${count}；会话存储占用：${storageSize}`,
+                          comment:
+                            "来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位",
+                        })}
+                      >
+                        {count}
+                      </span>
                     </span>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent>{storageSize}</TooltipContent>
-              </Tooltip>
+                  </TooltipTrigger>
+                  <TooltipContent>{storageSize}</TooltipContent>
+                </Tooltip>
+              )}
             </button>
           );
         })}

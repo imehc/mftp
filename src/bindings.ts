@@ -335,6 +335,7 @@ export const commands = {
 	waitingForRequestId: string | null,
 } | null, AppError>(__TAURI_INVOKE("selection_current")),
 	agentSessionsSnapshot: (refresh: boolean, requestId: string) => typedError<AgentSessionsSnapshot, AppError>(__TAURI_INVOKE("agent_sessions_snapshot", { refresh, requestId })),
+	agentSessionsClearCache: () => typedError<null, AppError>(__TAURI_INVOKE("agent_sessions_clear_cache")),
 	agentSessionsQuery: (input: AgentSessionQuery, requestId: string) => typedError<AgentSessionPage, AppError>(__TAURI_INVOKE("agent_sessions_query", { input, requestId })),
 	agentSessionDetail: (generation: string, key: string, offset: number, limit: number, requestId: string) => typedError<AgentSessionDetail, AppError>(__TAURI_INVOKE("agent_session_detail", { generation, key, offset, limit, requestId })),
 	agentSessionsCancel: (requestId: string) => __TAURI_INVOKE<void>("agent_sessions_cancel", { requestId }),
@@ -415,6 +416,7 @@ export type AgentSessionScanProgress = {
 	agent: SessionAgent,
 	processed: number,
 	total: number | null,
+	preview: AgentSessionsSnapshot | null,
 };
 
 export type AgentSessionStorage = {

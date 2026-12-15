@@ -26,11 +26,6 @@ msgstr "[00:12.00] 粘贴或导入歌词内容…"
 msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# 个字符} other {# 个字符}}"
 
-#. placeholder {0}: page.total
-#: src/features/agent-sessions/SessionResults.tsx:74
-msgid "{0, plural, one {# 个结果} other {# 个结果}}"
-msgstr "{0, plural, one {# 个结果} other {# 个结果}}"
-
 #. placeholder {0}: session.messageCount
 #: src/features/agent-sessions/SessionDetail.tsx:242
 msgid "{0, plural, one {# 条对话} other {# 条对话}}"
@@ -633,6 +628,14 @@ msgstr "9 号球已复位"
 msgid "Agent 会话"
 msgstr "Agent 会话"
 
+#: src/features/agent-sessions/AgentCacheSetting.tsx:56
+msgid "Agent 会话缓存"
+msgstr "Agent 会话缓存"
+
+#: src/features/agent-sessions/AgentCacheSetting.tsx:43
+msgid "Agent 会话缓存已清理"
+msgstr "Agent 会话缓存已清理"
+
 #: src/features/agent-sessions/SessionFilters.tsx:89
 msgid "Agent 分类"
 msgstr "Agent 分类"
@@ -666,9 +669,9 @@ msgstr "AI 数据库版本高于当前应用版本，请升级应用"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/logs/log-labels.ts:130
 #: src/features/logs/use-activity-logs.ts:35
-#: src/features/settings/SettingsOverview.tsx:34
-#: src/features/settings/SettingsPage.tsx:83
-#: src/features/settings/SettingsPage.tsx:127
+#: src/features/settings/SettingsOverview.tsx:35
+#: src/features/settings/SettingsPage.tsx:84
+#: src/features/settings/SettingsPage.tsx:128
 msgid "AI 服务"
 msgstr "AI 服务"
 
@@ -1618,6 +1621,10 @@ msgstr "仅显示前 {VISIBLE_ITEMS} 项，执行仍处理全部"
 msgid "仅显示开头部分"
 msgstr "仅显示开头部分"
 
+#: src/features/agent-sessions/AgentCacheSetting.tsx:86
+msgid "仅清除本地索引与摘要，保留所有原始会话。下次打开时会重新建立索引。"
+msgstr "仅清除本地索引与摘要，保留所有原始会话。下次打开时会重新建立索引。"
+
 #. 台球更多菜单开关：桌上拖动只瞄准，松手不击球；力度条仍可击球
 #: src/features/games/billiards/BilliardsAimOnlyControl.tsx:16
 msgid "仅瞄准"
@@ -1692,7 +1699,7 @@ msgid "会删除备份涉及模块中的现有记录，再写入新数据。"
 msgstr "会删除备份涉及模块中的现有记录，再写入新数据。"
 
 #. 会话检索结果列表标题
-#: src/features/agent-sessions/SessionResults.tsx:67
+#: src/features/agent-sessions/SessionResults.tsx:69
 msgid "会话"
 msgstr "会话"
 
@@ -1711,8 +1718,8 @@ msgstr "会话存储占用尚未计量"
 
 #. 来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位
 #. 来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位
-#: src/features/agent-sessions/SessionSources.tsx:77
-#: src/features/agent-sessions/SessionSources.tsx:125
+#: src/features/agent-sessions/SessionSources.tsx:78
+#: src/features/agent-sessions/SessionSources.tsx:128
 msgid "会话数量：{count}；会话存储占用：{storageSize}"
 msgstr "会话数量：{count}；会话存储占用：{storageSize}"
 
@@ -1738,7 +1745,7 @@ msgstr "会话读取已取消"
 msgid "传输"
 msgstr "传输"
 
-#: src/features/settings/SettingsPage.tsx:328
+#: src/features/settings/SettingsPage.tsx:329
 msgid "传输与缓存"
 msgstr "传输与缓存"
 
@@ -2032,7 +2039,7 @@ msgstr "修改歌名与歌手后会自动匹配封面，也可上传本地图片
 msgid "倒计时暂停"
 msgstr "倒计时暂停"
 
-#: src/features/settings/SettingsPage.tsx:108
+#: src/features/settings/SettingsPage.tsx:109
 msgid "偏好"
 msgstr "偏好"
 
@@ -2327,8 +2334,8 @@ msgstr "共享目录不存在或无法访问，请检查共享设置"
 msgid "关于"
 msgstr "关于"
 
-#: src/features/settings/SettingsPage.tsx:88
-#: src/features/settings/SettingsPage.tsx:156
+#: src/features/settings/SettingsPage.tsx:89
+#: src/features/settings/SettingsPage.tsx:157
 msgid "关于与存储"
 msgstr "关于与存储"
 
@@ -2336,7 +2343,7 @@ msgstr "关于与存储"
 msgid "关于与存储明细"
 msgstr "关于与存储明细"
 
-#: src/features/settings/SettingsOverview.tsx:81
+#: src/features/settings/SettingsOverview.tsx:83
 msgid "关于与本地数据"
 msgstr "关于与本地数据"
 
@@ -2797,7 +2804,6 @@ msgstr "创建目录中"
 #: src/features/transfers/TransferStatusIcon.tsx:22
 #: src/features/translation/TranslationHistory.tsx:330
 #: src/features/translation/TranslationHistory.tsx:514
-#: src/features/vault/VaultInspector.tsx:150
 #: src/features/vault/VaultInspector.tsx:151
 #: src/features/vault/VaultTool.tsx:312
 msgid "删除"
@@ -3090,13 +3096,13 @@ msgstr "剩余 {taskEtaValue}"
 msgid "力度"
 msgstr "力度"
 
-#: src/features/settings/SettingsOverview.tsx:31
+#: src/features/settings/SettingsOverview.tsx:32
 msgid "功能"
 msgstr "功能"
 
-#: src/features/settings/SettingsOverview.tsx:40
-#: src/features/settings/SettingsPage.tsx:86
-#: src/features/settings/SettingsPage.tsx:117
+#: src/features/settings/SettingsOverview.tsx:41
+#: src/features/settings/SettingsPage.tsx:87
+#: src/features/settings/SettingsPage.tsx:118
 msgid "功能入口"
 msgstr "功能入口"
 
@@ -3510,6 +3516,7 @@ msgstr "发送请求"
 #: src/components/ui/prompt-dialog.tsx:120
 #: src/features/about/DataManagementDialogs.tsx:92
 #: src/features/activity/TransferActivityToolbar.tsx:156
+#: src/features/agent-sessions/AgentCacheSetting.tsx:96
 #: src/features/ai-configuration/AiDeleteDialog.tsx:123
 #: src/features/ai-configuration/AiEditorDialog.tsx:335
 #: src/features/connection-diagnostics/ExecutionLogToolbar.tsx:180
@@ -3971,7 +3978,7 @@ msgstr "后面 B"
 msgid "吞吐"
 msgstr "吞吐"
 
-#: src/features/settings/SettingsPage.tsx:323
+#: src/features/settings/SettingsPage.tsx:324
 msgid "启动与系统"
 msgstr "启动与系统"
 
@@ -4972,8 +4979,8 @@ msgstr "导入"
 msgid "导入 SSH 密钥"
 msgstr "导入 SSH 密钥"
 
-#: src/features/settings/SettingsPage.tsx:87
-#: src/features/settings/SettingsPage.tsx:151
+#: src/features/settings/SettingsPage.tsx:88
+#: src/features/settings/SettingsPage.tsx:152
 msgid "导入与导出"
 msgstr "导入与导出"
 
@@ -5932,7 +5939,7 @@ msgstr "平局"
 msgid "年份"
 msgstr "年份"
 
-#: src/features/settings/SettingsOverview.tsx:68
+#: src/features/settings/SettingsOverview.tsx:70
 msgid "应用"
 msgstr "应用"
 
@@ -7342,11 +7349,11 @@ msgstr "数字华容道棋盘"
 msgid "数据"
 msgstr "数据"
 
-#: src/features/settings/SettingsPage.tsx:147
+#: src/features/settings/SettingsPage.tsx:148
 msgid "数据与系统"
 msgstr "数据与系统"
 
-#: src/features/settings/SettingsOverview.tsx:56
+#: src/features/settings/SettingsOverview.tsx:57
 msgid "数据与运行"
 msgstr "数据与运行"
 
@@ -7355,7 +7362,7 @@ msgid "数据备份与导入导出"
 msgstr "数据备份与导入导出"
 
 #: src/features/export/BackupPage.tsx:56
-#: src/features/settings/SettingsOverview.tsx:59
+#: src/features/settings/SettingsOverview.tsx:60
 msgid "数据导入与导出"
 msgstr "数据导入与导出"
 
@@ -7734,7 +7741,7 @@ msgstr "无法连接音源，请检查网络后重试"
 
 #. 活动中心页签，统一展示历史操作摘要与当前执行详情
 #: src/features/activity/ActivityCenter.tsx:67
-#: src/features/settings/SettingsOverview.tsx:72
+#: src/features/settings/SettingsOverview.tsx:74
 msgid "日志"
 msgstr "日志"
 
@@ -8186,7 +8193,7 @@ msgstr "有效范围 1024 – 65535"
 msgid "有朗诵"
 msgstr "有朗诵"
 
-#: src/features/settings/SettingsPage.tsx:123
+#: src/features/settings/SettingsPage.tsx:124
 msgid "服务与能力"
 msgstr "服务与能力"
 
@@ -8505,12 +8512,12 @@ msgstr "本应用的简化"
 msgid "本机"
 msgstr "本机"
 
-#: src/features/settings/SettingsPage.tsx:139
+#: src/features/settings/SettingsPage.tsx:140
 msgid "本机 MCP"
 msgstr "本机 MCP"
 
-#: src/features/command-palette/CommandPalette.tsx:156
-#: src/features/settings/SettingsPage.tsx:85
+#: src/features/command-palette/CommandPalette.tsx:158
+#: src/features/settings/SettingsPage.tsx:86
 msgid "本机 MCP 服务"
 msgstr "本机 MCP 服务"
 
@@ -8521,6 +8528,10 @@ msgstr "本机 rsync 异常结束（退出码 {exitCode}）"
 #: src/lib/errors/messages.ts:168
 msgid "本机 rsync 版本不受支持，需要 3.1 或更高版本"
 msgstr "本机 rsync 版本不受支持，需要 3.1 或更高版本"
+
+#: src/features/agent-sessions/AgentCacheSetting.tsx:57
+msgid "本机会话索引与摘要"
+msgstr "本机会话索引与摘要"
 
 #: src/features/mcp/McpServiceBar.tsx:75
 msgid "本机服务"
@@ -8669,7 +8680,7 @@ msgstr "查看完整发布说明"
 msgid "查看对局详情"
 msgstr "查看对局详情"
 
-#: src/features/settings/SettingsOverview.tsx:73
+#: src/features/settings/SettingsOverview.tsx:75
 msgid "查看操作和失败原因"
 msgstr "查看操作和失败原因"
 
@@ -9216,6 +9227,10 @@ msgstr "正在播放"
 msgid "正在暂停"
 msgstr "正在暂停"
 
+#: src/features/agent-sessions/SessionResults.tsx:73
+msgid "正在更新…"
+msgstr "正在更新…"
+
 #: src/features/agent-sessions/AgentSessionsTool.tsx:179
 msgid "正在查找 {source} 会话…"
 msgstr "正在查找 {source} 会话…"
@@ -9251,6 +9266,7 @@ msgid "正在检索会话"
 msgstr "正在检索会话"
 
 #: src/features/about/DataManagementDialogs.tsx:102
+#: src/features/agent-sessions/AgentCacheSetting.tsx:106
 #: src/features/settings/MusicCacheSetting.tsx:171
 msgid "正在清理…"
 msgstr "正在清理…"
@@ -9748,9 +9764,14 @@ msgid "清完己方组别后合法打进 8 号球获胜。提前打进 8 号，�
 msgstr "清完己方组别后合法打进 8 号球获胜。提前打进 8 号，或打进 8 号时同时犯规，判负。"
 
 #: src/features/about/AboutPanel.tsx:232
+#: src/features/agent-sessions/AgentCacheSetting.tsx:71
 #: src/features/settings/MusicCacheSetting.tsx:121
 msgid "清理"
 msgstr "清理"
+
+#: src/features/agent-sessions/AgentCacheSetting.tsx:83
+msgid "清理 Agent 会话缓存？"
+msgstr "清理 Agent 会话缓存？"
 
 #. 存储明细行的清理按钮，label 是分类名
 #: src/features/about/AboutPanel.tsx:227
@@ -10547,6 +10568,7 @@ msgid "确认布阵"
 msgstr "确认布阵"
 
 #: src/features/about/DataManagementDialogs.tsx:102
+#: src/features/agent-sessions/AgentCacheSetting.tsx:106
 #: src/features/settings/MusicCacheSetting.tsx:171
 msgid "确认清理"
 msgstr "确认清理"
@@ -11460,14 +11482,14 @@ msgstr "翻棋"
 
 #: src/features/home/entries.tsx:135
 #: src/features/navigation/NavigationRail.desktop.tsx:103
-#: src/features/settings/SettingsOverview.tsx:48
+#: src/features/settings/SettingsOverview.tsx:49
 #: src/features/translation/TranslationTool.tsx:155
 #: src/features/translation/TranslationTool.tsx:320
 msgid "翻译"
 msgstr "翻译"
 
-#: src/features/settings/SettingsPage.tsx:84
-#: src/features/settings/SettingsPage.tsx:132
+#: src/features/settings/SettingsPage.tsx:85
+#: src/features/settings/SettingsPage.tsx:133
 msgid "翻译与划词"
 msgstr "翻译与划词"
 
@@ -11838,7 +11860,6 @@ msgstr "设备"
 msgid "设备名"
 msgstr "设备名"
 
-#: src/features/command-palette/CommandPalette.tsx:186
 #: src/features/command-palette/CommandPalette.tsx:188
 #: src/features/command-palette/CommandPalette.tsx:196
 #: src/features/command-palette/CommandPalette.tsx:204
@@ -11848,11 +11869,11 @@ msgstr "设备名"
 #: src/features/navigation/NavigationItems.tsx:57
 #: src/features/navigation/NavigationRail.desktop.tsx:352
 #: src/features/navigation/NavigationRail.desktop.tsx:376
-#: src/features/settings/SettingsPage.tsx:82
+#: src/features/settings/SettingsPage.tsx:83
 msgid "设置"
 msgstr "设置"
 
-#: src/features/settings/SettingsPage.tsx:253
+#: src/features/settings/SettingsPage.tsx:254
 msgid "设置分类"
 msgstr "设置分类"
 
@@ -12412,7 +12433,7 @@ msgstr "调整母球"
 msgid "调整顺序"
 msgstr "调整顺序"
 
-#: src/features/settings/SettingsOverview.tsx:41
+#: src/features/settings/SettingsOverview.tsx:42
 msgid "调整首页功能的显示顺序"
 msgstr "调整首页功能的显示顺序"
 
@@ -12685,11 +12706,11 @@ msgstr "返回模式选择"
 
 #: src/features/about/AboutPanel.tsx:94
 #: src/features/export/BackupPage.tsx:62
-#: src/features/settings/SettingsPage.tsx:199
+#: src/features/settings/SettingsPage.tsx:200
 msgid "返回设置"
 msgstr "返回设置"
 
-#: src/features/settings/SettingsPage.tsx:172
+#: src/features/settings/SettingsPage.tsx:173
 msgid "返回诗词"
 msgstr "返回诗词"
 
@@ -12824,7 +12845,7 @@ msgstr "连接 AI 服务超时"
 msgid "连接与传输"
 msgstr "连接与传输"
 
-#: src/features/settings/SettingsOverview.tsx:35
+#: src/features/settings/SettingsOverview.tsx:36
 msgid "连接与模型设置"
 msgstr "连接与模型设置"
 
@@ -13183,8 +13204,8 @@ msgstr "选用封面：{candidateTitle}"
 msgid "逐行同步"
 msgstr "逐行同步"
 
-#: src/features/settings/SettingsPage.tsx:82
-#: src/features/settings/SettingsPage.tsx:112
+#: src/features/settings/SettingsPage.tsx:83
+#: src/features/settings/SettingsPage.tsx:113
 msgid "通用与外观"
 msgstr "通用与外观"
 
@@ -13989,3 +14010,5 @@ msgstr "默认目录"
 #: src/features/settings/font-options.ts:14
 msgid "龙藏体"
 msgstr "龙藏体"
+#: src/features/vault/VaultInspector.tsx:150
+#: src/features/command-palette/CommandPalette.tsx:186

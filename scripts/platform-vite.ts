@@ -22,9 +22,12 @@ export function platformAliases(target: string | null) {
     replacements["~/features/translation/selection/integration"] =
       "src/app/platform/without-selection.tsx";
   }
-  if (!supports(target, "agentSessions"))
+  if (!supports(target, "agentSessions")) {
     replacements["~/lib/ipc/agent-sessions"] =
       "src/app/platform/without-agent-sessions.ts";
+    replacements["~/features/agent-sessions/AgentCacheSetting"] =
+      "src/app/platform/without-agent-cache.ts";
+  }
   if (target !== "ios" && target !== "android")
     replacements["~/features/navigation/MobileBackNavigation"] =
       "src/app/platform/without-mobile-navigation.tsx";
