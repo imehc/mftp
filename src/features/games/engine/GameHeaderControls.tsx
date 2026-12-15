@@ -71,22 +71,68 @@ export function ExitMatchConfirmDialog({
   );
 }
 
+export function RestartMatchConfirmDialog({
+  open,
+  onOpenChange,
+  onRestart,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onRestart: () => void;
+}) {
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            <Trans>重新开始对局？</Trans>
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            <Trans>当前对局的进度将会丢失。</Trans>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>
+            <Trans>取消</Trans>
+          </AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={onRestart}>
+            <Trans>重开</Trans>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 export function GameMatchActions({
   matchFinished,
   canRestart,
   onRestart,
   onExit,
+  closeThen,
+  onConfirmAction,
 }: {
   matchFinished: boolean;
   canRestart: boolean;
   onRestart: () => void;
   onExit: () => void;
+  closeThen?: (action: () => void) => void;
+  onConfirmAction?: (action: "restart" | "exit") => void;
 }) {
+  const runOrClose = (action: () => void) => {
+    if (closeThen) closeThen(action);
+    else action();
+  };
+
   return (
     <>
       {canRestart ? (
         matchFinished ? (
-          <RestartButton onClick={onRestart} />
+          <RestartButton onClick={() => runOrClose(onRestart)} />
+        ) : onConfirmAction ? (
+          <RestartButton
+            onClick={() => runOrClose(() => onConfirmAction("restart"))}
+          />
         ) : (
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -114,7 +160,9 @@ export function GameMatchActions({
         )
       ) : null}
       {matchFinished ? (
-        <ExitButton onClick={onExit} />
+        <ExitButton onClick={() => runOrClose(onExit)} />
+      ) : onConfirmAction ? (
+        <ExitButton onClick={() => runOrClose(() => onConfirmAction("exit"))} />
       ) : (
         <AlertDialog>
           <AlertDialogTrigger asChild>

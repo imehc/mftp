@@ -43,6 +43,8 @@ export default function VaultTool() {
     "view" | "edit" | "create"
   >("view");
   const [mobileDetail, setMobileDetail] = useState(false);
+  const [editorDirty, setEditorDirty] = useState(false);
+  const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null);
 
   const hasFilters =
     c.search.trim().length > 0 || c.category !== ALL_CATEGORIES;
@@ -51,6 +53,17 @@ export default function VaultTool() {
     c.filtered.find((item) => item.id === selectedId) ??
     (desktop ? (c.filtered[0] ?? null) : null);
 
+  function guardLeaveEdit(action: () => void) {
+    if (
+      (inspectorMode === "edit" || inspectorMode === "create") &&
+      editorDirty
+    ) {
+      setPendingLeave(() => action);
+      return;
+    }
+    action();
+  }
+
   function clearFilters() {
     c.setSearch("");
     c.setCategory(ALL_CATEGORIES);
@@ -58,15 +71,19 @@ export default function VaultTool() {
   }
 
   function startCreate() {
-    c.setSorting(false);
-    c.edit(null);
-    setInspectorMode("create");
-    setMobileDetail(true);
+    guardLeaveEdit(() => {
+      c.setSorting(false);
+      c.edit(null);
+      setEditorDirty(false);
+      setInspectorMode("create");
+      setMobileDetail(true);
+    });
   }
 
   function startEdit(entry: VaultEntry) {
     setSelectedId(entry.id);
     c.edit(entry);
+    setEditorDirty(false);
     setInspectorMode("edit");
     setMobileDetail(true);
   }
@@ -75,6 +92,7 @@ export default function VaultTool() {
     const saved = await c.submit(input);
     if (saved) {
       setSelectedId(saved.id);
+      setEditorDirty(false);
       setInspectorMode("view");
     }
   }
@@ -207,9 +225,12 @@ export default function VaultTool() {
                 selectedId={activeEntry?.id ?? null}
                 sortable={c.canSort}
                 onSelect={(id) => {
-                  setSelectedId(id);
-                  setInspectorMode("view");
-                  setMobileDetail(true);
+                  guardLeaveEdit(() => {
+                    setSelectedId(id);
+                    setEditorDirty(false);
+                    setInspectorMode("view");
+                    setMobileDetail(true);
+                  });
                 }}
                 onReorder={c.reorder}
               />
@@ -254,7 +275,9 @@ export default function VaultTool() {
             }}
             onStartCreate={startCreate}
             onStartEdit={startEdit}
+            onDirtyChange={setEditorDirty}
             onCancelEdit={() => {
+              setEditorDirty(false);
               setInspectorMode("view");
               if (!desktop && !activeEntry) setMobileDetail(false);
             }}
@@ -290,6 +313,40 @@ export default function VaultTool() {
               }}
             >
               <Trans>删除</Trans>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={pendingLeave !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingLeave(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              <Trans>放弃未保存的修改？</Trans>
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              <Trans>当前表单内容尚未保存，离开后将丢失。</Trans>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Trans>继续编辑</Trans>
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                const action = pendingLeave;
+                setPendingLeave(null);
+                setEditorDirty(false);
+                action?.();
+              }}
+            >
+              <Trans>放弃</Trans>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

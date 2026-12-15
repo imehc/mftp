@@ -11,7 +11,11 @@ import {
 import { Separator } from "~/components/ui/separator";
 
 import { GameMenuActionsSlot } from "./GameHeaderActions";
-import { GameMatchActions } from "./GameHeaderControls";
+import {
+  ExitMatchConfirmDialog,
+  GameMatchActions,
+  RestartMatchConfirmDialog,
+} from "./GameHeaderControls";
 import { GameVolumeControl } from "./GameVolumeControl";
 
 /** 棋类、台球与谜题共用操作弹层：顶部行内音量条 + 清晰分层动作区。 */
@@ -20,7 +24,10 @@ export function GameActionsMenu({
   onOpenChange,
   showMatchActions = true,
   ...props
-}: ComponentProps<typeof GameMatchActions> & {
+}: Omit<
+  ComponentProps<typeof GameMatchActions>,
+  "closeThen" | "onConfirmAction"
+> & {
   extraActions?: (closeThen: (action: () => void) => void) => ReactNode;
   onOpenChange?(open: boolean): void;
   /** 单人谜题复用菜单、音量和焦点交接，由自身提供重置等动作。 */
@@ -29,6 +36,9 @@ export function GameActionsMenu({
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+  const [confirmAction, setConfirmAction] = useState<"restart" | "exit" | null>(
+    null,
+  );
 
   const changeOpen = (next: boolean) => {
     setOpen(next);
@@ -43,45 +53,75 @@ export function GameActionsMenu({
   const extra = extraActions?.(closeThen);
 
   return (
-    <Popover open={open} onOpenChange={changeOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t`更多操作`}
-          title={t`更多操作`}
-          data-game-more
+    <>
+      <Popover open={open} onOpenChange={changeOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t`更多操作`}
+            title={t`更多操作`}
+            data-game-more
+          >
+            <Ellipsis />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          className="ui-density-adaptive flex max-h-(--radix-popover-content-available-height) w-fit max-w-[calc(100vw-2rem)] min-w-56 flex-col gap-0 overflow-y-auto px-0 pt-1 pb-(--safe-bottom,0px) motion-safe:data-closed:animate-none max-md:max-h-[calc(var(--radix-popover-content-available-height)-var(--safe-bottom,0px))] md:gap-1 md:p-2 max-md:[&>[data-slot=field]]:px-4"
+          onCloseAutoFocus={(event) => {
+            const action = pendingAction;
+            setPendingAction(null);
+            if (action) {
+              event.preventDefault();
+              action();
+            }
+          }}
         >
-          <Ellipsis />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        className="ui-density-adaptive flex max-h-(--radix-popover-content-available-height) w-fit max-w-[calc(100vw-2rem)] min-w-56 flex-col gap-0 overflow-y-auto px-0 pt-1 pb-(--safe-bottom,0px) motion-safe:data-closed:animate-none max-md:max-h-[calc(var(--radix-popover-content-available-height)-var(--safe-bottom,0px))] md:gap-1 md:p-2 max-md:[&>[data-slot=field]]:px-4"
-        onCloseAutoFocus={(event) => {
-          const action = pendingAction;
-          setPendingAction(null);
-          if (action) {
-            event.preventDefault();
-            action();
-          }
-        }}
-      >
-        <GameVolumeControl presentation="menu" />
-        <Separator className="my-1" />
-        <GameMenuActionsSlot closeThen={closeThen} />
-        {extra ? (
-          <div className="flex flex-col gap-0 md:gap-0.5">{extra}</div>
-        ) : null}
-        {showMatchActions ? (
-          <>
-            {extra ? <Separator className="my-1" /> : null}
-            <div className="flex flex-col gap-0 md:gap-0.5">
-              <GameMatchActions {...props} />
-            </div>
-          </>
-        ) : null}
-      </PopoverContent>
-    </Popover>
+          <GameVolumeControl presentation="menu" />
+          <Separator className="my-1" />
+          <GameMenuActionsSlot closeThen={closeThen} />
+          {extra ? (
+            <div className="flex flex-col gap-0 md:gap-0.5">{extra}</div>
+          ) : null}
+          {showMatchActions ? (
+            <>
+              {extra ? <Separator className="my-1" /> : null}
+              <div className="flex flex-col gap-0 md:gap-0.5">
+                <GameMatchActions
+                  {...props}
+                  closeThen={closeThen}
+                  onConfirmAction={setConfirmAction}
+                />
+              </div>
+            </>
+          ) : null}
+        </PopoverContent>
+      </Popover>
+      {showMatchActions ? (
+        <>
+          <RestartMatchConfirmDialog
+            open={confirmAction === "restart"}
+            onOpenChange={(next) => {
+              if (!next) setConfirmAction(null);
+            }}
+            onRestart={() => {
+              setConfirmAction(null);
+              props.onRestart();
+            }}
+          />
+          <ExitMatchConfirmDialog
+            open={confirmAction === "exit"}
+            onOpenChange={(next) => {
+              if (!next) setConfirmAction(null);
+            }}
+            onExit={() => {
+              setConfirmAction(null);
+              props.onExit();
+            }}
+          />
+        </>
+      ) : null}
+    </>
   );
 }

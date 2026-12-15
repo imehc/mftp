@@ -3,7 +3,7 @@ import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import gsap from "gsap";
 import {
-  Application,
+  type Application,
   Container,
   type FederatedPointerEvent,
   Graphics,
@@ -11,8 +11,9 @@ import {
   Text,
   TextStyle,
 } from "pixi.js";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { mountOnDemandPixiApp, PixiStageError } from "../engine/pixi-stage";
 import { createSceneMotion } from "../engine/scene-motion";
 import {
   FALLBACK_BOARD_ACCENT,
@@ -184,6 +185,7 @@ function createRiverLabel(text: string, x: number): Text {
 
 function createScene(
   app: Application,
+  invalidate: () => void,
   labels: {
     riverChu: string;
     riverHan: string;
@@ -219,7 +221,7 @@ function createScene(
     checkLayer,
   );
   const pieces = new Map<number, PieceView>();
-  const motion = createSceneMotion();
+  const motion = createSceneMotion(invalidate);
   let selected: number | null = null;
   let synced = false;
   let state: SceneState = {
@@ -369,6 +371,7 @@ function createScene(
         }
       }
     }
+    invalidate();
   }
 
   function relayout(): void {
@@ -376,6 +379,7 @@ function createScene(
     root.scale.set(
       Math.min(app.screen.width / FIT_WIDTH, app.screen.height / FIT_HEIGHT),
     );
+    invalidate();
   }
 
   relayout();
@@ -503,6 +507,8 @@ export function XiangqiStage(props: XiangqiStageProps) {
   const accentRef = useRef(accentColor);
   const propsRef = useRef(props);
   const i18nRef = useRef(i18n);
+  const [renderError, setRenderError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   // 最新值 ref 在 effect 中同步，而非渲染期间。
   useEffect(() => {
     accentRef.current = accentColor;
@@ -512,65 +518,42 @@ export function XiangqiStage(props: XiangqiStageProps) {
   useEffect(() => {
     const host = containerRef.current;
     if (!host) return;
-    let disposed = false;
-    let app: Application | null = null;
-    let observer: ResizeObserver | null = null;
-    void (async () => {
-      const nextApp = new Application();
-      await nextApp.init({
-        antialias: true,
-        backgroundAlpha: 0,
-        resolution: Math.min(window.devicePixelRatio || 1, 3),
-        autoDensity: true,
-        resizeTo: host,
-      });
-      if (disposed) {
-        nextApp.destroy(true);
-        return;
-      }
-      app = nextApp;
-      host.appendChild(nextApp.canvas);
-      const scene = createScene(
-        nextApp,
-        {
-          riverChu: i18nRef.current._(msg`楚 河`),
-          riverHan: i18nRef.current._(msg`汉 界`),
-          board: i18nRef.current._(msg`中国象棋棋盘`),
-        },
-        {
-          onPlay: (move) => propsRef.current.onPlay(move),
-        },
-      );
-      sceneRef.current = scene;
-      observer = new ResizeObserver(() => {
-        if (!disposed) nextApp.resize();
-      });
-      observer.observe(host);
-      nextApp.resize();
-      const current = propsRef.current;
-      scene.setState({
-        board: current.board,
-        turnSeat: current.turnSeat,
-        legalMoves: current.legalMoves,
-        lastMove: current.lastMove,
-        inCheck: current.inCheck,
-        interactive: current.interactive,
-        flipped: current.flipped,
-        animate: current.animate,
-        accentColor: accentRef.current,
-      });
-    })();
-    return () => {
-      disposed = true;
-      observer?.disconnect();
-      sceneRef.current?.destroy();
-      sceneRef.current = null;
-      app?.destroy(true, {
-        children: true,
-      });
-    };
+    return mountOnDemandPixiApp(host, {
+      onCreate: (app, invalidate) =>
+        createScene(
+          app,
+          invalidate,
+          {
+            riverChu: i18nRef.current._(msg`楚 河`),
+            riverHan: i18nRef.current._(msg`汉 界`),
+            board: i18nRef.current._(msg`中国象棋棋盘`),
+          },
+          {
+            onPlay: (move) => propsRef.current.onPlay(move),
+          },
+        ),
+      onReady: (scene) => {
+        sceneRef.current = scene;
+        const current = propsRef.current;
+        scene.setState({
+          board: current.board,
+          turnSeat: current.turnSeat,
+          legalMoves: current.legalMoves,
+          lastMove: current.lastMove,
+          inCheck: current.inCheck,
+          interactive: current.interactive,
+          flipped: current.flipped,
+          animate: current.animate,
+          accentColor: accentRef.current,
+        });
+      },
+      onError: () => {
+        sceneRef.current = null;
+        setRenderError(true);
+      },
+    });
     // 本挂载界面的应用语言与对局朝向固定不变。
-  }, []);
+  }, [retryCount]);
   useEffect(() => {
     sceneRef.current?.setState({
       board: props.board,
@@ -594,6 +577,16 @@ export function XiangqiStage(props: XiangqiStageProps) {
     props.animate,
     accentColor,
   ]);
+  if (renderError) {
+    return (
+      <PixiStageError
+        onRetry={() => {
+          setRenderError(false);
+          setRetryCount((count) => count + 1);
+        }}
+      />
+    );
+  }
   return (
     <div ref={containerRef} className="size-full touch-none overflow-hidden" />
   );

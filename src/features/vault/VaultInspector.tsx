@@ -42,6 +42,7 @@ export default function VaultInspector({
   onStartCreate,
   onStartEdit,
   onCancelEdit,
+  onDirtyChange,
   onSubmit,
   onDelete,
 }: {
@@ -54,11 +55,14 @@ export default function VaultInspector({
   onStartCreate: () => void;
   onStartEdit: (entry: VaultEntry) => void;
   onCancelEdit: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
   onSubmit: (input: VaultEntryInput) => Promise<void>;
   onDelete: (entry: VaultEntry) => void;
 }) {
   const { t } = useLingui();
-  const [visible, setVisible] = useState(false);
+  // 按账号 ID 绑定可见状态，切换账号自动回落为掩码，避免串显其他账号明文。
+  const [revealedId, setRevealedId] = useState<string | null>(null);
+  const visible = entry !== null && revealedId === entry.id;
 
   if (mode === "edit" || mode === "create") {
     return (
@@ -69,6 +73,7 @@ export default function VaultInspector({
         busy={busy}
         showBack={showBack}
         onCancel={onCancelEdit}
+        onDirtyChange={onDirtyChange}
         onSubmit={onSubmit}
       />
     );
@@ -218,7 +223,7 @@ export default function VaultInspector({
                     size="icon-sm"
                     disabled={!entry.password}
                     aria-label={visible ? t`隐藏密码` : t`显示密码`}
-                    onClick={() => setVisible(!visible)}
+                    onClick={() => setRevealedId(visible ? null : entry.id)}
                   >
                     {visible ? <EyeOff /> : <Eye />}
                   </Button>

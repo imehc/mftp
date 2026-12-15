@@ -71,6 +71,7 @@ export default function VaultInlineEditor({
   busy,
   showBack,
   onCancel,
+  onDirtyChange,
   onSubmit,
 }: {
   entry: VaultEntry | null;
@@ -78,6 +79,7 @@ export default function VaultInlineEditor({
   busy: boolean;
   showBack: boolean;
   onCancel: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
   onSubmit: (input: VaultEntryInput) => Promise<void>;
 }) {
   const { t } = useLingui();
@@ -118,7 +120,20 @@ export default function VaultInlineEditor({
 
   useEffect(() => {
     form.reset(normalizeFormValue(entry));
-  }, [entry, form]);
+    onDirtyChange?.(false);
+  }, [entry, form, onDirtyChange]);
+
+  useEffect(() => {
+    if (!onDirtyChange) return;
+    onDirtyChange(form.state.isDirty);
+    const subscription = form.store.subscribe(() => {
+      onDirtyChange(form.state.isDirty);
+    });
+    return () => {
+      subscription.unsubscribe();
+      onDirtyChange(false);
+    };
+  }, [form, onDirtyChange]);
 
   function requestCancel() {
     if (busy) return;

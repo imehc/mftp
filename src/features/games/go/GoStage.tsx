@@ -8,14 +8,15 @@
  */
 import gsap from "gsap";
 import {
-  Application,
+  type Application,
   Container,
   type FederatedPointerEvent,
   Graphics,
   Sprite,
 } from "pixi.js";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { mountOnDemandPixiApp, PixiStageError } from "../engine/pixi-stage";
 import { createSceneMotion } from "../engine/scene-motion";
 import type { SeatIndex } from "../engine/types";
 import {
@@ -91,6 +92,7 @@ function starPoints(n: BoardSize): Array<[number, number]> {
 function createScene(
   app: Application,
   n: BoardSize,
+  invalidate: () => void,
   callbacks: { onPlay(move: GoMove): void },
 ): Scene {
   const GRID = CELL * (n - 1);
@@ -151,7 +153,7 @@ function createScene(
   root.addChild(stoneLayer, markerLayer, ghost);
 
   const stones = new Map<number, Sprite>();
-  const motion = createSceneMotion();
+  const motion = createSceneMotion(invalidate);
   let state: SceneState = {
     board: [],
     moveCount: 0,
@@ -232,6 +234,7 @@ function createScene(
       ghost.position.set(lineAt(index % n), lineAt(Math.floor(index / n)));
     }
     app.canvas.style.cursor = show ? "pointer" : "default";
+    invalidate();
   }
 
   // --- 布局 -------------------------------------------------------
@@ -240,6 +243,7 @@ function createScene(
     const h = app.screen.height;
     root.position.set(w / 2, h / 2);
     root.scale.set(Math.min(w, h) / FIT_EXTENT);
+    invalidate();
   }
 
   relayout();
@@ -326,6 +330,8 @@ export function GoStage(props: GoStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<Scene | null>(null);
   const propsRef = useRef(props);
+  const [renderError, setRenderError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   // 最新值 ref 在 effect 中同步，而非渲染期间。
   useEffect(() => {
     propsRef.current = props;
@@ -334,55 +340,31 @@ export function GoStage(props: GoStageProps) {
   useEffect(() => {
     const host = containerRef.current;
     if (!host) return;
-    let disposed = false;
-    let app: Application | null = null;
-    let observer: ResizeObserver | null = null;
-
-    void (async () => {
-      const nextApp = new Application();
-      await nextApp.init({
-        antialias: true,
-        backgroundAlpha: 0,
-        resolution: Math.min(window.devicePixelRatio || 1, 3),
-        autoDensity: true,
-        resizeTo: host,
-      });
-      if (disposed) {
-        nextApp.destroy(true);
-        return;
-      }
-      app = nextApp;
-      host.appendChild(nextApp.canvas);
-      const scene = createScene(nextApp, propsRef.current.boardSize, {
-        onPlay: (move) => propsRef.current.onPlay(move),
-      });
-      sceneRef.current = scene;
-      observer = new ResizeObserver(() => {
-        if (!disposed) nextApp.resize();
-      });
-      observer.observe(host);
-      nextApp.resize();
-      const current = propsRef.current;
-      scene.setState({
-        animate: current.animate,
-        board: current.board,
-        moveCount: current.moveCount,
-        lastMove: current.lastMove,
-        ghostSeat: current.ghostSeat,
-        interactive: current.interactive,
-        legalPoints: current.legalPoints,
-      });
-    })();
-
-    return () => {
-      disposed = true;
-      observer?.disconnect();
-      sceneRef.current?.destroy();
-      sceneRef.current = null;
-      app?.destroy(true, { children: true });
-    };
+    return mountOnDemandPixiApp(host, {
+      onCreate: (app, invalidate) =>
+        createScene(app, propsRef.current.boardSize, invalidate, {
+          onPlay: (move) => propsRef.current.onPlay(move),
+        }),
+      onReady: (scene) => {
+        sceneRef.current = scene;
+        const current = propsRef.current;
+        scene.setState({
+          animate: current.animate,
+          board: current.board,
+          moveCount: current.moveCount,
+          lastMove: current.lastMove,
+          ghostSeat: current.ghostSeat,
+          interactive: current.interactive,
+          legalPoints: current.legalPoints,
+        });
+      },
+      onError: () => {
+        sceneRef.current = null;
+        setRenderError(true);
+      },
+    });
     // boardSize 在每个已挂载舞台内固定（缩放会更换 match key）。
-  }, []);
+  }, [retryCount]);
 
   useEffect(() => {
     sceneRef.current?.setState({
@@ -403,6 +385,17 @@ export function GoStage(props: GoStageProps) {
     props.interactive,
     props.legalPoints,
   ]);
+
+  if (renderError) {
+    return (
+      <PixiStageError
+        onRetry={() => {
+          setRenderError(false);
+          setRetryCount((count) => count + 1);
+        }}
+      />
+    );
+  }
 
   return <div ref={containerRef} className="h-full w-full touch-none" />;
 }
