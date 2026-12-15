@@ -92,7 +92,8 @@ pub(super) async fn run_owned(
                         state
                             .ai_configuration
                             .cleanup_after_reset(maintenance.clone())
-                            .await?
+                            .await?;
+                        run_blocking(move || storage.clear_secret_key()).await?
                     }
                     AppDataResetStep::Music => {
                         run_blocking(move || storage.clear_music_files()).await?

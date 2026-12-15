@@ -65,6 +65,10 @@ export default function ExportPanel({
               <Trans>
                 使用密码加密备份文件，请妥善保管密码，导入时需要使用。
               </Trans>
+            ) : c.hasSensitiveSelected ? (
+              <Trans>
+                包含密码库或主机凭据，当前将以明文 JSON 导出，请妥善保管。
+              </Trans>
             ) : (
               <Trans>导出为明文 JSON 文件，请妥善保管。</Trans>
             )
@@ -75,13 +79,7 @@ export default function ExportPanel({
             id="backup-encrypted"
             checked={c.encrypted}
             disabled={c.busy}
-            onCheckedChange={(checked) => {
-              c.setEncrypted(checked);
-              if (!checked) {
-                c.setPassword("");
-                c.setConfirmPassword("");
-              }
-            }}
+            onCheckedChange={(checked) => c.setEncrypted(checked)}
           />
         </SettingsControl>
 

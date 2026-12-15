@@ -26,6 +26,18 @@ interface PickedBackup {
   preview: ImportPreview;
 }
 
+const SENSITIVE_SECTIONS: ReadonlySet<ExportSection> = new Set([
+  "vault",
+  "hosts",
+]);
+
+function includesSensitive(sections: ReadonlySet<ExportSection>) {
+  for (const id of SENSITIVE_SECTIONS) {
+    if (sections.has(id)) return true;
+  }
+  return false;
+}
+
 export function useBackup() {
   const { t } = useLingui();
   const available = exportSections.filter(
@@ -35,7 +47,10 @@ export function useBackup() {
   const [selected, setSelected] = useState<Set<ExportSection>>(
     () => new Set(available.map((s) => s.id)),
   );
-  const [encrypted, setEncrypted] = useState(false);
+  const [encrypted, setEncryptedState] = useState(() =>
+    available.some((s) => SENSITIVE_SECTIONS.has(s.id)),
+  );
+  const encryptionTouched = useRef(false);
   const [password, setPassword] = useState(""),
     [confirmPassword, setConfirmPassword] = useState("");
   const [file, setFile] = useState<PickedBackup | null>(null);
@@ -68,20 +83,39 @@ export function useBackup() {
     setError(null);
   }
 
+  function setEncrypted(next: boolean) {
+    encryptionTouched.current = true;
+    setEncryptedState(next);
+    if (!next) {
+      setPassword("");
+      setConfirmPassword("");
+    }
+  }
+
+  function applySelection(next: Set<ExportSection>) {
+    setSelected(next);
+    if (!encryptionTouched.current) {
+      const shouldEncrypt = includesSensitive(next);
+      setEncryptedState(shouldEncrypt);
+      if (!shouldEncrypt) {
+        setPassword("");
+        setConfirmPassword("");
+      }
+    }
+  }
+
   function toggle(id: ExportSection) {
-    setSelected((previous) => {
-      const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    applySelection(next);
   }
 
   function toggleAll() {
     if (selected.size === available.length) {
-      setSelected(new Set());
+      applySelection(new Set());
     } else {
-      setSelected(new Set(available.map((section) => section.id)));
+      applySelection(new Set(available.map((section) => section.id)));
     }
   }
 
@@ -203,11 +237,14 @@ export function useBackup() {
     else void importBackup();
   }
 
+  const hasSensitiveSelected = includesSensitive(selected);
+
   return {
     available,
     tab,
     changeTab,
     selected,
+    hasSensitiveSelected,
     toggle,
     toggleAll,
     clearFile,

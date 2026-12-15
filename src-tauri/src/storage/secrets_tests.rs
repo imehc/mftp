@@ -1,0 +1,149 @@
+use std::sync::{
+    atomic::{AtomicUsize, Ordering},
+    Arc,
+};
+
+use parking_lot::Mutex;
+use zeroize::Zeroizing;
+
+use super::*;
+
+#[derive(Default)]
+struct CountingStore {
+    value: Mutex<Option<Zeroizing<String>>>,
+    reads: AtomicUsize,
+    writes: AtomicUsize,
+    clears: AtomicUsize,
+}
+
+impl SecretKeyStore for CountingStore {
+    fn read_key(&self) -> AppResult<Option<Zeroizing<String>>> {
+        self.reads.fetch_add(1, Ordering::SeqCst);
+        Ok(self.value.lock().clone())
+    }
+
+    fn write_key(&self, encoded: &str) -> AppResult<()> {
+        self.writes.fetch_add(1, Ordering::SeqCst);
+        *self.value.lock() = Some(Zeroizing::new(encoded.to_string()));
+        Ok(())
+    }
+
+    fn clear_key(&self) -> AppResult<()> {
+        self.clears.fetch_add(1, Ordering::SeqCst);
+        *self.value.lock() = None;
+        Ok(())
+    }
+}
+
+#[test]
+fn empty_values_skip_credential_store_entirely() {
+    let store = Arc::new(CountingStore::default());
+    let cipher = SecretCipher::new(store.clone());
+
+    assert_eq!(cipher.encrypt("aad", "").unwrap(), "");
+    assert_eq!(cipher.encrypt_opt("aad", None).unwrap(), None);
+    assert_eq!(
+        cipher.encrypt_opt("aad", Some("")).unwrap(),
+        Some(String::new())
+    );
+    assert_eq!(cipher.decrypt("aad", "").unwrap(), (String::new(), false));
+    assert_eq!(cipher.decrypt_opt("aad", None).unwrap(), (None, false));
+    assert_eq!(store.reads.load(Ordering::SeqCst), 0);
+    assert_eq!(store.writes.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+fn encrypt_then_decrypt_round_trips_and_caches_dek() {
+    let store = Arc::new(CountingStore::default());
+    let cipher = SecretCipher::new(store.clone());
+    let aad = vault_password_aad("entry-1");
+
+    let first = cipher.encrypt(&aad, "super-secret-password").unwrap();
+    let second = cipher.encrypt(&aad, "super-secret-password").unwrap();
+    assert!(first.starts_with(ENCRYPTED_PREFIX));
+    assert_ne!(first, second, "fresh random nonce must vary ciphertext");
+    assert!(!first.contains("super-secret-password"));
+
+    let (plain, migrated) = cipher.decrypt(&aad, &first).unwrap();
+    assert_eq!(plain, "super-secret-password");
+    assert!(!migrated);
+
+    // A literal secret that starts with the ciphertext prefix still round-trips.
+    let prefixed = cipher.encrypt(&aad, "enc:v1:user-password").unwrap();
+    let (decoded, migrated) = cipher.decrypt(&aad, &prefixed).unwrap();
+    assert_eq!(decoded, "enc:v1:user-password");
+    assert!(!migrated);
+
+    // One initial read + one write; subsequent encrypts/decrypts use the cache.
+    assert_eq!(store.reads.load(Ordering::SeqCst), 1);
+    assert_eq!(store.writes.load(Ordering::SeqCst), 1);
+
+    // Clearing only the cache reloads the same DEK from the store.
+    cipher.clear_cache();
+    let (plain_after_reload, _) = cipher.decrypt(&aad, &second).unwrap();
+    assert_eq!(plain_after_reload, "super-secret-password");
+    assert_eq!(store.reads.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn wrong_aad_or_tampered_ciphertext_fails_without_leaking_secret() {
+    let cipher = SecretCipher::in_memory();
+    let aad_a = vault_password_aad("entry-a");
+    let aad_b = vault_password_aad("entry-b");
+    let ciphertext = cipher.encrypt(&aad_a, "do-not-leak-me").unwrap();
+
+    let err = cipher.decrypt(&aad_b, &ciphertext).unwrap_err();
+    assert_eq!(err.code, "credential:decrypt");
+    assert!(!err.message.contains("do-not-leak-me"));
+    assert!(!err.message.contains(&ciphertext));
+
+    let err = cipher
+        .decrypt(&aad_a, "enc:v1:not-valid-b64!!!")
+        .unwrap_err();
+    assert_eq!(err.code, "credential:decrypt");
+}
+
+#[test]
+fn decrypt_does_not_create_new_key_when_store_is_empty() {
+    let store = Arc::new(CountingStore::default());
+    let cipher_with_key = SecretCipher::in_memory();
+    let ciphertext = cipher_with_key
+        .encrypt(&host_password_aad("host-1"), "ssh-pass")
+        .unwrap();
+
+    let empty_cipher = SecretCipher::new(store.clone());
+    let err = empty_cipher
+        .decrypt(&host_password_aad("host-1"), &ciphertext)
+        .unwrap_err();
+    assert_eq!(err.code, "credential:decrypt");
+    assert_eq!(store.writes.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+fn legacy_plaintext_is_returned_and_flagged_for_migration() {
+    let store = Arc::new(CountingStore::default());
+    let cipher = SecretCipher::new(store.clone());
+    let (plain, needs_migration) = cipher
+        .decrypt(&ssh_key_aad("key-1"), "-----BEGIN OPENSSH PRIVATE KEY-----")
+        .unwrap();
+    assert_eq!(plain, "-----BEGIN OPENSSH PRIVATE KEY-----");
+    assert!(needs_migration);
+    assert_eq!(store.reads.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+fn clear_removes_key_from_memory_and_store() {
+    let store = Arc::new(CountingStore::default());
+    let cipher = SecretCipher::new(store.clone());
+    let ciphertext = cipher.encrypt(&vault_password_aad("v1"), "pw").unwrap();
+
+    cipher.clear().unwrap();
+    assert_eq!(store.clears.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        cipher
+            .decrypt(&vault_password_aad("v1"), &ciphertext)
+            .unwrap_err()
+            .code,
+        "credential:decrypt"
+    );
+}

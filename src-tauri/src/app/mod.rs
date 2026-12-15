@@ -147,7 +147,15 @@ fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
         return;
     };
     #[cfg(target_os = "android")]
-    state.ai_credentials.on_run_event(&event);
+    {
+        state.ai_credentials.on_run_event(&event);
+        if matches!(
+            event,
+            tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit
+        ) {
+            state.storage.clear_secret_cache();
+        }
+    }
     match event {
         #[cfg(any(target_os = "macos", windows))]
         tauri::RunEvent::WindowEvent {

@@ -10,6 +10,7 @@ use serde_json::Value;
 use std::collections::HashSet;
 
 use super::export::{decrypt_envelope, parse_document, section_from_key, validate_format};
+use super::secrets::{host_password_aad, vault_password_aad, SecretCipher};
 use super::{now_ms, Storage};
 use crate::modules::poetry::translation_store::{mode_to_db, source_to_db, validate_translation};
 
@@ -24,7 +25,12 @@ struct Counts {
     updated: u32,
 }
 
-fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult<Counts> {
+fn import_vault(
+    conn: &Connection,
+    secrets: &SecretCipher,
+    value: &Value,
+    mode: ImportMode,
+) -> AppResult<Counts> {
     let entries: Vec<VaultEntry> =
         serde_json::from_value(value.clone()).map_err(|_| invalid_section("vault"))?;
     let mut counts = Counts {
@@ -43,6 +49,8 @@ fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
         if mode == ImportMode::Append {
             entry.id = uuid::Uuid::new_v4().to_string();
         }
+        let stored_password =
+            secrets.encrypt_opt(&vault_password_aad(&entry.id), entry.password.as_deref())?;
         if mode == ImportMode::Merge {
             let updated = conn.execute(
                 r#"
@@ -56,7 +64,7 @@ fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
                     entry.title,
                     entry.url,
                     entry.username,
-                    entry.password,
+                    stored_password,
                     entry.category,
                     entry.notes,
                     now_ms(),
@@ -79,7 +87,7 @@ fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
                 entry.title,
                 entry.url,
                 entry.username,
-                entry.password,
+                stored_password,
                 entry.category,
                 entry.notes,
                 next_order,
@@ -93,7 +101,12 @@ fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
     Ok(counts)
 }
 
-fn import_hosts(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult<Counts> {
+fn import_hosts(
+    conn: &Connection,
+    secrets: &SecretCipher,
+    value: &Value,
+    mode: ImportMode,
+) -> AppResult<Counts> {
     let hosts: Vec<Host> =
         serde_json::from_value(value.clone()).map_err(|_| invalid_section("hosts"))?;
     let mut counts = Counts {
@@ -122,6 +135,8 @@ fn import_hosts(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
         if mode == ImportMode::Append {
             host.id = uuid::Uuid::new_v4().to_string();
         }
+        let stored_password =
+            secrets.encrypt_opt(&host_password_aad(&host.id), host.password.as_deref())?;
         let auth_type = match host.auth_type {
             crate::modules::hosts::model::AuthType::Password => "password",
             crate::modules::hosts::model::AuthType::Key => "key",
@@ -141,7 +156,7 @@ fn import_hosts(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
                     host.port,
                     host.username,
                     auth_type,
-                    host.password,
+                    stored_password,
                     host.key_id,
                     host.default_path,
                     now_ms(),
@@ -166,7 +181,7 @@ fn import_hosts(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
                 host.port,
                 host.username,
                 auth_type,
-                host.password,
+                stored_password,
                 host.key_id,
                 host.default_path,
                 next_order,
@@ -378,8 +393,12 @@ impl Storage {
                         crate::modules::music::repository::import(&tx, value, mode)?;
                     Counts { inserted, updated }
                 }
-                crate::models::ExportSection::Vault => import_vault(&tx, value, mode)?,
-                crate::models::ExportSection::Hosts => import_hosts(&tx, value, mode)?,
+                crate::models::ExportSection::Vault => {
+                    import_vault(&tx, &self.secrets, value, mode)?
+                }
+                crate::models::ExportSection::Hosts => {
+                    import_hosts(&tx, &self.secrets, value, mode)?
+                }
                 crate::models::ExportSection::Todo => import_todo(&tx, value, mode)?,
                 crate::models::ExportSection::Lan => import_lan(&tx, value, mode)?,
                 crate::models::ExportSection::AiTranslations => {

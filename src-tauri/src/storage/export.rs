@@ -15,6 +15,13 @@ use super::{now_ms, Storage};
 const KDF_M_COST: u32 = 19456;
 const KDF_T_COST: u32 = 2;
 const KDF_P_COST: u32 = 1;
+// Upper bounds prevent a crafted backup file from triggering memory/CPU DoS
+// during key derivation while allowing generous headroom for future upgrades.
+const MAX_KDF_M_COST: u32 = 262_144;
+const MAX_KDF_T_COST: u32 = 16;
+const MAX_KDF_P_COST: u32 = 16;
+const MIN_KDF_SALT_BYTES: usize = 8;
+const MAX_KDF_SALT_BYTES: usize = 64;
 const MAX_BACKUP_JSON_BYTES: usize = 96_000_000;
 const MAX_BACKUP_PLAIN_BYTES: usize = 48_000_000;
 
@@ -80,21 +87,26 @@ pub(super) fn decrypt_envelope(doc: &Map<String, Value>, password: &str) -> AppR
         return Err(AppError::custom(CustomErrorCode::AppDataKdfUnsupported));
     }
     let salt = b64_field(kdf, "salt")?;
-    let read_u32 = |key: &str| -> AppResult<u32> {
-        kdf.get(key)
+    if !(MIN_KDF_SALT_BYTES..=MAX_KDF_SALT_BYTES).contains(&salt.len()) {
+        return Err(
+            AppError::custom(CustomErrorCode::AppDataFormatInvalid).with_arg("field", "salt")
+        );
+    }
+    let read_bounded = |key: &str, max: u32| -> AppResult<u32> {
+        let value = kdf
+            .get(key)
             .and_then(Value::as_u64)
             .and_then(|v| u32::try_from(v).ok())
+            .filter(|&v| v >= 1 && v <= max)
             .ok_or_else(|| {
                 AppError::custom(CustomErrorCode::AppDataFormatInvalid).with_arg("field", key)
-            })
+            })?;
+        Ok(value)
     };
-    let key = derive_key(
-        password,
-        &salt,
-        read_u32("mCost")?,
-        read_u32("tCost")?,
-        read_u32("pCost")?,
-    )?;
+    let m_cost = read_bounded("mCost", MAX_KDF_M_COST)?;
+    let t_cost = read_bounded("tCost", MAX_KDF_T_COST)?;
+    let p_cost = read_bounded("pCost", MAX_KDF_P_COST)?;
+    let key = derive_key(password, &salt, m_cost, t_cost, p_cost)?;
     if doc.get("cipher").and_then(Value::as_str) != Some("chacha20poly1305") {
         return Err(AppError::custom(CustomErrorCode::AppDataCipherUnsupported));
     }
