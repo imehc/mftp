@@ -2,7 +2,7 @@
 
 English · [简体中文](README.zh-CN.md)
 
-mftp is an SSH terminal, SFTP file manager, and everyday toolkit for macOS, Windows, Linux, Android, and iOS. Each platform runs its own native backend. The interface supports English and Simplified Chinese, with light and dark themes.
+mftp is a cross-platform SSH terminal, SFTP file manager, and local utility app built with Tauri v2 and Rust. Each platform runs its own native backend.
 
 ## Download
 
@@ -18,17 +18,18 @@ xattr -dr com.apple.quarantine /Applications/mftp.app
 
 | Feature                        | What you can do                                                                                                                                                                            |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SSH terminal                   | Manage hosts and keys, open multiple interactive SSH tabs, and monitor remote systems.                                                                                                     |
+| SSH terminal                   | Manage hosts, keys, and trusted host fingerprints (TOFU), open multiple interactive SSH tabs, and monitor remote systems.                                                                  |
 | SFTP file manager              | Browse, preview, upload, download, and move files and folders. Extract archives and resolve transfer conflicts.                                                                            |
 | LAN file sharing               | Send and receive files over a local network with browser access, QR codes, shared folders, and device permissions.                                                                         |
 | Media and data tools           | Compress images and videos, resize images, validate and format JSON, and encode or decode Base64.                                                                                          |
-| Password vault and to-dos      | Organize account records and schedule tasks with categories, priorities, and rich notes that support images.                                                                               |
-| Translation and Chinese poetry | Translate text offline after downloading a model. Download poetry collections for offline reading, search, and favorites, or use your own AI service to translate and revise poems.        |
+| Password vault and to-dos      | Store account credentials encrypted at rest via the OS keychain/keystore, and schedule tasks with categories, priorities, and rich notes that support images.                              |
+| Translation and Chinese poetry | Translate text offline (plus desktop selection-translation popup on macOS/Windows), read offline poetry collections, or use your own AI service to translate and revise poems.             |
+| Music                          | Search and play Bilibili audio tracks with playlists, favorites, downloads, and lyrics matching.                                                                                           |
 | Agent sessions                 | Browse local session history from Claude Code, Codex, OpenCode, and other supported tools on macOS.                                                                                        |
 | Local MCP server               | Give trusted local MCP clients read, write, or delete access to to-dos. Clients connect over Streamable HTTP with bearer authentication.                                                   |
 | Games                          | Play billiards, Gomoku, Reversi, Go, Chinese chess, chess, or Junqi, or solve a Rubik’s Cube or sliding puzzle. Practice, computer opponents, and room play are available where supported. |
 
-The app also has an activity log and supports import and export by data category, including SSH hosts, vault entries, to-dos, LAN settings, and poetry translations.
+The app also includes an activity log and category-based data import/export (encrypted by default when vault or host entries are selected).
 
 ### Platform availability
 
@@ -67,3 +68,7 @@ mftp uses Tauri v2, Rust, ssh2/libssh2, and SQLite for its native backend. The f
 - [`src/routes/`](src/routes/) defines routes and guards. [`src/features/`](src/features/) contains feature code. Shared UI and utilities live in [`src/components/`](src/components/) and [`src/lib/`](src/lib/).
 - [`src-tauri/src/`](src-tauri/src/) contains command registration, native modules, platform adapters, and database migrations. Specta generates [`src/bindings.ts`](src/bindings.ts) from the Rust IPC contract.
 - [`scripts/`](scripts/) contains build and maintenance commands. [`docs/`](docs/) contains platform setup guides.
+
+## License
+
+[MIT](LICENSE)

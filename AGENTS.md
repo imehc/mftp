@@ -76,6 +76,7 @@ src-tauri/src/
 - 用户可见文案全部走 Lingui；提交 `messages.po`。文案改动后执行 `pnpm run i18n:extract && pnpm run i18n:compile && pnpm build`。
 - 阻塞工作放后端 blocking 管道；异步处理竞态、取消和清理，任务完成以实际 worker 退出为准。
 - 数据迁移须版本化、幂等并保留用户数据；reset 与任务互斥，保留有效迁移标志；SQL 参数化。
+- 敏感凭据（`vault_entries.password`、`hosts.password`、`ssh_keys.private_key`）统一经 `storage/secrets.rs`（系统 Keyring/Keystore 托管 DEK + `ChaCha20-Poly1305`，`enc:v1:` 前缀）透明静态加密落库并平滑升级旧明文；SSH 握手后、认证前必须经 `KnownHostsRepository`（TOFU / `ssh_known_hosts`）校验主机密钥指纹；文件打开/保存对话框由 Rust 侧 `filesystem_pick_files` / `filesystem_save_file` 执行并仅对系统对话框真实返回路径授予会话级 `fs:scope`。
 - 本地维护的 `components/ui` 同样纳入 ESLint/Prettier；不再按上游组件名整目录排除。
 - 修改后运行相关构建、lint 和定向测试；前端单元测试与源码同目录，Rust 测试放独立文件；工程检查放 `tests/checks/`，构建和维护工具放 `scripts/`。
 - 实现与测试完成后清理本项目在系统临时目录（如 `/private/tmp`、`/private/temp`）创建的模型下载、验证脚本、日志和临时构建/快照；先将必要验证结论写入方案文档，核对文件归属与占用并停止自己的临时进程，不误删并行任务仍在使用的文件。

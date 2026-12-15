@@ -1,8 +1,9 @@
 [package]
 name = "mftp"
 version = "0.2.10"
-description = "A Tauri App"
-authors = ["you"]
+description = "Cross-platform SSH/SFTP client and everyday personal workbench"
+authors = ["imehc"]
+license = "MIT"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
