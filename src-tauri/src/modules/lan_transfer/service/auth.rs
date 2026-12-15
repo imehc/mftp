@@ -99,10 +99,11 @@ fn is_banned(auth_attempts: &Arc<Mutex<HashMap<String, AuthAttemptState>>>, peer
     let Some(state) = attempts.get(peer_ip) else {
         return false;
     };
-    if let Some(until) = state.banned_until {
-        if Instant::now() < until {
-            return true;
-        }
+    let Some(until) = state.banned_until else {
+        return false;
+    };
+    if Instant::now() < until {
+        return true;
     }
     attempts.remove(peer_ip);
     false
@@ -451,12 +452,32 @@ pub(super) fn prune_auth_requests(pending: &Arc<Mutex<HashMap<String, PendingAut
 }
 
 pub(super) fn generate_code() -> String {
-    let millis = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_millis() as u64)
-        .unwrap_or(0);
-    format!("{:06}", (millis % 900_000) + 100_000)
+    // Reject values above the largest multiple of 900_000 to avoid modulo bias.
+    const RANGE: u32 = 900_000;
+    const LIMIT: u32 = u32::MAX - (u32::MAX % RANGE);
+    let mut bytes = [0u8; 4];
+    loop {
+        if getrandom::fill(&mut bytes).is_err() {
+            // Fallback only if OS entropy fails; uuid v4 already handles entropy safely.
+            let fallback = uuid::Uuid::new_v4();
+            let raw = u32::from_le_bytes([
+                fallback.as_bytes()[0],
+                fallback.as_bytes()[1],
+                fallback.as_bytes()[2],
+                fallback.as_bytes()[3],
+            ]);
+            return format!("{:06}", (raw % RANGE) + 100_000);
+        }
+        let value = u32::from_le_bytes(bytes);
+        if value < LIMIT {
+            return format!("{:06}", (value % RANGE) + 100_000);
+        }
+    }
 }
+
+#[cfg(test)]
+#[path = "auth_tests.rs"]
+mod tests;
 
 fn now_ms() -> i64 {
     SystemTime::now()

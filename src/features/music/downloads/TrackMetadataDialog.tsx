@@ -34,6 +34,7 @@ import {
   queryScopeGuard,
 } from "~/lib/query-client";
 
+import { invalidateLyrics } from "../queries";
 import { trackKey } from "../session";
 import MusicArtwork from "../tracks/MusicArtwork";
 import { invalidateCustomArtwork } from "./custom-artwork";
@@ -266,7 +267,7 @@ function TrackMetadataDialogForm({
           duration,
         )
           .then(() => {
-            if (valid()) void invalidateData(["music", "lyrics", key]);
+            if (valid()) void invalidateLyrics(key);
           })
           .catch(() => {});
       }

@@ -479,7 +479,7 @@ export default function PoemDetail({
                       onClick={() => onPrev?.()}
                     >
                       <ChevronLeft data-icon="inline-start" />
-                      <Trans>上一首</Trans>
+                      <Trans context="poetry">上一首</Trans>
                     </Button>
                   ) : null}
                   {onRandom ? (
@@ -501,7 +501,7 @@ export default function PoemDetail({
                       disabled={!onNext}
                       onClick={() => onNext?.()}
                     >
-                      <Trans>下一首</Trans>
+                      <Trans context="poetry">下一首</Trans>
                       <ChevronRight data-icon="inline-end" />
                     </Button>
                   ) : null}

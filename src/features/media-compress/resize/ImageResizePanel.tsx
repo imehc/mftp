@@ -187,10 +187,10 @@ export default function ImageResizePanel() {
                 />
                 <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px]">
                   <span>
-                    <Trans>缩小</Trans>
+                    <Trans context="zoom">缩小</Trans>
                   </span>
                   <span>
-                    <Trans>放大</Trans>
+                    <Trans context="zoom">放大</Trans>
                   </span>
                 </div>
               </Field>

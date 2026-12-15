@@ -26,22 +26,19 @@ import {
 import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { musicLyricsAutoMatch, musicLyricsSave } from "~/lib/ipc";
-import {
-  invalidateData,
-  queryClient,
-  queryScopeGuard,
-} from "~/lib/query-client";
+import { queryClient, queryScopeGuard } from "~/lib/query-client";
 
 import type { ResolvedTrackMeta } from "../downloads/download-store";
 import { currentPlaybackIntent, playbackLabels } from "../player/playback";
-import { lyricsQuery } from "../queries";
+import { invalidateLyrics, lyricsQuery } from "../queries";
 import { controlMusic, timestamp, useMusicSession } from "../session";
 import { useMusicActions } from "../tracks/use-music-actions";
 import { findActiveLyricIndex, parseLrc } from "./lrc";
 import LyricsMatchDialog from "./LyricsMatchDialog";
 
 const OFFSET_STEP_MS = 500;
-const AUTO_MATCH_ATTEMPTED = new Set<string>();
+const AUTO_MATCH_PENDING = new Map<string, Promise<void>>();
+const AUTO_MATCH_SETTLED = new Set<string>();
 
 /** 沉浸式全屏歌词舞台：顶部曲目与关闭返回封面，中部整区滚动歌词，底部只读进度与暂停/下一首。 */
 export default function LyricsView({
@@ -74,32 +71,42 @@ export default function LyricsView({
   );
 
   // 仅当曲目已下载、经用户重命名整理过，且本地尚无任何歌词/未命中记录时自动静默匹配一次。
-  const autoAttemptKey = `${meta.key}:${meta.artworkRevision}`;
+  const autoAttemptKey = `${meta.key}:${meta.artworkRevision}:${meta.title}:${meta.creator}`;
   const needsAutoMatch =
     Boolean(meta.download) &&
     meta.isCustomRenamed &&
     lyrics.isSuccess &&
     record === null;
-  const autoMatching = needsAutoMatch && settledAttemptKey !== autoAttemptKey;
+  const autoMatching =
+    needsAutoMatch &&
+    !AUTO_MATCH_SETTLED.has(autoAttemptKey) &&
+    settledAttemptKey !== autoAttemptKey;
 
   useEffect(() => {
-    if (!needsAutoMatch || AUTO_MATCH_ATTEMPTED.has(autoAttemptKey)) {
+    if (!needsAutoMatch || AUTO_MATCH_SETTLED.has(autoAttemptKey)) {
       return;
     }
-    AUTO_MATCH_ATTEMPTED.add(autoAttemptKey);
     let cancelled = false;
-    const valid = queryScopeGuard(queryClient, "music");
-    const duration = track.durationSeconds > 0 ? track.durationSeconds : null;
-    void musicLyricsAutoMatch(meta.key, meta.title, meta.creator, duration)
-      .then(() => {
-        if (!cancelled && valid()) {
-          void invalidateData(["music", "lyrics", meta.key]);
-        }
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setSettledAttemptKey(autoAttemptKey);
-      });
+    let task = AUTO_MATCH_PENDING.get(autoAttemptKey);
+    if (!task) {
+      const valid = queryScopeGuard(queryClient, "music");
+      const duration = track.durationSeconds > 0 ? track.durationSeconds : null;
+      task = musicLyricsAutoMatch(meta.key, meta.title, meta.creator, duration)
+        .then(() => {
+          if (valid()) {
+            void invalidateLyrics(meta.key);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          AUTO_MATCH_PENDING.delete(autoAttemptKey);
+          AUTO_MATCH_SETTLED.add(autoAttemptKey);
+        });
+      AUTO_MATCH_PENDING.set(autoAttemptKey, task);
+    }
+    void task.finally(() => {
+      if (!cancelled) setSettledAttemptKey(autoAttemptKey);
+    });
     return () => {
       cancelled = true;
     };
@@ -167,7 +174,7 @@ export default function LyricsView({
         matchedArtist: record.matchedArtist,
         offsetMs: clamped,
       });
-      if (valid()) void invalidateData(["music", "lyrics", meta.key]);
+      if (valid()) void invalidateLyrics(meta.key);
     } catch (error) {
       toast.error(describeError(error, t));
     } finally {

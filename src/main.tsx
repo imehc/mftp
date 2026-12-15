@@ -7,6 +7,7 @@ import ReactDOM from "react-dom/client";
 
 import { AppRuntime } from "~/app/AppRuntime";
 import QueryProvider from "~/app/QueryProvider";
+import { AppErrorBoundary } from "~/components/AppErrorBoundary";
 import { Toaster } from "~/components/ui/sonner";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import ResetBoundary from "~/features/about/ResetBoundary";
@@ -47,13 +48,15 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     >
       <AppI18nProvider>
         <TooltipProvider>
-          <ResetBoundary>
-            <QueryProvider>
-              <AppRuntime />
-              <RouterProvider router={router} />
-              <UpdaterDialog />
-            </QueryProvider>
-          </ResetBoundary>
+          <AppErrorBoundary>
+            <ResetBoundary>
+              <QueryProvider>
+                <AppRuntime />
+                <RouterProvider router={router} />
+                <UpdaterDialog />
+              </QueryProvider>
+            </ResetBoundary>
+          </AppErrorBoundary>
         </TooltipProvider>
         <AppToaster />
       </AppI18nProvider>

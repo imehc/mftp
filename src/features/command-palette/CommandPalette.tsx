@@ -37,12 +37,45 @@ import {
   colorThemes,
   resolveColorTheme,
 } from "~/lib/color-theme";
-import { moduleAvailableOn, moduleMetadata } from "~/lib/module-metadata";
+import {
+  moduleAvailableOn,
+  type ModuleId,
+  moduleMetadata,
+} from "~/lib/module-metadata";
 import { useHostsStore } from "~/store/hosts";
 import { useSessionsStore } from "~/store/sessions";
 import { useSettingsStore } from "~/store/settings";
 
 import { useCommandPaletteStore } from "./store";
+
+/** 为各模块与小游戏补充中英文搜索词与常用别名，确保 ⌘K 在中英文下均可直搜。 */
+const MODULE_SEARCH_KEYWORDS: Record<ModuleId, string> = {
+  "ssh-sftp":
+    "ssh sftp terminal shell remote server 终端 远程 文件 传输 服务器",
+  "lan-transfer": "lan transfer share wifi local network 局域网 传输 共享 文件",
+  crypto: "crypto encode decode base64 hash sha jwt 加解密 编码 解码 摘要 哈希",
+  "media-compress":
+    "media compress image video resize 媒体 处理 压缩 图片 视频 缩放 尺寸",
+  formatter: "formatter json format validate beautify 格式化 校验 美化",
+  translation: "translation translate offline ocr 翻译 离线 划词",
+  vault: "vault password account credentials 密码本 账号 凭据 密码",
+  todo: "todo task plan reminder checklist 待办 事项 任务 清单 计划",
+  "agent-sessions":
+    "agent sessions claude codex opencode history ai 会话 对话 历史",
+  mcp: "mcp agent server token model context protocol 本机 服务",
+  library: "library poetry poem chinese tang song 古诗词 文库 诗词 古诗",
+  music: "music audio song playlist lyrics bilibili 音乐 歌曲 播放 歌单 歌词",
+  billiards: "billiards pool snooker 8ball 9ball 台球 斯诺克 桌球",
+  gomoku: "gomoku five in a row gobang 五子棋 棋类",
+  reversi: "reversi othello 黑白棋 翻转棋 棋类",
+  go: "go weiqi baduk 围棋 棋类",
+  xiangqi: "xiangqi chinese chess 中国象棋 象棋 棋类",
+  chess: "chess international chess 国际象棋 西洋棋 棋类",
+  junqi: "junqi military chess luzhanqi 陆战棋 军棋 棋类",
+  "magic-cube": "magic cube rubik 3d puzzle 魔方 谜题",
+  "sliding-puzzle":
+    "sliding puzzle 15 puzzle numbers 数字华容道 华容道 拼图 谜题",
+};
 
 interface CommandItem {
   id: string;
@@ -74,6 +107,8 @@ export default function CommandPalette() {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const keyboardNavigatingRef = useRef(false);
 
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen) {
@@ -110,7 +145,7 @@ export default function CommandPalette() {
         return {
           id: `mod:${entry.id}`,
           label: entry.title,
-          keywords: `${entry.id} ${entry.category}`,
+          keywords: `${entry.id} ${entry.category} ${MODULE_SEARCH_KEYWORDS[entry.id] ?? ""}`,
           group: entry.category === "games" ? t`小游戏` : t`模块`,
           icon: <Icon className="size-4" />,
           run: () => void navigate(entry.link),
@@ -286,6 +321,15 @@ export default function CommandPalette() {
 
   const clampedIndex =
     filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : 0;
+  const activeItemId = filtered[clampedIndex]?.id ?? null;
+
+  useEffect(() => {
+    if (!open || !activeItemId || !keyboardNavigatingRef.current) return;
+    keyboardNavigatingRef.current = false;
+    listRef.current
+      ?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]')
+      ?.scrollIntoView({ block: "nearest" });
+  }, [open, activeItemId]);
 
   function execute(item: CommandItem) {
     setOpen(false);
@@ -323,9 +367,11 @@ export default function CommandPalette() {
               }
               if (event.key === "ArrowDown" && filtered.length > 0) {
                 event.preventDefault();
+                keyboardNavigatingRef.current = true;
                 setActiveIndex((clampedIndex + 1) % filtered.length);
               } else if (event.key === "ArrowUp" && filtered.length > 0) {
                 event.preventDefault();
+                keyboardNavigatingRef.current = true;
                 setActiveIndex(
                   (clampedIndex - 1 + filtered.length) % filtered.length,
                 );
@@ -342,6 +388,7 @@ export default function CommandPalette() {
           </kbd>
         </div>
         <div
+          ref={listRef}
           role="listbox"
           aria-label={t`命令结果`}
           className="max-h-80 overflow-y-auto p-1.5"
@@ -371,10 +418,13 @@ export default function CommandPalette() {
                 type="button"
                 role="option"
                 aria-selected={index === clampedIndex}
-                onMouseEnter={() => setActiveIndex(index)}
+                onMouseEnter={() => {
+                  keyboardNavigatingRef.current = false;
+                  setActiveIndex(index);
+                }}
                 onClick={() => execute(item)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-sm transition-colors",
+                  "flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-sm transition-colors motion-reduce:transition-none",
                   index === clampedIndex
                     ? "bg-accent-soft text-foreground"
                     : "text-foreground/90 hover:bg-accent",

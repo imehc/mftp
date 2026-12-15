@@ -94,7 +94,7 @@ export default function ImagePreview({
           onClick={() => resize(zoom - 0.25)}
         >
           <ZoomOut data-icon="inline-start" />
-          <Trans>缩小</Trans>
+          <Trans context="zoom">缩小</Trans>
         </Button>
         <Button
           variant="ghost"
@@ -112,7 +112,7 @@ export default function ImagePreview({
           onClick={() => resize(zoom + 0.25)}
         >
           <ZoomIn data-icon="inline-start" />
-          <Trans>放大</Trans>
+          <Trans context="zoom">放大</Trans>
         </Button>
       </div>
     </div>

@@ -9,7 +9,8 @@ import {
   musicRecommendations,
   musicSearch,
 } from "~/lib/ipc";
-import { ipcQuery } from "~/lib/query-client";
+import { ipcQuery, queryClient } from "~/lib/query-client";
+import { refreshQueries } from "~/lib/query-invalidation";
 
 export const libraryQuery = () => ipcQuery(["music", "library"], musicLibrary);
 export const downloadsQuery = () =>
@@ -18,6 +19,15 @@ export const lyricsQuery = (trackKey: string) => ({
   ...ipcQuery(["music", "lyrics", trackKey], () => musicLyricsGet(trackKey)),
   enabled: trackKey.length > 0,
 });
+
+/** 仅刷新指定曲目的歌词查询，避免连带重拉推荐、搜索与歌单。 */
+export function invalidateLyrics(trackKey: string) {
+  return refreshQueries(queryClient, {
+    queryKey: ["music", "lyrics", trackKey],
+    exact: true,
+  });
+}
+
 export const recommendationsQuery = (videoId: string | null) =>
   ipcQuery(["music", "recommendations", "bilibili", videoId], () =>
     musicRecommendations(videoId),

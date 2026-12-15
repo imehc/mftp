@@ -43,6 +43,7 @@ import {
   queryScopeGuard,
 } from "~/lib/query-client";
 
+import { invalidateLyrics } from "../queries";
 import { timestamp } from "../session";
 import { parseLrc, previewLyricsLines, suggestLyricsQuery } from "./lrc";
 
@@ -170,7 +171,7 @@ function LyricsMatchDialogContent({
         offsetMs: 0,
       });
       if (valid()) {
-        void invalidateData(["music", "lyrics", trackKey]);
+        void invalidateLyrics(trackKey);
         void invalidateData(["about", "usage"]);
       }
       onOpenChange(false);
@@ -220,7 +221,7 @@ function LyricsMatchDialogContent({
         offsetMs: currentLyrics?.offsetMs ?? 0,
       });
       if (valid()) {
-        void invalidateData(["music", "lyrics", trackKey]);
+        void invalidateLyrics(trackKey);
         void invalidateData(["about", "usage"]);
       }
       onOpenChange(false);
@@ -238,7 +239,7 @@ function LyricsMatchDialogContent({
     try {
       await musicLyricsDelete(trackKey);
       if (valid()) {
-        void invalidateData(["music", "lyrics", trackKey]);
+        void invalidateLyrics(trackKey);
         void invalidateData(["about", "usage"]);
       }
       setConfirmClear(false);
