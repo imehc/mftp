@@ -188,7 +188,7 @@ export function SessionDetail({
                   <CopyableMetaRow label={t`位置`} value={session.cwd} />
                 ) : null}
                 <CopyableMetaRow label={t`完整路径`} value={session.path} />
-                {encrypted ? (
+                {encrypted && c.result && c.result.total > 0 ? (
                   <p className="app-description pt-2">
                     <Trans>用户和助手正文已加密，仅能读取工具与记忆。</Trans>
                   </p>
@@ -281,7 +281,7 @@ export function SessionDetail({
         </div>
       ) : (
         c.result &&
-        (encrypted && onlyChat && !readableMatch ? (
+        (encrypted && (onlyChat || !c.result.total) && !readableMatch ? (
           <div className="flex flex-1 items-center justify-center p-6">
             <StateView
               kind="empty"

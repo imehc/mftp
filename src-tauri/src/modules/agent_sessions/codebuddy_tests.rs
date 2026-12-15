@@ -314,6 +314,7 @@ fn database_changes_after_discovery_cannot_bind_old_metadata_to_new_revision() {
         id: Some("active".into()),
         archived: false,
         codebuddy: Some(meta),
+        antigravity: None,
     };
     assert_eq!(
         reader::fingerprint(&resource, &cancel).unwrap_err().code,

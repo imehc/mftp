@@ -137,10 +137,29 @@ describe("会话正文可读范围", () => {
     vi.mocked(useSessionDetail).mockReturnValue(
       controller({ ...detail, messages: [], total: 0 }),
     );
-    await renderDetail({ onlyChat: false });
+    await renderDetail({
+      selected: { ...session, contentAvailability: "full" },
+      onlyChat: false,
+    });
     expect(container.textContent).toContain("暂无可读记录");
     expect(container.textContent).toContain("0–0 / 0");
     expect(container.textContent).not.toContain("1–0");
+  });
+
+  it("只有摘要的加密轨迹在两种阅读模式下均不提供查看工具的入口", async () => {
+    const selected = {
+      ...session,
+      agent: "antigravity" as const,
+      messageCount: 0,
+    };
+    vi.mocked(useSessionDetail).mockReturnValue(
+      controller({ ...detail, session: selected, messages: [], total: 0 }),
+    );
+    for (const onlyChat of [true, false]) {
+      await renderDetail({ selected, onlyChat });
+      expect(container.textContent).toContain("对话正文已加密");
+      expect(container.textContent).not.toContain("查看可读记录");
+    }
   });
 
   it("不完整的会话保留可读正文，并在当前面板显示说明", async () => {

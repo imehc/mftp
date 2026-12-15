@@ -13,6 +13,8 @@ pub enum SessionAgent {
     Copilot,
     Qoder,
     Codebuddy,
+    Gemini,
+    Antigravity,
 }
 
 #[cfg(target_os = "macos")]
@@ -26,6 +28,8 @@ impl SessionAgent {
             Self::Copilot => "copilot",
             Self::Qoder => "qoder",
             Self::Codebuddy => "codebuddy",
+            Self::Gemini => "gemini",
+            Self::Antigravity => "antigravity",
         }
     }
 }
@@ -53,6 +57,14 @@ pub struct SessionIssue {
     pub agent: SessionAgent,
     pub path: String,
     pub error: AppError,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentSessionScanProgress {
+    pub agent: SessionAgent,
+    pub processed: u32,
+    pub total: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]

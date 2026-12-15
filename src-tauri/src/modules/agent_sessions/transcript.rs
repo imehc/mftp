@@ -71,7 +71,7 @@ pub(super) fn message(
 
 pub(super) fn emit(
     transcript: &mut Transcript,
-    message: AgentSessionMessage,
+    mut message: AgentSessionMessage,
     images: &[NativeImage<'_>],
     cancel: &AtomicBool,
     callback: &mut impl FnMut(AgentSessionMessage, &[NativeImage<'_>]) -> AppResult<()>,
@@ -100,6 +100,23 @@ pub(super) fn emit(
                 .map_or(timestamp, |old| old.max(timestamp)),
         );
     }
+    let images = &images[..images.len().min(20)];
+    message.images = images
+        .iter()
+        .enumerate()
+        .map(|(index, image)| AgentSessionImageRef {
+            index: index as u32,
+            name: image.name().to_owned(),
+        })
+        .collect();
+    // Most records fit one chunk. Reuse the string instead of rebuilding it
+    // character by character on every index, search and detail pass.
+    if message.text.len() <= CHUNK_CHARS || message.text.chars().count() <= CHUNK_CHARS {
+        message.index = transcript.total;
+        callback(message, images)?;
+        transcript.total = transcript.total.saturating_add(1);
+        return Ok(());
+    }
     let model = message.model;
     let mut chars = message.text.chars().peekable();
     let mut first = true;
@@ -116,26 +133,10 @@ pub(super) fn emit(
                 timestamp: message.timestamp,
                 truncated: message.truncated,
                 model: model.clone(),
-                images: if first {
-                    images
-                        .iter()
-                        .take(20)
-                        .enumerate()
-                        .map(|(index, image)| AgentSessionImageRef {
-                            index: index as u32,
-                            name: image.name().to_owned(),
-                        })
-                        .collect()
-                } else {
-                    Vec::new()
-                },
+                images: std::mem::take(&mut message.images),
                 continuation: !first,
             },
-            if first {
-                &images[..images.len().min(20)]
-            } else {
-                &[]
-            },
+            if first { images } else { &[] },
         )?;
         transcript.total = transcript.total.saturating_add(1);
         first = false;

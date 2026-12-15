@@ -290,6 +290,7 @@ fn changed_compressed_source_takes_precedence_over_a_read_failure() {
         id: None,
         archived: false,
         codebuddy: None,
+        antigravity: None,
     };
     let cancel = AtomicBool::new(false);
     let revision = reader::fingerprint(&resource, &cancel).unwrap().0;

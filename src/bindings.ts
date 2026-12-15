@@ -411,6 +411,12 @@ export type AgentSessionQuery = {
 	limit: number,
 };
 
+export type AgentSessionScanProgress = {
+	agent: SessionAgent,
+	processed: number,
+	total: number | null,
+};
+
 export type AgentSessionStorage = {
 	generation: string,
 	sources: AgentSessionStorageSource[],
@@ -1674,7 +1680,7 @@ export type SelectionStatus = {
 	permissionApp: string | null,
 };
 
-export type SessionAgent = "claude" | "codex" | "workbuddy" | "opencode" | "copilot" | "qoder" | "codebuddy";
+export type SessionAgent = "claude" | "codex" | "workbuddy" | "opencode" | "copilot" | "qoder" | "codebuddy" | "gemini" | "antigravity";
 
 export type SessionContentAvailability = "full" | "encrypted";
 

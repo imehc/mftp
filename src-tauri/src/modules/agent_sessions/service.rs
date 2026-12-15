@@ -97,10 +97,20 @@ impl AgentSessionService {
         Ok(!self.requests.lock().is_empty())
     }
 
+    #[cfg(test)]
     pub(super) fn snapshot(
         &self,
         refresh: bool,
         cancel: &AtomicBool,
+    ) -> AppResult<AgentSessionsSnapshot> {
+        self.scan(refresh, cancel, |_| {})
+    }
+
+    pub(super) fn scan(
+        &self,
+        refresh: bool,
+        cancel: &AtomicBool,
+        mut send: impl FnMut(AgentSessionScanProgress),
     ) -> AppResult<AgentSessionsSnapshot> {
         let _scan = self
             .scan_gate
@@ -120,13 +130,15 @@ impl AgentSessionService {
         drop(old);
         let started = Instant::now();
         let mut reader = Reader::default();
-        let found = discovery::discover(&self.home, &mut reader, cancel)?;
+        let mut scan = super::scan::Scan::new(&mut send);
+        let found = discovery::discover(&self.home, &mut reader, cancel, &mut scan)?;
         let mut entries = Vec::new();
         let mut hidden_entries = Vec::new();
         let mut sources = found.sources;
         let mut issues = found.issues;
         let mut complete = issues.is_empty();
-        for resource in found.candidates {
+        let total = found.candidates.len() as u32;
+        for (index, resource) in super::scan::index_order(found.candidates).enumerate() {
             if cancel.load(Ordering::Acquire) {
                 return Err(error(CustomErrorCode::AgentSessionCancelled));
             }
@@ -140,6 +152,7 @@ impl AgentSessionService {
                 );
                 break;
             }
+            scan.report(resource.agent, index as u32, Some(total));
             let key = resource.key();
             let result = reader::fingerprint(&resource, cancel).and_then(|(revision, updated)| {
                 if let Some(old) = old_entries
@@ -151,7 +164,9 @@ impl AgentSessionService {
                 let transcript = reader.visit(&resource, &revision, cancel, |_, _| Ok(()))?;
                 Ok(Entry {
                     complete: transcript.complete,
-                    has_records: transcript.count > 0 || transcript.total > 0,
+                    has_records: transcript.count > 0
+                        || transcript.total > 0
+                        || transcript.content_availability == SessionContentAvailability::Encrypted,
                     resource: resource.clone(),
                     summary: AgentSessionSummary {
                         key,
@@ -167,6 +182,8 @@ impl AgentSessionService {
                                 | SessionAgent::Qoder
                                 | SessionAgent::Codebuddy
                                 | SessionAgent::Copilot
+                                | SessionAgent::Gemini
+                                | SessionAgent::Antigravity
                         ) {
                             transcript.updated.unwrap_or(updated)
                         } else {
@@ -215,7 +232,12 @@ impl AgentSessionService {
                     issue(&mut issues, resource.agent, &resource.path, err);
                 }
             }
+            if index as u32 + 1 == total && !cancel.load(Ordering::Acquire) {
+                scan.report(resource.agent, total, Some(total));
+            }
         }
+        #[cfg(all(debug_assertions, not(test)))]
+        drop(scan);
         if cancel.load(Ordering::Acquire) {
             return Err(error(CustomErrorCode::AgentSessionCancelled));
         }

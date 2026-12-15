@@ -34,7 +34,7 @@ impl Drop for Fixture {
     }
 }
 
-fn query(snapshot: &AgentSessionsSnapshot, search: &str) -> AgentSessionQuery {
+pub(super) fn query(snapshot: &AgentSessionsSnapshot, search: &str) -> AgentSessionQuery {
     AgentSessionQuery {
         sort: SessionSort::Updated,
         min_bytes: None,
@@ -51,6 +51,97 @@ fn query(snapshot: &AgentSessionsSnapshot, search: &str) -> AgentSessionQuery {
 
 fn assert_unchanged(path: &Path, original: &[u8]) {
     assert_eq!(std::fs::read(path).unwrap(), original);
+}
+
+#[test]
+fn progress_counts_candidates_and_skips_cached_snapshots() {
+    let fixture = Fixture::new();
+    fixture.write(
+        ".gemini/tmp/a/chats/session-a.jsonl",
+        &[json!({"sessionId":"hidden","kind":"subagent"})],
+    );
+    fixture.write(
+        ".gemini/tmp/a/chats/session-b.jsonl",
+        &[json!({"sessionId":"main","messages":[{"id":"u","type":"user","content":"hello"}]})],
+    );
+    fixture.write(
+        ".gemini/antigravity-cli/conversations/bad.pb",
+        &[json!({"bad":true})],
+    );
+    let service = AgentSessionService::new(fixture.0.clone());
+    let cancel = AtomicBool::new(false);
+    let mut reports = vec![];
+    let result = service
+        .scan(false, &cancel, |progress| reports.push(progress))
+        .unwrap();
+    assert_eq!(result.total, 1);
+    assert!(!result.complete);
+    assert!(reports
+        .iter()
+        .any(|p| p.agent == SessionAgent::Gemini && p.total.is_none()));
+    let indexing: Vec<_> = reports.iter().filter(|p| p.total.is_some()).collect();
+    assert!(indexing.iter().all(|p| p.total == Some(3)));
+    assert_eq!(indexing.first().unwrap().processed, 0);
+    assert_eq!(indexing.last().unwrap().processed, 3);
+    assert!(indexing
+        .windows(2)
+        .all(|pair| pair[0].processed <= pair[1].processed));
+    reports.clear();
+    service
+        .scan(false, &cancel, |progress| reports.push(progress))
+        .unwrap();
+    assert!(reports.is_empty());
+    let cancelled = service.scan(true, &cancel, |_| {
+        cancel.store(true, std::sync::atomic::Ordering::Release)
+    });
+    assert_eq!(cancelled.unwrap_err().code, "agent_sessions:cancelled");
+    assert!(service.check_generation(&result.generation).is_ok());
+}
+
+#[test]
+fn full_scan_shares_early_batches_between_cc_switch_and_large_sources() {
+    let f = Fixture::new();
+    let user =
+        json!({"type":"response_item","payload":{"type":"message","role":"user","content":"u"}});
+    for n in 0..40 {
+        f.write(
+            &format!(".codex/sessions/{n}.jsonl"),
+            std::slice::from_ref(&user),
+        );
+    }
+    f.write(
+        ".workbuddy/projects/one.jsonl",
+        &[json!({"type":"message","role":"user","content":"w"})],
+    );
+    let agy =
+        f.0.join(".cc-switch/agy/profile/antigravity-cli/conversations");
+    std::fs::create_dir_all(&agy).unwrap();
+    // A bare trajectory with an ID and a single user query.
+    std::fs::write(
+        agy.join("one.pb"),
+        b"\x0a\x01a\x12\x06\x9a\x01\x03\x0a\x01u",
+    )
+    .unwrap();
+    let service = AgentSessionService::new(f.0.clone());
+    let cancel = AtomicBool::new(false);
+    let mut reports = vec![];
+    let snapshot = service
+        .scan(false, &cancel, |p| {
+            if p.total.is_some() {
+                reports.push(p);
+            }
+        })
+        .unwrap();
+    assert!(snapshot.complete);
+    assert_eq!(snapshot.total, 42);
+    for agent in [SessionAgent::Antigravity, SessionAgent::Workbuddy] {
+        let first = reports.iter().find(|p| p.agent == agent).unwrap();
+        assert!(first.processed < 40);
+        let mut input = query(&snapshot, "");
+        input.agent = Some(agent);
+        assert_eq!(service.query(input, &cancel).unwrap().total, 1);
+    }
+    assert_eq!(reports.last().unwrap().processed, 42);
 }
 
 #[test]
@@ -282,7 +373,7 @@ fn archived_codex_sessions_remain_searchable_and_filter_separately() {
     let service = AgentSessionService::new(fixture.0.clone());
     let cancel = AtomicBool::new(false);
     let snapshot = service.snapshot(false, &cancel).unwrap();
-    assert_eq!(snapshot.sources.len(), 7);
+    assert_eq!(snapshot.sources.len(), 9);
     assert_eq!(
         snapshot
             .sources

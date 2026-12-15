@@ -410,7 +410,7 @@ macro_rules! agent_sessions_module {
                     crate::modules::agent_sessions::commands::agent_sessions_cancel,
                     crate::modules::agent_sessions::commands::agent_session_image,
                     crate::modules::agent_sessions::commands::agent_sessions_storage],
-                types: [],
+                types: [crate::modules::agent_sessions::model::AgentSessionScanProgress],
             },
         }
     };

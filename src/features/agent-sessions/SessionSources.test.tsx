@@ -25,12 +25,19 @@ describe("本机会话来源分类", () => {
     const snapshot: AgentSessionsSnapshot = {
       generation: "fixture",
       scannedAt: 0,
-      total: 5,
+      total: 6,
       issues: [],
       complete: true,
       sources: [
         { agent: "opencode", root: "/fixture/open", available: true, count: 3 },
         { agent: "qoder", root: "/fixture/qoder", available: true, count: 2 },
+        { agent: "gemini", root: "/fixture/gemini", available: true, count: 1 },
+        {
+          agent: "antigravity",
+          root: "/fixture/antigravity",
+          available: true,
+          count: 0,
+        },
         {
           agent: "codebuddy",
           root: "/fixture/empty",
@@ -60,6 +67,8 @@ describe("本机会话来源分类", () => {
     expect(html).not.toContain("Agent 分类");
     expect(html).toContain("OpenCode");
     expect(html).toContain("Qoder");
+    expect(html).toContain("Gemini CLI");
+    expect(html).not.toContain("Antigravity CLI");
     expect(html).not.toContain("CodeBuddy");
     expect(html).not.toContain("Copilot");
     expect(html).not.toContain("未发现记录目录");

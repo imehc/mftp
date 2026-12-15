@@ -43,18 +43,26 @@ pub async fn agent_sessions_storage(
 #[tauri::command]
 #[specta::specta]
 pub async fn agent_sessions_snapshot(
+    app: tauri::AppHandle,
     state: State<'_, AppServices>,
     refresh: bool,
     request_id: String,
 ) -> AppResult<AgentSessionsSnapshot> {
-    mac_source!((state, refresh, request_id), {
+    mac_source!((app, state, refresh, request_id), {
+        use tauri::Emitter;
         let service = state.agent_sessions.clone();
+        let event = (!refresh && uuid::Uuid::parse_str(&request_id).is_ok())
+            .then(|| format!("agent-sessions://scan/{request_id}"));
         let request = service.begin(request_id)?;
         state
             .executor
             .blocking_unlogged(move || {
                 let _request = request;
-                service.snapshot(refresh, &_request.cancel)
+                service.scan(refresh, &_request.cancel, |progress| {
+                    if let Some(name) = &event {
+                        let _ = app.emit(name, progress);
+                    }
+                })
             })
             .await
     })
