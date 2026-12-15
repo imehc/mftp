@@ -71,8 +71,13 @@ test("退出请求在完成判断之前清空诊断，最终退出再次兜底",
   assert.notEqual(shutdownIdx, -1, "Exit 分支缺少 shutdown 兜底");
   assert.ok(exitClearIdx < shutdownIdx, "Exit 诊断清空应位于 shutdown 之前");
 
+  // Android 退出时只释放内存密钥缓存，其他存储访问仍需拦截。
+  const withoutSecretCache = events.replace(
+    /\bstate\s*\.\s*storage\s*\.\s*clear_secret_cache\s*\(\s*\)\s*;/g,
+    "",
+  );
   assert.doesNotMatch(
-    events,
-    /activity_logs_clear|clear_activity_logs|state\.storage\./,
+    withoutSecretCache,
+    /\b(?:activity_logs_clear|clear_activity_logs|logs_clear)\b|\bstate\s*\.\s*storage\s*\./,
   );
 });
