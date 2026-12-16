@@ -20,6 +20,7 @@ import { describeError } from "~/lib/errors";
 import type { ActivityLog } from "~/types";
 
 import { logAction, logObject } from "./log-labels";
+import { logSource } from "./log-source";
 import { logDetail } from "./log-utils";
 import { LogResult } from "./LogResult";
 import type { ActivityLogsController } from "./use-activity-logs";
@@ -103,7 +104,7 @@ export default function HistoryLogDetailView({
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="bg-muted/80 text-foreground rounded px-1.5 py-0.5 font-medium">
-              {controller.sourceLabels[log.source] ?? log.source}
+              {controller.sourceLabels[log.source] ?? logSource(log.source, t)}
             </span>
             <time
               className="text-muted-foreground inline-flex items-center gap-1 tabular-nums"

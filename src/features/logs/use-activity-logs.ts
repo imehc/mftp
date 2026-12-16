@@ -7,6 +7,7 @@ import { describeError } from "~/lib/errors";
 import * as ipc from "~/lib/ipc";
 import type { ActivityLog } from "~/types";
 
+import { logSourceLabels } from "./log-source";
 import { filterLogs } from "./log-utils";
 import { clearLogQueries, logPageKey, logPageQuery } from "./queries";
 
@@ -31,27 +32,27 @@ export function useActivityLogs({
   const [deleting, setDeleting] = useState<ActivityLog | "all" | null>(null);
   const mounted = useRef(false);
   const writing = useRef(false);
-  const sourceLabels: Record<string, string> = {
-    ai: t({
-      comment: "历史日志的来源名称及筛选选项，包含 AI 服务配置与请求操作",
-      message: "AI 服务",
-    }),
-    lan: t`局域网`,
-    ssh: "SSH",
-    sftp: "SFTP",
-    todo: t`待办`,
-    vault: t`密码本`,
-    hosts: t`主机`,
-    poetry: t`诗词库`,
-    translation: t`离线翻译`,
-    data: t`数据`,
-    games: t`游戏`,
-    runtime: t`运行时`,
-  };
+  const sourceLabels = logSourceLabels(t);
   const resultLabels: Record<string, string> = {
     success: t`成功`,
     failed: t`失败`,
     canceled: t`已取消`,
+    denied: t({
+      comment: "活动日志结果：请求因未授权或权限不足被拒绝",
+      message: "已拒绝",
+    }),
+    blocked: t({
+      comment: "活动日志结果：请求因尝试次数过多被拦截",
+      message: "已拦截",
+    }),
+    pending: t({
+      comment: "活动日志结果：访问申请等待确认",
+      message: "待处理",
+    }),
+    observed: t({
+      comment: "运行时诊断事件已记录",
+      message: "已记录",
+    }),
   };
 
   async function reload() {

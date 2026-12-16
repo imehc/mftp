@@ -77,15 +77,22 @@ export function executionLogStream(
 ): ExecutionLogBlock[] {
   const { localize } = labels;
   const blocks: ExecutionLogBlock[] = [];
-  if (operation.trace && hasDiagnosticText(operation.trace))
+  if (operation.trace && hasDiagnosticText(operation.trace)) {
+    const isSdkBoundary =
+      operation.source === "ssh" ||
+      operation.source === "sftp" ||
+      operation.details.some((detail) => detail.kind === "command");
     blocks.push({
       kind: "trace",
       title:
         operation.source === "games"
           ? `> TCP · ${localize(msg({ comment: "游戏局域网房间实际 TCP 连接、收发帧与 IO 错误", message: "房间协议记录" }))}`
-          : `> SDK · ${localize(msg({ comment: "SSH/SFTP 实际 SDK 调用记录，不是网络抓包", message: "协议调用（库边界）" }))}`,
+          : isSdkBoundary
+            ? `> SDK · ${localize(msg({ comment: "SSH/SFTP 实际 SDK 调用记录，不是网络抓包", message: "协议调用（库边界）" }))}`
+            : `> TRACE · ${localize(msg({ comment: "HTTP 或后台任务的协议阶段与载荷省略说明", message: "协议事件记录" }))}`,
       text: bodyText(operation.trace, labels),
     });
+  }
   for (const detail of operation.details.filter(hasDiagnosticDetail)) {
     switch (detail.kind) {
       case "httpRequest":

@@ -227,4 +227,25 @@ describe("终端协议流投影", () => {
       "正文未保留",
     );
   });
+
+  it("协议事件标题按来源区分房间、SSH 库边界与通用协议事件", () => {
+    expect(
+      stream({
+        source: "games",
+        trace: { ...empty, text: '{"peer":"192.168.1.2"}\n' },
+      })[0].title,
+    ).toContain("房间协议记录");
+    expect(
+      stream({
+        source: "ssh",
+        trace: { ...empty, text: "Session::handshake\n" },
+      })[0].title,
+    ).toContain("库边界");
+    expect(
+      stream({
+        source: "lan",
+        trace: { ...empty, text: '{"bodyCaptured":false}\n' },
+      })[0].title,
+    ).toContain("协议事件记录");
+  });
 });

@@ -5,6 +5,7 @@ import { messages as enMessages } from "~/locales/en/messages";
 import type { ActivityLog } from "~/types";
 
 import { logAction, logObject } from "./log-labels";
+import { logSource, logSourceLabels } from "./log-source";
 import { filterLogs } from "./log-utils";
 
 const id = "12345678-abcd-4321-abcd-123456789abc";
@@ -135,4 +136,85 @@ it("语言切换后操作、对象与搜索使用当前语言", () => {
   i18n.activate("zh-CN");
   expect(logAction(log)).toBe("删除主机");
   expect(logObject(log)).toBe("主机 · 12345678…");
+});
+
+it("新增模块来源、操作与对象说明完整覆盖", () => {
+  const labels = logSourceLabels();
+  expect(labels.music).toBe("音乐");
+  expect(labels.mcp).toBe("MCP");
+  expect(labels.updater).toBe("更新");
+  expect(logSource("music")).toBe("音乐");
+  expect(logSource("mcp")).toBe("MCP");
+  expect(logSource("translation")).toBe("离线翻译");
+  expect(logSource("runtime")).toBe("运行时");
+
+  expect(logAction({ source: "music", requestType: "bilibili" })).toBe(
+    "请求 Bilibili 接口",
+  );
+  expect(logAction({ source: "music", requestType: "cover_cache" })).toBe(
+    "缓存媒体封面",
+  );
+  expect(logAction({ source: "mcp", requestType: "http" })).toBe(
+    "处理 MCP 请求",
+  );
+  expect(logAction({ source: "mcp", requestType: "credential_rotate" })).toBe(
+    "轮换 MCP 凭据",
+  );
+  expect(logAction({ source: "ssh", requestType: "trust_host_key" })).toBe(
+    "信任主机指纹",
+  );
+  expect(logAction({ source: "sftp", requestType: "rsync_transfer" })).toBe(
+    "执行 rsync 同步",
+  );
+  expect(logAction({ source: "ai", requestType: "testStreaming" })).toBe(
+    "测试 AI 流式服务",
+  );
+  expect(
+    logAction({ source: "updater", requestType: "android_download" }),
+  ).toBe("下载 Android 更新包");
+  expect(logAction({ source: "games", requestType: "create_party" })).toBe(
+    "创建联机房间",
+  );
+  expect(logAction({ source: "poetry", requestType: "github_archive" })).toBe(
+    "下载诗词库归档",
+  );
+  expect(logAction({ source: "lan", requestType: "upload_check" })).toBe(
+    "检查上传状态",
+  );
+  expect(logAction({ source: "runtime", requestType: "selection-qa" })).toBe(
+    "划词诊断追踪",
+  );
+
+  expect(
+    logObject({
+      ...log,
+      source: "games",
+      requestType: "create_party",
+      ip: "billiards",
+    }),
+  ).toBe("台球房间");
+  expect(
+    logObject({
+      ...log,
+      source: "sftp",
+      requestType: "rsync_transfer",
+      detail: "/local ⇄ /remote",
+    }),
+  ).toBe("/local ⇄ /remote");
+  expect(
+    logObject({
+      ...log,
+      source: "mcp",
+      requestType: "credential_revoke",
+      ip: id,
+    }),
+  ).toBe("MCP 凭据 · 12345678…");
+  expect(
+    logObject({
+      ...log,
+      source: "music",
+      requestType: "lyrics_search",
+      ip: "lrclib.net",
+    }),
+  ).toBe("歌词 · lrclib.net");
 });

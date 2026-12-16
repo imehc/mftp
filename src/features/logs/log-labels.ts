@@ -15,6 +15,10 @@ const actionMessages: Record<string, MessageDescriptor> = {
     comment: "活动日志中的 Android 更新清单网络请求",
     message: "读取 Android 更新清单",
   }),
+  "updater:android_download": msg({
+    comment: "活动日志中的 Android 安装包下载操作",
+    message: "下载 Android 更新包",
+  }),
   "ai:ai_provider_create": msg`新增 AI 服务`,
   "ai:ai_provider_update": msg`更新 AI 服务`,
   "ai:ai_provider_delete": msg`删除 AI 服务`,
@@ -31,6 +35,8 @@ const actionMessages: Record<string, MessageDescriptor> = {
   "ai:ai_streaming_update": msg`更新 AI 流式设置`,
   "ai:ai_provider_test": msg`测试 AI 服务`,
   "ai:ai_provider_test_streaming": msg`测试 AI 流式服务`,
+  "ai:test": msg`测试 AI 服务`,
+  "ai:testStreaming": msg`测试 AI 流式服务`,
   "ai:poetry_translation": msg`生成诗词译文`,
   "todo:create": msg`新增待办`,
   "todo:update": msg`更新待办`,
@@ -51,6 +57,8 @@ const actionMessages: Record<string, MessageDescriptor> = {
   "ssh:disconnect": msg`断开连接`,
   "ssh:shell_lifetime": msg`终端会话`,
   "ssh:ssh_system_stats": msg`读取系统监控`,
+  "ssh:trust_host_key": msg`信任主机指纹`,
+  "ssh:delete_known_host": msg`删除已知主机`,
   "sftp:sftp_home": msg`读取登录目录`,
   "sftp:sftp_start_dir": msg`解析起始目录`,
   "sftp:sftp_list": msg`列出目录`,
@@ -68,16 +76,42 @@ const actionMessages: Record<string, MessageDescriptor> = {
   "sftp:resume_transfer": msg`继续传输`,
   "sftp:reset_connection": msg`重置文件传输连接`,
   "sftp:extract": msg`解压文件`,
+  "sftp:rsync_local_status": msg`检查本地 rsync`,
+  "sftp:rsync_capabilities": msg`探测远端 rsync`,
+  "sftp:rsync_preview": msg`预览 rsync 同步`,
+  "sftp:rsync_transfer": msg`执行 rsync 同步`,
   "data:export": msg`导出应用数据`,
   "data:import": msg`导入应用数据`,
   "games:create_room": msg`创建游戏房间`,
   "games:join_room": msg`加入游戏房间`,
   "games:leave_room": msg`离开游戏房间`,
+  "games:create_party": msg`创建联机房间`,
+  "games:join_party": msg`加入联机房间`,
+  "games:resume_party": msg`重连联机房间`,
   "games:connect": msg`连接游戏房间`,
   "games:discover_connections": msg`探测局域网房间`,
   "games:send_frame": msg`发送房间消息`,
   "games:receive_frame": msg`接收房间消息`,
+  "music:bilibili": msg`请求 Bilibili 接口`,
+  "music:audioRange": msg`读取音频分段`,
+  "music:audioDownload": msg`下载音频`,
+  "music:artwork_search": msg`搜索专辑封面`,
+  "music:artwork_fetch": msg`获取专辑封面`,
+  "music:lyrics_search": msg`搜索歌词`,
+  "music:cover_cache": msg`缓存媒体封面`,
+  "mcp:http": msg`处理 MCP 请求`,
+  "mcp:accept": msg`接收 MCP 连接`,
+  "mcp:server": msg`MCP 服务异常`,
+  "mcp:configure": msg`保存 MCP 配置`,
+  "mcp:start": msg`启动 MCP 服务`,
+  "mcp:stop": msg`停止 MCP 服务`,
+  "mcp:credential_create": msg`创建 MCP 凭据`,
+  "mcp:credential_update": msg`更新 MCP 凭据`,
+  "mcp:credential_rotate": msg`轮换 MCP 凭据`,
+  "mcp:credential_revoke": msg`吊销 MCP 凭据`,
   "translation:model_download": msg`下载翻译模型`,
+  "translation:model_select": msg`切换翻译模型`,
+  "translation:model_remove": msg`删除翻译模型`,
   "poetry:sync": msg`同步诗词库`,
   "poetry:import": msg`导入诗词库`,
   "poetry:cancel": msg`取消诗词同步`,
@@ -87,6 +121,10 @@ const actionMessages: Record<string, MessageDescriptor> = {
   "poetry:delete": msg`删除注释库`,
   "poetry:import_translation_pack": msg`导入译文包`,
   "poetry:delete_translation_pack": msg`删除译文包`,
+  "poetry:github_commit": msg`检查诗词库版本`,
+  "poetry:github_tree": msg`获取诗词库目录`,
+  "poetry:github_files": msg`下载诗词库文件`,
+  "poetry:github_archive": msg`下载诗词库归档`,
   "lan:save_settings": msg`保存传输设置`,
   "lan:approve_auth": msg`批准访问申请`,
   "lan:reject_auth": msg`拒绝访问申请`,
@@ -100,12 +138,15 @@ const actionMessages: Record<string, MessageDescriptor> = {
   "lan:delete_trusted_device": msg`删除信任设备`,
   "lan:download": msg`下载文件`,
   "lan:upload": msg`上传文件`,
+  "lan:upload_check": msg`检查上传状态`,
   "lan:download_head": msg`查看下载文件信息`,
   "lan:shares": msg`查看共享目录`,
   "lan:browse": msg`浏览共享文件`,
   "lan:request": msg`访问局域网服务`,
   "lan:authorize": msg`验证访问权限`,
   "lan:authorize_request": msg`申请访问权限`,
+  "runtime:runtime": msg`运行时日志`,
+  "runtime:selection-qa": msg`划词诊断追踪`,
 };
 // lingui-reset
 
@@ -136,6 +177,12 @@ function objectKind(log: ActivityLog): MessageDescriptor | null {
     case "vault":
       return log.requestType === "reorder" ? msg`密码本` : msg`密码条目`;
     case "ssh":
+      if (
+        log.requestType === "trust_host_key" ||
+        log.requestType === "delete_known_host"
+      ) {
+        return msg`已知主机`;
+      }
       return log.requestType === "connect" ||
         log.requestType === "test_connection"
         ? hostObject
@@ -150,6 +197,26 @@ function objectKind(log: ActivityLog): MessageDescriptor | null {
       return msg`应用数据`;
     case "games":
       return msg`游戏房间`;
+    case "music":
+      if (log.requestType === "lyrics_search") return msg`歌词`;
+      if (
+        log.requestType === "artwork_search" ||
+        log.requestType === "artwork_fetch" ||
+        log.requestType === "cover_cache"
+      ) {
+        return msg`封面`;
+      }
+      return msg`音乐`;
+    case "mcp":
+      return log.requestType.startsWith("credential_")
+        ? msg`MCP 凭据`
+        : msg`MCP 服务`;
+    case "updater":
+      return msg`应用更新`;
+    case "translation":
+      return msg`翻译模型`;
+    case "runtime":
+      return msg`运行时`;
     case "poetry":
       if (log.requestType.includes("translation_pack")) return msg`译文包`;
       if (log.requestType === "delete_collection") return msg`诗词集`;
@@ -191,6 +258,8 @@ const fileActions = new Set([
   "upload_dir",
   "download_dir",
   "extract",
+  "rsync_preview",
+  "rsync_transfer",
 ]);
 
 // 只缩短明确的 UUID / 哈希；文件路径、IP 地址和普通名称保持完整。
@@ -198,6 +267,23 @@ function shortIdentifier(value: string): string {
   const opaque =
     /^(?:[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}|[\da-f]{40}|[\da-f]{64})$/i;
   return opaque.test(value) ? `${value.slice(0, 8)}…` : value;
+}
+
+function gameRoomObject(raw: string): MessageDescriptor | null {
+  const game = raw.replace(/\/online-v\d+$/, "");
+  if (game === "gomoku") return msg`五子棋房间`;
+  if (game === "xiangqi") return msg`中国象棋房间`;
+  if (game === "reversi") return msg`黑白棋房间`;
+  if (game === "go") return msg`围棋房间`;
+  if (game === "chess") return msg`国际象棋房间`;
+  if (game === "billiards") return msg`台球房间`;
+  if (
+    game === "junqi" ||
+    /^junqi\/(open|hidden|flip)\/authority-v\d+$/.test(game)
+  ) {
+    return msg`陆战棋房间`;
+  }
+  return null;
 }
 
 export function logObject(log: ActivityLog, localize = translate): string {
@@ -230,12 +316,12 @@ export function logObject(log: ActivityLog, localize = translate): string {
       }),
     );
   }
-  if (log.source === "games" && log.requestType === "create_room") {
-    const game = log.ip.replace(/\/online-v\d+$/, "");
-    if (game === "gomoku") return localize(msg`五子棋房间`);
-    if (game === "xiangqi") return localize(msg`中国象棋房间`);
-    if (/^junqi\/(open|hidden|flip)\/authority-v\d+$/.test(game))
-      return localize(msg`陆战棋房间`);
+  if (
+    log.source === "games" &&
+    (log.requestType === "create_room" || log.requestType === "create_party")
+  ) {
+    const room = gameRoomObject(log.ip);
+    if (room) return localize(room);
   }
 
   const kind = objectKind(log);

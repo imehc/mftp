@@ -661,8 +661,8 @@ msgstr "AI 数据库版本高于当前应用版本，请升级应用"
 
 #. 历史日志的来源名称及筛选选项，包含 AI 服务配置与请求操作
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:130
-#: src/features/logs/use-activity-logs.ts:35
+#: src/features/logs/log-labels.ts:171
+#: src/features/logs/log-source.ts:28
 #: src/features/settings/SettingsOverview.tsx:34
 #: src/features/settings/SettingsPage.tsx:83
 #: src/features/settings/SettingsPage.tsx:127
@@ -852,6 +852,11 @@ msgstr "IP:端口 直连"
 msgid "JWT 格式无效，无法解析"
 msgstr "JWT 格式无效，无法解析"
 
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
+#: src/features/logs/log-labels.ts:212
+msgid "MCP 凭据"
+msgstr "MCP 凭据"
+
 #: src/features/mcp/McpCredentialsTable.tsx:77
 msgid "MCP 客户端授权列表"
 msgstr "MCP 客户端授权列表"
@@ -866,6 +871,8 @@ msgid "MCP 授权已撤销或不可用，请检查连接凭据"
 msgstr "MCP 授权已撤销或不可用，请检查连接凭据"
 
 #. 本地数据维护被 MCP 工具的编辑草稿或在途操作阻止时显示的任务名称。
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
+#: src/features/logs/log-labels.ts:213
 #: src/features/mcp/integration.tsx:17
 #: src/lib/errors/messages.ts:294
 msgid "MCP 服务"
@@ -876,6 +883,11 @@ msgstr "MCP 服务"
 #: src/features/mcp/McpServiceBar.tsx:93
 msgid "MCP 服务帮助"
 msgstr "MCP 服务帮助"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:104
+msgid "MCP 服务异常"
+msgstr "MCP 服务异常"
 
 #: src/lib/errors/messages.ts:68
 msgid "MCP 服务连接失败，请检查端口和执行日志"
@@ -931,7 +943,7 @@ msgid "rsync 暂不可用"
 msgstr "rsync 暂不可用"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:148
+#: src/features/logs/log-labels.ts:195
 msgid "SFTP 会话"
 msgstr "SFTP 会话"
 
@@ -952,7 +964,7 @@ msgid "SSH 主机"
 msgstr "SSH 主机"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:142
+#: src/features/logs/log-labels.ts:189
 msgid "SSH 会话"
 msgstr "SSH 会话"
 
@@ -965,7 +977,7 @@ msgid "SSH 会话已断开"
 msgstr "SSH 会话已断开"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:134
+#: src/features/logs/log-labels.ts:175
 msgid "SSH 密钥"
 msgstr "SSH 密钥"
 
@@ -1080,15 +1092,15 @@ msgstr "上传压缩包中"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:63
-#: src/features/logs/log-labels.ts:102
+#: src/features/logs/log-labels.ts:71
+#: src/features/logs/log-labels.ts:140
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:330
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:307
 msgid "上传文件"
 msgstr "上传文件"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:64
+#: src/features/logs/log-labels.ts:72
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:463
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:311
 msgid "上传文件夹"
@@ -1218,6 +1230,11 @@ msgstr "下移"
 msgid "下载"
 msgstr "下载"
 
+#. 活动日志中的 Android 安装包下载操作
+#: src/features/logs/log-labels.ts:18
+msgid "下载 Android 更新包"
+msgstr "下载 Android 更新包"
+
 #. File transfer execution stage
 #: src/features/transfers/transfer-phase.ts:8
 #: src/features/updater/integration.tsx:47
@@ -1246,13 +1263,13 @@ msgstr "下载所选"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:62
-#: src/features/logs/log-labels.ts:101
+#: src/features/logs/log-labels.ts:70
+#: src/features/logs/log-labels.ts:139
 msgid "下载文件"
 msgstr "下载文件"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:65
+#: src/features/logs/log-labels.ts:73
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:476
 msgid "下载文件夹"
 msgstr "下载文件夹"
@@ -1267,14 +1284,29 @@ msgid "下载更新"
 msgstr "下载更新"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:80
+#: src/features/logs/log-labels.ts:112
 msgid "下载翻译模型"
 msgstr "下载翻译模型"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:127
+msgid "下载诗词库归档"
+msgstr "下载诗词库归档"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:126
+msgid "下载诗词库文件"
+msgstr "下载诗词库文件"
 
 #: src/features/updater/UpdaterActivity.tsx:100
 #: src/features/updater/UpdaterProgress.tsx:82
 msgid "下载进度"
 msgstr "下载进度"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:97
+msgid "下载音频"
+msgstr "下载音频"
 
 #. 魔方固定坐标中的下面，D 是标准转面符号
 #: src/features/games/magic-cube/labels.ts:16
@@ -1393,7 +1425,7 @@ msgstr "中优先级"
 msgid "中国象棋"
 msgstr "中国象棋"
 
-#: src/features/logs/log-labels.ts:236
+#: src/features/logs/log-labels.ts:275
 msgid "中国象棋房间"
 msgstr "中国象棋房间"
 
@@ -1452,19 +1484,19 @@ msgstr "主数据库和密钥文件包含正在使用的记录，请在对应模
 
 #: src/features/export/sections.tsx:39
 #: src/features/export/use-backup.ts:154
-#: src/features/logs/use-activity-logs.ts:44
+#: src/features/logs/log-source.ts:20
 #: src/lib/errors/messages.ts:306
 msgid "主机"
 msgstr "主机"
 
 #. 活动日志中的单台主机，区别于导航里的主机列表
-#: src/features/logs/log-labels.ts:121
+#: src/features/logs/log-labels.ts:162
 msgctxt "单个对象"
 msgid "主机"
 msgstr "主机"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:135
+#: src/features/logs/log-labels.ts:176
 #: src/features/ssh-sftp/components/Sidebar.tsx:151
 #: src/features/ssh-sftp/SshSftpTool.tsx:454
 msgid "主机列表"
@@ -1539,7 +1571,7 @@ msgstr "五十步规则"
 msgid "五子棋"
 msgstr "五子棋"
 
-#: src/features/logs/log-labels.ts:235
+#: src/features/logs/log-labels.ts:274
 msgid "五子棋房间"
 msgstr "五子棋房间"
 
@@ -1754,8 +1786,8 @@ msgstr "传输"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:147
-#: src/features/logs/log-labels.ts:166
+#: src/features/logs/log-labels.ts:194
+#: src/features/logs/log-labels.ts:233
 msgid "传输任务"
 msgstr "传输任务"
 
@@ -1764,7 +1796,7 @@ msgid "传输任务尚未开始或已结束"
 msgstr "传输任务尚未开始或已结束"
 
 #. 日志元信息里的原始传输错误字节统计
-#: src/features/connection-diagnostics/execution-log-stream.ts:123
+#: src/features/connection-diagnostics/execution-log-stream.ts:130
 #: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:60
 msgid "传输原始错误"
 msgstr "传输原始错误"
@@ -1917,14 +1949,19 @@ msgid "保存"
 msgstr "保存"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:21
+#: src/features/logs/log-labels.ts:25
 msgid "保存 AI 密钥"
 msgstr "保存 AI 密钥"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:23
+#: src/features/logs/log-labels.ts:27
 msgid "保存 AI 模型"
 msgstr "保存 AI 模型"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:105
+msgid "保存 MCP 配置"
+msgstr "保存 MCP 配置"
 
 #: src/features/music/downloads/TrackMetadataDialog.tsx:526
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:544
@@ -1937,7 +1974,7 @@ msgid "保存于 {savedAtLabel}"
 msgstr "保存于 {savedAtLabel}"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:90
+#: src/features/logs/log-labels.ts:128
 msgid "保存传输设置"
 msgstr "保存传输设置"
 
@@ -2008,12 +2045,17 @@ msgstr "保留任务"
 msgid "保留音频"
 msgstr "保留音频"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:60
+msgid "信任主机指纹"
+msgstr "信任主机指纹"
+
 #: src/features/ssh-sftp/components/hosts/HostKeyPrompt.tsx:190
 msgid "信任并连接"
 msgstr "信任并连接"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:172
+#: src/features/logs/log-labels.ts:239
 msgid "信任设备"
 msgstr "信任设备"
 
@@ -2058,6 +2100,11 @@ msgstr "停手与悔棋"
 msgid "停止"
 msgstr "停止"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:107
+msgid "停止 MCP 服务"
+msgstr "停止 MCP 服务"
+
 #: src/features/mcp/McpCredentialDialogs.tsx:51
 msgid "停止 MCP 服务？"
 msgstr "停止 MCP 服务？"
@@ -2081,7 +2128,7 @@ msgid "停止失败，等待任务退出"
 msgstr "停止失败，等待任务退出"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:96
+#: src/features/logs/log-labels.ts:134
 msgid "停止局域网传输"
 msgstr "停止局域网传输"
 
@@ -2131,8 +2178,8 @@ msgstr "允许"
 #. 日志详情菜单，按需显示操作ID和统计
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:149
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:259
-#: src/features/logs/HistoryLogDetailView.tsx:91
-#: src/features/logs/HistoryLogDetailView.tsx:188
+#: src/features/logs/HistoryLogDetailView.tsx:92
+#: src/features/logs/HistoryLogDetailView.tsx:189
 msgid "元信息"
 msgstr "元信息"
 
@@ -2183,7 +2230,7 @@ msgid "全屏"
 msgstr "全屏"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:156
+#: src/features/logs/log-labels.ts:223
 msgid "全文索引"
 msgstr "全文索引"
 
@@ -2320,7 +2367,7 @@ msgstr "共享存储无法独立计量"
 #: src/features/lan-transfer/LanShareDialog.tsx:145
 #: src/features/lan-transfer/LanTransferTool.tsx:141
 #: src/features/lan-transfer/LanTransferTool.tsx:207
-#: src/features/logs/log-labels.ts:169
+#: src/features/logs/log-labels.ts:236
 msgid "共享目录"
 msgstr "共享目录"
 
@@ -2682,7 +2729,7 @@ msgid "分钟"
 msgstr "分钟"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:30
+#: src/features/logs/log-labels.ts:34
 msgid "切换 AI 模型"
 msgstr "切换 AI 模型"
 
@@ -2721,6 +2768,11 @@ msgstr "切换剩余时长显示"
 msgid "切换编码与解码"
 msgstr "切换编码与解码"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:113
+msgid "切换翻译模型"
+msgstr "切换翻译模型"
+
 #: src/features/games/magic-cube/MagicCubeGame.tsx:550
 msgid "切换魔方阶数？"
 msgstr "切换魔方阶数？"
@@ -2734,7 +2786,12 @@ msgid "划词翻译"
 msgstr "划词翻译"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:56
+#: src/features/logs/log-labels.ts:149
+msgid "划词诊断追踪"
+msgstr "划词诊断追踪"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:64
 msgid "列出目录"
 msgstr "列出目录"
 
@@ -2757,6 +2814,11 @@ msgctxt "timestamp label"
 msgid "创建"
 msgstr "创建"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:108
+msgid "创建 MCP 凭据"
+msgstr "创建 MCP 凭据"
+
 #: src/features/games/engine/BoardModeMenu.tsx:102
 msgid "创建或加入房间"
 msgstr "创建或加入房间"
@@ -2773,7 +2835,7 @@ msgid "创建时间"
 msgstr "创建时间"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:73
+#: src/features/logs/log-labels.ts:85
 msgid "创建游戏房间"
 msgstr "创建游戏房间"
 
@@ -2781,6 +2843,11 @@ msgstr "创建游戏房间"
 #: src/features/transfers/transfer-phase.ts:15
 msgid "创建目录中"
 msgstr "创建目录中"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:88
+msgid "创建联机房间"
+msgstr "创建联机房间"
 
 #. MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用
 #. MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用
@@ -2832,22 +2899,22 @@ msgid "删除 {packName}"
 msgstr "删除 {packName}"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:22
+#: src/features/logs/log-labels.ts:26
 msgid "删除 AI 密钥"
 msgstr "删除 AI 密钥"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:20
+#: src/features/logs/log-labels.ts:24
 msgid "删除 AI 服务"
 msgstr "删除 AI 服务"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:24
+#: src/features/logs/log-labels.ts:28
 msgid "删除 AI 模型"
 msgstr "删除 AI 模型"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:43
+#: src/features/logs/log-labels.ts:49
 msgid "删除 SSH 密钥"
 msgstr "删除 SSH 密钥"
 
@@ -2866,13 +2933,13 @@ msgid "删除下载"
 msgstr "删除下载"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:40
+#: src/features/logs/log-labels.ts:46
 #: src/features/ssh-sftp/SshSftpTool.tsx:508
 msgid "删除主机"
 msgstr "删除主机"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:100
+#: src/features/logs/log-labels.ts:138
 msgid "删除信任设备"
 msgstr "删除信任设备"
 
@@ -2880,7 +2947,7 @@ msgstr "删除信任设备"
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:106
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:107
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:123
-#: src/features/logs/log-labels.ts:98
+#: src/features/logs/log-labels.ts:136
 msgid "删除共享目录"
 msgstr "删除共享目录"
 
@@ -2898,7 +2965,7 @@ msgid "删除后无法撤销。删除当前项时，需要选择同地址下的�
 msgstr "删除后无法撤销。删除当前项时，需要选择同地址下的替代项。"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:46
+#: src/features/logs/log-labels.ts:52
 msgid "删除密码条目"
 msgstr "删除密码条目"
 
@@ -2921,12 +2988,17 @@ msgstr "删除密钥“{pendingLabel}”？使用该密钥的主机将无法连�
 msgid "删除已下载歌曲"
 msgstr "删除已下载歌曲"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:61
+msgid "删除已知主机"
+msgstr "删除已知主机"
+
 #: src/lib/errors/messages.ts:208
 msgid "删除当前密钥或模型前，请选择此地址下的其他项作为替代"
 msgstr "删除当前密钥或模型前，请选择此地址下的其他项作为替代"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:37
+#: src/features/logs/log-labels.ts:43
 #: src/features/todo/TodoInspectorPane.tsx:110
 #: src/features/todo/TodoInspectorPane.tsx:111
 #: src/features/todo/TodoRowActions.desktop.tsx:45
@@ -2944,7 +3016,7 @@ msgid "删除待办及图片"
 msgstr "删除待办及图片"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:61
+#: src/features/logs/log-labels.ts:69
 #: src/features/ssh-sftp/components/sftp/DeleteConfirmDialog.tsx:33
 msgid "删除文件"
 msgstr "删除文件"
@@ -2983,7 +3055,7 @@ msgid "删除注释包？"
 msgstr "删除注释包？"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:87
+#: src/features/logs/log-labels.ts:121
 msgid "删除注释库"
 msgstr "删除注释库"
 
@@ -2993,13 +3065,18 @@ msgstr "删除注释库"
 msgid "删除白名单"
 msgstr "删除白名单"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:114
+msgid "删除翻译模型"
+msgstr "删除翻译模型"
+
 #: src/features/poetry/components/PoetryTranslationSection.tsx:143
 #: src/features/poetry/components/PoetryTranslationSection.tsx:144
 msgid "删除译文"
 msgstr "删除译文"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:89
+#: src/features/logs/log-labels.ts:123
 msgid "删除译文包"
 msgstr "删除译文包"
 
@@ -3008,7 +3085,7 @@ msgid "删除译文包？"
 msgstr "删除译文包？"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:84
+#: src/features/logs/log-labels.ts:118
 msgid "删除诗词集"
 msgstr "删除诗词集"
 
@@ -3136,13 +3213,18 @@ msgid "加入播放队列"
 msgstr "加入播放队列"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:74
+#: src/features/logs/log-labels.ts:86
 msgid "加入游戏房间"
 msgstr "加入游戏房间"
 
 #: src/lib/errors/messages.ts:91
 msgid "加入游戏房间被拒绝"
 msgstr "加入游戏房间被拒绝"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:89
+msgid "加入联机房间"
+msgstr "加入联机房间"
 
 #: src/features/music/tracks/use-music-batch.tsx:290
 msgid "加入队列"
@@ -3255,13 +3337,18 @@ msgstr "十红球"
 msgid "升序"
 msgstr "升序"
 
+#. HTTP 或后台任务的协议阶段与载荷省略说明
+#: src/features/connection-diagnostics/execution-log-stream.ts:92
+msgid "协议事件记录"
+msgstr "协议事件记录"
+
 #. 日志元信息里的 SDK 库边界调用记录字节统计
 #: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:18
 msgid "协议调用"
 msgstr "协议调用"
 
 #. SSH/SFTP 实际 SDK 调用记录，不是网络抓包
-#: src/features/connection-diagnostics/execution-log-stream.ts:86
+#: src/features/connection-diagnostics/execution-log-stream.ts:91
 msgid "协议调用（库边界）"
 msgstr "协议调用（库边界）"
 
@@ -3302,7 +3389,7 @@ msgstr "卸载合集"
 #. 日志详情中已持久保存的业务信息或错误
 #. 日志详情中已持久保存的业务信息或错误
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:242
-#: src/features/logs/HistoryLogDetailView.tsx:146
+#: src/features/logs/HistoryLogDetailView.tsx:147
 msgid "历史摘要"
 msgstr "历史摘要"
 
@@ -3388,7 +3475,7 @@ msgstr "原始"
 msgid "原始值"
 msgstr "原始值"
 
-#: src/features/connection-diagnostics/execution-log-stream.ts:111
+#: src/features/connection-diagnostics/execution-log-stream.ts:118
 msgid "原始响应"
 msgstr "原始响应"
 
@@ -3514,7 +3601,7 @@ msgid "发送回车"
 msgstr "发送回车"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:78
+#: src/features/logs/log-labels.ts:93
 msgid "发送房间消息"
 msgstr "发送房间消息"
 
@@ -3615,13 +3702,13 @@ msgstr "取消下载（{downloadPercent}%）"
 #: src/features/lan-transfer/LanTransferActivity.tsx:143
 #: src/features/lan-transfer/LanTransferActivity.tsx:202
 #: src/features/lan-transfer/LanTransferActivity.tsx:211
-#: src/features/logs/log-labels.ts:66
+#: src/features/logs/log-labels.ts:74
 #: src/features/transfers/TransferControls.tsx:159
 msgid "取消传输"
 msgstr "取消传输"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:94
+#: src/features/logs/log-labels.ts:132
 msgid "取消传输任务"
 msgstr "取消传输任务"
 
@@ -3672,7 +3759,7 @@ msgid "取消等待"
 msgstr "取消等待"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:83
+#: src/features/logs/log-labels.ts:117
 msgid "取消诗词同步"
 msgstr "取消诗词同步"
 
@@ -3788,6 +3875,10 @@ msgstr "可选位置"
 msgid "台球"
 msgstr "台球"
 
+#: src/features/logs/log-labels.ts:279
+msgid "台球房间"
+msgstr "台球房间"
+
 #: src/features/games/engine/game-catalog.tsx:46
 msgid "台球竞技"
 msgstr "台球竞技"
@@ -3840,6 +3931,11 @@ msgstr "合法开球后对手可以选择推杆：推杆那一杆不计犯规，
 #: src/features/games/billiards/BilliardsHelp.tsx:72
 msgid "合法打进 9 号球获胜。犯规、推杆或违规开球时打进的 9 号会被摆回台面。"
 msgstr "合法打进 9 号球获胜。犯规、推杆或违规开球时打进的 9 号会被摆回台面。"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:111
+msgid "吊销 MCP 凭据"
+msgstr "吊销 MCP 凭据"
 
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:345
 msgid "同一局域网内设备可直接访问。仅在可信网络中使用，并配合默认权限限制访问范围。"
@@ -3907,7 +4003,7 @@ msgid "同步目标无效：{path}"
 msgstr "同步目标无效：{path}"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:81
+#: src/features/logs/log-labels.ts:115
 msgid "同步诗词库"
 msgstr "同步诗词库"
 
@@ -3988,12 +4084,17 @@ msgstr "后面 B"
 msgid "吞吐"
 msgstr "吞吐"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:106
+msgid "启动 MCP 服务"
+msgstr "启动 MCP 服务"
+
 #: src/features/settings/SettingsPage.tsx:323
 msgid "启动与系统"
 msgstr "启动与系统"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:95
+#: src/features/logs/log-labels.ts:133
 msgid "启动局域网传输"
 msgstr "启动局域网传输"
 
@@ -4015,7 +4116,7 @@ msgid "启用"
 msgstr "启用"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:25
+#: src/features/logs/log-labels.ts:29
 msgid "启用 AI 服务"
 msgstr "启用 AI 服务"
 
@@ -4121,6 +4222,10 @@ msgstr "围住更多的地域即为优势，双方停手后按数子计分。"
 msgid "围棋"
 msgstr "围棋"
 
+#: src/features/logs/log-labels.ts:277
+msgid "围棋房间"
+msgstr "围棋房间"
+
 #. macOS translation panel position mode, using the last dragged position.
 #: src/features/translation/selection/integration.tsx:191
 msgid "固定位置"
@@ -4158,6 +4263,10 @@ msgstr "固定高度"
 #: src/features/home/entries.tsx:234
 msgid "国际象棋"
 msgstr "国际象棋"
+
+#: src/features/logs/log-labels.ts:278
+msgid "国际象棋房间"
+msgstr "国际象棋房间"
 
 #: src/features/games/chess/ChessStage.tsx:130
 msgid "国际象棋棋盘"
@@ -4346,6 +4455,11 @@ msgstr "增量同步(当前平台不可用)"
 msgid "声明推杆"
 msgstr "声明推杆"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:102
+msgid "处理 MCP 请求"
+msgstr "处理 MCP 请求"
+
 #: src/features/media-compress/components/MediaProgress.tsx:41
 msgid "处理中"
 msgstr "处理中"
@@ -4526,7 +4640,7 @@ msgstr "复制房间码"
 msgid "复制指纹"
 msgstr "复制指纹"
 
-#: src/features/logs/HistoryLogDetailView.tsx:122
+#: src/features/logs/HistoryLogDetailView.tsx:123
 msgid "复制摘要"
 msgstr "复制摘要"
 
@@ -4624,7 +4738,7 @@ msgstr "大本营"
 #: src/features/activity/TransferActivityToolbar.tsx:57
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:40
 #: src/features/lan-transfer/LanTransferActivity.tsx:32
-#: src/features/logs/use-activity-logs.ts:53
+#: src/features/logs/use-activity-logs.ts:38
 #: src/features/music/downloads/DownloadsPanel.tsx:289
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:123
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:237
@@ -4700,7 +4814,7 @@ msgid "安装未完成，可重试安装或稍后再试。"
 msgstr "安装未完成，可重试安装或稍后再试。"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:86
+#: src/features/logs/log-labels.ts:120
 msgid "安装注释库"
 msgstr "安装注释库"
 
@@ -4766,11 +4880,11 @@ msgstr "实时计算 SHA-256、SHA-512、SHA-384 与 SHA-1 摘要"
 msgid "实时趋势"
 msgstr "实时趋势"
 
-#: src/features/connection-diagnostics/execution-log-stream.ts:164
+#: src/features/connection-diagnostics/execution-log-stream.ts:171
 msgid "实际执行命令"
 msgstr "实际执行命令"
 
-#: src/features/connection-diagnostics/execution-log-stream.ts:94
+#: src/features/connection-diagnostics/execution-log-stream.ts:101
 msgid "实际请求"
 msgstr "实际请求"
 
@@ -4808,15 +4922,15 @@ msgstr "密码库"
 #: src/features/export/sections.tsx:33
 #: src/features/export/use-backup.ts:153
 #: src/features/home/entries.tsx:145
-#: src/features/logs/log-labels.ts:137
-#: src/features/logs/use-activity-logs.ts:43
+#: src/features/logs/log-labels.ts:178
+#: src/features/logs/log-source.ts:19
 #: src/features/navigation/NavigationRail.desktop.tsx:103
 #: src/features/vault/VaultTool.tsx:106
 msgid "密码本"
 msgstr "密码本"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:137
+#: src/features/logs/log-labels.ts:178
 msgid "密码条目"
 msgstr "密码条目"
 
@@ -4972,7 +5086,7 @@ msgid "对象"
 msgstr "对象"
 
 #. 历史摘要元信息中未经展示格式化的操作对象
-#: src/features/logs/HistoryLogDetailView.tsx:201
+#: src/features/logs/HistoryLogDetailView.tsx:202
 msgid "对象原值"
 msgstr "对象原值"
 
@@ -4991,7 +5105,7 @@ msgid "导入"
 msgstr "导入"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:42
+#: src/features/logs/log-labels.ts:48
 msgid "导入 SSH 密钥"
 msgstr "导入 SSH 密钥"
 
@@ -5026,7 +5140,7 @@ msgid "导入密钥"
 msgstr "导入密钥"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:72
+#: src/features/logs/log-labels.ts:84
 msgid "导入应用数据"
 msgstr "导入应用数据"
 
@@ -5040,12 +5154,12 @@ msgid "导入模式"
 msgstr "导入模式"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:88
+#: src/features/logs/log-labels.ts:122
 msgid "导入译文包"
 msgstr "导入译文包"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:82
+#: src/features/logs/log-labels.ts:116
 msgid "导入诗词库"
 msgstr "导入诗词库"
 
@@ -5062,7 +5176,7 @@ msgid "导出为明文 JSON 文件，请妥善保管。"
 msgstr "导出为明文 JSON 文件，请妥善保管。"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:71
+#: src/features/logs/log-labels.ts:83
 msgid "导出应用数据"
 msgstr "导出应用数据"
 
@@ -5075,6 +5189,8 @@ msgstr "导出所选数据"
 msgid "导航"
 msgstr "导航"
 
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
+#: src/features/logs/log-labels.ts:207
 #: src/features/music/downloads/TrackMetadataDialog.tsx:308
 msgid "封面"
 msgstr "封面"
@@ -5291,7 +5407,6 @@ msgstr "尺寸模式"
 #: src/features/export/sections.tsx:53
 #: src/features/export/use-backup.ts:156
 #: src/features/logs/log-source.ts:15
-#: src/features/logs/use-activity-logs.ts:39
 msgid "局域网"
 msgstr "局域网"
 
@@ -5320,14 +5435,14 @@ msgid "局域网传输意外结束，请重试"
 msgstr "局域网传输意外结束，请重试"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:175
+#: src/features/logs/log-labels.ts:242
 msgid "局域网传输服务"
 msgstr "局域网传输服务"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/lan-transfer/LanHeaderActions.tsx:51
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:107
-#: src/features/logs/log-labels.ts:161
+#: src/features/logs/log-labels.ts:228
 msgid "局域网传输设置"
 msgstr "局域网传输设置"
 
@@ -5582,7 +5697,7 @@ msgstr "已删除白名单"
 
 #. File transfer execution stage
 #: src/features/lan-transfer/LanTransferActivity.tsx:33
-#: src/features/logs/use-activity-logs.ts:54
+#: src/features/logs/use-activity-logs.ts:39
 #: src/features/transfers/transfer-phase.ts:69
 #: src/store/transfers.ts:178
 msgid "已取消"
@@ -5744,9 +5859,19 @@ msgstr "已扫描 {scanned} / {searchTotal}"
 msgid "已扫描 {scannedFiles} 个文件"
 msgstr "已扫描 {scannedFiles} 个文件"
 
+#. 活动日志结果：请求因未授权或权限不足被拒绝
+#: src/features/logs/use-activity-logs.ts:40
+msgid "已拒绝"
+msgstr "已拒绝"
+
 #: src/features/lan-transfer/use-lan-transfer.ts:294
 msgid "已拒绝访问"
 msgstr "已拒绝访问"
+
+#. 活动日志结果：请求因尝试次数过多被拦截
+#: src/features/logs/use-activity-logs.ts:44
+msgid "已拦截"
+msgstr "已拦截"
 
 #. 日志元信息中的捕获/读取字节数，数字已本地化，不在正文常驻展示
 #: src/features/connection-diagnostics/ExecutionLogMetadata.tsx:80
@@ -5857,6 +5982,8 @@ msgstr "已清理"
 msgid "已生成"
 msgstr "已生成"
 
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
+#: src/features/logs/log-labels.ts:184
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:138
 msgid "已知主机"
 msgstr "已知主机"
@@ -5885,6 +6012,11 @@ msgstr "已结束"
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:177
 msgid "已解压到 {outName}"
 msgstr "已解压到 {outName}"
+
+#. 运行时诊断事件已记录
+#: src/features/logs/use-activity-logs.ts:52
+msgid "已记录"
+msgstr "已记录"
 
 #. 读取日志文件耗时超过阈值时的进度计数
 #. 读取日志文件耗时超过阈值时的进度计数
@@ -5995,9 +6127,14 @@ msgid "应用启动后自动开启服务"
 msgstr "应用启动后自动开启服务"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:150
+#: src/features/logs/log-labels.ts:197
 msgid "应用数据"
 msgstr "应用数据"
+
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
+#: src/features/logs/log-labels.ts:215
+msgid "应用更新"
+msgstr "应用更新"
 
 #: src/lib/errors/messages.ts:28
 msgid "应用正在清理数据，请稍后重试"
@@ -6032,7 +6169,7 @@ msgid "应用重置已完成"
 msgstr "应用重置已完成"
 
 #. 应用结构化 AppError 诊断，不是原始传输错误或协议响应
-#: src/features/connection-diagnostics/execution-log-stream.ts:174
+#: src/features/connection-diagnostics/execution-log-stream.ts:181
 msgid "应用错误"
 msgstr "应用错误"
 
@@ -6247,7 +6384,7 @@ msgstr "当前显示最近 500 条历史摘要。"
 msgid "当前服务器指纹"
 msgstr "当前服务器指纹"
 
-#: src/features/logs/HistoryLogDetailView.tsx:173
+#: src/features/logs/HistoryLogDetailView.tsx:174
 msgid "当前未保留执行详情，历史摘要仍可查看。"
 msgstr "当前未保留执行详情，历史摘要仍可查看。"
 
@@ -6348,7 +6485,7 @@ msgstr "当前魔方进度和撤销记录将被替换，无法恢复。"
 #: src/features/about/use-about.ts:76
 #: src/features/export/sections.tsx:45
 #: src/features/export/use-backup.ts:155
-#: src/features/logs/use-activity-logs.ts:42
+#: src/features/logs/log-source.ts:18
 #: src/lib/errors/messages.ts:307
 msgid "待办"
 msgstr "待办"
@@ -6356,7 +6493,7 @@ msgstr "待办"
 #. MCP 工具目录和授权矩阵中的模块名称
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/home/entries.tsx:155
-#: src/features/logs/log-labels.ts:132
+#: src/features/logs/log-labels.ts:173
 #: src/features/navigation/NavigationRail.desktop.tsx:104
 #: src/features/todo/mcp-presentation.ts:4
 #: src/features/todo/TodoTool.tsx:126
@@ -6395,10 +6532,12 @@ msgid "待办详情"
 msgstr "待办详情"
 
 #. 台球底部常驻提示，当前需要玩家作出规则选择
+#. 活动日志结果：访问申请等待确认
 #. 重置尚未清理完成的阶段
 #: src/features/about/ResetBoundary.tsx:144
 #: src/features/about/ResetBoundary.tsx:160
 #: src/features/games/billiards/BilliardsDecisionNotice.tsx:31
+#: src/features/logs/use-activity-logs.ts:48
 msgid "待处理"
 msgstr "待处理"
 
@@ -6512,7 +6651,7 @@ msgid "悔棋会恢复当时的棋盘、盖子和阵营状态，但已看见的�
 msgstr "悔棋会恢复当时的棋盘、盖子和阵营状态，但已看见的身份、亮旗和交战信息无法收回。"
 
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:38
-#: src/features/logs/use-activity-logs.ts:52
+#: src/features/logs/use-activity-logs.ts:37
 msgid "成功"
 msgstr "成功"
 
@@ -6554,7 +6693,7 @@ msgid "房间"
 msgstr "房间"
 
 #. 游戏局域网房间实际 TCP 连接、收发帧与 IO 错误
-#: src/features/connection-diagnostics/execution-log-stream.ts:85
+#: src/features/connection-diagnostics/execution-log-stream.ts:89
 msgid "房间协议记录"
 msgstr "房间协议记录"
 
@@ -6676,7 +6815,7 @@ msgid "打开的备注过多，请先关闭其他编辑窗口"
 msgstr "打开的备注过多，请先关闭其他编辑窗口"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:50
+#: src/features/logs/log-labels.ts:56
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:146
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:173
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:207
@@ -6700,6 +6839,11 @@ msgstr "打进非目标球"
 msgid "执行"
 msgstr "执行"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:82
+msgid "执行 rsync 同步"
+msgstr "执行 rsync 同步"
+
 #. 日志操作正在 worker 中执行的短状态
 #: src/features/activity/ActivityCenter.tsx:102
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:60
@@ -6711,7 +6855,7 @@ msgid "执行日志已关闭或达到容量上限，请重新进入页面。"
 msgstr "执行日志已关闭或达到容量上限，请重新进入页面。"
 
 #. 历史摘要关联的内存执行记录标识
-#: src/features/logs/HistoryLogDetailView.tsx:211
+#: src/features/logs/HistoryLogDetailView.tsx:212
 msgid "执行记录 ID"
 msgstr "执行记录 ID"
 
@@ -6736,7 +6880,7 @@ msgid "扫码访问"
 msgstr "扫码访问"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:91
+#: src/features/logs/log-labels.ts:129
 msgid "批准访问申请"
 msgstr "批准访问申请"
 
@@ -6766,7 +6910,7 @@ msgid "拒绝访问"
 msgstr "拒绝访问"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:92
+#: src/features/logs/log-labels.ts:130
 msgid "拒绝访问申请"
 msgstr "拒绝访问申请"
 
@@ -6919,9 +7063,14 @@ msgid "排长"
 msgstr "排长"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:77
+#: src/features/logs/log-labels.ts:92
 msgid "探测局域网房间"
 msgstr "探测局域网房间"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:80
+msgid "探测远端 rsync"
+msgstr "探测远端 rsync"
 
 #: src/features/mcp/McpServiceBar.tsx:142
 msgid "接入地址"
@@ -6937,13 +7086,18 @@ msgstr "接受桌面"
 msgid "接口格式"
 msgstr "接口格式"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:103
+msgid "接收 MCP 连接"
+msgstr "接收 MCP 连接"
+
 #. 日志响应正在接收的短状态
 #: src/features/connection-diagnostics/ExecutionLogStatus.tsx:56
 msgid "接收中"
 msgstr "接收中"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:79
+#: src/features/logs/log-labels.ts:94
 msgid "接收房间消息"
 msgstr "接收房间消息"
 
@@ -7012,6 +7166,11 @@ msgstr "搜索"
 #: src/features/ssh-sftp/components/Sidebar.tsx:193
 msgid "搜索…"
 msgstr "搜索…"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:98
+msgid "搜索专辑封面"
+msgstr "搜索专辑封面"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:292
 msgid "搜索中"
@@ -7109,6 +7268,8 @@ msgstr "搜索歌曲，收藏喜欢的音乐"
 msgid "搜索歌曲或粘贴 B站链接 / BV号"
 msgstr "搜索歌曲或粘贴 B站链接 / BV号"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:100
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:443
 msgid "搜索歌词"
 msgstr "搜索歌词"
@@ -7269,7 +7430,7 @@ msgid "操作失败"
 msgstr "操作失败"
 
 #. 历史摘要元信息中的原始操作代码
-#: src/features/logs/HistoryLogDetailView.tsx:193
+#: src/features/logs/HistoryLogDetailView.tsx:194
 msgid "操作标识"
 msgstr "操作标识"
 
@@ -7396,7 +7557,7 @@ msgstr "数字华容道成绩"
 msgid "数字华容道棋盘"
 msgstr "数字华容道棋盘"
 
-#: src/features/logs/use-activity-logs.ts:47
+#: src/features/logs/log-source.ts:23
 msgid "数据"
 msgstr "数据"
 
@@ -7480,7 +7641,7 @@ msgid "文件或远端临时内容已变化，无法继续。请重新上传。"
 msgstr "文件或远端临时内容已变化，无法继续。请重新上传。"
 
 #. SSH 命令标准输出属于文件载荷，未采集文件内容
-#: src/features/connection-diagnostics/execution-log-stream.ts:131
+#: src/features/connection-diagnostics/execution-log-stream.ts:138
 msgid "文件载荷未采集"
 msgstr "文件载荷未采集"
 
@@ -7497,7 +7658,7 @@ msgid "断开与“{pendingName}”的连接？"
 msgstr "断开与“{pendingName}”的连接？"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:93
+#: src/features/logs/log-labels.ts:131
 msgid "断开设备连接"
 msgstr "断开设备连接"
 
@@ -7506,7 +7667,7 @@ msgstr "断开设备连接"
 #: src/features/lan-transfer/LanConnectedDevices.tsx:69
 #: src/features/lan-transfer/LanConnectedDevices.tsx:84
 #: src/features/lan-transfer/LanConnectedDevices.tsx:98
-#: src/features/logs/log-labels.ts:51
+#: src/features/logs/log-labels.ts:57
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:182
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:216
 msgid "断开连接"
@@ -7530,22 +7691,22 @@ msgid "新增 {inserted}，更新 {updated}"
 msgstr "新增 {inserted}，更新 {updated}"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:18
+#: src/features/logs/log-labels.ts:22
 msgid "新增 AI 服务"
 msgstr "新增 AI 服务"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:38
+#: src/features/logs/log-labels.ts:44
 msgid "新增主机"
 msgstr "新增主机"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:44
+#: src/features/logs/log-labels.ts:50
 msgid "新增密码条目"
 msgstr "新增密码条目"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:35
+#: src/features/logs/log-labels.ts:41
 msgid "新增待办"
 msgstr "新增待办"
 
@@ -7577,7 +7738,7 @@ msgid "新建待办"
 msgstr "新建待办"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:59
+#: src/features/logs/log-labels.ts:67
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:339
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:443
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:286
@@ -7800,11 +7961,11 @@ msgstr "无法连接音源，请检查网络后重试"
 msgid "日志"
 msgstr "日志"
 
-#: src/features/logs/use-activity-logs.ts:125
+#: src/features/logs/use-activity-logs.ts:126
 msgid "日志已删除"
 msgstr "日志已删除"
 
-#: src/features/logs/use-activity-logs.ts:125
+#: src/features/logs/use-activity-logs.ts:126
 msgid "日志已清空"
 msgstr "日志已清空"
 
@@ -7819,13 +7980,13 @@ msgstr "日志记录"
 
 #. 单条日志详情的无障碍名称
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:211
-#: src/features/logs/HistoryLogDetailView.tsx:132
+#: src/features/logs/HistoryLogDetailView.tsx:133
 msgid "日志详情"
 msgstr "日志详情"
 
 #. 单条日志详情的复制与元信息菜单
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:135
-#: src/features/logs/HistoryLogDetailView.tsx:80
+#: src/features/logs/HistoryLogDetailView.tsx:81
 msgid "日志详情操作"
 msgstr "日志详情操作"
 
@@ -7911,7 +8072,7 @@ msgid "暂停"
 msgstr "暂停"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:67
+#: src/features/logs/log-labels.ts:75
 msgid "暂停传输"
 msgstr "暂停传输"
 
@@ -8141,7 +8302,7 @@ msgstr "更换文件"
 msgid "更改过多，预览不完整，执行仍处理全部"
 msgstr "更改过多，预览不完整，执行仍处理全部"
 
-#: src/features/logs/log-source.ts:14
+#: src/features/logs/log-source.ts:17
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:77
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:139
 #: src/features/updater/UpdaterDialog.tsx:78
@@ -8149,21 +8310,26 @@ msgid "更新"
 msgstr "更新"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:19
+#: src/features/logs/log-labels.ts:23
 msgid "更新 AI 服务"
 msgstr "更新 AI 服务"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:31
+#: src/features/logs/log-labels.ts:35
 msgid "更新 AI 流式设置"
 msgstr "更新 AI 流式设置"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:109
+msgid "更新 MCP 凭据"
+msgstr "更新 MCP 凭据"
 
 #: src/lib/errors/messages.ts:406
 msgid "更新下载或校验失败，请重试。"
 msgstr "更新下载或校验失败，请重试。"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:39
+#: src/features/logs/log-labels.ts:45
 msgid "更新主机"
 msgstr "更新主机"
 
@@ -8172,7 +8338,7 @@ msgid "更新信息已失效，请重新检查更新"
 msgstr "更新信息已失效，请重新检查更新"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:45
+#: src/features/logs/log-labels.ts:51
 msgid "更新密码条目"
 msgstr "更新密码条目"
 
@@ -8188,7 +8354,7 @@ msgid "更新已安装"
 msgstr "更新已安装"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:36
+#: src/features/logs/log-labels.ts:42
 msgid "更新待办"
 msgstr "更新待办"
 
@@ -8657,7 +8823,7 @@ msgid "查找"
 msgstr "查找"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:103
+#: src/features/logs/log-labels.ts:142
 msgid "查看下载文件信息"
 msgstr "查看下载文件信息"
 
@@ -8675,7 +8841,7 @@ msgid "查看全部游戏"
 msgstr "查看全部游戏"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:104
+#: src/features/logs/log-labels.ts:143
 msgid "查看共享目录"
 msgstr "查看共享目录"
 
@@ -8859,7 +9025,12 @@ msgid "检查 Android 更新"
 msgstr "检查 Android 更新"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:58
+#: src/features/logs/log-labels.ts:141
+msgid "检查上传状态"
+msgstr "检查上传状态"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:66
 msgid "检查文件是否存在"
 msgstr "检查文件是否存在"
 
@@ -8870,9 +9041,19 @@ msgstr "检查文件是否存在"
 msgid "检查更新"
 msgstr "检查更新"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:79
+msgid "检查本地 rsync"
+msgstr "检查本地 rsync"
+
 #: src/features/about/ResetBoundary.tsx:204
 msgid "检查状态"
 msgstr "检查状态"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:124
+msgid "检查诗词库版本"
+msgstr "检查诗词库版本"
 
 #. rsync 能力探测超时；side 是“本机/远端”。
 #: src/lib/errors/messages.ts:175
@@ -9066,6 +9247,8 @@ msgstr "歌曲名称最多 120 个字符"
 msgid "歌曲操作"
 msgstr "歌曲操作"
 
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
+#: src/features/logs/log-labels.ts:201
 #: src/features/music/PlayerPage.tsx:260
 msgid "歌词"
 msgstr "歌词"
@@ -9454,7 +9637,7 @@ msgstr "正在读取对局存档…"
 msgid "正在读取对话"
 msgstr "正在读取对话"
 
-#: src/features/logs/HistoryLogDetailView.tsx:164
+#: src/features/logs/HistoryLogDetailView.tsx:165
 msgid "正在读取执行详情…"
 msgstr "正在读取执行详情…"
 
@@ -9504,7 +9687,7 @@ msgstr "此 AI 服务地址下已存在相同的模型 ID"
 msgid "此客户端的旧请求将失效，未完成的操作会被中断。已保存的数据不会删除。"
 msgstr "此客户端的旧请求将失效，未完成的操作会被中断。已保存的数据不会删除。"
 
-#: src/features/logs/HistoryLogDetailView.tsx:178
+#: src/features/logs/HistoryLogDetailView.tsx:179
 msgid "此操作仅保留摘要。"
 msgstr "此操作仅保留摘要。"
 
@@ -9717,12 +9900,16 @@ msgid "浅色"
 msgstr "浅色"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:32
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:36
+#: src/features/logs/log-labels.ts:38
 msgid "测试 AI 服务"
 msgstr "测试 AI 服务"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:33
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:37
+#: src/features/logs/log-labels.ts:39
 msgid "测试 AI 流式服务"
 msgstr "测试 AI 流式服务"
 
@@ -9731,7 +9918,7 @@ msgid "测试中…"
 msgstr "测试中…"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:49
+#: src/features/logs/log-labels.ts:55
 msgid "测试主机连接"
 msgstr "测试主机连接"
 
@@ -9757,7 +9944,7 @@ msgid "浏览、搜索或清空本机翻译历史记录"
 msgstr "浏览、搜索或清空本机翻译历史记录"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:105
+#: src/features/logs/log-labels.ts:144
 msgid "浏览共享文件"
 msgstr "浏览共享文件"
 
@@ -9791,14 +9978,14 @@ msgid "添加 SSH 主机以开始连接"
 msgstr "添加 SSH 主机以开始连接"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:99
+#: src/features/logs/log-labels.ts:137
 msgid "添加信任设备"
 msgstr "添加信任设备"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:65
 #: src/features/lan-transfer/LanShareDialog.tsx:82
-#: src/features/logs/log-labels.ts:97
+#: src/features/logs/log-labels.ts:135
 msgid "添加共享目录"
 msgstr "添加共享目录"
 
@@ -10036,8 +10223,7 @@ msgstr "清除筛选"
 msgid "清除计划"
 msgstr "清除计划"
 
-#: src/features/logs/log-source.ts:16
-#: src/features/logs/use-activity-logs.ts:48
+#: src/features/logs/log-source.ts:24
 msgid "游戏"
 msgstr "游戏"
 
@@ -10052,7 +10238,7 @@ msgid "游戏历史"
 msgstr "游戏历史"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:152
+#: src/features/logs/log-labels.ts:199
 #: src/lib/errors/messages.ts:293
 msgid "游戏房间"
 msgstr "游戏房间"
@@ -10315,7 +10501,7 @@ msgid "生成时实时逐字展示内容"
 msgstr "生成时实时逐字展示内容"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:34
+#: src/features/logs/log-labels.ts:40
 msgid "生成诗词译文"
 msgstr "生成诗词译文"
 
@@ -10387,7 +10573,7 @@ msgid "申请悔棋"
 msgstr "申请悔棋"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:108
+#: src/features/logs/log-labels.ts:147
 msgid "申请访问权限"
 msgstr "申请访问权限"
 
@@ -10737,7 +10923,7 @@ msgid "离开会停止当前媒体处理，原文件会保留。"
 msgstr "离开会停止当前媒体处理，原文件会保留。"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:75
+#: src/features/logs/log-labels.ts:87
 msgid "离开游戏房间"
 msgstr "离开游戏房间"
 
@@ -10749,7 +10935,7 @@ msgstr "离线"
 msgid "离线模型与多语言翻译"
 msgstr "离线模型与多语言翻译"
 
-#: src/features/logs/use-activity-logs.ts:46
+#: src/features/logs/log-source.ts:22
 #: src/lib/errors/messages.ts:291
 msgid "离线翻译"
 msgstr "离线翻译"
@@ -11296,7 +11482,7 @@ msgid "终端"
 msgstr "终端"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:52
+#: src/features/logs/log-labels.ts:58
 msgid "终端会话"
 msgstr "终端会话"
 
@@ -11366,7 +11552,7 @@ msgid "继续上次游戏？"
 msgstr "继续上次游戏？"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:68
+#: src/features/logs/log-labels.ts:76
 msgid "继续传输"
 msgstr "继续传输"
 
@@ -11427,6 +11613,11 @@ msgstr "绿球"
 #: src/features/preview/PreviewSurface.tsx:136
 msgid "缓冲中…"
 msgstr "缓冲中…"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:101
+msgid "缓存媒体封面"
+msgstr "缓存媒体封面"
 
 #. 尝试将播放缓存保存为已下载时缓存文件不存在
 #: src/lib/errors/messages.ts:364
@@ -11627,9 +11818,11 @@ msgstr "翻译引擎"
 msgid "翻译引擎正在处理其他任务。"
 msgstr "翻译引擎正在处理其他任务。"
 
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/about/use-about.ts:79
 #: src/features/about/use-about.ts:106
 #: src/features/about/use-about.ts:258
+#: src/features/logs/log-labels.ts:217
 msgid "翻译模型"
 msgstr "翻译模型"
 
@@ -11795,6 +11988,16 @@ msgstr "英文译为"
 msgid "英语"
 msgstr "英语"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:99
+msgid "获取专辑封面"
+msgstr "获取专辑封面"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:125
+msgid "获取诗词库目录"
+msgstr "获取诗词库目录"
+
 #. 军棋棋子名称
 #: src/features/games/junqi/labels.tsx:35
 msgid "营长"
@@ -11875,7 +12078,7 @@ msgid "解压出的文件夹"
 msgstr "解压出的文件夹"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:70
+#: src/features/logs/log-labels.ts:78
 msgid "解压文件"
 msgstr "解压文件"
 
@@ -11884,7 +12087,7 @@ msgid "解析中"
 msgstr "解析中"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:55
+#: src/features/logs/log-labels.ts:63
 msgid "解析起始目录"
 msgstr "解析起始目录"
 
@@ -11996,7 +12199,7 @@ msgid "访问与权限"
 msgstr "访问与权限"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:106
+#: src/features/logs/log-labels.ts:145
 msgid "访问局域网服务"
 msgstr "访问局域网服务"
 
@@ -12010,12 +12213,12 @@ msgid "访问权限"
 msgstr "访问权限"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:164
+#: src/features/logs/log-labels.ts:231
 msgid "访问申请"
 msgstr "访问申请"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:177
+#: src/features/logs/log-labels.ts:244
 msgid "访问设备"
 msgstr "访问设备"
 
@@ -12036,7 +12239,7 @@ msgid "译文内容"
 msgstr "译文内容"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:154
+#: src/features/logs/log-labels.ts:221
 msgid "译文包"
 msgstr "译文包"
 
@@ -12088,9 +12291,8 @@ msgstr "诗词同步进度"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/about/use-about.ts:77
-#: src/features/logs/log-labels.ts:157
-#: src/features/logs/log-source.ts:17
-#: src/features/logs/use-activity-logs.ts:45
+#: src/features/logs/log-labels.ts:224
+#: src/features/logs/log-source.ts:21
 msgid "诗词库"
 msgstr "诗词库"
 
@@ -12115,7 +12317,7 @@ msgid "诗词数据管理"
 msgstr "诗词数据管理"
 
 #. 活动日志对象：诗词的本地注释与赏析数据
-#: src/features/logs/log-labels.ts:227
+#: src/features/logs/log-labels.ts:313
 msgid "诗词注释库"
 msgstr "诗词注释库"
 
@@ -12128,7 +12330,7 @@ msgid "诗词目录配置无效"
 msgstr "诗词目录配置无效"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/logs/log-labels.ts:155
+#: src/features/logs/log-labels.ts:222
 msgid "诗词集"
 msgstr "诗词集"
 
@@ -12292,6 +12494,11 @@ msgstr "请检查重置状态后再继续，避免重复清理。"
 msgid "请求"
 msgstr "请求"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:95
+msgid "请求 Bilibili 接口"
+msgstr "请求 Bilibili 接口"
+
 #. 局域网共享路径校验被拒；path 是被拒绝的相对路径。
 #: src/lib/errors/messages.ts:110
 msgid "请求路径无效或超出共享目录：{path}"
@@ -12445,12 +12652,12 @@ msgstr "读取待办失败"
 
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:234
 #: src/features/connection-diagnostics/ExecutionLogList.tsx:154
-#: src/features/logs/HistoryLogDetailView.tsx:168
+#: src/features/logs/HistoryLogDetailView.tsx:169
 msgid "读取执行详情失败"
 msgstr "读取执行详情失败"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:57
+#: src/features/logs/log-labels.ts:65
 msgid "读取文件信息"
 msgstr "读取文件信息"
 
@@ -12463,12 +12670,12 @@ msgid "读取歌词文件失败"
 msgstr "读取歌词文件失败"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:54
+#: src/features/logs/log-labels.ts:62
 msgid "读取登录目录"
 msgstr "读取登录目录"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:53
+#: src/features/logs/log-labels.ts:59
 msgid "读取系统监控"
 msgstr "读取系统监控"
 
@@ -12489,12 +12696,17 @@ msgid "读取配置失败"
 msgstr "读取配置失败"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:41
+#: src/features/logs/log-labels.ts:96
+msgid "读取音频分段"
+msgstr "读取音频分段"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:47
 msgid "调整主机顺序"
 msgstr "调整主机顺序"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:85
+#: src/features/logs/log-labels.ts:119
 msgid "调整全文索引"
 msgstr "调整全文索引"
 
@@ -12503,7 +12715,7 @@ msgid "调整双栏宽度"
 msgstr "调整双栏宽度"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:47
+#: src/features/logs/log-labels.ts:53
 msgid "调整密码条目顺序"
 msgstr "调整密码条目顺序"
 
@@ -12649,6 +12861,11 @@ msgstr "轮到 {sideNameValue}"
 msgid "轮到你时可以认输"
 msgstr "轮到你时可以认输"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:110
+msgid "轮换 MCP 凭据"
+msgstr "轮换 MCP 凭据"
+
 #: src/features/agent-sessions/SessionDetail.tsx:344
 msgid "较早记录"
 msgstr "较早记录"
@@ -12730,9 +12947,16 @@ msgstr "运行 {formatUptimeValue}"
 msgid "运行中"
 msgstr "运行中"
 
-#: src/features/logs/use-activity-logs.ts:49
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
+#: src/features/logs/log-labels.ts:219
+#: src/features/logs/log-source.ts:25
 msgid "运行时"
 msgstr "运行时"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:148
+msgid "运行时日志"
+msgstr "运行时日志"
 
 #: src/features/about/use-about.ts:230
 msgid "运行模式"
@@ -12789,7 +13013,7 @@ msgstr "返回应用"
 
 #. 单条日志详情返回摘要列表
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:120
-#: src/features/logs/HistoryLogDetailView.tsx:68
+#: src/features/logs/HistoryLogDetailView.tsx:69
 msgid "返回日志列表"
 msgstr "返回日志列表"
 
@@ -12957,7 +13181,7 @@ msgid "连接中…"
 msgstr "连接中…"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:48
+#: src/features/logs/log-labels.ts:54
 msgid "连接主机"
 msgstr "连接主机"
 
@@ -12990,7 +13214,7 @@ msgid "连接服务"
 msgstr "连接服务"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:76
+#: src/features/logs/log-labels.ts:91
 msgid "连接游戏房间"
 msgstr "连接游戏房间"
 
@@ -13060,7 +13284,7 @@ msgid "退出代码块"
 msgstr "退出代码块"
 
 #. 远端 SSH 命令退出信号名称，名称不翻译
-#: src/features/connection-diagnostics/execution-log-stream.ts:155
+#: src/features/connection-diagnostics/execution-log-stream.ts:162
 msgid "退出信号：{exitSignal}"
 msgstr "退出信号：{exitSignal}"
 
@@ -13079,7 +13303,7 @@ msgid "退出画布操作"
 msgstr "退出画布操作"
 
 #. 远端 SSH 命令原样返回的数字退出码
-#: src/features/connection-diagnostics/execution-log-stream.ts:144
+#: src/features/connection-diagnostics/execution-log-stream.ts:151
 msgid "退出码：{exitStatus}"
 msgstr "退出码：{exitStatus}"
 
@@ -13109,7 +13333,7 @@ msgid "选择"
 msgstr "选择"
 
 #. 历史日志操作：选择某个 AI 服务使用的密钥与模型
-#: src/features/logs/log-labels.ts:26
+#: src/features/logs/log-labels.ts:30
 msgid "选择 AI 服务配置"
 msgstr "选择 AI 服务配置"
 
@@ -13328,7 +13552,7 @@ msgstr "部分会话占用未能计量，已显示可确认的记录大小。"
 
 #. 协议详情或元数据超出内存容量，复制文本也保留此不完整标记
 #. 当前操作的部分详情超过内存容量，原文并不完整
-#: src/features/connection-diagnostics/execution-log-stream.ts:195
+#: src/features/connection-diagnostics/execution-log-stream.ts:202
 #: src/features/connection-diagnostics/ExecutionLogDetailView.tsx:189
 msgid "部分内容已截断"
 msgstr "部分内容已截断"
@@ -13397,7 +13621,7 @@ msgid "重命名失败"
 msgstr "重命名失败"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:60
+#: src/features/logs/log-labels.ts:68
 msgid "重命名文件"
 msgstr "重命名文件"
 
@@ -13517,7 +13741,7 @@ msgid "重置"
 msgstr "重置"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:69
+#: src/features/logs/log-labels.ts:77
 msgid "重置文件传输连接"
 msgstr "重置文件传输连接"
 
@@ -13625,6 +13849,11 @@ msgstr "重试播放：{title}"
 msgid "重试重启"
 msgstr "重试重启"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:90
+msgid "重连联机房间"
+msgstr "重连联机房间"
+
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:78
 msgid "链接"
 msgstr "链接"
@@ -13682,7 +13911,7 @@ msgstr "陆战棋"
 msgid "陆战棋又称军棋，双方棋子身份公开，夺取对方军旗即获胜。"
 msgstr "陆战棋又称军棋，双方棋子身份公开，夺取对方军旗即获胜。"
 
-#: src/features/logs/log-labels.ts:238
+#: src/features/logs/log-labels.ts:284
 msgid "陆战棋房间"
 msgstr "陆战棋房间"
 
@@ -13795,10 +14024,13 @@ msgstr "面"
 msgid "韩语"
 msgstr "韩语"
 
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #. 独立音乐导航分类
 #. 独立音乐导航分类
 #: src/features/home/entries.tsx:48
 #: src/features/home/entries.tsx:173
+#: src/features/logs/log-labels.ts:209
+#: src/features/logs/log-source.ts:16
 #: src/features/music/MusicMiniPlayerSetting.tsx:46
 #: src/features/music/MusicPage.tsx:183
 #: src/features/navigation/NavigationRail.desktop.tsx:106
@@ -13907,6 +14139,11 @@ msgstr "预估 {estimatedBytesLabel}"
 msgid "预估 {estimatedMinLabel} ~ {estimatedMaxLabel}"
 msgstr "预估 {estimatedMinLabel} ~ {estimatedMaxLabel}"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/logs/log-labels.ts:81
+msgid "预览 rsync 同步"
+msgstr "预览 rsync 同步"
+
 #: src/features/todo/notes/TodoNoteImage.tsx:97
 msgid "预览备注图片"
 msgstr "预览备注图片"
@@ -13939,7 +14176,7 @@ msgid "马"
 msgstr "马"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/logs/log-labels.ts:107
+#: src/features/logs/log-labels.ts:146
 msgid "验证访问权限"
 msgstr "验证访问权限"
 
@@ -14073,6 +14310,10 @@ msgstr "黑球"
 #: src/features/home/entries.tsx:210
 msgid "黑白棋"
 msgstr "黑白棋"
+
+#: src/features/logs/log-labels.ts:276
+msgid "黑白棋房间"
+msgstr "黑白棋房间"
 
 #: src/features/games/reversi/ReversiStage.tsx:97
 msgid "黑白棋棋盘"
