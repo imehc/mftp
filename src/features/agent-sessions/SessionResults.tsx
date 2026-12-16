@@ -2,7 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
 import { MessagesSquare } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import type { AgentSessionPage, AgentSessionSummary } from "~/bindings";
 import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
@@ -10,7 +10,7 @@ import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 import { StateView } from "~/components/workbench";
 import { formatBytes } from "~/lib/format";
-import { useSettingsStore } from "~/store/settings";
+import { useVirtualizerFontSize } from "~/lib/root-font-size";
 
 import { AgentIcon, agentName } from "./agents";
 
@@ -43,7 +43,6 @@ export function SessionResults({
 }: Props) {
   const { i18n, t } = useLingui();
   const scroll = useRef<HTMLDivElement>(null);
-  const size = useSettingsStore((settings) => settings.displaySize);
   const items = page?.items ?? emptyItems;
   const virtualizer = useVirtualizer({
     count: items.length,
@@ -52,9 +51,8 @@ export function SessionResults({
     estimateSize: () => 112,
     overscan: 5,
   });
-  useEffect(() => {
-    virtualizer.measure();
-  }, [size, items, virtualizer]);
+  useVirtualizerFontSize(virtualizer);
+  // 按稳定 key 保留已测行高；扫描更新或追加分页时清空缓存会让未变尺寸的已挂载行退回估算值并重叠。
   // 按首个可见会话恢复位置，避免后台完成重排时跳到另一行。
   const anchor = useRef<{
     key: string;
