@@ -364,13 +364,16 @@ fn run(
                             let dir = covers_dir.clone();
                             let reply_tx = tx.clone();
                             let current_gen = current.clone();
+                            let cover_diagnostics = diagnostics.clone();
                             let _ = std::thread::Builder::new()
                                 .name("music-cover".into())
                                 .spawn(move || {
                                     if current_gen.load(Ordering::Acquire) != generation {
                                         return;
                                     }
-                                    if let Some(path) = fetch_and_cache_cover(&dir, &url) {
+                                    if let Some(path) =
+                                        fetch_and_cache_cover(&dir, &url, &cover_diagnostics)
+                                    {
                                         if current_gen.load(Ordering::Acquire) == generation {
                                             let _ = reply_tx
                                                 .try_send(Command::ArtworkReady(generation, path));

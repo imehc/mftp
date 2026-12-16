@@ -41,6 +41,7 @@ pub(super) fn run_annotations_install(
                 return Err(AppError::custom(CustomErrorCode::PoetrySourceMissing));
             };
             download_tarball(
+                library.diagnostics(),
                 progress,
                 spec.repo.clone(),
                 spec.branch.clone(),

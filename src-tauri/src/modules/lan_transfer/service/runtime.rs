@@ -110,6 +110,7 @@ impl LanTransferManager {
         let max_concurrent_transfers = settings.max_concurrent_transfers.max(1) as usize;
         let active_transfers = Arc::new(Mutex::new(0_usize));
         let thread_active_transfers = active_transfers.clone();
+        let thread_diagnostics = self.diagnostics.clone();
         handle.join = Some(
             thread::Builder::new()
                 .name("lan-http".into())
@@ -136,6 +137,7 @@ impl LanTransferManager {
                             active_transfers: thread_active_transfers,
                             auth_attempts: thread_attempts,
                             db_path: db_path.clone(),
+                            diagnostics: thread_diagnostics,
                         },
                     )
                 })?,

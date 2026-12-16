@@ -108,7 +108,10 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
     #[cfg(desktop)]
     let lan_transfer = lifecycle.install(
         participants::LAN_TRANSFER,
-        Arc::new(LanTransferManager::new(operations.clone())),
+        Arc::new(LanTransferManager::with_diagnostics(
+            operations.clone(),
+            diagnostics.clone(),
+        )),
         LanTransferManager::shutdown,
         |service: &LanTransferManager| Ok(service.status().running),
     );
@@ -128,7 +131,11 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
     // cooperative cancel. AI generations lease through the AiTaskGuard.
     let poetry = lifecycle.install(
         participants::POETRY,
-        Arc::new(PoetryLibrary::new(data_dir, operations.clone())),
+        Arc::new(PoetryLibrary::with_diagnostics(
+            data_dir,
+            operations.clone(),
+            diagnostics.clone(),
+        )),
         PoetryLibrary::cancel_sync,
         |library: &PoetryLibrary| Ok(library.is_active()),
     );

@@ -43,6 +43,7 @@ fn safe_body(error: &AppError) -> &str {
 // Only call before starting a response. File bodies must never contain errors
 // after their headers; the local task retains the complete AppError instead.
 pub(super) fn write_error(stream: &mut TcpStream, error: &AppError) -> std::io::Result<()> {
+    super::diagnostics::record_error(error);
     let status = status(error);
     write_response(
         stream,
@@ -55,6 +56,7 @@ pub(super) fn write_error(stream: &mut TcpStream, error: &AppError) -> std::io::
 // JSON API routes keep their `{"error": ...}` body contract with the browser
 // client while the status now follows the kind/code mapping.
 pub(super) fn write_error_json(stream: &mut TcpStream, error: &AppError) -> std::io::Result<()> {
+    super::diagnostics::record_error(error);
     let status = status(error);
     let body = format!(r#"{{"error":"{}"}}"#, super::escape_json(safe_body(error)));
     write_response(

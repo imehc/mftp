@@ -74,6 +74,7 @@ fn save_upload_inner(
     // Keep partial files on failure for a later explicit resume; never unlink an
     // existing target. The file lock is held through the final flush.
     drop(target.file);
+    super::diagnostics::record_upload_transfer(&id, request.start, request.length);
     finish_task(tasks, &id, result)?;
     Ok(target.name)
 }

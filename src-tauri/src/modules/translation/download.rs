@@ -76,6 +76,18 @@ pub(super) fn response_start(
     Ok(start)
 }
 
+fn with_download_log(
+    owned: &mut Option<DiagnosticRecorder>,
+    use_context: bool,
+    f: impl FnOnce(&mut DiagnosticRecorder),
+) {
+    if let Some(log) = owned.as_mut() {
+        f(log);
+    } else if use_context {
+        crate::core::diagnostics::context::record(f);
+    }
+}
+
 fn request(
     client: &Client,
     model: &ModelSpec,
@@ -83,9 +95,10 @@ fn request(
     diagnostics: &Diagnostics,
     start: u64,
     etag: Option<&str>,
-) -> AppResult<(Response, Option<DiagnosticRecorder>)> {
+) -> AppResult<(Response, Option<DiagnosticRecorder>, bool)> {
     let mut url = reqwest::Url::parse(model.url).map_err(|_| range_error())?;
-    for _ in 0..6 {
+    let parent_id = crate::core::diagnostics::context::record(|log| log.id().to_owned());
+    for hop in 0..6 {
         files::cancelled(&worker.cancel)?;
         let mut request = client
             .get(url.clone())
@@ -97,22 +110,28 @@ fn request(
             }
         }
         let request = request.build().map_err(download_error)?;
-        let mut log = diagnostics.begin("translation", "model_download", model.id);
-        if let Some(log) = &mut log {
-            log.correlation(&worker.id);
-            log.http_request(
-                request.method().as_str(),
-                request.url().as_str(),
-                headers(request.headers()),
-                &[],
-            );
-        }
+        let use_context = hop == 0 && parent_id.is_some();
+        let mut log = if use_context {
+            None
+        } else {
+            let mut recorder = diagnostics.begin("translation", "model_download", model.id);
+            if let Some(recorder) = recorder.as_mut() {
+                recorder.correlation(parent_id.as_deref().unwrap_or(&worker.id));
+            }
+            recorder
+        };
+        let req_method = request.method().as_str().to_owned();
+        let req_url = request.url().as_str().to_owned();
+        let req_headers = headers(request.headers());
+        with_download_log(&mut log, use_context, |recorder| {
+            recorder.http_request(&req_method, &req_url, req_headers, &[]);
+        });
         let response = match client.execute(request) {
             Ok(response) => response,
             Err(error) => {
-                if let Some(log) = &mut log {
-                    log.transport_error(&error);
-                }
+                with_download_log(&mut log, use_context, |recorder| {
+                    recorder.transport_error(&error);
+                });
                 let error = download_error(error);
                 if let Some(log) = &mut log {
                     log.finish(Some(&error));
@@ -120,10 +139,12 @@ fn request(
                 return Err(error);
             }
         };
-        if let Some(log) = &mut log {
-            log.http_response(response.status().as_u16(), headers(response.headers()));
-        }
-        if response.status().is_redirection() {
+        let status = response.status();
+        let resp_headers = headers(response.headers());
+        with_download_log(&mut log, use_context, |recorder| {
+            recorder.http_response(status.as_u16(), resp_headers);
+        });
+        if status.is_redirection() {
             let location = response
                 .headers()
                 .get(LOCATION)
@@ -134,16 +155,19 @@ fn request(
             {
                 return Err(range_error());
             }
-            if let Some(log) = &mut log {
-                log.protocol_event(
+            with_download_log(&mut log, use_context, |recorder| {
+                recorder.protocol_event(
                     &serde_json::json!({"bodyCaptured": false, "reason": "redirect body not read"}),
                 );
+                recorder.response_end(DiagnosticBodyEnd::Complete);
+            });
+            if let Some(log) = &mut log {
                 log.finish(None);
             }
             url = next;
             continue;
         }
-        return Ok((response, log));
+        return Ok((response, log, use_context));
     }
     Err(range_error())
 }
@@ -157,6 +181,9 @@ pub(super) fn install(
     files::prepare(root)?;
     let destination = files::model_path(root, model);
     if files::size(&destination)?.is_some() {
+        crate::core::diagnostics::context::event(
+            &serde_json::json!({"stage": "already_installed"}),
+        );
         return files::verify_once(&destination, model, &worker.cancel);
     }
     let partial = files::partial_path(root, model);
@@ -188,18 +215,18 @@ pub(super) fn install(
             .build()
             .map_err(download_error)?;
         worker.progress(TranslationPhase::Downloading, start);
-        let (mut response, mut log) =
+        let (mut response, mut log, use_context) =
             request(&client, model, worker, diagnostics, start, etag.as_deref())?;
         let result = (|| {
             if let Err(error) = response.error_for_status_ref() {
-                if let Some(log) = &mut log {
-                    log.transport_error(&error);
-                }
+                with_download_log(&mut log, use_context, |recorder| {
+                    recorder.transport_error(&error);
+                });
                 let mut body = vec![0; 32 * 1024];
                 if let Ok(bytes) = response.read(&mut body) {
-                    if let Some(log) = &mut log {
-                        log.response_bytes(&body[..bytes]);
-                    }
+                    with_download_log(&mut log, use_context, |recorder| {
+                        recorder.response_bytes(&body[..bytes]);
+                    });
                 }
                 return Err(download_error(error));
             }
@@ -238,9 +265,9 @@ pub(super) fn install(
             } else if etag.is_some() {
                 fs::remove_file(&etag_path)?;
             }
-            if let Some(log) = &mut log {
-                log.protocol_event(&serde_json::json!({"bodyCaptured":false,"reason":"model binary","resumeOffset":actual}));
-            }
+            with_download_log(&mut log, use_context, |recorder| {
+                recorder.protocol_event(&serde_json::json!({"bodyCaptured":false,"reason":"model binary","resumeOffset":actual}));
+            });
             let mut file = OpenOptions::new()
                 .write(true)
                 .create(true)
@@ -252,9 +279,9 @@ pub(super) fn install(
             loop {
                 files::cancelled(&worker.cancel)?;
                 let count = response.read(&mut buffer).map_err(|error| {
-                    if let Some(log) = &mut log {
-                        log.transport_error(&error);
-                    }
+                    with_download_log(&mut log, use_context, |recorder| {
+                        recorder.transport_error(&error);
+                    });
                     download_read_error()
                 })?;
                 if count == 0 {
@@ -266,18 +293,18 @@ pub(super) fn install(
                 file.write_all(&buffer[..count])?;
                 done += count as u64;
                 worker.progress(TranslationPhase::Downloading, done);
-                if let Some(log) = &mut log {
-                    log.response_omitted_bytes(count);
-                    log.progress("download", done, Some(model.bytes));
-                }
+                with_download_log(&mut log, use_context, |recorder| {
+                    recorder.response_omitted_bytes(count);
+                    recorder.progress("download", done, Some(model.bytes));
+                });
             }
             file.sync_all()?;
             if done != model.bytes {
                 return Err(range_error());
             }
-            if let Some(log) = &mut log {
-                log.response_end(DiagnosticBodyEnd::Complete);
-            }
+            with_download_log(&mut log, use_context, |recorder| {
+                recorder.response_end(DiagnosticBodyEnd::Complete);
+            });
             Ok(())
         })();
         if let Some(log) = &mut log {

@@ -232,29 +232,38 @@ pub(super) fn handle(
         };
         let (body, token) = auth_decision_json(&context.pending_auth, &id);
         if let Some((token, permission)) = token {
-            touch_device(
-                &context.devices,
-                token.clone(),
-                peer_ip,
-                &permission,
-                &client_name_from_request(request),
-                "authorized",
-            );
-            record_access(
-                &context.db_path,
-                peer_ip,
+            let recorder = super::diagnostics::begin_request(
+                &context.diagnostics,
                 "authorize",
-                "success",
-                Some("confirm"),
+                peer_ip,
+                request,
+                context.confirmation_code.as_deref(),
             );
-            let header = format!("Set-Cookie: mftp_token={token}; Path=/; SameSite=Lax\r\n");
-            let _ = write_response_with_headers(
-                stream,
-                "200 OK",
-                "application/json; charset=utf-8",
-                &[header],
-                body.as_bytes(),
-            );
+            super::diagnostics::run_with_recorder(recorder, || {
+                touch_device(
+                    &context.devices,
+                    token.clone(),
+                    peer_ip,
+                    &permission,
+                    &client_name_from_request(request),
+                    "authorized",
+                );
+                record_access(
+                    &context.db_path,
+                    peer_ip,
+                    "authorize",
+                    "success",
+                    Some("confirm"),
+                );
+                let header = format!("Set-Cookie: mftp_token={token}; Path=/; SameSite=Lax\r\n");
+                let _ = write_response_with_headers(
+                    stream,
+                    "200 OK",
+                    "application/json; charset=utf-8",
+                    &[header],
+                    body.as_bytes(),
+                );
+            });
         } else {
             let _ = write_response(
                 stream,

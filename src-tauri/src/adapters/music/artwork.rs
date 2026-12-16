@@ -1,3 +1,5 @@
+use crate::core::diagnostics::{DiagnosticBodyEnd, Diagnostics};
+use crate::error::AppError;
 use reqwest::header::{HeaderMap, HeaderValue, REFERER, USER_AGENT};
 use sha2::{Digest, Sha256};
 use std::{
@@ -54,7 +56,11 @@ pub(super) fn cached_cover(covers_dir: &Path, artwork_url: &str) -> Option<PathB
 
 /// Downloads, validates, normalizes to JPEG (so WebP covers work universally on
 /// macOS/Windows/Linux OS media controls), and caches the cover locally.
-pub(super) fn fetch_and_cache_cover(covers_dir: &Path, artwork_url: &str) -> Option<PathBuf> {
+pub(super) fn fetch_and_cache_cover(
+    covers_dir: &Path,
+    artwork_url: &str,
+    diagnostics: &Diagnostics,
+) -> Option<PathBuf> {
     let target = cover_path_for(covers_dir, artwork_url)?;
     if let Ok(meta) = fs::metadata(&target) {
         if meta.is_file() && meta.len() > 0 {
@@ -69,18 +75,87 @@ pub(super) fn fetch_and_cache_cover(covers_dir: &Path, artwork_url: &str) -> Opt
         .timeout(Duration::from_secs(6))
         .build()
         .ok()?;
-    let response = client.get(artwork_url).send().ok()?;
-    if !response.status().is_success() {
-        return None;
+    let mut log = diagnostics.begin("music", "cover_cache", artwork_url);
+    if let Some(log) = log.as_mut() {
+        log.http_request(
+            "GET",
+            artwork_url,
+            vec![
+                ("Referer".into(), BILIBILI_REFERER.as_bytes().to_vec()),
+                ("User-Agent".into(), BILIBILI_UA.as_bytes().to_vec()),
+            ],
+            &[],
+        );
     }
-    let mut bytes = Vec::new();
-    response
-        .take((MAX_COVER_BYTES + 1) as u64)
-        .read_to_end(&mut bytes)
-        .ok()?;
-    if bytes.is_empty() || bytes.len() > MAX_COVER_BYTES {
-        return None;
-    }
+    let bytes = match (|| -> Result<Vec<u8>, AppError> {
+        let response = client.get(artwork_url).send().map_err(|error| {
+            if let Some(log) = log.as_mut() {
+                log.transport_error(&error);
+            }
+            AppError::external("music:cover_network", error.to_string())
+        })?;
+        let status = response.status();
+        if let Some(log) = log.as_mut() {
+            log.http_response(
+                status.as_u16(),
+                response
+                    .headers()
+                    .iter()
+                    .map(|(k, v)| (k.as_str().to_owned(), v.as_bytes().to_vec()))
+                    .collect(),
+            );
+        }
+        if !status.is_success() {
+            if let Some(log) = log.as_mut() {
+                log.response_end(DiagnosticBodyEnd::Complete);
+            }
+            return Err(AppError::external(
+                "music:cover_network",
+                format!("Cover fetch returned HTTP {}", status.as_u16()),
+            )
+            .with_arg("status", status.as_u16()));
+        }
+        let mut bytes = Vec::new();
+        response
+            .take((MAX_COVER_BYTES + 1) as u64)
+            .read_to_end(&mut bytes)
+            .map_err(|error| {
+                if let Some(log) = log.as_mut() {
+                    log.transport_error(&error);
+                    log.response_end(DiagnosticBodyEnd::Interrupted);
+                }
+                AppError::external("music:cover_network", error.to_string())
+            })?;
+        if let Some(log) = log.as_mut() {
+            log.response_omitted_bytes(bytes.len());
+            log.response_end(DiagnosticBodyEnd::Complete);
+            log.protocol_event(&serde_json::json!({
+                "bodyCaptured": false,
+                "reason": "image payload not captured",
+                "bytes": bytes.len(),
+            }));
+        }
+        if bytes.is_empty() || bytes.len() > MAX_COVER_BYTES {
+            return Err(AppError::external(
+                "music:cover_invalid",
+                "Cover image size is invalid",
+            ));
+        }
+        Ok(bytes)
+    })() {
+        Ok(bytes) => {
+            if let Some(log) = log.as_mut() {
+                log.finish(None);
+            }
+            bytes
+        }
+        Err(error) => {
+            if let Some(log) = log.as_mut() {
+                log.finish(Some(&error));
+            }
+            return None;
+        }
+    };
     // Decode and re-encode as JPEG via the bundled `image` crate so corrupt
     // payloads are rejected and WebP covers render cleanly in macOS/Windows SMTC.
     let img = image::load_from_memory(&bytes).ok()?;

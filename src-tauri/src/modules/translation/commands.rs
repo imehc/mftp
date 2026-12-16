@@ -28,12 +28,21 @@ pub async fn translation_select(
         uuid::Uuid::new_v4().to_string(),
         &model_id,
     )?;
-    run_blocking(move || {
+    let target = model_id.clone();
+    let result = run_blocking(move || {
         let _worker = worker;
         files::prepare(&service.root)?;
         files::select(&service.root, &model_id)
     })
-    .await
+    .await;
+    state
+        .executor
+        .record_outcome(
+            OperationContext::new("translation", "model_select", target),
+            result.as_ref().err().cloned(),
+        )
+        .await;
+    result
 }
 
 #[tauri::command]
@@ -47,11 +56,15 @@ pub async fn translation_download(
     let service = state.translation.clone();
     let worker = service.begin(window.label().into(), request_id.clone(), &model_id)?;
     let diagnostics = state.diagnostics.clone();
+    let mut log = diagnostics.begin("translation", "model_download", &model_id);
+    if let Some(entry) = log.as_mut() {
+        entry.correlation(&request_id);
+    }
     let mut context = OperationContext::new("translation", "model_download", &model_id);
-    context.operation_id = Some(request_id);
+    context.operation_id = log.as_ref().map(|entry| entry.id().to_owned());
     state
         .executor
-        .blocking(context, move || {
+        .blocking_diagnostic(context, log, move || {
             let worker = worker;
             download::install(
                 &service.root,
@@ -76,7 +89,8 @@ pub async fn translation_remove(
         uuid::Uuid::new_v4().to_string(),
         &model_id,
     )?;
-    run_blocking(move || {
+    let target = model_id.clone();
+    let result = run_blocking(move || {
         let worker = worker;
         files::cancelled(&worker.cancel)?;
         let model = catalog::find(&model_id)?;
@@ -94,7 +108,15 @@ pub async fn translation_remove(
         }
         Ok(())
     })
-    .await
+    .await;
+    state
+        .executor
+        .record_outcome(
+            OperationContext::new("translation", "model_remove", target),
+            result.as_ref().err().cloned(),
+        )
+        .await;
+    result
 }
 
 #[tauri::command]

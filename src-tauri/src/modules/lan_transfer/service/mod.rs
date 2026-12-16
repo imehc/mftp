@@ -18,6 +18,7 @@ mod auth;
 mod browse_routes;
 mod browser_client;
 mod browser_page;
+mod diagnostics;
 mod discovery;
 mod download_handlers;
 mod file_ops;
@@ -94,17 +95,27 @@ pub struct LanTransferManager {
     closed: AtomicBool,
     appearance: Arc<Mutex<LanAppearance>>,
     operations: Arc<Operations>,
+    diagnostics: Arc<crate::core::diagnostics::Diagnostics>,
     browser: crate::core::mdns_browser::MdnsBrowser,
 }
 
 impl LanTransferManager {
+    #[cfg(test)]
     pub(crate) fn new(operations: Arc<Operations>) -> Self {
+        Self::with_diagnostics(operations, Arc::new(crate::core::diagnostics::Diagnostics::default()))
+    }
+
+    pub(crate) fn with_diagnostics(
+        operations: Arc<Operations>,
+        diagnostics: Arc<crate::core::diagnostics::Diagnostics>,
+    ) -> Self {
         Self {
             runtime: Mutex::new(None),
             lifecycle: Mutex::new(()),
             closed: AtomicBool::new(false),
             appearance: Arc::new(Mutex::new(LanAppearance::default())),
             operations,
+            diagnostics,
             browser: crate::core::mdns_browser::MdnsBrowser::new(discovery::SERVICE_TYPE),
         }
     }

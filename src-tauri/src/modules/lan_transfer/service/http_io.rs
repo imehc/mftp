@@ -10,12 +10,21 @@ pub(super) fn write_response(
     content_type: &str,
     body: &[u8],
 ) -> std::io::Result<()> {
-    write!(
+    let result = write!(
         stream,
         "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
-    )?;
-    stream.write_all(body)
+    )
+    .and_then(|()| stream.write_all(body));
+    super::diagnostics::record_response(
+        status,
+        content_type,
+        Some(body.len() as u64),
+        &[],
+        Some(body),
+        &result,
+    );
+    result
 }
 
 pub(super) struct FileResponseMetadata<'a> {
@@ -40,23 +49,37 @@ pub(super) fn write_file_range_response(
     let start = range.start;
     let end = range.end();
     let range_len = range.length;
-    if range.partial {
-        write!(
-            stream,
-            "HTTP/1.1 206 Partial Content\r\nContent-Type: {content_type}\r\nContent-Length: {range_len}\r\nAccept-Ranges: bytes\r\nContent-Range: bytes {start}-{end}/{content_length}\r\n",
-        )?;
-    } else {
-        write!(
-            stream,
-            "HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\nContent-Length: {range_len}\r\nAccept-Ranges: bytes\r\n",
-        )?;
-    }
-    for header in headers {
-        stream.write_all(header.as_bytes())?;
-    }
-    stream.write_all(b"Connection: close\r\n\r\n")?;
-    file.seek(SeekFrom::Start(start))?;
-    copy_body(file, stream, range_len, tasks, task_id)
+    let result = (|| {
+        if range.partial {
+            write!(
+                stream,
+                "HTTP/1.1 206 Partial Content\r\nContent-Type: {content_type}\r\nContent-Length: {range_len}\r\nAccept-Ranges: bytes\r\nContent-Range: bytes {start}-{end}/{content_length}\r\n",
+            )?;
+        } else {
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\nContent-Length: {range_len}\r\nAccept-Ranges: bytes\r\n",
+            )?;
+        }
+        for header in headers {
+            stream.write_all(header.as_bytes())?;
+        }
+        stream.write_all(b"Connection: close\r\n\r\n")?;
+        file.seek(SeekFrom::Start(start))?;
+        copy_body(file, stream, range_len, tasks, task_id)
+    })();
+    super::diagnostics::record_file_response(
+        range.partial,
+        content_type,
+        start,
+        end,
+        range_len,
+        content_length,
+        headers,
+        task_id,
+        &result,
+    );
+    result
 }
 
 pub(super) fn write_response_with_headers(
@@ -66,16 +89,27 @@ pub(super) fn write_response_with_headers(
     headers: &[String],
     body: &[u8],
 ) -> std::io::Result<()> {
-    write!(
-        stream,
-        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n",
-        body.len()
-    )?;
-    for header in headers {
-        stream.write_all(header.as_bytes())?;
-    }
-    stream.write_all(b"\r\n")?;
-    stream.write_all(body)
+    let result = (|| {
+        write!(
+            stream,
+            "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n",
+            body.len()
+        )?;
+        for header in headers {
+            stream.write_all(header.as_bytes())?;
+        }
+        stream.write_all(b"\r\n")?;
+        stream.write_all(body)
+    })();
+    super::diagnostics::record_response(
+        status,
+        content_type,
+        Some(body.len() as u64),
+        headers,
+        Some(body),
+        &result,
+    );
+    result
 }
 
 pub(super) fn write_head_response(
@@ -85,14 +119,25 @@ pub(super) fn write_head_response(
     content_length: u64,
     headers: &[String],
 ) -> std::io::Result<()> {
-    write!(
-        stream,
-        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {content_length}\r\nAccept-Ranges: bytes\r\nConnection: close\r\n",
-    )?;
-    for header in headers {
-        stream.write_all(header.as_bytes())?;
-    }
-    stream.write_all(b"\r\n")
+    let result = (|| {
+        write!(
+            stream,
+            "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {content_length}\r\nAccept-Ranges: bytes\r\nConnection: close\r\n",
+        )?;
+        for header in headers {
+            stream.write_all(header.as_bytes())?;
+        }
+        stream.write_all(b"\r\n")
+    })();
+    super::diagnostics::record_response(
+        status,
+        content_type,
+        Some(content_length),
+        headers,
+        None,
+        &result,
+    );
+    result
 }
 
 pub(super) fn reject_transfer_limit(stream: &mut TcpStream, max_concurrent_transfers: usize) {

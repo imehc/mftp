@@ -42,6 +42,7 @@ impl Harness {
             active_transfers: Arc::new(Mutex::new(0)),
             auth_attempts: Arc::new(Mutex::new(HashMap::new())),
             db_path: storage.db_path().into(),
+            diagnostics: Arc::new(crate::core::diagnostics::Diagnostics::default()),
         };
         Self {
             context,

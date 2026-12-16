@@ -14,15 +14,29 @@ use std::fs;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::ingest::glob_match;
+use crate::core::diagnostics::{DiagnosticBodyEnd, DiagnosticRecorder, Diagnostics};
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use crate::modules::poetry::catalog::Catalog;
 use crate::modules::poetry::catalog::SourceSpec;
 use crate::modules::poetry::model::PoetrySyncProgress;
 
 use super::ProgressFn;
+
+pub(super) const USER_AGENT: &str = "mftp-library-sync";
+
+pub(super) fn response_headers(values: &reqwest::header::HeaderMap) -> Vec<(String, Vec<u8>)> {
+    values
+        .iter()
+        .map(|(name, value)| (name.as_str().to_owned(), value.as_bytes().to_vec()))
+        .collect()
+}
+
+pub(super) fn request_headers() -> Vec<(String, Vec<u8>)> {
+    vec![("User-Agent".into(), USER_AGENT.as_bytes().to_vec())]
+}
 
 /// Every `downloading` event carries the same shape; only the byte counters
 /// vary. Shared by the tarball and blob channels so the UI sees one format.
@@ -39,7 +53,11 @@ pub(super) fn download_progress(bytes_done: u64, bytes_total: Option<u64>) -> Po
 }
 
 /// Resolve the current commit sha of every source referenced by `ids`.
-pub(super) fn fetch_source_sha(catalog: &Catalog, source_id: &str) -> AppResult<String> {
+pub(super) fn fetch_source_sha(
+    diagnostics: &Diagnostics,
+    catalog: &Catalog,
+    source_id: &str,
+) -> AppResult<String> {
     let Some(spec) = catalog.sources.get(source_id) else {
         return Err(
             AppError::custom(CustomErrorCode::PoetrySourceUnknown).with_arg("sourceId", source_id)
@@ -49,25 +67,68 @@ pub(super) fn fetch_source_sha(catalog: &Catalog, source_id: &str) -> AppResult<
         "https://api.github.com/repos/{}/commits/{}",
         spec.repo, spec.branch
     );
-    // The centralized reqwest adapter keeps provider diagnostics category-only;
-    // request URLs and error chains may embed tokens and never pass through.
-    let value: Value = api_client()?
-        .get(url)
-        .send()
-        .map_err(|error| AppError::from(error).context("fetch upstream sha"))?
-        .json()
-        .map_err(|error| AppError::from(error).context("decode commit info"))?;
-    value
-        .get("sha")
-        .and_then(Value::as_str)
-        .map(str::to_string)
-        .ok_or_else(|| AppError::custom(CustomErrorCode::PoetryUpstreamResponseInvalid))
+    fetch_source_sha_url(diagnostics, &url, &spec.repo)
+}
+
+pub(super) fn fetch_source_sha_url(
+    diagnostics: &Diagnostics,
+    url: &str,
+    target: &str,
+) -> AppResult<String> {
+    let mut log = diagnostics.begin("poetry", "github_commit", target);
+    if let Some(log) = log.as_mut() {
+        log.http_request("GET", url, request_headers(), &[]);
+    }
+    let result = (|| -> AppResult<String> {
+        let response = api_client()?.get(url).send().map_err(|error| {
+            if let Some(log) = log.as_mut() {
+                log.transport_error(&error);
+            }
+            AppError::from(error).context("fetch upstream sha")
+        })?;
+        let status = response.status();
+        if let Some(log) = log.as_mut() {
+            log.http_response(status.as_u16(), response_headers(response.headers()));
+        }
+        let bytes = response.bytes().map_err(|error| {
+            if let Some(log) = log.as_mut() {
+                log.transport_error(&error);
+                log.response_end(DiagnosticBodyEnd::Interrupted);
+            }
+            AppError::from(error).context("decode commit info")
+        })?;
+        if let Some(log) = log.as_mut() {
+            log.response_bytes(&bytes);
+            log.response_end(DiagnosticBodyEnd::Complete);
+        }
+        if !status.is_success() {
+            return Err(
+                AppError::external("http:status", format!("GitHub commit HTTP {}", status.as_u16()))
+                    .with_arg("status", status.as_u16()),
+            );
+        }
+        let value: Value = serde_json::from_slice(&bytes)
+            .map_err(|error| AppError::from(error).context("decode commit info"))?;
+        value
+            .get("sha")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .ok_or_else(|| AppError::custom(CustomErrorCode::PoetryUpstreamResponseInvalid))
+    })();
+    if let Some(log) = log.as_mut() {
+        log.finish(result.as_ref().err());
+    }
+    result
 }
 
 /// Best-effort upstream commit sha; a flaky API must never block importing
 /// data that has already been downloaded.
-pub(super) fn resolve_source_sha(catalog: &Catalog, source_id: &str) -> String {
-    fetch_source_sha(catalog, source_id).unwrap_or_else(|_| {
+pub(super) fn resolve_source_sha(
+    diagnostics: &Diagnostics,
+    catalog: &Catalog,
+    source_id: &str,
+) -> String {
+    fetch_source_sha(diagnostics, catalog, source_id).unwrap_or_else(|_| {
         format!(
             "snapshot-{}",
             std::time::SystemTime::now()
@@ -88,7 +149,7 @@ fn api_client() -> AppResult<reqwest::blocking::Client> {
     let client = reqwest::blocking::Client::builder()
         .connect_timeout(std::time::Duration::from_secs(15))
         .timeout(std::time::Duration::from_secs(60))
-        .user_agent("mftp-library-sync")
+        .user_agent(USER_AGENT)
         .build()
         .map_err(AppError::from)?;
     Ok(CLIENT.get_or_init(|| client).clone())
@@ -119,19 +180,70 @@ struct TreeResponse {
 
 /// One request returns every path in the repository, which is what lets us
 /// pull only the blobs a collection needs instead of the whole tarball.
-fn fetch_source_tree(repo: &str, branch: &str) -> AppResult<Vec<TreeEntry>> {
+fn fetch_source_tree(
+    diagnostics: &Diagnostics,
+    repo: &str,
+    branch: &str,
+) -> AppResult<Vec<TreeEntry>> {
     let url = format!("https://api.github.com/repos/{repo}/git/trees/{branch}?recursive=1");
-    let response: TreeResponse = api_client()?
-        .get(url)
-        .send()
-        .map_err(|error| AppError::from(error).context("fetch upstream tree"))?
-        .json()
-        .map_err(|error| AppError::from(error).context("decode tree info"))?;
-    // A truncated listing means we cannot know the full file set safely.
-    if response.truncated {
-        return Err(AppError::custom(CustomErrorCode::PoetryTreeTruncated));
+    fetch_source_tree_url(diagnostics, &url, repo)
+}
+
+fn fetch_source_tree_url(
+    diagnostics: &Diagnostics,
+    url: &str,
+    target: &str,
+) -> AppResult<Vec<TreeEntry>> {
+    let mut log = diagnostics.begin("poetry", "github_tree", target);
+    if let Some(log) = log.as_mut() {
+        log.http_request("GET", url, request_headers(), &[]);
     }
-    Ok(response.tree)
+    let result = (|| -> AppResult<Vec<TreeEntry>> {
+        let response = api_client()?.get(url).send().map_err(|error| {
+            if let Some(log) = log.as_mut() {
+                log.transport_error(&error);
+            }
+            AppError::from(error).context("fetch upstream tree")
+        })?;
+        let status = response.status();
+        if let Some(log) = log.as_mut() {
+            log.http_response(status.as_u16(), response_headers(response.headers()));
+        }
+        let bytes = response.bytes().map_err(|error| {
+            if let Some(log) = log.as_mut() {
+                log.transport_error(&error);
+                log.response_end(DiagnosticBodyEnd::Interrupted);
+            }
+            AppError::from(error).context("decode tree info")
+        })?;
+        if let Some(log) = log.as_mut() {
+            log.response_bytes(&bytes);
+            log.response_end(DiagnosticBodyEnd::Complete);
+        }
+        if !status.is_success() {
+            return Err(
+                AppError::external("http:status", format!("GitHub tree HTTP {}", status.as_u16()))
+                    .with_arg("status", status.as_u16()),
+            );
+        }
+        let response: TreeResponse = serde_json::from_slice(&bytes)
+            .map_err(|error| AppError::from(error).context("decode tree info"))?;
+        if let Some(log) = log.as_mut() {
+            log.protocol_event(&json!({
+                "entries": response.tree.len(),
+                "truncated": response.truncated,
+            }));
+        }
+        // A truncated listing means we cannot know the full file set safely.
+        if response.truncated {
+            return Err(AppError::custom(CustomErrorCode::PoetryTreeTruncated));
+        }
+        Ok(response.tree)
+    })();
+    if let Some(log) = log.as_mut() {
+        log.finish(result.as_ref().err());
+    }
+    result
 }
 
 /// Blobs a collection needs, in a stable order so progress is monotonic.
@@ -193,6 +305,7 @@ fn fetch_blob(
     branch: &str,
     entry: &TreeEntry,
     cancelled: &AtomicBool,
+    batch_log: &parking_lot::Mutex<Option<DiagnosticRecorder>>,
 ) -> AppResult<Vec<u8>> {
     let url = format!(
         "https://raw.githubusercontent.com/{repo}/{branch}/{}",
@@ -206,18 +319,64 @@ fn fetch_blob(
         if attempt > 0 {
             std::thread::sleep(std::time::Duration::from_secs(2));
         }
-        match client
-            .get(&url)
-            .send()
-            .and_then(|response| response.error_for_status())
-        {
-            Ok(response) => match response.bytes() {
-                Ok(bytes) => return Ok(bytes.to_vec()),
-                Err(error) => {
-                    last_error = Some(AppError::from(error).context("download interrupted"))
+        match client.get(&url).send() {
+            Ok(response) => {
+                let status = response.status();
+                if !status.is_success() {
+                    if let Some(log) = batch_log.try_lock().as_mut().and_then(|g| g.as_mut()) {
+                        log.protocol_event(&json!({
+                            "path": entry.path,
+                            "attempt": attempt + 1,
+                            "status": status.as_u16(),
+                        }));
+                    }
+                    last_error = Some(
+                        AppError::external(
+                            "http:status",
+                            format!("Poetry file HTTP {}", status.as_u16()),
+                        )
+                        .with_arg("status", status.as_u16()),
+                    );
+                    continue;
                 }
-            },
+                match response.bytes() {
+                    Ok(bytes) => {
+                        if let Some(log) = batch_log.try_lock().as_mut().and_then(|g| g.as_mut()) {
+                            log.protocol_event(&json!({
+                                "path": entry.path,
+                                "attempt": attempt + 1,
+                                "status": status.as_u16(),
+                                "bytes": bytes.len(),
+                            }));
+                        }
+                        return Ok(bytes.to_vec());
+                    }
+                    Err(error) => {
+                        if let Some(log) = batch_log.try_lock().as_mut().and_then(|g| g.as_mut()) {
+                            log.protocol_event(&json!({
+                                "path": entry.path,
+                                "attempt": attempt + 1,
+                                "error": error.to_string(),
+                            }));
+                            if attempt == 1 {
+                                log.transport_error(&error);
+                            }
+                        }
+                        last_error = Some(AppError::from(error).context("download interrupted"));
+                    }
+                }
+            }
             Err(error) => {
+                if let Some(log) = batch_log.try_lock().as_mut().and_then(|g| g.as_mut()) {
+                    log.protocol_event(&json!({
+                        "path": entry.path,
+                        "attempt": attempt + 1,
+                        "error": error.to_string(),
+                    }));
+                    if attempt == 1 {
+                        log.transport_error(&error);
+                    }
+                }
                 last_error = Some(AppError::from(error).context("download failed"));
             }
         }
@@ -228,6 +387,7 @@ fn fetch_blob(
 
 /// Fetch every file the requested collections need into `extract_dir`.
 pub(super) fn fetch_needed_blobs(
+    diagnostics: &Diagnostics,
     progress: &ProgressFn<'_>,
     spec: &SourceSpec,
     catalog: &Catalog,
@@ -235,7 +395,7 @@ pub(super) fn fetch_needed_blobs(
     extract_dir: &Path,
     cancelled: &AtomicBool,
 ) -> AppResult<()> {
-    let tree = fetch_source_tree(&spec.repo, &spec.branch)?;
+    let tree = fetch_source_tree(diagnostics, &spec.repo, &spec.branch)?;
     let needed = needed_blobs(&tree, catalog, ids);
     if needed.is_empty() {
         return Err(AppError::custom(CustomErrorCode::PoetryNoMatchingFiles));
@@ -243,6 +403,15 @@ pub(super) fn fetch_needed_blobs(
 
     let client = api_client()?;
     let total: u64 = needed.iter().map(|entry| entry.size).sum();
+    let batch_log = parking_lot::Mutex::new(diagnostics.begin("poetry", "github_files", &spec.repo));
+    if let Some(log) = batch_log.lock().as_mut() {
+        log.protocol_event(&json!({
+            "repo": spec.repo,
+            "branch": spec.branch,
+            "fileCount": needed.len(),
+            "expectedBytes": total,
+        }));
+    }
     progress(download_progress(0, Some(total)));
     let next = AtomicUsize::new(0);
     let done = std::sync::Mutex::new(0u64);
@@ -258,8 +427,15 @@ pub(super) fn fetch_needed_blobs(
                 let Some(entry) = needed.get(next.fetch_add(1, Ordering::SeqCst)) else {
                     return;
                 };
-                let result = fetch_blob(&client, &spec.repo, &spec.branch, entry, cancelled)
-                    .and_then(|bytes| write_blob(extract_dir, entry, &bytes).map(|()| bytes.len()));
+                let result = fetch_blob(
+                    &client,
+                    &spec.repo,
+                    &spec.branch,
+                    entry,
+                    cancelled,
+                    &batch_log,
+                )
+                .and_then(|bytes| write_blob(extract_dir, entry, &bytes).map(|()| bytes.len()));
                 match result {
                     Ok(length) => {
                         // Report under the lock so progress never moves backwards.
@@ -278,15 +454,26 @@ pub(super) fn fetch_needed_blobs(
             });
         }
     });
-    if let Some(error) = errors
+    let downloaded = *done.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let result = match errors
         .into_inner()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
         .into_iter()
         .next()
     {
-        return Err(error);
+        Some(error) => Err(error),
+        None => Ok(()),
+    };
+    if let Some(log) = batch_log.lock().as_mut() {
+        log.protocol_event(&json!({
+            "downloadedBytes": downloaded,
+            "expectedBytes": total,
+            "bodyCaptured": false,
+            "reason": "file payloads not captured",
+        }));
+        log.finish(result.as_ref().err());
     }
-    Ok(())
+    result
 }
 
 #[cfg(test)]

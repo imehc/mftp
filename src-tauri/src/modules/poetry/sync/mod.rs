@@ -21,6 +21,7 @@ use super::model::{
     PoetryCollectionStatus, PoetryContentIndexStatus, PoetrySourceStatus, PoetrySyncPlan,
     PoetrySyncProgress,
 };
+use crate::core::diagnostics::Diagnostics;
 use crate::core::operations::Operations;
 use crate::error::{AppError, AppResult, CustomErrorCode};
 
@@ -44,11 +45,21 @@ type ProgressFn<'a> = dyn Fn(PoetrySyncProgress) + Send + Sync + 'a;
 pub struct PoetryLibrary {
     root: PathBuf,
     operations: Arc<Operations>,
+    diagnostics: Arc<Diagnostics>,
     active: Mutex<Option<Arc<AtomicBool>>>,
 }
 
 impl PoetryLibrary {
+    #[cfg(test)]
     pub(crate) fn new(app_data_root: PathBuf, operations: Arc<Operations>) -> Self {
+        Self::with_diagnostics(app_data_root, operations, Arc::new(Diagnostics::default()))
+    }
+
+    pub(crate) fn with_diagnostics(
+        app_data_root: PathBuf,
+        operations: Arc<Operations>,
+        diagnostics: Arc<Diagnostics>,
+    ) -> Self {
         let temp_dir = app_data_root.join("poetry-tmp");
         if let Err(error) = fs::remove_dir_all(&temp_dir) {
             if error.kind() != std::io::ErrorKind::NotFound {
@@ -58,8 +69,13 @@ impl PoetryLibrary {
         Self {
             root: app_data_root,
             operations,
+            diagnostics,
             active: Mutex::new(None),
         }
+    }
+
+    pub(super) fn diagnostics(&self) -> &Diagnostics {
+        &self.diagnostics
     }
 
     pub fn db(&self) -> PoetryDb {
@@ -225,7 +241,7 @@ impl PoetryLibrary {
                     == Some(source_id.as_str())
             };
             let remote_sha = if fetch_remote {
-                fetch_source_sha(&catalog, source_id).ok()
+                fetch_source_sha(&self.diagnostics, &catalog, source_id).ok()
             } else {
                 None
             };

@@ -11,13 +11,18 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 #[cfg(desktop)]
-use super::github::{download_progress, fetch_needed_blobs, resolve_source_sha};
+use super::github::{
+    download_progress, fetch_needed_blobs, request_headers, resolve_source_sha, response_headers,
+    USER_AGENT,
+};
 #[cfg(not(desktop))]
 use super::github::{download_progress, fetch_needed_blobs, resolve_source_sha};
 #[cfg(not(desktop))]
 use super::ingest::import_extracted_dir;
 #[cfg(desktop)]
 use super::ingest::{extract_selected, import_extracted_dir};
+#[cfg(desktop)]
+use crate::core::diagnostics::{DiagnosticBodyEnd, Diagnostics};
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use crate::modules::poetry::catalog::Catalog;
 
@@ -84,8 +89,16 @@ fn download_and_import_blobs(
         let extract_dir = tmp.join(format!("extract-{source_id}"));
         let _ = fs::remove_dir_all(&extract_dir);
         fs::create_dir_all(&extract_dir).map_err(AppError::from)?;
-        fetch_needed_blobs(progress, spec, catalog, ids, &extract_dir, cancelled)?;
-        let sha = resolve_source_sha(catalog, source_id);
+        fetch_needed_blobs(
+            library.diagnostics(),
+            progress,
+            spec,
+            catalog,
+            ids,
+            &extract_dir,
+            cancelled,
+        )?;
+        let sha = resolve_source_sha(library.diagnostics(), catalog, source_id);
         import_extracted_dir(
             library,
             progress,
@@ -122,7 +135,15 @@ fn download_and_import(
         // Pull only the files the selected collections need. Any failure falls
         // back to the whole tarball, so behaviour never degrades below the
         // previous release.
-        let blobs = fetch_needed_blobs(progress, spec, catalog, ids, &extract_dir, cancelled);
+        let blobs = fetch_needed_blobs(
+            library.diagnostics(),
+            progress,
+            spec,
+            catalog,
+            ids,
+            &extract_dir,
+            cancelled,
+        );
         if let Err(error) = &blobs {
             if cancelled.load(Ordering::SeqCst) {
                 return Err(AppError::custom(CustomErrorCode::PoetrySyncCancelled));
@@ -134,6 +155,7 @@ fn download_and_import(
             fs::create_dir_all(&extract_dir).map_err(AppError::from)?;
             let archive_path = tmp.join(format!("{source_id}.tar.gz"));
             download_tarball(
+                library.diagnostics(),
                 progress,
                 spec.repo.clone(),
                 spec.branch.clone(),
@@ -147,7 +169,7 @@ fn download_and_import(
         // Resolved after the download so a slow GitHub API never delays the
         // transfer the user is waiting on. Only used to stamp the installed
         // collections below.
-        let sha = resolve_source_sha(catalog, source_id);
+        let sha = resolve_source_sha(library.diagnostics(), catalog, source_id);
         import_extracted_dir(
             library,
             progress,
@@ -163,6 +185,7 @@ fn download_and_import(
 
 #[cfg(desktop)]
 pub(super) fn download_tarball(
+    diagnostics: &Diagnostics,
     progress: &ProgressFn<'_>,
     repo: String,
     branch: String,
@@ -170,12 +193,24 @@ pub(super) fn download_tarball(
     cancelled: &AtomicBool,
 ) -> AppResult<()> {
     let url = format!("https://codeload.github.com/{repo}/tar.gz/refs/heads/{branch}");
+    download_tarball_url(diagnostics, &url, &repo, progress, dest, cancelled)
+}
+
+#[cfg(desktop)]
+pub(super) fn download_tarball_url(
+    diagnostics: &Diagnostics,
+    url: &str,
+    target: &str,
+    progress: &ProgressFn<'_>,
+    dest: &Path,
+    cancelled: &AtomicBool,
+) -> AppResult<()> {
     let client = reqwest::blocking::Client::builder()
         .connect_timeout(std::time::Duration::from_secs(15))
         // codeload has no Accept-Ranges: a dropped connection restarts from
         // zero, so a generous read timeout beats aggressive failure.
         // (no overall timeout: multi-hundred-MB downloads must not be cut off)
-        .user_agent("mftp-library-sync")
+        .user_agent(USER_AGENT)
         .build()
         .map_err(AppError::from)?;
 
@@ -190,29 +225,73 @@ pub(super) fn download_tarball(
             std::thread::sleep(std::time::Duration::from_secs(2));
             progress(download_progress(0, None));
         }
-        let response = client
-            .get(url.clone())
-            .send()
-            .and_then(|response| response.error_for_status())
-            .map_err(|error| AppError::from(error).context("download failed"));
-        match response {
-            Ok(mut response) => {
-                let part_path = dest.with_extension("part");
-                // Headers are in, so the total is known: report it now rather
-                // than waiting the 256 KiB the streaming loop batches by.
-                progress(download_progress(0, response.content_length()));
-                return match stream_to_file(&mut response, &part_path, progress, cancelled) {
-                    Ok(()) => {
-                        // Only completed downloads get promoted.
-                        fs::rename(&part_path, dest).map_err(AppError::from)
-                    }
-                    Err(error) => {
-                        let _ = fs::remove_file(&part_path);
-                        Err(error)
-                    }
-                };
+        let mut log = diagnostics.begin("poetry", "github_archive", target);
+        if let Some(log) = log.as_mut() {
+            log.http_request("GET", url, request_headers(), &[]);
+        }
+        let attempt_result = (|| -> AppResult<()> {
+            let mut response = client.get(url).send().map_err(|error| {
+                if let Some(log) = log.as_mut() {
+                    log.transport_error(&error);
+                }
+                AppError::from(error).context("download failed")
+            })?;
+            let status = response.status();
+            let content_length = response.content_length();
+            if let Some(log) = log.as_mut() {
+                log.http_response(status.as_u16(), response_headers(response.headers()));
             }
-            Err(error) => last_error = Some(error),
+            if !status.is_success() {
+                if let Some(log) = log.as_mut() {
+                    log.response_end(DiagnosticBodyEnd::Complete);
+                }
+                return Err(AppError::external(
+                    "http:status",
+                    format!("Archive download HTTP {}", status.as_u16()),
+                )
+                .with_arg("status", status.as_u16()));
+            }
+            let part_path = dest.with_extension("part");
+            // Headers are in, so the total is known: report it now rather
+            // than waiting the 256 KiB the streaming loop batches by.
+            progress(download_progress(0, content_length));
+            match stream_to_file(&mut response, &part_path, progress, cancelled) {
+                Ok(done) => {
+                    if let Some(log) = log.as_mut() {
+                        log.response_omitted_bytes(usize::try_from(done).unwrap_or(usize::MAX));
+                        log.response_end(DiagnosticBodyEnd::Complete);
+                        log.protocol_event(&serde_json::json!({
+                            "bodyCaptured": false,
+                            "reason": "archive payload not captured",
+                            "downloadedBytes": done,
+                            "contentLength": content_length,
+                            "attempt": attempt + 1,
+                        }));
+                    }
+                    // Only completed downloads get promoted.
+                    fs::rename(&part_path, dest).map_err(AppError::from)
+                }
+                Err(error) => {
+                    if let Some(log) = log.as_mut() {
+                        log.response_end(DiagnosticBodyEnd::Interrupted);
+                        log.transport_error(&error);
+                    }
+                    let _ = fs::remove_file(&part_path);
+                    Err(error)
+                }
+            }
+        })();
+        if let Some(log) = log.as_mut() {
+            log.finish(attempt_result.as_ref().err());
+        }
+        match attempt_result {
+            Ok(()) => return Ok(()),
+            Err(error) => {
+                if cancelled.load(Ordering::SeqCst) {
+                    return Err(error);
+                }
+                last_error = Some(error);
+            }
         }
     }
     Err(last_error
@@ -225,7 +304,7 @@ fn stream_to_file(
     part_path: &Path,
     progress: &ProgressFn<'_>,
     cancelled: &AtomicBool,
-) -> AppResult<()> {
+) -> AppResult<u64> {
     let mut file = fs::File::create(part_path)
         .map_err(|error| AppError::from(error).context("create temp file"))?;
     let mut buffer = [0u8; 64 * 1024];
@@ -250,5 +329,6 @@ fn stream_to_file(
             Err(error) => return Err(AppError::from(error).context("download interrupted")),
         }
     }
-    file.sync_all().map_err(AppError::from)
+    file.sync_all().map_err(AppError::from)?;
+    Ok(done)
 }

@@ -38,6 +38,7 @@ pub(super) struct ServerContext {
     pub(super) active_transfers: Arc<Mutex<usize>>,
     pub(super) auth_attempts: Arc<Mutex<HashMap<String, AuthAttemptState>>>,
     pub(super) db_path: std::path::PathBuf,
+    pub(super) diagnostics: Arc<crate::core::diagnostics::Diagnostics>,
 }
 
 pub(super) fn run_http_server(
@@ -78,34 +79,66 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
         Ok(Some(request)) => request,
         Ok(None) => return,
         Err(error) => {
-            let _ = super::http_error::write_error(&mut stream, &error);
+            let mut recorder = context.diagnostics.begin("lan", "request", &peer_ip);
+            if let Some(log) = recorder.as_mut() {
+                log.transport_error(&error);
+            }
+            super::diagnostics::run_with_recorder(recorder, || {
+                super::diagnostics::record_error(&error);
+                let _ = super::http_error::write_error(&mut stream, &error);
+            });
             return;
         }
     };
     let initial_body = request.body;
     let request = request.head;
     let first_line = request.lines().next().unwrap_or_default();
-    if !is_allowed_peer_ip(&peer_ip) {
+    let recorder =
+        super::diagnostics::classify_action(first_line, &peer_ip, &request, context).and_then(
+            |action| {
+                super::diagnostics::begin_request(
+                    &context.diagnostics,
+                    action,
+                    &peer_ip,
+                    &request,
+                    context.confirmation_code.as_deref(),
+                )
+            },
+        );
+    super::diagnostics::run_with_recorder(recorder, || {
+        dispatch_request(&mut stream, &peer_ip, &request, first_line, &initial_body, context);
+    });
+}
+
+fn dispatch_request(
+    stream: &mut TcpStream,
+    peer_ip: &str,
+    request: &str,
+    first_line: &str,
+    initial_body: &[u8],
+    context: &ServerContext,
+) {
+    if !is_allowed_peer_ip(peer_ip) {
         record_access(
             &context.db_path,
-            &peer_ip,
+            peer_ip,
             "request",
             "denied",
             Some("non-lan ip"),
         );
-        let _ = write_response(&mut stream, "403 Forbidden", "text/plain", b"Forbidden");
+        let _ = write_response(stream, "403 Forbidden", "text/plain", b"Forbidden");
         return;
     }
-    if let Some(session_id) = session_id_from_request(&request, &context.security_mode, &peer_ip) {
+    if let Some(session_id) = session_id_from_request(request, &context.security_mode, peer_ip) {
         if context.blocked_sessions.lock().contains(&session_id) {
             record_access(
                 &context.db_path,
-                &peer_ip,
+                peer_ip,
                 "request",
                 "denied",
                 Some("disconnected"),
             );
-            let _ = write_response(&mut stream, "403 Forbidden", "text/plain", b"Disconnected");
+            let _ = write_response(stream, "403 Forbidden", "text/plain", b"Disconnected");
             return;
         }
     }
@@ -114,7 +147,7 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
         let html =
             browser_page::browser_home(&context.device_name, &context.security_mode, &appearance);
         let _ = write_response_with_headers(
-            &mut stream,
+            stream,
             "200 OK",
             "text/html; charset=utf-8",
             &["Cache-Control: no-store\r\n".to_string()],
@@ -122,7 +155,7 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
         );
     } else if first_line.starts_with("GET /browser.css ") {
         let _ = write_response_with_headers(
-            &mut stream,
+            stream,
             "200 OK",
             "text/css; charset=utf-8",
             &["Cache-Control: no-store\r\n".to_string()],
@@ -130,23 +163,23 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
         );
     } else if first_line.starts_with("GET /browser.js ") {
         let _ = write_response_with_headers(
-            &mut stream,
+            stream,
             "200 OK",
             "application/javascript; charset=utf-8",
             &["Cache-Control: no-store\r\n".to_string()],
             super::browser_client::BROWSER_JS.as_bytes(),
         );
-    } else if super::access_routes::handle(&mut stream, &request, first_line, &peer_ip, context)
-        || super::browse_routes::handle(&mut stream, &request, first_line, &peer_ip, context)
+    } else if super::access_routes::handle(stream, request, first_line, peer_ip, context)
+        || super::browse_routes::handle(stream, request, first_line, peer_ip, context)
     {
     } else if first_line.starts_with("HEAD /download?") {
         let shares = context.shares.lock().clone();
         super::download_handlers::handle_download_head(
-            &mut stream,
+            stream,
             super::download_handlers::DownloadContext {
-                request: &request,
+                request,
                 first_line,
-                peer_ip: &peer_ip,
+                peer_ip,
                 shares: &shares,
                 security_mode: &context.security_mode,
                 default_permission: &context.default_permission,
@@ -162,11 +195,11 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
     } else if first_line.starts_with("GET /download?") {
         let shares = context.shares.lock().clone();
         super::download_handlers::handle_download(
-            &mut stream,
+            stream,
             super::download_handlers::DownloadContext {
-                request: &request,
+                request,
                 first_line,
-                peer_ip: &peer_ip,
+                peer_ip,
                 shares: &shares,
                 security_mode: &context.security_mode,
                 default_permission: &context.default_permission,
@@ -180,16 +213,16 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
             },
         );
     } else if super::upload_routes::handle(
-        &mut stream,
-        &request,
+        stream,
+        request,
         first_line,
-        &peer_ip,
-        &initial_body,
+        peer_ip,
+        initial_body,
         context,
     ) {
     } else {
         let _ = write_response(
-            &mut stream,
+            stream,
             "404 Not Found",
             "text/plain; charset=utf-8",
             b"Not found",
