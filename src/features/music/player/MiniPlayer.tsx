@@ -10,6 +10,7 @@ import {
   Play,
   RotateCcw,
   SkipForward,
+  X,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
 
@@ -23,11 +24,18 @@ import {
 import { useDockOffsetStore } from "~/features/transfers/dock-offset";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useMediaQuery } from "~/lib/use-media-query";
+import { useSettingsStore } from "~/store/settings";
 
 import { resolveTrackMeta } from "../downloads/download-store";
 import { downloadsQuery } from "../queries";
 import QueueSheet from "../queue/QueueSheet";
-import { controlMusic, timestamp, useMusicSession } from "../session";
+import {
+  controlMusic,
+  dismissMiniPlayer,
+  isMusicAudible,
+  timestamp,
+  useMusicSession,
+} from "../session";
 import FavoriteButton from "../tracks/FavoriteButton";
 import MusicArtwork from "../tracks/MusicArtwork";
 import { useMusicActions } from "../tracks/use-music-actions";
@@ -36,6 +44,7 @@ import { currentPlaybackIntent, playbackLabels } from "./playback";
 import PlayerControls from "./PlayerControls";
 import PlayingIndicator from "./PlayingIndicator";
 import SleepTimerButton from "./SleepTimerButton";
+import { useMiniPlayerSurface } from "./visibility";
 import VolumeControl from "./VolumeControl";
 
 export default function MiniPlayer() {
@@ -46,9 +55,8 @@ export default function MiniPlayer() {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const state = useMusicSession((store) => store.snapshot);
   const queueDocked = useMusicViewStore((store) => store.queueDocked);
-  const minimized = useMusicViewStore((store) => store.miniPlayerMinimized);
-  const setMinimized = useMusicViewStore(
-    (store) => store.setMiniPlayerMinimized,
+  const setMinimized = useSettingsStore(
+    (store) => store.setMusicMiniPlayerMinimized,
   );
   const toggleQueueDocked = useMusicViewStore(
     (store) => store.toggleQueueDocked,
@@ -56,13 +64,13 @@ export default function MiniPlayer() {
   const setMiniPlayerHeight = useDockOffsetStore(
     (store) => store.setMiniPlayerHeight,
   );
+  const surface = useMiniPlayerSurface();
   const containerRef = useRef<HTMLElement>(null);
 
   const track = state.queue.find(
     (entry) => entry.id === state.currentId,
   )?.track;
-  // 桌面端支持收纳到侧边栏（音乐继续播放不中断）；移动端无侧栏，始终保持极简底栏。
-  const hidden = !track || path === "/music/player" || (desktop && minimized);
+  const hidden = !track || surface !== "bottom";
   const downloads = useQuery({
     ...downloadsQuery(),
     enabled: !hidden,
@@ -103,6 +111,21 @@ export default function MiniPlayer() {
     message: "收起到侧栏",
     comment: "将桌面底部迷你播放器收纳到侧边栏，不中断播放",
   });
+  const closeLabel = t({
+    message: "关闭播放栏",
+    comment: "关闭迷你播放器并暂停当前播放，保留队列",
+  });
+
+  function closePlayer() {
+    if (isMusicAudible(state.status)) {
+      void actions.run(async () => {
+        await controlMusic({ type: "pause" });
+        dismissMiniPlayer();
+      });
+      return;
+    }
+    dismissMiniPlayer();
+  }
 
   const trackMeta = (
     <>
@@ -231,6 +254,16 @@ export default function MiniPlayer() {
             >
               <SkipForward aria-hidden />
             </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              disabled={actions.busy}
+              aria-label={closeLabel}
+              onClick={closePlayer}
+            >
+              <X aria-hidden />
+            </Button>
           </div>
         ) : (
           <>
@@ -284,6 +317,21 @@ export default function MiniPlayer() {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>{minimizeLabel}</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={actions.busy}
+                    aria-label={closeLabel}
+                    onClick={closePlayer}
+                  >
+                    <X aria-hidden />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{closeLabel}</TooltipContent>
               </Tooltip>
             </div>
           </>

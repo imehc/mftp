@@ -22,6 +22,7 @@ import AiConfigurationSettings from "~/features/ai-configuration/AiConfiguration
 import AiWorkspaceMenu from "~/features/ai-configuration/AiWorkspaceMenu";
 import BackupPage from "~/features/export/BackupPage";
 import { McpSettingsPanel } from "~/features/mcp/integration";
+import { MusicSettingsGroup } from "~/features/music/MusicMiniPlayerSetting";
 import { BackLink } from "~/features/navigation/BackLink";
 import { poetryReadingLink } from "~/features/poetry/reading-navigation";
 import type { PoetryReadingView } from "~/features/poetry/reading-view";
@@ -327,6 +328,7 @@ export default function SettingsPage({
                 <SettingsGroup title={t`传输`}>
                   <TransferSetting />
                 </SettingsGroup>
+                <MusicSettingsGroup />
               </div>
             </AppPageContent>
           )

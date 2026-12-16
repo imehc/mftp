@@ -14,9 +14,11 @@ import { lazy, type ReactNode, Suspense } from "react";
 
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
-import { availableHomeEntries } from "~/features/home/entries";
-import { useMusicSession } from "~/features/music/session";
-import { useMusicViewStore } from "~/features/music/view-state";
+import {
+  availableHomeEntries,
+  isHomeEntryVisible,
+} from "~/features/home/entries";
+import { useMiniPlayerSurface } from "~/features/music/player/visibility";
 
 const SidebarMiniPlayer = lazy(
   () => import("~/features/music/player/SidebarMiniPlayer"),
@@ -80,10 +82,7 @@ export default function NavigationRailDesktop({
     (state) =>
       state.sessions.filter((session) => session.status === "connected").length,
   );
-  const miniPlayerMinimized = useMusicViewStore(
-    (state) => state.miniPlayerMinimized,
-  );
-  const hasActiveTrack = useMusicSession((state) => !!state.snapshot.currentId);
+  const miniPlayerSurface = useMiniPlayerSurface();
   const macos = isMacosPlatform();
 
   const domainLabels: Record<ModuleDomain, ReactNode> = {
@@ -110,8 +109,7 @@ export default function NavigationRailDesktop({
   const visibleEntries = availableHomeEntries.filter(
     (entry) =>
       entry.category !== "games" &&
-      !hiddenCategories.includes(entry.category) &&
-      visibility[entry.id] !== false,
+      isHomeEntryVisible(entry, { showGames, hiddenCategories, visibility }),
   );
 
   const grouped = new Map<ModuleDomain, SidebarEntry[]>(
@@ -337,7 +335,7 @@ export default function NavigationRailDesktop({
       </nav>
 
       {/* 底部播放条收纳进侧栏时的轻量微胶囊（按需懒加载，不影响首屏体积） */}
-      {miniPlayerMinimized && hasActiveTrack ? (
+      {miniPlayerSurface === "sidebar" ? (
         <Suspense fallback={null}>
           <SidebarMiniPlayer collapsed={navCollapsed} />
         </Suspense>

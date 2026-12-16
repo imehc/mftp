@@ -37,7 +37,6 @@ interface MusicViewState {
   searchInput: string;
   recentKeywords: string[];
   queueDocked: boolean;
-  miniPlayerMinimized: boolean;
   setSection: (section: string) => void;
   setKeyword: (keyword: string) => void;
   setSearchInput: (searchInput: string) => void;
@@ -47,7 +46,6 @@ interface MusicViewState {
   clearRecentKeywords: () => void;
   setQueueDocked: (docked: boolean) => void;
   toggleQueueDocked: () => void;
-  setMiniPlayerMinimized: (minimized: boolean) => void;
 }
 
 export const useMusicViewStore = create<MusicViewState>((set) => ({
@@ -56,7 +54,6 @@ export const useMusicViewStore = create<MusicViewState>((set) => ({
   searchInput: "",
   recentKeywords: readRecentKeywords(),
   queueDocked: false,
-  miniPlayerMinimized: false,
   setSection: (section) => set({ section }),
   setKeyword: (keyword) => set({ keyword }),
   setSearchInput: (searchInput) => set({ searchInput }),
@@ -85,5 +82,4 @@ export const useMusicViewStore = create<MusicViewState>((set) => ({
   setQueueDocked: (queueDocked) => set({ queueDocked }),
   toggleQueueDocked: () =>
     set((state) => ({ queueDocked: !state.queueDocked })),
-  setMiniPlayerMinimized: (miniPlayerMinimized) => set({ miniPlayerMinimized }),
 }));

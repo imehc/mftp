@@ -50,7 +50,12 @@ describe("全局命令面板搜索与键盘导航", () => {
     host = document.createElement("div");
     document.body.appendChild(host);
     root = createRoot(host);
-    useSettingsStore.setState({ showGames: true });
+    useSettingsStore.setState({
+      ...useSettingsStore.getInitialState(),
+      showGames: true,
+      hiddenHomeCategories: [],
+      homeEntryVisibility: {},
+    });
     useCommandPaletteStore.setState({ open: true });
     navigateMock.mockReset();
   });
@@ -130,5 +135,41 @@ describe("全局命令面板搜索与键盘导航", () => {
       );
     });
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+  });
+
+  it("在功能入口中隐藏模块后同步从命令面板过滤", async () => {
+    useSettingsStore.setState({
+      hiddenHomeCategories: ["music"],
+      homeEntryVisibility: { music: false, todo: false, gomoku: false },
+    });
+    await renderPalette();
+    const input = document.querySelector<HTMLInputElement>(
+      'input[data-slot="input"]',
+    );
+    expect(input).not.toBeNull();
+
+    await act(async () => {
+      setInputValue(input!, "音乐");
+    });
+    const musicOptions = [...document.querySelectorAll('[role="option"]')].map(
+      (node) => node.textContent ?? "",
+    );
+    expect(musicOptions.some((text) => text.includes("音乐"))).toBe(false);
+
+    await act(async () => {
+      setInputValue(input!, "待办");
+    });
+    const todoOptions = [...document.querySelectorAll('[role="option"]')].map(
+      (node) => node.textContent ?? "",
+    );
+    expect(todoOptions.some((text) => text.includes("待办事项"))).toBe(false);
+
+    await act(async () => {
+      setInputValue(input!, "五子棋");
+    });
+    const gameOptions = [...document.querySelectorAll('[role="option"]')].map(
+      (node) => node.textContent ?? "",
+    );
+    expect(gameOptions.some((text) => text.includes("五子棋"))).toBe(false);
   });
 });

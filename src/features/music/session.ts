@@ -22,15 +22,38 @@ const initial: MusicSnapshot = {
   error: null,
 };
 
-/** 仅持有原生会话投影，查询资料由 TanStack Query 独占。 */
-export const useMusicSession = create<{ snapshot: MusicSnapshot }>(() => ({
+interface MusicSessionStore {
+  snapshot: MusicSnapshot;
+  /** 本次应用运行期内是否已触发过播放（不持久化，用于冷启动不打扰）。 */
+  sessionActivated: boolean;
+  /** 用户是否手动关闭了迷你播放条（不持久化，再次播放或点歌时自动重置）。 */
+  miniPlayerDismissed: boolean;
+}
+
+/** 仅持有原生会话投影与运行期显隐标记，查询资料由 TanStack Query 独占。 */
+export const useMusicSession = create<MusicSessionStore>(() => ({
   snapshot: initial,
+  sessionActivated: false,
+  miniPlayerDismissed: false,
 }));
 
+export function isMusicAudible(status: MusicSnapshot["status"]) {
+  return status === "playing" || status === "loading";
+}
+
 export function receiveSnapshot(snapshot: MusicSnapshot) {
-  const current = useMusicSession.getState().snapshot;
-  if (snapshot.revision < current.revision) return;
-  useMusicSession.setState({ snapshot });
+  const state = useMusicSession.getState();
+  if (snapshot.revision < state.snapshot.revision) return;
+  const audible = isMusicAudible(snapshot.status);
+  const hasTrack =
+    !!snapshot.currentId &&
+    snapshot.queue.some((entry) => entry.id === snapshot.currentId);
+  useMusicSession.setState({
+    snapshot,
+    sessionActivated: state.sessionActivated || audible,
+    miniPlayerDismissed:
+      audible || !hasTrack ? false : state.miniPlayerDismissed,
+  });
 }
 
 export function receiveProgress(progress: MusicProgress) {
@@ -43,19 +66,42 @@ export function receiveProgress(progress: MusicProgress) {
   useMusicSession.setState({ snapshot: { ...snapshot, ...progress } });
 }
 
+export function dismissMiniPlayer() {
+  useMusicSession.setState({ miniPlayerDismissed: true });
+}
+
 export async function refreshSession() {
   receiveSnapshot(await musicSnapshot());
 }
 
 export async function controlMusic(action: MusicAction) {
-  receiveSnapshot(await musicControl(action));
+  const snapshot = await musicControl(action);
+  receiveSnapshot(snapshot);
+  if (
+    action.type === "play" ||
+    action.type === "next" ||
+    action.type === "previous" ||
+    action.type === "jump"
+  ) {
+    useMusicSession.setState({
+      sessionActivated: true,
+      miniPlayerDismissed: false,
+    });
+  }
 }
 
 export async function enqueueMusic(
   tracks: MusicTrack[],
   mode: MusicEnqueueMode,
 ) {
-  receiveSnapshot(await musicEnqueue(uniqueTracks(tracks), mode));
+  const snapshot = await musicEnqueue(uniqueTracks(tracks), mode);
+  receiveSnapshot(snapshot);
+  if (mode === "play" || mode === "replace") {
+    useMusicSession.setState({
+      sessionActivated: true,
+      miniPlayerDismissed: false,
+    });
+  }
 }
 
 export function trackKey(track: MusicTrack) {

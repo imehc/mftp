@@ -1,8 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Maximize2, Pause, Play, RotateCcw } from "lucide-react";
+import { Maximize2, Pause, Play, RotateCcw, X } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
@@ -11,14 +11,20 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import { useSettingsStore } from "~/store/settings";
 
 import { resolveTrackMeta } from "../downloads/download-store";
 import { downloadsQuery } from "../queries";
-import { controlMusic, useMusicSession } from "../session";
+import {
+  controlMusic,
+  dismissMiniPlayer,
+  isMusicAudible,
+  useMusicSession,
+} from "../session";
 import MusicArtwork from "../tracks/MusicArtwork";
 import { useMusicActions } from "../tracks/use-music-actions";
-import { useMusicViewStore } from "../view-state";
 import { currentPlaybackIntent, playbackLabels } from "./playback";
+import { useMiniPlayerSurface } from "./visibility";
 
 /**
  * 桌面端底部播放栏最小化后收纳到主侧边栏的轻量播放微胶囊：
@@ -31,17 +37,16 @@ export default function SidebarMiniPlayer({
 }) {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const path = useRouterState({ select: (state) => state.location.pathname });
   const state = useMusicSession((store) => store.snapshot);
-  const minimized = useMusicViewStore((store) => store.miniPlayerMinimized);
-  const setMinimized = useMusicViewStore(
-    (store) => store.setMiniPlayerMinimized,
+  const setMinimized = useSettingsStore(
+    (store) => store.setMusicMiniPlayerMinimized,
   );
   const actions = useMusicActions();
+  const surface = useMiniPlayerSurface();
   const track = state.queue.find(
     (entry) => entry.id === state.currentId,
   )?.track;
-  const visible = minimized && !!track && path !== "/music/player";
+  const visible = surface === "sidebar" && !!track;
   const downloads = useQuery({ ...downloadsQuery(), enabled: visible });
 
   if (!visible || !track) return null;
@@ -58,6 +63,21 @@ export default function SidebarMiniPlayer({
     message: "展开播放条",
     comment: "将收纳到侧边栏的迷你播放器还原到底部",
   });
+  const closeLabel = t({
+    message: "关闭播放栏",
+    comment: "关闭迷你播放器并暂停当前播放，保留队列",
+  });
+
+  function closePlayer() {
+    if (isMusicAudible(state.status)) {
+      void actions.run(async () => {
+        await controlMusic({ type: "pause" });
+        dismissMiniPlayer();
+      });
+      return;
+    }
+    dismissMiniPlayer();
+  }
 
   const artworkNode = (
     <span className="relative block size-8 shrink-0">
@@ -135,11 +155,11 @@ export default function SidebarMiniPlayer({
               </span>
             </Link>
 
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex shrink-0 items-center gap-0">
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-sm"
+                size="icon-xs"
                 tabIndex={collapsed ? -1 : undefined}
                 disabled={actions.busy}
                 aria-label={t(playbackLabels[intent])}
@@ -167,7 +187,7 @@ export default function SidebarMiniPlayer({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon-sm"
+                    size="icon-xs"
                     tabIndex={collapsed ? -1 : undefined}
                     aria-label={expandLabel}
                     onClick={() => setMinimized(false)}
@@ -176,6 +196,22 @@ export default function SidebarMiniPlayer({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="right">{expandLabel}</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    tabIndex={collapsed ? -1 : undefined}
+                    disabled={actions.busy}
+                    aria-label={closeLabel}
+                    onClick={closePlayer}
+                  >
+                    <X aria-hidden />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="right">{closeLabel}</TooltipContent>
               </Tooltip>
             </div>
           </div>

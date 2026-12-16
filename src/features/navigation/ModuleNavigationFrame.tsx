@@ -1,6 +1,6 @@
 import { lazy, type ReactNode, Suspense } from "react";
 
-import { useMusicSession } from "~/features/music/session";
+import { useMiniPlayerSurface } from "~/features/music/player/visibility";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
 
@@ -11,10 +11,8 @@ import NavigationRailDesktop from "./NavigationRail.desktop";
 const MiniPlayer = lazy(() => import("~/features/music/player/MiniPlayer"));
 
 function ActiveMiniPlayer() {
-  const hasCurrentTrack = useMusicSession(({ snapshot }) =>
-    snapshot.queue.some((entry) => entry.id === snapshot.currentId),
-  );
-  if (!hasCurrentTrack) return null;
+  const surface = useMiniPlayerSurface();
+  if (surface !== "bottom") return null;
   return (
     <Suspense fallback={null}>
       <MiniPlayer />

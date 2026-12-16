@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { McpSettingsEntry } from "~/features/mcp/integration";
+import { MusicMiniPlayerSetting } from "~/features/music/MusicMiniPlayerSetting";
 import {
   DesktopAutostartSettings,
   DesktopStartupSettings,
@@ -49,6 +50,7 @@ export default function SettingsOverview({ onAi }: { onAi: () => void }) {
             void navigate({ to: "/settings", search: { panel: "translation" } })
           }
         />
+        <MusicMiniPlayerSetting />
         <DesktopStartupSettings />
         <McpSettingsEntry />
       </SettingsGroup>

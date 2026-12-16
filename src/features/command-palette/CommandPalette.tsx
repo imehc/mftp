@@ -31,6 +31,7 @@ import {
 import {
   availableHomeEntries,
   currentHomePlatform,
+  isHomeEntryVisible,
 } from "~/features/home/entries";
 import {
   type ColorTheme,
@@ -101,6 +102,12 @@ export default function CommandPalette() {
   const setNavCollapsed = useSettingsStore((state) => state.setNavCollapsed);
   const showGames = useSettingsStore((state) => state.showGames);
   const setShowGames = useSettingsStore((state) => state.setShowGames);
+  const hiddenCategories = useSettingsStore(
+    (state) => state.hiddenHomeCategories,
+  );
+  const homeEntryVisibility = useSettingsStore(
+    (state) => state.homeEntryVisibility,
+  );
   const setColorTheme = useSettingsStore((state) => state.setColorTheme);
   const hosts = useHostsStore((state) => state.hosts);
   const openSession = useSessionsStore((state) => state.openSession);
@@ -139,7 +146,13 @@ export default function CommandPalette() {
       run: () => void navigate({ to: "/", search: { category: "tools" } }),
     },
     ...availableHomeEntries
-      .filter((entry) => entry.category !== "games" || showGames)
+      .filter((entry) =>
+        isHomeEntryVisible(entry, {
+          showGames,
+          hiddenCategories,
+          visibility: homeEntryVisibility,
+        }),
+      )
       .map((entry) => {
         const Icon = entry.icon;
         return {

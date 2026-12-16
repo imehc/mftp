@@ -308,6 +308,26 @@ export function homeCategoryHasVisibleEntries(
   return visibleHomeEntries(category, visibility).length > 0;
 }
 
+export function isHomeEntryVisible(
+  entry: Pick<HomeEntry, "id" | "category">,
+  options: {
+    showGames: boolean;
+    hiddenCategories: readonly string[];
+    visibility: HomeEntryVisibility;
+  },
+): boolean {
+  if (entry.category === "games" && !options.showGames) return false;
+  if (options.hiddenCategories.includes(entry.category)) return false;
+  return options.visibility[entry.id] !== false;
+}
+
+export function isMusicEntryHidden(
+  hiddenCategories: readonly string[],
+  visibility: HomeEntryVisibility,
+): boolean {
+  return hiddenCategories.includes("music") || visibility.music === false;
+}
+
 /** 由「上次使用的工具」找到对应入口；未在当前平台提供时返回 undefined。 */
 export function getToolEntry(tool: ToolRoute): HomeEntry | undefined {
   const module = moduleForTool(tool);
