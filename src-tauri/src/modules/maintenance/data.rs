@@ -50,17 +50,19 @@ pub(crate) async fn run_app_data_usage<R: tauri::Runtime>(
     state
         .executor
         .blocking_unlogged(move || {
-            let mut usage = storage.app_data_usage_with_progress(|progress| {
+            let usage = storage.app_data_usage_with_progress(|progress| {
                 if let Some(name) = &event {
                     let _ = app.emit(name, progress);
                 }
             })?;
             #[cfg(target_os = "macos")]
-            {
+            let usage = {
+                let mut usage = usage;
                 let agent_bytes = sessions.cache_bytes()?;
                 usage.agent_session_cache_bytes = agent_bytes;
                 usage.total_bytes = usage.total_bytes.saturating_add(agent_bytes);
-            }
+                usage
+            };
             Ok(usage)
         })
         .await
