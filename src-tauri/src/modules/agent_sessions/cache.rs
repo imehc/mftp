@@ -27,6 +27,20 @@ impl Cache {
         Self { root, cipher }
     }
 
+    pub fn bytes(&self) -> AppResult<u64> {
+        let mut total = 0u64;
+        for suffix in ["", "-journal", "-wal", "-shm"] {
+            let mut path = self.root.join(FILE).into_os_string();
+            path.push(suffix);
+            match fs::metadata(path) {
+                Ok(meta) => total = total.saturating_add(meta.len()),
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+                Err(err) => return Err(err.into()),
+            }
+        }
+        Ok(total)
+    }
+
     pub fn clear(&self) -> AppResult<()> {
         for suffix in ["-journal", "-wal", "-shm", ""] {
             let mut path = self.root.join(FILE).into_os_string();

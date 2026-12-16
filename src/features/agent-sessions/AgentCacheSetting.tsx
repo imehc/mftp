@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQueryClient } from "@tanstack/react-query";
-import { MessagesSquare } from "lucide-react";
+import { HardDrive } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -18,11 +18,22 @@ import { Button } from "~/components/ui/button";
 import { InlineErrorBanner } from "~/components/workbench";
 import SettingsControl from "~/features/settings/SettingsControl";
 import { describeError, toIpcError } from "~/lib/errors";
+import { formatBytes } from "~/lib/format";
 import { agentSessionsClearCache } from "~/lib/ipc";
 import { isMacosPlatform } from "~/lib/platform";
-import { clearQueryData } from "~/lib/query-client";
+import { clearQueryData, invalidateData } from "~/lib/query-client";
 
-export default function AgentCacheSetting() {
+interface Props {
+  bytes: number | null;
+  disabled?: boolean;
+  onCleared?: () => void;
+}
+
+export default function AgentCacheSetting({
+  bytes,
+  disabled = false,
+  onCleared,
+}: Props) {
   const { t } = useLingui();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -39,6 +50,8 @@ export default function AgentCacheSetting() {
     try {
       await agentSessionsClearCache();
       clearQueryData(["agent-sessions"], client);
+      void invalidateData(["about"]);
+      onCleared?.();
       setOpen(false);
       toast.success(t`Agent 会话缓存已清理`);
     } catch (cause) {
@@ -52,17 +65,21 @@ export default function AgentCacheSetting() {
     <>
       <SettingsControl
         id="settings-agent-cache"
-        icon={MessagesSquare}
+        icon={HardDrive}
         title={t`Agent 会话缓存`}
-        description={t`本机会话索引与摘要`}
+        description={
+          <span className="tabular-nums">
+            {bytes === null ? "—" : formatBytes(bytes)}
+          </span>
+        }
         compact
       >
         <Button
           id="settings-agent-cache"
-          variant="outline"
-          size="sm"
+          variant="ghost"
+          size="xs"
           aria-describedby="settings-agent-cache-description"
-          disabled={busy}
+          disabled={disabled || busy || !bytes}
           onClick={() => {
             setError(null);
             setOpen(true);
@@ -88,6 +105,14 @@ export default function AgentCacheSetting() {
               </Trans>
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span>
+              <Trans>清理范围</Trans>
+            </span>
+            <span className="tabular-nums">
+              {t`Agent 会话缓存`} · {bytes === null ? "—" : formatBytes(bytes)}
+            </span>
+          </div>
           {error && (
             <InlineErrorBanner>{describeError(error, t)}</InlineErrorBanner>
           )}

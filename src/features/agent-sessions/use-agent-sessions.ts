@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from "react";
 
 import type {
   AgentSessionPage,
+  AgentSessionQueryProgress,
   AgentSessionScanProgress,
   AgentSessionSummary,
   SessionAgent,
 } from "~/bindings";
 import { toIpcError } from "~/lib/errors";
+import { listenAgentSessionQuery } from "~/lib/events";
 import {
   agentSessionsCancel,
   agentSessionsQuery,
@@ -17,6 +19,9 @@ import { queryScopeGuard } from "~/lib/query-client";
 
 import { sessionDateBounds, type SessionDateRange } from "./date-range";
 import { agentSourcesQuery, agentStorageQuery } from "./queries";
+
+const SEARCH_PROGRESS_DELAY_MS = 400;
+const SEARCH_PROGRESS_MERGE_MS = 160;
 
 export function useAgentSessions() {
   const client = useQueryClient();
@@ -44,6 +49,10 @@ export function useAgentSessions() {
     filter: string;
     page: AgentSessionPage | null;
     error: ReturnType<typeof toIpcError> | null;
+  } | null>(null);
+  const [queryProgress, setQueryProgress] = useState<{
+    identity: string;
+    progress: AgentSessionQueryProgress;
   } | null>(null);
   const [selection, setSelection] = useState<{
     filter: string;
@@ -94,6 +103,10 @@ export function useAgentSessions() {
   );
   const error = current?.error ?? null;
   const busy = !!generation && bounds.valid && !current;
+  const searchProgress =
+    busy && debounced && queryProgress?.identity === identity
+      ? queryProgress.progress
+      : null;
 
   function setOffset(value: number) {
     setPosition({ filter: filterIdentity, offset: value });
@@ -112,71 +125,139 @@ export function useAgentSessions() {
     if (!generation || !bounds.valid) return;
     let active = true;
     const requestId = crypto.randomUUID();
-    // 文本查询保持显式控制；关键词、匹配片段和原始对话不进入 Query 缓存。
-    void agentSessionsQuery(
-      {
-        generation,
-        agent: agent === "all" ? null : agent,
-        archived: archive === "all" ? null : archive === "archived",
-        sort,
-        minBytes,
-        search: debounced,
-        from: bounds.from,
-        to: bounds.to,
-        offset,
-        limit: 100,
-      },
-      requestId,
-    )
-      .then((result) => {
-        if (active)
-          setOutcome((previous) => {
-            const earlier =
-              offset > 0 && previous?.filter === filterIdentity
-                ? previous.page
-                : null;
-            return {
+    const input = {
+      generation,
+      agent: agent === "all" ? null : agent,
+      archived: archive === "all" ? null : archive === "archived",
+      sort,
+      minBytes,
+      search: debounced,
+      from: bounds.from,
+      to: bounds.to,
+      offset,
+      limit: 100,
+    };
+    let unlisten: (() => void) | null = null;
+    let latest: AgentSessionQueryProgress | null = null;
+    let shown = false;
+    let showTimer: ReturnType<typeof setTimeout> | null = null;
+    let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearProgressTimers = () => {
+      if (showTimer !== null) {
+        clearTimeout(showTimer);
+        showTimer = null;
+      }
+      if (flushTimer !== null) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+    };
+
+    const flushProgress = () => {
+      if (!active || !shown || !latest) return;
+      setQueryProgress({ identity, progress: latest });
+    };
+
+    const releaseProgress = () => {
+      clearProgressTimers();
+      const dispose = unlisten;
+      unlisten = null;
+      dispose?.();
+    };
+
+    const runQuery = () => {
+      // 文本查询保持显式控制；关键词、匹配片段和原始对话不进入 Query 缓存。
+      void agentSessionsQuery(input, requestId)
+        .then((result) => {
+          if (active)
+            setOutcome((previous) => {
+              const earlier =
+                offset > 0 && previous?.filter === filterIdentity
+                  ? previous.page
+                  : null;
+              return {
+                identity,
+                criteria,
+                filter: filterIdentity,
+                page: earlier
+                  ? {
+                      ...result,
+                      items: [
+                        ...new Map(
+                          [...earlier.items, ...result.items].map((item) => [
+                            item.key,
+                            item,
+                          ]),
+                        ).values(),
+                      ],
+                      complete: earlier.complete && result.complete,
+                      issues: [
+                        ...new Map(
+                          [...earlier.issues, ...result.issues].map((issue) => [
+                            issue.path + ":" + issue.error.code,
+                            issue,
+                          ]),
+                        ).values(),
+                      ],
+                    }
+                  : result,
+                error: null,
+              };
+            });
+        })
+        .catch((failure) => {
+          if (active)
+            setOutcome((previous) => ({
               identity,
               criteria,
               filter: filterIdentity,
-              page: earlier
-                ? {
-                    ...result,
-                    items: [
-                      ...new Map(
-                        [...earlier.items, ...result.items].map((item) => [
-                          item.key,
-                          item,
-                        ]),
-                      ).values(),
-                    ],
-                    complete: earlier.complete && result.complete,
-                    issues: [
-                      ...new Map(
-                        [...earlier.issues, ...result.issues].map((issue) => [
-                          issue.path + ":" + issue.error.code,
-                          issue,
-                        ]),
-                      ).values(),
-                    ],
-                  }
-                : result,
-              error: null,
-            };
+              page: previous?.filter === filterIdentity ? previous.page : null,
+              error: toIpcError(failure),
+            }));
+        })
+        .finally(() => {
+          releaseProgress();
+        });
+    };
+
+    if (debounced) {
+      // 延迟 400ms 再展示扫描计数，避免快速检索时闪烁。
+      showTimer = setTimeout(() => {
+        showTimer = null;
+        shown = true;
+        flushProgress();
+      }, SEARCH_PROGRESS_DELAY_MS);
+      void (async () => {
+        try {
+          const listener = await listenAgentSessionQuery(requestId, (next) => {
+            if (!active) return;
+            latest = next;
+            if (shown && flushTimer === null) {
+              flushTimer = setTimeout(() => {
+                flushTimer = null;
+                flushProgress();
+              }, SEARCH_PROGRESS_MERGE_MS);
+            }
           });
-      })
-      .catch((failure) => {
-        if (active)
-          setOutcome((previous) => ({
-            identity,
-            criteria,
-            filter: filterIdentity,
-            page: previous?.filter === filterIdentity ? previous.page : null,
-            error: toIpcError(failure),
-          }));
-      });
+          if (!active) {
+            listener();
+            return;
+          }
+          unlisten = listener;
+        } catch {
+          // 订阅不可用时静默降级，仍正常执行全文检索。
+        }
+        if (!active) return;
+        runQuery();
+      })();
+    } else {
+      runQuery();
+    }
+
     return () => {
       active = false;
+      releaseProgress();
       void agentSessionsCancel(requestId).catch(() => {});
     };
   }, [
@@ -292,6 +373,7 @@ export function useAgentSessions() {
       archive !== "all" ||
       minBytes !== null,
     busy,
+    searchProgress,
     retry: () => setRetry((value) => value + 1),
   };
 }

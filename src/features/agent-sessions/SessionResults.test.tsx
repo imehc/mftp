@@ -204,4 +204,48 @@ describe("会话列表虚拟行测量", () => {
       "translateY(296px)",
     ]);
   });
+
+  it("全文检索忙碌时复用状态槽和空态描述展示扫描计数", async () => {
+    await act(async () => {
+      root.render(
+        <I18nProvider i18n={i18n}>
+          <SessionResults
+            page={page}
+            selected={null}
+            busy={true}
+            searchProgress={{ scanned: 12, total: 40 }}
+            filtered={true}
+            loadError={false}
+            onSelect={vi.fn()}
+            onLoadMore={vi.fn()}
+            onClear={vi.fn()}
+          />
+        </I18nProvider>,
+      );
+    });
+    expect(container.querySelector('[role="status"]')?.textContent).toContain(
+      "已扫描 12 / 40",
+    );
+    expect(container.textContent).toContain("会话 file");
+
+    await act(async () => {
+      root.render(
+        <I18nProvider i18n={i18n}>
+          <SessionResults
+            page={null}
+            selected={null}
+            busy={true}
+            searchProgress={{ scanned: 7, total: 30 }}
+            filtered={true}
+            loadError={false}
+            onSelect={vi.fn()}
+            onLoadMore={vi.fn()}
+            onClear={vi.fn()}
+          />
+        </I18nProvider>,
+      );
+    });
+    expect(container.textContent).toContain("正在检索会话");
+    expect(container.textContent).toContain("已扫描 7 / 30");
+  });
 });

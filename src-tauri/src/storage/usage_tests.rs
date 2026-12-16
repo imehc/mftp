@@ -1,5 +1,6 @@
 use super::*;
 use crate::error::AppErrorKind;
+use std::fs;
 use std::path::PathBuf;
 
 struct Fixture {
@@ -83,9 +84,64 @@ fn invalid_parent_paths_are_not_treated_as_missing_optional_files() {
     let fixture = Fixture::new();
     let parent = fixture.root.join("file");
     fs::write(&parent, b"keep").unwrap();
-    assert!(file_family_size(&parent.join("database")).is_err());
-    assert!(dir_size(&parent.join("directory")).is_err());
+    assert!(scan_root_usage(&parent.join("directory"), "mftp.sqlite3", &mut |_| {}).is_err());
     assert_eq!(fs::read(parent).unwrap(), b"keep");
+}
+
+#[test]
+fn single_pass_scan_classifies_all_subdirectories_and_reports_progress() {
+    let fixture = Fixture::new();
+    fs::write(fixture.root.join("poetry.sqlite3"), vec![1u8; 11]).unwrap();
+    fs::write(fixture.root.join("poetry.sqlite3-wal"), vec![2u8; 7]).unwrap();
+    fs::create_dir_all(fixture.root.join("translation-models/en")).unwrap();
+    fs::write(fixture.root.join("translation-models/en/a.bin"), vec![3u8; 13]).unwrap();
+    fs::create_dir_all(fixture.root.join("no_backup/translation-models")).unwrap();
+    fs::write(
+        fixture.root.join("no_backup/translation-models/b.bin"),
+        vec![4u8; 17],
+    )
+    .unwrap();
+    fs::create_dir_all(fixture.root.join("keys")).unwrap();
+    fs::write(fixture.root.join("keys/id_ed25519"), vec![5u8; 19]).unwrap();
+    fs::create_dir_all(fixture.root.join("music/downloads")).unwrap();
+    fs::write(fixture.root.join("music/downloads/track.mp3"), vec![6u8; 23]).unwrap();
+    fs::create_dir_all(fixture.root.join("music/custom-covers")).unwrap();
+    fs::write(
+        fixture.root.join("music/custom-covers/cover.jpg"),
+        vec![7u8; 29],
+    )
+    .unwrap();
+    fs::create_dir_all(fixture.root.join("music/cache")).unwrap();
+    fs::write(fixture.root.join("music/cache/c.bin"), vec![8u8; 31]).unwrap();
+    fs::write(fixture.root.join("leftover.tmp"), vec![9u8; 37]).unwrap();
+
+    let mut events = Vec::new();
+    let usage = fixture
+        .storage
+        .app_data_usage_with_progress(|progress| events.push(progress))
+        .unwrap();
+
+    assert_eq!(usage.poetry_database_bytes, 18);
+    assert_eq!(usage.translation_model_bytes, 30);
+    assert_eq!(usage.keys_bytes, 19);
+    assert_eq!(usage.music_downloads_bytes, 52);
+    assert_eq!(usage.music_cache_bytes, 31);
+    assert!(usage.cache_bytes >= 37);
+    assert_eq!(
+        usage.total_bytes,
+        usage.main_database_bytes
+            + usage.poetry_database_bytes
+            + usage.translation_model_bytes
+            + usage.keys_bytes
+            + usage.music_downloads_bytes
+            + usage.music_cache_bytes
+            + usage.activity_logs_bytes
+            + usage.cache_bytes
+    );
+    assert!(events.len() >= 3);
+    assert_eq!(events[events.len() - 2].stage, AppDataUsageStage::Logs);
+    assert_eq!(events.last().unwrap().stage, AppDataUsageStage::Database);
+    assert!(events.last().unwrap().scanned_files >= 9);
 }
 
 #[cfg(unix)]

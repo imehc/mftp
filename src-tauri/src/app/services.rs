@@ -20,6 +20,9 @@ use crate::modules::{
 };
 use crate::storage::Storage;
 
+pub(crate) type BackupProgressEmitter =
+    Arc<dyn Fn(&str, crate::models::BackupProgress) + Send + Sync>;
+
 /// The single shared service state injected via Tauri `State`.
 #[derive(Clone)]
 pub struct AppServices {
@@ -49,6 +52,7 @@ pub struct AppServices {
     pub(crate) translation: Arc<crate::modules::translation::TranslationService>,
     pub(crate) speech: Arc<crate::modules::speech::SpeechService>,
     pub(crate) music: Arc<crate::modules::music::MusicService>,
+    pub(crate) backup_progress: BackupProgressEmitter,
     pub(crate) executor: Executor,
     pub(crate) lifecycle: Arc<Lifecycle>,
 }
@@ -208,8 +212,15 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
         crate::modules::music::MusicService::shutdown,
         crate::modules::music::MusicService::is_busy,
     );
+    let backup_progress: BackupProgressEmitter = {
+        let app = app.clone();
+        Arc::new(move |event_name, progress| {
+            let _ = app.emit(event_name, progress);
+        })
+    };
     let services = AppServices {
         music,
+        backup_progress,
         #[cfg(target_os = "macos")]
         agent_sessions,
         translation,

@@ -83,12 +83,14 @@ pub async fn agent_sessions_snapshot(
 #[tauri::command]
 #[specta::specta]
 pub async fn agent_sessions_query(
+    app: tauri::AppHandle,
     state: State<'_, AppServices>,
     input: AgentSessionQuery,
     request_id: String,
 ) -> AppResult<AgentSessionPage> {
     mac_source!(
         (
+            app,
             state,
             request_id,
             input.generation,
@@ -103,13 +105,21 @@ pub async fn agent_sessions_query(
             input.limit
         ),
         {
+            use tauri::Emitter;
             let service = state.agent_sessions.clone();
+            let event = (!input.search.trim().is_empty()
+                && uuid::Uuid::parse_str(&request_id).is_ok())
+            .then(|| format!("agent-sessions://query/{request_id}"));
             let request = service.begin(request_id)?;
             state
                 .executor
                 .blocking_unlogged(move || {
                     let _request = request;
-                    service.query(input, &_request.cancel)
+                    service.query_with_progress(input, &_request.cancel, |progress| {
+                        if let Some(name) = &event {
+                            let _ = app.emit(name, progress);
+                        }
+                    })
                 })
                 .await
         }

@@ -83,6 +83,10 @@ impl AgentSessionService {
         self
     }
 
+    pub(crate) fn cache_bytes(&self) -> AppResult<u64> {
+        self.cache.as_ref().map_or(Ok(0), Cache::bytes)
+    }
+
     pub(crate) fn clear_cache(&self) -> AppResult<()> {
         let _scan = self
             .scan_gate
@@ -164,10 +168,20 @@ impl AgentSessionService {
         result
     }
 
+    #[cfg(test)]
     pub(super) fn query(
         &self,
         input: AgentSessionQuery,
         cancel: &AtomicBool,
+    ) -> AppResult<AgentSessionPage> {
+        self.query_with_progress(input, cancel, |_| {})
+    }
+
+    pub(super) fn query_with_progress(
+        &self,
+        input: AgentSessionQuery,
+        cancel: &AtomicBool,
+        mut send: impl FnMut(AgentSessionQueryProgress),
     ) -> AppResult<AgentSessionPage> {
         if input.search.chars().count() > 256
             || input.from.is_some_and(|n| !n.is_finite())
@@ -240,6 +254,7 @@ impl AgentSessionService {
         let limit = input.limit.clamp(1, 200) as usize;
         let mut cursor = input.offset as usize;
         let count = candidates.len();
+        let mut last_progress: Option<Instant> = None;
         for entry in candidates.into_iter().skip(cursor) {
             if cancel.load(Ordering::Acquire) {
                 return Err(error(CustomErrorCode::AgentSessionCancelled));
@@ -257,6 +272,15 @@ impl AgentSessionService {
             cursor += 1;
             let mut summary = entry.summary.clone();
             if !needle.is_empty() {
+                if last_progress
+                    .is_none_or(|instant| instant.elapsed() >= Duration::from_millis(120))
+                {
+                    send(AgentSessionQueryProgress {
+                        scanned: u32::try_from(cursor).unwrap_or(u32::MAX),
+                        total: u32::try_from(count).unwrap_or(u32::MAX),
+                    });
+                    last_progress = Some(Instant::now());
+                }
                 let metadata = format!(
                     "{} {} {}",
                     summary.title,

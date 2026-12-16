@@ -81,11 +81,15 @@ export function useRsyncIntegration({
       deleteExtraneous: request.deleteExtraneous,
       preview: null,
       loading: true,
+      stage: "probing",
       error: null,
     });
     // 预览依赖后端缓存的能力结果；先刷新，安装 rsync 后无需重连。
     await loadRsyncCapabilities(sessionId, true);
     if (generation.current !== current) return;
+    setPreviewState((state) =>
+      state?.requestId === requestId ? { ...state, stage: "diffing" } : state,
+    );
     try {
       const preview = await ipc.rsyncPreview(
         sessionId,
@@ -97,7 +101,7 @@ export function useRsyncIntegration({
       if (generation.current !== current) return;
       setPreviewState((state) =>
         state?.requestId === requestId
-          ? { ...state, preview, loading: false, error: null }
+          ? { ...state, preview, loading: false, stage: null, error: null }
           : state,
       );
     } catch (error) {
@@ -105,7 +109,7 @@ export function useRsyncIntegration({
       const payload = toIpcError(error).payload;
       setPreviewState((state) =>
         state?.requestId === requestId
-          ? { ...state, loading: false, error: payload }
+          ? { ...state, loading: false, stage: null, error: payload }
           : state,
       );
       if (CAPABILITY_CODES.has(payload.code))

@@ -448,3 +448,38 @@ fn appending_records_keeps_existing_pages_readable_until_explicit_refresh() {
         .unwrap();
     assert_eq!(after.total, 2);
 }
+
+#[test]
+fn query_with_progress_reports_only_during_text_search() {
+    let fixture = Fixture::new();
+    fixture.write(
+        ".workbuddy/projects/project/alpha.jsonl",
+        &[json!({"type":"message","role":"user","content":[{"text":"needle-token match"}]})],
+    );
+    fixture.write(
+        ".workbuddy/projects/project/beta.jsonl",
+        &[json!({"type":"message","role":"user","content":[{"text":"unrelated message"}]})],
+    );
+    let service = AgentSessionService::new(fixture.0.clone());
+    let cancel = AtomicBool::new(false);
+    let snapshot = service.snapshot(false, &cancel).unwrap();
+
+    let mut empty_reports = Vec::new();
+    let all = service
+        .query_with_progress(query(&snapshot, ""), &cancel, |p| empty_reports.push(p))
+        .unwrap();
+    assert_eq!(all.items.len(), 2);
+    assert!(empty_reports.is_empty());
+
+    let mut search_reports = Vec::new();
+    let matched = service
+        .query_with_progress(query(&snapshot, "needle-token"), &cancel, |p| {
+            search_reports.push(p);
+        })
+        .unwrap();
+    assert_eq!(matched.items.len(), 1);
+    assert!(!search_reports.is_empty());
+    assert!(search_reports.iter().all(|p| p.total == 2));
+    assert!(search_reports[0].scanned >= 1);
+    assert!(search_reports.last().unwrap().scanned <= 2);
+}

@@ -1,5 +1,4 @@
-use super::super::ports::emit_progress;
-use super::super::ports::EventSink;
+use super::super::ports::{emit_progress, emit_scan_progress, EventSink};
 use super::path_utils::{
     create_local_symlink_overwrite, local_temp_sibling, rename_local_file_overwrite,
 };
@@ -24,11 +23,13 @@ impl Manager {
             transfer.attach(events);
         }
         super::operation_control::run(transfer.as_ref(), || {
-            emit_progress(events, transfer_id, "扫描中", 0, None);
+            emit_scan_progress(events, transfer_id, "扫描中", 0);
             if let Some(transfer) = &transfer {
                 transfer.check()?;
             }
-            let plan = self.build_download_plan(session_id, remote_dir, local_dir)?;
+            let plan = self.build_download_plan(session_id, remote_dir, local_dir, |count| {
+                emit_scan_progress(events, transfer_id, "扫描中", count);
+            })?;
             if let Some(transfer) = &transfer {
                 transfer.check()?;
             }

@@ -33,5 +33,25 @@ pub(super) fn emit_progress(
         phase: phase.to_owned(),
         transferred,
         total,
+        scanned_files: None,
+    }));
+}
+
+pub(super) fn emit_scan_progress(
+    events: Option<&EventSink>,
+    transfer_id: Option<&str>,
+    phase: &str,
+    scanned_files: u64,
+) {
+    crate::core::diagnostics::context::record(|log| log.progress(phase, 0, None));
+    let (Some(events), Some(id)) = (events, transfer_id) else {
+        return;
+    };
+    events(SshEvent::Progress(TransferProgress {
+        id: id.to_owned(),
+        phase: phase.to_owned(),
+        transferred: 0,
+        total: None,
+        scanned_files: Some(scanned_files),
     }));
 }

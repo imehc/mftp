@@ -68,6 +68,13 @@ pub struct AgentSessionScanProgress {
     pub preview: Option<AgentSessionsSnapshot>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentSessionQueryProgress {
+    pub scanned: u32,
+    pub total: u32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentSessionsSnapshot {

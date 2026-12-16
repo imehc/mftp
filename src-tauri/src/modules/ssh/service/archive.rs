@@ -1,5 +1,4 @@
-use super::super::ports::emit_progress;
-use super::super::ports::EventSink;
+use super::super::ports::{emit_progress, emit_scan_progress, EventSink};
 use super::transfer_models::{archive_total_file_bytes, should_skip_archive_path, ProgressReader};
 use super::types::TransferGuard;
 use crate::error::{AppError, AppResult, CustomErrorCode};
@@ -24,8 +23,10 @@ pub(super) fn pack_clean_tar_gz(
         return Err(AppError::custom(CustomErrorCode::SftpNotDirectory));
     }
 
-    emit_progress(events, transfer_id, "扫描文件中", 0, None);
-    let total = archive_total_file_bytes(local_dir)?;
+    emit_scan_progress(events, transfer_id, "扫描文件中", 0);
+    let total = archive_total_file_bytes(local_dir, |count| {
+        emit_scan_progress(events, transfer_id, "扫描文件中", count);
+    })?;
     let total_for_progress = if total == 0 { Some(1) } else { Some(total) };
     let mut transferred = 0u64;
     let mut last_emit = Instant::now();

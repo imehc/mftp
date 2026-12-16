@@ -4,11 +4,21 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import QueryProvider from "~/app/QueryProvider";
-import type { AgentSessionPage, AgentSessionsSnapshot } from "~/bindings";
+import type {
+  AgentSessionPage,
+  AgentSessionQueryProgress,
+  AgentSessionsSnapshot,
+} from "~/bindings";
+import * as events from "~/lib/events";
 import * as ipc from "~/lib/ipc";
 import { createAppQueryClient } from "~/lib/query-client";
 
 import { useAgentSessions } from "./use-agent-sessions";
+
+vi.mock("~/lib/events", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/lib/events")>()),
+  listenAgentSessionQuery: vi.fn(),
+}));
 
 vi.mock("~/lib/ipc", () => ({
   agentSessionsSnapshot: vi.fn(),
@@ -293,5 +303,53 @@ describe("会话检索生命周期", () => {
       "next",
       expect.any(String),
     );
+  });
+
+  it("全文搜索超过延迟阈值后展示扫描进度，变更条件或完成后释放监听并清空进度", async () => {
+    vi.useFakeTimers();
+    try {
+      let report!: (progress: AgentSessionQueryProgress) => void;
+      const unlisten = vi.fn();
+      vi.mocked(events.listenAgentSessionQuery).mockImplementation(
+        async (_requestId, receive) => {
+          report = receive;
+          return unlisten;
+        },
+      );
+      let finish!: (page: AgentSessionPage) => void;
+      vi.mocked(ipc.agentSessionsQuery).mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      );
+
+      await act(async () => c.setSearch("needle"));
+      await act(async () => vi.advanceTimersByTimeAsync(260));
+      expect(events.listenAgentSessionQuery).toHaveBeenCalledTimes(1);
+      expect(ipc.agentSessionsQuery).toHaveBeenLastCalledWith(
+        expect.objectContaining({ search: "needle" }),
+        vi.mocked(events.listenAgentSessionQuery).mock.lastCall?.[0],
+      );
+
+      // 未达到 400ms 延迟阈值时不闪烁进度。
+      report({ scanned: 5, total: 20 });
+      await act(async () => vi.advanceTimersByTimeAsync(200));
+      expect(c.searchProgress).toBeNull();
+
+      // 超过 400ms 后显示最新扫描计数。
+      await act(async () => vi.advanceTimersByTimeAsync(250));
+      expect(c.searchProgress).toEqual({ scanned: 5, total: 20 });
+
+      report({ scanned: 12, total: 20 });
+      await act(async () => vi.advanceTimersByTimeAsync(200));
+      expect(c.searchProgress).toEqual({ scanned: 12, total: 20 });
+
+      await act(async () => finish(empty));
+      expect(unlisten).toHaveBeenCalledTimes(1);
+      expect(c.searchProgress).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

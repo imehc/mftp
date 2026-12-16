@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useBlocker } from "@tanstack/react-router";
-import { ArrowLeft, Download, Upload } from "lucide-react";
+import { ArrowLeft, Download, LoaderCircle, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import AppPageContent from "~/components/AppPageContent";
@@ -107,9 +107,22 @@ export default function BackupPage({
         <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
           {c.tab === "export" ? (
             <>
-              <span className="text-muted-foreground text-xs tabular-nums">
-                <Trans>已选 {selectedCount} 项模块</Trans>
-              </span>
+              {c.busy && c.statusLabel ? (
+                <span
+                  role="status"
+                  className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs tabular-nums"
+                >
+                  <LoaderCircle
+                    aria-hidden
+                    className="size-3.5 shrink-0 motion-safe:animate-spin"
+                  />
+                  <span className="truncate">{c.statusLabel}</span>
+                </span>
+              ) : (
+                <span className="text-muted-foreground text-xs tabular-nums">
+                  <Trans>已选 {selectedCount} 项模块</Trans>
+                </span>
+              )}
               <Button
                 size="sm"
                 disabled={c.busy || !c.selected.size || c.passwordInvalid}
@@ -139,9 +152,22 @@ export default function BackupPage({
             </>
           ) : (
             <>
-              <span className="text-muted-foreground min-w-0 truncate text-xs">
-                {c.file ? c.file.name : <Trans>尚未选择备份文件</Trans>}
-              </span>
+              {c.busy && c.statusLabel ? (
+                <span
+                  role="status"
+                  className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs tabular-nums"
+                >
+                  <LoaderCircle
+                    aria-hidden
+                    className="size-3.5 shrink-0 motion-safe:animate-spin"
+                  />
+                  <span className="truncate">{c.statusLabel}</span>
+                </span>
+              ) : (
+                <span className="text-muted-foreground min-w-0 truncate text-xs">
+                  {c.file ? c.file.name : <Trans>尚未选择备份文件</Trans>}
+                </span>
+              )}
               <div className="flex shrink-0 items-center gap-1.5">
                 {c.file ? (
                   <Button
@@ -189,6 +215,18 @@ export default function BackupPage({
               </Trans>
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {c.busy && c.statusLabel ? (
+            <div
+              role="status"
+              className="text-muted-foreground flex items-center gap-2 text-xs tabular-nums"
+            >
+              <LoaderCircle
+                aria-hidden
+                className="size-3.5 shrink-0 motion-safe:animate-spin"
+              />
+              <span>{c.statusLabel}</span>
+            </div>
+          ) : null}
           {c.error ? (
             <InlineErrorBanner>{describeError(c.error, t)}</InlineErrorBanner>
           ) : null}

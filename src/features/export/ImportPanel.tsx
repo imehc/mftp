@@ -75,8 +75,12 @@ export default function ImportPanel({
             disabled={c.busy || c.picking}
             onClick={() => void c.pick()}
           >
-            {c.picking ? (
+            {c.pickStage === "picking" ? (
+              <Trans>正在选择…</Trans>
+            ) : c.pickStage === "reading" ? (
               <Trans>正在读取…</Trans>
+            ) : c.pickStage === "inspecting" ? (
+              <Trans>正在校验…</Trans>
             ) : c.file ? (
               <Trans>更换文件</Trans>
             ) : (

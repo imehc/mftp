@@ -4,7 +4,11 @@ import { cn } from "cn";
 import { MessagesSquare } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 
-import type { AgentSessionPage, AgentSessionSummary } from "~/bindings";
+import type {
+  AgentSessionPage,
+  AgentSessionQueryProgress,
+  AgentSessionSummary,
+} from "~/bindings";
 import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
@@ -21,6 +25,7 @@ interface Props {
   page: AgentSessionPage | null;
   selected: string | null;
   busy: boolean;
+  searchProgress?: AgentSessionQueryProgress | null;
   filtered: boolean;
   loadError: boolean;
   onSelect: (session: AgentSessionSummary) => void;
@@ -34,6 +39,7 @@ export function SessionResults({
   updating,
   selected,
   busy,
+  searchProgress,
   filtered,
   loadError,
   onSelect,
@@ -85,6 +91,8 @@ export function SessionResults({
     hour: "2-digit",
     minute: "2-digit",
   });
+  const scanned = searchProgress?.scanned;
+  const searchTotal = searchProgress?.total;
 
   return (
     <section className="border-border bg-canvas/35 flex min-h-0 min-w-0 flex-col @[44rem]/session:border-r">
@@ -95,6 +103,10 @@ export function SessionResults({
         <span className="app-description tabular-nums" role="status">
           {updating ? (
             <Trans>正在更新…</Trans>
+          ) : busy && searchProgress ? (
+            <Trans comment="全文搜索耗时超过阈值时的实时扫描计数">
+              已扫描 {scanned} / {searchTotal}
+            </Trans>
           ) : busy ? (
             <Spinner className="size-3.5" />
           ) : null}
@@ -198,6 +210,15 @@ export function SessionResults({
               ) : (
                 <Trans>暂无会话记录</Trans>
               )
+            }
+            description={
+              busy && searchProgress ? (
+                <span className="tabular-nums">
+                  <Trans comment="全文搜索耗时超过阈值时的实时扫描计数">
+                    已扫描 {scanned} / {searchTotal}
+                  </Trans>
+                </span>
+              ) : undefined
             }
             action={
               filtered && !busy && !updating ? (

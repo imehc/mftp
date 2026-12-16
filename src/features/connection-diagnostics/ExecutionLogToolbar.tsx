@@ -36,6 +36,8 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
   const [confirming, setConfirming] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
+  const processedFiles = logs.readProgress?.processedFiles;
+  const totalFiles = logs.readProgress?.totalFiles;
   const onLatest = () =>
     saveScroll(useActivityViewStore.getState().scrollTop, true);
 
@@ -66,6 +68,13 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
   return (
     <>
       <div className="flex min-w-0 flex-1 items-center gap-2 py-1">
+        {logs.readProgress ? (
+          <span role="status" className="app-description truncate tabular-nums">
+            <Trans comment="读取日志文件耗时超过阈值时的进度计数">
+              已读取 {processedFiles} / {totalFiles} 个文件
+            </Trans>
+          </span>
+        ) : null}
         <div className="ml-auto flex items-center gap-0.5">
           {!following ? (
             <Button

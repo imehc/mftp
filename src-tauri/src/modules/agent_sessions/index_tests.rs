@@ -74,11 +74,13 @@ fn damaged_cache_is_rebuilt_and_clearing_only_removes_derived_data() {
     let first = service.snapshot(false, &cancel).unwrap();
     assert_eq!(first.total, 1);
     assert!(db.metadata().unwrap().len() > 100);
+    assert_eq!(service.cache_bytes().unwrap(), db.metadata().unwrap().len());
     let guard = service.begin("busy".into()).unwrap();
     assert!(service.clear_cache().is_err());
     drop(guard);
     service.clear_cache().unwrap();
     assert!(!db.exists());
+    assert_eq!(service.cache_bytes().unwrap(), 0);
     assert!(service.check_generation(&first.generation).is_err());
     assert_eq!(service.snapshot(false, &cancel).unwrap().total, 1);
     assert_eq!(service.parsed.load(Ordering::Relaxed), 2);

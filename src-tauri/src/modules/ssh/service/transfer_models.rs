@@ -160,7 +160,48 @@ impl<R: Read> Read for TransferReader<'_, R> {
     }
 }
 
-pub(super) fn build_upload_plan(local_dir: &str, remote_root: &str) -> AppResult<UploadPlan> {
+const SCAN_PROGRESS_INTERVAL: Duration = Duration::from_millis(120);
+
+pub(super) struct ScanProgressTracker {
+    scanned_files: u64,
+    last_emitted_files: u64,
+    last_emit: Option<Instant>,
+}
+
+impl ScanProgressTracker {
+    pub(super) fn new() -> Self {
+        Self {
+            scanned_files: 0,
+            last_emitted_files: 0,
+            last_emit: None,
+        }
+    }
+
+    pub(super) fn record_file(&mut self, mut emit: impl FnMut(u64)) {
+        self.scanned_files = self.scanned_files.saturating_add(1);
+        let should_emit = self
+            .last_emit
+            .is_none_or(|instant| instant.elapsed() >= SCAN_PROGRESS_INTERVAL);
+        if should_emit {
+            emit(self.scanned_files);
+            self.last_emitted_files = self.scanned_files;
+            self.last_emit = Some(Instant::now());
+        }
+    }
+
+    pub(super) fn finish(&mut self, mut emit: impl FnMut(u64)) {
+        if self.scanned_files > self.last_emitted_files {
+            emit(self.scanned_files);
+            self.last_emitted_files = self.scanned_files;
+        }
+    }
+}
+
+pub(super) fn build_upload_plan(
+    local_dir: &str,
+    remote_root: &str,
+    mut on_scan: impl FnMut(u64),
+) -> AppResult<UploadPlan> {
     let root = Path::new(local_dir);
     if !root.is_dir() {
         return Err(AppError::custom(CustomErrorCode::SftpNotDirectory));
@@ -168,6 +209,7 @@ pub(super) fn build_upload_plan(local_dir: &str, remote_root: &str) -> AppResult
 
     let mut entries = Vec::new();
     let mut total_file_bytes = 0u64;
+    let mut tracker = ScanProgressTracker::new();
     for entry in WalkDir::new(root).follow_links(false).into_iter() {
         super::operation_control::checkpoint()?;
         let entry = entry.map_err(|e| AppError::from(e).context("Scanning directory"))?;
@@ -181,9 +223,11 @@ pub(super) fn build_upload_plan(local_dir: &str, remote_root: &str) -> AppResult
         } else if file_type.is_file() {
             let size = std::fs::symlink_metadata(&local)?.len();
             total_file_bytes = total_file_bytes.saturating_add(size);
+            tracker.record_file(&mut on_scan);
             UploadEntryKind::File { size }
         } else if file_type.is_symlink() {
             let target = std::fs::read_link(&local)?.to_string_lossy().to_string();
+            tracker.record_file(&mut on_scan);
             UploadEntryKind::Symlink { target }
         } else {
             return Err(AppError::custom(CustomErrorCode::SftpUnsupportedFile)
@@ -196,6 +240,7 @@ pub(super) fn build_upload_plan(local_dir: &str, remote_root: &str) -> AppResult
             kind,
         });
     }
+    tracker.finish(&mut on_scan);
 
     Ok(UploadPlan {
         entries,
@@ -226,9 +271,13 @@ pub(super) fn should_skip_archive_path(path: &Path) -> bool {
     })
 }
 
-pub(super) fn archive_total_file_bytes(local_dir: &str) -> AppResult<u64> {
+pub(super) fn archive_total_file_bytes(
+    local_dir: &str,
+    mut on_scan: impl FnMut(u64),
+) -> AppResult<u64> {
     let root = Path::new(local_dir);
     let mut total = 0u64;
+    let mut tracker = ScanProgressTracker::new();
     let mut iter = WalkDir::new(root).follow_links(false).into_iter();
     while let Some(entry) = iter.next() {
         super::operation_control::checkpoint()?;
@@ -242,7 +291,9 @@ pub(super) fn archive_total_file_bytes(local_dir: &str) -> AppResult<u64> {
         }
         if entry.file_type().is_file() {
             total = total.saturating_add(std::fs::symlink_metadata(entry.path())?.len());
+            tracker.record_file(&mut on_scan);
         }
     }
+    tracker.finish(&mut on_scan);
     Ok(total)
 }

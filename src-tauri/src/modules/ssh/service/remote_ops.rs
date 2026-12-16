@@ -1,6 +1,6 @@
 use super::path_utils::{join_remote, shell_quote};
 use super::transfer_models::{
-    parse_remote_birth_time, DownloadEntry, DownloadEntryKind, DownloadPlan,
+    parse_remote_birth_time, DownloadEntry, DownloadEntryKind, DownloadPlan, ScanProgressTracker,
 };
 use super::types::Manager;
 use crate::error::{AppError, AppResult, CustomErrorCode};
@@ -147,17 +147,22 @@ impl Manager {
         session_id: &str,
         remote_dir: &str,
         local_dir: &str,
+        mut on_scan: impl FnMut(u64),
     ) -> AppResult<DownloadPlan> {
         let mut plan = DownloadPlan {
             entries: Vec::new(),
             total_file_bytes: 0,
         };
+        let mut tracker = ScanProgressTracker::new();
         self.collect_download_entry(
             session_id,
             remote_dir,
             Path::new(local_dir).to_path_buf(),
             &mut plan,
+            &mut tracker,
+            &mut on_scan,
         )?;
+        tracker.finish(&mut on_scan);
         Ok(plan)
     }
 
@@ -167,12 +172,15 @@ impl Manager {
         remote: &str,
         local: PathBuf,
         plan: &mut DownloadPlan,
+        tracker: &mut ScanProgressTracker,
+        on_scan: &mut dyn FnMut(u64),
     ) -> AppResult<()> {
         super::operation_control::checkpoint()?;
         let stat = self.sftp_lstat_checked(session_id, remote)?;
-        self.collect_download_stat(session_id, remote, local, stat, plan)
+        self.collect_download_stat(session_id, remote, local, stat, plan, tracker, on_scan)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn collect_download_stat(
         &self,
         session_id: &str,
@@ -180,6 +188,8 @@ impl Manager {
         local: PathBuf,
         stat: FileStat,
         plan: &mut DownloadPlan,
+        tracker: &mut ScanProgressTracker,
+        on_scan: &mut dyn FnMut(u64),
     ) -> AppResult<()> {
         super::operation_control::checkpoint()?;
         if stat.is_dir() {
@@ -205,14 +215,24 @@ impl Manager {
                         local.join(name),
                         child,
                         plan,
+                        tracker,
+                        on_scan,
                     )?;
                 } else {
                     // Servers may omit attributes; fall back to an explicit lstat.
-                    self.collect_download_entry(session_id, &child_remote, local.join(name), plan)?;
+                    self.collect_download_entry(
+                        session_id,
+                        &child_remote,
+                        local.join(name),
+                        plan,
+                        tracker,
+                        on_scan,
+                    )?;
                 }
             }
         } else if stat.file_type().is_symlink() {
             let target = self.sftp_readlink_checked(session_id, remote)?;
+            tracker.record_file(&mut *on_scan);
             plan.entries.push(DownloadEntry {
                 remote: remote.to_string(),
                 local,
@@ -221,6 +241,7 @@ impl Manager {
         } else if stat.is_file() {
             let size = stat.size.unwrap_or(0);
             plan.total_file_bytes = plan.total_file_bytes.saturating_add(size);
+            tracker.record_file(&mut *on_scan);
             plan.entries.push(DownloadEntry {
                 remote: remote.to_string(),
                 local,

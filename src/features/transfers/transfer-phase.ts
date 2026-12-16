@@ -7,6 +7,10 @@ export const transferPhases: Record<string, MessageDescriptor> = {
   上传中: msg({ comment: "File transfer execution stage", message: "上传中" }),
   下载中: msg({ comment: "File transfer execution stage", message: "下载中" }),
   扫描中: msg({ comment: "File transfer execution stage", message: "扫描中" }),
+  扫描文件中: msg({
+    comment: "File transfer execution stage",
+    message: "扫描文件中",
+  }),
   压缩中: msg({ comment: "File transfer execution stage", message: "压缩中" }),
   创建目录中: msg({
     comment: "File transfer execution stage",

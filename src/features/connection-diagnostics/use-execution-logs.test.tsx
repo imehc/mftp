@@ -5,26 +5,42 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import QueryProvider from "~/app/QueryProvider";
-import type { DiagnosticOperation, LogPage } from "~/bindings";
+import type { DiagnosticOperation, LogPage, LogReadProgress } from "~/bindings";
 import { logPage } from "~/features/logs/__fixtures__/page";
 import { logDetailQuery } from "~/features/logs/queries";
+import { ACTIVITY_PANEL } from "~/lib/events";
 import { createAppQueryClient } from "~/lib/query-client";
 
 const port = vi.hoisted(() => ({
   read: vi.fn(),
   clear: vi.fn(),
   unlisten: vi.fn(),
+  progressUnlisten: vi.fn(),
   changed: null as (() => void) | null,
+  onProgress: null as ((event: { payload: LogReadProgress }) => void) | null,
 }));
 vi.mock("~/lib/ipc", () => ({
   logsPage: port.read,
   diagnosticsClear: port.clear,
 }));
 vi.mock("@tauri-apps/api/event", () => ({
-  listen: vi.fn(async (_event: string, changed: () => void) => {
-    port.changed = changed;
-    return port.unlisten;
-  }),
+  listen: vi.fn(
+    async (
+      event: string,
+      handler: (payload: { payload: LogReadProgress }) => void,
+    ) => {
+      if (event === ACTIVITY_PANEL) {
+        port.changed = () =>
+          handler({ payload: { processedFiles: 0, totalFiles: 0 } });
+        return port.unlisten;
+      }
+      if (event.startsWith("logs://read-progress/")) {
+        port.onProgress = handler;
+        return port.progressUnlisten;
+      }
+      return vi.fn();
+    },
+  ),
 }));
 import { LOG_FALLBACK_MS, useExecutionLogs } from "./use-execution-logs";
 
@@ -86,6 +102,7 @@ beforeEach(async () => {
   port.read.mockResolvedValue(initial);
   port.clear.mockResolvedValue(undefined);
   port.changed = null;
+  port.onProgress = null;
   client = createAppQueryClient();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
@@ -122,9 +139,9 @@ describe("共享日志查询的事件与清空", () => {
     expect(logs.operations).toEqual([operation]);
     expect(logs.loading).toBe(false);
     expect(port.read.mock.calls).toEqual([
-      [undefined, 500],
-      [undefined, 500],
-      [undefined, 500],
+      [undefined, 500, expect.any(String)],
+      [undefined, 500, expect.any(String)],
+      [undefined, 500, expect.any(String)],
     ]);
   });
 
@@ -217,5 +234,35 @@ describe("共享日志查询的事件与清空", () => {
     expect(port.unlisten).toHaveBeenCalledOnce();
     expect(port.read).toHaveBeenCalledOnce();
     expect(port.clear).toHaveBeenCalledOnce();
+  });
+
+  it("日志重读超过延迟阈值后展示文件计数，完成后释放监听并清空进度", async () => {
+    const slowRead = deferred<LogPage>();
+    port.read.mockReturnValueOnce(slowRead.promise);
+    const unlistenBefore = port.progressUnlisten.mock.calls.length;
+
+    await act(async () => logs.refresh());
+    await flush();
+    expect(port.onProgress).not.toBeNull();
+
+    // 400ms 阈值前不展示，避免快速刷新闪烁。
+    port.onProgress?.({ payload: { processedFiles: 2, totalFiles: 8 } });
+    await act(async () => vi.advanceTimersByTimeAsync(200));
+    expect(logs.readProgress).toBeNull();
+
+    // 超过 400ms 后显示进度，并在读取结束后清理。
+    await act(async () => vi.advanceTimersByTimeAsync(250));
+    expect(logs.readProgress).toEqual({ processedFiles: 2, totalFiles: 8 });
+
+    port.onProgress?.({ payload: { processedFiles: 6, totalFiles: 8 } });
+    await act(async () => vi.advanceTimersByTimeAsync(200));
+    expect(logs.readProgress).toEqual({ processedFiles: 6, totalFiles: 8 });
+
+    await act(async () => slowRead.resolve(initial));
+    await flush();
+    expect(logs.readProgress).toBeNull();
+    expect(port.progressUnlisten.mock.calls.length).toBeGreaterThan(
+      unlistenBefore,
+    );
   });
 });

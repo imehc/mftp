@@ -6,6 +6,7 @@ import {
   Copy,
   HardDrive,
   Languages,
+  LoaderCircle,
   RefreshCw,
   TerminalSquare,
   Trash2,
@@ -17,6 +18,7 @@ import AppPageContent from "~/components/AppPageContent";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { InlineErrorBanner } from "~/components/workbench";
+import AgentCacheSetting from "~/features/agent-sessions/AgentCacheSetting";
 import { BackLink } from "~/features/navigation/BackLink";
 import { usePoetrySyncProgress } from "~/features/poetry/sync-progress";
 import SettingsControl from "~/features/settings/SettingsControl";
@@ -55,6 +57,8 @@ export default function AboutPanel({
   const activeTransfers = transfers.filter(
     (s) => s.status === "running",
   ).length;
+  const scannedFiles = c.usageProgress?.scannedFiles ?? 0;
+  const usageStageLabel = c.usageStageLabel;
 
   const actions = (
     <div className="flex items-center gap-1">
@@ -196,11 +200,46 @@ export default function AboutPanel({
             title={<Trans>本地存储</Trans>}
             description={t`主数据库和密钥文件包含正在使用的记录，请在对应模块内清理。`}
             action={
-              <span className="text-muted-foreground text-xs font-medium tabular-nums">
-                {c.usage ? formatBytes(c.usage.totalBytes) : "—"}
+              <span className="text-muted-foreground flex items-center gap-2 text-xs font-medium tabular-nums">
+                {c.usage && c.usageFetching && c.usageProgress ? (
+                  <span role="status" className="font-normal">
+                    {scannedFiles > 0 ? (
+                      <Trans comment="准备传输或统计存储时已扫描的文件数量">
+                        已扫描 {scannedFiles} 个文件
+                      </Trans>
+                    ) : (
+                      <Trans>正在统计{usageStageLabel}…</Trans>
+                    )}
+                  </span>
+                ) : null}
+                <span>{c.usage ? formatBytes(c.usage.totalBytes) : "—"}</span>
               </span>
             }
           >
+            {!c.usage && c.usageLoading ? (
+              <div
+                role="status"
+                className="text-muted-foreground flex min-h-12 items-center gap-3 px-3.5 py-2.5 text-xs"
+              >
+                <LoaderCircle
+                  aria-hidden
+                  className="size-4 shrink-0 motion-safe:animate-spin"
+                />
+                <span className="tabular-nums">
+                  {c.usageProgress && usageStageLabel ? (
+                    scannedFiles > 0 ? (
+                      <Trans>
+                        正在统计{usageStageLabel} · 已扫描 {scannedFiles} 个文件
+                      </Trans>
+                    ) : (
+                      <Trans>正在统计{usageStageLabel}…</Trans>
+                    )
+                  ) : (
+                    <Trans>正在统计本地存储…</Trans>
+                  )}
+                </span>
+              </div>
+            ) : null}
             {c.storageRows.map(({ key, label, bytes, module }) => (
               <div
                 key={key}
@@ -234,6 +273,13 @@ export default function AboutPanel({
                 ) : null}
               </div>
             ))}
+            {c.usage ? (
+              <AgentCacheSetting
+                bytes={c.usage.agentSessionCacheBytes}
+                disabled={c.busy || c.loading || !!c.error}
+                onCleared={() => void c.reload()}
+              />
+            ) : null}
           </SettingsGroup>
 
           <SettingsGroup title={<Trans>重置</Trans>}>

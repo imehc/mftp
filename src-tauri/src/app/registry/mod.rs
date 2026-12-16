@@ -48,7 +48,7 @@ macro_rules! common_modules {
                 commands: [speech::commands::speech_catalog, speech::commands::speech_snapshot, speech::commands::speech_start, speech::commands::speech_control, speech::commands::speech_stop],
                 types: [speech::model::SpeechSnapshot],
             },
-            "diagnostics" => { commands: [diagnostics::diagnostics_snapshot, diagnostics::diagnostics_clear, diagnostics::logs_page, diagnostics::logs_directory, diagnostics::logs_files, diagnostics::logs_usage, diagnostics::logs_clear, diagnostics::logs_detail, diagnostics::logs_open_directory], types: [] },
+            "diagnostics" => { commands: [diagnostics::diagnostics_snapshot, diagnostics::diagnostics_clear, diagnostics::logs_page, diagnostics::logs_directory, diagnostics::logs_files, diagnostics::logs_usage, diagnostics::logs_clear, diagnostics::logs_detail, diagnostics::logs_open_directory], types: [crate::core::logging::LogReadProgress] },
             "ai" => {
                 commands: [
                     ai::configuration::commands::ai_configuration_get,
@@ -202,7 +202,7 @@ macro_rules! common_modules {
                     maintenance::export::data_inspect,
                     maintenance::export::data_import,
                 ],
-                types: [],
+                types: [models::BackupProgress],
             },
             "data" => {
                 commands: [
@@ -213,7 +213,7 @@ macro_rules! common_modules {
                     maintenance::reset::app_data_reset_resume,
                     maintenance::reset::app_data_reset_finish,
                 ],
-                types: [],
+                types: [models::AppDataUsageProgress],
             },
             "music" => {
                 commands: [music::commands::music_search, music::commands::music_recommendations,
@@ -411,7 +411,10 @@ macro_rules! agent_sessions_module {
                     crate::modules::agent_sessions::commands::agent_sessions_cancel,
                     crate::modules::agent_sessions::commands::agent_session_image,
                     crate::modules::agent_sessions::commands::agent_sessions_storage],
-                types: [crate::modules::agent_sessions::model::AgentSessionScanProgress],
+                types: [
+                    crate::modules::agent_sessions::model::AgentSessionScanProgress,
+                    crate::modules::agent_sessions::model::AgentSessionQueryProgress,
+                ],
             },
         }
     };

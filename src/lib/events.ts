@@ -2,8 +2,12 @@ import { Channel } from "@tauri-apps/api/core";
 import type { PhysicalPosition } from "@tauri-apps/api/dpi";
 
 import type {
+  AgentSessionQueryProgress,
   AgentSessionScanProgress,
+  AppDataUsageProgress,
+  BackupProgress,
   GamePartyEvent,
+  LogReadProgress,
   TranslationOutput,
 } from "~/bindings";
 
@@ -46,6 +50,49 @@ export async function listenAgentSessionScan(
   const { listen } = await import("@tauri-apps/api/event");
   return listen<AgentSessionScanProgress>(
     `agent-sessions://scan/${requestId}`,
+    (event) => receive(event.payload),
+  );
+}
+
+export async function listenAgentSessionQuery(
+  requestId: string,
+  receive: (progress: AgentSessionQueryProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<AgentSessionQueryProgress>(
+    `agent-sessions://query/${requestId}`,
+    (event) => receive(event.payload),
+  );
+}
+
+export async function listenLogReadProgress(
+  requestId: string,
+  receive: (progress: LogReadProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<LogReadProgress>(`logs://read-progress/${requestId}`, (event) =>
+    receive(event.payload),
+  );
+}
+
+export async function listenAppDataUsage(
+  requestId: string,
+  receive: (progress: AppDataUsageProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<AppDataUsageProgress>(
+    `app-data://usage/${requestId}`,
+    (event) => receive(event.payload),
+  );
+}
+
+export async function listenBackupProgress(
+  requestId: string,
+  receive: (progress: BackupProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<BackupProgress>(
+    `app-data://backup-progress/${requestId}`,
     (event) => receive(event.payload),
   );
 }

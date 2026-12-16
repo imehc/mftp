@@ -15,6 +15,8 @@ import type { AppError, RsyncDirection, RsyncPreview } from "~/types";
 
 const VISIBLE_ITEMS = 200;
 
+export type RsyncPreviewStage = "probing" | "diffing";
+
 export interface RsyncPreviewState {
   requestId: string;
   direction: RsyncDirection;
@@ -24,6 +26,7 @@ export interface RsyncPreviewState {
   deleteExtraneous: boolean;
   preview: RsyncPreview | null;
   loading: boolean;
+  stage?: RsyncPreviewStage | null;
   error: AppError | null;
 }
 
@@ -106,8 +109,12 @@ export default function RsyncSyncDialog({
                   role="status"
                   className="text-muted-foreground flex items-center gap-2 text-sm"
                 >
-                  <LoaderCircle className="size-4 motion-safe:animate-spin" />
-                  <Trans>正在检测 rsync 并生成同步预览…</Trans>
+                  <LoaderCircle className="size-4 shrink-0 motion-safe:animate-spin" />
+                  {state.stage === "probing" ? (
+                    <Trans>正在检测 rsync 环境…</Trans>
+                  ) : (
+                    <Trans>正在生成同步预览…</Trans>
+                  )}
                 </div>
               ) : null}
               {state.error ? (

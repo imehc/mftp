@@ -1,5 +1,5 @@
 use crate::error::{AppError, AppResult, CustomErrorCode};
-use crate::models::{ExportSection, ImportPreview};
+use crate::models::{BackupOperation, BackupProgress, BackupStage, ExportSection, ImportPreview};
 use argon2::{Algorithm, Argon2, Params, Version};
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
@@ -191,9 +191,21 @@ impl Storage {
     /// Build the versioned export envelope for the requested sections.
     /// Adding a new exportable module only requires a new `ExportSection`
     /// variant plus match arms here and in `section_key`/`section_from_key`.
-    pub fn export_sections(&self, sections: &[ExportSection]) -> AppResult<Value> {
+    pub fn export_sections_with_progress(
+        &self,
+        sections: &[ExportSection],
+        mut on_progress: impl FnMut(BackupProgress),
+    ) -> AppResult<Value> {
         let mut data = Map::new();
-        for section in sections {
+        let total = u32::try_from(sections.len()).unwrap_or(u32::MAX);
+        for (index, section) in sections.iter().enumerate() {
+            on_progress(BackupProgress {
+                operation: BackupOperation::Export,
+                stage: BackupStage::ReadingSection,
+                section: Some(*section),
+                completed_sections: Some(u32::try_from(index + 1).unwrap_or(u32::MAX)),
+                total_sections: Some(total),
+            });
             let value = match section {
                 ExportSection::Music => json!(crate::modules::music::repository::MusicRepository(
                     self.clone()
@@ -234,16 +246,42 @@ impl Storage {
     }
 
     /// Serialize the export, optionally encrypting it with a password.
+    #[cfg(test)]
     pub fn export_document(
         &self,
         sections: &[ExportSection],
         password: Option<&str>,
     ) -> AppResult<String> {
-        let plain = self.export_sections(sections)?;
+        self.export_document_with_progress(sections, password, |_| {})
+    }
+
+    pub fn export_document_with_progress(
+        &self,
+        sections: &[ExportSection],
+        password: Option<&str>,
+        mut on_progress: impl FnMut(BackupProgress),
+    ) -> AppResult<String> {
+        let plain = self.export_sections_with_progress(sections, &mut on_progress)?;
         let doc = match password {
-            Some(password) if !password.is_empty() => encrypt_envelope(&plain, password)?,
+            Some(password) if !password.is_empty() => {
+                on_progress(BackupProgress {
+                    operation: BackupOperation::Export,
+                    stage: BackupStage::Encrypting,
+                    section: None,
+                    completed_sections: None,
+                    total_sections: None,
+                });
+                encrypt_envelope(&plain, password)?
+            }
             _ => plain,
         };
+        on_progress(BackupProgress {
+            operation: BackupOperation::Export,
+            stage: BackupStage::Serializing,
+            section: None,
+            completed_sections: None,
+            total_sections: None,
+        });
         let raw = serde_json::to_string_pretty(&doc).map_err(AppError::from)?;
         if raw.len() > MAX_BACKUP_JSON_BYTES {
             return Err(AppError::custom(CustomErrorCode::AppDataTooLarge));

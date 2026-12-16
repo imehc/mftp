@@ -232,6 +232,34 @@ describe("rsync 目录同步交互", () => {
     expect(ipcMock.rsyncTransfer).not.toHaveBeenCalled();
   });
 
+  it("预览阶段先展示能力检测，完成后切换为生成同步预览", async () => {
+    await renderProbe();
+    const pendingCapabilities = deferred<RsyncCapabilities>();
+    const pendingPreview = deferred<RsyncPreview>();
+    ipcMock.rsyncCapabilities.mockReturnValueOnce(pendingCapabilities.promise);
+    ipcMock.rsyncPreview.mockReturnValueOnce(pendingPreview.promise);
+
+    await act(async () => {
+      void current().startPreview(request);
+      await flush();
+    });
+    expect(document.body.textContent).toContain("正在检测 rsync 环境…");
+    expect(ipcMock.rsyncPreview).not.toHaveBeenCalled();
+
+    pendingCapabilities.resolve(available());
+    await act(async () => {
+      await flush();
+    });
+    expect(document.body.textContent).toContain("正在生成同步预览…");
+    expect(ipcMock.rsyncPreview).toHaveBeenCalledTimes(1);
+
+    pendingPreview.resolve(preview());
+    await act(async () => {
+      await flush();
+    });
+    expect(document.body.textContent).toContain("a.txt");
+  });
+
   it("取消错误标记为已取消而不是失败", async () => {
     const cancelled: AppError = {
       kind: "custom",

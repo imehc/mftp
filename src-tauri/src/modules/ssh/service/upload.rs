@@ -1,4 +1,4 @@
-use super::super::ports::{emit_progress, EventSink};
+use super::super::ports::{emit_progress, emit_scan_progress, EventSink};
 use super::archive::pack_clean_tar_gz;
 use super::auth::SSH_OPERATION_TIMEOUT_MS;
 use super::errors::stale_app_error;
@@ -287,12 +287,14 @@ impl Manager {
             transfer.attach(events);
         }
         super::operation_control::run(transfer.as_ref(), || {
-            emit_progress(events, transfer_id, "扫描中", 0, None);
+            emit_scan_progress(events, transfer_id, "扫描中", 0);
             if let Some(transfer) = &transfer {
                 transfer.check()?;
             }
             let remote_root = join_remote(remote_parent, remote_name);
-            let plan = build_upload_plan(local_dir, &remote_root)?;
+            let plan = build_upload_plan(local_dir, &remote_root, |count| {
+                emit_scan_progress(events, transfer_id, "扫描中", count);
+            })?;
             if let Some(transfer) = &transfer {
                 transfer.check()?;
             }

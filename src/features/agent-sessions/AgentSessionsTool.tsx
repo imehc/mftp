@@ -208,6 +208,7 @@ export default function AgentSessionsTool() {
                   page={c.page}
                   selected={c.selected?.key ?? null}
                   busy={c.busy}
+                  searchProgress={c.searchProgress}
                   filtered={c.filtered}
                   loadError={!!c.error}
                   onSelect={c.setSelected}

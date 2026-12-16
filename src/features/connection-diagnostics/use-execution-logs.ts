@@ -2,7 +2,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
 
-import type { AppError, DiagnosticOperation } from "~/bindings";
+import type {
+  AppError,
+  DiagnosticOperation,
+  LogReadProgress,
+} from "~/bindings";
 import {
   clearLogQueries,
   logPageQuery,
@@ -17,7 +21,10 @@ export const LOG_FALLBACK_MS = 5000;
 /** 根运行期只装一次事件桥接；活动与历史消费者读取同一摘要查询。 */
 export function useExecutionLogs() {
   const client = useQueryClient();
-  const query = useQuery(logPageQuery());
+  const [readProgress, setReadProgress] = useState<LogReadProgress | null>(
+    null,
+  );
+  const query = useQuery(logPageQuery(setReadProgress));
   const [failure, setFailure] = useState<AppError | null>(null);
   useEffect(() => {
     let closed = false;
@@ -56,11 +63,15 @@ export function useExecutionLogs() {
     discarded: query.data?.health.discarded ?? 0,
     error: failure ?? query.error?.payload ?? query.data?.health.error ?? null,
     loading: query.isLoading,
+    readProgress: query.isFetching ? readProgress : null,
     refresh: () => {
       setFailure(null);
       void refreshLogQueries(client);
     },
-    clear: () => clearLogQueries(client),
+    clear: () => {
+      setReadProgress(null);
+      return clearLogQueries(client);
+    },
     recordFailure: (cause: unknown) => setFailure(toIpcError(cause).payload),
   };
 }

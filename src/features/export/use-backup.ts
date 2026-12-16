@@ -4,7 +4,9 @@ import { format } from "date-fns";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import type { BackupProgress } from "~/bindings";
 import { toIpcError } from "~/lib/errors";
+import { listenBackupProgress } from "~/lib/events";
 import { baseName, downloadBlob, pickFilePathNative } from "~/lib/files";
 import { dataExport, dataImport, dataInspect } from "~/lib/ipc";
 import { isDesktopPlatform } from "~/lib/platform";
@@ -19,6 +21,8 @@ import type {
 } from "~/types";
 
 import { exportSections } from "./sections";
+
+export type BackupPickStage = "picking" | "reading" | "inspecting";
 
 interface PickedBackup {
   name: string;
@@ -57,25 +61,37 @@ export function useBackup() {
   const [importPassword, setImportPassword] = useState("");
   const [mode, setMode] = useState<ImportMode>("merge");
   const [busy, setBusy] = useState(false),
-    [picking, setPicking] = useState(false);
+    [pickStage, setPickStage] = useState<BackupPickStage | null>(null);
+  const [progress, setProgress] = useState<BackupProgress | null>(null);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<AppError | null>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
   const [confirmOverwrite, setConfirmOverwrite] = useState(false);
   const mounted = useRef(false),
     working = useRef(false),
-    pickGeneration = useRef(0);
+    pickGeneration = useRef(0),
+    unlistenRef = useRef<(() => void) | undefined>(undefined);
+  const picking = pickStage !== null;
+
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      unlistenRef.current?.();
+      unlistenRef.current = undefined;
     };
   }, []);
+
+  function releaseListener() {
+    unlistenRef.current?.();
+    unlistenRef.current = undefined;
+  }
 
   function changeTab(next: string) {
     if (working.current || next === tab) return;
     // 标签切换保留数据选择，只清除无需跨表单保留的明文密码。
     pickGeneration.current++;
-    setPicking(false);
+    setPickStage(null);
     setTab(next);
     setPassword("");
     setConfirmPassword("");
@@ -122,7 +138,7 @@ export function useBackup() {
   function clearFile() {
     if (working.current) return;
     pickGeneration.current++;
-    setPicking(false);
+    setPickStage(null);
     setFile(null);
     setImportPassword("");
     setReport(null);
@@ -132,17 +148,80 @@ export function useBackup() {
   const passwordInvalid =
     encrypted && (!password || password !== confirmPassword);
 
+  const sectionLabels: Record<ExportSection, string> = {
+    music: t`音乐资料`,
+    vault: t`密码本`,
+    hosts: t`主机`,
+    todo: t`待办`,
+    lan: t`局域网`,
+    aiTranslations: t`AI 译文`,
+  };
+
+  function formatStatusLabel(): string | null {
+    if (!busy) return null;
+    if (saving) return t`正在保存备份文件…`;
+    if (progress) {
+      const section = progress.section ? sectionLabels[progress.section] : "";
+      const step =
+        progress.completedSections != null &&
+        progress.totalSections != null &&
+        progress.totalSections > 0
+          ? ` (${progress.completedSections}/${progress.totalSections})`
+          : "";
+      switch (progress.stage) {
+        case "readingSection":
+          return t({
+            comment:
+              "导出备份时正在读取某个数据模块，section 是模块名，step 是可选序号",
+            message: `正在读取${section}${step}…`,
+          });
+        case "encrypting":
+          return t`正在加密备份…`;
+        case "serializing":
+          return t`正在生成备份文件…`;
+        case "parsing":
+          return t`正在解析并校验备份…`;
+        case "decrypting":
+          return t`正在解密备份…`;
+        case "importingSection":
+          return t({
+            comment:
+              "导入备份时正在写入某个数据模块，section 是模块名，step 是可选序号",
+            message: `正在写入${section}${step}…`,
+          });
+        case "committing":
+          return t`正在提交数据…`;
+      }
+    }
+    return tab === "export" ? t`正在导出…` : t`正在导入…`;
+  }
+
   async function exportBackup() {
     if (working.current || !selected.size || passwordInvalid) return;
     working.current = true;
     setBusy(true);
+    setSaving(false);
+    setProgress(null);
     setError(null);
+    const requestId = crypto.randomUUID();
+    let active = true;
     try {
       const sections = available
         .map((s) => s.id)
         .filter((id) => selected.has(id));
-      const raw = await dataExport(sections, encrypted ? password : null);
+      const unlisten = await listenBackupProgress(requestId, (next) => {
+        if (active && mounted.current) setProgress(next);
+      }).catch(() => undefined);
+      unlistenRef.current = unlisten;
+      const raw = await dataExport(
+        sections,
+        encrypted ? password : null,
+        requestId,
+      );
+      active = false;
+      releaseListener();
       if (!mounted.current) return;
+      setSaving(true);
       const result = await downloadBlob(
         new Blob([raw], { type: "application/json" }),
         `mftp-export-${format(new Date(), "yyyyMMdd")}.json`,
@@ -155,8 +234,14 @@ export function useBackup() {
     } catch (cause) {
       if (mounted.current) setError(toIpcError(cause).payload);
     } finally {
+      active = false;
+      releaseListener();
       working.current = false;
-      if (mounted.current) setBusy(false);
+      if (mounted.current) {
+        setBusy(false);
+        setSaving(false);
+        setProgress(null);
+      }
     }
   }
 
@@ -165,7 +250,7 @@ export function useBackup() {
     const generation = ++pickGeneration.current;
     const alive = () =>
       mounted.current && pickGeneration.current === generation;
-    setPicking(true);
+    setPickStage("picking");
     setError(null);
     try {
       const path = await pickFilePathNative({
@@ -175,8 +260,10 @@ export function useBackup() {
         allowMobile: true,
       });
       if (!path || !alive()) return;
+      setPickStage("reading");
       const raw = await readTextFile(path);
       if (!alive()) return;
+      setPickStage("inspecting");
       const preview = await dataInspect(raw);
       if (alive()) {
         setFile({ name: baseName(path), raw, preview });
@@ -186,7 +273,7 @@ export function useBackup() {
     } catch (cause) {
       if (alive()) setError(toIpcError(cause).payload);
     } finally {
-      if (alive()) setPicking(false);
+      if (alive()) setPickStage(null);
     }
   }
 
@@ -200,12 +287,20 @@ export function useBackup() {
       return;
     working.current = true;
     setBusy(true);
+    setProgress(null);
     setError(null);
+    const requestId = crypto.randomUUID();
+    let active = true;
     try {
+      const unlisten = await listenBackupProgress(requestId, (next) => {
+        if (active && mounted.current) setProgress(next);
+      }).catch(() => undefined);
+      unlistenRef.current = unlisten;
       const next = await dataImport(
         file.raw,
         file.preview.encrypted ? importPassword : null,
         mode,
+        requestId,
       );
       // 写入已经成功，缓存刷新不能使用户误以为导入失败而再次执行写入。
       if (next.sections.some((entry) => entry.section === "hosts"))
@@ -227,8 +322,13 @@ export function useBackup() {
     } catch (cause) {
       if (mounted.current) setError(toIpcError(cause).payload);
     } finally {
+      active = false;
+      releaseListener();
       working.current = false;
-      if (mounted.current) setBusy(false);
+      if (mounted.current) {
+        setBusy(false);
+        setProgress(null);
+      }
     }
   }
 
@@ -262,6 +362,10 @@ export function useBackup() {
     setMode,
     busy,
     picking,
+    pickStage,
+    progress,
+    saving,
+    statusLabel: formatStatusLabel(),
     error,
     report,
     confirmOverwrite,

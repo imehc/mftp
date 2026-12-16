@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import QueryProvider from "~/app/QueryProvider";
 import type { DiagnosticOperation } from "~/bindings";
 import { logPage } from "~/features/logs/__fixtures__/page";
+import { ACTIVITY_PANEL } from "~/lib/events";
 import { createAppQueryClient } from "~/lib/query-client";
 
 const session = vi.hoisted(() => ({
@@ -17,7 +18,8 @@ const session = vi.hoisted(() => ({
   clear: vi.fn(async () => {}),
 }));
 vi.mock("@tauri-apps/api/event", () => ({
-  listen: async (_event: string, changed: () => void) => {
+  listen: async (event: string, changed: () => void) => {
+    if (event !== ACTIVITY_PANEL) return () => {};
     session.open();
     session.changed = changed;
     return session.close;

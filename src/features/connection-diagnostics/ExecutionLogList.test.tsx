@@ -74,6 +74,7 @@ const logs = {
   discarded: 0,
   error: null,
   loading: false,
+  readProgress: null,
   clear: async () => {},
   recordFailure: () => {},
   refresh: () => undefined,
@@ -143,5 +144,25 @@ describe("统一日志列表顺序", () => {
     const rows = Array.from(container.querySelectorAll("[data-log-row]"));
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain(failed.target);
+  });
+
+  it("首次加载且存在读取进度时在加载态描述展示文件计数", async () => {
+    await act(async () =>
+      root.render(
+        <I18nProvider i18n={i18n}>
+          <ExecutionLogList
+            logs={{
+              ...logs,
+              operations: [],
+              loading: true,
+              readProgress: { processedFiles: 3, totalFiles: 10 },
+            }}
+            history={createHistoryController({ logs: [], loading: true })}
+          />
+        </I18nProvider>,
+      ),
+    );
+    expect(container.textContent).toContain("加载中…");
+    expect(container.textContent).toContain("已读取 3 / 10 个文件");
   });
 });

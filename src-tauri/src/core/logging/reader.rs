@@ -1,4 +1,6 @@
-use super::{delta, Event, LogEntry, LogFile, LogPage, LogService, Payload, EVENT_BYTES};
+use super::{
+    delta, Event, LogEntry, LogFile, LogPage, LogReadProgress, LogService, Payload, EVENT_BYTES,
+};
 use crate::{
     core::diagnostics::DiagnosticOperation,
     error::{AppError, AppResult},
@@ -10,8 +12,10 @@ use std::{
     fs::{self, File},
     io::{BufRead, BufReader, Read},
     path::Path,
-    time::UNIX_EPOCH,
+    time::{Duration, Instant, UNIX_EPOCH},
 };
+
+const READ_PROGRESS_INTERVAL: Duration = Duration::from_millis(120);
 
 #[derive(Default)]
 pub(crate) struct LogProjection {
@@ -87,9 +91,34 @@ impl LogService {
     }
 
     pub(crate) fn projection(&self, detail: Option<&str>) -> AppResult<LogProjection> {
+        self.projection_with_progress(detail, |_| {})
+    }
+
+    pub(crate) fn projection_with_progress(
+        &self,
+        detail: Option<&str>,
+        mut on_progress: impl FnMut(LogReadProgress),
+    ) -> AppResult<LogProjection> {
         self.flush()?;
         let mut projection = LogProjection::default();
-        for file in files(&self.root)? {
+        let file_list = files(&self.root)?;
+        let total_files = u32::try_from(file_list.len()).unwrap_or(u32::MAX);
+        let mut last_emit: Option<Instant> = None;
+
+        for (index, file) in file_list.into_iter().enumerate() {
+            if detail.is_none() && total_files > 0 {
+                let processed_files = u32::try_from(index + 1).unwrap_or(u32::MAX);
+                let should_emit = last_emit
+                    .is_none_or(|instant| instant.elapsed() >= READ_PROGRESS_INTERVAL)
+                    || processed_files == total_files;
+                if should_emit {
+                    on_progress(LogReadProgress {
+                        processed_files,
+                        total_files,
+                    });
+                    last_emit = Some(Instant::now());
+                }
+            }
             let input = File::open(self.root.join(file.id))?;
             let size = input.metadata()?.len();
             let mut reader = BufReader::new(input.take(size));
@@ -119,6 +148,13 @@ impl LogService {
                     }
                     continue;
                 }
+                // `detail` queries only rebuild one operation and do not expose malformed
+                // line counts, so lines without the target id can skip full JSON parsing.
+                if let Some(target) = detail {
+                    if !std::str::from_utf8(&line).is_ok_and(|text| text.contains(target)) {
+                        continue;
+                    }
+                }
                 let event = match serde_json::from_slice::<Event>(&line) {
                     Ok(event) if event.schema_version == 1 => event,
                     _ => {
@@ -143,9 +179,19 @@ impl LogService {
         Ok(projection)
     }
 
+    #[cfg(test)]
     pub(crate) fn page(&self, after: Option<&str>, limit: u32) -> AppResult<LogPage> {
+        self.page_with_progress(after, limit, |_| {})
+    }
+
+    pub(crate) fn page_with_progress(
+        &self,
+        after: Option<&str>,
+        limit: u32,
+        on_progress: impl FnMut(LogReadProgress),
+    ) -> AppResult<LogPage> {
         let generation = self.generation();
-        let projection = self.projection(None)?;
+        let projection = self.projection_with_progress(None, on_progress)?;
         let mut health = self.health();
         health.malformed = projection.malformed;
         health.discarded = health.discarded.max(projection.discarded);
@@ -187,7 +233,7 @@ impl LogService {
     }
 
     pub(crate) fn detail(&self, id: &str) -> AppResult<Option<DiagnosticOperation>> {
-        let mut projection = self.projection(Some(id))?;
+        let mut projection = self.projection_with_progress(Some(id), |_| {})?;
         projection
             .operations
             .remove(id)

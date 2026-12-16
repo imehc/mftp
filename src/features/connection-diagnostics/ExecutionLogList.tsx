@@ -126,6 +126,8 @@ export default function ExecutionLogList({
     view.source !== "all" ||
     view.filter !== "all" ||
     view.range !== "all";
+  const processedFiles = logs.readProgress?.processedFiles;
+  const totalFiles = logs.readProgress?.totalFiles;
   return (
     <>
       {history.error ? (
@@ -236,6 +238,15 @@ export default function ExecutionLogList({
             kind="loading"
             className="min-h-40"
             title={<Trans>加载中…</Trans>}
+            description={
+              logs.readProgress ? (
+                <span className="tabular-nums">
+                  <Trans comment="读取日志文件耗时超过阈值时的进度计数">
+                    已读取 {processedFiles} / {totalFiles} 个文件
+                  </Trans>
+                </span>
+              ) : undefined
+            }
           />
         ) : !logs.error && !history.error ? (
           <StateView

@@ -18,7 +18,6 @@ import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { SplitWorkbench } from "~/components/workbench";
 import AboutPanel from "~/features/about/AboutPanel";
-import AgentCacheSetting from "~/features/agent-sessions/AgentCacheSetting";
 import AiConfigurationSettings from "~/features/ai-configuration/AiConfigurationSettings";
 import AiWorkspaceMenu from "~/features/ai-configuration/AiWorkspaceMenu";
 import BackupPage from "~/features/export/BackupPage";
@@ -37,7 +36,6 @@ import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import AppearanceSettings from "./AppearanceSettings";
 import FeatureEntrySettings from "./FeatureEntrySettings";
-import MusicCacheSetting from "./MusicCacheSetting";
 import { SettingsGroup } from "./SettingsEntry";
 import SettingsOverview from "./SettingsOverview";
 import TransferSetting from "./TransferSetting";
@@ -326,10 +324,8 @@ export default function SettingsPage({
                   <DesktopAutostartSettings />
                   <UpdateSettingsEntry />
                 </SettingsGroup>
-                <SettingsGroup title={t`传输与缓存`}>
+                <SettingsGroup title={t`传输`}>
                   <TransferSetting />
-                  <MusicCacheSetting />
-                  <AgentCacheSetting />
                 </SettingsGroup>
               </div>
             </AppPageContent>

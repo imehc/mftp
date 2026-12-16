@@ -2,7 +2,7 @@ use crate::app::services::AppServices;
 use crate::error::AppResult;
 use crate::models::{AppDataClearResult, AppDataModule, AppDataResetResult, AppDataUsage};
 use std::sync::Arc;
-use tauri::State;
+use tauri::{Emitter, State};
 
 use crate::core::execution::run_blocking;
 
@@ -34,14 +34,46 @@ fn participants_for(module: AppDataModule) -> &'static [&'static str] {
 // The frontend localizes this stable key; the backend must not ship display copy.
 pub(super) const PRESERVED_USER_FILES: &str = "downloads-and-lan-shared-files";
 
-#[tauri::command]
-#[specta::specta]
-pub async fn app_data_usage(state: State<'_, AppServices>) -> AppResult<AppDataUsage> {
+pub(crate) async fn run_app_data_usage<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    state: &AppServices,
+    request_id: Option<String>,
+) -> AppResult<AppDataUsage> {
     let storage = state.storage.clone();
+    #[cfg(target_os = "macos")]
+    let sessions = state.agent_sessions.clone();
+    let app = app.clone();
+    let event = request_id
+        .as_deref()
+        .filter(|id| uuid::Uuid::parse_str(id).is_ok())
+        .map(|id| format!("app-data://usage/{id}"));
     state
         .executor
-        .blocking_unlogged(move || storage.app_data_usage())
+        .blocking_unlogged(move || {
+            let mut usage = storage.app_data_usage_with_progress(|progress| {
+                if let Some(name) = &event {
+                    let _ = app.emit(name, progress);
+                }
+            })?;
+            #[cfg(target_os = "macos")]
+            {
+                let agent_bytes = sessions.cache_bytes()?;
+                usage.agent_session_cache_bytes = agent_bytes;
+                usage.total_bytes = usage.total_bytes.saturating_add(agent_bytes);
+            }
+            Ok(usage)
+        })
         .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn app_data_usage(
+    app: tauri::AppHandle,
+    state: State<'_, AppServices>,
+    request_id: Option<String>,
+) -> AppResult<AppDataUsage> {
+    run_app_data_usage(&app, state.inner(), request_id).await
 }
 
 #[tauri::command]

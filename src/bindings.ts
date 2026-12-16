@@ -22,7 +22,7 @@ export const commands = {
 	speechStop: (sessionId: string) => typedError<SpeechSnapshot, AppError>(__TAURI_INVOKE("speech_stop", { sessionId })),
 	diagnosticsSnapshot: (after: number) => typedError<DiagnosticSnapshot, AppError>(__TAURI_INVOKE("diagnostics_snapshot", { after })),
 	diagnosticsClear: () => typedError<null, AppError>(__TAURI_INVOKE("diagnostics_clear")),
-	logsPage: (after: string | null, limit: number | null) => typedError<LogPage, AppError>(__TAURI_INVOKE("logs_page", { after, limit })),
+	logsPage: (after: string | null, limit: number | null, requestId: string | null) => typedError<LogPage, AppError>(__TAURI_INVOKE("logs_page", { after, limit, requestId })),
 	logsDirectory: () => typedError<string, AppError>(__TAURI_INVOKE("logs_directory")),
 	logsFiles: () => typedError<LogFile[], AppError>(__TAURI_INVOKE("logs_files")),
 	logsUsage: () => typedError<number, AppError>(__TAURI_INVOKE("logs_usage")),
@@ -159,11 +159,11 @@ export const commands = {
 	 *  with a password (Argon2id + ChaCha20-Poly1305). The frontend handles the
 	 *  save dialog / file write so browser dev mode works too.
 	 */
-	dataExport: (sections: ExportSection[], password: string | null) => typedError<string, AppError>(__TAURI_INVOKE("data_export", { sections, password })),
+	dataExport: (sections: ExportSection[], password: string | null, requestId: string | null) => typedError<string, AppError>(__TAURI_INVOKE("data_export", { sections, password, requestId })),
 	// Detect whether a file is an mftp export and whether it is encrypted.
 	dataInspect: (raw: string) => typedError<ImportPreview, AppError>(__TAURI_INVOKE("data_inspect", { raw })),
-	dataImport: (raw: string, password: string | null, mode: ImportMode) => typedError<ImportReport, AppError>(__TAURI_INVOKE("data_import", { raw, password, mode })),
-	appDataUsage: () => typedError<AppDataUsage, AppError>(__TAURI_INVOKE("app_data_usage")),
+	dataImport: (raw: string, password: string | null, mode: ImportMode, requestId: string | null) => typedError<ImportReport, AppError>(__TAURI_INVOKE("data_import", { raw, password, mode, requestId })),
+	appDataUsage: (requestId: string | null) => typedError<AppDataUsage, AppError>(__TAURI_INVOKE("app_data_usage", { requestId })),
 	appDataClear: (module: AppDataModule) => typedError<AppDataClearResult, AppError>(__TAURI_INVOKE("app_data_clear", { module })),
 	appDataReset: () => typedError<AppDataResetResult, AppError>(__TAURI_INVOKE("app_data_reset")),
 	appDataResetStatus: () => typedError<{
@@ -410,6 +410,11 @@ export type AgentSessionQuery = {
 	minBytes: number | null,
 	offset: number,
 	limit: number,
+};
+
+export type AgentSessionQueryProgress = {
+	scanned: number,
+	total: number,
 };
 
 export type AgentSessionScanProgress = {
@@ -802,8 +807,17 @@ export type AppDataUsage = {
 	keysBytes: number,
 	// Everything else under the data directory: temp files and caches.
 	cacheBytes: number,
+	// Encrypted local index cache for macOS agent sessions.
+	agentSessionCacheBytes: number,
 	totalBytes: number,
 };
+
+export type AppDataUsageProgress = {
+	stage: AppDataUsageStage,
+	scannedFiles: number,
+};
+
+export type AppDataUsageStage = "database" | "translationModels" | "music" | "keys" | "cache" | "logs";
 
 // Both kinds use the same wire shape, including an empty args object.
 export type AppError = {
@@ -829,6 +843,28 @@ export type AuthorSummary = {
 	desc?: string,
 	poemCount: number,
 };
+
+export type BackupOperation = "export" | "import";
+
+export type BackupProgress = BackupProgress_Serialize | BackupProgress_Deserialize;
+
+export type BackupProgress_Deserialize = {
+	operation: BackupOperation,
+	stage: BackupStage,
+	section?: ExportSection | null,
+	completedSections?: number | null,
+	totalSections?: number | null,
+};
+
+export type BackupProgress_Serialize = {
+	operation: BackupOperation,
+	stage: BackupStage,
+	section?: ExportSection | null,
+	completedSections?: number | null,
+	totalSections?: number | null,
+};
+
+export type BackupStage = "readingSection" | "encrypting" | "serializing" | "parsing" | "decrypting" | "importingSection" | "committing";
 
 export type CustomErrorCode = "agent_sessions:image" | "agent_sessions:input" | "agent_sessions:busy" | "agent_sessions:cancelled" | "agent_sessions:changed" | "agent_sessions:missing" | "agent_sessions:read" | "agent_sessions:limit" | "agent_sessions:partial" | "agent_sessions:identity" | "agent_sessions:format" | "mcp:registration_invalid" | "mcp:unauthorized" | "mcp:configuration_invalid" | "mcp:busy" | "mcp:transport" | "translation:model_unknown" | "translation:input_invalid" | "translation:resource_invalid" | "translation:checksum" | "translation:cancelled" | "translation:busy" | "translation:not_installed" | "translation:engine" | "translation:input_limit" | "translation:output_limit" | "translation:download_range" | "translation:download" | "translation:space" | "app:shutting_down" | "app:maintenance_in_progress" | "app:operations_busy" | "app:data_busy" | "app:reset_pending" | "app:reset_changed" | "app:reset_incomplete" | "app:reset_state_invalid" | "app:data_module_separate_store" | "appdata:not_json" | "appdata:not_mftp_file" | "appdata:format_invalid" | "appdata:kdf_unsupported" | "appdata:cipher_unsupported" | "appdata:decrypt_failed" | "appdata:password_required" | "appdata:no_sections" | "appdata:section_invalid" | "vault:entry_not_found" | "hosts:host_not_found" | "hosts:auth_type_invalid" | "keys:key_not_found" | "todo:title_required" | "todo:due_time_invalid" | "todo:due_date_invalid" | "todo:item_not_found" | "todo:note_invalid" | "todo:note_version" | "todo:note_conflict" | "todo:note_draft_closed" | "todo:note_draft_limit" | "todo:note_busy" | "todo:note_image_limit" | "todo:note_image_pixels" | "todo:note_image_dimensions" | "todo:note_image_unsupported" | "todo:note_image_invalid" | "todo:note_image_missing" | "todo:note_cancelled" | "appdata:too_large" | "room:address_invalid" | "room:handshake_invalid" | "room:code_invalid" | "room:full" | "room:game_mismatch" | "room:join_rejected" | "room:not_joined" | "room:peer_missing" | "room:frame_too_large" | "lan:transfer_cancelled" | "lan:transfer_incomplete" | "lan:transfer_limit_reached" | "lan:request_invalid" | "lan:request_headers_too_large" | "lan:upload_invalid" | "lan:upload_name_invalid" | "lan:upload_offset_mismatch" | "lan:upload_target_busy" | "lan:upload_target_invalid" | "lan:upload_space_insufficient" | "lan:share_unknown" | "lan:shared_path_invalid" | "lan:shared_dir_unavailable" | "lan:ip_invalid" | "lan:bind_ip_not_lan" | "lan:bind_port_unavailable" | "ssh:session_not_found" | "ssh:shell_not_open" | "ssh:shell_closed" | "ssh:key_not_selected" | "ssh:invalid_write_payload" | "ssh:no_auth_method" | "ssh:username_unavailable" | "ssh:host_key_unknown" | "ssh:host_key_changed" | "ssh:host_key_unavailable" | "ssh:known_host_invalid" | "sftp:transfer_not_found" | "sftp:transfer_not_pausable" | "sftp:cancel_timed_out" | "sftp:pause_timed_out" | "sftp:commit_unconfirmed" | "sftp:source_changed" | "sftp:transfer_cancelled" | "sftp:not_directory" | "sftp:unsupported_file" | "sftp:protected_path" | "sftp:size_mismatch" | "sftp:remote_file_missing" | "sftp:target_is_directory" | "sftp:symlink_unsupported" | "sftp:archive_unsupported" | "sftp:archive_unsafe_path" | "sftp:write_stalled" | "rsync:local_missing" | "rsync:local_unsupported" | "rsync:remote_missing" | "rsync:remote_unsupported" | "rsync:probe_failed" | "rsync:probe_timeout" | "rsync:remote_command_rejected" | "rsync:bridge_failed" | "rsync:bridge_timeout" | "rsync:local_exit" | "rsync:remote_exit" | "rsync:target_invalid" | "rsync:preview_expired" | "rsync:preview_mismatch" | "ssh:system_unknown" | "ssh:system_unsupported" | "ai:active_provider_changed" | "ai:revision_conflict" | "ai:provider_not_found" | "ai:key_not_found" | "ai:model_not_found" | "ai:provider_limit" | "ai:key_limit" | "ai:model_limit" | "ai:provider_duplicate" | "ai:key_duplicate" | "ai:model_duplicate" | "ai:provider_name_invalid" | "ai:key_label_invalid" | "ai:display_name_invalid" | "ai:last_key" | "ai:last_model" | "ai:replacement_required" | "ai:address_invalid" | "ai:model_invalid" | "ai:connection_not_configured" | "ai:api_key_missing" | "ai:api_key_invalid" | "ai:authentication_expired" | "ai:credential_rollback_failed" | "ai:stream_request_id_invalid" | "ai:task_already_running" | "ai:task_limit" | "ai:request_too_large" | "ai:response_too_large" | "ai:output_too_large" | "ai:schema_too_new" | "ai:translation_record_invalid" | "ai:translation_content_empty" | "ai:translation_content_too_long" | "ai:translation_not_found" | "ai:translation_persist_failed" | "speech:unavailable" | "speech:input_invalid" | "speech:voice_missing" | "speech:busy" | "speech:control_failed" | "speech:start_failed" | "poetry:sync_busy" | "poetry:sync_cancelled" | "poetry:poem_not_found" | "poetry:local_import_unsupported" | "poetry:pack_import_unsupported" | "poetry:annotations_desktop_only" | "poetry:catalog_invalid" | "poetry:parse_failed" | "poetry:source_unknown" | "poetry:source_missing" | "poetry:tree_truncated" | "poetry:no_matching_files" | "poetry:unsafe_tree_path" | "poetry:unsafe_archive_path" | "poetry:upstream_response_invalid" | "poetry:api_budget_too_small" | "poetry:pack_format_unsupported" | "poetry:pack_invalid" | "poetry:translation_source_empty" | "poetry:translation_input_too_large" | "poetry:translation_output_invalid";
 
@@ -1186,6 +1222,11 @@ export type LogPage = {
 	entries: LogEntry[],
 	next: string | null,
 	health: LogHealth,
+};
+
+export type LogReadProgress = {
+	processedFiles: number,
+	totalFiles: number,
 };
 
 export type McpCredential = {
@@ -1976,11 +2017,22 @@ export type TransferControlSnapshot = {
 	error: AppError | null,
 };
 
-export type TransferProgress = {
+export type TransferProgress = TransferProgress_Serialize | TransferProgress_Deserialize;
+
+export type TransferProgress_Deserialize = {
 	id: string,
 	phase: string,
 	transferred: number,
 	total: number | null,
+	scannedFiles?: number | null,
+};
+
+export type TransferProgress_Serialize = {
+	id: string,
+	phase: string,
+	transferred: number,
+	total: number | null,
+	scannedFiles?: number | null,
 };
 
 export type TranslationHistoryEntry = {

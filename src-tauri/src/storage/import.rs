@@ -1,5 +1,7 @@
 use crate::error::{AppError, AppResult, CustomErrorCode};
-use crate::models::{ImportMode, ImportReport, ImportSectionReport};
+use crate::models::{
+    BackupOperation, BackupProgress, BackupStage, ImportMode, ImportReport, ImportSectionReport,
+};
 use crate::modules::hosts::model::Host;
 use crate::modules::lan_transfer::LanExportData;
 use crate::modules::poetry::model::PoetryTranslation;
@@ -348,17 +350,42 @@ fn import_ai_translations(conn: &Connection, value: &Value, mode: ImportMode) ->
 impl Storage {
     /// Apply an export file to the local database. Detects encryption from the
     /// envelope; `password` is required for encrypted files.
+    #[cfg(test)]
     pub fn import_document(
         &self,
         raw: &str,
         password: Option<&str>,
         mode: ImportMode,
     ) -> AppResult<ImportReport> {
+        self.import_document_with_progress(raw, password, mode, |_| {})
+    }
+
+    pub fn import_document_with_progress(
+        &self,
+        raw: &str,
+        password: Option<&str>,
+        mode: ImportMode,
+        mut on_progress: impl FnMut(BackupProgress),
+    ) -> AppResult<ImportReport> {
+        on_progress(BackupProgress {
+            operation: BackupOperation::Import,
+            stage: BackupStage::Parsing,
+            section: None,
+            completed_sections: None,
+            total_sections: None,
+        });
         let doc = parse_document(raw)?;
         let plain = if doc.get("encrypted").and_then(Value::as_bool) == Some(true) {
             let password = password
                 .filter(|p| !p.is_empty())
                 .ok_or_else(|| AppError::custom(CustomErrorCode::AppDataPasswordRequired))?;
+            on_progress(BackupProgress {
+                operation: BackupOperation::Import,
+                stage: BackupStage::Decrypting,
+                section: None,
+                completed_sections: None,
+                total_sections: None,
+            });
             decrypt_envelope(&doc, password)?
         } else {
             Value::Object(doc)
@@ -378,15 +405,25 @@ impl Storage {
             return Err(invalid_section("todo"));
         }
 
+        let known_sections: Vec<_> = sections
+            .iter()
+            .filter_map(|(key, value)| section_from_key(key).map(|section| (section, value)))
+            .collect();
+        let total = u32::try_from(known_sections.len()).unwrap_or(u32::MAX);
+
         let mut conn = self.conn()?;
         let tx = conn.transaction()?;
         let mut report = ImportReport {
             sections: Vec::new(),
         };
-        for (key, value) in sections {
-            let Some(section) = section_from_key(key) else {
-                continue; // Unknown sections from newer versions are skipped.
-            };
+        for (index, (section, value)) in known_sections.into_iter().enumerate() {
+            on_progress(BackupProgress {
+                operation: BackupOperation::Import,
+                stage: BackupStage::ImportingSection,
+                section: Some(section),
+                completed_sections: Some(u32::try_from(index + 1).unwrap_or(u32::MAX)),
+                total_sections: Some(total),
+            });
             let counts = match section {
                 crate::models::ExportSection::Music => {
                     let (inserted, updated) =
@@ -413,6 +450,13 @@ impl Storage {
         }
         #[cfg(desktop)]
         tx.execute("DELETE FROM mcp_credentials", [])?;
+        on_progress(BackupProgress {
+            operation: BackupOperation::Import,
+            stage: BackupStage::Committing,
+            section: None,
+            completed_sections: None,
+            total_sections: None,
+        });
         tx.commit()?;
         Ok(report)
     }

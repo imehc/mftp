@@ -13,14 +13,24 @@ pub async fn data_export(
     state: State<'_, AppServices>,
     sections: Vec<ExportSection>,
     password: Option<String>,
+    request_id: Option<String>,
 ) -> AppResult<String> {
     let storage = state.storage.clone();
+    let emit = state.backup_progress.clone();
+    let event = request_id
+        .as_deref()
+        .filter(|id| uuid::Uuid::parse_str(id).is_ok())
+        .map(|id| format!("app-data://backup-progress/{id}"));
     // Keep admission through serialization, Argon2 and the final log even if
     // the IPC waiter disappears. Document contents/passwords are not metadata.
     state
         .executor
         .blocking(OperationContext::new("data", "export", ""), move || {
-            storage.export_document(&sections, password.as_deref())
+            storage.export_document_with_progress(&sections, password.as_deref(), |progress| {
+                if let Some(name) = &event {
+                    emit(name, progress);
+                }
+            })
         })
         .await
 }
@@ -43,8 +53,14 @@ pub async fn data_import(
     raw: String,
     password: Option<String>,
     mode: ImportMode,
+    request_id: Option<String>,
 ) -> AppResult<ImportReport> {
     let storage = state.storage.clone();
+    let emit = state.backup_progress.clone();
+    let event = request_id
+        .as_deref()
+        .filter(|id| uuid::Uuid::parse_str(id).is_ok())
+        .map(|id| format!("app-data://backup-progress/{id}"));
     #[cfg(desktop)]
     let lifecycle = state.lifecycle.clone();
     #[cfg(desktop)]
@@ -54,14 +70,25 @@ pub async fn data_import(
         .blocking(OperationContext::new("data", "import", ""), move || {
             #[cfg(desktop)]
             lifecycle.ensure_no_busy(&[super::participants::MCP])?;
+            let run = || {
+                storage.import_document_with_progress(
+                    &raw,
+                    password.as_deref(),
+                    mode,
+                    |progress| {
+                        if let Some(name) = &event {
+                            emit(name, progress);
+                        }
+                    },
+                )
+            };
             #[cfg(desktop)]
             {
-                mcp.server()?
-                    .while_stopped(|| storage.import_document(&raw, password.as_deref(), mode))
+                mcp.server()?.while_stopped(run)
             }
             #[cfg(mobile)]
             {
-                storage.import_document(&raw, password.as_deref(), mode)
+                run()
             }
         })
         .await
