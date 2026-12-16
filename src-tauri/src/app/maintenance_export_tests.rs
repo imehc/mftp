@@ -79,7 +79,9 @@ impl Fixture {
         let state = AppServices {
             music: Arc::new(crate::modules::music::MusicService::default()),
             backup_progress: Arc::new(move |event_name, progress| {
-                backup_capture.lock().push((event_name.to_owned(), progress));
+                backup_capture
+                    .lock()
+                    .push((event_name.to_owned(), progress));
             }),
             #[cfg(target_os = "macos")]
             agent_sessions: Arc::new(crate::modules::agent_sessions::AgentSessionService::new(

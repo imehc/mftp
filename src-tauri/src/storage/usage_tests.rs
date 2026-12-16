@@ -94,7 +94,11 @@ fn single_pass_scan_classifies_all_subdirectories_and_reports_progress() {
     fs::write(fixture.root.join("poetry.sqlite3"), vec![1u8; 11]).unwrap();
     fs::write(fixture.root.join("poetry.sqlite3-wal"), vec![2u8; 7]).unwrap();
     fs::create_dir_all(fixture.root.join("translation-models/en")).unwrap();
-    fs::write(fixture.root.join("translation-models/en/a.bin"), vec![3u8; 13]).unwrap();
+    fs::write(
+        fixture.root.join("translation-models/en/a.bin"),
+        vec![3u8; 13],
+    )
+    .unwrap();
     fs::create_dir_all(fixture.root.join("no_backup/translation-models")).unwrap();
     fs::write(
         fixture.root.join("no_backup/translation-models/b.bin"),
@@ -104,7 +108,11 @@ fn single_pass_scan_classifies_all_subdirectories_and_reports_progress() {
     fs::create_dir_all(fixture.root.join("keys")).unwrap();
     fs::write(fixture.root.join("keys/id_ed25519"), vec![5u8; 19]).unwrap();
     fs::create_dir_all(fixture.root.join("music/downloads")).unwrap();
-    fs::write(fixture.root.join("music/downloads/track.mp3"), vec![6u8; 23]).unwrap();
+    fs::write(
+        fixture.root.join("music/downloads/track.mp3"),
+        vec![6u8; 23],
+    )
+    .unwrap();
     fs::create_dir_all(fixture.root.join("music/custom-covers")).unwrap();
     fs::write(
         fixture.root.join("music/custom-covers/cover.jpg"),

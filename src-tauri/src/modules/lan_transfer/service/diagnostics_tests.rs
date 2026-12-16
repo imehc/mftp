@@ -47,8 +47,8 @@ fn send_http(context: &ServerContext, peer_ip: &str, request: &[u8]) -> String {
             match req {
                 Ok(Some(req)) => {
                     let first_line = req.head.lines().next().unwrap_or_default();
-                    let recorder = classify_action(first_line, &peer, &req.head, context)
-                        .and_then(|action| {
+                    let recorder =
+                        classify_action(first_line, &peer, &req.head, context).and_then(|action| {
                             begin_request(
                                 &context.diagnostics,
                                 action,
@@ -140,10 +140,9 @@ fn authorize_logs_http_and_redacts_code_and_cookie() {
     let serialized = serde_json::to_string(op).unwrap();
     assert!(!serialized.contains("849201"));
     assert!(!serialized.contains(&token));
-    assert!(op
-        .details
-        .iter()
-        .any(|detail| matches!(detail, DiagnosticDetail::HttpRequest { method, .. } if method == "POST")));
+    assert!(op.details.iter().any(
+        |detail| matches!(detail, DiagnosticDetail::HttpRequest { method, .. } if method == "POST")
+    ));
     assert!(op
         .details
         .iter()

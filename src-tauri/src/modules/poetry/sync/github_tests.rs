@@ -175,8 +175,8 @@ fn github_commit_and_tree_record_execution_logs() {
     use crate::core::diagnostics::{DiagnosticDetail, DiagnosticStatus};
     let diagnostics = Diagnostics::default();
     let commit_url = serve_once("200 OK", "application/json", br#"{"sha":"abc123"}"#);
-    let sha = fetch_source_sha_url(&diagnostics, &commit_url, "chinese-poetry/chinese-poetry")
-        .unwrap();
+    let sha =
+        fetch_source_sha_url(&diagnostics, &commit_url, "chinese-poetry/chinese-poetry").unwrap();
     assert_eq!(sha, "abc123");
 
     let tree_url = serve_once(

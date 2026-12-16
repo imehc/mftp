@@ -25,8 +25,7 @@ pub(super) fn classify_action(
     if !is_allowed_peer_ip(peer_ip) {
         return Some("request");
     }
-    if let Some(session_id) =
-        session_id_from_request(request_head, &context.security_mode, peer_ip)
+    if let Some(session_id) = session_id_from_request(request_head, &context.security_mode, peer_ip)
     {
         if context.blocked_sessions.lock().contains(&session_id) {
             return Some("request");
@@ -142,7 +141,10 @@ pub(super) fn record_response(
     context::record(|log| {
         let mut headers = vec![("Content-Type".to_string(), content_type.as_bytes().to_vec())];
         if let Some(length) = content_length {
-            headers.push(("Content-Length".to_string(), length.to_string().into_bytes()));
+            headers.push((
+                "Content-Length".to_string(),
+                length.to_string().into_bytes(),
+            ));
         }
         for raw in extra_headers {
             if let Some((name, value)) = parse_header_line(raw) {
@@ -192,7 +194,10 @@ pub(super) fn record_file_response(
         log.correlation(task_id);
         let mut headers = vec![
             ("Content-Type".to_string(), content_type.as_bytes().to_vec()),
-            ("Content-Length".to_string(), range_len.to_string().into_bytes()),
+            (
+                "Content-Length".to_string(),
+                range_len.to_string().into_bytes(),
+            ),
             ("Accept-Ranges".to_string(), b"bytes".to_vec()),
         ];
         if partial {

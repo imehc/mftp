@@ -17,6 +17,8 @@ mod gemini;
 #[cfg(target_os = "macos")]
 mod images;
 #[cfg(target_os = "macos")]
+mod indexing;
+#[cfg(target_os = "macos")]
 mod input;
 #[cfg(target_os = "macos")]
 mod json;
@@ -37,8 +39,6 @@ mod reader;
 mod revision;
 #[cfg(target_os = "macos")]
 mod scan;
-#[cfg(target_os = "macos")]
-mod indexing;
 #[cfg(target_os = "macos")]
 mod service;
 #[cfg(target_os = "macos")]
@@ -76,10 +76,10 @@ mod compression_session_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod database_tests;
 #[cfg(all(test, target_os = "macos"))]
+mod index_tests;
+#[cfg(all(test, target_os = "macos"))]
 mod input_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod sqlite_snapshot_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod vscode_tests;
-#[cfg(all(test, target_os = "macos"))]
-mod index_tests;

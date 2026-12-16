@@ -71,16 +71,11 @@ pub async fn data_import(
             #[cfg(desktop)]
             lifecycle.ensure_no_busy(&[super::participants::MCP])?;
             let run = || {
-                storage.import_document_with_progress(
-                    &raw,
-                    password.as_deref(),
-                    mode,
-                    |progress| {
-                        if let Some(name) = &event {
-                            emit(name, progress);
-                        }
-                    },
-                )
+                storage.import_document_with_progress(&raw, password.as_deref(), mode, |progress| {
+                    if let Some(name) = &event {
+                        emit(name, progress);
+                    }
+                })
             };
             #[cfg(desktop)]
             {

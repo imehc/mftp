@@ -93,20 +93,25 @@ fn handle_connection(mut stream: TcpStream, peer_ip: String, context: &ServerCon
     let initial_body = request.body;
     let request = request.head;
     let first_line = request.lines().next().unwrap_or_default();
-    let recorder =
-        super::diagnostics::classify_action(first_line, &peer_ip, &request, context).and_then(
-            |action| {
-                super::diagnostics::begin_request(
-                    &context.diagnostics,
-                    action,
-                    &peer_ip,
-                    &request,
-                    context.confirmation_code.as_deref(),
-                )
-            },
-        );
+    let recorder = super::diagnostics::classify_action(first_line, &peer_ip, &request, context)
+        .and_then(|action| {
+            super::diagnostics::begin_request(
+                &context.diagnostics,
+                action,
+                &peer_ip,
+                &request,
+                context.confirmation_code.as_deref(),
+            )
+        });
     super::diagnostics::run_with_recorder(recorder, || {
-        dispatch_request(&mut stream, &peer_ip, &request, first_line, &initial_body, context);
+        dispatch_request(
+            &mut stream,
+            &peer_ip,
+            &request,
+            first_line,
+            &initial_body,
+            context,
+        );
     });
 }
 

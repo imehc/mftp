@@ -154,7 +154,10 @@ fn open_apk_response(
     correlation: Option<&str>,
 ) -> AppResult<(reqwest::blocking::Response, Option<DiagnosticRecorder>)> {
     let mut url = reqwest::Url::parse(address).map_err(|error| {
-        AppError::external("updater:download_failed", format!("Invalid APK URL: {error}"))
+        AppError::external(
+            "updater:download_failed",
+            format!("Invalid APK URL: {error}"),
+        )
     })?;
     for hop in 0..6 {
         let mut child = if hop > 0 {

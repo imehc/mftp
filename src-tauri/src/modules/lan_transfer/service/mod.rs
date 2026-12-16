@@ -102,7 +102,10 @@ pub struct LanTransferManager {
 impl LanTransferManager {
     #[cfg(test)]
     pub(crate) fn new(operations: Arc<Operations>) -> Self {
-        Self::with_diagnostics(operations, Arc::new(crate::core::diagnostics::Diagnostics::default()))
+        Self::with_diagnostics(
+            operations,
+            Arc::new(crate::core::diagnostics::Diagnostics::default()),
+        )
     }
 
     pub(crate) fn with_diagnostics(

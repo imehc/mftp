@@ -102,10 +102,11 @@ pub(super) fn fetch_source_sha_url(
             log.response_end(DiagnosticBodyEnd::Complete);
         }
         if !status.is_success() {
-            return Err(
-                AppError::external("http:status", format!("GitHub commit HTTP {}", status.as_u16()))
-                    .with_arg("status", status.as_u16()),
-            );
+            return Err(AppError::external(
+                "http:status",
+                format!("GitHub commit HTTP {}", status.as_u16()),
+            )
+            .with_arg("status", status.as_u16()));
         }
         let value: Value = serde_json::from_slice(&bytes)
             .map_err(|error| AppError::from(error).context("decode commit info"))?;
@@ -221,10 +222,11 @@ fn fetch_source_tree_url(
             log.response_end(DiagnosticBodyEnd::Complete);
         }
         if !status.is_success() {
-            return Err(
-                AppError::external("http:status", format!("GitHub tree HTTP {}", status.as_u16()))
-                    .with_arg("status", status.as_u16()),
-            );
+            return Err(AppError::external(
+                "http:status",
+                format!("GitHub tree HTTP {}", status.as_u16()),
+            )
+            .with_arg("status", status.as_u16()));
         }
         let response: TreeResponse = serde_json::from_slice(&bytes)
             .map_err(|error| AppError::from(error).context("decode tree info"))?;
@@ -403,7 +405,8 @@ pub(super) fn fetch_needed_blobs(
 
     let client = api_client()?;
     let total: u64 = needed.iter().map(|entry| entry.size).sum();
-    let batch_log = parking_lot::Mutex::new(diagnostics.begin("poetry", "github_files", &spec.repo));
+    let batch_log =
+        parking_lot::Mutex::new(diagnostics.begin("poetry", "github_files", &spec.repo));
     if let Some(log) = batch_log.lock().as_mut() {
         log.protocol_event(&json!({
             "repo": spec.repo,
