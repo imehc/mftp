@@ -1,5 +1,5 @@
 use crate::error::{AppError, AppResult, CustomErrorCode};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 pub(super) fn uuid_v4() -> String {
     uuid::Uuid::new_v4().to_string()
@@ -57,26 +57,160 @@ pub(super) fn local_temp_sibling(path: &Path) -> PathBuf {
     path.with_file_name(format!(".{name}.mftp-part-{}", uuid_v4()))
 }
 
-pub(super) fn rename_local_file_overwrite(from: &Path, to: &Path) -> AppResult<()> {
-    if to.is_dir() {
-        return Err(
-            AppError::custom(CustomErrorCode::SftpTargetIsDirectory).with_arg("path", to.display())
-        );
+/// Ensure `dir` stays within `root` without traversing any existing symlink, creating
+/// missing directories step by step.
+pub(super) fn ensure_safe_dir_under(root: &Path, dir: &Path) -> AppResult<()> {
+    match std::fs::symlink_metadata(root) {
+        Ok(meta) if meta.file_type().is_symlink() || !meta.is_dir() => {
+            return Err(AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+                .with_arg("path", root.display()));
+        }
+        Ok(_) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            std::fs::create_dir_all(root)?;
+        }
+        Err(error) => return Err(error.into()),
     }
-    if to.exists() {
-        std::fs::remove_file(to)?;
+    let rel = dir.strip_prefix(root).map_err(|_| {
+        AppError::custom(CustomErrorCode::SftpArchiveUnsafePath).with_arg("path", dir.display())
+    })?;
+    let mut current = root.to_path_buf();
+    for component in rel.components() {
+        let Component::Normal(segment) = component else {
+            return Err(AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+                .with_arg("path", dir.display()));
+        };
+        current.push(segment);
+        match std::fs::symlink_metadata(&current) {
+            Ok(meta) if meta.file_type().is_symlink() || !meta.is_dir() => {
+                return Err(AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+                    .with_arg("path", current.display()));
+            }
+            Ok(_) => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                std::fs::create_dir(&current)?;
+            }
+            Err(error) => return Err(error.into()),
+        }
     }
-    std::fs::rename(from, to)?;
     Ok(())
 }
 
-pub(super) fn create_local_symlink_overwrite(target: &str, link: &Path) -> AppResult<()> {
-    if link.is_dir() {
-        return Err(AppError::custom(CustomErrorCode::SftpTargetIsDirectory)
-            .with_arg("path", link.display()));
+/// Ensure a file or symlink leaf path has only safe non-symlink directory ancestors inside `root`.
+pub(super) fn ensure_safe_leaf_parent(root: &Path, leaf: &Path) -> AppResult<()> {
+    let rel = leaf.strip_prefix(root).map_err(|_| {
+        AppError::custom(CustomErrorCode::SftpArchiveUnsafePath).with_arg("path", leaf.display())
+    })?;
+    if rel.as_os_str().is_empty()
+        || !rel
+            .components()
+            .all(|component| matches!(component, Component::Normal(_)))
+    {
+        return Err(AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+            .with_arg("path", leaf.display()));
     }
-    if link.exists() {
-        std::fs::remove_file(link)?;
+    let parent = leaf.parent().unwrap_or(root);
+    ensure_safe_dir_under(root, parent)
+}
+
+/// Reject symlinks whose target is absolute or escapes `root` when resolved from `link_path`.
+pub(super) fn validate_local_symlink_target(
+    root: &Path,
+    link_path: &Path,
+    target: &str,
+) -> AppResult<()> {
+    let target_path = Path::new(target);
+    if target.is_empty()
+        || target.starts_with('/')
+        || target.starts_with('\\')
+        || target_path.is_absolute()
+    {
+        return Err(AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+            .with_arg("path", link_path.display()));
+    }
+    let rel_parent = link_path
+        .parent()
+        .and_then(|parent| parent.strip_prefix(root).ok())
+        .ok_or_else(|| {
+            AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+                .with_arg("path", link_path.display())
+        })?;
+    let mut depth: isize = rel_parent
+        .components()
+        .filter(|component| matches!(component, Component::Normal(_)))
+        .count() as isize;
+    for component in target_path.components() {
+        match component {
+            Component::CurDir => {}
+            Component::Normal(_) => depth += 1,
+            Component::ParentDir => {
+                depth -= 1;
+                if depth < 0 {
+                    return Err(AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+                        .with_arg("path", link_path.display()));
+                }
+            }
+            Component::RootDir | Component::Prefix(_) => {
+                return Err(AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+                    .with_arg("path", link_path.display()));
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn rename_local_file_overwrite(from: &Path, to: &Path) -> AppResult<()> {
+    // Inspect the leaf itself (never follow symlinks) so dangling symlinks and
+    // symlinks-to-directories are handled accurately.
+    let existing = match std::fs::symlink_metadata(to) {
+        Ok(meta) if meta.is_dir() => {
+            return Err(AppError::custom(CustomErrorCode::SftpTargetIsDirectory)
+                .with_arg("path", to.display()));
+        }
+        Ok(_) => true,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => return Err(error.into()),
+    };
+    // On Unix, rename atomically replaces an existing non-directory leaf without
+    // unlinking the destination first.
+    match std::fs::rename(from, to) {
+        Ok(()) => Ok(()),
+        Err(_error) if existing && cfg!(windows) => {
+            let backup = local_temp_sibling(to);
+            std::fs::rename(to, &backup)?;
+            match std::fs::rename(from, to) {
+                Ok(()) => {
+                    let _ = std::fs::remove_file(&backup);
+                    Ok(())
+                }
+                Err(rename_err) => {
+                    let _ = std::fs::rename(&backup, to);
+                    Err(rename_err.into())
+                }
+            }
+        }
+        Err(error) => Err(error.into()),
+    }
+}
+
+pub(super) fn create_local_symlink_overwrite(target: &str, link: &Path) -> AppResult<()> {
+    let existing = match std::fs::symlink_metadata(link) {
+        Ok(meta) if meta.is_dir() => {
+            return Err(AppError::custom(CustomErrorCode::SftpTargetIsDirectory)
+                .with_arg("path", link.display()));
+        }
+        Ok(_) => true,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => return Err(error.into()),
+    };
+    if existing {
+        let staging = local_temp_sibling(link);
+        create_local_symlink(target, &staging)?;
+        if let Err(error) = rename_local_file_overwrite(&staging, link) {
+            let _ = std::fs::remove_file(&staging);
+            return Err(error);
+        }
+        return Ok(());
     }
     create_local_symlink(target, link)
 }
@@ -116,3 +250,7 @@ pub(super) fn extract_cmd(archive: &str, dest_dir: &str) -> AppResult<String> {
         Err(AppError::custom(CustomErrorCode::SftpArchiveUnsupported))
     }
 }
+
+#[cfg(test)]
+#[path = "path_utils_tests.rs"]
+mod tests;

@@ -183,7 +183,7 @@ fn stopping_incomplete_upload_closes_connection_and_finishes_database_logging() 
     client
         .set_read_timeout(Some(Duration::from_secs(2)))
         .unwrap();
-    client.write_all(b"POST /api/upload?name=partial.txt HTTP/1.1\r\nHost: localhost\r\nContent-Length: 100\r\n\r\nabc").unwrap();
+    client.write_all(b"POST /api/upload?name=partial.txt HTTP/1.1\r\nHost: localhost\r\nX-Mftp-Request: 1\r\nContent-Length: 100\r\n\r\nabc").unwrap();
     let deadline = Instant::now() + Duration::from_secs(2);
     while !fixture
         .manager
@@ -246,7 +246,7 @@ fn cancelling_an_idle_upload_releases_the_file_and_slot_and_server_can_restart()
         .set_read_timeout(Some(Duration::from_millis(150)))
         .unwrap();
     client
-        .write_all(b"POST /api/upload?name=partial.txt&conflict=resume HTTP/1.1\r\nContent-Len")
+        .write_all(b"POST /api/upload?name=partial.txt&conflict=resume HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Len")
         .unwrap();
     let pending = client.read(&mut [0]).unwrap_err();
     assert!(matches!(
@@ -312,7 +312,7 @@ fn cancelling_an_idle_upload_releases_the_file_and_slot_and_server_can_restart()
     resumed
         .set_read_timeout(Some(Duration::from_secs(2)))
         .unwrap();
-    resumed.write_all(b"POST /api/upload?name=partial.txt&conflict=resume HTTP/1.1\r\nContent-Length: 3\r\nContent-Range: bytes 3-5/6\r\n\r\ndef").unwrap();
+    resumed.write_all(b"POST /api/upload?name=partial.txt&conflict=resume HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 3\r\nContent-Range: bytes 3-5/6\r\n\r\ndef").unwrap();
     let mut response = String::new();
     resumed.read_to_string(&mut response).unwrap();
     assert!(response.starts_with("HTTP/1.1 200"), "{response}");

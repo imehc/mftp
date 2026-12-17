@@ -95,15 +95,16 @@ fn stop_daemon(daemon: &ServiceDaemon) {
 
 fn device_from_service(info: &ResolvedService) -> Option<LanDiscoveredDevice> {
     let port = info.get_port();
+    if port == 0 {
+        return None;
+    }
+    // Derive endpoint strictly from resolved LAN IPv4 addresses; never trust unauthenticated
+    // mDNS TXT `ip` or `url` fields which could redirect users to arbitrary destinations.
     let ip = info
-        .get_property_val_str("ip")
-        .map(str::to_string)
-        .or_else(|| {
-            info.get_addresses_v4()
-                .into_iter()
-                .next()
-                .map(|ip| ip.to_string())
-        })?;
+        .get_addresses_v4()
+        .into_iter()
+        .find(|addr| super::auth::is_lan_ipv4(*addr))?
+        .to_string();
     let id = info
         .get_property_val_str("id")
         .map(str::to_string)
@@ -112,10 +113,7 @@ fn device_from_service(info: &ResolvedService) -> Option<LanDiscoveredDevice> {
         .get_property_val_str("device_name")
         .map(str::to_string)
         .unwrap_or_else(|| info.get_fullname().to_string());
-    let url = info
-        .get_property_val_str("url")
-        .map(str::to_string)
-        .unwrap_or_else(|| format!("http://{ip}:{port}"));
+    let url = format!("http://{ip}:{port}");
     Some(LanDiscoveredDevice {
         id,
         device_name,

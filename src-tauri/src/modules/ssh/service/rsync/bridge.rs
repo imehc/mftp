@@ -227,7 +227,7 @@ fn pump(
         .map_err(|error| bridge_error(error, "reading the helper handshake"))?;
     let handshake = decode_handshake(&payload)
         .map_err(|error| bridge_error(error, "decoding the helper handshake"))?;
-    if handshake.token != task.token {
+    if !crate::core::security::constant_time_eq(handshake.token.as_bytes(), task.token.as_bytes()) {
         return Err(
             AppError::custom(CustomErrorCode::RsyncRemoteCommandRejected)
                 .with_arg("reason", "helper token mismatch"),

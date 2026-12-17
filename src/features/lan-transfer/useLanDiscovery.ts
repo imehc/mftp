@@ -46,6 +46,22 @@ const discovery: QueryResource<LanDiscoveredDevice[]> = createQueryResource(
     mergeDevices(discovery.get() ?? [], await ipc.lanTransferDiscoverDevices()),
 );
 
+function isSafeLanDeviceUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:") return false;
+    // 仅允许合法 IPv4 局域网地址，防止外部伪造域名或非 HTTP 协议。
+    return (
+      /^(\d{1,3}\.){3}\d{1,3}$/.test(parsed.hostname) &&
+      parsed.hostname
+        .split(".")
+        .every((part) => Number(part) >= 0 && Number(part) <= 255)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function useLanDiscovery(active: boolean) {
   const { t } = useLingui();
   const [devices] = useQueryState(discovery, []);
@@ -97,6 +113,7 @@ export function useLanDiscovery(active: boolean) {
   }, [active]);
 
   const openDiscoveredDevice = async (device: LanDiscoveredDevice) => {
+    if (!isSafeLanDeviceUrl(device.url)) return;
     try {
       await openUrl(device.url);
     } catch (error) {

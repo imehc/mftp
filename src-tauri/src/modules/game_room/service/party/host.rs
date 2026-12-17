@@ -283,7 +283,7 @@ fn serve(stream: TcpStream, host: &Host) -> AppResult<()> {
             .get_mut(&member_id)
             .filter(|m| m.public.connection_generation == generation)
             .ok_or_else(protocol::invalid)?;
-        if matches!(ack, Ok(WireMsg::PartyAck { recovery_token }) if recovery_token == member.recovery_token)
+        if matches!(ack, Ok(WireMsg::PartyAck { recovery_token }) if crate::core::security::constant_time_eq(recovery_token.as_bytes(), member.recovery_token.as_bytes()))
         {
             // Ready must precede all membership and gameplay frames on this connection.
             peer.send(&WireMsg::PartyReady).map(|_| {
@@ -377,9 +377,18 @@ fn join_member(
             .members
             .get(&recovery.member_id)
             .ok_or_else(protocol::invalid)?;
+        let token_matches_current = crate::core::security::constant_time_eq(
+            recovery.recovery_token.as_bytes(),
+            member.recovery_token.as_bytes(),
+        );
+        let token_matches_previous = member.previous_token.as_ref().is_some_and(|prev| {
+            crate::core::security::constant_time_eq(
+                recovery.recovery_token.as_bytes(),
+                prev.as_bytes(),
+            )
+        });
         if recovery.room_id != shared.status.room_id
-            || (recovery.recovery_token != member.recovery_token
-                && member.previous_token.as_ref() != Some(&recovery.recovery_token))
+            || (!token_matches_current && !token_matches_previous)
             || device_id != member.device_id
             || member.public.seat == 0
         {
@@ -395,7 +404,10 @@ fn join_member(
                 .ok_or_else(protocol::invalid)?,
         )
     } else {
-        if super::super::wire::normalize_code(code) != shared.status.code {
+        if !crate::core::security::constant_time_opt_eq(
+            super::super::wire::normalize_code(code).as_deref(),
+            shared.status.code.as_deref(),
+        ) {
             return Err(AppError::custom(CustomErrorCode::RoomCodeInvalid));
         }
         let seat = shared

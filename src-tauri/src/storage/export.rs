@@ -25,14 +25,20 @@ const MAX_KDF_SALT_BYTES: usize = 64;
 const MAX_BACKUP_JSON_BYTES: usize = 96_000_000;
 const MAX_BACKUP_PLAIN_BYTES: usize = 48_000_000;
 
-fn derive_key(password: &str, salt: &[u8], m: u32, t: u32, p: u32) -> AppResult<[u8; 32]> {
+fn derive_key(
+    password: &str,
+    salt: &[u8],
+    m: u32,
+    t: u32,
+    p: u32,
+) -> AppResult<zeroize::Zeroizing<[u8; 32]>> {
     let params = Params::new(m, t, p, Some(32)).map_err(|_| {
         AppError::external("crypto:kdf_params", "Invalid key derivation parameters")
     })?;
     let argon = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
-    let mut key = [0u8; 32];
+    let mut key = zeroize::Zeroizing::new([0u8; 32]);
     argon
-        .hash_password_into(password.as_bytes(), salt, &mut key)
+        .hash_password_into(password.as_bytes(), salt, &mut *key)
         .map_err(|_| AppError::external("crypto:kdf_derive", "Key derivation failed"))?;
     Ok(key)
 }
@@ -46,10 +52,10 @@ fn encrypt_envelope(plain: &Value, password: &str) -> AppResult<Value> {
     let mut salt = [0u8; 16];
     salt[..12].copy_from_slice(nonce.as_slice());
     salt[12..].copy_from_slice(&salt_tail.as_slice()[..4]);
-    let key = derive_key(password, &salt, KDF_M_COST, KDF_T_COST, KDF_P_COST)?;
-    let key = Key::from(key);
+    let key_bytes = derive_key(password, &salt, KDF_M_COST, KDF_T_COST, KDF_P_COST)?;
+    let key = Key::from(*key_bytes);
     let cipher = ChaCha20Poly1305::new(&key);
-    let plaintext = serde_json::to_vec(plain).map_err(AppError::from)?;
+    let plaintext = zeroize::Zeroizing::new(serde_json::to_vec(plain).map_err(AppError::from)?);
     let ciphertext = cipher
         .encrypt(&nonce, plaintext.as_slice())
         .map_err(|_| AppError::external("crypto:encrypt", "Encryption failed"))?;
@@ -106,19 +112,21 @@ pub(super) fn decrypt_envelope(doc: &Map<String, Value>, password: &str) -> AppR
     let m_cost = read_bounded("mCost", MAX_KDF_M_COST)?;
     let t_cost = read_bounded("tCost", MAX_KDF_T_COST)?;
     let p_cost = read_bounded("pCost", MAX_KDF_P_COST)?;
-    let key = derive_key(password, &salt, m_cost, t_cost, p_cost)?;
+    let key_bytes = derive_key(password, &salt, m_cost, t_cost, p_cost)?;
     if doc.get("cipher").and_then(Value::as_str) != Some("chacha20poly1305") {
         return Err(AppError::custom(CustomErrorCode::AppDataCipherUnsupported));
     }
     let nonce = b64_field(doc, "nonce")?;
     let data = b64_field(doc, "data")?;
-    let key = Key::from(key);
+    let key = Key::from(*key_bytes);
     let cipher = ChaCha20Poly1305::new(&key);
     let nonce = Nonce::try_from(nonce.as_slice())
         .map_err(|_| AppError::custom(CustomErrorCode::AppDataDecryptFailed))?;
-    let plaintext = cipher
-        .decrypt(&nonce, data.as_slice())
-        .map_err(|_| AppError::custom(CustomErrorCode::AppDataDecryptFailed))?;
+    let plaintext = zeroize::Zeroizing::new(
+        cipher
+            .decrypt(&nonce, data.as_slice())
+            .map_err(|_| AppError::custom(CustomErrorCode::AppDataDecryptFailed))?,
+    );
     if plaintext.len() > MAX_BACKUP_PLAIN_BYTES {
         return Err(AppError::custom(CustomErrorCode::AppDataTooLarge));
     }

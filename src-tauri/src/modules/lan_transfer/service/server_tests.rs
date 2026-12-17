@@ -55,11 +55,14 @@ impl Harness {
         let active_before = *self.context.active_transfers.lock();
         let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
         let mut client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
-        let (server, _) = listener.accept().unwrap();
+        let (mut server, _) = listener.accept().unwrap();
         let mut output = String::new();
         thread::scope(|scope| {
             let _close = CloseOnDrop(client.try_clone().unwrap());
-            scope.spawn(|| handle_connection(server, "127.0.0.1".into(), &self.context));
+            scope.spawn(|| {
+                handle_connection(&mut server, "127.0.0.1".into(), &self.context);
+                let _ = server.shutdown(Shutdown::Write);
+            });
             for (index, part) in parts.iter().enumerate() {
                 client.write_all(part).unwrap();
                 if index + 1 < parts.len() {
@@ -88,7 +91,7 @@ impl Harness {
 fn split_headers_and_body_complete_before_upload_response() {
     let harness = Harness::new();
     let response = harness.exchange(&[
-        b"POST /api/upload?name=file&conflict=resume HTTP/1.1\r\nContent-Len",
+        b"POST /api/upload?name=file&conflict=resume HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Len",
         b"gth: 6\r\nContent-Range: bytes 0-5/6\r\n\r\nab",
         b"cdef",
     ]);
@@ -118,13 +121,13 @@ fn full_cookie_headers_authorize_without_accepting_body_cookie_spoofing() {
         },
     );
     let response = harness.exchange(&[
-        b"POST /api/upload?name=file HTTP/1.1\r\nContent-Length: 1\r\n\r\nx\r\nCookie: mftp_token=test-token\r\n",
+        b"POST /api/upload?name=file HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 1\r\n\r\nx\r\nCookie: mftp_token=test-token\r\n",
     ]);
     assert!(response.starts_with("HTTP/1.1 403"));
     assert!(harness.context.tasks.lock().rows.is_empty());
     assert!(!harness.fixture.root.join("uploads/file").exists());
     let response = harness.exchange(&[
-        b"POST /api/upload?name=file HTTP/1.1\r\nContent-Length: 1\r\nCook",
+        b"POST /api/upload?name=file HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 1\r\nCook",
         b"ie: mftp_token=test-token\r\n\r\nx",
     ]);
     assert!(response.starts_with("HTTP/1.1 200"));
@@ -138,10 +141,10 @@ fn full_cookie_headers_authorize_without_accepting_body_cookie_spoofing() {
 fn ambiguous_framing_and_short_bodies_have_one_error_response() {
     let harness = Harness::new();
     for request in [
-        "POST /api/upload?name=file HTTP/1.1\r\nContent-Length: 1\r\nContent-Length: 2\r\n\r\nx",
-        "POST /api/upload?name=file HTTP/1.1\r\nContent-Length: 1\r\nTransfer-Encoding: chunked\r\n\r\nx",
-        "POST /api/upload?name=file HTTP/1.1\r\nContent-Length: 1\r\nExpect: 100-continue\r\n\r\n",
-        "POST /api/upload?name=file HTTP/1.1\r\nContent-Length: 1\r\n\r\nextra",
+        "POST /api/upload?name=file HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 1\r\nContent-Length: 2\r\n\r\nx",
+        "POST /api/upload?name=file HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 1\r\nTransfer-Encoding: chunked\r\n\r\nx",
+        "POST /api/upload?name=file HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 1\r\nExpect: 100-continue\r\n\r\n",
+        "POST /api/upload?name=file HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 1\r\n\r\nextra",
     ] {
         let response = harness.exchange(&[request.as_bytes()]);
         assert!(response.starts_with("HTTP/1.1 400"));
@@ -149,8 +152,9 @@ fn ambiguous_framing_and_short_bodies_have_one_error_response() {
         assert!(harness.context.tasks.lock().rows.is_empty());
         assert!(!harness.fixture.root.join("uploads/file").exists());
     }
-    let response =
-        harness.exchange(&[b"POST /api/upload?name=file HTTP/1.1\r\nContent-Length: 6\r\n\r\nabc"]);
+    let response = harness.exchange(&[
+        b"POST /api/upload?name=file HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 6\r\n\r\nabc",
+    ]);
     assert!(response.starts_with("HTTP/1.1 400"));
     assert_eq!(response.matches("HTTP/1.1").count(), 1);
     assert_eq!(
@@ -220,12 +224,13 @@ fn cancelling_a_backpressured_download_finishes_its_worker_without_stopping_othe
     });
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let mut client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
-    let (server, _) = listener.accept().unwrap();
+    let (mut server, _) = listener.accept().unwrap();
     let (done, finished) = std::sync::mpsc::channel();
     thread::scope(|scope| {
         let _close = CloseOnDrop(client.try_clone().unwrap());
         scope.spawn(|| {
-            handle_connection(server, "127.0.0.1".into(), &harness.context);
+            handle_connection(&mut server, "127.0.0.1".into(), &harness.context);
+            let _ = server.shutdown(Shutdown::Write);
             done.send(()).unwrap();
         });
         client
@@ -254,7 +259,7 @@ fn cancelling_a_backpressured_download_finishes_its_worker_without_stopping_othe
         // send window to fill, then prove another connection can still complete.
         assert!(finished.recv_timeout(Duration::from_millis(100)).is_err());
         let other = harness
-            .exchange(&[b"POST /api/upload?name=other HTTP/1.1\r\nContent-Length: 1\r\n\r\nx"]);
+            .exchange(&[b"POST /api/upload?name=other HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 1\r\n\r\nx"]);
         assert!(other.starts_with("HTTP/1.1 200"));
         super::super::tasks::cancel_task(&harness.context.tasks, &id);
         let completion = finished.recv_timeout(Duration::from_secs(2));
@@ -296,7 +301,7 @@ fn upload_conflicts_return_409_without_rewriting_the_existing_file() {
     let path = harness.fixture.root.join("uploads/file");
     std::fs::write(&path, b"original").unwrap();
     let response = harness.exchange(&[
-        b"POST /api/upload?name=file&conflict=resume HTTP/1.1\r\nContent-Length: 1\r\n\r\nx",
+        b"POST /api/upload?name=file&conflict=resume HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 1\r\n\r\nx",
     ]);
     assert!(response.starts_with("HTTP/1.1 409"));
     assert!(harness.context.tasks.lock().rows.is_empty());
@@ -305,7 +310,7 @@ fn upload_conflicts_return_409_without_rewriting_the_existing_file() {
     let file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
     fs2::FileExt::try_lock_exclusive(&file).unwrap();
     let response = harness.exchange(&[
-        b"POST /api/upload?name=file&conflict=overwrite HTTP/1.1\r\nContent-Length: 1\r\n\r\nx",
+        b"POST /api/upload?name=file&conflict=overwrite HTTP/1.1\r\nX-Mftp-Request: 1\r\nContent-Length: 1\r\n\r\nx",
     ]);
     assert!(response.starts_with("HTTP/1.1 409"));
     assert!(harness.context.tasks.lock().rows.is_empty());
@@ -477,4 +482,73 @@ fn removing_a_share_cancels_active_downloads_for_that_share_only() {
     assert_eq!(rows["task-a"].status, "canceled");
     assert_eq!(rows["task-b"].status, "running");
     drop((client_a, client_b, fixture));
+}
+
+#[test]
+fn rejects_dns_rebinding_host_and_cross_origin_or_missing_csrf_post() {
+    let harness = Harness::new();
+    // DNS rebinding Host header is rejected on both GET and POST.
+    let bad_host =
+        harness.exchange(&[b"GET /api/shares HTTP/1.1\r\nHost: attacker.example:8080\r\n\r\n"]);
+    assert!(bad_host.starts_with("HTTP/1.1 403"), "{bad_host}");
+
+    // Cross-origin Origin header is rejected even with valid Host.
+    let bad_origin = harness.exchange(&[
+        b"GET /api/shares HTTP/1.1\r\nHost: 127.0.0.1:8080\r\nOrigin: https://evil.example\r\n\r\n",
+    ]);
+    assert!(bad_origin.starts_with("HTTP/1.1 403"), "{bad_origin}");
+
+    // Cross-site Sec-Fetch-Site is rejected on API endpoints.
+    let bad_fetch = harness.exchange(&[
+        b"GET /api/shares HTTP/1.1\r\nHost: 127.0.0.1:8080\r\nSec-Fetch-Site: cross-site\r\n\r\n",
+    ]);
+    assert!(bad_fetch.starts_with("HTTP/1.1 403"), "{bad_fetch}");
+
+    // Mutating POST without custom X-Mftp-Request header is rejected (blocks simple-request CSRF).
+    let no_csrf = harness.exchange(&[
+        b"POST /api/upload?name=csrf.txt HTTP/1.1\r\nHost: 127.0.0.1:8080\r\nContent-Length: 3\r\n\r\nabc",
+    ]);
+    assert!(no_csrf.starts_with("HTTP/1.1 403"), "{no_csrf}");
+    assert!(!harness.fixture.root.join("uploads/csrf.txt").exists());
+}
+
+#[test]
+fn access_decision_binds_peer_ip_consumes_token_once_and_sets_httponly_cookie() {
+    let mut harness = Harness::new();
+    harness.context.security_mode = "confirm".into();
+    let id = super::super::auth::create_or_touch_auth_request(
+        &harness.context.pending_auth,
+        "127.0.0.1",
+        "Browser",
+        "browser",
+    );
+    assert!(super::super::auth::resolve_auth_request(
+        &harness.context.pending_auth,
+        &harness.context.authorized_tokens,
+        &id,
+        true,
+        "readWrite",
+    ));
+
+    // A different LAN IP cannot steal the approved decision.
+    let (other_body, other_token) =
+        super::super::auth::auth_decision_json(&harness.context.pending_auth, &id, "192.168.1.99");
+    assert_eq!(other_body, r#"{"status":"expired"}"#);
+    assert!(other_token.is_none());
+
+    // The requesting peer receives HttpOnly Set-Cookie once.
+    let first = harness.exchange(&[format!(
+        "GET /api/access-decision?id={id} HTTP/1.1\r\nHost: 127.0.0.1:8080\r\n\r\n"
+    )
+    .as_bytes()]);
+    assert!(first.starts_with("HTTP/1.1 200 OK"), "{first}");
+    assert!(first.contains("HttpOnly; SameSite=Lax"), "{first}");
+
+    // Polling again after issuance no longer mints another cookie.
+    let second = harness.exchange(&[format!(
+        "GET /api/access-decision?id={id} HTTP/1.1\r\nHost: 127.0.0.1:8080\r\n\r\n"
+    )
+    .as_bytes()]);
+    assert!(!second.contains("Set-Cookie:"), "{second}");
+    assert!(second.contains(r#""status":"expired""#), "{second}");
 }

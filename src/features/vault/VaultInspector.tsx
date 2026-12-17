@@ -101,6 +101,12 @@ export default function VaultInspector({
 
   function handleOpenUrl() {
     if (!entry?.url) return;
+    try {
+      const parsed = new URL(entry.url);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return;
+    } catch {
+      return;
+    }
     void openUrl(entry.url).catch((error) =>
       toast.error(describeError(error, t)),
     );

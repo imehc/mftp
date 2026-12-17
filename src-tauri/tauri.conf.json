@@ -25,9 +25,9 @@
       "assetProtocol": {
         "enable": true,
         "scope": [
-          "$APPDATA/**",
           "$DOWNLOAD/**",
-          "$HOME/**"
+          "$DESKTOP/**",
+          "$DOCUMENT/**"
         ]
       }
     }

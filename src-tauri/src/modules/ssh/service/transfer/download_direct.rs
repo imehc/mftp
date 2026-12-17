@@ -1,11 +1,13 @@
 use super::super::ports::{emit_progress, emit_scan_progress, EventSink};
 use super::path_utils::{
-    create_local_symlink_overwrite, local_temp_sibling, rename_local_file_overwrite,
+    create_local_symlink_overwrite, ensure_safe_dir_under, ensure_safe_leaf_parent,
+    local_temp_sibling, rename_local_file_overwrite, validate_local_symlink_target,
 };
 use super::transfer_models::DownloadEntryKind;
 use super::transfer_models::TransferProgressContext;
 use super::types::Manager;
 use crate::error::AppResult;
+use std::path::Path;
 use std::time::{Duration, Instant};
 
 impl Manager {
@@ -34,6 +36,7 @@ impl Manager {
                 transfer.check()?;
             }
 
+            let local_root = Path::new(local_dir);
             let total = plan.total_file_bytes;
             let total_for_progress = if total == 0 { Some(1) } else { Some(total) };
             let mut downloaded = 0u64;
@@ -47,7 +50,7 @@ impl Manager {
 
                 match entry.kind {
                     DownloadEntryKind::Directory => {
-                        std::fs::create_dir_all(&entry.local)?;
+                        ensure_safe_dir_under(local_root, &entry.local)?;
                         if last_emit.elapsed() >= Duration::from_millis(120) {
                             emit_progress(
                                 events,
@@ -60,9 +63,7 @@ impl Manager {
                         }
                     }
                     DownloadEntryKind::File { size } => {
-                        if let Some(parent) = entry.local.parent() {
-                            std::fs::create_dir_all(parent)?;
-                        }
+                        ensure_safe_leaf_parent(local_root, &entry.local)?;
                         let temp_local = local_temp_sibling(&entry.local);
                         let _temp_cleanup = self.track_local_temp(temp_local.clone())?;
                         let download_res = self.download_remote_file_to_local(
@@ -101,9 +102,8 @@ impl Manager {
                         }
                     }
                     DownloadEntryKind::Symlink { target } => {
-                        if let Some(parent) = entry.local.parent() {
-                            std::fs::create_dir_all(parent)?;
-                        }
+                        ensure_safe_leaf_parent(local_root, &entry.local)?;
+                        validate_local_symlink_target(local_root, &entry.local, &target)?;
                         create_local_symlink_overwrite(&target, &entry.local)?;
                         if last_emit.elapsed() >= Duration::from_millis(120) {
                             emit_progress(

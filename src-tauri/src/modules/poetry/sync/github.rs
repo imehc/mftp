@@ -351,32 +351,34 @@ fn fetch_blob(
                         return Ok(bytes.to_vec());
                     }
                     Err(error) => {
+                        let safe = error.without_url();
                         if let Some(log) = batch_log.try_lock().as_mut().and_then(|g| g.as_mut()) {
                             log.protocol_event(&json!({
                                 "path": entry.path,
                                 "attempt": attempt + 1,
-                                "error": error.to_string(),
+                                "error": safe.to_string(),
                             }));
                             if attempt == 1 {
-                                log.transport_error(&error);
+                                log.transport_error(&safe);
                             }
                         }
-                        last_error = Some(AppError::from(error).context("download interrupted"));
+                        last_error = Some(AppError::from(safe).context("download interrupted"));
                     }
                 }
             }
             Err(error) => {
+                let safe = error.without_url();
                 if let Some(log) = batch_log.try_lock().as_mut().and_then(|g| g.as_mut()) {
                     log.protocol_event(&json!({
                         "path": entry.path,
                         "attempt": attempt + 1,
-                        "error": error.to_string(),
+                        "error": safe.to_string(),
                     }));
                     if attempt == 1 {
-                        log.transport_error(&error);
+                        log.transport_error(&safe);
                     }
                 }
-                last_error = Some(AppError::from(error).context("download failed"));
+                last_error = Some(AppError::from(safe).context("download failed"));
             }
         }
     }

@@ -104,6 +104,7 @@ pub(super) async fn download(
         || input.size > MAX_APK_BYTES
         || input.version_code == 0
         || input.sha256.len() != 64
+        || !input.sha256.chars().all(|ch| ch.is_ascii_hexdigit())
     {
         return Err(AppError::external(
             "updater:download_failed",

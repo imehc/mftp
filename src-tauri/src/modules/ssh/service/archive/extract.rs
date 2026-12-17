@@ -1,7 +1,7 @@
 use super::errors::stale_app_error;
 use super::path_utils::{extract_cmd, join_remote, shell_quote, uuid_v4};
 use super::types::Manager;
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult, CustomErrorCode};
 
 impl Manager {
     /// Extract a remote archive into `remote_parent`.
@@ -36,7 +36,13 @@ impl Manager {
                     Err(error) => Err(error),
                 };
             }
-            Some(n) => n,
+            Some(n) => {
+                if n.is_empty() || n == "." || n == ".." || n.contains('/') || n.contains('\0') {
+                    return Err(AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+                        .with_arg("path", n));
+                }
+                n
+            }
         };
 
         let staging = join_remote(remote_parent, &format!(".mftp-x-{}", uuid_v4()));
@@ -58,7 +64,7 @@ impl Manager {
 
         // Inspect the staging dir's top-level entries.
         let (_, listing, _) =
-            self.exec(session_id, &format!("ls -1A {}", shell_quote(&staging)))?;
+            self.exec(session_id, &format!("ls -1A -- {}", shell_quote(&staging)))?;
         let entries: Vec<&str> = listing.lines().filter(|l| !l.is_empty()).collect();
         let target = join_remote(remote_parent, out_name);
 
@@ -67,14 +73,14 @@ impl Manager {
             let only = join_remote(&staging, entries[0]);
             self.exec_checked(
                 session_id,
-                &format!("mv {} {}", shell_quote(&only), shell_quote(&target)),
+                &format!("mv -- {} {}", shell_quote(&only), shell_quote(&target)),
             )
             .map(|_| ())
         } else {
             // Multiple/zero entries: wrap the staging dir itself as the target.
             self.exec_checked(
                 session_id,
-                &format!("mv {} {}", shell_quote(&staging), shell_quote(&target)),
+                &format!("mv -- {} {}", shell_quote(&staging), shell_quote(&target)),
             )
             .map(|_| ())
         };

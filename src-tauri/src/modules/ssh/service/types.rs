@@ -41,6 +41,28 @@ pub enum AuthMethod {
     },
 }
 
+impl Drop for AuthMethod {
+    fn drop(&mut self) {
+        use zeroize::Zeroize;
+        match self {
+            Self::Password(password) => {
+                if let Some(secret) = password {
+                    secret.zeroize();
+                }
+            }
+            Self::Key {
+                private_key,
+                passphrase,
+            } => {
+                private_key.zeroize();
+                if let Some(secret) = passphrase {
+                    secret.zeroize();
+                }
+            }
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct AuthMaterial {
     pub host: String,

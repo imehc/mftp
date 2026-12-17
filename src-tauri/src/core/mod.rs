@@ -8,3 +8,4 @@ pub(crate) mod logging;
 pub(crate) mod mdns_browser;
 pub(crate) mod net;
 pub(crate) mod operations;
+pub(crate) mod security;

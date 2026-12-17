@@ -231,7 +231,10 @@ fn handle_incoming(stream: TcpStream, ctx: &HostCtx) {
         reject("game-mismatch");
         return;
     }
-    if normalize_code(code) != ctx.code {
+    if !crate::core::security::constant_time_opt_eq(
+        normalize_code(code).as_deref(),
+        ctx.code.as_deref(),
+    ) {
         reject("bad-code");
         return;
     }

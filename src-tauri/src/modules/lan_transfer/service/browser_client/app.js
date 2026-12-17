@@ -354,7 +354,10 @@ async function refreshStatus() {
 
 async function requestAccess() {
   if (!pendingAccessId) {
-    const res = await fetch('/api/request-access?type=browser', { method: 'POST' });
+    const res = await fetch('/api/request-access?type=browser', {
+      method: 'POST',
+      headers: { 'X-Mftp-Request': '1' },
+    });
     if (!res.ok) { setStatus('访问申请发送失败', 'error'); return; }
     const data = await res.json();
     pendingAccessId = data.id || '';
@@ -399,7 +402,10 @@ async function authorize(overrideCode, isAuto = false) {
     const codeInput = document.getElementById('code');
     const code = typeof overrideCode === 'string' ? overrideCode.trim() : (codeInput?.value || '').trim();
     if (!code) { setStatus('请输入确认码', 'warning'); return; }
-    const res = await fetch('/api/authorize?code=' + encodeURIComponent(code), { method: 'POST' });
+    const res = await fetch('/api/authorize?code=' + encodeURIComponent(code), {
+      method: 'POST',
+      headers: { 'X-Mftp-Request': '1' },
+    });
     if (res.status === 429) { setStatus('错误次数过多，请稍后再试', 'error'); return; }
     if (!res.ok) {
       setStatus(isAuto ? '链接中的确认码已失效，请重新输入' : '确认码错误，请核对后重试', 'error');
@@ -616,6 +622,7 @@ function xhrUpload(url, body, headers, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', url);
+    xhr.setRequestHeader('X-Mftp-Request', '1');
     for (const [key, value] of Object.entries(headers)) xhr.setRequestHeader(key, value);
     xhr.upload.onprogress = event => onProgress(event.loaded || 0);
     xhr.onload = () => {

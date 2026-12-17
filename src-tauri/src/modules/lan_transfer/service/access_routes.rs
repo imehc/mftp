@@ -142,7 +142,8 @@ pub(super) fn handle(
                     "authorized",
                 );
                 record_access(&context.db_path, peer_ip, "authorize", "success", None);
-                let header = format!("Set-Cookie: mftp_token={token}; Path=/; SameSite=Lax\r\n");
+                let header =
+                    format!("Set-Cookie: mftp_token={token}; Path=/; HttpOnly; SameSite=Lax\r\n");
                 let _ = write_response_with_headers(
                     stream,
                     "200 OK",
@@ -230,7 +231,7 @@ pub(super) fn handle(
             );
             return true;
         };
-        let (body, token) = auth_decision_json(&context.pending_auth, &id);
+        let (body, token) = auth_decision_json(&context.pending_auth, &id, peer_ip);
         if let Some((token, permission)) = token {
             let recorder = super::diagnostics::begin_request(
                 &context.diagnostics,
@@ -255,7 +256,8 @@ pub(super) fn handle(
                     "success",
                     Some("confirm"),
                 );
-                let header = format!("Set-Cookie: mftp_token={token}; Path=/; SameSite=Lax\r\n");
+                let header =
+                    format!("Set-Cookie: mftp_token={token}; Path=/; HttpOnly; SameSite=Lax\r\n");
                 let _ = write_response_with_headers(
                     stream,
                     "200 OK",

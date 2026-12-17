@@ -26,7 +26,7 @@ pub(super) fn remote_file_size(result: Result<FileStat, ssh2::Error>) -> AppResu
 impl Manager {
     pub(super) fn sftp_birth_time(&self, session_id: &str, path: &str) -> Option<u64> {
         let path = shell_quote(path);
-        let cmd = format!("(stat -c %W -- {path} 2>/dev/null || stat -f %B {path} 2>/dev/null)");
+        let cmd = format!("(stat -c %W -- {path} 2>/dev/null || stat -f %B -- {path} 2>/dev/null)");
         // Best-effort metadata: reuse the cached session; stderr is discarded remotely.
         let Ok((0, stdout)) = self.exec_cached(session_id, &cmd, BIRTH_TIME_TIMEOUT_MS) else {
             return None;
@@ -200,12 +200,24 @@ impl Manager {
             });
             // READDIR attributes are lstat-like (OpenSSH), so reuse them instead
             // of one extra round trip per child.
+            let mut seen_names = std::collections::HashSet::new();
             for (path, child) in self.sftp_readdir_checked(session_id, remote)? {
                 let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
                     continue;
                 };
-                if name.is_empty() || name == "." || name == ".." {
+                if name.is_empty()
+                    || name == "."
+                    || name == ".."
+                    || name.contains('/')
+                    || name.contains('\\')
+                {
                     continue;
+                }
+                // Reject duplicate child names returned by a hostile SFTP server
+                // (for example a symlink followed by a directory of the same name).
+                if !seen_names.insert(name.to_string()) {
+                    return Err(AppError::custom(CustomErrorCode::SftpArchiveUnsafePath)
+                        .with_arg("path", join_remote(remote, name)));
                 }
                 let child_remote = join_remote(remote, name);
                 if child.perm.is_some() {

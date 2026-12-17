@@ -66,7 +66,10 @@ pub(super) fn authorize(
         record_auth_failure(auth_attempts, peer_ip);
         return AuthorizeOutcome::Denied;
     };
-    if Some(code.as_str()) != confirmation_code {
+    let matched = confirmation_code.is_some_and(|expected| {
+        crate::core::security::constant_time_eq(code.as_bytes(), expected.as_bytes())
+    });
+    if !matched {
         record_auth_failure(auth_attempts, peer_ip);
         return if is_banned(auth_attempts, peer_ip) {
             AuthorizeOutcome::Banned
@@ -428,19 +431,30 @@ pub(super) fn resolve_auth_request(
 pub(super) fn auth_decision_json(
     pending: &Arc<Mutex<HashMap<String, PendingAuthRequest>>>,
     id: &str,
+    peer_ip: &str,
 ) -> (String, Option<(String, String)>) {
     prune_auth_requests(pending);
-    let pending = pending.lock();
+    let mut pending = pending.lock();
     let Some(request) = pending.get(id) else {
         return (r#"{"status":"expired"}"#.to_string(), None);
     };
+    // Bind approval polling to the requesting peer IP so another host cannot steal the cookie.
+    if request.ip != peer_ip {
+        return (r#"{"status":"expired"}"#.to_string(), None);
+    }
     match &request.status {
         PendingAuthStatus::Pending => (r#"{"status":"pending"}"#.to_string(), None),
         PendingAuthStatus::Rejected => (r#"{"status":"rejected"}"#.to_string(), None),
-        PendingAuthStatus::Approved { token, permission } => (
-            format!(r#"{{"status":"approved","permission":"{permission}"}}"#),
-            Some((token.clone(), permission.clone())),
-        ),
+        PendingAuthStatus::Approved { token, permission } => {
+            let token = token.clone();
+            let permission = permission.clone();
+            // Consume the approved decision once so the session cookie cannot be minted repeatedly.
+            pending.remove(id);
+            (
+                format!(r#"{{"status":"approved","permission":"{permission}"}}"#),
+                Some((token, permission)),
+            )
+        }
     }
 }
 

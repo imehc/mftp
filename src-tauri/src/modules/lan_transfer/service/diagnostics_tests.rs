@@ -117,7 +117,7 @@ fn authorize_logs_http_and_redacts_code_and_cookie() {
     let response = send_http(
         &context,
         "192.168.1.20",
-        b"POST /api/authorize?code=849201 HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n",
+        b"POST /api/authorize?code=849201 HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Mftp-Request: 1\r\n\r\n",
     );
     assert!(response.starts_with("HTTP/1.1 200 OK"));
     let token = response
