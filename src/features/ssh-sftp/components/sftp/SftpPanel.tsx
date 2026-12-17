@@ -347,7 +347,7 @@ export default function SftpPanel({ session }: Props) {
           <div
             key={cwd ?? "sftp-root"}
             className={cn(
-              "sftp-list-content transition-opacity duration-150 ease-out",
+              "sftp-list-content transition-opacity duration-150 ease-out motion-reduce:transition-none",
               loading && !busy && "opacity-65",
             )}
             style={listColumnStyle}

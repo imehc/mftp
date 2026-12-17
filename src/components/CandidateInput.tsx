@@ -130,7 +130,7 @@ export default function CandidateInput({
       </PopoverAnchor>
       <PopoverContent
         align="start"
-        className="ui-density-adaptive w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] gap-0 overflow-hidden p-0 md:p-1"
+        className="w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] gap-0 overflow-hidden p-0 md:p-1"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => event.preventDefault()}
         onInteractOutside={(event) => {

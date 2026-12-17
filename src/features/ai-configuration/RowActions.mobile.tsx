@@ -37,10 +37,7 @@ export default function RowActionsMobile(props: RowActionsProps) {
             <Ellipsis />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className="ui-density-adaptive w-max min-w-0"
-        >
+        <DropdownMenuContent align="end" className="w-max min-w-0">
           <DropdownMenuGroup>
             <DropdownMenuItem onSelect={props.onEdit}>
               <Pencil />

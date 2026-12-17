@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
+import { InlineErrorBanner } from "~/components/workbench";
 import type {
   RsyncIntegration,
   UseRsyncIntegrationOptions,
@@ -29,31 +30,26 @@ export function useRsyncIntegration(
     },
     notice:
       active && !dismissed ? (
-        <div
-          role="alert"
-          className="border-warning/30 bg-warning/8 text-foreground flex shrink-0 items-center gap-2 border-b px-3 py-1.5 text-xs"
+        <InlineErrorBanner
+          tone="warning"
+          className="text-foreground shrink-0 items-center rounded-none border-x-0 border-t-0 px-3"
+          action={
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={t`关闭`}
+              title={t`关闭`}
+              onClick={() => setDismissed(true)}
+            >
+              <X />
+            </Button>
+          }
         >
-          <TriangleAlert
-            aria-hidden
-            className="text-warning size-3.5 shrink-0"
-          />
-          <span className="min-w-0 flex-1 wrap-break-word">
-            <strong className="font-medium">
-              <Trans>rsync 当前平台不可用</Trans>
-            </strong>
-            <span className="text-muted-foreground ml-2">{message}</span>
-          </span>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            aria-label={t`关闭`}
-            title={t`关闭`}
-            className="shrink-0"
-            onClick={() => setDismissed(true)}
-          >
-            <X />
-          </Button>
-        </div>
+          <strong className="font-medium">
+            <Trans>rsync 当前平台不可用</Trans>
+          </strong>
+          <span className="text-muted-foreground ml-2">{message}</span>
+        </InlineErrorBanner>
       ) : null,
     warningTrigger:
       active && dismissed ? (

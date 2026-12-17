@@ -9,8 +9,10 @@ interface Props {
   description?: ReactNode;
   leading?: ReactNode;
   showHome?: boolean;
+  showActivity?: boolean;
   actions?: ReactNode;
   headerActionsClassName?: string;
+  subHeader?: ReactNode;
   children: ReactNode;
   width?: "standard" | "full";
   scroll?: "page" | "content";
@@ -27,8 +29,10 @@ export default function AppPageLayout({
   description,
   leading,
   showHome,
+  showActivity,
   actions,
   headerActionsClassName,
+  subHeader,
   children,
   width = "standard",
   scroll = "page",
@@ -51,9 +55,11 @@ export default function AppPageLayout({
         description={description}
         leading={leading}
         showHome={showHome}
+        showActivity={showActivity}
         trailing={actions}
         trailingClassName={headerActionsClassName}
       />
+      {subHeader}
       <AppPageContent
         width={width}
         scroll={scroll}

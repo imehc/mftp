@@ -173,7 +173,7 @@ function DesktopSessionTabs({
                   variant="ghost"
                   size="icon-xs"
                   data-active={session.id === activeId || undefined}
-                  className="pointer-events-none mr-1 size-5 shrink-0 rounded-md opacity-0 group-hover/session:pointer-events-auto group-hover/session:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 data-active:pointer-events-auto data-active:opacity-100 motion-safe:transition-opacity"
+                  className="pointer-events-none mr-1 size-5 shrink-0 rounded-md opacity-0 group-hover/session:pointer-events-auto group-hover/session:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 data-active:pointer-events-auto data-active:opacity-100 motion-safe:transition-opacity pointer-coarse:pointer-events-auto pointer-coarse:opacity-100"
                   aria-label={t`关闭连接`}
                   tabIndex={session.id === activeId ? 0 : -1}
                   disabled={closingId !== null}
@@ -186,7 +186,7 @@ function DesktopSessionTabs({
                 </Button>
               </div>
             </ContextMenuTrigger>
-            <ContextMenuContent className="ui-density-adaptive min-w-36">
+            <ContextMenuContent className="min-w-36">
               <ContextMenuItem onSelect={onHosts}>
                 <PanelLeft />
                 {t`打开主机列表`}

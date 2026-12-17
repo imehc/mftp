@@ -224,7 +224,7 @@ export default function PoemDetail({
         setPreferredView(nextView);
         onViewChange?.(nextView);
       }}
-      className="ui-density-adaptive flex h-full min-h-0 flex-col gap-0"
+      className="flex h-full min-h-0 flex-col gap-0"
     >
       {narrow ? (
         <ReadingControlsMobile

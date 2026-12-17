@@ -6,12 +6,11 @@ import {
   Info,
   Lock,
   MessagesSquare,
-  TriangleAlert,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { AgentSessionSummary } from "~/bindings";
+import { CopyButton, useCopyFeedback } from "~/components/CopyButton";
 import { Button } from "~/components/ui/button";
 import {
   Popover,
@@ -20,7 +19,6 @@ import {
 } from "~/components/ui/popover";
 import { Spinner } from "~/components/ui/spinner";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
-import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import { customErrorMessages } from "~/lib/errors/messages";
 
@@ -30,44 +28,18 @@ import { useSessionDetail } from "./use-session-detail";
 
 function CopyableMetaRow({ label, value }: { label: string; value: string }) {
   const { t } = useLingui();
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  async function copy() {
-    try {
-      await copyPlainText(value);
-      setCopied(true);
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
-    } catch (error) {
-      toast.error(describeError(error, t));
-    }
-  }
 
   return (
     <div className="flex flex-col gap-0.5 py-1.5 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-2">
         <span className="text-muted-foreground text-[11px]">{label}</span>
-        <Button
+        <CopyButton
           variant="ghost"
           size="icon-xs"
-          aria-label={t`复制`}
-          title={t`复制`}
-          className="size-5 shrink-0"
-          onClick={() => void copy()}
-        >
-          {copied ? (
-            <Check className="text-success size-3" />
-          ) : (
-            <Copy className="size-3" />
-          )}
-        </Button>
+          value={value}
+          className="size-5 shrink-0 [&_svg]:size-3"
+          onError={(error) => toast.error(describeError(error, t))}
+        />
       </div>
       <p className="text-foreground font-mono text-[11px] [overflow-wrap:anywhere]">
         {value}
@@ -97,26 +69,9 @@ export function SessionDetail({
 }) {
   const { t } = useLingui();
   const c = useSessionDetail(session, generation);
-  const [copiedId, setCopiedId] = useState(false);
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  async function copySessionId() {
-    if (!session.sessionId) return;
-    try {
-      await copyPlainText(session.sessionId);
-      setCopiedId(true);
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setCopiedId(false), 1500);
-    } catch (error) {
-      toast.error(describeError(error, t));
-    }
-  }
+  const { copied: copiedId, copy: copyId } = useCopyFeedback({
+    onError: (error) => toast.error(describeError(error, t)),
+  });
 
   const partial = c.result?.complete === false && !partialNotified;
   const encrypted = session.contentAvailability === "encrypted";
@@ -166,7 +121,7 @@ export function SessionDetail({
             </PopoverTrigger>
             <PopoverContent
               align="end"
-              className="ui-density-adaptive max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-3"
+              className="max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-3"
             >
               <div className="divide-border/70 flex flex-col divide-y text-xs">
                 <div className="flex items-center gap-2 pb-2">
@@ -221,7 +176,7 @@ export function SessionDetail({
           {session.sessionId ? (
             <button
               type="button"
-              onClick={() => void copySessionId()}
+              onClick={() => void copyId(session.sessionId ?? "")}
               title={t`复制 session ID`}
               aria-label={t`复制 session ID`}
               className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex max-w-44 min-w-0 cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors"
@@ -261,18 +216,12 @@ export function SessionDetail({
           </InlineErrorBanner>
         </div>
       ) : partial ? (
-        <div
-          role="alert"
-          className="border-warning/30 bg-warning/8 flex shrink-0 items-center gap-2 border-b px-3.5 py-2 text-xs"
+        <InlineErrorBanner
+          tone="warning"
+          className="text-foreground/90 shrink-0 rounded-none border-x-0 border-t-0 px-3.5 py-2"
         >
-          <TriangleAlert
-            aria-hidden
-            className="text-warning size-3.5 shrink-0"
-          />
-          <span className="text-foreground/90">
-            {t(customErrorMessages["agent_sessions:partial"])}
-          </span>
-        </div>
+          {t(customErrorMessages["agent_sessions:partial"])}
+        </InlineErrorBanner>
       ) : null}
 
       {c.busy ? (

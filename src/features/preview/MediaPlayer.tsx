@@ -12,6 +12,7 @@ import { useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Slider } from "~/components/ui/slider";
+import { InlineErrorBanner } from "~/components/workbench";
 import { controlMusic } from "~/features/music/session";
 import { describeError } from "~/lib/errors";
 
@@ -224,14 +225,12 @@ export default function MediaPlayer({
           ) : null}
         </div>
         {fullscreenError ? (
-          <p role="alert" className="text-destructive text-xs">
-            {fullscreenError}
-          </p>
+          <InlineErrorBanner>{fullscreenError}</InlineErrorBanner>
         ) : null}
         {playError ? (
-          <p role="alert" className="text-destructive text-xs">
+          <InlineErrorBanner>
             <Trans>无法播放，请重试或使用系统应用打开</Trans>
-          </p>
+          </InlineErrorBanner>
         ) : null}
       </div>
     </div>

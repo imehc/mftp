@@ -409,7 +409,7 @@ export default function TrackList({
 
                     {!selecting ? (
                       desktop ? (
-                        <div className="bg-background/95 ring-border/70 pointer-events-none absolute top-1/2 right-3 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-md px-0.5 py-0.5 opacity-0 shadow-xs ring-1 backdrop-blur-xs transition-opacity group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 group-has-data-[state=open]/row:pointer-events-auto group-has-data-[state=open]/row:opacity-100 motion-reduce:transition-none">
+                        <div className="bg-background/95 ring-border/70 pointer-events-none absolute top-1/2 right-3 z-10 flex -translate-y-1/2 items-center gap-0.5 rounded-md px-0.5 py-0.5 opacity-0 shadow-xs ring-1 backdrop-blur-xs transition-opacity group-focus-within/row:pointer-events-auto group-focus-within/row:opacity-100 group-hover/row:pointer-events-auto group-hover/row:opacity-100 group-has-data-[state=open]/row:pointer-events-auto group-has-data-[state=open]/row:opacity-100 motion-reduce:transition-none pointer-coarse:pointer-events-auto pointer-coarse:static pointer-coarse:translate-y-0 pointer-coarse:bg-transparent pointer-coarse:opacity-100 pointer-coarse:shadow-none pointer-coarse:ring-0">
                           <FavoriteButton track={track} size="icon-sm" />
                           <TrackActions
                             track={track}

@@ -34,7 +34,7 @@ export function SessionViewControls({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="ui-density-adaptive app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-fit max-w-[calc(100vw-2rem)] gap-1 overflow-y-auto p-2"
+        className="app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-fit max-w-[calc(100vw-2rem)] gap-1 overflow-y-auto p-2"
       >
         <div className="flex flex-col gap-1">
           <label className="hover:bg-accent flex cursor-pointer items-center justify-between gap-4 rounded-md px-2 py-2 text-sm whitespace-nowrap">

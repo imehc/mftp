@@ -25,10 +25,7 @@ export default function AiWorkspaceMenu() {
           <Ellipsis />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="ui-density-adaptive max-w-[calc(100vw-2rem)]"
-      >
+      <DropdownMenuContent align="end" className="max-w-[calc(100vw-2rem)]">
         <AiModelMenu />
         <DropdownMenuItem
           disabled={busy || loading}

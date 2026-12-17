@@ -420,7 +420,10 @@ export default function PoetryTranslationSection({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t`取消`}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void generate()}>
+            <AlertDialogAction
+              variant={replacesManualTranslation ? "destructive" : "default"}
+              onClick={() => void generate()}
+            >
               <Trans>重新生成</Trans>
             </AlertDialogAction>
           </AlertDialogFooter>

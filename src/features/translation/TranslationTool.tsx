@@ -272,13 +272,14 @@ export default function TranslationTool({
 
           <textarea
             id="translation-input"
+            data-slot="textarea"
             value={input}
             onChange={(event) => handleInputChange(event.target.value)}
             onPaste={handlePaste}
             onKeyDown={handleKeyDown}
             placeholder={t`输入要翻译的文本`}
             aria-label={t`翻译输入`}
-            className="placeholder:text-muted-foreground/55 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 text-[15px] leading-relaxed outline-none md:p-4"
+            className="placeholder:text-muted-foreground/55 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-3.5 text-base leading-relaxed outline-none md:p-4 md:text-[15px]"
           />
 
           <div className="border-border/60 flex h-11 shrink-0 items-center justify-between gap-2 border-t px-3 md:px-4">
@@ -402,6 +403,7 @@ export default function TranslationTool({
             ) : (
               <textarea
                 id="translation-output"
+                data-slot="textarea"
                 value={output}
                 readOnly
                 placeholder={t`译文将显示在这里`}

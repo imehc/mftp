@@ -187,7 +187,7 @@ export default function McpServiceBar({
                 setDraft({ base: snapshot.port, value: event.target.value });
             }}
             aria-label={t`监听端口，范围 1024 至 65535`}
-            className="h-8 w-24 font-mono text-xs tabular-nums"
+            className="h-8 w-24 font-mono text-base tabular-nums md:text-xs"
           />
           {changed ? (
             <Button type="submit" variant="soft" disabled={disabled || !valid}>

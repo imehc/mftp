@@ -101,7 +101,7 @@ export function FormatterActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
-          className="ui-density-adaptive min-w-40"
+          className="min-w-40"
           onCloseAutoFocus={(event) => {
             if (!searchOnClose.current) return;
             event.preventDefault();

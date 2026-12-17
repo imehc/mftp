@@ -1,10 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { Check, Copy, LoaderCircle } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "~/components/ui/button";
+import { CopyButton } from "~/components/CopyButton";
 import {
   Sheet,
   SheetContent,
@@ -22,7 +21,6 @@ import {
   parentPath,
   parseFileMode,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
-import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 
 interface FileInfoDialogProps {
@@ -195,25 +193,6 @@ function InfoItem({
   copyable?: boolean;
 }) {
   const { t } = useLingui();
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  async function handleCopy() {
-    try {
-      await copyPlainText(value);
-      setCopied(true);
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
-    } catch (error) {
-      toast.error(describeError(error, t));
-    }
-  }
 
   return (
     <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-start gap-x-3 py-2 first:pt-0.5 last:pb-0.5">
@@ -229,20 +208,13 @@ function InfoItem({
           {value}
         </span>
         {copyable ? (
-          <Button
+          <CopyButton
             variant="ghost"
             size="icon-xs"
-            aria-label={t`复制`}
-            title={t`复制`}
-            className="size-5 shrink-0"
-            onClick={() => void handleCopy()}
-          >
-            {copied ? (
-              <Check className="text-success size-3" />
-            ) : (
-              <Copy className="size-3" />
-            )}
-          </Button>
+            value={value}
+            className="size-5 shrink-0 [&_svg]:size-3"
+            onError={(error) => toast.error(describeError(error, t))}
+          />
         ) : null}
       </dd>
     </div>

@@ -61,7 +61,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
             comment: "本机会话全文检索输入框",
           })}
           placeholder={t`搜索对话、项目或 session ID`}
-          className="h-8 pl-8 text-xs"
+          className="h-8 pl-8 text-base md:text-xs"
         />
       </div>
 
@@ -84,7 +84,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
         </PopoverTrigger>
         <PopoverContent
           align="end"
-          className="ui-density-adaptive app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-3"
+          className="app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-3"
         >
           <FieldGroup density="compact">
             <Field>
@@ -108,7 +108,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
                 >
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="ui-density-adaptive">
+                <SelectContent>
                   <SelectGroup>
                     <SelectItem value="all">
                       <Trans comment="会话来源分类，显示本机已发现的全部 agent 记录">
@@ -207,7 +207,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
                   >
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="ui-density-adaptive">
+                  <SelectContent>
                     <SelectGroup>
                       <SelectItem value="all">
                         <Trans>全部日期</Trans>
@@ -244,7 +244,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
                   <SelectTrigger id="session-size-filter" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="ui-density-adaptive">
+                  <SelectContent>
                     <SelectGroup>
                       <SelectItem value="0">
                         <Trans>不限大小</Trans>

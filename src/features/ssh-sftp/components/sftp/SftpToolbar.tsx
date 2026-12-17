@@ -168,7 +168,7 @@ export default function SftpToolbar({
             <ChevronDown className="text-muted-foreground size-3.5 shrink-0" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="ui-density-adaptive w-48">
+        <DropdownMenuContent align="start" className="w-48">
           <DropdownMenuItem onSelect={onHome} disabled={loading}>
             <Home />
             {t`主目录`}
@@ -198,6 +198,7 @@ export default function SftpToolbar({
       <div className="border-border/80 bg-muted/35 focus-within:border-primary/60 focus-within:bg-background hidden h-8 min-w-0 flex-1 items-center gap-1 rounded-lg border px-2 transition-colors md:flex">
         {editingPath ? (
           <input
+            data-slot="input"
             autoFocus
             value={draftPath}
             aria-label={t`输入远端路径`}
@@ -215,7 +216,7 @@ export default function SftpToolbar({
                 setEditingPath(false);
               }
             }}
-            className="min-w-0 flex-1 bg-transparent font-mono text-xs outline-none"
+            className="min-w-0 flex-1 bg-transparent font-mono text-base outline-none md:text-xs"
           />
         ) : cwd ? (
           <>
@@ -301,7 +302,7 @@ export default function SftpToolbar({
               <Upload />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="ui-density-adaptive">
+          <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={onUpload}>
               <File />
               <Trans>上传文件</Trans>

@@ -160,7 +160,7 @@ export default function LibraryWelcomePane({
                       </span>
                       <ChevronRight
                         aria-hidden
-                        className="text-muted-foreground/50 group-hover:text-foreground size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
+                        className="text-muted-foreground/50 group-hover:text-foreground size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none motion-reduce:transition-none"
                       />
                     </div>
                     <span className="text-muted-foreground truncate text-xs tabular-nums">

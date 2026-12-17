@@ -110,7 +110,7 @@ export default function LanTrustedDevices({
                     onChange={(event) => field.handleChange(event.target.value)}
                     aria-label={t`IP 地址`}
                     placeholder="192.168.1.10"
-                    className="font-mono text-xs"
+                    className="font-mono text-base md:text-xs"
                     aria-invalid={!!error}
                     aria-describedby={
                       error ? "lan-trusted-ip-error" : undefined

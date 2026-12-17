@@ -106,7 +106,7 @@ export default function TodoSchedulePicker({
         />
       }
       controls={
-        <div className="ui-density-adaptive flex w-full flex-col gap-3">
+        <div className="flex w-full flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="todo-schedule-all-day" className="min-h-11 flex-1">
               {dateOnlyLabel}

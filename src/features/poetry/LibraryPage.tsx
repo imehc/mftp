@@ -412,7 +412,7 @@ export default function LibraryPage({
   const detailPane = (
     <div
       key={detail?.uid ?? (search.poem ? "loading" : "welcome")}
-      className="bg-background animate-in fade-in h-full duration-150"
+      className="bg-background motion-safe:animate-in fade-in h-full duration-150 motion-reduce:animate-none"
     >
       {detailError ? (
         <PoetryReadError error={detailError} onRetry={retryDetail} />

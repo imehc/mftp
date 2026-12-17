@@ -207,6 +207,7 @@ export default function CryptoTool() {
 
           <textarea
             id="crypto-input"
+            data-slot="textarea"
             value={crypto.input}
             onChange={(event) => crypto.setInput(event.target.value)}
             placeholder={inputPlaceholder}
@@ -309,6 +310,7 @@ export default function CryptoTool() {
           ) : (
             <textarea
               id="crypto-output"
+              data-slot="textarea"
               value={crypto.output}
               readOnly
               placeholder={t`转换结果将实时显示在这里`}

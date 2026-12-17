@@ -143,7 +143,7 @@ export default function Sidebar({
   }
 
   return (
-    <aside className="ui-density-adaptive bg-canvas/55 flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
+    <aside className="bg-canvas/55 flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       {overlay ? (
         <div className="border-border/70 flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3">
           <span className="flex items-center gap-2 text-sm font-semibold">

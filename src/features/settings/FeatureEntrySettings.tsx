@@ -36,6 +36,7 @@ import {
   useMusicSession,
 } from "~/features/music/session";
 import { describeError } from "~/lib/errors";
+import { prefersReducedMotion } from "~/lib/motion";
 import { useSettingsStore } from "~/store/settings";
 
 import SettingsControl from "./SettingsControl";
@@ -69,7 +70,7 @@ function SortableEntryRow({
       ref={setNodeRef}
       style={{
         transform: CSS.Translate.toString(transform),
-        transition,
+        transition: prefersReducedMotion() ? undefined : transition,
         zIndex: isDragging ? 1 : undefined,
       }}
       className={cn(

@@ -2,14 +2,13 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { Check, Copy, QrCode, Shield } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
-import { CopyButton } from "~/components/CopyButton";
+import { CopyButton, useCopyFeedback } from "~/components/CopyButton";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import { DialogLayoutHeader } from "~/components/ui/dialog-layout";
-import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import type { LanTransferSettings, LanTransferStatus } from "~/types";
 
@@ -30,8 +29,9 @@ export default function LanServiceCard({
   const running = !!status?.running;
   const onlineConnections = running ? (status?.onlineConnections ?? 0) : 0;
   const [qrOpen, setQrOpen] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
-  const timerRef = useRef<number | null>(null);
+  const { copied: copiedCode, copy: copyCodeValue } = useCopyFeedback({
+    onError: (error) => toast.error(describeError(error, t)),
+  });
   const hasCodeMode =
     running && settings.securityMode === "code" && !!status?.confirmationCode;
   // 确认码模式下通过 URL fragment 附带确认码；主题与日夜间模式已由后端实时推送，不污染访问地址。
@@ -40,24 +40,6 @@ export default function LanServiceCard({
       ? `${status.url}#code=${encodeURIComponent(status.confirmationCode)}`
       : status.url
     : "";
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  async function copyCode() {
-    if (!status?.confirmationCode) return;
-    try {
-      await copyPlainText(status.confirmationCode);
-      setCopiedCode(true);
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setCopiedCode(false), 1500);
-    } catch (error) {
-      toast.error(describeError(error, t));
-    }
-  }
 
   return (
     <section className="border-border/80 bg-canvas/55 flex shrink-0 flex-wrap items-center justify-between gap-x-5 gap-y-2.5 border-b px-3 py-2.5 md:px-4">
@@ -112,7 +94,7 @@ export default function LanServiceCard({
           {status.confirmationCode ? (
             <button
               type="button"
-              onClick={() => void copyCode()}
+              onClick={() => void copyCodeValue(status.confirmationCode ?? "")}
               title={t`点击复制确认码`}
               aria-label={t`复制确认码`}
               className="border-border/80 bg-background hover:bg-accent/70 focus-visible:ring-ring/50 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs transition-colors outline-none focus-visible:ring-2"
