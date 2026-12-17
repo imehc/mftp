@@ -12,7 +12,7 @@ use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
 use chacha20poly1305::aead::{Aead, Generate, KeyInit, Payload};
 use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
-use parking_lot::Mutex;
+use parking_lot::{Condvar, Mutex};
 use zeroize::Zeroizing;
 
 use crate::error::{AppError, AppResult};
@@ -29,10 +29,51 @@ pub(crate) trait SecretKeyStore: Send + Sync {
     fn clear_key(&self) -> AppResult<()>;
 }
 
+struct InFlightDek {
+    result: Mutex<Option<AppResult<Zeroizing<[u8; KEY_LEN]>>>>,
+    done: Condvar,
+}
+
+impl InFlightDek {
+    fn new() -> Self {
+        Self {
+            result: Mutex::new(None),
+            done: Condvar::new(),
+        }
+    }
+
+    fn wait(&self) -> AppResult<Zeroizing<[u8; KEY_LEN]>> {
+        let mut guard = self.result.lock();
+        while guard.is_none() {
+            self.done.wait(&mut guard);
+        }
+        guard.clone().unwrap_or_else(|| {
+            Err(AppError::external(
+                "credential:store",
+                "Failed to read the system credential store",
+            ))
+        })
+    }
+
+    fn finish(&self, outcome: AppResult<Zeroizing<[u8; KEY_LEN]>>) {
+        let mut guard = self.result.lock();
+        *guard = Some(outcome);
+        self.done.notify_all();
+    }
+}
+
+#[derive(Default)]
+struct DekState {
+    dek: Option<Zeroizing<[u8; KEY_LEN]>>,
+    epoch: u64,
+    inflight_read: Option<Arc<InFlightDek>>,
+    inflight_create: Option<Arc<InFlightDek>>,
+}
+
 struct Inner {
     store: Arc<dyn SecretKeyStore>,
-    /// Protects both the cached DEK and concurrent lazy initialization.
-    dek: Mutex<Option<Zeroizing<[u8; KEY_LEN]>>>,
+    /// Protects the cached DEK, reset epoch, and in-flight singleflight slots.
+    state: Mutex<DekState>,
 }
 
 #[derive(Clone)]
@@ -45,7 +86,7 @@ impl SecretCipher {
         Self {
             inner: Arc::new(Inner {
                 store,
-                dek: Mutex::new(None),
+                state: Mutex::new(DekState::default()),
             }),
         }
     }
@@ -58,14 +99,18 @@ impl SecretCipher {
     /// Clear only the in-memory DEK cache without removing the persisted key.
     #[cfg(any(target_os = "android", test))]
     pub(crate) fn clear_cache(&self) {
-        *self.inner.dek.lock() = None;
+        let mut state = self.inner.state.lock();
+        state.dek = None;
+        state.epoch = state.epoch.wrapping_add(1);
     }
 
     /// Remove the DEK from both memory and the platform credential store.
     /// Used during full app data reset after sensitive tables have been wiped.
     pub(crate) fn clear(&self) -> AppResult<()> {
-        let mut guard = self.inner.dek.lock();
-        *guard = None;
+        let mut state = self.inner.state.lock();
+        state.dek = None;
+        state.epoch = state.epoch.wrapping_add(1);
+        drop(state);
         self.inner.store.clear_key()
     }
 
@@ -159,37 +204,133 @@ impl SecretCipher {
     }
 
     fn get_or_create_dek(&self) -> AppResult<Zeroizing<[u8; KEY_LEN]>> {
-        let mut guard = self.inner.dek.lock();
-        if let Some(cached) = guard.as_ref() {
-            return Ok(cached.clone());
+        self.load_dek(true)
+    }
+
+    fn load_existing_dek(&self) -> AppResult<Zeroizing<[u8; KEY_LEN]>> {
+        self.load_dek(false)
+    }
+
+    /// Coalesce concurrent DEK loads so simultaneous callers (e.g. StrictMode
+    /// double-mount or parallel IPC) trigger at most one OS keychain prompt and
+    /// share the outcome, including user denial, without prompting twice.
+    fn load_dek(&self, create_if_missing: bool) -> AppResult<Zeroizing<[u8; KEY_LEN]>> {
+        let (flight, epoch) = {
+            let mut state = self.inner.state.lock();
+            if let Some(cached) = state.dek.as_ref() {
+                return Ok(cached.clone());
+            }
+            if create_if_missing {
+                if let Some(existing) = state.inflight_create.clone() {
+                    drop(state);
+                    return existing.wait();
+                }
+            } else if let Some(existing) = state
+                .inflight_read
+                .clone()
+                .or_else(|| state.inflight_create.clone())
+            {
+                drop(state);
+                return existing.wait();
+            }
+            let flight = Arc::new(InFlightDek::new());
+            if create_if_missing {
+                state.inflight_create = Some(flight.clone());
+            } else {
+                state.inflight_read = Some(flight.clone());
+            }
+            (flight, state.epoch)
+        };
+
+        struct FlightCleanup<'a> {
+            inner: &'a Inner,
+            flight: Arc<InFlightDek>,
+            create_if_missing: bool,
+            completed: bool,
         }
+
+        impl Drop for FlightCleanup<'_> {
+            fn drop(&mut self) {
+                if self.completed {
+                    return;
+                }
+                let mut state = self.inner.state.lock();
+                if self.create_if_missing {
+                    if state
+                        .inflight_create
+                        .as_ref()
+                        .is_some_and(|slot| Arc::ptr_eq(slot, &self.flight))
+                    {
+                        state.inflight_create = None;
+                    }
+                } else if state
+                    .inflight_read
+                    .as_ref()
+                    .is_some_and(|slot| Arc::ptr_eq(slot, &self.flight))
+                {
+                    state.inflight_read = None;
+                }
+                drop(state);
+                self.flight.finish(Err(AppError::external(
+                    "credential:store",
+                    "Failed to read the system credential store",
+                )));
+            }
+        }
+
+        let mut cleanup = FlightCleanup {
+            inner: &self.inner,
+            flight: flight.clone(),
+            create_if_missing,
+            completed: false,
+        };
+
+        let outcome = self.fetch_dek_uncached(create_if_missing);
+
+        {
+            let mut state = self.inner.state.lock();
+            if create_if_missing {
+                if state
+                    .inflight_create
+                    .as_ref()
+                    .is_some_and(|slot| Arc::ptr_eq(slot, &flight))
+                {
+                    state.inflight_create = None;
+                }
+            } else if state
+                .inflight_read
+                .as_ref()
+                .is_some_and(|slot| Arc::ptr_eq(slot, &flight))
+            {
+                state.inflight_read = None;
+            }
+            if state.epoch == epoch {
+                if let Ok(ref key) = outcome {
+                    state.dek = Some(key.clone());
+                }
+            }
+        }
+
+        cleanup.completed = true;
+        flight.finish(outcome.clone());
+        outcome
+    }
+
+    fn fetch_dek_uncached(&self, create_if_missing: bool) -> AppResult<Zeroizing<[u8; KEY_LEN]>> {
         if let Some(encoded) = self.inner.store.read_key()? {
-            let key = decode_dek(&encoded)?;
-            *guard = Some(key.clone());
-            return Ok(key);
+            return decode_dek(&encoded);
+        }
+        if !create_if_missing {
+            return Err(AppError::external(
+                "credential:decrypt",
+                "Encryption key is missing from the system credential store",
+            ));
         }
         let generated = Key::generate();
         let mut key = Zeroizing::new([0u8; KEY_LEN]);
         key.copy_from_slice(generated.as_slice());
         let encoded = Zeroizing::new(B64.encode(*key));
         self.inner.store.write_key(&encoded)?;
-        *guard = Some(key.clone());
-        Ok(key)
-    }
-
-    fn load_existing_dek(&self) -> AppResult<Zeroizing<[u8; KEY_LEN]>> {
-        let mut guard = self.inner.dek.lock();
-        if let Some(cached) = guard.as_ref() {
-            return Ok(cached.clone());
-        }
-        let encoded = self.inner.store.read_key()?.ok_or_else(|| {
-            AppError::external(
-                "credential:decrypt",
-                "Encryption key is missing from the system credential store",
-            )
-        })?;
-        let key = decode_dek(&encoded)?;
-        *guard = Some(key.clone());
         Ok(key)
     }
 }

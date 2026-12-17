@@ -15,6 +15,18 @@ import type { AppError, VaultEntry, VaultEntryInput } from "~/types";
 
 import { ALL_CATEGORIES, filterVaultEntries } from "./vault-utils";
 
+/** 合并并发在途的列表读取（防止 StrictMode 双挂载重复触发系统钥匙串），绝不缓存返回结果。 */
+let inflightVaultList: Promise<VaultEntry[]> | null = null;
+
+function fetchVaultEntriesOnce(): Promise<VaultEntry[]> {
+  if (!inflightVaultList) {
+    inflightVaultList = vaultEntriesList().finally(() => {
+      inflightVaultList = null;
+    });
+  }
+  return inflightVaultList;
+}
+
 export function useVault() {
   const { t } = useLingui();
   const [entries, setEntries] = useState<VaultEntry[]>([]);
@@ -33,7 +45,7 @@ export function useVault() {
 
   async function read(run: number) {
     try {
-      const next = await vaultEntriesList();
+      const next = await fetchVaultEntriesOnce();
       if (mounted.current && generation.current === run) setEntries(next);
     } catch (cause) {
       if (mounted.current && generation.current === run)

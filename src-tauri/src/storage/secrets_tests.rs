@@ -120,6 +120,91 @@ fn decrypt_does_not_create_new_key_when_store_is_empty() {
 }
 
 #[test]
+fn concurrent_decrypt_coalesces_denied_keychain_reads_into_one_prompt() {
+    use std::sync::Barrier;
+    use std::time::Duration;
+
+    struct BlockingDeniedStore {
+        reads: AtomicUsize,
+        entered: Mutex<bool>,
+        cond: parking_lot::Condvar,
+    }
+
+    impl SecretKeyStore for BlockingDeniedStore {
+        fn read_key(&self) -> AppResult<Option<Zeroizing<String>>> {
+            self.reads.fetch_add(1, Ordering::SeqCst);
+            {
+                let mut entered = self.entered.lock();
+                *entered = true;
+                self.cond.notify_all();
+            }
+            std::thread::sleep(Duration::from_millis(60));
+            Err(AppError::external("credential:store", "User canceled"))
+        }
+
+        fn write_key(&self, _encoded: &str) -> AppResult<()> {
+            Ok(())
+        }
+
+        fn clear_key(&self) -> AppResult<()> {
+            Ok(())
+        }
+    }
+
+    let source = SecretCipher::in_memory();
+    let aad = vault_password_aad("entry-concurrent");
+    let ciphertext = source.encrypt(&aad, "pw").unwrap();
+
+    let store = Arc::new(BlockingDeniedStore {
+        reads: AtomicUsize::new(0),
+        entered: Mutex::new(false),
+        cond: parking_lot::Condvar::new(),
+    });
+    let cipher = SecretCipher::new(store.clone());
+    let start = Arc::new(Barrier::new(2));
+
+    let c1 = cipher.clone();
+    let ct1 = ciphertext.clone();
+    let aad1 = aad.clone();
+    let b1 = start.clone();
+    let t1 = std::thread::spawn(move || {
+        b1.wait();
+        c1.decrypt(&aad1, &ct1)
+    });
+
+    let c2 = cipher.clone();
+    let ct2 = ciphertext.clone();
+    let aad2 = aad.clone();
+    let b2 = start.clone();
+    let store2 = store.clone();
+    let t2 = std::thread::spawn(move || {
+        b2.wait();
+        // Wait until one worker has entered read_key so both overlap in flight.
+        let mut entered = store2.entered.lock();
+        while !*entered {
+            store2.cond.wait(&mut entered);
+        }
+        drop(entered);
+        c2.decrypt(&aad2, &ct2)
+    });
+
+    assert_eq!(t1.join().unwrap().unwrap_err().code, "credential:store");
+    assert_eq!(t2.join().unwrap().unwrap_err().code, "credential:store");
+    assert_eq!(
+        store.reads.load(Ordering::SeqCst),
+        1,
+        "concurrent callers must share a single keychain prompt"
+    );
+
+    // An explicit retry after the in-flight attempt completes runs a fresh read.
+    assert_eq!(
+        cipher.decrypt(&aad, &ciphertext).unwrap_err().code,
+        "credential:store"
+    );
+    assert_eq!(store.reads.load(Ordering::SeqCst), 2);
+}
+
+#[test]
 fn legacy_plaintext_is_returned_and_flagged_for_migration() {
     let store = Arc::new(CountingStore::default());
     let cipher = SecretCipher::new(store.clone());
