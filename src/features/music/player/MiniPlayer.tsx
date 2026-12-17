@@ -54,6 +54,7 @@ export default function MiniPlayer() {
   const actions = useMusicActions();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const state = useMusicSession((store) => store.snapshot);
+  const playbackProgress = useMusicSession((store) => store.playbackProgress);
   const queueDocked = useMusicViewStore((store) => store.queueDocked);
   const setMinimized = useSettingsStore(
     (store) => store.setMusicMiniPlayerMinimized,
@@ -104,8 +105,14 @@ export default function MiniPlayer() {
   // 与 MusicPage 右侧停靠队列的 `lg`（64rem）断点保持完全一致，避免 768–1023px 间按钮无响应。
   const canToggleDockedQueue = wide && path === "/music";
   const progressPercent =
-    state.duration > 0
-      ? Math.min(100, Math.max(0, (state.position / state.duration) * 100))
+    playbackProgress.duration > 0
+      ? Math.min(
+          100,
+          Math.max(
+            0,
+            (playbackProgress.position / playbackProgress.duration) * 100,
+          ),
+        )
       : 0;
   const minimizeLabel = t({
     message: "收起到侧栏",
@@ -177,8 +184,8 @@ export default function MiniPlayer() {
         role="progressbar"
         aria-label={t({ message: "播放进度" })}
         aria-valuemin={0}
-        aria-valuemax={state.duration || 1}
-        aria-valuenow={state.position}
+        aria-valuemax={playbackProgress.duration || 1}
+        aria-valuenow={playbackProgress.position}
         className="bg-muted h-0.5"
       >
         <div
@@ -270,7 +277,8 @@ export default function MiniPlayer() {
             <div className="flex shrink-0 items-center justify-center gap-2">
               <PlayerControls compact />
               <span className="text-muted-foreground hidden font-mono text-[11px] tabular-nums lg:inline">
-                {timestamp(state.position)} / {timestamp(state.duration)}
+                {timestamp(playbackProgress.position)} /{" "}
+                {timestamp(playbackProgress.duration)}
               </span>
             </div>
 

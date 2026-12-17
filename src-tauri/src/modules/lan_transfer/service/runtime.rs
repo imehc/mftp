@@ -17,6 +17,7 @@ use std::thread::{self, JoinHandle};
 
 pub(super) struct LanServerHandle {
     stop: Arc<AtomicBool>,
+    wake_addr: Option<std::net::SocketAddr>,
     join: Option<JoinHandle<()>>,
     discovery_join: Option<JoinHandle<()>>,
     // Released only after Drop has joined all runtime workers and their logs.
@@ -26,10 +27,22 @@ pub(super) struct LanServerHandle {
 impl Drop for LanServerHandle {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
-        if let Some(join) = self.discovery_join.take() {
-            let _ = join.join();
+        // Wake the blocking `TcpListener::accept()` loop immediately on shutdown.
+        if let Some(addr) = self.wake_addr {
+            let connect_addr = if addr.ip().is_unspecified() {
+                std::net::SocketAddr::from((Ipv4Addr::LOCALHOST, addr.port()))
+            } else {
+                addr
+            };
+            let _ = std::net::TcpStream::connect_timeout(
+                &connect_addr,
+                std::time::Duration::from_millis(100),
+            );
         }
         if let Some(join) = self.join.take() {
+            let _ = join.join();
+        }
+        if let Some(join) = self.discovery_join.take() {
             let _ = join.join();
         }
     }
@@ -69,14 +82,15 @@ impl LanTransferManager {
             .or_else(lan_ip)
             .unwrap_or_else(|| Ipv4Addr::LOCALHOST.to_string());
         let listener = bind_with_port_fallback(settings.port, selected_host)?;
-        let port = listener.local_addr()?.port();
-        listener.set_nonblocking(true)?;
+        let local_addr = listener.local_addr()?;
+        let port = local_addr.port();
 
         let stop = Arc::new(AtomicBool::new(false));
         // Own the lease and every started thread before any later fallible step.
         // Drop rolls a partial installation back in reverse order.
         let mut handle = LanServerHandle {
             stop: stop.clone(),
+            wake_addr: Some(local_addr),
             join: None,
             discovery_join: None,
             _lease: lease,

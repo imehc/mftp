@@ -6,10 +6,12 @@ mod worker;
 use worker::Worker;
 
 use super::{
+    artwork_search::ArtworkSearchClient,
     assets_repo::LocalAudioKind,
     bilibili::Bilibili,
     downloader::{MusicAssetCoordinator, DOWNLOAD_EVENT},
     invalid,
+    lyrics::LyricsClient,
     model::*,
     repository::{reorder, MusicRepository},
 };
@@ -66,6 +68,12 @@ pub(crate) struct MusicService {
     worker: Mutex<Option<JoinHandle<()>>>,
     operations: Option<Arc<Operations>>,
     assets: Option<Arc<MusicAssetCoordinator>>,
+    /// Lazily initialized shared HTTP clients so WBI identity caching and
+    /// connection pools persist across searches, lyrics, and artwork lookups
+    /// without slowing down application startup.
+    bilibili: Mutex<Option<Arc<Bilibili>>>,
+    lyrics_client: Mutex<Option<Arc<LyricsClient>>>,
+    artwork_client: Mutex<Option<Arc<ArtworkSearchClient>>>,
 }
 
 impl MusicService {
@@ -165,7 +173,61 @@ impl MusicService {
             worker: Mutex::new(Some(worker)),
             operations: Some(operations),
             assets: Some(assets),
+            bilibili: Mutex::new(None),
+            lyrics_client: Mutex::new(None),
+            artwork_client: Mutex::new(None),
         }))
+    }
+
+    pub(crate) fn bilibili(
+        &self,
+        diagnostics: &Arc<Diagnostics>,
+        storage: &Storage,
+    ) -> AppResult<Arc<Bilibili>> {
+        let mut slot = self.bilibili.lock();
+        if let Some(client) = slot.as_ref() {
+            return Ok(client.clone());
+        }
+        let client = Arc::new(Bilibili::new(
+            diagnostics.clone(),
+            Arc::new(StorageActivityLog(storage.clone())),
+        )?);
+        *slot = Some(client.clone());
+        Ok(client)
+    }
+
+    pub(crate) fn lyrics_client(
+        &self,
+        diagnostics: &Arc<Diagnostics>,
+        storage: &Storage,
+    ) -> AppResult<Arc<LyricsClient>> {
+        let mut slot = self.lyrics_client.lock();
+        if let Some(client) = slot.as_ref() {
+            return Ok(client.clone());
+        }
+        let client = Arc::new(LyricsClient::new(
+            diagnostics.clone(),
+            Arc::new(StorageActivityLog(storage.clone())),
+        )?);
+        *slot = Some(client.clone());
+        Ok(client)
+    }
+
+    pub(crate) fn artwork_client(
+        &self,
+        diagnostics: &Arc<Diagnostics>,
+        storage: &Storage,
+    ) -> AppResult<Arc<ArtworkSearchClient>> {
+        let mut slot = self.artwork_client.lock();
+        if let Some(client) = slot.as_ref() {
+            return Ok(client.clone());
+        }
+        let client = Arc::new(ArtworkSearchClient::new(
+            diagnostics.clone(),
+            Arc::new(StorageActivityLog(storage.clone())),
+        )?);
+        *slot = Some(client.clone());
+        Ok(client)
     }
 
     pub(crate) fn snapshot(&self) -> MusicSnapshot {

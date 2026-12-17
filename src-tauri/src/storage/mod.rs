@@ -29,6 +29,7 @@ pub struct Storage {
     root: PathBuf,
     db_path: PathBuf,
     reset_pending: Arc<AtomicBool>,
+    activity_migrated: Arc<AtomicBool>,
 }
 
 pub fn now_ms() -> i64 {
@@ -62,6 +63,7 @@ impl Storage {
             db_path: root.join(DB_FILE),
             root,
             reset_pending: Arc::new(AtomicBool::new(false)),
+            activity_migrated: Arc::new(AtomicBool::new(false)),
         };
         prepare_database(&storage.db_path)?;
         storage.init_db()?;
@@ -76,7 +78,14 @@ impl Storage {
     pub(super) fn conn(&self) -> AppResult<Connection> {
         let conn = Connection::open(&self.db_path)?;
         conn.busy_timeout(Duration::from_secs(5))?;
-        conn.pragma_update(None, "foreign_keys", "ON")?;
+        // `synchronous`, `temp_store`, and `cache_size` are per-connection settings in SQLite;
+        // configure them on every handle so WAL writes avoid redundant FULL fsyncs.
+        conn.execute_batch(
+            "PRAGMA foreign_keys = ON;
+             PRAGMA synchronous = NORMAL;
+             PRAGMA temp_store = MEMORY;
+             PRAGMA cache_size = -8192;",
+        )?;
         Ok(conn)
     }
 

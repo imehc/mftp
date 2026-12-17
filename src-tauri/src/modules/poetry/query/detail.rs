@@ -13,6 +13,10 @@ impl PoetryDb {
 
     pub fn poem_detail(&self, uid: &str) -> AppResult<PoemDetail> {
         let conn = self.open()?;
+        self.poem_detail_on(&conn, uid)
+    }
+
+    pub(super) fn poem_detail_on(&self, conn: &Connection, uid: &str) -> AppResult<PoemDetail> {
         let row = conn
             .query_row(
                 r#"
@@ -60,8 +64,8 @@ impl PoetryDb {
 
         let parse_strings =
             |json: &str| -> Vec<String> { serde_json::from_str(json).unwrap_or_default() };
-        let author_bio = self.author_bio_for(&conn, &author);
-        let annotation = self.annotation_for(&conn, &title, &author);
+        let author_bio = self.author_bio_for(conn, &author);
+        let annotation = self.annotation_for(conn, &title, &author);
 
         Ok(PoemDetail {
             uid,

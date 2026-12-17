@@ -7,8 +7,6 @@ import { appDataResetStatus } from "~/lib/ipc";
 import { clearQueryData } from "~/lib/query-client";
 import type { AppError } from "~/types";
 
-import { resetApplicationData } from "./reset-app-data";
-
 interface ResetState {
   phase: "checking" | "idle" | "running" | "pending" | "failed" | "finished";
   progress: AppDataResetProgress | null;
@@ -78,6 +76,8 @@ export function startReset(resume = false) {
       canReturn: false,
     });
     try {
+      // 重置流程仅在用户确认后触发，按需加载避免将游戏/zod 校验链拉进首屏。
+      const { resetApplicationData } = await import("./reset-app-data");
       const { result, warnings, finished } = await resetApplicationData(
         localStorage,
         id,

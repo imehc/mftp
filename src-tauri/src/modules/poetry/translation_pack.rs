@@ -20,11 +20,22 @@ impl PoetryDb {
             "DELETE FROM translation_pack_entries WHERE pack_id=?1",
             params![pack.id],
         )?;
-        for entry in &pack.translations {
-            tx.execute(
+        {
+            let mut stmt = tx.prepare(
                 "INSERT INTO translation_pack_entries(pack_id,poem_uid,title,author,body_fingerprint,language,mode,content) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",
-                params![pack.id, entry.poem_uid, entry.title, entry.author, entry.body_fingerprint, entry.language, mode_to_db(entry.mode), entry.content],
             )?;
+            for entry in &pack.translations {
+                stmt.execute(params![
+                    pack.id,
+                    entry.poem_uid,
+                    entry.title,
+                    entry.author,
+                    entry.body_fingerprint,
+                    entry.language,
+                    mode_to_db(entry.mode),
+                    entry.content
+                ])?;
+            }
         }
         tx.commit()?;
         Ok(pack.translations.len() as i64)

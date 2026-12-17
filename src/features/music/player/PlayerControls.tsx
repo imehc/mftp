@@ -86,20 +86,21 @@ export function PlayModeButton({
 
 function PlaybackTimeline() {
   const { t } = useLingui();
-  const state = useMusicSession((store) => store.snapshot);
+  const currentId = useMusicSession((store) => store.snapshot.currentId);
+  const progress = useMusicSession((store) => store.playbackProgress);
   const [scrub, setScrub] = useState<number | null>(null);
   const [showRemaining, setShowRemaining] = useState(false);
   const seekingRef = useRef(false);
   const pendingSeekRef = useRef<number | null>(null);
-  const max = state.duration > 0 ? state.duration : 1;
-  const rawCurrent = scrub ?? state.position;
+  const max = progress.duration > 0 ? progress.duration : 1;
+  const rawCurrent = scrub ?? progress.position;
   const current = Math.min(Math.max(0, rawCurrent), max);
-  const remaining = Math.max(0, state.duration - current);
+  const remaining = Math.max(0, progress.duration - current);
 
   // 独立尾部合并 seek 队列：快速点击或拖动进度条时不被其他操作互斥吞掉，
   // 并保持 scrub 预览直到最后一次 seek 确认写回 snapshot。
   async function commitSeek(target: number) {
-    const clamped = Math.min(Math.max(0, target), state.duration || 0);
+    const clamped = Math.min(Math.max(0, target), progress.duration || 0);
     setScrub(clamped);
     pendingSeekRef.current = clamped;
     if (seekingRef.current) return;
@@ -126,7 +127,7 @@ function PlaybackTimeline() {
         max={max}
         step={0.1}
         value={[current]}
-        disabled={!state.currentId || !state.duration}
+        disabled={!currentId || !progress.duration}
         onValueChange={([value = 0]) => setScrub(value)}
         onValueCommit={([value = 0]) => {
           void commitSeek(value);
@@ -140,9 +141,9 @@ function PlaybackTimeline() {
           className="hover:text-foreground cursor-pointer transition-colors"
           aria-label={t({ message: "切换剩余时长显示" })}
         >
-          {showRemaining && state.duration > 0
+          {showRemaining && progress.duration > 0
             ? `-${timestamp(remaining)}`
-            : timestamp(state.duration)}
+            : timestamp(progress.duration)}
         </button>
       </div>
     </div>

@@ -10,7 +10,8 @@ import {
   Music2,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import type { AppError, MusicTrack } from "~/bindings";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
@@ -22,7 +23,7 @@ import {
 } from "~/components/ui/tooltip";
 import { StateView } from "~/components/workbench";
 import { BackLink } from "~/features/navigation/BackLink";
-import { toIpcError } from "~/lib/errors";
+import { describeError, toIpcError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { resolveTrackMeta } from "./downloads/download-store";
@@ -142,11 +143,21 @@ export default function PlayerPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!desktop) return;
+  const reportControlError = useEffectEvent((error: unknown) => {
+    toast.error(describeError(error, t));
+  });
 
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (
+        event.isComposing ||
+        event.key === "Process" ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (
         target?.closest(
@@ -155,42 +166,48 @@ export default function PlayerPage() {
       ) {
         return;
       }
-      const snapshot = useMusicSession.getState().snapshot;
+      const { snapshot, playbackProgress } = useMusicSession.getState();
       if (!snapshot.currentId) return;
       if (event.code === "Space") {
         event.preventDefault();
         const intent = currentPlaybackIntent(snapshot.status);
         void controlMusic({
           type: intent === "pause" ? "pause" : "play",
-        }).catch(() => {});
+        }).catch(reportControlError);
       } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-        if (!snapshot.duration) return;
+        if (!playbackProgress.duration) return;
         event.preventDefault();
         const delta = event.key === "ArrowRight" ? 5 : -5;
         const next = Math.min(
-          snapshot.duration,
-          Math.max(0, snapshot.position + delta),
+          playbackProgress.duration,
+          Math.max(0, playbackProgress.position + delta),
         );
-        void controlMusic({ type: "seek", value: next }).catch(() => {});
+        void controlMusic({ type: "seek", value: next }).catch(
+          reportControlError,
+        );
       } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         const delta = event.key === "ArrowUp" ? 0.05 : -0.05;
         const next = Math.min(1, Math.max(0, (snapshot.volume ?? 1) + delta));
-        void controlMusic({ type: "volume", value: next }).catch(() => {});
+        void controlMusic({ type: "volume", value: next }).catch(
+          reportControlError,
+        );
       } else if (event.key === "m" || event.key === "M") {
         event.preventDefault();
         const currentVolume = snapshot.volume ?? 1;
         if (currentVolume > 0) previousVolume.current = currentVolume;
         const next = currentVolume > 0 ? 0 : previousVolume.current;
-        void controlMusic({ type: "volume", value: next }).catch(() => {});
-      } else if (event.key === "Escape") {
+        void controlMusic({ type: "volume", value: next }).catch(
+          reportControlError,
+        );
+      } else if (event.key === "Escape" && !event.defaultPrevented) {
         setShowLyrics(false);
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [desktop]);
+  }, []);
 
   return (
     <main

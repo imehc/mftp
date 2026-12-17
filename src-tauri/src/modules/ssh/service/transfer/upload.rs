@@ -70,6 +70,7 @@ impl Manager {
                     && super::transfer_io::verify_remote_prefix(
                         &mut local_file,
                         &conn.sftp,
+                        Some(&conn.session),
                         Path::new(remote),
                         size,
                         transfer,

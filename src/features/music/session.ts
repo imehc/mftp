@@ -23,8 +23,15 @@ const initial: MusicSnapshot = {
   error: null,
 };
 
+interface MusicPlaybackProgress {
+  position: number;
+  duration: number;
+}
+
 interface MusicSessionStore {
   snapshot: MusicSnapshot;
+  /** 高频播放进度与会话结构分离，避免 250ms 进度事件触发列表与页面整树重渲染。 */
+  playbackProgress: MusicPlaybackProgress;
   /** 本次应用运行期内是否已触发过播放（不持久化，用于冷启动不打扰）。 */
   sessionActivated: boolean;
   /** 用户是否手动关闭了迷你播放条（不持久化，再次播放或点歌时自动重置）。 */
@@ -34,6 +41,7 @@ interface MusicSessionStore {
 /** 仅持有原生会话投影与运行期显隐标记，查询资料由 TanStack Query 独占。 */
 export const useMusicSession = create<MusicSessionStore>(() => ({
   snapshot: initial,
+  playbackProgress: { position: 0, duration: 0 },
   sessionActivated: false,
   miniPlayerDismissed: false,
 }));
@@ -51,6 +59,10 @@ export function receiveSnapshot(snapshot: MusicSnapshot) {
     snapshot.queue.some((entry) => entry.id === snapshot.currentId);
   useMusicSession.setState({
     snapshot,
+    playbackProgress: {
+      position: snapshot.position,
+      duration: snapshot.duration,
+    },
     sessionActivated: state.sessionActivated || audible,
     miniPlayerDismissed:
       audible || !hasTrack ? false : state.miniPlayerDismissed,
@@ -58,13 +70,23 @@ export function receiveSnapshot(snapshot: MusicSnapshot) {
 }
 
 export function receiveProgress(progress: MusicProgress) {
-  const { snapshot } = useMusicSession.getState();
+  const { snapshot, playbackProgress } = useMusicSession.getState();
   if (
     snapshot.revision !== progress.revision ||
     snapshot.currentId !== progress.currentId
   )
     return;
-  useMusicSession.setState({ snapshot: { ...snapshot, ...progress } });
+  if (
+    playbackProgress.position === progress.position &&
+    playbackProgress.duration === progress.duration
+  )
+    return;
+  useMusicSession.setState({
+    playbackProgress: {
+      position: progress.position,
+      duration: progress.duration,
+    },
+  });
 }
 
 export function dismissMiniPlayer() {

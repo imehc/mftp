@@ -185,15 +185,102 @@ fn write_buffer(
     SftpWriteOutcome::Complete { written }
 }
 
+/// Minimum prefix length to attempt remote SHA-256 verification before falling
+/// back to streaming the entire prefix over SFTP.
+const REMOTE_HASH_VERIFY_THRESHOLD: u64 = 1024 * 1024;
+
+/// Try verifying the first `size` bytes via a remote read-only SHA-256 command on the
+/// existing SSH session. Returns `Some(Ok(Complete))` when hashes match, `Some(Ok(Paused))`
+/// or `Some(Err(...))` on local pause/cancel/IO error, and `None` whenever the remote
+/// command is unavailable or does not match so the caller falls back to byte-by-byte SFTP
+/// verification (preventing false `SftpSourceChanged` errors on exotic remote `head` tools).
+fn try_verify_remote_prefix_sha256(
+    local: &mut std::fs::File,
+    session: &ssh2::Session,
+    remote_path: &str,
+    size: u64,
+    transfer: Option<&super::types::TransferGuard>,
+) -> Option<super::transfer_retry::AttemptResult<super::types::TransferIoOutcome>> {
+    use super::path_utils::shell_quote;
+    use super::transfer_retry::AttemptError;
+    use super::types::TransferIoOutcome;
+    use sha2::{Digest, Sha256};
+    use std::io::{Read, Seek, SeekFrom};
+
+    if size < REMOTE_HASH_VERIFY_THRESHOLD {
+        return None;
+    }
+    let quoted = shell_quote(remote_path);
+    let cmd = format!(
+        "(head -c {size} -- {quoted} 2>/dev/null | sha256sum 2>/dev/null) || (head -c {size} -- {quoted} 2>/dev/null | shasum -a 256 2>/dev/null)"
+    );
+    let mut channel = session.channel_session().ok()?;
+    channel.exec(&cmd).ok()?;
+    let mut stdout = String::new();
+    channel.read_to_string(&mut stdout).ok()?;
+    let _ = channel.wait_close();
+    let status = channel.exit_status().ok()?;
+    if status != 0 {
+        return None;
+    }
+    let remote_hex = stdout.split_whitespace().next()?.trim();
+    if remote_hex.len() != 64 || !remote_hex.chars().all(|ch| ch.is_ascii_hexdigit()) {
+        return None;
+    }
+
+    if let Err(err) = local.seek(SeekFrom::Start(0)) {
+        return Some(Err(AttemptError::local(err)));
+    }
+    let mut hasher = Sha256::new();
+    let mut buffer = vec![0u8; 256 * 1024];
+    let mut remaining = size;
+    while remaining > 0 {
+        match transfer.map(|t| t.io_paused()).transpose() {
+            Ok(Some(true)) => {
+                if let Some(transfer) = transfer {
+                    if let Err(err) = transfer.check() {
+                        return Some(Err(AttemptError::local(err)));
+                    }
+                }
+                return Some(Ok(TransferIoOutcome::Paused));
+            }
+            Err(err) => return Some(Err(AttemptError::local(err))),
+            _ => {}
+        }
+        let count = remaining.min(buffer.len() as u64) as usize;
+        if let Err(err) = local.read_exact(&mut buffer[..count]) {
+            return Some(Err(AttemptError::local(err)));
+        }
+        hasher.update(&buffer[..count]);
+        remaining -= count as u64;
+    }
+    let local_hex = crate::core::hex::encode_hex(&hasher.finalize());
+    if local_hex.eq_ignore_ascii_case(remote_hex) {
+        Some(Ok(TransferIoOutcome::Complete))
+    } else {
+        // Fall back to byte-by-byte verification to avoid false mismatches if the
+        // remote `head` behaved unexpectedly; genuine mismatches fail on the first block.
+        None
+    }
+}
+
 /// Verify all received bytes before resuming either transfer direction.
 /// Equal file lengths cannot detect a replaced source or temporary file.
 pub(super) fn verify_remote_prefix(
     local: &mut std::fs::File,
     sftp: &super::logged_sftp::LoggedSftp,
+    session: Option<&ssh2::Session>,
     path: &std::path::Path,
     size: u64,
     transfer: Option<&super::types::TransferGuard>,
 ) -> super::transfer_retry::AttemptResult<super::types::TransferIoOutcome> {
+    if let (Some(session), Some(remote_str)) = (session, path.to_str()) {
+        if let Some(outcome) =
+            try_verify_remote_prefix_sha256(local, session, remote_str, size, transfer)
+        {
+            return outcome;
+        }
+    }
     use super::transfer_retry::AttemptError;
     use super::types::TransferIoOutcome;
     use std::io::{Read, Seek, SeekFrom};

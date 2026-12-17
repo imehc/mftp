@@ -12,7 +12,7 @@ import { Toaster } from "~/components/ui/sonner";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import ResetBoundary from "~/features/about/ResetBoundary";
 import { UpdaterDialog } from "~/features/updater/integration";
-import { AppI18nProvider } from "~/i18n/I18nProvider";
+import { activateAppLocale, AppI18nProvider } from "~/i18n/I18nProvider";
 import { restoreStoredAppearance } from "~/lib/initial-appearance";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import {
@@ -20,6 +20,7 @@ import {
   FLOATING_DOCK_WIDTH,
   useDockOffsetStore,
 } from "~/store/dock-offset";
+import { useSettingsStore } from "~/store/settings";
 
 import { router } from "./router";
 
@@ -37,32 +38,36 @@ if (import.meta.env.PROD) {
   });
 }
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <React.StrictMode>
-    {/* 纯客户端首屏已在 render 前恢复主题；禁用库为 SSR 输出的内联脚本。 */}
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      scriptProps={{ type: "application/x-next-themes" }}
-    >
-      <AppI18nProvider>
-        <TooltipProvider>
-          <AppErrorBoundary>
-            <ResetBoundary>
-              <QueryProvider>
-                <AppRuntime />
-                <RouterProvider router={router} />
-                <UpdaterDialog />
-              </QueryProvider>
-            </ResetBoundary>
-          </AppErrorBoundary>
-        </TooltipProvider>
-        <AppToaster />
-      </AppI18nProvider>
-    </ThemeProvider>
-  </React.StrictMode>,
-);
+function mountApp() {
+  ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+    <React.StrictMode>
+      {/* 纯客户端首屏已在 render 前恢复主题；禁用库为 SSR 输出的内联脚本。 */}
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        scriptProps={{ type: "application/x-next-themes" }}
+      >
+        <AppI18nProvider>
+          <TooltipProvider>
+            <AppErrorBoundary>
+              <ResetBoundary>
+                <QueryProvider>
+                  <AppRuntime />
+                  <RouterProvider router={router} />
+                  <UpdaterDialog />
+                </QueryProvider>
+              </ResetBoundary>
+            </AppErrorBoundary>
+          </TooltipProvider>
+          <AppToaster />
+        </AppI18nProvider>
+      </ThemeProvider>
+    </React.StrictMode>,
+  );
+}
+
+void activateAppLocale(useSettingsStore.getState().locale).finally(mountApp);
 
 /**
  * 右下角浮层只有一个栈：传输坞占最底层，toast 按坞上报的高度往上让位，

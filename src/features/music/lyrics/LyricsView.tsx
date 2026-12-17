@@ -53,6 +53,7 @@ export default function LyricsView({
 }) {
   const { t } = useLingui();
   const state = useMusicSession((store) => store.snapshot);
+  const playbackProgress = useMusicSession((store) => store.playbackProgress);
   const actions = useMusicActions();
   const [matchOpen, setMatchOpen] = useState(false);
   const [settledAttemptKey, setSettledAttemptKey] = useState<string | null>(
@@ -125,7 +126,11 @@ export default function LyricsView({
   const totalOffsetMs = (record?.offsetMs ?? 0) + (parsed?.offsetMs ?? 0);
   const activeIndex =
     parsed && parsed.synced
-      ? findActiveLyricIndex(parsed.lines, state.position, totalOffsetMs)
+      ? findActiveLyricIndex(
+          parsed.lines,
+          playbackProgress.position,
+          totalOffsetMs,
+        )
       : -1;
 
   useEffect(() => {
@@ -184,9 +189,12 @@ export default function LyricsView({
   const playLabel = t(playbackLabels[intent]);
   const nextLabel = t({ message: "下一首", comment: "播放下一首歌曲" });
   const controlDisabled = !state.currentId || actions.busy;
-  const duration = state.duration > 0 ? state.duration : 0;
+  const duration =
+    playbackProgress.duration > 0 ? playbackProgress.duration : 0;
   const current =
-    duration > 0 ? Math.min(Math.max(0, state.position), duration) : 0;
+    duration > 0
+      ? Math.min(Math.max(0, playbackProgress.position), duration)
+      : 0;
   const progressPercent = duration > 0 ? (current / duration) * 100 : 0;
   const offsetSeconds = ((record?.offsetMs ?? 0) / 1000).toFixed(1);
 
@@ -292,7 +300,7 @@ export default function LyricsView({
                       void controlMusic({
                         type: "seek",
                         value: target,
-                      }).catch(() => {});
+                      }).catch((error) => toast.error(describeError(error, t)));
                     }}
                     className={cn(
                       "focus-visible:ring-ring hover:text-foreground mx-auto max-w-full cursor-pointer rounded-lg px-3 py-1.5 transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",

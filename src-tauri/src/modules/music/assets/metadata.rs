@@ -179,17 +179,20 @@ impl MusicAssetRepository {
         for row in rows {
             let (track_json, display_name, custom_creator, file_name, size_bytes, downloaded_at) =
                 row?;
-            let path = paths.download_path(&file_name)?;
-            if verify_existing_file(&path, size_bytes.max(0) as u64)?.is_none() {
+            // Filter cheaply in memory before parsing JSON or hitting the filesystem with `stat`.
+            let name_lc = display_name.to_lowercase();
+            let custom_creator_lc = custom_creator.as_deref().map(str::to_lowercase);
+            let quick_match = name_lc.contains(&query)
+                || custom_creator_lc
+                    .as_deref()
+                    .is_some_and(|creator| creator.contains(&query))
+                || track_json.to_lowercase().contains(&query);
+            if !quick_match {
                 continue;
             }
             let track: MusicTrack = serde_json::from_str(&track_json)?;
-            let name_lc = display_name.to_lowercase();
             let title_lc = track.title.to_lowercase();
-            let creator_lc = custom_creator
-                .as_deref()
-                .unwrap_or(&track.creator)
-                .to_lowercase();
+            let creator_lc = custom_creator_lc.unwrap_or_else(|| track.creator.to_lowercase());
             let raw_creator_lc = track.creator.to_lowercase();
             let rank = if name_lc == query {
                 Some(0)
@@ -204,9 +207,14 @@ impl MusicAssetRepository {
             } else {
                 None
             };
-            if let Some(rank) = rank {
-                matches.push((rank, downloaded_at, track));
+            let Some(rank) = rank else {
+                continue;
+            };
+            let path = paths.download_path(&file_name)?;
+            if verify_existing_file(&path, size_bytes.max(0) as u64)?.is_none() {
+                continue;
             }
+            matches.push((rank, downloaded_at, track));
         }
         matches.sort_by(|a, b| match a.0.cmp(&b.0) {
             Ordering::Equal => b.1.cmp(&a.1),

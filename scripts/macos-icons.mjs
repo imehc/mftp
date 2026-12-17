@@ -72,7 +72,10 @@ export function prepareMacosIcons() {
     );
     for (const theme of ["light", "dark"]) {
       const filename = `app-${theme}-icon.png`;
-      copyFileSync(join(root, "public", filename), join(assets, filename));
+      copyFileSync(
+        join(root, "src-tauri/icons/source", filename),
+        join(assets, filename),
+      );
     }
     execFileSync(
       "xcrun",

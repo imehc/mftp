@@ -199,15 +199,18 @@ pub async fn poetry_translation_pack_import(
         if raw.len() > 32 * 1024 * 1024 {
             return Err(AppError::custom(CustomErrorCode::PoetryPackInvalid));
         }
-        let pack: PoetryTranslationPack = serde_json::from_str(&raw)
-            .map_err(|error| AppError::from(error).context("Invalid translation pack"))?;
         let library = state.poetry.clone();
-        let address = pack.id.clone();
         state
             .executor
             .blocking(
-                OperationContext::new("poetry", "import_translation_pack", address),
-                move || library.db().import_translation_pack(&pack),
+                OperationContext::new("poetry", "import_translation_pack", "translation_pack"),
+                move || {
+                    let pack: PoetryTranslationPack =
+                        serde_json::from_str(&raw).map_err(|error| {
+                            AppError::from(error).context("Invalid translation pack")
+                        })?;
+                    library.db().import_translation_pack(&pack)
+                },
             )
             .await
     }

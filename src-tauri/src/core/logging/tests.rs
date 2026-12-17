@@ -202,6 +202,52 @@ fn payload_keeps_protocol_variant_private_to_the_reader() {
 }
 
 #[test]
+fn non_ascii_filenames_in_log_dir_are_ignored_without_panicking() {
+    let root = temp_root("utf8-name");
+    let logs = LogService::open(root.clone());
+    // Length > 37 bytes where `prefix.len() - 36` lands inside a multi-byte UTF-8 char.
+    fs::write(
+        root.join("mftp-日志测试文件名日志测试文件名日志-000001.jsonl"),
+        b"ignored\n",
+    )
+    .unwrap();
+    logs.operation(record("after-utf8"));
+    let page = logs.page(None, 50).unwrap();
+    assert_eq!(page.entries.len(), 1);
+    assert_eq!(page.entries[0].summary.as_ref().unwrap().id, "after-utf8");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn cached_projection_handles_exact_hits_incremental_appends_and_clears() {
+    let root = temp_root("cache");
+    let logs = LogService::open(root.clone());
+    logs.operation(record("first"));
+    let page1 = logs.page(None, 50).unwrap();
+    assert_eq!(page1.entries.len(), 1);
+
+    // Exact cache hit with no new writes returns identical snapshot.
+    let page1_cached = logs.page(None, 50).unwrap();
+    assert_eq!(page1_cached.entries.len(), 1);
+    assert_eq!(
+        page1_cached.entries[0].summary.as_ref().unwrap().id,
+        "first"
+    );
+
+    // Tail append updates the projection incrementally without losing earlier entries.
+    logs.operation(record("second"));
+    let page2 = logs.page(None, 50).unwrap();
+    assert_eq!(page2.entries.len(), 2);
+
+    // Clear invalidates cached projection.
+    logs.clear(None).unwrap();
+    let page3 = logs.page(None, 50).unwrap();
+    assert!(page3.entries.is_empty());
+
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 #[ignore = "explicit isolated timing baseline measurement"]
 fn benchmark_projection_page_and_detail_baseline() {
     use super::model::Event;

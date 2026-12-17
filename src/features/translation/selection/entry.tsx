@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 
 import QueryProvider from "~/app/QueryProvider";
-import { AppI18nProvider } from "~/i18n/I18nProvider";
+import { activateAppLocale, AppI18nProvider } from "~/i18n/I18nProvider";
 import { listenSelectionAppearance } from "~/lib/events";
 import {
   type AppearanceMode,
@@ -65,8 +65,13 @@ function SelectionAppearanceSync() {
         if (!active) return;
         modeRef.current = resolveAppearanceMode(payload.mode);
         applyAppearanceSnapshot(payload);
-        if (payload.locale === "zh-CN" || payload.locale === "en") {
-          useSettingsStore.setState({ locale: payload.locale as AppLocale });
+        if (
+          payload.locale === "system" ||
+          payload.locale === "zh-CN" ||
+          payload.locale === "en"
+        ) {
+          // 仅在辅助窗口内存激活语言，避免经 Zustand persist 反向写回 localStorage 引发跨窗循环。
+          void activateAppLocale(payload.locale as AppLocale);
         }
       })
         .then((unlisten) => {
@@ -88,12 +93,15 @@ function SelectionAppearanceSync() {
 }
 
 const root = document.getElementById("root");
-if (root)
-  createRoot(root).render(
-    <AppI18nProvider>
-      <QueryProvider>
-        <SelectionAppearanceSync />
-        <SelectionPanel />
-      </QueryProvider>
-    </AppI18nProvider>,
-  );
+if (root) {
+  void activateAppLocale(useSettingsStore.getState().locale).finally(() => {
+    createRoot(root).render(
+      <AppI18nProvider>
+        <QueryProvider>
+          <SelectionAppearanceSync />
+          <SelectionPanel />
+        </QueryProvider>
+      </AppI18nProvider>,
+    );
+  });
+}

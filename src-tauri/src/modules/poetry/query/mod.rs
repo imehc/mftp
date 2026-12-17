@@ -158,7 +158,7 @@ impl PoetryDb {
         let (filter_sql, filter_values) = collection_filter(&req.collection_ids);
         let keyword_active = req.keyword.as_deref().is_some_and(|k| !k.is_empty());
         let keyword_clause = if keyword_active {
-            " HAVING p.author LIKE ?"
+            " AND p.author LIKE ? ESCAPE '\\'"
         } else {
             ""
         };
@@ -171,8 +171,8 @@ impl PoetryDb {
             FROM poems p
             LEFT JOIN authors a
               ON a.collection_id = p.collection_id AND a.name = p.author
-            WHERE p.author != ''{filter_sql}
-            GROUP BY p.author{keyword_clause}
+            WHERE p.author != ''{filter_sql}{keyword_clause}
+            GROUP BY p.author
             ORDER BY poem_count DESC, p.author ASC
             LIMIT ? OFFSET ?
             "#

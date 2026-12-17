@@ -123,13 +123,26 @@ fn import_annotation_jsonl(
     collect_matching_suffix(dir, ".json", &mut json_files)?;
     json_files.sort();
 
-    // Pre-count lines so the progress toast can show X / Y.
+    // Pre-count non-empty lines via streaming reader (avoiding loading whole files twice).
     let mut total: u32 = 0;
+    let mut line_buf = String::new();
     for file in &json_files {
-        let raw = fs::read_to_string(file)
+        let handle = fs::File::open(file)
             .map_err(|error| AppError::from(error).context(format!("read {}", file.display())))?;
-        let lines = raw.lines().filter(|line| !line.trim().is_empty()).count() as u32;
-        total += lines;
+        let mut reader = std::io::BufReader::new(handle);
+        loop {
+            line_buf.clear();
+            let read =
+                std::io::BufRead::read_line(&mut reader, &mut line_buf).map_err(|error| {
+                    AppError::from(error).context(format!("read {}", file.display()))
+                })?;
+            if read == 0 {
+                break;
+            }
+            if !line_buf.trim().is_empty() {
+                total = total.saturating_add(1);
+            }
+        }
     }
 
     let conn = library.db().open()?;
@@ -149,13 +162,22 @@ fn import_annotation_jsonl(
     )?;
     let mut imported: u32 = 0;
     for file in &json_files {
-        let raw = fs::read_to_string(file)
+        let handle = fs::File::open(file)
             .map_err(|error| AppError::from(error).context(format!("read {}", file.display())))?;
-        for line in raw.lines() {
+        let mut reader = std::io::BufReader::new(handle);
+        loop {
+            line_buf.clear();
+            let read =
+                std::io::BufRead::read_line(&mut reader, &mut line_buf).map_err(|error| {
+                    AppError::from(error).context(format!("read {}", file.display()))
+                })?;
+            if read == 0 {
+                break;
+            }
             if cancelled.load(Ordering::SeqCst) {
                 return Err(AppError::custom(CustomErrorCode::PoetrySyncCancelled));
             }
-            let line = line.trim();
+            let line = line_buf.trim();
             if line.is_empty() {
                 continue;
             }

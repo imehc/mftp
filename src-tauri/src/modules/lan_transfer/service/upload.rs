@@ -65,12 +65,18 @@ fn save_upload_inner(
         },
         connection,
     );
-    // Each HTTP request owns one task; a non-final chunk can complete without
-    // claiming the entire file has arrived. The next offset comes from the file.
+    // Each HTTP request owns one task; only sync to disk on the final chunk
+    // so chunked browser uploads do not stall on per-chunk fsyncs.
     let mut input = Cursor::new(initial_body).chain(stream);
     let result =
         super::transfer_io::copy_body(&mut input, &mut target.file, request.length, tasks, &id)
-            .and_then(|()| target.file.sync_all());
+            .and_then(|()| {
+                if request.is_final_chunk {
+                    target.file.sync_all()
+                } else {
+                    Ok(())
+                }
+            });
     // Keep partial files on failure for a later explicit resume; never unlink an
     // existing target. The file lock is held through the final flush.
     drop(target.file);

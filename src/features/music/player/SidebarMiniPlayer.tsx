@@ -38,6 +38,7 @@ export default function SidebarMiniPlayer({
   const { t } = useLingui();
   const navigate = useNavigate();
   const state = useMusicSession((store) => store.snapshot);
+  const playbackProgress = useMusicSession((store) => store.playbackProgress);
   const setMinimized = useSettingsStore(
     (store) => store.setMusicMiniPlayerMinimized,
   );
@@ -56,8 +57,14 @@ export default function SidebarMiniPlayer({
   const intent = currentPlaybackIntent(state.status);
   const playing = state.status === "playing";
   const progress =
-    state.duration > 0
-      ? Math.min(100, Math.max(0, (state.position / state.duration) * 100))
+    playbackProgress.duration > 0
+      ? Math.min(
+          100,
+          Math.max(
+            0,
+            (playbackProgress.position / playbackProgress.duration) * 100,
+          ),
+        )
       : 0;
   const expandLabel = t({
     message: "展开播放条",

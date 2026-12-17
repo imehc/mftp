@@ -1,20 +1,15 @@
 use super::{
-    artwork_search::ArtworkSearchClient, assets_repo::MusicAssetRepository, bilibili::Bilibili,
-    invalid, lyrics::LyricsClient, lyrics_repo::MusicLyricsRepository, model::*,
-    repository::MusicRepository, service::LIBRARY_EVENT,
+    assets_repo::MusicAssetRepository, bilibili::Bilibili, invalid,
+    lyrics_repo::MusicLyricsRepository, model::*, repository::MusicRepository,
+    service::LIBRARY_EVENT,
 };
-use crate::{
-    adapters::activity_log::StorageActivityLog, app::services::AppServices, error::AppResult,
-};
+use crate::{app::services::AppServices, error::AppResult};
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use std::{collections::HashSet, sync::Arc};
 use tauri::{Emitter, State};
 
-fn source(state: &AppServices) -> AppResult<Bilibili> {
-    Bilibili::new(
-        state.diagnostics.clone(),
-        Arc::new(StorageActivityLog(state.storage.clone())),
-    )
+fn source(state: &AppServices) -> AppResult<Arc<Bilibili>> {
+    state.music.bilibili(&state.diagnostics, &state.storage)
 }
 
 #[tauri::command]
@@ -24,18 +19,17 @@ pub async fn music_search(
     keyword: String,
     page: u32,
 ) -> AppResult<MusicPage> {
-    let diagnostics = state.diagnostics.clone();
-    let storage = state.storage.clone();
+    let state_copy = state.inner().clone();
     state
         .executor
         .blocking_unlogged(move || {
             if keyword.trim().is_empty() || keyword.len() > 300 || !(1..=1000).contains(&page) {
                 return Err(invalid());
             }
-            let local = MusicAssetRepository(storage.clone()).search_downloads(&keyword)?;
+            let local =
+                MusicAssetRepository(state_copy.storage.clone()).search_downloads(&keyword)?;
             let local_keys: HashSet<String> = local.iter().map(MusicTrack::key).collect();
-            let remote = Bilibili::new(diagnostics, Arc::new(StorageActivityLog(storage)))
-                .and_then(|client| client.search(&keyword, page));
+            let remote = source(&state_copy).and_then(|client| client.search(&keyword, page));
             if page == 1 {
                 match remote {
                     Ok(remote_page) => {
@@ -189,8 +183,7 @@ pub async fn music_download_update_metadata(
     mut input: MusicDownloadMetadataInput,
 ) -> AppResult<MusicDownload> {
     let assets = state.music.assets()?;
-    let diagnostics = state.diagnostics.clone();
-    let storage = state.storage.clone();
+    let state_copy = state.inner().clone();
     state
         .executor
         .blocking_unlogged(move || {
@@ -198,10 +191,9 @@ pub async fn music_download_update_metadata(
                 if let Some(remote_url) = input.artwork_url.take() {
                     let trimmed = remote_url.trim();
                     if !trimmed.is_empty() {
-                        let client = ArtworkSearchClient::new(
-                            diagnostics,
-                            Arc::new(StorageActivityLog(storage.clone())),
-                        )?;
+                        let client = state_copy
+                            .music
+                            .artwork_client(&state_copy.diagnostics, &state_copy.storage)?;
                         let bytes = client.fetch_image_bytes(trimmed)?;
                         input.artwork_base64 = Some(BASE64.encode(bytes));
                     }
@@ -211,7 +203,7 @@ pub async fn music_download_update_metadata(
             let key = input.key.clone();
             let updated = assets.update_download_metadata(input)?;
             if reset_miss {
-                let _ = MusicLyricsRepository(storage).clear_negative_cache(&key);
+                let _ = MusicLyricsRepository(state_copy.storage).clear_negative_cache(&key);
             }
             Ok(updated)
         })
@@ -225,13 +217,13 @@ pub async fn music_artwork_search(
     title: String,
     artist: String,
 ) -> AppResult<Vec<MusicArtworkCandidate>> {
-    let diagnostics = state.diagnostics.clone();
-    let storage = state.storage.clone();
+    let state_copy = state.inner().clone();
     state
         .executor
         .blocking_unlogged(move || {
-            let client =
-                ArtworkSearchClient::new(diagnostics, Arc::new(StorageActivityLog(storage)))?;
+            let client = state_copy
+                .music
+                .artwork_client(&state_copy.diagnostics, &state_copy.storage)?;
             client.search(&title, &artist)
         })
         .await
@@ -271,12 +263,13 @@ pub async fn music_lyrics_search(
     artist: String,
     duration_seconds: Option<f64>,
 ) -> AppResult<Vec<MusicLyricsCandidate>> {
-    let diagnostics = state.diagnostics.clone();
-    let storage = state.storage.clone();
+    let state_copy = state.inner().clone();
     state
         .executor
         .blocking_unlogged(move || {
-            let client = LyricsClient::new(diagnostics, Arc::new(StorageActivityLog(storage)))?;
+            let client = state_copy
+                .music
+                .lyrics_client(&state_copy.diagnostics, &state_copy.storage)?;
             client.search(&title, &artist, duration_seconds)
         })
         .await
@@ -291,16 +284,17 @@ pub async fn music_lyrics_auto_match(
     artist: String,
     duration_seconds: Option<f64>,
 ) -> AppResult<Option<MusicLyrics>> {
-    let diagnostics = state.diagnostics.clone();
-    let storage = state.storage.clone();
+    let state_copy = state.inner().clone();
     state
         .executor
         .blocking_unlogged(move || {
-            let repo = MusicLyricsRepository(storage.clone());
+            let repo = MusicLyricsRepository(state_copy.storage.clone());
             if let Some(existing) = repo.get(&key)? {
                 return Ok(Some(existing));
             }
-            let client = LyricsClient::new(diagnostics, Arc::new(StorageActivityLog(storage)))?;
+            let client = state_copy
+                .music
+                .lyrics_client(&state_copy.diagnostics, &state_copy.storage)?;
             match client.auto_match(&title, &artist, duration_seconds)? {
                 Some(best) => {
                     let saved = repo.save(MusicLyricsSaveInput {

@@ -16,6 +16,7 @@ pub(super) struct UploadRequest {
     pub conflict: Conflict,
     pub start: u64,
     pub length: u64,
+    pub is_final_chunk: bool,
 }
 
 impl UploadRequest {
@@ -66,6 +67,7 @@ impl UploadRequest {
             conflict,
             start,
             length,
+            is_final_chunk: start.saturating_add(length) >= total,
         })
     }
 }

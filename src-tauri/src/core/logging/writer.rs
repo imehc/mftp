@@ -28,6 +28,7 @@ pub(crate) struct LogService {
     pub(super) run_id: String,
     sequence: AtomicU64,
     control: Mutex<()>,
+    pub(super) cache: Mutex<Option<super::reader::CachedProjection>>,
 }
 
 pub(super) struct Shared {
@@ -50,7 +51,7 @@ enum Message {
 }
 
 enum Action {
-    Flush,
+    Flush { sync: bool },
     Clear(Option<i64>),
 }
 
@@ -87,6 +88,7 @@ impl LogService {
             run_id,
             sequence: AtomicU64::new(0),
             control: Mutex::new(()),
+            cache: Mutex::new(None),
         })
     }
 
@@ -223,10 +225,19 @@ impl LogService {
     }
 
     pub(crate) fn flush(&self) -> AppResult<()> {
-        self.barrier(Action::Flush)
+        self.barrier(Action::Flush { sync: true })
     }
+
+    /// Flush user-space buffers to the OS page cache without forcing an `fsync`,
+    /// making newly written log lines immediately visible to same-process readers.
+    pub(crate) fn flush_buffer(&self) -> AppResult<()> {
+        self.barrier(Action::Flush { sync: false })
+    }
+
     pub(crate) fn clear(&self, before: Option<i64>) -> AppResult<()> {
-        self.barrier(Action::Clear(before))
+        let result = self.barrier(Action::Clear(before));
+        *self.cache.lock() = None;
+        result
     }
 }
 
@@ -236,6 +247,8 @@ struct Writer {
     _lock: File,
     file: Option<BufWriter<File>>,
     bytes: u64,
+    tracked_bytes: u64,
+    last_prune_day: i64,
     day: i64,
     segment: u32,
     reported_dropped: u32,
@@ -260,6 +273,8 @@ impl Writer {
             _lock: lock,
             file: None,
             bytes: 0,
+            tracked_bytes: 0,
+            last_prune_day: -1,
             day: -1,
             segment: 0,
             reported_dropped: 0,
@@ -302,7 +317,7 @@ impl Writer {
                 }
                 Message::Barrier { action, done } => {
                     let result = match action {
-                        Action::Flush => self.flush(true),
+                        Action::Flush { sync } => self.flush(sync),
                         Action::Clear(before) => {
                             state.generation.fetch_add(1, Ordering::AcqRel);
                             state.cursor.fetch_add(1, Ordering::Release);
@@ -343,13 +358,18 @@ impl Writer {
 
     fn append(&mut self, bytes: &[u8]) -> AppResult<()> {
         let day = crate::storage::now_ms().div_euclid(86_400_000);
+        let incoming = bytes.len() as u64;
         if self.file.is_none()
             || day != self.day
-            || self.bytes.saturating_add(bytes.len() as u64) > SEGMENT_BYTES
+            || self.bytes.saturating_add(incoming) > SEGMENT_BYTES
         {
             self.rotate()?;
         }
-        self.prune(bytes.len() as u64)?;
+        // Only scan and prune the directory when rotating, crossing a day boundary,
+        // or approaching the total byte budget — not on every individual log line.
+        if day != self.last_prune_day || self.tracked_bytes.saturating_add(incoming) > TOTAL_BYTES {
+            self.prune(incoming)?;
+        }
         let Some(file) = &mut self.file else {
             return Err(AppError::external(
                 "logs:unavailable",
@@ -360,7 +380,8 @@ impl Writer {
             self.file.take();
             return Err(error.into());
         }
-        self.bytes += bytes.len() as u64;
+        self.bytes += incoming;
+        self.tracked_bytes = self.tracked_bytes.saturating_add(incoming);
         Ok(())
     }
 
@@ -427,6 +448,8 @@ impl Writer {
                 "Log storage capacity exceeded",
             ));
         }
+        self.tracked_bytes = total.saturating_sub(incoming);
+        self.last_prune_day = self.day;
         Ok(())
     }
 

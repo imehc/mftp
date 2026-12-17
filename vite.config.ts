@@ -81,6 +81,9 @@ export default defineConfig(({ command, isPreview }) => {
             groups: [
               {
                 debugName: "vendor-groups",
+                // 避免重型按需分组（如 vendor-form / vendor-charts）反向吸收共享底层包
+                // （如 @tanstack/store），导致首屏入口反过来预加载按需分组。
+                includeDependenciesRecursively: false,
                 name(id) {
                   // 把 Vite 的动态导入预加载辅助函数放进一个很小的共享 chunk。
                   // 否则第一个用到它的“重消费者”会把整个特性
@@ -127,6 +130,32 @@ export default defineConfig(({ command, isPreview }) => {
                   }
                   if (id.includes("/@tauri-apps/")) return "vendor-tauri";
                   if (id.includes("/@lingui/")) return "vendor-i18n";
+                  // `@tanstack/store` / `react-store` 被 router 与 form 共同依赖，
+                  // 先归入核心 `vendor-tanstack`，再把重型按需包 `react-table` / `react-form` / `react-virtual` 单独拆出。
+                  if (
+                    id.includes("/@tanstack/store/") ||
+                    id.includes("/@tanstack/react-store/")
+                  ) {
+                    return "vendor-tanstack";
+                  }
+                  if (
+                    id.includes("/@tanstack/react-table/") ||
+                    id.includes("/@tanstack/table-core/")
+                  ) {
+                    return "vendor-table";
+                  }
+                  if (
+                    id.includes("/@tanstack/react-form/") ||
+                    id.includes("/@tanstack/form-core/")
+                  ) {
+                    return "vendor-form";
+                  }
+                  if (
+                    id.includes("/@tanstack/react-virtual/") ||
+                    id.includes("/@tanstack/virtual-core/")
+                  ) {
+                    return "vendor-virtual";
+                  }
                   if (id.includes("/@tanstack/")) return "vendor-tanstack";
                   if (id.includes("/@dnd-kit/")) return "vendor-dnd";
                   // recharts 及其沉重的传递依赖（通过 victory-vendor 引入的

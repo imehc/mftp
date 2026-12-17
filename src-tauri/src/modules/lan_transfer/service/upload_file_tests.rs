@@ -9,6 +9,7 @@ fn request(conflict: Conflict, start: u64) -> UploadRequest {
         conflict,
         start,
         length: 3,
+        is_final_chunk: true,
     }
 }
 

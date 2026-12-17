@@ -61,10 +61,23 @@ impl PoetryLibrary {
         diagnostics: Arc<Diagnostics>,
     ) -> Self {
         let temp_dir = app_data_root.join("poetry-tmp");
+        #[cfg(test)]
         if let Err(error) = fs::remove_dir_all(&temp_dir) {
             if error.kind() != std::io::ErrorKind::NotFound {
                 crate::runtime_log!("failed to clean stale poetry temp data: {error}");
             }
+        }
+        #[cfg(not(test))]
+        if temp_dir.exists() {
+            let _ = std::thread::Builder::new()
+                .name("poetry-tmp-cleanup".into())
+                .spawn(move || {
+                    if let Err(error) = fs::remove_dir_all(&temp_dir) {
+                        if error.kind() != std::io::ErrorKind::NotFound {
+                            crate::runtime_log!("failed to clean stale poetry temp data: {error}");
+                        }
+                    }
+                });
         }
         Self {
             root: app_data_root,

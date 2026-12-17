@@ -72,6 +72,7 @@ impl Manager {
                     && verify_remote_prefix(
                         &mut local_file,
                         &conn.sftp,
+                        Some(&conn.session),
                         Path::new(remote),
                         transferred.get(),
                         transfer,

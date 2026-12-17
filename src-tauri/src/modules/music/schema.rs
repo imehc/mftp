@@ -83,8 +83,7 @@ pub(crate) fn init(conn: &mut Connection) -> AppResult<()> {
             )?;
         }
         Some("3") => {
-            tx.execute_batch(ASSET_TABLES)?;
-            ensure_download_columns(&tx)?;
+            return Ok(());
         }
         Some(_) => {
             return Err(AppError::external(

@@ -3,6 +3,7 @@ use crate::modules::lan_transfer::LanTransferTask;
 use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::net::{Shutdown, TcpStream};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 pub(super) type SharedTasks = Arc<Mutex<TaskRegistry>>;
@@ -12,6 +13,8 @@ pub(super) struct TaskRegistry {
     pub rows: HashMap<String, LanTransferTask>,
     // The socket is a wake-up handle, not another source of task status.
     connections: HashMap<String, Arc<TcpStream>>,
+    // Per-task cancellation flag checked lock-free inside hot transfer copy loops.
+    canceled_flags: HashMap<String, Arc<AtomicBool>>,
     // Maps running download task ids to their originating share id for revocation.
     share_ids: HashMap<String, String>,
 }
@@ -35,6 +38,7 @@ impl Drop for TaskConnection {
             .is_some_and(|current| Arc::ptr_eq(current, connection))
         {
             tasks.connections.remove(&self.id);
+            tasks.canceled_flags.remove(&self.id);
             tasks.share_ids.remove(&self.id);
             if let Some(task) = tasks.rows.get_mut(&self.id) {
                 // Unwinding or an early return must not leave a phantom running task.
@@ -77,6 +81,8 @@ pub(super) fn start_task_with_share(
     } else {
         registry.share_ids.remove(&id);
     }
+    let flag = Arc::new(AtomicBool::new(false));
+    registry.canceled_flags.insert(id.clone(), flag);
     registry.rows.insert(id.clone(), task);
     TaskConnection {
         tasks: tasks.clone(),
@@ -101,6 +107,9 @@ pub(super) fn cancel_tasks_for_share(tasks: &SharedTasks, share_id: &str) {
                     task.status = "canceled".into();
                     task.error = Some(AppError::custom(CustomErrorCode::LanTransferCancelled));
                     task.updated_at = super::now_ms();
+                    if let Some(flag) = registry.canceled_flags.get(&id) {
+                        flag.store(true, Ordering::Release);
+                    }
                     if let Some(conn) = registry.connections.get(&id).cloned() {
                         handles.push(conn);
                     }
@@ -126,6 +135,9 @@ pub(super) fn cancel_task(tasks: &SharedTasks, id: &str) {
         task.status = "canceled".into();
         task.error = Some(AppError::custom(CustomErrorCode::LanTransferCancelled));
         task.updated_at = super::now_ms();
+        if let Some(flag) = registry.canceled_flags.get(id) {
+            flag.store(true, Ordering::Release);
+        }
         registry.connections.get(id).cloned()
     };
     // Do not hold the task/runtime lock across a syscall. This owned clone
@@ -152,13 +164,32 @@ pub(super) fn prune_tasks(tasks: &SharedTasks) {
     let TaskRegistry {
         rows,
         connections,
+        canceled_flags,
         share_ids,
     } = &mut *tasks;
     // Cancellation is not completion; keep its flag while real IO still owns a guard.
     rows.retain(|id, task| {
         connections.contains_key(id) || task.status == "running" || task.updated_at >= cutoff
     });
+    canceled_flags.retain(|id, _| rows.contains_key(id));
     share_ids.retain(|id, _| rows.contains_key(id));
+}
+
+pub(super) fn task_cancel_flag(tasks: &SharedTasks, id: &str) -> Option<Arc<AtomicBool>> {
+    let mut registry = tasks.lock();
+    if let Some(flag) = registry.canceled_flags.get(id) {
+        return Some(flag.clone());
+    }
+    let already_canceled = registry
+        .rows
+        .get(id)
+        .is_some_and(|task| task.status == "canceled");
+    if registry.rows.contains_key(id) {
+        let flag = Arc::new(AtomicBool::new(already_canceled));
+        registry.canceled_flags.insert(id.to_string(), flag.clone());
+        return Some(flag);
+    }
+    None
 }
 
 #[cfg(test)]

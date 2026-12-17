@@ -28,6 +28,7 @@ fn stopping_generation_remains_visible_and_blocks_restart_until_worker_finishes(
         tasks: Arc::default(),
         handle: Some(LanServerHandle {
             stop: stop.clone(),
+            wake_addr: None,
             join: Some(worker),
             discovery_join: None,
             _lease: fixture.operations.begin().unwrap(),
@@ -88,6 +89,7 @@ fn partial_installation_drop_keeps_lease_until_started_worker_has_exited() {
     // A discovery-thread spawn failure drops this partially populated owner.
     let handle = LanServerHandle {
         stop,
+        wake_addr: None,
         join: Some(worker),
         discovery_join: None,
         _lease: fixture.operations.begin().unwrap(),
