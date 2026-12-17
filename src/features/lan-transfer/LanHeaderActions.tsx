@@ -99,7 +99,6 @@ export function LanHeaderActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
-          className="ui-density-adaptive"
           onCloseAutoFocus={(event) => {
             const action = pendingAction.current;
             pendingAction.current = null;

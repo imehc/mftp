@@ -164,10 +164,7 @@ export default function HostRow({
                 <Ellipsis />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="ui-density-adaptive min-w-36"
-            >
+            <DropdownMenuContent align="end" className="min-w-36">
               <DropdownMenuItem disabled={busy} onSelect={onConnect}>
                 <Terminal />
                 {connected ? t`打开终端` : t`连接终端`}
@@ -201,7 +198,7 @@ export default function HostRow({
         </div>
       </ContextMenuTrigger>
 
-      <ContextMenuContent className="ui-density-adaptive min-w-36">
+      <ContextMenuContent className="min-w-36">
         <ContextMenuItem disabled={busy} onSelect={onConnect}>
           <Terminal />
           {connected ? t`打开终端` : t`连接终端`}

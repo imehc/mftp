@@ -8,8 +8,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 
-import AppPageContent from "~/components/AppPageContent";
-import { ToolPageHeader } from "~/components/ToolPageHeader";
+import AppPageLayout from "~/components/AppPageLayout";
 import { Button } from "~/components/ui/button";
 import { HairlineList, StateView, SurfacePanel } from "~/components/workbench";
 import {
@@ -19,8 +18,6 @@ import {
 } from "~/features/home/entries";
 import { useSettingsStore } from "~/store/settings";
 
-import type { CheckpointSummary } from "../engine/checkpoint-storage";
-import { CheckpointDetailLine } from "../engine/CheckpointDetailLine";
 import { formatGameTime } from "../engine/format-game-time";
 import {
   GAME_CAPABILITY_LABELS,
@@ -28,8 +25,10 @@ import {
   GAME_CATEGORY_ORDER,
   gameMetadata,
 } from "../engine/game-catalog";
-import { GameHistoryList } from "../engine/GameHistory";
-import { useGamesHistoryStore } from "../engine/history";
+import type { CheckpointSummary } from "../engine/storage/checkpoint-storage";
+import { useGamesHistoryStore } from "../engine/storage/history";
+import { CheckpointDetailLine } from "../engine/ui/CheckpointDetailLine";
+import { GameHistoryList } from "../engine/ui/GameHistory";
 import { computeGameStats } from "./game-stats";
 import { useGameCheckpoints } from "./use-game-checkpoints";
 
@@ -79,161 +78,154 @@ export default function GamesHubPage() {
   });
 
   return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
-    >
-      <ToolPageHeader
-        showHome={false}
-        title={<Trans>小游戏</Trans>}
-        trailing={
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/games/history">
-              <History data-icon="inline-start" />
-              <Trans>游戏历史</Trans>
-              {records.length > 0 ? (
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {records.length}
-                </span>
-              ) : null}
-            </Link>
-          </Button>
-        }
-      />
-      <AppPageContent bottomInset="scroll">
-        {entries.length === 0 ? (
-          <StateView
-            kind="empty"
-            icon={<SlidersHorizontal className="size-4" />}
-            title={<Trans>当前分类暂无已显示的模块</Trans>}
-            description={t`可在功能入口设置中重新开启需要的模块。`}
-            action={
-              <Button variant="soft" size="sm" asChild>
-                <Link to="/settings" search={{ panel: "features" }}>
-                  <Trans>管理功能入口</Trans>
-                </Link>
-              </Button>
-            }
-          />
-        ) : (
-          <div className="flex flex-col gap-6">
-            {resumable.length > 0 ? (
-              <SurfacePanel
-                variant="inset"
-                title={<Trans>继续上次</Trans>}
-                className="p-3.5"
-              >
-                <HairlineList>
-                  {resumable.map((item) => {
-                    const meta = gameMetadata(item.gameId);
-                    const entry = entryById.get(item.gameId);
-                    if (!meta || !entry) return null;
-                    const Icon = meta.icon;
-                    return (
-                      <Link
-                        key={item.gameId}
-                        {...entry.link}
-                        className="group hover:bg-accent/55 focus-visible:ring-ring -mx-2 flex min-h-12 min-w-0 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none"
-                      >
-                        <span className="bg-accent-soft text-primary flex size-8 shrink-0 items-center justify-center rounded-lg">
-                          <Icon aria-hidden className="size-4" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex items-center gap-2">
-                            <span className="truncate text-sm font-medium">
-                              {meta.title}
-                            </span>
-                            <span className="bg-success/15 text-success inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium">
-                              <span
-                                aria-hidden
-                                className="bg-success size-1.5 rounded-full"
-                              />
-                              <Trans>进行中</Trans>
-                            </span>
-                          </span>
-                          <span className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
-                            <CheckpointDetailLine summary={item} />
-                            {item.savedAt ? (
-                              <span>
-                                · {timeFormatter.format(item.savedAt)}
-                              </span>
-                            ) : null}
-                          </span>
-                        </span>
-                        <span className="text-primary hidden shrink-0 items-center gap-1 text-xs font-medium md:inline-flex">
-                          <Play aria-hidden className="size-3.5" />
-                          <Trans>继续</Trans>
-                        </span>
-                        <ChevronRight
-                          aria-hidden
-                          className="text-muted-foreground/60 group-hover:text-muted-foreground size-4 shrink-0"
-                        />
-                      </Link>
-                    );
-                  })}
-                </HairlineList>
-              </SurfacePanel>
+    <AppPageLayout
+      showHome={false}
+      title={<Trans>小游戏</Trans>}
+      bottomInset="scroll"
+      actions={
+        <Button variant="ghost" size="sm" asChild>
+          <Link to="/games/history">
+            <History data-icon="inline-start" />
+            <Trans>游戏历史</Trans>
+            {records.length > 0 ? (
+              <span className="text-muted-foreground text-xs tabular-nums">
+                {records.length}
+              </span>
             ) : null}
-
-            {hasCustomOrder ? (
-              <GameEntryGrid
-                entries={entries}
-                checkpointByGame={checkpointByGame}
-                statsByGame={statsByGame}
-              />
-            ) : (
-              <div className="flex flex-col gap-5">
-                {GAME_CATEGORY_ORDER.map((category) => {
-                  const group = entries.filter(
-                    (entry) => gameMetadata(entry.id)?.category === category,
-                  );
-                  if (group.length === 0) return null;
+          </Link>
+        </Button>
+      }
+    >
+      {entries.length === 0 ? (
+        <StateView
+          kind="empty"
+          icon={<SlidersHorizontal className="size-4" />}
+          title={<Trans>当前分类暂无已显示的模块</Trans>}
+          description={t`可在功能入口设置中重新开启需要的模块。`}
+          action={
+            <Button variant="soft" size="sm" asChild>
+              <Link to="/settings" search={{ panel: "features" }}>
+                <Trans>管理功能入口</Trans>
+              </Link>
+            </Button>
+          }
+        />
+      ) : (
+        <div className="flex flex-col gap-6">
+          {resumable.length > 0 ? (
+            <SurfacePanel
+              variant="inset"
+              title={<Trans>继续上次</Trans>}
+              className="p-3.5"
+            >
+              <HairlineList>
+                {resumable.map((item) => {
+                  const meta = gameMetadata(item.gameId);
+                  const entry = entryById.get(item.gameId);
+                  if (!meta || !entry) return null;
+                  const Icon = meta.icon;
                   return (
-                    <section key={category} className="flex flex-col gap-2.5">
-                      <div className="flex items-center justify-between px-1">
-                        <h2 className="text-muted-foreground text-xs font-medium tracking-wide">
-                          {GAME_CATEGORY_LABELS[category]}
-                        </h2>
-                        <span className="text-muted-foreground/75 text-[11px] tabular-nums">
-                          {group.length}
+                    <Link
+                      key={item.gameId}
+                      {...entry.link}
+                      className="group hover:bg-accent/55 focus-visible:ring-ring -mx-2 flex min-h-12 min-w-0 items-center gap-3 rounded-lg px-2 py-2.5 transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none"
+                    >
+                      <span className="bg-accent-soft text-primary flex size-8 shrink-0 items-center justify-center rounded-lg">
+                        <Icon aria-hidden className="size-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate text-sm font-medium">
+                            {meta.title}
+                          </span>
+                          <span className="bg-success/15 text-success inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium">
+                            <span
+                              aria-hidden
+                              className="bg-success size-1.5 rounded-full"
+                            />
+                            <Trans>进行中</Trans>
+                          </span>
                         </span>
-                      </div>
-                      <GameEntryGrid
-                        entries={group}
-                        checkpointByGame={checkpointByGame}
-                        statsByGame={statsByGame}
+                        <span className="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
+                          <CheckpointDetailLine summary={item} />
+                          {item.savedAt ? (
+                            <span>· {timeFormatter.format(item.savedAt)}</span>
+                          ) : null}
+                        </span>
+                      </span>
+                      <span className="text-primary hidden shrink-0 items-center gap-1 text-xs font-medium md:inline-flex">
+                        <Play aria-hidden className="size-3.5" />
+                        <Trans>继续</Trans>
+                      </span>
+                      <ChevronRight
+                        aria-hidden
+                        className="text-muted-foreground/60 group-hover:text-muted-foreground size-4 shrink-0"
                       />
-                    </section>
+                    </Link>
                   );
                 })}
-              </div>
-            )}
+              </HairlineList>
+            </SurfacePanel>
+          ) : null}
 
-            {recentRecords.length > 0 ? (
-              <SurfacePanel
-                title={<Trans>最近对局</Trans>}
-                action={
-                  <Button variant="ghost" size="sm" asChild>
-                    <Link to="/games/history">
-                      <Trans>查看全部</Trans>
-                      <ArrowUpRight data-icon="inline-end" />
-                    </Link>
-                  </Button>
-                }
-              >
-                <SurfacePanel variant="inset" className="px-2 py-1">
-                  <GameHistoryList
-                    records={recentRecords}
-                    showGameIcon
-                    replayFrom="/?category=games"
-                  />
-                </SurfacePanel>
+          {hasCustomOrder ? (
+            <GameEntryGrid
+              entries={entries}
+              checkpointByGame={checkpointByGame}
+              statsByGame={statsByGame}
+            />
+          ) : (
+            <div className="flex flex-col gap-5">
+              {GAME_CATEGORY_ORDER.map((category) => {
+                const group = entries.filter(
+                  (entry) => gameMetadata(entry.id)?.category === category,
+                );
+                if (group.length === 0) return null;
+                return (
+                  <section key={category} className="flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between px-1">
+                      <h2 className="text-muted-foreground text-xs font-medium tracking-wide">
+                        {GAME_CATEGORY_LABELS[category]}
+                      </h2>
+                      <span className="text-muted-foreground/75 text-[11px] tabular-nums">
+                        {group.length}
+                      </span>
+                    </div>
+                    <GameEntryGrid
+                      entries={group}
+                      checkpointByGame={checkpointByGame}
+                      statsByGame={statsByGame}
+                    />
+                  </section>
+                );
+              })}
+            </div>
+          )}
+
+          {recentRecords.length > 0 ? (
+            <SurfacePanel
+              title={<Trans>最近对局</Trans>}
+              action={
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to="/games/history">
+                    <Trans>查看全部</Trans>
+                    <ArrowUpRight data-icon="inline-end" />
+                  </Link>
+                </Button>
+              }
+            >
+              <SurfacePanel variant="inset" className="px-2 py-1">
+                <GameHistoryList
+                  records={recentRecords}
+                  showGameIcon
+                  replayFrom="/?category=games"
+                />
               </SurfacePanel>
-            ) : null}
-          </div>
-        )}
-      </AppPageContent>
-    </main>
+            </SurfacePanel>
+          ) : null}
+        </div>
+      )}
+    </AppPageLayout>
   );
 }
 

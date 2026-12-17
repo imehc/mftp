@@ -103,7 +103,7 @@ export function SpeechSettingsBody({
             >
               <SelectValue placeholder={t`没有可用的中文音色`} />
             </SelectTrigger>
-            <SelectContent className="ui-density-adaptive">
+            <SelectContent>
               <SelectGroup>
                 {voices.map((voice) => (
                   <SelectItem key={voice.id} value={voice.id}>

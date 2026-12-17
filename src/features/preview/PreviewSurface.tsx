@@ -4,7 +4,8 @@ import { LoaderCircle, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "~/components/ui/button";
-import type { PreviewKind } from "~/lib/preview-kind";
+import { StateView } from "~/components/workbench";
+import type { PreviewKind } from "~/features/preview/preview-kind";
 
 import ImagePreview from "./ImagePreview";
 import MediaPlayer from "./MediaPlayer";
@@ -121,9 +122,11 @@ function PreviewContent({
         </div>
       ) : null}
       {kind === "other" ? (
-        <p className="text-muted-foreground m-auto p-6 text-center text-sm">
-          <Trans>该格式不支持预览</Trans>
-        </p>
+        <StateView
+          kind="empty"
+          className="m-auto"
+          title={<Trans>该格式不支持预览</Trans>}
+        />
       ) : null}
       {loading && !failed && kind !== "other" ? (
         <div
@@ -141,18 +144,19 @@ function PreviewContent({
         </div>
       ) : null}
       {failed ? (
-        <div
-          role="alert"
-          className="bg-background/95 text-muted-foreground absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm"
-        >
-          <p>
+        <StateView
+          kind="error"
+          className="bg-background/95 absolute inset-0"
+          title={
             <Trans>暂时无法预览，文件可能尚未下载完整或编码不受支持</Trans>
-          </p>
-          <Button variant="soft" size="sm" onClick={retry}>
-            <RotateCcw data-icon="inline-start" />
-            <Trans>重试</Trans>
-          </Button>
-        </div>
+          }
+          action={
+            <Button variant="soft" size="sm" onClick={retry}>
+              <RotateCcw data-icon="inline-start" />
+              <Trans>重试</Trans>
+            </Button>
+          }
+        />
       ) : null}
     </div>
   );

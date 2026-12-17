@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { checkpointSchema } from "./checkpoint-schema";
-import type { CheckpointStorage } from "./checkpoint-storage";
 import { LocalController } from "./controllers";
 import { GameSessionStore } from "./game-session-store";
 import { type MatchHooks, MatchRunner } from "./match";
 import { setGamesForeground } from "./session-registry";
+import { checkpointSchema } from "./storage/checkpoint-schema";
+import type { CheckpointStorage } from "./storage/checkpoint-storage";
 import type { GameDefinition } from "./types";
 
 const schema = checkpointSchema("test", z.literal("local"), z.number());

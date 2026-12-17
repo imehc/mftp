@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useEffect, useRef } from "react";
 
-import { snookerValue } from "../snooker-equipment";
-import { useSnookerBallName } from "../SnookerBall";
+import { snookerValue } from "../rules/snooker-equipment";
+import { useSnookerBallName } from "../ui/SnookerBall";
 import type { BallSelectionView } from "./scene-contract";
 
 export function BallSelectionOverlay({
@@ -53,7 +53,7 @@ export function BallSelectionOverlay({
               message: `${ballName}，${points} 分`,
               comment: "球桌内选球的透明命中控件；球名仅供读屏，不显示在球桌上",
             })}
-            className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-transparent outline-none hover:ring-2 hover:ring-white/60 focus-visible:ring-2 focus-visible:ring-white disabled:pointer-events-none"
+            className="hover:ring-ring/70 focus-visible:ring-ring pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-transparent outline-none hover:ring-2 focus-visible:ring-2 disabled:pointer-events-none"
             style={{
               left: option.x,
               top: option.y,
@@ -65,7 +65,7 @@ export function BallSelectionOverlay({
             onFocus={() => onPreview(option.id)}
             onClick={() => onSelect(option.id)}
           >
-            <span className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 pt-1 text-sm font-medium whitespace-nowrap text-white tabular-nums [text-shadow:0_1px_3px_#000]">
+            <span className="bg-popover/90 text-popover-foreground ring-border/70 pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums shadow-sm ring-1 backdrop-blur-xs">
               <Trans comment="球桌中央选球区域，球体下方仅显示实际分值">
                 {points} 分
               </Trans>

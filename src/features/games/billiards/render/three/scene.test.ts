@@ -1,9 +1,13 @@
 import { Group, type WebGLRenderer } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CHINESE_EIGHT, SNOOKER, type TableEquipment } from "../../equipment";
-import { createInitialState } from "../../rules";
-import { createSnookerState } from "../../snooker";
+import {
+  CHINESE_EIGHT,
+  SNOOKER,
+  type TableEquipment,
+} from "../../physics/equipment";
+import { createInitialState } from "../../rules/rules";
+import { createSnookerState } from "../../rules/snooker";
 import { createCue } from "./cue";
 import { createTableInput } from "./input";
 import { createIntro } from "./intro";

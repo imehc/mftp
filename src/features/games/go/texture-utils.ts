@@ -1,6 +1,9 @@
 import { CanvasSource, Texture } from "pixi.js";
 
-import { makeBoardCanvas, makeStoneCanvas } from "../engine/board-textures";
+import {
+  makeBoardCanvas,
+  makeStoneCanvas,
+} from "../engine/render/board-textures";
 
 export {
   makeBoardCanvas,
@@ -12,7 +15,7 @@ export {
   WOOD_FULL,
   WOOD_PAD,
   WOOD_TEX,
-} from "../engine/board-textures";
+} from "../engine/render/board-textures";
 
 // 纹理在应用的整个生命周期内缓存：生成是开销最大的部分，而 v8 的
 // TextureSource 会自行重新上传到需要的渲染器，因此能存活于 Application

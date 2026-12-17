@@ -1,4 +1,4 @@
-import type { GameHistoryRecord } from "../engine/history";
+import type { GameHistoryRecord } from "../engine/storage/history";
 
 export interface GameStatsSummary {
   total: number;

@@ -1,7 +1,7 @@
 import { ExtrudeGeometry, Shape, Vector2 } from "three";
 
-import type { TableEquipment } from "../../equipment";
-import type { PocketGeometry } from "../../pocket-geometry";
+import type { TableEquipment } from "../../physics/equipment";
+import type { PocketGeometry } from "../../physics/pocket-geometry";
 import { tableLayout } from "../layout";
 
 /** 金属护角沿木框外圆角闭合，内沿接袋口压边，留出整个进球通道。 */

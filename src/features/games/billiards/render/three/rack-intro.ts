@@ -1,6 +1,6 @@
 import { Group, Mesh, MeshPhysicalMaterial, Quaternion, Vector3 } from "three";
 
-import type { TableEquipment } from "../../equipment";
+import type { TableEquipment } from "../../physics/equipment";
 import type { BilliardsState } from "../../types";
 import type { createBallLayer } from "./balls";
 import type { createTableCamera } from "./camera";

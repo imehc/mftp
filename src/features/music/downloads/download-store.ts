@@ -6,7 +6,7 @@ import type {
   MusicDownloadsSnapshot,
   MusicTrack,
 } from "~/bindings";
-import { formatBytes } from "~/lib/format";
+import { formatTransferSpeed } from "~/lib/format";
 
 import { trackKey } from "../session";
 
@@ -101,7 +101,7 @@ export function formatDownloadSpeed(bytesPerSec: number | null): string | null {
   if (!bytesPerSec || !Number.isFinite(bytesPerSec) || bytesPerSec <= 0) {
     return null;
   }
-  return `${formatBytes(Math.round(bytesPerSec))}/s`;
+  return formatTransferSpeed(Math.round(bytesPerSec));
 }
 
 export function downloadProgressPercent(

@@ -43,7 +43,7 @@ export default function ModuleNavigationFrame({
       data-bottom-navigation={!wide && primary ? "visible" : undefined}
       className="flex h-full min-h-0"
     >
-      {wide ? <NavigationRailDesktop items={items} active={active} /> : null}
+      {wide ? <NavigationRailDesktop active={active} /> : null}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="min-h-0 min-w-0 flex-1">{children}</div>
         <ActiveMiniPlayer />

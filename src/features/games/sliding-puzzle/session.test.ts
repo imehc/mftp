@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { CheckpointStorage } from "../engine/checkpoint-storage";
 import { setGamesForeground } from "../engine/session-registry";
+import type { CheckpointStorage } from "../engine/storage/checkpoint-storage";
 import {
   checkpointBoard,
   MAX_PUZZLE_HISTORY,

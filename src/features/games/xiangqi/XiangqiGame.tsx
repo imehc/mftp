@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 
-import { BoardGameShell } from "../engine/BoardGameShell";
+import { BoardGameShell } from "../engine/ui/BoardGameShell";
 import { unlockXiangqiAudio, xiangqiAudio } from "./audio";
 import { xiangqiSessions } from "./session";
 import { XiangqiHelp } from "./XiangqiHelp";

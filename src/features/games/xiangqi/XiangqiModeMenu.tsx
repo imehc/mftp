@@ -1,4 +1,4 @@
-import { BoardModeMenu } from "../engine/BoardModeMenu";
+import { BoardModeMenu } from "../engine/ui/BoardModeMenu";
 import { XIANGQI_GAME_ID, type XiangqiMode } from "./types";
 
 export function XiangqiModeMenu({

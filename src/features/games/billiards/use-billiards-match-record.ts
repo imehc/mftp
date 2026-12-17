@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { useGamesHistoryStore } from "../engine/history";
+import { useGamesHistoryStore } from "../engine/storage/history";
 import {
   BILLIARDS_GAME_ID,
   type BilliardsHistoryPayload,

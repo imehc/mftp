@@ -1,10 +1,10 @@
-import type { TableEquipment } from "../../equipment";
+import type { TableEquipment } from "../../physics/equipment";
 import {
   type PocketGeometry,
   pocketLocal,
   pocketShelfHeight,
   pocketWorld,
-} from "../../pocket-geometry";
+} from "../../physics/pocket-geometry";
 import type { SimEvent } from "../../types";
 
 export type PocketEvent = Extract<SimEvent, { type: "pocket" }>;

@@ -1,6 +1,6 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
 
-import type { BallDefinition } from "../../ball-definitions";
+import type { BallDefinition } from "../../physics/ball-definitions";
 import { ballSurfaceAtUV } from "./ball-surface";
 
 const TEX_W = 1024;

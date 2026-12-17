@@ -1,4 +1,4 @@
-import type { TaskInterruptionSource } from "~/lib/task-interruption";
+import type { TaskInterruptionSource } from "~/features/games/engine/task-interruption";
 
 interface SessionResource {
   foreground(visible: boolean, source?: TaskInterruptionSource): void;

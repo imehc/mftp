@@ -5,7 +5,7 @@ import {
   reconcileRulePanel,
   type RulePanelState,
   rulePromptKey,
-} from "./rule-panel-state";
+} from "./rules/rule-panel-state";
 import type { BilliardsState } from "./types";
 
 export function useRulePanel(

@@ -101,7 +101,7 @@ export default function TransferSetting() {
         <DropdownMenuContent
           align="end"
           collisionPadding={8}
-          className="ui-density-adaptive min-w-40"
+          className="min-w-40"
         >
           <DropdownMenuItem
             disabled={running}

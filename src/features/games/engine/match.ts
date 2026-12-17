@@ -10,7 +10,7 @@ import { useSyncExternalStore } from "react";
 import {
   TaskInterruption,
   type TaskInterruptionSource,
-} from "~/lib/task-interruption";
+} from "~/features/games/engine/task-interruption";
 
 import { recordFinishedMatch } from "../replay/finished-record";
 import { ReplayRecorder } from "../replay/recorder";

@@ -3,7 +3,7 @@ import { Line2 } from "three/addons/lines/Line2.js";
 import { LineGeometry } from "three/addons/lines/LineGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
-import type { TableEquipment } from "../../equipment";
+import type { TableEquipment } from "../../physics/equipment";
 import type { AimGuide } from "../guides";
 import type { Resources } from "./resources";
 

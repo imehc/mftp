@@ -6,9 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import QueryProvider from "~/app/QueryProvider";
 import type { DiagnosticOperation } from "~/bindings";
-import { logPage } from "~/features/logs/__fixtures__/page";
 import { ACTIVITY_PANEL } from "~/lib/events";
 import { createAppQueryClient } from "~/lib/query-client";
+
+import { logPage } from "./logs/__fixtures__/page";
 
 const session = vi.hoisted(() => ({
   changed: null as (() => void) | null,

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { StateView } from "~/components/workbench";
-import type { PreviewKind } from "~/lib/preview-kind";
+import type { PreviewKind } from "~/features/preview/preview-kind";
 
 import PreviewSurface from "./PreviewSurface";
 

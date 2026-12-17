@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
-import { BoardFlipHelp, BoardUndoHelp } from "../engine/game-help-shared";
-import { GameHelpDialog } from "../engine/GameHelpDialog";
+import { BoardFlipHelp, BoardUndoHelp } from "../engine/ui/game-help-shared";
+import { GameHelpDialog } from "../engine/ui/GameHelpDialog";
 
 export function ChessHelp() {
   const { t } = useLingui();

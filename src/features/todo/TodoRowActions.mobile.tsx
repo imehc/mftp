@@ -43,7 +43,7 @@ export default function TodoRowActionsMobile({
           <Ellipsis />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="ui-density-adaptive min-w-0">
+      <DropdownMenuContent align="end" className="min-w-0">
         <DropdownMenuGroup>
           <DropdownMenuItem onSelect={onEdit}>
             <Pencil />

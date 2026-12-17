@@ -3,7 +3,7 @@ import { type Context, createContext, type ReactNode, useContext } from "react";
 import {
   type ExecutionLogs,
   useExecutionLogs,
-} from "~/features/connection-diagnostics/use-execution-logs";
+} from "./logs/use-execution-logs";
 
 const ExecutionLogsContext = createContext<ExecutionLogs | null>(null);
 

@@ -5,13 +5,13 @@ import {
   makeStoneCanvas,
   WOOD_FULL,
   WOOD_TEX,
-} from "../engine/board-textures";
+} from "../engine/render/board-textures";
 
 export {
   STONE_TEX as STONE_TEXTURE_SIZE,
   STONE_R as STONE_RADIUS,
   STONE_CY as STONE_CENTER_Y,
-} from "../engine/board-textures";
+} from "../engine/render/board-textures";
 
 export const BOARD_TEXTURE_SCALE = WOOD_FULL / WOOD_TEX;
 

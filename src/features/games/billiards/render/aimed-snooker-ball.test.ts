@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { SNOOKER } from "../equipment";
-import { createNineBallState } from "../nine-ball";
-import { createSnookerState } from "../snooker";
-import { snookerValue } from "../snooker-equipment";
+import { SNOOKER } from "../physics/equipment";
+import { createNineBallState } from "../rules/nine-ball";
+import { createSnookerState } from "../rules/snooker";
+import { snookerValue } from "../rules/snooker-equipment";
 import type { BallState, SnookerState } from "../types";
 import { aimedSnookerBall } from "./aimed-snooker-ball";
 

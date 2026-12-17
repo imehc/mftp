@@ -1,6 +1,6 @@
 import type { MatchSnapshot } from "../engine/match";
 import type { BilliardsStageHandle } from "./render/BilliardsStage";
-import type { BilliardsPanel } from "./rule-panel-state";
+import type { BilliardsPanel } from "./rules/rule-panel-state";
 import type { BilliardsMode, BilliardsMove, BilliardsState } from "./types";
 
 /**

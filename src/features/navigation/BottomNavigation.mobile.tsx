@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef } from "react";
 
-import { useDockOffsetStore } from "~/features/transfers/dock-offset";
+import { useDockOffsetStore } from "~/store/dock-offset";
 
 import type { NavigationItem, NavigationSection } from "./NavigationItems";
 import NavigationLinks from "./NavigationLinks";

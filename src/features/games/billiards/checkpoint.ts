@@ -5,7 +5,7 @@ import {
   countSchema,
   difficultySchema,
   seatSchema,
-} from "../engine/checkpoint-schema";
+} from "../engine/storage/checkpoint-schema";
 import {
   BILLIARDS_GAME_ID,
   type BilliardsMode,

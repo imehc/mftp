@@ -1,4 +1,4 @@
-import { createTonePlayer } from "../engine/tone-player";
+import { createTonePlayer } from "../engine/audio/tone-player";
 
 export const gomokuAudio = createTonePlayer();
 

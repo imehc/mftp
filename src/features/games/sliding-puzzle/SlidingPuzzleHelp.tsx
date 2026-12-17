@@ -1,8 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { CSSProperties } from "react";
 
-import { PuzzleTimingUndoHelp } from "../engine/game-help-shared";
-import { GameHelpDialog } from "../engine/GameHelpDialog";
+import { PuzzleTimingUndoHelp } from "../engine/ui/game-help-shared";
+import { GameHelpDialog } from "../engine/ui/GameHelpDialog";
 import type { PuzzleSize } from "./types";
 
 export function SlidingPuzzleHelp({

@@ -1,5 +1,5 @@
 import { createRng } from "../../engine/ai";
-import { valueNoise } from "../../engine/noise";
+import { valueNoise } from "../../engine/render/noise";
 import type { Side } from "../types";
 
 export function pieceTexture(

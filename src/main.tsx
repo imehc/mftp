@@ -11,15 +11,15 @@ import { AppErrorBoundary } from "~/components/AppErrorBoundary";
 import { Toaster } from "~/components/ui/sonner";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import ResetBoundary from "~/features/about/ResetBoundary";
+import { UpdaterDialog } from "~/features/updater/integration";
+import { AppI18nProvider } from "~/i18n/I18nProvider";
+import { restoreStoredAppearance } from "~/lib/initial-appearance";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import {
   FLOATING_DOCK_EDGE_PX,
   FLOATING_DOCK_WIDTH,
   useDockOffsetStore,
-} from "~/features/transfers/dock-offset";
-import { UpdaterDialog } from "~/features/updater/integration";
-import { AppI18nProvider } from "~/i18n/I18nProvider";
-import { restoreStoredAppearance } from "~/lib/initial-appearance";
-import { useMediaQuery } from "~/lib/use-media-query";
+} from "~/store/dock-offset";
 
 import { router } from "./router";
 
@@ -74,7 +74,7 @@ function AppToaster() {
     (state) => state.miniPlayerHeight,
   );
   const bottomNavHeight = useDockOffsetStore((state) => state.bottomNavHeight);
-  const wide = useMediaQuery("(min-width: 48rem)");
+  const wide = useDesktopLayout();
   const bottomChrome = bottomNavHeight + miniPlayerHeight;
   const desktopBottom =
     offset > 0 ? offset : miniPlayerHeight + FLOATING_DOCK_EDGE_PX;

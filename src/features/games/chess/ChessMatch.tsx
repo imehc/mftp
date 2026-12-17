@@ -7,16 +7,19 @@ import { Switch } from "~/components/ui/switch";
 import { PropertyRow } from "~/components/workbench";
 import { useSettingsStore } from "~/store/settings";
 
-import { BoardMatchLayout } from "../engine/BoardMatchLayout";
-import { GameSelect } from "../engine/BoardModeMenu";
-import { GameResultBar } from "../engine/GameResultBar";
-import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
-import { GameMenuActionButton, GameToolbarAction } from "../engine/GameToolbar";
-import { useGamesHistoryStore } from "../engine/history";
 import { useOptionalMatchSnapshot } from "../engine/match";
 import type { OnlineViewProps } from "../engine/online/matchTypes";
-import { useGameSetup } from "../engine/setup-preferences";
-import { useBoardAccentColor } from "../engine/use-board-accent";
+import { useBoardAccentColor } from "../engine/render/use-board-accent";
+import { useGamesHistoryStore } from "../engine/storage/history";
+import { useGameSetup } from "../engine/storage/setup-preferences";
+import { BoardMatchLayout } from "../engine/ui/BoardMatchLayout";
+import { GameSelect } from "../engine/ui/BoardModeMenu";
+import { GameResultBar } from "../engine/ui/GameResultBar";
+import { GameThinkingIndicator } from "../engine/ui/GameThinkingIndicator";
+import {
+  GameMenuActionButton,
+  GameToolbarAction,
+} from "../engine/ui/GameToolbar";
 import { useLocalGameSession } from "../engine/use-game-session";
 import { playChessMove } from "./audio";
 import { DrawClaimDialog, PromotionDialog } from "./ChessDialogs";

@@ -208,7 +208,7 @@ export default function LanTransferSettingsDialog({
                       >
                         <SelectValue placeholder={t`自动选择`} />
                       </SelectTrigger>
-                      <SelectContent className="ui-density-adaptive">
+                      <SelectContent>
                         <SelectGroup>
                           <SelectItem value="auto">
                             <Trans>自动选择</Trans>

@@ -3,7 +3,7 @@ import { useCanGoBack, useRouter } from "@tanstack/react-router";
 
 import { previousAppLocation } from "~/features/navigation/back-history";
 import { runMobileBackTransition } from "~/features/navigation/mobile-back-transition";
-import type { PreviewKind } from "~/lib/preview-kind";
+import type { PreviewKind } from "~/features/preview/preview-kind";
 
 import PreviewScreen from "./PreviewScreen";
 

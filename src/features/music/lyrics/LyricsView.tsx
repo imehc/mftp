@@ -26,6 +26,7 @@ import {
 import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { musicLyricsAutoMatch, musicLyricsSave } from "~/lib/ipc";
+import { prefersReducedMotion } from "~/lib/motion";
 import { queryClient, queryScopeGuard } from "~/lib/query-client";
 
 import type { ResolvedTrackMeta } from "../downloads/download-store";
@@ -131,12 +132,9 @@ export default function LyricsView({
     if (userScrolling || activeIndex < 0) return;
     const el = activeRowRef.current;
     if (!el) return;
-    const reduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({
       block: "center",
-      behavior: reduced ? "auto" : "smooth",
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
   }, [activeIndex, userScrolling]);
 

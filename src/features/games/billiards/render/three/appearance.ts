@@ -1,4 +1,4 @@
-import type { EquipmentId } from "../../equipment";
+import type { EquipmentId } from "../../physics/equipment";
 
 type RGB = readonly [number, number, number];
 

@@ -1,9 +1,9 @@
 import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 
-import { FoulSummary } from "./BilliardsFoulFeedback";
-import { foulFeedback } from "./foul-feedback";
+import { foulFeedback } from "./rules/foul-feedback";
 import type { BilliardsMode, BilliardsState } from "./types";
+import { FoulSummary } from "./ui/BilliardsFoulFeedback";
 
 export interface BilliardsNotice {
   id: string;

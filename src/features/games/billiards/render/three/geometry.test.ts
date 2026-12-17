@@ -8,14 +8,14 @@ import {
 } from "three";
 import { describe, expect, it } from "vitest";
 
-import { EQUIPMENT } from "../../equipment";
-import { cushionSegments } from "../../geometry";
+import { EQUIPMENT } from "../../physics/equipment";
+import { cushionSegments } from "../../physics/geometry";
 import {
   getPocketGeometries,
   pocketAt,
   pocketLocal,
   pocketWorld,
-} from "../../pocket-geometry";
+} from "../../physics/pocket-geometry";
 import { tableLayout } from "../layout";
 import { createTableCamera } from "./camera";
 import { createCushionGeometry } from "./cushions";

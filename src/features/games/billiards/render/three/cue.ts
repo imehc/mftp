@@ -7,7 +7,7 @@ import {
   SRGBColorSpace,
 } from "three";
 
-import type { TableEquipment } from "../../equipment";
+import type { TableEquipment } from "../../physics/equipment";
 import type { BallState } from "../../types";
 import { CUE_APPEARANCE, type CueBand, cueRadius } from "./cue-appearance";
 import {

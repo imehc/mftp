@@ -1,10 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import ExecutionLogToolbar from "~/features/connection-diagnostics/ExecutionLogToolbar";
-import { logSource } from "~/features/logs/log-source";
-import LogFilters from "~/features/logs/LogFilters";
-import type { ActivityLogsController } from "~/features/logs/use-activity-logs";
 import { UpdaterActivity } from "~/features/updater/integration";
 import { useTransfersStore } from "~/store/transfers";
 
@@ -15,9 +11,13 @@ import {
 } from "./activity-view-store";
 import { useActivityExecutionLogs } from "./ActivityProvider";
 import ExecutionLogActivity from "./ExecutionLogActivity";
-import PoetrySyncActivity from "./PoetrySyncActivity";
-import TransferActivity from "./TransferActivity";
-import TransferActivityToolbar from "./TransferActivityToolbar";
+import ExecutionLogToolbar from "./logs/ExecutionLogToolbar";
+import { logSource } from "./logs/log-source";
+import LogFilters from "./logs/LogFilters";
+import type { ActivityLogsController } from "./logs/use-activity-logs";
+import PoetrySyncActivity from "./transfers/PoetrySyncActivity";
+import TransferActivity from "./transfers/TransferActivity";
+import TransferActivityToolbar from "./transfers/TransferActivityToolbar";
 
 /**
  * 活动与日志主工作区：
@@ -91,7 +91,6 @@ export function ActivityCenter({
       >
         <LogFilters
           controller={{
-            ...history,
             sourceLabels,
             resultLabels: {
               ...history.resultLabels,
@@ -110,6 +109,7 @@ export function ActivityCenter({
             setResult: (value) => view.setFilter(value as LogFilter),
             range: view.range,
             setRange: view.setLogRange,
+            busy: false,
           }}
         />
         <div className="flex min-h-0 flex-1 flex-col">

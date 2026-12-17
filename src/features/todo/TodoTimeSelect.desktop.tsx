@@ -64,7 +64,7 @@ export default function TodoTimeSelectDesktop(props: TodoTimeControlProps) {
               align="start"
               collisionBoundary={boundary}
               collisionPadding={8}
-              className="ui-density-adaptive max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-0"
+              className="max-h-[min(18rem,var(--radix-select-content-available-height))] min-w-0"
             >
               <SelectGroup>
                 {part.options.map((option) => (

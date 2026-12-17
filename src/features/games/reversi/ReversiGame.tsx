@@ -1,7 +1,7 @@
 /** 黑白棋界面外壳：顶部操作与模式切换。 */
 import { Trans } from "@lingui/react/macro";
 
-import { BoardGameShell } from "../engine/BoardGameShell";
+import { BoardGameShell } from "../engine/ui/BoardGameShell";
 import { reversiAudio, unlockReversiAudio } from "./audio";
 import { ReversiHelp } from "./ReversiHelp";
 import { ReversiMatch } from "./ReversiMatch";

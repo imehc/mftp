@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
+import { useDockOffsetStore } from "~/store/dock-offset";
 import { type TransferState, useTransfersStore } from "~/store/transfers";
 
-import { useDockOffsetStore } from "./dock-offset";
 import { createTransferActions } from "./transfer-actions";
 import { TransferControls } from "./TransferControls";
 import { TransferMetadata } from "./TransferMetadata";

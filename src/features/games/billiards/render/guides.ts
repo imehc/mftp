@@ -1,10 +1,10 @@
-import { CHINESE_EIGHT, type TableEquipment } from "../equipment";
+import { CHINESE_EIGHT, type TableEquipment } from "../physics/equipment";
 /** 指示线取自同参数物理模拟；保留正常的摩擦偏转和杆法影响。 */
-import { guideClearance } from "../geometry";
-import { simulateShot, type Vec2 } from "../physics";
+import { guideClearance } from "../physics/geometry";
+import { simulateShot, type Vec2 } from "../physics/physics";
 import type { BallState } from "../types";
 
-export type { Vec2 } from "../physics";
+export type { Vec2 } from "../physics/physics";
 
 export interface AimGuide {
   cue: Vec2;

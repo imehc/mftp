@@ -106,4 +106,7 @@ export function historyResult(payload: XiangqiHistoryPayload) {
   return payload.winnerSeat === 0 ? <Trans>红胜</Trans> : <Trans>黑胜</Trans>;
 }
 
-export { historyModeLabel, formatHistoryTime } from "../engine/history-labels";
+export {
+  historyModeLabel,
+  formatHistoryTime,
+} from "../engine/storage/history-labels";

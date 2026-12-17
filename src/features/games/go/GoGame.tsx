@@ -1,7 +1,7 @@
 /** 围棋界面外壳：顶部操作与模式切换。 */
 import { Trans } from "@lingui/react/macro";
 
-import { BoardGameShell } from "../engine/BoardGameShell";
+import { BoardGameShell } from "../engine/ui/BoardGameShell";
 import { goAudio, unlockGoAudio } from "./audio";
 import { GoHelp } from "./GoHelp";
 import { GoMatch } from "./GoMatch";

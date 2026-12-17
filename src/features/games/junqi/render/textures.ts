@@ -1,5 +1,5 @@
 import { createRng } from "../../engine/ai";
-import { BOARD_EDGES, isCamp, isHeadquarters } from "../board";
+import { BOARD_EDGES, isCamp, isHeadquarters } from "../rules/board";
 import { BOARD_HEIGHT, BOARD_WIDTH, cellPosition } from "./geometry";
 
 function canvas2d(width: number, height: number) {

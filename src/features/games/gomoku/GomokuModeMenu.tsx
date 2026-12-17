@@ -1,4 +1,4 @@
-import { BoardModeMenu } from "../engine/BoardModeMenu";
+import { BoardModeMenu } from "../engine/ui/BoardModeMenu";
 import type { GomokuMode } from "./types";
 
 export function GomokuModeMenu({

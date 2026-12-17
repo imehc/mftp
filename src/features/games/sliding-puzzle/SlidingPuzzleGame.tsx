@@ -21,15 +21,15 @@ import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { useSettingsStore } from "~/store/settings";
 
-import { BoardGameHeader } from "../engine/BoardGameHeader";
-import { summarizeCheckpoint } from "../engine/checkpoint-storage";
+import { useGameAudio } from "../engine/audio/use-game-audio";
 import { formatGameTime } from "../engine/format-game-time";
-import { GameHeaderActionsProvider } from "../engine/GameHeaderActions";
-import { GameRestoreDialog } from "../engine/GameRestoreDialog";
-import { GameResultBar } from "../engine/GameResultBar";
-import { GameToolbar, GameToolbarAction } from "../engine/GameToolbar";
-import { PuzzleHistorySheet } from "../engine/PuzzleHistorySheet";
-import { useGameAudio } from "../engine/use-game-audio";
+import { summarizeCheckpoint } from "../engine/storage/checkpoint-storage";
+import { BoardGameHeader } from "../engine/ui/BoardGameHeader";
+import { GameHeaderActionsProvider } from "../engine/ui/GameHeaderActions";
+import { GameRestoreDialog } from "../engine/ui/GameRestoreDialog";
+import { GameResultBar } from "../engine/ui/GameResultBar";
+import { GameToolbar, GameToolbarAction } from "../engine/ui/GameToolbar";
+import { PuzzleHistorySheet } from "../engine/ui/PuzzleHistorySheet";
 import { createPuzzleAudio } from "./audio";
 import { getPuzzleSession } from "./session";
 import { SlidingPuzzleBoard } from "./SlidingPuzzleBoard";
@@ -100,6 +100,7 @@ function SlidingPuzzleGameContent() {
 
   return (
     <main
+      data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
       onPointerDownCapture={unlock}
       onKeyDownCapture={unlock}

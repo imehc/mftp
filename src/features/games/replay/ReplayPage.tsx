@@ -15,26 +15,26 @@ import { StateView } from "~/components/workbench";
 import { previousAppLocation } from "~/features/navigation/back-history";
 import { describeError } from "~/lib/errors";
 
-import { BoardGameHeader } from "../engine/BoardGameHeader";
 import { gameMetadata } from "../engine/game-catalog";
-import { GameHeaderActionsProvider } from "../engine/GameHeaderActions";
-import { GameInfoPopover } from "../engine/GameInfoPopover";
 import {
   type GameHistoryRecord,
   useGamesHistoryStore,
-} from "../engine/history";
+} from "../engine/storage/history";
+import { BoardGameHeader } from "../engine/ui/BoardGameHeader";
+import { GameHeaderActionsProvider } from "../engine/ui/GameHeaderActions";
+import { GameInfoPopover } from "../engine/ui/GameInfoPopover";
 import { summarizeHistory } from "../history/history-summary";
 import { ReplayController } from "./controller";
 import { replayQuery } from "./queries";
-import { ReplayControls } from "./ReplayControls";
-import { ReplayHelp } from "./ReplayHelp";
-import { ReplayMatchStatus } from "./ReplayMatchStatus";
 import type { ReplayDocument } from "./types";
+import { ReplayControls } from "./ui/ReplayControls";
+import { ReplayHelp } from "./ui/ReplayHelp";
+import { ReplayMatchStatus } from "./ui/ReplayMatchStatus";
 
-const PublicStage = lazy(() => import("./PublicReplayStage"));
-const JunqiStage = lazy(() => import("./JunqiReplayStage"));
-const PuzzleStage = lazy(() => import("./PuzzleReplayStage"));
-const BilliardsStage = lazy(() => import("./BilliardsReplayStage"));
+const PublicStage = lazy(() => import("./ui/PublicReplayStage"));
+const JunqiStage = lazy(() => import("./ui/JunqiReplayStage"));
+const PuzzleStage = lazy(() => import("./ui/PuzzleReplayStage"));
+const BilliardsStage = lazy(() => import("./ui/BilliardsReplayStage"));
 
 const ignore = () => {};
 

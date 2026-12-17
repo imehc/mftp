@@ -1,7 +1,7 @@
 import { listen } from "@tauri-apps/api/event";
 
 import type { TransferControlSnapshot } from "~/bindings";
-import { createBackoffScheduler } from "~/lib/backoff-scheduler";
+import { createBackoffScheduler } from "~/features/transfers/backoff-scheduler";
 import { toIpcError } from "~/lib/errors";
 import {
   createSubscription,

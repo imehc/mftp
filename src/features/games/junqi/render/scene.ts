@@ -3,7 +3,7 @@ import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
 
 import { prefersReducedMotion } from "~/lib/motion";
 
-import { createSceneMotion } from "../../engine/scene-motion";
+import { createSceneMotion } from "../../engine/render/scene-motion";
 import type { PieceKind } from "../types";
 import type { ViewBoard } from "../view-types";
 import { BOARD_HEIGHT, BOARD_WIDTH, cellPosition, viewSize } from "./geometry";

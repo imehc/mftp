@@ -2,8 +2,8 @@ import { disable } from "@tauri-apps/plugin-autostart";
 import { beforeEach, expect, it, vi } from "vitest";
 
 import type { AppDataResetResult } from "~/bindings";
-import { clearGameCheckpoints } from "~/features/games/engine/checkpoint-storage";
 import { disposeGameResources } from "~/features/games/engine/session-registry";
+import { clearGameCheckpoints } from "~/features/games/engine/storage/checkpoint-storage";
 import { clearGameReplays } from "~/features/games/replay/repository";
 import {
   appDataReset,
@@ -20,7 +20,7 @@ vi.mock("~/lib/ipc", () => ({
   appDataResetResume: vi.fn(),
 }));
 vi.mock("~/lib/platform", () => ({ isDesktopPlatform: vi.fn() }));
-vi.mock("~/features/games/engine/checkpoint-storage", () => ({
+vi.mock("~/features/games/engine/storage/checkpoint-storage", () => ({
   clearGameCheckpoints: vi.fn(),
 }));
 vi.mock("~/features/games/engine/session-registry", () => ({

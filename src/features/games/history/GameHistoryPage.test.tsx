@@ -5,8 +5,8 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { GameHistoryList } from "../engine/GameHistory";
-import { useGamesHistoryStore } from "../engine/history";
+import { useGamesHistoryStore } from "../engine/storage/history";
+import { GameHistoryList } from "../engine/ui/GameHistory";
 import GameHistoryPage from "./GameHistoryPage";
 
 vi.mock("../replay/storage", () => ({

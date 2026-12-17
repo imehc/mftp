@@ -4,14 +4,17 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useSettingsStore } from "~/store/settings";
 
-import { BoardMatchLayout } from "../engine/BoardMatchLayout";
-import { GameResultBar } from "../engine/GameResultBar";
-import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
-import { GameMenuActionButton, GameToolbarAction } from "../engine/GameToolbar";
-import { useGamesHistoryStore } from "../engine/history";
 import { useOptionalMatchSnapshot } from "../engine/match";
 import type { OnlineViewProps as XiangqiOnlineViewProps } from "../engine/online/matchTypes";
-import { useGameSetup } from "../engine/setup-preferences";
+import { useGamesHistoryStore } from "../engine/storage/history";
+import { useGameSetup } from "../engine/storage/setup-preferences";
+import { BoardMatchLayout } from "../engine/ui/BoardMatchLayout";
+import { GameResultBar } from "../engine/ui/GameResultBar";
+import { GameThinkingIndicator } from "../engine/ui/GameThinkingIndicator";
+import {
+  GameMenuActionButton,
+  GameToolbarAction,
+} from "../engine/ui/GameToolbar";
 import { useLocalGameSession } from "../engine/use-game-session";
 import { playCheckSound, playFinishSound, playMoveSound } from "./audio";
 import { matchResultLabel, resultReasonLabel, sideName } from "./labels";

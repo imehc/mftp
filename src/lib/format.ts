@@ -98,3 +98,47 @@ export function formatBytes(bytes: number): string {
   // 超过 100 后去掉小数位，保持列宽稳定：1.5 GB、17.2 GB、999 GB。
   return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[unit]}`;
 }
+
+/** 传输速率统一格式：`formatBytes` + `/s`。 */
+export function formatTransferSpeed(bytesPerSecond: number): string {
+  return `${formatBytes(bytesPerSecond)}/s`;
+}
+
+/**
+ * 通用时钟时长格式（`mm:ss` / `h:mm:ss`）：
+ * - `padMinutes`: 分钟是否补零（默认 true，输出 `01:05`；播放器可设 false 输出 `1:05`）
+ * - `showHours`: 超过 1 小时是否拆出小时位（默认 true）
+ * - `fallback`: 非法或负值时的占位符
+ */
+export function formatClockDuration(
+  seconds: number,
+  {
+    padMinutes = true,
+    showHours = true,
+    fallback = "--:--",
+  }: {
+    padMinutes?: boolean;
+    showHours?: boolean;
+    fallback?: string;
+  } = {},
+): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return fallback;
+  const total = Math.floor(seconds);
+  const secs = String(total % 60).padStart(2, "0");
+  if (showHours) {
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    if (hours > 0) {
+      return `${hours}:${String(minutes).padStart(2, "0")}:${secs}`;
+    }
+    const minStr = padMinutes
+      ? String(minutes).padStart(2, "0")
+      : String(minutes);
+    return `${minStr}:${secs}`;
+  }
+  const minutes = Math.floor(total / 60);
+  const minStr = padMinutes
+    ? String(minutes).padStart(2, "0")
+    : String(minutes);
+  return `${minStr}:${secs}`;
+}

@@ -4,11 +4,11 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { scheduleIdleTask } from "~/features/lan-transfer/lanTransferData";
+import { useQueryState } from "~/features/lan-transfer/use-query-state";
 import { describeError, toIpcError } from "~/lib/errors";
 import * as ipc from "~/lib/ipc";
 import { createPoller } from "~/lib/polling";
 import { createQueryResource, type QueryResource } from "~/lib/query-resource";
-import { useQueryState } from "~/lib/use-query-state";
 import type { AppError, LanDiscoveredDevice } from "~/types";
 
 const OFFLINE_AFTER_MS = 30_000;

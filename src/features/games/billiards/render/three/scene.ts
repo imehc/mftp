@@ -1,9 +1,11 @@
 import gsap from "gsap";
 import { Scene, type WebGLRenderer } from "three";
 
-import type { TableEquipment } from "../../equipment";
-import { legalCuePlacement } from "../../placement";
-import { findDPlacement } from "../../snooker-visibility";
+import { prefersReducedMotion } from "~/lib/motion";
+
+import type { TableEquipment } from "../../physics/equipment";
+import { legalCuePlacement } from "../../physics/placement";
+import { findDPlacement } from "../../rules/snooker-visibility";
 import type {
   BallState,
   BilliardsPresentation,
@@ -84,9 +86,7 @@ export function createScene(
     let ready = false;
     let introStarted = false;
     let intro: ReturnType<typeof createIntro> | null = null;
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduced = prefersReducedMotion();
     let ballInHand = false;
     let followDraw = 0;
     let aimAngle = 0;

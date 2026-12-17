@@ -1,5 +1,5 @@
-import { type EquipmentId } from "../equipment";
-import { createSimulationClient } from "../simulation-client";
+import { type EquipmentId } from "../physics/equipment";
+import { createSimulationClient } from "../physics/simulation-client";
 import type { BallState } from "../types";
 import type { AimGuide } from "./guides";
 

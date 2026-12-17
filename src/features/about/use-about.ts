@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { AppDataUsageProgress, AppDataUsageStage } from "~/bindings";
+import { buildInfo } from "~/features/about/build-info";
 import { translationSnapshotQuery } from "~/features/translation/queries";
-import { buildInfo } from "~/lib/build-info";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError, toIpcError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";

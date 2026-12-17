@@ -5,19 +5,19 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
-import { BoardGameHeader } from "../engine/BoardGameHeader";
-import { GameHeaderActionsProvider } from "../engine/GameHeaderActions";
-import { GameSessionNotice } from "../engine/GameSessionNotice";
-import { useGameSetup } from "../engine/setup-preferences";
-import { useGameAudio } from "../engine/use-game-audio";
+import { useGameAudio } from "../engine/audio/use-game-audio";
+import { useGameSetup } from "../engine/storage/setup-preferences";
+import { BoardGameHeader } from "../engine/ui/BoardGameHeader";
+import { GameHeaderActionsProvider } from "../engine/ui/GameHeaderActions";
+import { GameSessionNotice } from "../engine/ui/GameSessionNotice";
 import { useGameLifecycle } from "../engine/use-game-session";
 import { junqiAudio } from "./audio";
-import { JunqiHelp } from "./JunqiHelp";
-import { JunqiMatch } from "./JunqiMatch";
-import { JunqiModeMenu } from "./JunqiModeMenu";
-import { JunqiOnlineFlow } from "./JunqiOnline";
 import { junqiSessions } from "./session";
 import type { JunqiLocalMode, JunqiMode, JunqiVariant } from "./types";
+import { JunqiHelp } from "./ui/JunqiHelp";
+import { JunqiMatch } from "./ui/JunqiMatch";
+import { JunqiModeMenu } from "./ui/JunqiModeMenu";
+import { JunqiOnlineFlow } from "./ui/JunqiOnline";
 
 export default function JunqiGame() {
   return (

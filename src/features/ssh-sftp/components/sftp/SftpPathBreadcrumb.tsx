@@ -220,10 +220,7 @@ export default function SftpPathBreadcrumb({
                 …
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              className="ui-density-adaptive max-w-80 min-w-52"
-            >
+            <DropdownMenuContent align="start" className="max-w-80 min-w-52">
               {hiddenItems.map((item, index) => (
                 <DropdownMenuItem
                   key={item.path}

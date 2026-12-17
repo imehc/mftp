@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import {
   type CheckpointSummary,
   listCheckpointSummaries,
-} from "../engine/checkpoint-storage";
+} from "../engine/storage/checkpoint-storage";
 
 /** 读取本地未完成小游戏存档摘要，页面重新聚焦时同步刷新。 */
 export function useGameCheckpoints(): CheckpointSummary[] {

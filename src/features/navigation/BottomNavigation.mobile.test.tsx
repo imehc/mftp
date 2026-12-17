@@ -7,7 +7,7 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useDockOffsetStore } from "~/features/transfers/dock-offset";
+import { useDockOffsetStore } from "~/store/dock-offset";
 
 import BottomNavigationMobile from "./BottomNavigation.mobile";
 import type { NavigationItem } from "./NavigationItems";

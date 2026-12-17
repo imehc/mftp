@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 
-import { BoardModeMenu, GameSelect } from "../engine/BoardModeMenu";
-import { useGameSetup } from "../engine/setup-preferences";
+import { useGameSetup } from "../engine/storage/setup-preferences";
+import { BoardModeMenu, GameSelect } from "../engine/ui/BoardModeMenu";
 import {
   BOARD_SIZES,
   type BoardSize,

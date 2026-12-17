@@ -1,4 +1,4 @@
-import { createGameAudioResources } from "../engine/game-audio-resources";
+import { createGameAudioResources } from "../engine/audio/game-audio-resources";
 
 export function createCubeAudio() {
   const audio = createGameAudioResources();

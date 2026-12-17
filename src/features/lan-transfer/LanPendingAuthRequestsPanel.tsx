@@ -7,7 +7,7 @@ import { Button } from "~/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { HairlineList } from "~/components/workbench";
 import { lanPermissionLabel } from "~/features/lan-transfer/labels";
-import { formatRelativeTime } from "~/lib/relative-time";
+import { formatRelativeTime } from "~/features/lan-transfer/relative-time";
 import type { LanAuthRequest } from "~/types";
 
 interface Props {

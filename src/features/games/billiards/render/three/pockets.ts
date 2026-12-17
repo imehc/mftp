@@ -14,14 +14,14 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-import type { TableEquipment } from "../../equipment";
+import type { TableEquipment } from "../../physics/equipment";
 import {
   getPocketGeometries,
   type PocketGeometry,
   pocketLocal,
   pocketShelfHeight,
   pocketWorld,
-} from "../../pocket-geometry";
+} from "../../physics/pocket-geometry";
 import type { createTableMaterials } from "./materials";
 import {
   createCornerPocketPlate,

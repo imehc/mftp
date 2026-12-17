@@ -5,7 +5,7 @@ import {
   type PreviewKind,
   previewKind,
   toPreviewKind,
-} from "~/lib/preview-kind";
+} from "~/features/preview/preview-kind";
 
 interface PreviewSearch {
   /** 在标题栏显示的文件名；同时也作为类型识别的兜底依据。 */

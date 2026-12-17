@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { insidePlayArea, overlapsAnyBall } from "../ball-geometry";
 import { BALL_RADIUS, TABLE_H, TABLE_W } from "../constants";
-import { SNOOKER } from "../equipment";
-import { ensurePhysicsReady, simulateShot } from "../physics";
-import { createInitialState } from "../rules";
-import { createSnookerState } from "../snooker";
-import { targetBallIds } from "../targets";
+import { insidePlayArea, overlapsAnyBall } from "../physics/ball-geometry";
+import { SNOOKER } from "../physics/equipment";
+import { ensurePhysicsReady, simulateShot } from "../physics/physics";
+import { createInitialState } from "../rules/rules";
+import { createSnookerState } from "../rules/snooker";
+import { targetBallIds } from "../rules/targets";
 import type { BallState, EightBallState } from "../types";
 import { createDefaultAim, defaultAim } from "./default-aim";
 

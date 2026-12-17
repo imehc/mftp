@@ -98,7 +98,7 @@ export default function ReadingSettingsPopover({
         sideOffset={6}
         collisionPadding={12}
         aria-labelledby={titleId}
-        className="ui-density-adaptive app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-76 max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto rounded-xl p-0 font-sans"
+        className="app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-76 max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto rounded-xl p-0 font-sans"
       >
         <div className="divide-border/75 divide-y">
           {/* 顶栏：标题 + 条件显现的一键重置 */}

@@ -1,4 +1,4 @@
-import { colOf, rowOf } from "../board";
+import { colOf, rowOf } from "../rules/board";
 
 export const VIEW_WIDTH = 6.8;
 export const VIEW_HEIGHT = 12.9;

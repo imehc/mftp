@@ -11,8 +11,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent } from "react";
 
-import AppPageContent from "~/components/AppPageContent";
-import { ToolPageHeader } from "~/components/ToolPageHeader";
+import AppPageLayout from "~/components/AppPageLayout";
 import { Button } from "~/components/ui/button";
 import { StateView } from "~/components/workbench";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
@@ -28,6 +27,7 @@ import {
   type HomeCategory,
   homeCategoryLabels,
   type HomeEntry,
+  moduleDomainLabels,
   orderedHomeEntries,
 } from "./entries";
 import { homeDescriptions } from "./home-descriptions";
@@ -100,12 +100,7 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const domainLabels: Record<ModuleDomain, ReactNode> = {
-    connect: <Trans>连接与传输</Trans>,
-    dev: <Trans>开发与工具</Trans>,
-    personal: <Trans>个人空间</Trans>,
-    leisure: <Trans>内容与休闲</Trans>,
-  };
+  const domainLabels = moduleDomainLabels;
 
   const isToolsHub = selected === "tools";
   const hasCustomOrder = (homeEntryOrder[selected]?.length ?? 0) > 0;
@@ -124,121 +119,119 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
   if (selected === "games") return <GamesHubPage />;
 
   return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
+    <AppPageLayout
+      showHome={false}
+      title={homeCategoryLabels[selected]}
+      bottomInset="scroll"
     >
-      <ToolPageHeader showHome={false} title={homeCategoryLabels[selected]} />
-      <AppPageContent bottomInset="scroll">
-        <div className="flex flex-col gap-5">
-          {isToolsHub ? (
-            <section
-              aria-label={t`工作台快捷概览`}
-              className="flex flex-col gap-3"
-            >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <button
-                  type="button"
-                  onClick={() => openPalette(true)}
-                  className="border-border/80 bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground focus-visible:ring-ring flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-xs transition-colors outline-none focus-visible:ring-2"
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <Search aria-hidden className="size-3.5 shrink-0" />
-                    <span className="truncate">
-                      <Trans>搜索模块、SSH 主机、设置或快捷操作…</Trans>
-                    </span>
+      <div className="flex flex-col gap-5">
+        {isToolsHub ? (
+          <section
+            aria-label={t`工作台快捷概览`}
+            className="flex flex-col gap-3"
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={() => openPalette(true)}
+                className="border-border/80 bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground focus-visible:ring-ring flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-xs transition-colors outline-none focus-visible:ring-2"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Search aria-hidden className="size-3.5 shrink-0" />
+                  <span className="truncate">
+                    <Trans>搜索模块、SSH 主机、设置或快捷操作…</Trans>
                   </span>
-                  <kbd className="text-muted-foreground/75 hidden shrink-0 font-mono text-[11px] sm:inline">
-                    {macos ? "⌘K" : "Ctrl K"}
-                  </kbd>
-                </button>
-                {lastEntry ? (
-                  <Button
-                    variant="soft"
-                    size="sm"
-                    asChild
-                    className="h-9 shrink-0 justify-between sm:justify-center"
-                  >
-                    <Link {...lastEntry.link}>
-                      <span>
-                        <Trans>继续：{lastTitle}</Trans>
-                      </span>
-                      <ArrowUpRight data-icon="inline-end" />
-                    </Link>
-                  </Button>
-                ) : null}
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <StatusTile
-                  to="/tools/ssh-sftp"
-                  icon={<TerminalSquare className="size-4" />}
-                  label={<Trans>SSH 连接</Trans>}
-                  value={activeSsh > 0 ? String(activeSsh) : t`空闲`}
-                  active={activeSsh > 0}
-                  tone="ok"
-                />
-                <StatusTile
-                  to="/activity"
-                  search={{ tab: "tasks" }}
-                  icon={<Activity className="size-4" />}
-                  label={<Trans>进行中传输</Trans>}
-                  value={
-                    runningTransfers > 0 ? String(runningTransfers) : t`空闲`
-                  }
-                  active={runningTransfers > 0}
-                  tone="primary"
-                />
-              </div>
-            </section>
-          ) : null}
-
-          {entries.length === 0 && leisureEntries.length === 0 ? (
-            <StateView
-              kind="empty"
-              icon={<SlidersHorizontal className="size-4" />}
-              title={<Trans>当前分类暂无已显示的模块</Trans>}
-              description={t`可在功能入口设置中重新开启需要的模块。`}
-              action={
-                <Button variant="soft" size="sm" asChild>
-                  <Link to="/settings" search={{ panel: "features" }}>
-                    <Trans>管理功能入口</Trans>
+                </span>
+                <kbd className="text-muted-foreground/75 hidden shrink-0 font-mono text-[11px] sm:inline">
+                  {macos ? "⌘K" : "Ctrl K"}
+                </kbd>
+              </button>
+              {lastEntry ? (
+                <Button
+                  variant="soft"
+                  size="sm"
+                  asChild
+                  className="h-9 shrink-0 justify-between sm:justify-center"
+                >
+                  <Link {...lastEntry.link}>
+                    <span>
+                      <Trans>继续：{lastTitle}</Trans>
+                    </span>
+                    <ArrowUpRight data-icon="inline-end" />
                   </Link>
                 </Button>
-              }
-            />
-          ) : isToolsHub && !hasCustomOrder ? (
-            <div className="flex flex-col gap-5">
-              {HUB_DOMAINS.map((domain) => {
-                const group = entries.filter(
-                  (entry) =>
-                    (moduleMetadata(entry.id)?.domain ?? "dev") === domain,
-                );
-                if (group.length === 0) return null;
-                return (
-                  <section key={domain} className="flex flex-col gap-2">
-                    <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide">
-                      {domainLabels[domain]}
-                    </h2>
-                    <EntryGrid entries={group} activeSsh={activeSsh} />
-                  </section>
-                );
-              })}
-              {leisureEntries.length > 0 ? (
-                <section className="hidden flex-col gap-2 md:flex">
-                  <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide">
-                    {domainLabels.leisure}
-                  </h2>
-                  <EntryGrid entries={leisureEntries} activeSsh={0} />
-                </section>
               ) : null}
             </div>
-          ) : (
-            <EntryGrid entries={entries} activeSsh={activeSsh} />
-          )}
-        </div>
-      </AppPageContent>
-    </main>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <StatusTile
+                to="/tools/ssh-sftp"
+                icon={<TerminalSquare className="size-4" />}
+                label={<Trans>SSH 连接</Trans>}
+                value={activeSsh > 0 ? String(activeSsh) : t`空闲`}
+                active={activeSsh > 0}
+                tone="ok"
+              />
+              <StatusTile
+                to="/activity"
+                search={{ tab: "tasks" }}
+                icon={<Activity className="size-4" />}
+                label={<Trans>进行中传输</Trans>}
+                value={
+                  runningTransfers > 0 ? String(runningTransfers) : t`空闲`
+                }
+                active={runningTransfers > 0}
+                tone="primary"
+              />
+            </div>
+          </section>
+        ) : null}
+
+        {entries.length === 0 && leisureEntries.length === 0 ? (
+          <StateView
+            kind="empty"
+            icon={<SlidersHorizontal className="size-4" />}
+            title={<Trans>当前分类暂无已显示的模块</Trans>}
+            description={t`可在功能入口设置中重新开启需要的模块。`}
+            action={
+              <Button variant="soft" size="sm" asChild>
+                <Link to="/settings" search={{ panel: "features" }}>
+                  <Trans>管理功能入口</Trans>
+                </Link>
+              </Button>
+            }
+          />
+        ) : isToolsHub && !hasCustomOrder ? (
+          <div className="flex flex-col gap-5">
+            {HUB_DOMAINS.map((domain) => {
+              const group = entries.filter(
+                (entry) =>
+                  (moduleMetadata(entry.id)?.domain ?? "dev") === domain,
+              );
+              if (group.length === 0) return null;
+              return (
+                <section key={domain} className="flex flex-col gap-2">
+                  <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide">
+                    {domainLabels[domain]}
+                  </h2>
+                  <EntryGrid entries={group} activeSsh={activeSsh} />
+                </section>
+              );
+            })}
+            {leisureEntries.length > 0 ? (
+              <section className="hidden flex-col gap-2 md:flex">
+                <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide">
+                  {domainLabels.leisure}
+                </h2>
+                <EntryGrid entries={leisureEntries} activeSsh={0} />
+              </section>
+            ) : null}
+          </div>
+        ) : (
+          <EntryGrid entries={entries} activeSsh={activeSsh} />
+        )}
+      </div>
+    </AppPageLayout>
   );
 }
 

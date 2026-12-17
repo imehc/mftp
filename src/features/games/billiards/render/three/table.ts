@@ -11,14 +11,14 @@ import {
   Vector2,
 } from "three";
 
-import type { TableEquipment } from "../../equipment";
-import { cushionSegments } from "../../geometry";
+import type { TableEquipment } from "../../physics/equipment";
+import { cushionSegments } from "../../physics/geometry";
 import {
   getPocketGeometries,
   pocketWorld,
   type Point,
-} from "../../pocket-geometry";
-import { BAULK_X, COLOR_SPOTS, D_RADIUS } from "../../snooker-equipment";
+} from "../../physics/pocket-geometry";
+import { BAULK_X, COLOR_SPOTS, D_RADIUS } from "../../rules/snooker-equipment";
 import { tableLayout } from "../layout";
 import { createCushionGeometry } from "./cushions";
 import { createTableMaterials } from "./materials";

@@ -21,9 +21,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
-import { useDockOffsetStore } from "~/features/transfers/dock-offset";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useMediaQuery } from "~/lib/use-media-query";
+import { useDockOffsetStore } from "~/store/dock-offset";
 import { useSettingsStore } from "~/store/settings";
 
 import { resolveTrackMeta } from "../downloads/download-store";

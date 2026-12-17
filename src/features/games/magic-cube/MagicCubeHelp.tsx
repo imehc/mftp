@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
-import { PuzzleTimingUndoHelp } from "../engine/game-help-shared";
-import { GameHelpDialog } from "../engine/GameHelpDialog";
+import { PuzzleTimingUndoHelp } from "../engine/ui/game-help-shared";
+import { GameHelpDialog } from "../engine/ui/GameHelpDialog";
 
 export function MagicCubeHelp({
   open,
@@ -26,7 +26,8 @@ export function MagicCubeHelp({
             </Trans>,
             <Trans>
               聚焦画布后可用 R、L、U、D、F、B 顺时针转面（按住 Shift
-              反向），方向键转视角，Esc 取消拖动。也可在「精确转动」中按面和层操作。
+              反向），方向键转视角，Esc
+              取消拖动。也可在「精确转动」中按面和层操作。
             </Trans>,
           ],
         },
@@ -34,7 +35,8 @@ export function MagicCubeHelp({
           title: <Trans>计时与撤销</Trans>,
           paragraphs: [
             <Trans>
-              点击「打乱」开始计时挑战，每次转层（含 180°）记一步；重置会回到复原状态。
+              点击「打乱」开始计时挑战，每次转层（含
+              180°）记一步；重置会回到复原状态。
             </Trans>,
             <PuzzleTimingUndoHelp />,
           ],

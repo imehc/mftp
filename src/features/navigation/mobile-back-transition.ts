@@ -1,5 +1,6 @@
 import type { AnyRouter, RouterHistory } from "@tanstack/react-router";
 
+import { prefersReducedMotion } from "~/lib/motion";
 import { isMobilePlatform } from "~/lib/platform";
 
 import { useNativeBackGuards } from "./native-back-guard";
@@ -57,7 +58,7 @@ export function installMobileBackTransitions(router: AnyRouter) {
         fromLocation?.href === next.from &&
         toLocation.href === next.to &&
         useNativeBackGuards.getState().active.size === 0 &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        !prefersReducedMotion()
         ? ["mobile-back"]
         : false;
     },
@@ -78,7 +79,7 @@ export function installMobileBackTransitions(router: AnyRouter) {
     if (
       animate &&
       useNativeBackGuards.getState().active.size === 0 &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      !prefersReducedMotion()
     )
       intent = { from: router.state.location.href, to: href };
     timeout = setTimeout(clear, 1500);

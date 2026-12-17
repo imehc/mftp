@@ -1,9 +1,9 @@
 import { createBoardSession } from "../engine/board-session";
 import { GameSessionStore } from "../engine/game-session-store";
-import { junqiAi } from "./ai";
+import { junqiAi } from "./ai/ai";
 import { junqiCheckpointSchema } from "./checkpoint";
-import { exitJunqiRoom } from "./online-session";
-import { createInitialState, junqiGame } from "./rules";
+import { exitJunqiRoom } from "./online/online-session";
+import { createInitialState, junqiGame } from "./rules/rules";
 import {
   JUNQI_GAME_ID,
   type JunqiMode,

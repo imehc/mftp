@@ -9,9 +9,9 @@ import { describeError, frontendError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
 
-import { useBoardAccentColor } from "../../engine/use-board-accent";
-import { colOf, isCamp, isHeadquarters, rowOf } from "../board";
+import { useBoardAccentColor } from "../../engine/render/use-board-accent";
 import { PIECE_FACE_LABELS, PIECE_LABELS } from "../labels";
+import { colOf, isCamp, isHeadquarters, rowOf } from "../rules/board";
 import type { PieceKind } from "../types";
 import type { ViewBoard } from "../view-types";
 import { cellPosition, viewSize } from "./geometry";

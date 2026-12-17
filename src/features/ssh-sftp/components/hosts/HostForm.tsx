@@ -367,7 +367,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                                         }
                                       />
                                     </SelectTrigger>
-                                    <SelectContent className="ui-density-adaptive">
+                                    <SelectContent>
                                       <SelectGroup>
                                         {keys.map((k) => (
                                           <SelectItem key={k.id} value={k.id}>

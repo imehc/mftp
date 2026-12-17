@@ -2,13 +2,13 @@ import { useLingui } from "@lingui/react/macro";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useQueryState } from "~/features/lan-transfer/use-query-state";
 import { describeError, toIpcError } from "~/lib/errors";
 import { pickDirectoryNative } from "~/lib/files";
 import * as ipc from "~/lib/ipc";
 import { createPoller } from "~/lib/polling";
 import { queryClient, queryScopeGuard } from "~/lib/query-client";
 import { refreshQueries } from "~/lib/query-invalidation";
-import { useQueryState } from "~/lib/use-query-state";
 import type {
   AppError,
   LanSharedDirInput,

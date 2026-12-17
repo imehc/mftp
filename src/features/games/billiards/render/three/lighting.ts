@@ -1,7 +1,7 @@
 import { PMREMGenerator, Scene, SpotLight, type WebGLRenderer } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-import type { TableEquipment } from "../../equipment";
+import type { TableEquipment } from "../../physics/equipment";
 
 export function createLighting(
   renderer: WebGLRenderer,

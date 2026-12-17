@@ -197,10 +197,7 @@ const SftpRow = function SftpRow({
                   <Ellipsis />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                className="ui-density-adaptive min-w-36"
-              >
+              <DropdownMenuContent align="end" className="min-w-36">
                 <DropdownMenuGroup>
                   {actions.map(({ label, icon: Icon, run, destructive }) => (
                     <div key={label}>
@@ -228,7 +225,7 @@ const SftpRow = function SftpRow({
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>{rowBody}</ContextMenuTrigger>
-      <ContextMenuContent className="ui-density-adaptive min-w-40">
+      <ContextMenuContent className="min-w-40">
         {entry.isDir ? (
           <>
             <ContextMenuItem onSelect={() => onEnter(entry.path)}>

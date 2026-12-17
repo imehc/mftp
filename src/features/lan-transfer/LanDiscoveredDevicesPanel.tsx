@@ -8,8 +8,8 @@ import {
   InlineErrorBanner,
   SurfacePanel,
 } from "~/components/workbench";
+import { formatRelativeTime } from "~/features/lan-transfer/relative-time";
 import { describeError } from "~/lib/errors";
-import { formatRelativeTime } from "~/lib/relative-time";
 import type { AppError, LanDiscoveredDevice } from "~/types";
 
 interface Props {

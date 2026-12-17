@@ -1,4 +1,4 @@
-import { BoardModeMenu } from "../engine/BoardModeMenu";
+import { BoardModeMenu } from "../engine/ui/BoardModeMenu";
 import { REVERSI_GAME_ID, type ReversiMode } from "./types";
 
 export function ReversiModeMenu({

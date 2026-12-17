@@ -1,13 +1,13 @@
 import { frontendError } from "~/lib/errors";
 import type { AppError } from "~/types";
 
+import { registerGameResource } from "../engine/session-registry";
 import {
   type CheckpointStorage,
   checkpointStorage,
-} from "../engine/checkpoint-storage";
-import { useGamesHistoryStore } from "../engine/history";
-import { registerGameResource } from "../engine/session-registry";
-import { PuzzleRecording } from "../replay/puzzle-recording";
+} from "../engine/storage/checkpoint-storage";
+import { useGamesHistoryStore } from "../engine/storage/history";
+import { PuzzleRecording } from "../replay/adapters/puzzle-recording";
 import {
   checkpointBoard,
   MAX_PUZZLE_HISTORY,

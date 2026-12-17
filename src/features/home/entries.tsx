@@ -26,6 +26,7 @@ import type { ComponentType, ReactNode } from "react";
 
 import {
   moduleAvailableOn,
+  type ModuleDomain,
   moduleForTool,
   type ModuleId,
   moduleMetadata,
@@ -41,6 +42,13 @@ import {
 import type { HomeCategoryId, HomeEntryVisibility } from "~/store/settings";
 
 export type HomeCategory = "tools" | "library" | "music" | "games";
+
+export const moduleDomainLabels: Record<ModuleDomain, ReactNode> = {
+  connect: <Trans>连接与传输</Trans>,
+  dev: <Trans>开发与工具</Trans>,
+  personal: <Trans>个人空间</Trans>,
+  leisure: <Trans>内容与休闲</Trans>,
+};
 
 export const homeCategoryLabels: Record<HomeCategory, ReactNode> = {
   tools: <Trans>工具</Trans>,

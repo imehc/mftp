@@ -94,7 +94,7 @@ export default function StartupPageSettings() {
         <DropdownMenuContent
           align="end"
           collisionPadding={8}
-          className="ui-density-adaptive min-w-40"
+          className="min-w-40"
         >
           <DropdownMenuItem onSelect={() => settings.setStartupMode("home")}>
             <span className="flex-1 whitespace-nowrap">{modeLabels.home}</span>

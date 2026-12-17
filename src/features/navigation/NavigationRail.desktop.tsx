@@ -17,6 +17,7 @@ import { useCommandPaletteStore } from "~/features/command-palette/store";
 import {
   availableHomeEntries,
   isHomeEntryVisible,
+  moduleDomainLabels,
 } from "~/features/home/entries";
 import { useMiniPlayerSurface } from "~/features/music/player/visibility";
 
@@ -32,7 +33,7 @@ import { isMacosPlatform } from "~/lib/platform";
 import { useSessionsStore } from "~/store/sessions";
 import { useSettingsStore } from "~/store/settings";
 
-import type { NavigationItem, NavigationSection } from "./NavigationItems";
+import type { NavigationSection } from "./NavigationItems";
 
 interface SidebarEntry {
   id: string;
@@ -56,7 +57,6 @@ const DOMAIN_ORDER: readonly ModuleDomain[] = [
 export default function NavigationRailDesktop({
   active,
 }: {
-  items: NavigationItem[];
   active: NavigationSection;
 }) {
   const { t } = useLingui();
@@ -85,12 +85,7 @@ export default function NavigationRailDesktop({
   const miniPlayerSurface = useMiniPlayerSurface();
   const macos = isMacosPlatform();
 
-  const domainLabels: Record<ModuleDomain, ReactNode> = {
-    connect: <Trans>连接与传输</Trans>,
-    dev: <Trans>开发与工具</Trans>,
-    personal: <Trans>个人空间</Trans>,
-    leisure: <Trans>内容与休闲</Trans>,
-  };
+  const domainLabels = moduleDomainLabels;
 
   const tooltipMap: Partial<Record<ModuleId, string>> = {
     "ssh-sftp": "SSH / SFTP",

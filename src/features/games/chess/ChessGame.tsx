@@ -3,7 +3,7 @@ import "./chess.css";
 /** 国际象棋界面外壳：顶部操作与模式切换。 */
 import { Trans } from "@lingui/react/macro";
 
-import { BoardGameShell } from "../engine/BoardGameShell";
+import { BoardGameShell } from "../engine/ui/BoardGameShell";
 import { chessAudio } from "./audio";
 import { ChessHelp } from "./ChessHelp";
 import { ChessMatch } from "./ChessMatch";

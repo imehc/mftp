@@ -1,8 +1,11 @@
 import { Texture, Vector3 } from "three";
 import { describe, expect, it, vi } from "vitest";
 
-import { CHINESE_EIGHT, SNOOKER } from "../../equipment";
-import { getPocketGeometries, pocketWorld } from "../../pocket-geometry";
+import { CHINESE_EIGHT, SNOOKER } from "../../physics/equipment";
+import {
+  getPocketGeometries,
+  pocketWorld,
+} from "../../physics/pocket-geometry";
 import { createBallLayer } from "./balls";
 import { createResources } from "./resources";
 

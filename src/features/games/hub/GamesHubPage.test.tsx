@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useSettingsStore } from "~/store/settings";
 
-import { summarizeCheckpoint } from "../engine/checkpoint-storage";
-import { useGamesHistoryStore } from "../engine/history";
+import { summarizeCheckpoint } from "../engine/storage/checkpoint-storage";
+import { useGamesHistoryStore } from "../engine/storage/history";
 import { computeGameStats } from "./game-stats";
 import GamesHubPage from "./GamesHubPage";
 

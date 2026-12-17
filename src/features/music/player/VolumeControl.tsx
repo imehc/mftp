@@ -121,7 +121,7 @@ export default function VolumeControl({
         sideOffset={8}
         collisionPadding={12}
         aria-labelledby={titleId}
-        className="ui-density-adaptive w-64 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-xl p-0 font-sans"
+        className="w-64 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-xl p-0 font-sans"
       >
         <div className="divide-border/75 divide-y">
           <div className="flex min-h-10 items-center justify-between gap-2 px-3.5 py-2">

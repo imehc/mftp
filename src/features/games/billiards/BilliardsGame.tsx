@@ -16,22 +16,25 @@ import { useMediaQuery } from "~/lib/use-media-query";
 import { useSettingsStore } from "~/store/settings";
 import type { AppError } from "~/types";
 
-import { BoardGameHeader } from "../engine/BoardGameHeader";
-import { GameHeaderActionsProvider } from "../engine/GameHeaderActions";
-import { GameSessionNotice } from "../engine/GameSessionNotice";
-import { useGameSetup } from "../engine/setup-preferences";
+import { useGameSetup } from "../engine/storage/setup-preferences";
+import { BoardGameHeader } from "../engine/ui/BoardGameHeader";
+import { GameHeaderActionsProvider } from "../engine/ui/GameHeaderActions";
+import { GameSessionNotice } from "../engine/ui/GameSessionNotice";
 import { useGameLifecycle } from "../engine/use-game-session";
-import { BilliardsHelp } from "./BilliardsHelp";
-import { BilliardsMatch } from "./BilliardsMatch";
-import { BilliardsModeMenu } from "./BilliardsModeMenu";
+import {
+  releaseWarmWorker,
+  warmSimulationWorker,
+} from "./physics/simulation-client";
 import {
   prepareBilliardsAudio,
   setGameAudioVolume,
   unlockAudio,
 } from "./render/audio";
 import { billiardsSessions } from "./session";
-import { releaseWarmWorker, warmSimulationWorker } from "./simulation-client";
 import type { BilliardsDiscipline } from "./types";
+import { BilliardsHelp } from "./ui/BilliardsHelp";
+import { BilliardsMatch } from "./ui/BilliardsMatch";
+import { BilliardsModeMenu } from "./ui/BilliardsModeMenu";
 
 export default function BilliardsGame() {
   return (
@@ -124,6 +127,7 @@ function BilliardsGameContent() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <main
+        data-bottom-inset="scroll"
         data-landscape={landscape && mode !== null}
         className="billiards-game ui-density-adaptive bg-background text-foreground flex min-h-0 flex-1 flex-col overflow-hidden"
       >

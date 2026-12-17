@@ -8,13 +8,13 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 import { useSettingsStore } from "~/store/settings";
 
-import { BoardMatchLayout } from "../engine/BoardMatchLayout";
-import { GameResultBar } from "../engine/GameResultBar";
-import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
-import { GameToolbarAction } from "../engine/GameToolbar";
-import { useGamesHistoryStore } from "../engine/history";
 import { useOptionalMatchSnapshot } from "../engine/match";
 import type { OnlineViewProps } from "../engine/online/matchTypes";
+import { useGamesHistoryStore } from "../engine/storage/history";
+import { BoardMatchLayout } from "../engine/ui/BoardMatchLayout";
+import { GameResultBar } from "../engine/ui/GameResultBar";
+import { GameThinkingIndicator } from "../engine/ui/GameThinkingIndicator";
+import { GameToolbarAction } from "../engine/ui/GameToolbar";
 import { useLocalGameSession } from "../engine/use-game-session";
 import { playFinishSound, playStoneSound } from "./audio";
 import { GomokuStage } from "./GomokuStage";

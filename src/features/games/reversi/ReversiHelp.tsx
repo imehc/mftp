@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
-import { BoardUndoHelp } from "../engine/game-help-shared";
-import { GameHelpDialog } from "../engine/GameHelpDialog";
+import { BoardUndoHelp } from "../engine/ui/game-help-shared";
+import { GameHelpDialog } from "../engine/ui/GameHelpDialog";
 
 export function ReversiHelp() {
   const { t } = useLingui();

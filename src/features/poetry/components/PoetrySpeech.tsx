@@ -308,7 +308,7 @@ export default function PoetrySpeech({
               collisionPadding={12}
               aria-labelledby={titleId}
               aria-describedby={descId}
-              className="ui-density-adaptive w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-xl p-0 font-sans"
+              className="w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-xl p-0 font-sans"
             >
               <PopoverHeader className="border-border/80 gap-1 border-b px-3.5 py-2.5">
                 <PopoverTitle id={titleId} className="text-xs font-semibold">

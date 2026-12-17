@@ -13,12 +13,15 @@ import {
 } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
 
-import { mountOnDemandPixiApp, PixiStageError } from "../engine/pixi-stage";
-import { createSceneMotion } from "../engine/scene-motion";
+import {
+  mountOnDemandPixiApp,
+  PixiStageError,
+} from "../engine/render/pixi-stage";
+import { createSceneMotion } from "../engine/render/scene-motion";
 import {
   FALLBACK_BOARD_ACCENT,
   useBoardAccentColor,
-} from "../engine/use-board-accent";
+} from "../engine/render/use-board-accent";
 import { animateXiangqiMove } from "./move-animation";
 import { PIECE_SYMBOL } from "./piece-symbols";
 import { boardCoordinate } from "./rules";

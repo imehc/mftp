@@ -9,7 +9,7 @@ import {
 } from "three";
 import { describe, expect, it } from "vitest";
 
-import { EQUIPMENT } from "../../equipment";
+import { EQUIPMENT } from "../../physics/equipment";
 import { tableLayout } from "../layout";
 import type { BilliardsViewport } from "../viewport";
 import type { CameraFocus } from "./camera";

@@ -1,4 +1,4 @@
-import { fbm, valueNoise } from "../engine/noise";
+import { fbm, valueNoise } from "../engine/render/noise";
 
 /** 复用棋类的确定性噪声生成本地木纹，只在挂载时绘制一次。 */
 export function createPuzzleWood(): string | undefined {

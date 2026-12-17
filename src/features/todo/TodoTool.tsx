@@ -217,7 +217,7 @@ function TodoWorkspace() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="ui-density-adaptive">
+            <SelectContent>
               <SelectGroup>
                 <SelectItem value={ALL_TODO_PRIORITIES}>
                   <Trans>全部优先级</Trans>
@@ -244,7 +244,7 @@ function TodoWorkspace() {
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="ui-density-adaptive">
+            <SelectContent>
               <SelectGroup>
                 <SelectItem value={ALL_TODO_CATEGORIES}>
                   <Trans>全部分类</Trans>

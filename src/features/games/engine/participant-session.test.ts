@@ -1,10 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import {
-  checkpointSchema,
-  participantConfigurationSchema,
-} from "./checkpoint-schema";
 import { GameSessionStore } from "./game-session-store";
 import { createMatchHandle } from "./match-handle";
 import type { GameOutcome } from "./outcome";
@@ -14,6 +10,10 @@ import {
   participantCapabilities,
 } from "./participant-session";
 import type { ParticipantConfiguration } from "./participants";
+import {
+  checkpointSchema,
+  participantConfigurationSchema,
+} from "./storage/checkpoint-schema";
 import type { GameDefinition } from "./types";
 
 interface State {

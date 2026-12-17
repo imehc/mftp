@@ -106,14 +106,15 @@ export async function validateReplay(
     }
     case "junqi":
       schema = z.strictObject({
-        view: (await import("../junqi/online-protocol")).junqiViewSchema,
+        view: (await import("../junqi/online/online-protocol")).junqiViewSchema,
       });
       finished = (value) =>
         (value as { view: { phase: string } }).view.phase === "finished";
       break;
     case "billiards": {
       schema = (await import("../billiards/checkpoint")).billiardsStateSchema;
-      const { validBilliardsDecision } = await import("./billiards-decision");
+      const { validBilliardsDecision } =
+        await import("./adapters/billiards-decision");
       checkTransition = (index) => {
         const current = record.frames[index].positions[0] as BilliardsState;
         const trajectory = record.frames[index].presentation as

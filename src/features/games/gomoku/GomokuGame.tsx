@@ -1,7 +1,7 @@
 /** 五子棋界面外壳：顶部操作与模式切换。 */
 import { Trans } from "@lingui/react/macro";
 
-import { BoardGameShell } from "../engine/BoardGameShell";
+import { BoardGameShell } from "../engine/ui/BoardGameShell";
 import { gomokuAudio, unlockGomokuAudio } from "./audio";
 import { GomokuHelp } from "./GomokuHelp";
 import { GomokuMatch } from "./GomokuMatch";

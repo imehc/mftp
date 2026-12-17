@@ -1,9 +1,5 @@
-import { formatBytes, formatDuration } from "~/lib/format";
+import { formatBytes, formatDuration, formatTransferSpeed } from "~/lib/format";
 import type { TransferState } from "~/store/transfers";
-
-function formatSpeed(bytesPerSecond: number): string {
-  return `${formatBytes(bytesPerSecond)}/s`;
-}
 
 export function transferMetrics(progress: TransferState) {
   const total = progress.total ?? 0;
@@ -32,7 +28,7 @@ export function transferMetrics(progress: TransferState) {
         : progress.transferred
           ? formatBytes(progress.transferred)
           : null,
-    speed: speed ? formatSpeed(speed) : null,
+    speed: speed ? formatTransferSpeed(speed) : null,
     eta,
   };
 }

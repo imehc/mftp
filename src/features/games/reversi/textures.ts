@@ -1,6 +1,6 @@
 import { CanvasSource, Texture } from "pixi.js";
 
-import { valueNoise } from "../engine/noise";
+import { valueNoise } from "../engine/render/noise";
 
 const SIZE = 896;
 const INSET = SIZE * 0.06;

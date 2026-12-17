@@ -7,6 +7,7 @@ import type {
   MusicSnapshot,
   MusicTrack,
 } from "~/bindings";
+import { formatClockDuration } from "~/lib/format";
 import { musicControl, musicEnqueue, musicSnapshot } from "~/lib/ipc";
 
 const initial: MusicSnapshot = {
@@ -109,8 +110,11 @@ export function trackKey(track: MusicTrack) {
 }
 
 export function timestamp(value: number) {
-  const seconds = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
-  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  return formatClockDuration(value, {
+    padMinutes: false,
+    showHours: false,
+    fallback: "0:00",
+  });
 }
 
 /** 分页边界可能重复返回歌曲，保留第一次出现的顺序。 */

@@ -20,7 +20,6 @@ import { SplitWorkbench } from "~/components/workbench";
 import AboutPanel from "~/features/about/AboutPanel";
 import AiConfigurationSettings from "~/features/ai-configuration/AiConfigurationSettings";
 import AiWorkspaceMenu from "~/features/ai-configuration/AiWorkspaceMenu";
-import BackupPage from "~/features/export/BackupPage";
 import { McpSettingsPanel } from "~/features/mcp/integration";
 import { MusicSettingsGroup } from "~/features/music/MusicMiniPlayerSetting";
 import { BackLink } from "~/features/navigation/BackLink";
@@ -36,19 +35,20 @@ import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import AppearanceSettings from "./AppearanceSettings";
+import BackupPage from "./backup/BackupPage";
 import FeatureEntrySettings from "./FeatureEntrySettings";
+import type { SettingsPanelId } from "./panels";
 import { SettingsGroup } from "./SettingsEntry";
 import SettingsOverview from "./SettingsOverview";
 import TransferSetting from "./TransferSetting";
 
-type SettingsSectionId =
-  "general" | "ai" | "translation" | "mcp" | "features" | "data" | "about";
+type SettingsSectionId = "general" | SettingsPanelId;
 
 export default function SettingsPage({
   returnContext,
 }: {
   returnContext?: {
-    panel?: "ai" | "data" | "features" | "mcp" | "translation" | "about";
+    panel?: SettingsPanelId;
     returnUid?: string;
     returnQ?: string;
     returnView?: PoetryReadingView;

@@ -22,8 +22,11 @@ import {
 } from "pixi.js";
 import { useEffect, useRef, useState } from "react";
 
-import { mountOnDemandPixiApp, PixiStageError } from "../engine/pixi-stage";
-import { createSceneMotion } from "../engine/scene-motion";
+import {
+  mountOnDemandPixiApp,
+  PixiStageError,
+} from "../engine/render/pixi-stage";
+import { createSceneMotion } from "../engine/render/scene-motion";
 import type { SeatIndex } from "../engine/types";
 import {
   BOARD_TEXTURE_SCALE,
