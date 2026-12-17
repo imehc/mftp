@@ -110,7 +110,7 @@ impl PartyManager {
             connected.as_ref().err(),
         );
         let stream = connected?;
-        stream.set_nodelay(true)?;
+        let _ = stream.set_nodelay(true);
         let peer = Arc::new(PeerLink::new(stream.try_clone()?)?.with_logs(logs.clone()));
         peer.send(&WireMsg::PartyHello {
             protocol_version: protocol::VERSION,

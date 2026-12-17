@@ -210,7 +210,9 @@ fn incoming(stream: TcpStream, host: &Host) {
 
 fn serve(stream: TcpStream, host: &Host) -> AppResult<()> {
     stream.set_nonblocking(false)?;
-    stream.set_nodelay(true)?;
+    // On macOS/BSD, setting TCP_NODELAY after the peer closes can return EINVAL
+    // even when buffered frames remain readable; match session/wire best-effort semantics.
+    let _ = stream.set_nodelay(true);
     let peer = Arc::new(PeerLink::new(stream.try_clone()?)?.with_logs(host.logs.clone()));
     let mut reader = BufReader::new(stream);
     let hello = read_message_logged(

@@ -190,9 +190,18 @@ fn read_message_into(
                 io::Error::new(io::ErrorKind::TimedOut, "Room frame read timed out").into(),
             );
         }
-        reader
-            .get_ref()
-            .set_read_timeout(Some(remaining.min(READ_POLL)))?;
+        if reader.buffer().is_empty() {
+            let poll = remaining.min(READ_POLL).max(Duration::from_millis(1));
+            // On macOS/BSD, setsockopt(SO_RCVTIMEO) can return EINVAL once the peer
+            // has closed or reset the socket, even while unread frames (such as Leave)
+            // remain in the kernel receive queue. Continue reading so buffered frames
+            // are delivered before EOF or the underlying socket error is observed.
+            if let Err(error) = reader.get_ref().set_read_timeout(Some(poll)) {
+                if error.kind() != io::ErrorKind::InvalidInput {
+                    return Err(error.into());
+                }
+            }
+        }
         let available = match reader.fill_buf() {
             Ok([]) => {
                 return Err(io::Error::new(

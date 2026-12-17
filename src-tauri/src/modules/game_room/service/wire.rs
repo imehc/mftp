@@ -75,7 +75,7 @@ impl PeerLink {
         if sent {
             let _ = self.socket.shutdown(Shutdown::Write);
             if let Ok(mut drain) = self.socket.try_clone() {
-                let _ = drain.set_read_timeout(Some(Duration::from_millis(100)));
+                let _ = drain.set_read_timeout(Some(Duration::from_millis(250)));
                 let mut buf = [0_u8; 1024];
                 let mut drained = 0_usize;
                 while drained < 64 * 1024 {
