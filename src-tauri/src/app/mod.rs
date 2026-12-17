@@ -37,7 +37,7 @@ pub(crate) fn run() -> AppResult<()> {
     }));
     let app = app
         .plugin(tauri_plugin_opener::init())
-        .plugin(crate::file_opener::init())
+        .plugin(crate::adapters::file_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())

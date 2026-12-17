@@ -275,10 +275,7 @@ async fn execute(
 }
 
 fn headers(values: &reqwest::header::HeaderMap) -> Vec<(String, Vec<u8>)> {
-    values
-        .iter()
-        .map(|(name, value)| (name.as_str().into(), value.as_bytes().to_vec()))
-        .collect()
+    crate::core::diagnostics::headers_to_pairs(values)
 }
 
 async fn capture_rejected(

@@ -3,7 +3,7 @@ use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
 use std::sync::Arc;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 const MAX_AUTH_FAILURES: u32 = 5;
 const AUTH_BAN_DURATION: Duration = Duration::from_secs(10 * 60);
@@ -480,8 +480,5 @@ pub(super) fn generate_code() -> String {
 mod tests;
 
 fn now_ms() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_millis() as i64)
-        .unwrap_or(0)
+    crate::storage::now_ms()
 }

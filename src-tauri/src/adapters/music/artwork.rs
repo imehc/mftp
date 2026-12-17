@@ -21,13 +21,7 @@ fn cover_path_for(covers_dir: &Path, artwork_url: &str) -> Option<PathBuf> {
         return None;
     }
     let digest = Sha256::digest(artwork_url.as_bytes());
-    let mut hex = String::with_capacity(68);
-    for byte in digest {
-        use std::fmt::Write as _;
-        let _ = write!(&mut hex, "{byte:02x}");
-    }
-    hex.push_str(".jpg");
-    Some(covers_dir.join(hex))
+    Some(covers_dir.join(format!("{}.jpg", crate::core::hex::encode_hex(&digest))))
 }
 
 /// Returns the local cached JPEG path for a track cover if already stored,
@@ -54,6 +48,23 @@ pub(super) fn cached_cover(covers_dir: &Path, artwork_url: &str) -> Option<PathB
     (meta.is_file() && meta.len() > 0).then_some(path)
 }
 
+fn cover_client() -> Option<&'static reqwest::blocking::Client> {
+    static CLIENT: std::sync::OnceLock<Option<reqwest::blocking::Client>> =
+        std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            let mut headers = HeaderMap::new();
+            headers.insert(REFERER, HeaderValue::from_static(BILIBILI_REFERER));
+            headers.insert(USER_AGENT, HeaderValue::from_static(BILIBILI_UA));
+            reqwest::blocking::Client::builder()
+                .default_headers(headers)
+                .timeout(Duration::from_secs(6))
+                .build()
+                .ok()
+        })
+        .as_ref()
+}
+
 /// Downloads, validates, normalizes to JPEG (so WebP covers work universally on
 /// macOS/Windows/Linux OS media controls), and caches the cover locally.
 pub(super) fn fetch_and_cache_cover(
@@ -67,14 +78,7 @@ pub(super) fn fetch_and_cache_cover(
             return Some(target);
         }
     }
-    let mut headers = HeaderMap::new();
-    headers.insert(REFERER, HeaderValue::from_static(BILIBILI_REFERER));
-    headers.insert(USER_AGENT, HeaderValue::from_static(BILIBILI_UA));
-    let client = reqwest::blocking::Client::builder()
-        .default_headers(headers)
-        .timeout(Duration::from_secs(6))
-        .build()
-        .ok()?;
+    let client = cover_client()?;
     let mut log = diagnostics.begin("music", "cover_cache", artwork_url);
     if let Some(log) = log.as_mut() {
         log.http_request(
@@ -92,17 +96,13 @@ pub(super) fn fetch_and_cache_cover(
             if let Some(log) = log.as_mut() {
                 log.transport_error(&error);
             }
-            AppError::external("music:cover_network", error.to_string())
+            AppError::external("music:cover_network", error.without_url().to_string())
         })?;
         let status = response.status();
         if let Some(log) = log.as_mut() {
             log.http_response(
                 status.as_u16(),
-                response
-                    .headers()
-                    .iter()
-                    .map(|(k, v)| (k.as_str().to_owned(), v.as_bytes().to_vec()))
-                    .collect(),
+                crate::core::diagnostics::headers_to_pairs(response.headers()),
             );
         }
         if !status.is_success() {

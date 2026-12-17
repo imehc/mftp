@@ -107,7 +107,7 @@ pub async fn logs_open_directory(
     let path = state.storage.logs.directory().to_path_buf();
     state
         .executor
-        .blocking_unlogged(move || crate::file_opener::open(&app, &path))
+        .blocking_unlogged(move || crate::adapters::file_opener::open(&app, &path))
         .await
 }
 

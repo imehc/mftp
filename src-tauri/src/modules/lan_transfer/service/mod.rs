@@ -7,10 +7,9 @@ use crate::modules::lan_transfer::{
 use local_ip_address::list_afinet_netifas;
 use parking_lot::Mutex;
 use std::collections::{HashMap, HashSet};
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
 use tasks::SharedTasks;
 
 mod access_routes;
@@ -349,23 +348,11 @@ fn bind_with_port_fallback(start_port: u16, bind_host: Option<Ipv4Addr>) -> AppR
 }
 
 fn lan_ip() -> Option<String> {
-    let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).ok()?;
-    socket.connect((Ipv4Addr::new(8, 8, 8, 8), 80)).ok()?;
-    match socket.local_addr().ok()?.ip() {
-        IpAddr::V4(ip) if !ip.is_loopback() => Some(ip.to_string()),
-        _ => None,
-    }
+    crate::core::net::lan_ip()
 }
 
 fn now_ms() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_millis() as i64)
-        .unwrap_or(0)
-}
-
-fn escape_json(value: &str) -> String {
-    value.replace('\\', "\\\\").replace('"', "\\\"")
+    crate::storage::now_ms()
 }
 
 #[cfg(test)]

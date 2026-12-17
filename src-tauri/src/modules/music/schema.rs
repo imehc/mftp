@@ -1,4 +1,5 @@
 use crate::error::{AppError, AppResult};
+use crate::storage::add_column_if_missing;
 use rusqlite::{Connection, OptionalExtension};
 
 const ASSET_TABLES: &str = "
@@ -37,29 +38,14 @@ CREATE TABLE IF NOT EXISTS music_lyrics (
 ";
 
 fn ensure_download_columns(tx: &rusqlite::Transaction<'_>) -> AppResult<()> {
-    let mut stmt = tx.prepare("PRAGMA table_info(music_downloads)")?;
-    let existing: Vec<String> = stmt
-        .query_map([], |row| row.get::<_, String>(1))?
-        .collect::<Result<_, _>>()?;
-    drop(stmt);
-    if !existing.iter().any(|c| c == "custom_creator") {
-        tx.execute(
-            "ALTER TABLE music_downloads ADD COLUMN custom_creator TEXT",
-            [],
-        )?;
-    }
-    if !existing.iter().any(|c| c == "custom_artwork_file") {
-        tx.execute(
-            "ALTER TABLE music_downloads ADD COLUMN custom_artwork_file TEXT",
-            [],
-        )?;
-    }
-    if !existing.iter().any(|c| c == "custom_renamed") {
-        tx.execute(
-            "ALTER TABLE music_downloads ADD COLUMN custom_renamed INTEGER NOT NULL DEFAULT 0",
-            [],
-        )?;
-    }
+    add_column_if_missing(tx, "music_downloads", "custom_creator", "TEXT")?;
+    add_column_if_missing(tx, "music_downloads", "custom_artwork_file", "TEXT")?;
+    add_column_if_missing(
+        tx,
+        "music_downloads",
+        "custom_renamed",
+        "INTEGER NOT NULL DEFAULT 0",
+    )?;
     Ok(())
 }
 

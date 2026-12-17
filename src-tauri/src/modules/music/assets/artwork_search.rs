@@ -104,14 +104,10 @@ impl ArtworkSearchClient {
                 if let Some(log) = &mut log {
                     log.transport_error(&err);
                 }
-                network(err)
+                network(err.without_url())
             })?;
             let status = response.status();
-            let headers = response
-                .headers()
-                .iter()
-                .map(|(k, v)| (k.as_str().to_owned(), v.as_bytes().to_vec()))
-                .collect();
+            let headers = crate::core::diagnostics::headers_to_pairs(response.headers());
             if let Some(log) = &mut log {
                 log.http_response(status.as_u16(), headers);
             }
@@ -172,14 +168,10 @@ impl ArtworkSearchClient {
                 if let Some(log) = &mut log {
                     log.transport_error(&err);
                 }
-                network(err)
+                network(err.without_url())
             })?;
             let status = response.status();
-            let headers = response
-                .headers()
-                .iter()
-                .map(|(k, v)| (k.as_str().to_owned(), v.as_bytes().to_vec()))
-                .collect();
+            let headers = crate::core::diagnostics::headers_to_pairs(response.headers());
             if let Some(log) = &mut log {
                 log.http_response(status.as_u16(), headers);
             }

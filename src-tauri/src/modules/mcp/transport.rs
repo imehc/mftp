@@ -43,10 +43,7 @@ pub(crate) fn router(server: Arc<Server>, cancel: CancellationToken, port: u16) 
 }
 
 fn headers(headers: &HeaderMap) -> Vec<(String, Vec<u8>)> {
-    headers
-        .iter()
-        .map(|(name, value)| (name.to_string(), value.as_bytes().to_vec()))
-        .collect()
+    crate::core::diagnostics::headers_to_pairs(headers)
 }
 
 fn reply(status: StatusCode, body: &'static str) -> Response {

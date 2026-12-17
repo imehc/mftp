@@ -1,6 +1,8 @@
 use super::model::SshKey;
 use crate::error::{AppError, AppResult, CustomErrorCode};
-use crate::storage::secrets::{ssh_key_aad, SecretCipher, ENCRYPTED_PREFIX};
+use crate::storage::secrets::{
+    migrate_plaintext_column, ssh_key_aad, SecretCipher, ENCRYPTED_PREFIX,
+};
 use crate::storage::{bool_to_int, now_ms, Storage};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 use std::fs;
@@ -22,30 +24,14 @@ fn migrate_plaintext_keys(
     secrets: &SecretCipher,
     pending: &[(String, String)],
 ) {
-    let mut encrypted = Vec::with_capacity(pending.len());
-    for (id, plain) in pending {
-        match secrets.encrypt(&ssh_key_aad(id), plain) {
-            Ok(ciphertext) => encrypted.push((id.as_str(), ciphertext, plain.as_str())),
-            Err(error) => {
-                crate::runtime_log!("ssh key encryption migration deferred: {}", error.code);
-                return;
-            }
-        }
-    }
-    let mut write = || -> AppResult<()> {
-        let tx = conn.transaction()?;
-        for (id, ciphertext, plain) in &encrypted {
-            tx.execute(
-                "UPDATE ssh_keys SET private_key = ?2 WHERE id = ?1 AND private_key = ?3",
-                params![id, ciphertext, plain],
-            )?;
-        }
-        tx.commit()?;
-        Ok(())
-    };
-    if let Err(error) = write() {
-        crate::runtime_log!("ssh key encryption migration deferred: {}", error.code);
-    }
+    migrate_plaintext_column(
+        conn,
+        secrets,
+        "ssh key",
+        "UPDATE ssh_keys SET private_key = ?2 WHERE id = ?1 AND private_key = ?3",
+        ssh_key_aad,
+        pending,
+    );
 }
 
 #[derive(Clone)]

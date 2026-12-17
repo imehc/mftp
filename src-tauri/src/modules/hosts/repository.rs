@@ -1,6 +1,6 @@
 use super::model::{auth_type_to_db, host_from_row, Host, HostInput};
 use crate::error::{AppError, AppResult, CustomErrorCode};
-use crate::storage::secrets::{host_password_aad, SecretCipher};
+use crate::storage::secrets::{host_password_aad, migrate_plaintext_column, SecretCipher};
 use crate::storage::{now_ms, Storage};
 use rusqlite::{params, Connection, OptionalExtension};
 
@@ -14,36 +14,14 @@ fn migrate_plaintext_passwords(
     secrets: &SecretCipher,
     pending: &[(String, String)],
 ) {
-    let mut encrypted = Vec::with_capacity(pending.len());
-    for (id, plain) in pending {
-        match secrets.encrypt(&host_password_aad(id), plain) {
-            Ok(ciphertext) => encrypted.push((id.as_str(), ciphertext, plain.as_str())),
-            Err(error) => {
-                crate::runtime_log!(
-                    "host password encryption migration deferred: {}",
-                    error.code
-                );
-                return;
-            }
-        }
-    }
-    let mut write = || -> AppResult<()> {
-        let tx = conn.transaction()?;
-        for (id, ciphertext, plain) in &encrypted {
-            tx.execute(
-                "UPDATE hosts SET password = ?2 WHERE id = ?1 AND password = ?3",
-                params![id, ciphertext, plain],
-            )?;
-        }
-        tx.commit()?;
-        Ok(())
-    };
-    if let Err(error) = write() {
-        crate::runtime_log!(
-            "host password encryption migration deferred: {}",
-            error.code
-        );
-    }
+    migrate_plaintext_column(
+        conn,
+        secrets,
+        "host password",
+        "UPDATE hosts SET password = ?2 WHERE id = ?1 AND password = ?3",
+        host_password_aad,
+        pending,
+    );
 }
 
 #[derive(Clone)]

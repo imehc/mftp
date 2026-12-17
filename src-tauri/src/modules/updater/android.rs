@@ -42,14 +42,13 @@ fn client() -> AppResult<Client> {
         .redirect(reqwest::redirect::Policy::none())
         .user_agent("mftp-android-updater")
         .build()
-        .map_err(|error| AppError::external("updater:check_failed", error.to_string()))
+        .map_err(|error| {
+            AppError::external("updater:check_failed", error.without_url().to_string())
+        })
 }
 
 fn response_headers(values: &HeaderMap) -> Vec<(String, Vec<u8>)> {
-    values
-        .iter()
-        .map(|(name, value)| (name.as_str().to_owned(), value.as_bytes().to_vec()))
-        .collect()
+    crate::core::diagnostics::headers_to_pairs(values)
 }
 
 fn cache_dir<R: tauri::Runtime>(app: &AppHandle<R>) -> AppResult<PathBuf> {
@@ -63,7 +62,7 @@ fn cache_dir<R: tauri::Runtime>(app: &AppHandle<R>) -> AppResult<PathBuf> {
 }
 
 fn digest_hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    crate::core::hex::encode_hex(bytes)
 }
 
 pub(super) async fn check(app: &AppHandle, state: &AppServices) -> AppResult<AndroidUpdateInfo> {
@@ -187,7 +186,8 @@ fn open_apk_response(
                         recorder.transport_error(&error);
                     });
                 }
-                let app_error = AppError::external("updater:download_failed", error.to_string());
+                let app_error =
+                    AppError::external("updater:download_failed", error.without_url().to_string());
                 if let Some(recorder) = child.as_mut() {
                     recorder.finish(Some(&app_error));
                 }

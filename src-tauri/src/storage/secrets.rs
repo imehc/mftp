@@ -127,7 +127,7 @@ impl SecretCipher {
         let key = Key::from(*dek);
         let cipher = ChaCha20Poly1305::new(&key);
         let nonce = Nonce::try_from(&raw[..NONCE_LEN]).map_err(|_| decrypt_error())?;
-        let plaintext = Zeroizing::new(
+        let mut plaintext = Zeroizing::new(
             cipher
                 .decrypt(
                     &nonce,
@@ -138,7 +138,8 @@ impl SecretCipher {
                 )
                 .map_err(|_| decrypt_error())?,
         );
-        let text = String::from_utf8(plaintext.to_vec()).map_err(|_| decrypt_error())?;
+        let text =
+            String::from_utf8(std::mem::take(&mut *plaintext)).map_err(|_| decrypt_error())?;
         Ok((text, false))
     }
 
@@ -222,6 +223,39 @@ pub(crate) fn host_password_aad(id: &str) -> String {
 
 pub(crate) fn ssh_key_aad(id: &str) -> String {
     format!("ssh_keys.private_key:{id}")
+}
+
+/// Opportunistically upgrade legacy plaintext credentials in-place using a
+/// compare-and-swap predicate so concurrent edits are never overwritten.
+pub(crate) fn migrate_plaintext_column(
+    conn: &mut rusqlite::Connection,
+    secrets: &SecretCipher,
+    label: &str,
+    update_sql: &str,
+    aad_for: impl Fn(&str) -> String,
+    pending: &[(String, String)],
+) {
+    let mut encrypted = Vec::with_capacity(pending.len());
+    for (id, plain) in pending {
+        match secrets.encrypt(&aad_for(id), plain) {
+            Ok(ciphertext) => encrypted.push((id.as_str(), ciphertext, plain.as_str())),
+            Err(error) => {
+                crate::runtime_log!("{label} encryption migration deferred: {}", error.code);
+                return;
+            }
+        }
+    }
+    let mut write = || -> AppResult<()> {
+        let tx = conn.transaction()?;
+        for (id, ciphertext, plain) in &encrypted {
+            tx.execute(update_sql, rusqlite::params![id, ciphertext, plain])?;
+        }
+        tx.commit()?;
+        Ok(())
+    };
+    if let Err(error) = write() {
+        crate::runtime_log!("{label} encryption migration deferred: {}", error.code);
+    }
 }
 
 #[cfg(test)]

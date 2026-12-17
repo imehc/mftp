@@ -6,7 +6,6 @@ mod adapters;
 mod app;
 mod core;
 mod error;
-mod file_opener;
 mod models;
 mod modules;
 mod storage;

@@ -95,11 +95,7 @@ pub(super) fn verify(path: &Path, spec: &ModelSpec, cancel: &AtomicBool) -> AppR
         }
         hash.update(&buffer[..length]);
     }
-    let digest = hash
-        .finalize()
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect::<String>();
+    let digest = crate::core::hex::encode_hex(&hash.finalize());
     if digest != spec.sha256 {
         return Err(AppError::custom(CustomErrorCode::TranslationChecksum));
     }

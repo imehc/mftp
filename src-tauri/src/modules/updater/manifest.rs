@@ -36,10 +36,7 @@ fn transport_failure(
 }
 
 fn headers(values: &HeaderMap) -> Vec<(String, Vec<u8>)> {
-    values
-        .iter()
-        .map(|(name, value)| (name.to_string(), value.as_bytes().to_vec()))
-        .collect()
+    crate::core::diagnostics::headers_to_pairs(values)
 }
 
 pub(super) fn fetch(

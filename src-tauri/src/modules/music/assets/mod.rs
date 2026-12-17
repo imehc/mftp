@@ -191,13 +191,7 @@ impl MusicAssetPaths {
 
 pub(crate) fn file_name_for_key(key: &str) -> String {
     let digest = Sha256::digest(key.as_bytes());
-    let mut hex = String::with_capacity(68);
-    for byte in digest {
-        use std::fmt::Write as _;
-        let _ = write!(&mut hex, "{byte:02x}");
-    }
-    hex.push_str(".m4a");
-    hex
+    format!("{}.m4a", crate::core::hex::encode_hex(&digest))
 }
 
 pub(crate) fn validate_file_name(name: &str) -> AppResult<()> {
@@ -216,13 +210,7 @@ pub(crate) fn validate_file_name(name: &str) -> AppResult<()> {
 
 pub(crate) fn custom_cover_file_name(key: &str) -> String {
     let digest = Sha256::digest(key.as_bytes());
-    let mut hex = String::with_capacity(68);
-    for byte in digest {
-        use std::fmt::Write as _;
-        let _ = write!(&mut hex, "{byte:02x}");
-    }
-    hex.push_str(".jpg");
-    hex
+    format!("{}.jpg", crate::core::hex::encode_hex(&digest))
 }
 
 pub(crate) fn validate_cover_file_name(name: &str) -> AppResult<()> {

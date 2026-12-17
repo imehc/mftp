@@ -1,6 +1,6 @@
 use super::model::{VaultEntry, VaultEntryInput};
 use crate::error::{AppError, AppResult, CustomErrorCode};
-use crate::storage::secrets::{vault_password_aad, SecretCipher};
+use crate::storage::secrets::{migrate_plaintext_column, vault_password_aad, SecretCipher};
 use crate::storage::{now_ms, Storage};
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
@@ -26,38 +26,14 @@ fn migrate_plaintext_passwords(
     secrets: &SecretCipher,
     pending: &[(String, String)],
 ) {
-    let mut encrypted = Vec::with_capacity(pending.len());
-    for (id, plain) in pending {
-        match secrets.encrypt(&vault_password_aad(id), plain) {
-            Ok(ciphertext) => encrypted.push((id.as_str(), ciphertext, plain.as_str())),
-            Err(error) => {
-                crate::runtime_log!(
-                    "vault password encryption migration deferred: {}",
-                    error.code
-                );
-                return;
-            }
-        }
-    }
-    let mut write = || -> AppResult<()> {
-        let tx = conn.transaction()?;
-        for (id, ciphertext, plain) in &encrypted {
-            // Compare-and-swap against the legacy plaintext so a concurrent edit
-            // cannot be overwritten by an opportunistic migration.
-            tx.execute(
-                "UPDATE vault_entries SET password = ?2 WHERE id = ?1 AND password = ?3",
-                params![id, ciphertext, plain],
-            )?;
-        }
-        tx.commit()?;
-        Ok(())
-    };
-    if let Err(error) = write() {
-        crate::runtime_log!(
-            "vault password encryption migration deferred: {}",
-            error.code
-        );
-    }
+    migrate_plaintext_column(
+        conn,
+        secrets,
+        "vault password",
+        "UPDATE vault_entries SET password = ?2 WHERE id = ?1 AND password = ?3",
+        vault_password_aad,
+        pending,
+    );
 }
 
 #[derive(Clone)]

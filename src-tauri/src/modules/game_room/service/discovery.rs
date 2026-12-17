@@ -11,7 +11,7 @@ use mdns_sd::{ServiceDaemon, ServiceInfo};
 use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::io::BufReader;
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream, UdpSocket};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
@@ -346,10 +346,5 @@ impl Drop for MdnsShutdown<'_> {
 }
 
 pub(super) fn lan_ip() -> Option<String> {
-    let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).ok()?;
-    socket.connect((Ipv4Addr::new(8, 8, 8, 8), 80)).ok()?;
-    match socket.local_addr().ok()?.ip() {
-        IpAddr::V4(ip) if !ip.is_loopback() => Some(ip.to_string()),
-        _ => None,
-    }
+    crate::core::net::lan_ip()
 }

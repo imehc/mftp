@@ -19,10 +19,7 @@ pub(crate) fn invalid() -> AppError {
 }
 
 pub(crate) fn digest(token: &str) -> String {
-    Sha256::digest(token.as_bytes())
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
+    crate::core::hex::encode_hex(&Sha256::digest(token.as_bytes()))
 }
 
 pub(crate) fn init(connection: &mut rusqlite::Connection) -> AppResult<()> {

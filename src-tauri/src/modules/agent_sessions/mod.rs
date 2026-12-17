@@ -1,11 +1,14 @@
 //! Read-only local transcript discovery, usage and retrieval, available on macOS.
 #[cfg(target_os = "macos")]
+#[path = "providers/antigravity.rs"]
 mod antigravity;
 #[cfg(target_os = "macos")]
+#[path = "providers/antigravity_steps.rs"]
 mod antigravity_steps;
 #[cfg(target_os = "macos")]
 mod cache;
 #[cfg(target_os = "macos")]
+#[path = "providers/codebuddy.rs"]
 mod codebuddy;
 pub(crate) mod commands;
 #[cfg(target_os = "macos")]
@@ -13,6 +16,7 @@ mod database;
 #[cfg(target_os = "macos")]
 mod discovery;
 #[cfg(target_os = "macos")]
+#[path = "providers/gemini.rs"]
 mod gemini;
 #[cfg(target_os = "macos")]
 mod images;
@@ -24,14 +28,17 @@ mod input;
 mod json;
 pub(crate) mod model;
 #[cfg(target_os = "macos")]
+#[path = "providers/opencode.rs"]
 mod opencode;
 #[cfg(target_os = "macos")]
 mod parser;
 #[cfg(target_os = "macos")]
 mod protobuf;
 #[cfg(target_os = "macos")]
+#[path = "providers/qoder.rs"]
 mod qoder;
 #[cfg(target_os = "macos")]
+#[path = "providers/qoder_desktop.rs"]
 mod qoder_desktop;
 #[cfg(target_os = "macos")]
 mod reader;
@@ -52,6 +59,7 @@ mod text;
 #[cfg(target_os = "macos")]
 mod transcript;
 #[cfg(target_os = "macos")]
+#[path = "providers/vscode.rs"]
 mod vscode;
 
 #[cfg(target_os = "macos")]
@@ -61,12 +69,15 @@ pub(crate) use service::AgentSessionService;
 mod storage_service_tests;
 
 #[cfg(all(test, target_os = "macos"))]
+#[path = "providers/antigravity_tests.rs"]
 mod antigravity_tests;
 #[cfg(all(test, target_os = "macos"))]
+#[path = "providers/codebuddy_tests.rs"]
 mod codebuddy_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod expansion_tests;
 #[cfg(all(test, target_os = "macos"))]
+#[path = "providers/gemini_tests.rs"]
 mod gemini_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod tests;
@@ -82,4 +93,5 @@ mod input_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod sqlite_snapshot_tests;
 #[cfg(all(test, target_os = "macos"))]
+#[path = "providers/vscode_tests.rs"]
 mod vscode_tests;

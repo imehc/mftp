@@ -28,10 +28,7 @@ use super::ProgressFn;
 pub(super) const USER_AGENT: &str = "mftp-library-sync";
 
 pub(super) fn response_headers(values: &reqwest::header::HeaderMap) -> Vec<(String, Vec<u8>)> {
-    values
-        .iter()
-        .map(|(name, value)| (name.as_str().to_owned(), value.as_bytes().to_vec()))
-        .collect()
+    crate::core::diagnostics::headers_to_pairs(values)
 }
 
 pub(super) fn request_headers() -> Vec<(String, Vec<u8>)> {
