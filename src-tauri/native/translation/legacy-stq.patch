@@ -80,5 +80,103 @@
              /*.ctx      = */ &ctx,
 +            /*.legacy_stq1_0 = */ legacy_stq1_0,
          };
- 
+
          metadata_ptr.reset(gguf_init_from_file_ptr(file, params));
+--- a/ggml/src/ggml-cpu/arch/arm/quants.c
++++ b/ggml/src/ggml-cpu/arch/arm/quants.c
+@@ -15,6 +15,43 @@
+ #include <stdlib.h> // for qsort
+ #include <stdio.h>  // for GGML_ASSERT
+
++#if defined(MFTP_ARM_DOTPROD_DISPATCH) && defined(__aarch64__) && defined(__ARM_NEON) && !defined(__ARM_FEATURE_DOTPROD)
++#if defined(__ANDROID__) || defined(__linux__)
++#include <sys/auxv.h>
++#endif
++#ifndef HWCAP_ASIMDDP
++#define HWCAP_ASIMDDP (1UL << 20)
++#endif
++extern void mftp_vec_dot_stq1_0_q8_K_dotprod(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc);
++extern void mftp_vec_dot_q6_K_q8_K_dotprod(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc);
++extern void mftp_vec_dot_q4_K_q8_K_dotprod(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc);
++extern void mftp_vec_dot_q8_0_q8_0_dotprod(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc);
++
++static int mftp_arm_dotprod_override = -1;
++
++void mftp_arm_set_dotprod_override(int mode) {
++    __atomic_store_n(&mftp_arm_dotprod_override, mode, __ATOMIC_RELEASE);
++}
++
++int mftp_arm_has_dotprod(void) {
++    int ov = __atomic_load_n(&mftp_arm_dotprod_override, __ATOMIC_ACQUIRE);
++    if (ov >= 0) {
++        return ov != 0;
++    }
++    static int cached = -1;
++    int val = __atomic_load_n(&cached, __ATOMIC_RELAXED);
++    if (val < 0) {
++#if defined(__ANDROID__) || defined(__linux__)
++        val = (getauxval(AT_HWCAP) & HWCAP_ASIMDDP) ? 1 : 0;
++#else
++        val = 0;
++#endif
++        __atomic_store_n(&cached, val, __ATOMIC_RELAXED);
++    }
++    return val;
++}
++#endif
++
+ #define GROUP_MAX_EPS 1e-15f
+ #define GROUP_MAX_EPS_IQ3_XXS 1e-8f
+ #define GROUP_MAX_EPS_IQ2_S 1e-8f
+@@ -1148,6 +1185,12 @@ void ggml_vec_dot_q4_1_q8_1(int n, float * GGML_RESTRICT s, size_t bs, const voi
+ }
+
+ void ggml_vec_dot_q8_0_q8_0(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
++#if defined(MFTP_ARM_DOTPROD_DISPATCH) && defined(__aarch64__) && defined(__ARM_NEON) && !defined(__ARM_FEATURE_DOTPROD)
++    if (nrc == 1 && mftp_arm_has_dotprod()) {
++        mftp_vec_dot_q8_0_q8_0_dotprod(n, s, bs, vx, bx, vy, by, nrc);
++        return;
++    }
++#endif
+     const int qk = QK8_0;
+     const int nb = n / qk;
+
+@@ -1683,6 +1726,12 @@ void ggml_vec_dot_tq2_0_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const vo
+ }
+
+ void ggml_vec_dot_stq1_0_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
++#if defined(MFTP_ARM_DOTPROD_DISPATCH) && defined(__aarch64__) && defined(__ARM_NEON) && !defined(__ARM_FEATURE_DOTPROD)
++    if (nrc == 1 && mftp_arm_has_dotprod()) {
++        mftp_vec_dot_stq1_0_q8_K_dotprod(n, s, bs, vx, bx, vy, by, nrc);
++        return;
++    }
++#endif
+     assert(nrc == 1);
+     UNUSED(nrc);
+     UNUSED(bx);
+@@ -2439,6 +2488,12 @@ void ggml_vec_dot_q3_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
+ #endif
+
+ void ggml_vec_dot_q4_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
++#if defined(MFTP_ARM_DOTPROD_DISPATCH) && defined(__aarch64__) && defined(__ARM_NEON) && !defined(__ARM_FEATURE_DOTPROD)
++    if (nrc == 1 && mftp_arm_has_dotprod()) {
++        mftp_vec_dot_q4_K_q8_K_dotprod(n, s, bs, vx, bx, vy, by, nrc);
++        return;
++    }
++#endif
+     assert(n % QK_K == 0);
+ #ifdef __ARM_FEATURE_MATMUL_INT8
+     assert((nrc == 2) || (nrc == 1));
+@@ -3069,6 +3124,12 @@ void ggml_vec_dot_q5_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
+ }
+
+ void ggml_vec_dot_q6_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
++#if defined(MFTP_ARM_DOTPROD_DISPATCH) && defined(__aarch64__) && defined(__ARM_NEON) && !defined(__ARM_FEATURE_DOTPROD)
++    if (nrc == 1 && mftp_arm_has_dotprod()) {
++        mftp_vec_dot_q6_K_q8_K_dotprod(n, s, bs, vx, bx, vy, by, nrc);
++        return;
++    }
++#endif
+     assert(n % QK_K == 0);
+ #ifdef __ARM_FEATURE_MATMUL_INT8
+     assert((nrc == 2) || (nrc == 1));

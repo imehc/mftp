@@ -38,6 +38,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("Stale native sources: run pnpm translation:prepare".into());
     }
     for path in [
+        "arm_dotprod_kernels.c",
         "bridge.cpp",
         "bridge.h",
         "CMakeLists.txt",
@@ -52,6 +53,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let target = std::env::var("TARGET")?;
     let enable_metal = target == "aarch64-apple-darwin";
+    // Android arm64-v8a keeps the portable armv8-a baseline while dispatching
+    // hot quantization dot products to hardware dotprod when supported at runtime.
+    let enable_arm_dotprod_dispatch = target == "aarch64-linux-android";
     println!("cargo:rerun-if-env-changed=CMAKE");
     println!("cargo:rerun-if-env-changed=ANDROID_NDK_HOME");
     println!("cargo:rerun-if-env-changed=NDK_HOME");
@@ -59,6 +63,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     build.profile("Release").define(
         "MFTP_LLAMA_SOURCE",
         cmake_source_path(source.canonicalize()?),
+    );
+    build.define(
+        "MFTP_ARM_DOTPROD_DISPATCH",
+        if enable_arm_dotprod_dispatch {
+            "ON"
+        } else {
+            "OFF"
+        },
     );
     if enable_metal {
         // Embed the Metal shader source into the static archive so no external

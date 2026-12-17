@@ -266,6 +266,27 @@ extern "C" void mftp_translation_release(void) {
     engine.release();
 }
 
+#if defined(MFTP_ARM_DOTPROD_DISPATCH)
+extern "C" int mftp_arm_has_dotprod(void);
+extern "C" void mftp_arm_set_dotprod_override(int mode);
+#endif
+
+extern "C" int mftp_translation_arm_dotprod_active(void) {
+#if defined(MFTP_ARM_DOTPROD_DISPATCH)
+    return mftp_arm_has_dotprod();
+#else
+    return 0;
+#endif
+}
+
+extern "C" void mftp_translation_set_arm_dotprod_override(int mode) {
+#if defined(MFTP_ARM_DOTPROD_DISPATCH)
+    mftp_arm_set_dotprod_override(mode);
+#else
+    (void)mode;
+#endif
+}
+
 extern "C" int mftp_translate_profiled(const char *path, const char *prompt,
                                        const mftp_translation_params *p,
                                        mftp_cancel cancel, mftp_output output, void *user,

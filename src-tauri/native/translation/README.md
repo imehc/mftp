@@ -16,7 +16,7 @@ pnpm translation:prepare
 
 该命令下载并校验 `engine.json` 指定的源码归档、应用 `legacy-stq.patch`，保存到 `src-tauri/target/translation-source/llama.cpp`。Tauri dev/build 包装脚本及 CI 会执行准备步骤；直接调用 Cargo 时须先自行准备。可用 `MFTP_TRANSLATION_SOURCE_ARCHIVE` 指定同版本本地源码归档，仍会校验 SHA-256。准备过程不会下载模型权重。
 
-原生编译默认禁用 Vulkan/CUDA/BLAS/OpenMP/KleidiAI 等可选后端；仅对 Apple Silicon macOS（`aarch64-apple-darwin`）启用 `GGML_METAL` 与内嵌 shader 源码（`GGML_METAL_EMBED_LIBRARY`），其余平台（Intel macOS、Windows、Linux、iOS、Android）保持纯 CPU 编译且不链接 Metal。`legacy_stq` 模型始终强制走 CPU 路径；Apple Silicon macOS 上启用 Metal offload 时若模型加载或上下文初始化失败会自动回退 CPU。CPU 指令集按目标选择（见 `build.rs`）：Apple Silicon macOS 与 iOS 模拟器为 armv8.2-a+dotprod+fp16；iOS 与 Android arm64 为 armv8-a；Intel macOS 为 AVX/F16C；Windows/Linux x86_64 为 AVX2/FMA/F16C/BMI2。每个请求均在 blocking worker 内执行。模型与上下文在请求间保留（KV 缓存每次清空），由应用在空闲 3 分钟、删除模型、重置数据或退出时调用 `release` 释放。
+原生编译默认禁用 Vulkan/CUDA/BLAS/OpenMP/KleidiAI 等可选后端；仅对 Apple Silicon macOS（`aarch64-apple-darwin`）启用 `GGML_METAL` 与内嵌 shader 源码（`GGML_METAL_EMBED_LIBRARY`），其余平台（Intel macOS、Windows、Linux、iOS、Android）保持纯 CPU 编译且不链接 Metal。`legacy_stq` 模型始终强制走 CPU 路径；Apple Silicon macOS 上启用 Metal offload 时若模型加载或上下文初始化失败会自动回退 CPU。CPU 指令集按目标选择（见 `build.rs`）：Apple Silicon macOS 与 iOS 模拟器为 armv8.2-a+dotprod+fp16；iOS 与 Android arm64 基线为 armv8-a，其中 Android `arm64-v8a` 额外将 `arm_dotprod_kernels.c` 单独以 `armv8.2-a+dotprod` 编译并在运行时经 `getauxval(AT_HWCAP) & HWCAP_ASIMDDP` 分发 `STQ1_0`/`Q6_K`/`Q4_K`/`Q8_0` 热点内核（不支持的旧设备保持回落 `armv8-a` NEON）；Intel macOS 为 AVX/F16C；Windows/Linux x86_64 为 AVX2/FMA/F16C/BMI2。每个请求均在 blocking worker 内执行。模型与上下文在请求间保留（KV 缓存每次清空），由应用在空闲 3 分钟、删除模型、重置数据或退出时调用 `release` 释放。
 
 ## 兼容边界
 

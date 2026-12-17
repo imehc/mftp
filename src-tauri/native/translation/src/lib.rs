@@ -69,12 +69,26 @@ unsafe extern "C" {
         perf: *mut PerfMetrics,
     ) -> i32;
     fn mftp_translation_release();
+    #[cfg(test)]
+    fn mftp_translation_arm_dotprod_active() -> i32;
+    #[cfg(test)]
+    fn mftp_translation_set_arm_dotprod_override(mode: i32);
 }
 
 /// Frees the model kept loaded between calls. Blocks until a running `translate` returns.
 pub fn release() {
     // Takes no arguments; native code serializes it with `translate`.
     unsafe { mftp_translation_release() }
+}
+
+#[cfg(test)]
+pub(crate) fn arm_dotprod_active() -> bool {
+    unsafe { mftp_translation_arm_dotprod_active() != 0 }
+}
+
+#[cfg(test)]
+pub(crate) fn set_arm_dotprod_override(mode: i32) {
+    unsafe { mftp_translation_set_arm_dotprod_override(mode) }
 }
 
 struct Callbacks<'a, F> {
