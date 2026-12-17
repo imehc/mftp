@@ -32,7 +32,7 @@ export function useRsyncIntegration(
       active && !dismissed ? (
         <InlineErrorBanner
           tone="warning"
-          className="text-foreground shrink-0 items-center rounded-none border-x-0 border-t-0 px-3"
+          className="text-foreground shrink-0 rounded-none border-x-0 border-t-0 px-3"
           action={
             <Button
               variant="ghost"

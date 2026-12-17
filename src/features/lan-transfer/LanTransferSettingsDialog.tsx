@@ -331,11 +331,11 @@ export default function LanTransferSettingsDialog({
                   securityMode === "open" ? (
                     <div
                       role="status"
-                      className="border-warning/35 bg-warning/8 text-foreground flex items-start gap-2 rounded-lg border px-2.5 py-2 text-xs"
+                      className="border-warning/35 bg-warning/8 text-foreground flex items-start gap-2 rounded-lg border px-2.5 py-2 text-xs leading-5"
                     >
                       <TriangleAlert
                         aria-hidden
-                        className="text-warning mt-0.5 size-3.5 shrink-0"
+                        className="text-warning my-[3px] size-3.5 shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <strong className="font-medium">
