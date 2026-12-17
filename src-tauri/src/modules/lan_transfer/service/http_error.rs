@@ -58,7 +58,7 @@ pub(super) fn write_error(stream: &mut TcpStream, error: &AppError) -> std::io::
 pub(super) fn write_error_json(stream: &mut TcpStream, error: &AppError) -> std::io::Result<()> {
     super::diagnostics::record_error(error);
     let status = status(error);
-    let body = format!(r#"{{"error":"{}"}}"#, super::escape_json(safe_body(error)));
+    let body = serde_json::json!({ "error": safe_body(error) }).to_string();
     write_response(
         stream,
         status,

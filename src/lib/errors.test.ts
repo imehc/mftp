@@ -6,11 +6,13 @@ import { expect, test } from "vitest";
 import type { AppError, LanTransferTask } from "~/bindings";
 import { describeError, IpcError, toIpcError } from "~/lib/errors";
 import {
+  backendExternalErrorMessages,
   customErrorMessages,
   unknownErrorMessage,
 } from "~/lib/errors/messages";
 import {
   appDataReset,
+  diagnosticsClear,
   lanTransferTasks,
   sftpDownload,
   sftpList,
@@ -305,6 +307,34 @@ test("生成绑定与 IPC 边界保留完整错误", async () => {
       );
       expect(received.error).toStrictEqual(payload);
     }
+    clearMocks();
+    // diagnosticsClear 走 voidCommand，后端失败必须抛出 IpcError 而非静默吞错。
+    const logsLocked: AppError = {
+      kind: "external",
+      code: "logs:locked",
+      message: "Another process owns the log directory",
+      args: {},
+    };
+    const lockedMsg = backendExternalErrorMessages["logs:locked"];
+    i18n.load("zh-CN", { [lockedMsg.id]: ["日志目录正被其他进程占用"] });
+    i18n.load("en", {
+      [lockedMsg.id]: ["Log folder is in use by another process"],
+    });
+    mockIPC((command) => {
+      expect(command).toBe("diagnostics_clear");
+      throw logsLocked;
+    });
+    await expect(diagnosticsClear()).rejects.toSatisfy((error: unknown) => {
+      expect(error).toBeInstanceOf(IpcError);
+      expect((error as IpcError).payload).toStrictEqual(logsLocked);
+      i18n.activate("zh-CN");
+      expect(describeError(error)).toBe("日志目录正被其他进程占用");
+      i18n.activate("en");
+      expect(describeError(error)).toBe(
+        "Log folder is in use by another process",
+      );
+      return true;
+    });
   } finally {
     clearMocks();
     Reflect.deleteProperty(globalThis, "window");

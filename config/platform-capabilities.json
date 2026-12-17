@@ -41,7 +41,6 @@
       "sources": [
         "src/features/updater/",
         "src/store/updater.ts",
-        "src/lib/updater.ts",
         "src/features/settings/AutostartSetting.desktop.tsx",
         "src/features/settings/StartupPageSettings.tsx",
         "src/features/settings/DesktopSettings.tsx"

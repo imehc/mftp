@@ -5,9 +5,11 @@ pub(crate) mod mcp;
 
 #[cfg(desktop)]
 use crate::modules::lan_transfer;
+#[cfg(any(target_os = "android", test))]
+use crate::modules::updater;
 use crate::modules::{
     ai, diagnostics, filesystem, game_room, hosts, keys, maintenance, music, poetry, speech, ssh,
-    todo, translation, updater, vault,
+    todo, translation, vault,
 };
 use crate::{error, models};
 use tauri_specta::{collect_commands, Builder};
@@ -273,23 +275,6 @@ macro_rules! common_modules {
                 ],
                 types: [],
             },
-            "updater" => {
-                commands: [
-                    updater::android_update_check,
-                    updater::android_update_download,
-                    updater::android_update_cancel,
-                    updater::android_update_discard,
-                    updater::android_update_install,
-                    updater::android_update_open_install_settings,
-                ],
-                types: [
-                    updater::AndroidUpdateInfo,
-                    updater::AndroidUpdateDownload,
-                    updater::AndroidUpdateInstall,
-                    updater::AndroidUpdateProgress,
-                    updater::AndroidUpdateDownloadInput,
-                ],
-            },
             $($platform)*
         }
     };
@@ -387,7 +372,36 @@ macro_rules! add_mcp { ($($modules:tt)*) => { add_lan!($($modules)*); }; }
 macro_rules! add_lan { ($($modules:tt)*) => { lan_module!(add_mobile, $($modules)*); }; }
 #[cfg(mobile)]
 macro_rules! add_lan { ($($modules:tt)*) => { add_mobile!($($modules)*); }; }
-#[cfg(mobile)]
+#[cfg(any(target_os = "android", test))]
+macro_rules! android_updater_module {
+    ($next:ident, $($modules:tt)*) => {
+        $next! { $($modules)*
+            "updater" => {
+                commands: [
+                    updater::android_update_check,
+                    updater::android_update_download,
+                    updater::android_update_cancel,
+                    updater::android_update_discard,
+                    updater::android_update_install,
+                    updater::android_update_open_install_settings,
+                ],
+                types: [
+                    updater::AndroidUpdateInfo,
+                    updater::AndroidUpdateDownload,
+                    updater::AndroidUpdateInstall,
+                    updater::AndroidUpdateProgress,
+                    updater::AndroidUpdateDownloadInput,
+                ],
+            },
+        }
+    };
+}
+
+#[cfg(target_os = "android")]
+macro_rules! add_mobile { ($($modules:tt)*) => { mobile_export_module!(add_android_updater, $($modules)*); }; }
+#[cfg(target_os = "android")]
+macro_rules! add_android_updater { ($($modules:tt)*) => { android_updater_module!(define_registry, $($modules)*); }; }
+#[cfg(all(mobile, not(target_os = "android")))]
 macro_rules! add_mobile { ($($modules:tt)*) => { mobile_export_module!(define_registry, $($modules)*); }; }
 #[cfg(desktop)]
 macro_rules! add_mobile { ($($modules:tt)*) => { add_agent_sessions!($($modules)*); }; }

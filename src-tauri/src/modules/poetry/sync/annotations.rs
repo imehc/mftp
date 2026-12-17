@@ -10,10 +10,10 @@ use super::{
 };
 #[cfg(desktop)]
 use serde_json::Value;
-#[cfg(desktop)]
+#[cfg(any(desktop, test))]
 use std::{
     fs,
-    path::{Path, PathBuf},
+    path::{Component, Path, PathBuf},
     sync::atomic::Ordering,
 };
 
@@ -63,7 +63,7 @@ pub(super) fn run_annotations_install(
     }
 }
 
-#[cfg(desktop)]
+#[cfg(any(desktop, test))]
 fn extract_all(archive_path: &Path, extract_root: &Path, cancelled: &AtomicBool) -> AppResult<()> {
     let file = fs::File::open(archive_path)
         .map_err(|error| AppError::from(error).context("open archive"))?;
@@ -77,11 +77,24 @@ fn extract_all(archive_path: &Path, extract_root: &Path, cancelled: &AtomicBool)
             return Err(AppError::custom(CustomErrorCode::PoetrySyncCancelled));
         }
         let mut entry = entry.map_err(AppError::from)?;
+        if !entry.header().entry_type().is_file() {
+            continue;
+        }
         let path = entry
             .path()
             .map_err(|error| AppError::from(error).context("archive entry path"))?
             .into_owned();
-        let rel: PathBuf = path.components().skip(1).collect();
+        // Strip the leading `repo-branch/` component and reject traversal or absolute paths.
+        let mut rel = PathBuf::new();
+        for component in path.components().skip(1) {
+            match component {
+                Component::Normal(value) => rel.push(value),
+                Component::CurDir => {}
+                Component::Prefix(_) | Component::RootDir | Component::ParentDir => {
+                    return Err(AppError::custom(CustomErrorCode::PoetryUnsafeArchivePath));
+                }
+            }
+        }
         if rel.as_os_str().is_empty() {
             continue;
         }
@@ -212,3 +225,7 @@ fn collect_matching_suffix(dir: &Path, suffix: &str, out: &mut Vec<PathBuf>) -> 
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "annotations_tests.rs"]
+mod tests;

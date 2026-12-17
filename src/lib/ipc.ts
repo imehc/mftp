@@ -112,7 +112,7 @@ export const aiProviderTestStreaming = (
   input: Parameters<typeof commands.aiProviderTestStreaming>[0],
 ) => unwrapCommand(commands.aiProviderTestStreaming(input));
 
-export const diagnosticsClear = () => commands.diagnosticsClear();
+export const diagnosticsClear = () => voidCommand(commands.diagnosticsClear());
 export const logsPage = (after?: string, limit?: number, requestId?: string) =>
   unwrapCommand(
     commands.logsPage(after ?? null, limit ?? null, requestId ?? null),

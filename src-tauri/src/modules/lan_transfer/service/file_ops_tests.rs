@@ -89,3 +89,17 @@ fn missing_target_no_longer_falls_back_to_share_root() {
     assert_eq!(error.code, "io:not_found");
     std::fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn shares_json_escapes_control_characters() {
+    let shares = vec![LanSharedDir {
+        id: "s\t1".into(),
+        name: "line1\nline2\"quoted\\end".into(),
+        path: "/tmp".into(),
+        created_at: 0,
+    }];
+    let raw = shares_json(&shares);
+    let parsed: serde_json::Value = serde_json::from_str(&raw).expect("valid json");
+    assert_eq!(parsed[0]["id"], "s\t1");
+    assert_eq!(parsed[0]["name"], "line1\nline2\"quoted\\end");
+}

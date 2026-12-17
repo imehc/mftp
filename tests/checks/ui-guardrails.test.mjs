@@ -175,6 +175,26 @@ test("弹窗与页面外壳默认启用自适应密度", () => {
       mapping: /adaptiveDensity=\{adaptiveDensity\}/,
     },
     {
+      path: "src/components/ui/sheet.tsx",
+      mapping: /adaptiveDensity\s*&&\s*"ui-density-adaptive"/,
+    },
+    {
+      path: "src/components/ui/popover.tsx",
+      mapping: /adaptiveDensity\s*&&\s*"ui-density-adaptive"/,
+    },
+    {
+      path: "src/components/ui/select.tsx",
+      mapping: /adaptiveDensity\s*&&\s*"ui-density-adaptive"/,
+    },
+    {
+      path: "src/components/ui/dropdown-menu.tsx",
+      mapping: /adaptiveDensity\s*&&\s*"ui-density-adaptive"/,
+    },
+    {
+      path: "src/components/ui/context-menu.tsx",
+      mapping: /adaptiveDensity\s*&&\s*"ui-density-adaptive"/,
+    },
+    {
       path: "src/components/AppPageLayout.tsx",
       mapping: /adaptiveDensity\s*&&\s*"ui-density-adaptive"/,
     },
@@ -192,6 +212,16 @@ test("弹窗与页面外壳默认启用自适应密度", () => {
       `${file.path} 未把 adaptiveDensity 映射到密度作用域`,
     );
   }
+  const sheet = readFileSync(
+    join(project, "src/components/ui/sheet.tsx"),
+    "utf8",
+  );
+  const classNamePos = sheet.indexOf("className,");
+  const safeAreaPos = sheet.indexOf("pt-(--safe-top,0px)");
+  assert.ok(
+    classNamePos >= 0 && safeAreaPos > classNamePos,
+    "SheetContent 的四向安全区留白必须追加在 className 之后",
+  );
 });
 
 test("页面外壳承接内部滚动安全区", () => {

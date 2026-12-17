@@ -168,12 +168,6 @@ common update_poetry_translation
 common delete_poetry_translation
 common filesystem_pick_files
 common filesystem_save_file
-common android_update_check
-common android_update_download
-common android_update_cancel
-common android_update_discard
-common android_update_install
-common android_update_open_install_settings
 macos,linux rsync_local_status
 macos,linux rsync_capabilities
 macos,linux rsync_preview
@@ -209,6 +203,12 @@ desktop lan_transfer_add_trusted_device
 desktop lan_transfer_delete_trusted_device
 desktop lan_transfer_sync_appearance
 mobile mobile_navigation_configure
+android android_update_check
+android android_update_download
+android android_update_cancel
+android android_update_discard
+android android_update_install
+android android_update_open_install_settings
 macos,windows selection_action
 macos,windows selection_status
 macos,windows selection_current

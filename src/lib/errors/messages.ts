@@ -309,10 +309,23 @@ export const appDataSectionNames: Record<string, MessageDescriptor> = {
   aiTranslations: msg`AI 译文`,
 };
 
-// 前端自产的 external 错误（后端没有对应 code）：保留完整协议，同时在
-// 渲染时本地化。只有确实无法从后端拿到错误、又需要向用户解释的时序
-// （如终端打开前连接被关闭）才在这里登记。
-export const frontendErrorMessages = {
+// 后端以 `AppError::external` 抛出的面向用户错误码：不进入 CustomErrorCode
+// 枚举，但展示时需按 code 本地化，避免在界面露出英文诊断。
+export const backendExternalErrorMessages = {
+  "ssh:timed_out": msg`SSH 连接或传输超时，请检查网络后重试。`,
+  "logs:unavailable": msg`日志服务暂不可用，请稍后重试`,
+  "logs:busy": msg`日志写入繁忙，请稍后重试`,
+  "logs:timeout": msg`日志操作超时，请稍后重试`,
+  "logs:locked": msg`日志目录正被其他进程占用`,
+  "logs:capacity": msg`日志已达容量上限，请清理后重试`,
+  "logs:cursor": msg`日志分页游标已失效，请刷新列表`,
+  "logs:query-capacity": msg`日志查询超出上限，请缩小范围后重试`,
+  "logs:open-directory": msg`无法打开日志目录`,
+  "opener:open": msg`无法打开目标文件或目录`,
+  "todo:clipboard_read": msg`无法读取剪贴板图片`,
+  "translation:backup": msg`无法备份翻译模型文件`,
+  "updater:download_cancelled": msg`更新下载已取消`,
+  "updater:unsupported": msg`当前平台不支持此更新操作`,
   "music:invalid": msg({
     message: "音乐操作无效或已达到容量上限",
     comment: "音乐队列、收藏或歌单的输入校验失败",
@@ -381,6 +394,14 @@ export const frontendErrorMessages = {
     message: "封面图片格式不受支持或已损坏",
     comment: "解码或规范化歌曲自定义封面图片失败",
   }),
+  "music:cover_network": msg({
+    message: "无法获取封面，请检查网络后重试",
+    comment: "桌面系统媒体控制拉取歌曲封面失败",
+  }),
+  "music:cover_invalid": msg({
+    message: "封面图片格式不受支持或已损坏",
+    comment: "桌面系统媒体控制解码歌曲封面失败",
+  }),
   "music:lyrics_network": msg({
     message: "无法连接歌词服务，请检查网络后重试",
     comment: "在线搜索或自动匹配歌词时发生网络或服务错误",
@@ -389,6 +410,27 @@ export const frontendErrorMessages = {
     message: "歌词服务返回的数据无效，请稍后重试",
     comment: "在线歌词搜索接口响应解析失败",
   }),
+  "music:lyrics_too_large": msg({
+    message: "歌词内容过长，无法保存",
+    comment: "歌词文件或文本超过存储上限",
+  }),
+  "credential:store": msg({
+    message: "无法访问系统凭据存储，请检查系统钥匙串或生物识别权限后重试。",
+    comment: "读写系统钥匙串、凭据管理器或 Android Keystore 失败",
+  }),
+  "credential:decrypt": msg({
+    message: "无法解密本地保存的凭据，请确认当前设备的系统钥匙串未被清除。",
+    comment: "使用本地密钥解密数据库中的密码或私钥失败",
+  }),
+} satisfies Record<string, MessageDescriptor>;
+
+export type BackendExternalErrorCode =
+  keyof typeof backendExternalErrorMessages;
+
+// 前端自产的 external 错误（后端没有对应 code）：保留完整协议，同时在
+// 渲染时本地化。只有确实无法从后端拿到错误、又需要向用户解释的时序
+// （如终端打开前连接被关闭）才在这里登记。
+export const frontendErrorMessages = {
   "chess:ai": msg`电脑走棋失败，请重新开始或恢复对局后重试。`,
   "chess:render": msg`无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。`,
   "games:checkpoint_read": msg`无法读取对局存档，请重试。原存档未被删除。`,
@@ -423,14 +465,6 @@ export const frontendErrorMessages = {
   "billiards:context_lost": msg({
     message: "球桌显示已中断，请重开对局。",
     comment: "台球图形上下文丢失，当前对局已停止；通过已有重开操作恢复",
-  }),
-  "credential:store": msg({
-    message: "无法访问系统凭据存储，请检查系统钥匙串或生物识别权限后重试。",
-    comment: "读写系统钥匙串、凭据管理器或 Android Keystore 失败",
-  }),
-  "credential:decrypt": msg({
-    message: "无法解密本地保存的凭据，请确认当前设备的系统钥匙串未被清除。",
-    comment: "使用本地密钥解密数据库中的密码或私钥失败",
   }),
 };
 

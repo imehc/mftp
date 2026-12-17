@@ -62,8 +62,14 @@ jobs:
       - name: Lint frontend
         run: pnpm run lint
 
+      - name: Check frontend formatting
+        run: pnpm run format:check
+
       - name: Check deprecated API guard
         run: pnpm run check:deprecated
+
+      - name: Check dev isolation and repository boundaries
+        run: node --test tests/checks/dev-isolation.test.mjs tests/checks/activity-log-lifecycle.test.mjs tests/checks/mcp-boundary.test.mjs tests/checks/android-network-security.test.mjs
 
       - name: Check platform packaging rules
         run: pnpm run check:platform
@@ -147,7 +153,7 @@ jobs:
         run: pnpm translation:prepare
 
       - name: Check Rust formatting
-        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
 
       # Tauri embeds the frontend at compile time, so dist must exist first.
       - name: Build frontend

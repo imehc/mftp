@@ -6,7 +6,6 @@ use super::auth::{
     create_or_touch_auth_request, current_permission, is_authorized, normalize_permission,
     touch_device, touch_device_from_request, AuthorizeOutcome,
 };
-use super::escape_json;
 use super::file_ops::request_query_param;
 use super::http_io::{write_response, write_response_with_headers};
 use super::logging::record_access;
@@ -47,19 +46,20 @@ pub(super) fn handle(
         }
         let shares_version = context.shares_version.load(Ordering::SeqCst);
         let appearance = context.appearance.lock().clone();
-        let body = format!(
-            r#"{{"deviceName":"{}","status":"running","authorized":{},"authMode":"{}","permission":"{}","canRead":{},"canUpload":{},"sharesVersion":{},"theme":"{}","colorMode":"{}","appearanceVersion":{}}}"#,
-            escape_json(&context.device_name),
-            authorized,
-            escape_json(&context.security_mode),
-            escape_json(normalize_permission(&permission)),
-            can_read(&permission),
-            can_upload(&permission),
-            shares_version,
-            escape_json(&appearance.theme),
-            escape_json(&appearance.mode),
-            appearance.version,
-        );
+        let body = serde_json::json!({
+            "deviceName": context.device_name,
+            "status": "running",
+            "authorized": authorized,
+            "authMode": context.security_mode,
+            "permission": normalize_permission(&permission),
+            "canRead": can_read(&permission),
+            "canUpload": can_upload(&permission),
+            "sharesVersion": shares_version,
+            "theme": appearance.theme,
+            "colorMode": appearance.mode,
+            "appearanceVersion": appearance.version,
+        })
+        .to_string();
         let _ = write_response(
             stream,
             "200 OK",
@@ -210,7 +210,7 @@ pub(super) fn handle(
             "pending",
             Some(&id),
         );
-        let body = format!(r#"{{"id":"{}","status":"pending"}}"#, escape_json(&id));
+        let body = serde_json::json!({ "id": id, "status": "pending" }).to_string();
         let _ = write_response(
             stream,
             "200 OK",
