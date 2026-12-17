@@ -5,7 +5,6 @@ use serde_json::json;
 
 use super::tests::{query, Fixture};
 use super::AgentSessionService;
-use crate::storage::secrets::SecretCipher;
 use std::sync::atomic::Ordering;
 
 #[test]
@@ -16,16 +15,12 @@ fn restart_skips_unchanged_and_hidden_entries_and_reconciles_changes() {
         &[json!({"type":"session_meta","payload":{"id":"hidden"}})],
     );
     let cancel = AtomicBool::new(false);
-    let cipher = SecretCipher::in_memory();
-    let open = || {
-        AgentSessionService::new(f.0.clone()).with_cache(Some(f.0.join("cache")), cipher.clone())
-    };
+    let open = || AgentSessionService::new(f.0.clone()).with_cache(Some(f.0.join("cache")));
     let first = open();
     let snapshot = first.snapshot(false, &cancel).unwrap();
     assert_eq!(snapshot.total, 2);
     assert_eq!(first.parsed.load(Ordering::Relaxed), 3);
-    let data = std::fs::read(f.0.join("cache/agent-sessions.sqlite3")).unwrap();
-    assert!(!String::from_utf8_lossy(&data).contains("sample 0"));
+    assert!(f.0.join("cache/agent-sessions.sqlite3").exists());
     let second = open();
     let next = second.snapshot(false, &cancel).unwrap();
     assert_eq!(next.total, 2);
@@ -66,10 +61,8 @@ fn damaged_cache_is_rebuilt_and_clearing_only_removes_derived_data() {
     let f = samples(1, 2);
     let db = f.0.join("agent-sessions.sqlite3");
     std::fs::write(&db, "invalid cache").unwrap();
-    let service = std::sync::Arc::new(
-        AgentSessionService::new(f.0.clone())
-            .with_cache(Some(f.0.clone()), SecretCipher::in_memory()),
-    );
+    let service =
+        std::sync::Arc::new(AgentSessionService::new(f.0.clone()).with_cache(Some(f.0.clone())));
     let cancel = AtomicBool::new(false);
     let first = service.snapshot(false, &cancel).unwrap();
     assert_eq!(first.total, 1);
@@ -84,6 +77,31 @@ fn damaged_cache_is_rebuilt_and_clearing_only_removes_derived_data() {
     assert!(service.check_generation(&first.generation).is_err());
     assert_eq!(service.snapshot(false, &cancel).unwrap().total, 1);
     assert_eq!(service.parsed.load(Ordering::Relaxed), 2);
+}
+
+#[test]
+fn legacy_encrypted_cache_rows_are_rebuilt_transparently_without_keychain() {
+    let f = samples(1, 2);
+    let cache_dir = f.0.join("cache");
+    std::fs::create_dir_all(&cache_dir).unwrap();
+    let db_path = cache_dir.join("agent-sessions.sqlite3");
+    {
+        let conn = rusqlite::Connection::open(&db_path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE summaries (key TEXT PRIMARY KEY, sealed TEXT NOT NULL) WITHOUT ROWID;
+             INSERT INTO summaries VALUES ('codex:legacy', 'enc:v1:dW5yZWFkYWJsZQ==');",
+        )
+        .unwrap();
+    }
+    let cancel = AtomicBool::new(false);
+    let first = AgentSessionService::new(f.0.clone()).with_cache(Some(cache_dir.clone()));
+    assert_eq!(first.snapshot(false, &cancel).unwrap().total, 1);
+    assert_eq!(first.parsed.load(Ordering::Relaxed), 1);
+
+    // Subsequent scan hits the rebuilt plain JSON cache with zero re-parsing.
+    let second = AgentSessionService::new(f.0.clone()).with_cache(Some(cache_dir));
+    assert_eq!(second.snapshot(false, &cancel).unwrap().total, 1);
+    assert_eq!(second.parsed.load(Ordering::Relaxed), 0);
 }
 
 fn samples(files: usize, messages: usize) -> Fixture {
@@ -104,12 +122,9 @@ fn synthetic_session_timings() {
     let cancel = AtomicBool::new(false);
     for n in [1, 2, 4] {
         for trial in 0..3 {
-            let cipher = SecretCipher::in_memory();
             let open = || {
-                let mut s = AgentSessionService::new(fixture.0.clone()).with_cache(
-                    Some(fixture.0.join(format!("cache-{n}-{trial}"))),
-                    cipher.clone(),
-                );
+                let mut s = AgentSessionService::new(fixture.0.clone())
+                    .with_cache(Some(fixture.0.join(format!("cache-{n}-{trial}"))));
                 s.workers = n;
                 s
             };
@@ -194,10 +209,7 @@ fn shared_catalog_is_reused_until_database_changes() {
         CREATE TABLE session_message(id TEXT,session_id TEXT,type TEXT,seq INTEGER,data TEXT,time_created INTEGER);
         INSERT INTO session_v2 VALUES('native-id','Old title','/fixture',NULL,1790000000000,1790000000000,NULL);
         INSERT INTO session_message VALUES('m','native-id','user',1,'{\"text\":\"A question\"}',1790000000000);").unwrap();
-    let cipher = SecretCipher::in_memory();
-    let open = || {
-        AgentSessionService::new(f.0.clone()).with_cache(Some(f.0.join("cache")), cipher.clone())
-    };
+    let open = || AgentSessionService::new(f.0.clone()).with_cache(Some(f.0.join("cache")));
     let cancel = AtomicBool::new(false);
     let first = open().snapshot(false, &cancel).unwrap();
     assert_eq!(first.total, 1, "{:?}", first.issues);

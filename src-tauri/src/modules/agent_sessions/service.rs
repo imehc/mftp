@@ -74,12 +74,8 @@ impl AgentSessionService {
         }
     }
 
-    pub(crate) fn with_cache(
-        mut self,
-        root: Option<PathBuf>,
-        cipher: crate::storage::secrets::SecretCipher,
-    ) -> Self {
-        self.cache = root.map(|root| Cache::new(root, cipher));
+    pub(crate) fn with_cache(mut self, root: Option<PathBuf>) -> Self {
+        self.cache = root.map(Cache::new);
         self
     }
 

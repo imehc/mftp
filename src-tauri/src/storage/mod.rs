@@ -17,9 +17,8 @@ mod reset;
 pub(crate) mod secrets;
 mod usage;
 
-pub(crate) use helpers::{add_column_if_missing, bool_to_int};
+pub(crate) use helpers::{add_column_if_missing, bool_to_int, prepare_database};
 
-use helpers::prepare_database;
 use secrets::{host_password_aad, ssh_key_aad, SecretCipher};
 
 #[derive(Clone)]

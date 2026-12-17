@@ -88,7 +88,7 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
         "agent_sessions",
         Arc::new(
             crate::modules::agent_sessions::AgentSessionService::new(app.path().home_dir()?)
-                .with_cache(app.path().app_cache_dir().ok(), storage.secrets().clone()),
+                .with_cache(app.path().app_cache_dir().ok()),
         ),
         crate::modules::agent_sessions::AgentSessionService::shutdown,
         crate::modules::agent_sessions::AgentSessionService::is_busy,

@@ -1,4 +1,4 @@
-//! Disposable index of authenticated summaries. Discovery owns all paths.
+//! Disposable index of redacted local session summaries. Discovery owns all paths.
 use std::collections::HashSet;
 use std::fs;
 use std::path::PathBuf;
@@ -6,25 +6,32 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
-use serde::{de::DeserializeOwned, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Serialize};
 
 use crate::error::AppResult;
-use crate::storage::secrets::{SecretCipher, ENCRYPTED_PREFIX};
+use crate::storage::prepare_database;
 
 use super::model::AgentSessionSummary;
 
 const FILE: &str = "agent-sessions.sqlite3";
-const VERSION: &str = "agent-sessions:v1";
+const VERSION: &str = "agent-sessions:v2";
 const MAX_ENTRY: usize = 2 * 1024 * 1024;
+
+#[derive(Serialize, Deserialize)]
+struct CachedRecord<T> {
+    version: String,
+    key: String,
+    revision: String,
+    value: T,
+}
 
 pub(super) struct Cache {
     root: PathBuf,
-    cipher: SecretCipher,
 }
 
 impl Cache {
-    pub fn new(root: PathBuf, cipher: SecretCipher) -> Self {
-        Self { root, cipher }
+    pub fn new(root: PathBuf) -> Self {
+        Self { root }
     }
 
     pub fn bytes(&self) -> AppResult<u64> {
@@ -59,8 +66,10 @@ impl Cache {
             .root
             .canonicalize()
             .map_err(|_| rusqlite::Error::InvalidPath(self.root.clone()))?;
+        let path = root.join(FILE);
+        let _ = prepare_database(&path);
         let db = Connection::open_with_flags(
-            root.join(FILE),
+            path,
             OpenFlags::SQLITE_OPEN_READ_WRITE
                 | OpenFlags::SQLITE_OPEN_CREATE
                 | OpenFlags::SQLITE_OPEN_NOFOLLOW,
@@ -97,7 +106,6 @@ impl Cache {
 #[derive(Default)]
 pub(super) struct ScanCache {
     db: Option<Connection>,
-    cipher: Option<SecretCipher>,
     seen: HashSet<String>,
     pending: Vec<(String, String)>,
 }
@@ -106,7 +114,6 @@ impl ScanCache {
     pub fn start(cache: Option<&Cache>) -> Self {
         Self {
             db: cache.and_then(Cache::connect),
-            cipher: cache.map(|c| c.cipher.clone()),
             ..Self::default()
         }
     }
@@ -114,42 +121,36 @@ impl ScanCache {
     fn get<T: DeserializeOwned>(&mut self, key: &str, revision: &str) -> Option<T> {
         let db = self.db.as_ref()?;
         self.seen.insert(key.to_owned());
-        let sealed: String = db
+        let raw: String = db
             .prepare_cached("SELECT sealed FROM summaries WHERE key=?1 AND length(sealed)<=?2")
             .ok()?
             .query_row((key, MAX_ENTRY as i64), |row| row.get(0))
             .optional()
             .ok()??;
-        if !sealed.starts_with(ENCRYPTED_PREFIX) {
-            return None;
-        }
-        let (plain, _) = self
-            .cipher
-            .as_ref()?
-            .decrypt(&format!("{VERSION}:{key}:{revision}"), &sealed)
-            .ok()?;
-        serde_json::from_str(&plain).ok()
+        // Legacy enc:v1:* rows fail JSON decoding and are treated as cache misses,
+        // transparently rebuilding the index without touching the system keychain.
+        let record: CachedRecord<T> = serde_json::from_str(&raw).ok()?;
+        (record.version == VERSION && record.key == key && record.revision == revision)
+            .then_some(record.value)
     }
 
     fn put(&mut self, key: &str, revision: &str, value: impl Serialize) {
         if self.db.is_none() {
             return;
         }
-        let Some(cipher) = &self.cipher else { return };
-        let Ok(plain) = serde_json::to_string(&value) else {
+        let Ok(encoded) = serde_json::to_string(&CachedRecord {
+            version: VERSION.to_owned(),
+            key: key.to_owned(),
+            revision: revision.to_owned(),
+            value,
+        }) else {
             return;
         };
-        if plain.len() > MAX_ENTRY / 2 {
+        if encoded.len() > MAX_ENTRY {
             return;
         }
-        match cipher.encrypt(&format!("{VERSION}:{key}:{revision}"), &plain) {
-            Ok(data) => {
-                self.seen.insert(key.to_owned());
-                self.pending.push((key.to_owned(), data));
-            }
-            // Never repeatedly prompt for a locked credential store.
-            Err(_) => self.cipher = None,
-        }
+        self.seen.insert(key.to_owned());
+        self.pending.push((key.to_owned(), encoded));
     }
 
     pub fn summary(&mut self, key: &str, revision: &str) -> Option<(AgentSessionSummary, bool)> {
@@ -175,7 +176,7 @@ impl ScanCache {
 
     pub fn finish(self, complete: bool, cancel: &AtomicBool) -> rusqlite::Result<()> {
         let Some(mut db) = self.db else { return Ok(()) };
-        if self.cipher.is_none() || cancel.load(Ordering::Acquire) {
+        if cancel.load(Ordering::Acquire) {
             return Ok(());
         }
         let tx = db.transaction()?;
