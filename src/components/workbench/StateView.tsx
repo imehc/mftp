@@ -28,7 +28,7 @@ export function StateView({
       data-slot="state-view"
       role={isError ? "alert" : kind === "loading" ? "status" : undefined}
       className={cn(
-        "flex flex-col items-center justify-center gap-2.5 px-4 py-10 text-center",
+        "motion-safe:animate-in fade-in-0 flex flex-col items-center justify-center gap-2.5 px-4 py-10 text-center duration-150 ease-(--ease-ui-out) motion-reduce:animate-none",
         className,
       )}
     >

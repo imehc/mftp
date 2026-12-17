@@ -1,7 +1,9 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { cn } from "cn";
+import { m } from "motion/react";
 
 import { mobilePoetryEntry } from "~/features/poetry/back-navigation";
+import { INDICATOR_SPRING } from "~/lib/motion";
 import { isMobilePlatform } from "~/lib/platform";
 
 import type { NavigationItem, NavigationSection } from "./NavigationItems";
@@ -52,12 +54,20 @@ export default function NavigationLinks({
       >
         <span
           className={cn(
-            "flex h-7 w-11 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 group-active/tab:scale-[0.94] motion-reduce:transform-none motion-reduce:transition-none",
+            "relative isolate flex h-7 w-11 items-center justify-center rounded-full transition-[color,transform] duration-150 group-active/tab:scale-[0.94] motion-reduce:transform-none motion-reduce:transition-none",
             isActive
-              ? "bg-accent-soft text-primary"
-              : "text-muted-foreground [@media(hover:hover)]:group-hover/tab:text-foreground bg-transparent",
+              ? "text-primary"
+              : "text-muted-foreground [@media(hover:hover)]:group-hover/tab:text-foreground",
           )}
         >
+          {isActive ? (
+            <m.span
+              layoutId="mobile-nav-active-pill"
+              transition={INDICATOR_SPRING}
+              aria-hidden
+              className="bg-accent-soft text-primary pointer-events-none absolute inset-0 -z-10 rounded-full"
+            />
+          ) : null}
           <Icon
             aria-hidden
             className="size-[1.125rem] shrink-0"

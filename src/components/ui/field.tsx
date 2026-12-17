@@ -227,7 +227,10 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-destructive text-sm font-normal", className)}
+      className={cn(
+        "text-destructive motion-safe:animate-in fade-in-0 slide-in-from-top-1 text-sm font-normal duration-150 ease-(--ease-ui-out) motion-reduce:animate-none",
+        className,
+      )}
       {...props}
     >
       {content}

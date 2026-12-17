@@ -16,6 +16,7 @@ import { toast } from "sonner";
 
 import type { TranslationHistoryEntry } from "~/bindings";
 import { CopyButton } from "~/components/CopyButton";
+import { CollapsibleMotion } from "~/components/motion";
 import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
 import {
   AlertDialog,
@@ -391,6 +392,7 @@ function HistoryRow({
 }) {
   const { t, i18n } = useLingui();
   const detailId = useId();
+  const [open, setOpen] = useState(false);
   const dateFormat = new Intl.DateTimeFormat(i18n.locales ?? i18n.locale, {
     dateStyle: "short",
     timeStyle: "short",
@@ -410,10 +412,13 @@ function HistoryRow({
   const preview = row.translated || row.original;
 
   return (
-    <details className="group relative min-w-0">
-      <summary
+    <div className="relative min-w-0">
+      <button
+        type="button"
+        aria-expanded={open}
         aria-controls={detailId}
-        className="hover:bg-muted/45 focus-visible:ring-ring flex cursor-pointer list-none items-start gap-2.5 px-3 py-2.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset [&::-webkit-details-marker]:hidden"
+        onClick={() => setOpen((current) => !current)}
+        className="hover:bg-muted/45 focus-visible:ring-ring flex w-full cursor-pointer items-start gap-2.5 px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
       >
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="app-description flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px]">
@@ -438,83 +443,87 @@ function HistoryRow({
               {dateFormat.format(new Date(row.createdAt))}
             </time>
           </span>
-          <span
-            dir="auto"
-            className="line-clamp-2 text-[13px] leading-snug wrap-anywhere group-open:hidden"
-          >
-            {preview}
-          </span>
-          {row.translated && row.translated !== row.original ? (
-            <span
-              dir="auto"
-              className="app-description line-clamp-1 wrap-anywhere group-open:hidden"
-            >
-              {row.original}
-            </span>
-          ) : null}
-          <span className="sr-only group-not-open:hidden">{preview}</span>
+          {!open ? (
+            <>
+              <span
+                dir="auto"
+                className="line-clamp-2 text-[13px] leading-snug wrap-anywhere"
+              >
+                {preview}
+              </span>
+              {row.translated && row.translated !== row.original ? (
+                <span
+                  dir="auto"
+                  className="app-description line-clamp-1 wrap-anywhere"
+                >
+                  {row.original}
+                </span>
+              ) : null}
+            </>
+          ) : (
+            <span className="sr-only">{preview}</span>
+          )}
         </span>
         <ChevronRight
           aria-hidden="true"
-          className="text-muted-foreground mt-0.5 size-3.5 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none"
+          className={`text-muted-foreground mt-0.5 size-3.5 shrink-0 transition-transform duration-150 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
         />
-      </summary>
+      </button>
 
-      <div
-        id={detailId}
-        className="border-border/60 bg-canvas/45 grid gap-3 border-t p-3"
-      >
-        <div className="grid gap-1">
-          <p className="text-muted-foreground text-[11px] font-medium">
-            <Trans comment="翻译历史详情中的源文本标签">原文</Trans>
-          </p>
-          <p
-            dir="auto"
-            className="text-muted-foreground text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap"
-          >
-            {row.original}
-          </p>
-        </div>
-        <div className="grid gap-1">
-          <p className="text-muted-foreground text-[11px] font-medium">
-            <Trans comment="翻译历史详情中的翻译结果标签">译文</Trans>
-          </p>
-          <p
-            dir="auto"
-            className="text-foreground text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap"
-          >
-            {row.translated}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
-          {onUse ? (
-            <Button variant="ghost" size="xs" onClick={onUse}>
-              <CornerUpLeft data-icon="inline-start" aria-hidden="true" />
-              <Trans>填入翻译</Trans>
+      <CollapsibleMotion open={open} id={detailId}>
+        <div className="border-border/60 bg-canvas/45 grid gap-3 border-t p-3">
+          <div className="grid gap-1">
+            <p className="text-muted-foreground text-[11px] font-medium">
+              <Trans comment="翻译历史详情中的源文本标签">原文</Trans>
+            </p>
+            <p
+              dir="auto"
+              className="text-muted-foreground text-xs leading-relaxed wrap-anywhere whitespace-pre-wrap"
+            >
+              {row.original}
+            </p>
+          </div>
+          <div className="grid gap-1">
+            <p className="text-muted-foreground text-[11px] font-medium">
+              <Trans comment="翻译历史详情中的翻译结果标签">译文</Trans>
+            </p>
+            <p
+              dir="auto"
+              className="text-foreground text-[13px] leading-relaxed wrap-anywhere whitespace-pre-wrap"
+            >
+              {row.translated}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {onUse ? (
+              <Button variant="ghost" size="xs" onClick={onUse}>
+                <CornerUpLeft data-icon="inline-start" aria-hidden="true" />
+                <Trans>填入翻译</Trans>
+              </Button>
+            ) : null}
+            <CopyButton
+              variant="soft"
+              size="xs"
+              value={row.translated}
+              showLabel
+              label={t({
+                comment: "复制当前历史记录的译文",
+                message: "复制译文",
+              })}
+              onError={(error) => toast.error(describeError(error, t))}
+            />
+            <Button
+              variant="ghost"
+              size="xs"
+              className="text-muted-foreground hover:text-destructive"
+              onClick={onDelete}
+            >
+              <Trash2 data-icon="inline-start" aria-hidden="true" />
+              <Trans comment="打开单条翻译历史的删除确认">删除</Trans>
             </Button>
-          ) : null}
-          <CopyButton
-            variant="soft"
-            size="xs"
-            value={row.translated}
-            showLabel
-            label={t({
-              comment: "复制当前历史记录的译文",
-              message: "复制译文",
-            })}
-            onError={(error) => toast.error(describeError(error, t))}
-          />
-          <Button
-            variant="ghost"
-            size="xs"
-            className="text-muted-foreground hover:text-destructive"
-            onClick={onDelete}
-          >
-            <Trash2 data-icon="inline-start" aria-hidden="true" />
-            <Trans comment="打开单条翻译历史的删除确认">删除</Trans>
-          </Button>
+          </div>
         </div>
-      </div>
-    </details>
+      </CollapsibleMotion>
+    </div>
   );
 }

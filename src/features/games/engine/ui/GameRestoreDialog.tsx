@@ -19,6 +19,7 @@ import { CheckpointDetailLine } from "./CheckpointDetailLine";
 
 /** 恢复选择与丢弃确认共用一个弹层，展示上次进度摘要，关闭保留存档。 */
 export function GameRestoreDialog({
+  open = true,
   description,
   summary,
   busy,
@@ -26,6 +27,7 @@ export function GameRestoreDialog({
   onRestore,
   onDiscard,
 }: {
+  open?: boolean;
   description: ReactNode;
   summary?: CheckpointSummary | null;
   busy: boolean;
@@ -53,8 +55,9 @@ export function GameRestoreDialog({
   };
 
   return (
-    <AlertDialog open>
+    <AlertDialog open={open}>
       <AlertDialogContent
+        origin="center"
         onEscapeKeyDown={(event) => {
           event.preventDefault();
           if (busy) return;

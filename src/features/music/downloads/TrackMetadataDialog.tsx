@@ -61,13 +61,23 @@ export default function TrackMetadataDialog({
   download: MusicDownload | null;
   onOpenChange: (open: boolean) => void;
 }) {
-  if (!download) return null;
   return (
-    <TrackMetadataDialogForm
-      key={`${trackKey(download.track)}:${download.updatedAt}`}
-      download={download}
-      onOpenChange={onOpenChange}
-    />
+    <Dialog open={!!download} onOpenChange={onOpenChange}>
+      <DialogLayoutContent
+        placement="responsive-page"
+        className="md:max-w-md"
+        showCloseButton={false}
+        aria-describedby={undefined}
+      >
+        {download ? (
+          <TrackMetadataDialogForm
+            key={`${trackKey(download.track)}:${download.updatedAt}`}
+            download={download}
+            onOpenChange={onOpenChange}
+          />
+        ) : null}
+      </DialogLayoutContent>
+    </Dialog>
   );
 }
 
@@ -281,252 +291,245 @@ function TrackMetadataDialogForm({
   const previewImageSrc = pendingArtwork ?? selectedArtworkUrl;
 
   return (
-    <Dialog open onOpenChange={onOpenChange}>
-      <DialogLayoutContent
-        placement="responsive-page"
-        className="md:max-w-md"
-        showCloseButton={false}
-        aria-describedby={undefined}
-      >
-        <DialogLayoutHeader showCloseButton>
-          <DialogTitle>
-            <Trans>编辑歌曲信息</Trans>
-          </DialogTitle>
-        </DialogLayoutHeader>
-        <DialogLayoutBody>
-          <form
-            id="music-metadata-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void handleSubmit();
-            }}
-            className="flex flex-col gap-4"
-          >
-            {/* 封面预览、自动匹配候选与本地更换 */}
-            <Field data-invalid={Boolean(artworkError) || undefined}>
-              <FieldLabel>
-                <Trans>封面</Trans>
-              </FieldLabel>
-              <div className="flex items-center gap-3.5">
-                <div className="relative size-16 shrink-0">
-                  {previewImageSrc ? (
-                    <img
-                      src={previewImageSrc}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="ring-border/60 aspect-square size-full rounded-lg object-cover ring-1 ring-inset"
-                    />
-                  ) : (
-                    <MusicArtwork
-                      url={download.track.artworkUrl}
-                      customKey={key}
-                      hasCustomArtwork={
-                        download.hasCustomArtwork && !clearArtwork
-                      }
-                      customRevision={download.updatedAt}
-                    />
-                  )}
-                  {matchingCover ? (
-                    <span className="bg-background/75 absolute inset-0 flex items-center justify-center rounded-lg">
-                      <Spinner className="size-4" />
-                    </span>
-                  ) : null}
-                </div>
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    className="sr-only"
-                    onChange={(event) => void handleFileChange(event)}
+    <>
+      <DialogLayoutHeader showCloseButton>
+        <DialogTitle>
+          <Trans>编辑歌曲信息</Trans>
+        </DialogTitle>
+      </DialogLayoutHeader>
+      <DialogLayoutBody>
+        <form
+          id="music-metadata-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleSubmit();
+          }}
+          className="flex flex-col gap-4"
+        >
+          {/* 封面预览、自动匹配候选与本地更换 */}
+          <Field data-invalid={Boolean(artworkError) || undefined}>
+            <FieldLabel>
+              <Trans>封面</Trans>
+            </FieldLabel>
+            <div className="flex items-center gap-3.5">
+              <div className="relative size-16 shrink-0">
+                {previewImageSrc ? (
+                  <img
+                    src={previewImageSrc}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="ring-border/60 aspect-square size-full rounded-lg object-cover ring-1 ring-inset"
                   />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={saving || matchingCover || !trimmedTitle}
-                    onClick={() =>
-                      void searchArtwork(trimmedTitle, trimmedCreator)
+                ) : (
+                  <MusicArtwork
+                    url={download.track.artworkUrl}
+                    customKey={key}
+                    hasCustomArtwork={
+                      download.hasCustomArtwork && !clearArtwork
                     }
-                  >
-                    <Sparkles data-icon="inline-start" aria-hidden />
-                    <Trans>匹配封面</Trans>
-                  </Button>
+                    customRevision={download.updatedAt}
+                  />
+                )}
+                {matchingCover ? (
+                  <span className="bg-background/75 absolute inset-0 flex items-center justify-center rounded-lg">
+                    <Spinner className="size-4" />
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="sr-only"
+                  onChange={(event) => void handleFileChange(event)}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={saving || matchingCover || !trimmedTitle}
+                  onClick={() =>
+                    void searchArtwork(trimmedTitle, trimmedCreator)
+                  }
+                >
+                  <Sparkles data-icon="inline-start" aria-hidden />
+                  <Trans>匹配封面</Trans>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={saving}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <ImagePlus data-icon="inline-start" aria-hidden />
+                  <Trans>本地上传</Trans>
+                </Button>
+                {hasVisibleCustomArtwork ? (
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     disabled={saving}
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => {
+                      setPendingArtwork(null);
+                      setSelectedArtworkUrl(null);
+                      setClearArtwork(true);
+                      setArtworkTouched(true);
+                      setArtworkError(null);
+                    }}
                   >
-                    <ImagePlus data-icon="inline-start" aria-hidden />
-                    <Trans>本地上传</Trans>
+                    <RotateCcw data-icon="inline-start" aria-hidden />
+                    <Trans>恢复默认</Trans>
                   </Button>
-                  {hasVisibleCustomArtwork ? (
-                    <Button
+                ) : null}
+              </div>
+            </div>
+
+            {candidates.length > 0 ? (
+              <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-0.5">
+                {candidates.map((candidate) => {
+                  const candidateTitle = candidate.title;
+                  const active =
+                    !pendingArtwork &&
+                    selectedArtworkUrl === candidate.artworkUrl;
+                  return (
+                    <button
+                      key={candidate.id}
                       type="button"
-                      variant="ghost"
-                      size="sm"
                       disabled={saving}
+                      title={`${candidateTitle} · ${candidate.artist}${candidate.album ? ` (${candidate.album})` : ""}`}
+                      aria-label={t`选用封面：${candidateTitle}`}
+                      aria-pressed={active}
                       onClick={() => {
                         setPendingArtwork(null);
-                        setSelectedArtworkUrl(null);
-                        setClearArtwork(true);
+                        setSelectedArtworkUrl(candidate.artworkUrl);
+                        setClearArtwork(false);
                         setArtworkTouched(true);
                         setArtworkError(null);
                       }}
+                      className={cn(
+                        "focus-visible:ring-ring relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                        active
+                          ? "border-primary ring-primary/40 ring-2"
+                          : "border-border/75 opacity-80 hover:opacity-100",
+                      )}
                     >
-                      <RotateCcw data-icon="inline-start" aria-hidden />
-                      <Trans>恢复默认</Trans>
-                    </Button>
-                  ) : null}
-                </div>
+                      <img
+                        src={candidate.previewUrl}
+                        alt=""
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="size-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
               </div>
+            ) : null}
 
-              {candidates.length > 0 ? (
-                <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-0.5">
-                  {candidates.map((candidate) => {
-                    const candidateTitle = candidate.title;
-                    const active =
-                      !pendingArtwork &&
-                      selectedArtworkUrl === candidate.artworkUrl;
-                    return (
-                      <button
-                        key={candidate.id}
-                        type="button"
-                        disabled={saving}
-                        title={`${candidateTitle} · ${candidate.artist}${candidate.album ? ` (${candidate.album})` : ""}`}
-                        aria-label={t`选用封面：${candidateTitle}`}
-                        aria-pressed={active}
-                        onClick={() => {
-                          setPendingArtwork(null);
-                          setSelectedArtworkUrl(candidate.artworkUrl);
-                          setClearArtwork(false);
-                          setArtworkTouched(true);
-                          setArtworkError(null);
-                        }}
-                        className={cn(
-                          "focus-visible:ring-ring relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all outline-none focus-visible:ring-2 motion-reduce:transition-none",
-                          active
-                            ? "border-primary ring-primary/40 ring-2"
-                            : "border-border/75 opacity-80 hover:opacity-100",
-                        )}
-                      >
-                        <img
-                          src={candidate.previewUrl}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="size-full object-cover"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
+            {artworkError ? (
+              <FieldError id="music-artwork-error">{artworkError}</FieldError>
+            ) : coverEmptyHint ? (
+              <FieldDescription>
+                <Trans>
+                  未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。
+                </Trans>
+              </FieldDescription>
+            ) : (
+              <FieldDescription>
+                <Trans>
+                  修改歌名与歌手后会自动匹配封面，也可上传本地图片。
+                </Trans>
+              </FieldDescription>
+            )}
+          </Field>
+
+          <FieldGroup density="compact">
+            <Field data-invalid={Boolean(titleError) || undefined}>
+              <FieldLabel htmlFor="music-meta-title">
+                <Trans>歌曲名称</Trans>
+              </FieldLabel>
+              <Input
+                id="music-meta-title"
+                value={title}
+                disabled={saving}
+                onChange={(event) => {
+                  setTitle(event.target.value);
+                  if (titleError)
+                    setTitleError(validateTitleValue(event.target.value));
+                }}
+                aria-invalid={Boolean(titleError)}
+                aria-describedby={
+                  titleError ? "music-meta-title-error" : undefined
+                }
+              />
+              {titleError ? (
+                <FieldError id="music-meta-title-error">
+                  {titleError}
+                </FieldError>
               ) : null}
+            </Field>
 
-              {artworkError ? (
-                <FieldError id="music-artwork-error">{artworkError}</FieldError>
-              ) : coverEmptyHint ? (
-                <FieldDescription>
-                  <Trans>
-                    未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。
-                  </Trans>
-                </FieldDescription>
+            <Field data-invalid={Boolean(creatorError) || undefined}>
+              <FieldLabel htmlFor="music-meta-creator">
+                <Trans>歌手</Trans>
+              </FieldLabel>
+              <Input
+                id="music-meta-creator"
+                value={creator}
+                disabled={saving}
+                placeholder={download.track.creator}
+                onChange={(event) => {
+                  setCreator(event.target.value);
+                  if (creatorError)
+                    setCreatorError(validateCreatorValue(event.target.value));
+                }}
+                aria-invalid={Boolean(creatorError)}
+                aria-describedby={
+                  creatorError ? "music-meta-creator-error" : undefined
+                }
+              />
+              {creatorError ? (
+                <FieldError id="music-meta-creator-error">
+                  {creatorError}
+                </FieldError>
               ) : (
                 <FieldDescription>
                   <Trans>
-                    修改歌名与歌手后会自动匹配封面，也可上传本地图片。
+                    留空使用默认来源名称，修改后将自动尝试匹配歌词。
                   </Trans>
                 </FieldDescription>
               )}
             </Field>
+          </FieldGroup>
 
-            <FieldGroup density="compact">
-              <Field data-invalid={Boolean(titleError) || undefined}>
-                <FieldLabel htmlFor="music-meta-title">
-                  <Trans>歌曲名称</Trans>
-                </FieldLabel>
-                <Input
-                  id="music-meta-title"
-                  value={title}
-                  disabled={saving}
-                  onChange={(event) => {
-                    setTitle(event.target.value);
-                    if (titleError)
-                      setTitleError(validateTitleValue(event.target.value));
-                  }}
-                  aria-invalid={Boolean(titleError)}
-                  aria-describedby={
-                    titleError ? "music-meta-title-error" : undefined
-                  }
-                />
-                {titleError ? (
-                  <FieldError id="music-meta-title-error">
-                    {titleError}
-                  </FieldError>
-                ) : null}
-              </Field>
-
-              <Field data-invalid={Boolean(creatorError) || undefined}>
-                <FieldLabel htmlFor="music-meta-creator">
-                  <Trans>歌手</Trans>
-                </FieldLabel>
-                <Input
-                  id="music-meta-creator"
-                  value={creator}
-                  disabled={saving}
-                  placeholder={download.track.creator}
-                  onChange={(event) => {
-                    setCreator(event.target.value);
-                    if (creatorError)
-                      setCreatorError(validateCreatorValue(event.target.value));
-                  }}
-                  aria-invalid={Boolean(creatorError)}
-                  aria-describedby={
-                    creatorError ? "music-meta-creator-error" : undefined
-                  }
-                />
-                {creatorError ? (
-                  <FieldError id="music-meta-creator-error">
-                    {creatorError}
-                  </FieldError>
-                ) : (
-                  <FieldDescription>
-                    <Trans>
-                      留空使用默认来源名称，修改后将自动尝试匹配歌词。
-                    </Trans>
-                  </FieldDescription>
-                )}
-              </Field>
-            </FieldGroup>
-
-            {submitError ? (
-              <InlineErrorBanner>
-                {describeError(submitError, t)}
-              </InlineErrorBanner>
-            ) : null}
-          </form>
-        </DialogLayoutBody>
-        <DialogLayoutFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={saving}
-            onClick={() => onOpenChange(false)}
-          >
-            <Trans>取消</Trans>
-          </Button>
-          <Button
-            type="submit"
-            form="music-metadata-form"
-            variant="soft"
-            disabled={saving}
-          >
-            {saving ? <Trans>保存中…</Trans> : <Trans>保存</Trans>}
-          </Button>
-        </DialogLayoutFooter>
-      </DialogLayoutContent>
-    </Dialog>
+          {submitError ? (
+            <InlineErrorBanner>
+              {describeError(submitError, t)}
+            </InlineErrorBanner>
+          ) : null}
+        </form>
+      </DialogLayoutBody>
+      <DialogLayoutFooter>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={saving}
+          onClick={() => onOpenChange(false)}
+        >
+          <Trans>取消</Trans>
+        </Button>
+        <Button
+          type="submit"
+          form="music-metadata-form"
+          variant="soft"
+          disabled={saving}
+        >
+          {saving ? <Trans>保存中…</Trans> : <Trans>保存</Trans>}
+        </Button>
+      </DialogLayoutFooter>
+    </>
   );
 }

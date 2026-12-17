@@ -1,22 +1,84 @@
 "use client";
 
 import { cn } from "cn";
+import { AnimatePresence, m, useIsPresent } from "motion/react";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import * as React from "react";
 
 import { Button } from "~/components/ui/button";
+import {
+  computeDialogOriginOffset,
+  DIALOG_EXIT_TRANSITION,
+  DIALOG_SPRING,
+  OVERLAY_ENTER_TRANSITION,
+  OVERLAY_EXIT_TRANSITION,
+  type RectBox,
+} from "~/lib/motion";
+import {
+  consumeRecentTriggerOrigin,
+  recordTriggerElement,
+} from "~/lib/trigger-origin";
+
+interface AlertDialogMotionContextValue {
+  open: boolean;
+  triggerRect: RectBox | null;
+  setTriggerRect: (rect: RectBox | null) => void;
+}
+
+const AlertDialogMotionContext =
+  React.createContext<AlertDialogMotionContextValue>({
+    open: false,
+    triggerRect: null,
+    setTriggerRect: () => {},
+  });
 
 function AlertDialog({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const [triggerRect, setTriggerRect] = React.useState<RectBox | null>(null);
+  const open = openProp ?? uncontrolledOpen;
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (openProp === undefined) {
+      setUncontrolledOpen(nextOpen);
+    }
+    onOpenChange?.(nextOpen);
+  }
+
+  return (
+    <AlertDialogMotionContext.Provider
+      value={{ open, triggerRect, setTriggerRect }}
+    >
+      <AlertDialogPrimitive.Root
+        data-slot="alert-dialog"
+        open={open}
+        onOpenChange={handleOpenChange}
+        {...props}
+      />
+    </AlertDialogMotionContext.Provider>
+  );
 }
 
 function AlertDialogTrigger({
+  onPointerDown,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Trigger>) {
+  const { setTriggerRect } = React.useContext(AlertDialogMotionContext);
+
   return (
-    <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
+    <AlertDialogPrimitive.Trigger
+      data-slot="alert-dialog-trigger"
+      onPointerDown={(event) => {
+        const rect = recordTriggerElement(event.currentTarget);
+        if (rect) setTriggerRect(rect);
+        onPointerDown?.(event);
+      }}
+      {...props}
+    />
   );
 }
 
@@ -30,43 +92,153 @@ function AlertDialogPortal({
 
 function AlertDialogOverlay({
   className,
+  style,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>) {
+  const isPresent = useIsPresent();
+
   return (
     <AlertDialogPrimitive.Overlay
       data-slot="alert-dialog-overlay"
-      className={cn(
-        "motion-safe:data-open:animate-in data-open:fade-in-0 motion-safe:data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-(--scrim) data-closed:duration-150 data-closed:ease-in data-open:duration-200 data-open:ease-out supports-backdrop-filter:backdrop-blur-xs motion-reduce:animate-none",
-        className,
-      )}
+      asChild
+      style={{
+        ...(isPresent ? undefined : { pointerEvents: "none" }),
+        ...style,
+      }}
       {...props}
-    />
+    >
+      <m.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1, transition: OVERLAY_ENTER_TRANSITION }}
+        exit={{ opacity: 0, transition: OVERLAY_EXIT_TRANSITION }}
+        className={cn("fixed inset-0 z-50 bg-(--scrim)", className)}
+      />
+    </AlertDialogPrimitive.Overlay>
+  );
+}
+
+function estimatedAlertPanelRect(): RectBox | null {
+  if (typeof window === "undefined") return null;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  if (vw <= 0 || vh <= 0) return null;
+  const width = Math.min(vw - 32, 384);
+  const height = Math.min(vh - 64, 220);
+  return {
+    left: (vw - width) / 2,
+    top: (vh - height) / 2,
+    width,
+    height,
+  };
+}
+
+interface AlertDialogAnimatedSurfaceProps extends React.ComponentProps<
+  typeof AlertDialogPrimitive.Content
+> {
+  size: "default" | "sm";
+  origin: "auto" | "center";
+  adaptiveDensity: boolean;
+  explicitTriggerRect: RectBox | null;
+}
+
+/** 仅在打开期间挂载：在挂载首帧锁定触发源点，使展开与收回对称平滑。 */
+function AlertDialogAnimatedSurface({
+  className,
+  size,
+  origin,
+  adaptiveDensity,
+  explicitTriggerRect,
+  style,
+  children,
+  ...props
+}: AlertDialogAnimatedSurfaceProps) {
+  const isPresent = useIsPresent();
+  const [capturedOrigin] = React.useState<RectBox | null>(() => {
+    if (origin !== "auto") return null;
+    return explicitTriggerRect ?? consumeRecentTriggerOrigin();
+  });
+
+  const originMotion = computeDialogOriginOffset(
+    capturedOrigin,
+    estimatedAlertPanelRect(),
+  );
+
+  return (
+    <AlertDialogPortal forceMount>
+      <AlertDialogOverlay />
+      <div className="app-viewport pointer-events-none fixed inset-0 z-50 grid place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]">
+        <AlertDialogPrimitive.Content
+          data-slot="alert-dialog-content"
+          data-size={size}
+          asChild
+          {...props}
+        >
+          <m.div
+            initial={{
+              opacity: 0,
+              x: originMotion.offsetX,
+              y: originMotion.offsetY,
+              scale: originMotion.scale,
+            }}
+            animate={{
+              opacity: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+              transition: DIALOG_SPRING,
+            }}
+            exit={{
+              opacity: 0,
+              x: originMotion.offsetX,
+              y: originMotion.offsetY,
+              scale: originMotion.scale,
+              transition: DIALOG_EXIT_TRANSITION,
+            }}
+            style={{
+              transformOrigin: originMotion.transformOrigin,
+              ...style,
+            }}
+            className={cn(
+              "group/alert-dialog-content bg-popover text-popover-foreground ring-foreground/10 relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-xl p-4 ring-1 will-change-[transform,opacity] outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:md:max-w-sm",
+              isPresent ? "pointer-events-auto" : "pointer-events-none",
+              adaptiveDensity && "ui-density-adaptive",
+              className,
+            )}
+          >
+            {children}
+          </m.div>
+        </AlertDialogPrimitive.Content>
+      </div>
+    </AlertDialogPortal>
   );
 }
 
 function AlertDialogContent({
-  className,
   size = "default",
+  origin = "auto",
   adaptiveDensity = true,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm";
+  /** auto 自动沿最近触发按钮方向有界展开；center 强制居中轻缩放。 */
+  origin?: "auto" | "center";
   adaptiveDensity?: boolean;
 }) {
+  const { open, triggerRect } = React.useContext(AlertDialogMotionContext);
+
   return (
-    <AlertDialogPortal>
-      <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content
-        data-slot="alert-dialog-content"
-        data-size={size}
-        className={cn(
-          "group/alert-dialog-content bg-popover text-popover-foreground ring-foreground/10 motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-2 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-bottom-2 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(min(100dvh,var(--native-viewport-height,100dvh))-2rem-var(--safe-top,0px)-var(--safe-bottom,0px))] w-[calc(100%-2rem-var(--safe-left,0px)-var(--safe-right,0px))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl p-4 ring-1 outline-none data-closed:duration-150 data-closed:ease-in data-open:duration-250 data-open:ease-[cubic-bezier(0.16,1,0.3,1)] data-[size=default]:max-w-xs data-[size=sm]:max-w-xs motion-reduce:animate-none data-[size=default]:md:max-w-sm",
-          adaptiveDensity && "ui-density-adaptive",
-          className,
-        )}
-        {...props}
-      />
-    </AlertDialogPortal>
+    <AnimatePresence>
+      {open ? (
+        <AlertDialogAnimatedSurface
+          key="alert-dialog-surface"
+          size={size}
+          origin={origin}
+          adaptiveDensity={adaptiveDensity}
+          explicitTriggerRect={triggerRect}
+          {...props}
+        />
+      ) : null}
+    </AnimatePresence>
   );
 }
 

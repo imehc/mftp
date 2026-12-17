@@ -10,8 +10,10 @@ import {
   Search,
   Settings,
 } from "lucide-react";
-import { lazy, type ReactNode, Suspense } from "react";
+import { m } from "motion/react";
+import { lazy, type ReactNode, Suspense, useState } from "react";
 
+import { CollapsibleMotion } from "~/components/motion";
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
 import {
@@ -20,6 +22,7 @@ import {
   moduleDomainLabels,
 } from "~/features/home/entries";
 import { useMiniPlayerSurface } from "~/features/music/player/visibility";
+import { INDICATOR_SPRING } from "~/lib/motion";
 
 const SidebarMiniPlayer = lazy(
   () => import("~/features/music/player/SidebarMiniPlayer"),
@@ -83,6 +86,12 @@ export default function NavigationRailDesktop({
       state.sessions.filter((session) => session.status === "connected").length,
   );
   const miniPlayerSurface = useMiniPlayerSurface();
+  const [sidebarPlayerActivated, setSidebarPlayerActivated] = useState(
+    miniPlayerSurface === "sidebar",
+  );
+  if (miniPlayerSurface === "sidebar" && !sidebarPlayerActivated) {
+    setSidebarPlayerActivated(true);
+  }
   const macos = isMacosPlatform();
 
   const domainLabels = moduleDomainLabels;
@@ -236,7 +245,9 @@ export default function NavigationRailDesktop({
           )}
         >
           {isHubActive ? (
-            <span
+            <m.span
+              layoutId="desktop-nav-active-bar"
+              transition={INDICATOR_SPRING}
               aria-hidden
               className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
             />
@@ -278,61 +289,64 @@ export default function NavigationRailDesktop({
                   />
                 </button>
               )}
-              {!domainCollapsed ? (
-                <div className="flex flex-col gap-0.5">
-                  {entries.map((entry) => {
-                    const current = entry.match(normalizedPath, search);
-                    return (
-                      <Link
-                        key={entry.id}
-                        to={entry.to}
-                        search={entry.search}
-                        preload="intent"
-                        aria-current={current ? "page" : undefined}
-                        aria-label={navCollapsed ? entry.tooltip : undefined}
-                        title={navCollapsed ? entry.tooltip : undefined}
+              <CollapsibleMotion
+                open={!domainCollapsed}
+                innerClassName="flex flex-col gap-0.5"
+              >
+                {entries.map((entry) => {
+                  const current = entry.match(normalizedPath, search);
+                  return (
+                    <Link
+                      key={entry.id}
+                      to={entry.to}
+                      search={entry.search}
+                      preload="intent"
+                      aria-current={current ? "page" : undefined}
+                      aria-label={navCollapsed ? entry.tooltip : undefined}
+                      title={navCollapsed ? entry.tooltip : undefined}
+                      className={cn(
+                        "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
+                        current
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                          : "text-sidebar-foreground/75",
+                        navCollapsed && "justify-center px-0",
+                      )}
+                    >
+                      {current ? (
+                        <m.span
+                          layoutId="desktop-nav-active-bar"
+                          transition={INDICATOR_SPRING}
+                          aria-hidden
+                          className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
+                        />
+                      ) : null}
+                      <span
                         className={cn(
-                          "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
-                          current
-                            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                            : "text-sidebar-foreground/75",
-                          navCollapsed && "justify-center px-0",
+                          "flex shrink-0 items-center",
+                          current && "text-primary",
                         )}
                       >
-                        {current ? (
-                          <span
-                            aria-hidden
-                            className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
-                          />
-                        ) : null}
-                        <span
-                          className={cn(
-                            "flex shrink-0 items-center",
-                            current && "text-primary",
-                          )}
-                        >
-                          {entry.icon}
-                        </span>
-                        {!navCollapsed ? (
-                          <>
-                            <span className="min-w-0 flex-1 truncate">
-                              {entry.label}
-                            </span>
-                            {entry.badge}
-                          </>
-                        ) : null}
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : null}
+                        {entry.icon}
+                      </span>
+                      {!navCollapsed ? (
+                        <>
+                          <span className="min-w-0 flex-1 truncate">
+                            {entry.label}
+                          </span>
+                          {entry.badge}
+                        </>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </CollapsibleMotion>
             </div>
           );
         })}
       </nav>
 
-      {/* 底部播放条收纳进侧栏时的轻量微胶囊（按需懒加载，不影响首屏体积） */}
-      {miniPlayerSurface === "sidebar" ? (
+      {/* 底部播放条收纳进侧栏时的轻量微胶囊（按需懒加载，激活后保持挂载以完整播放退场动画） */}
+      {sidebarPlayerActivated ? (
         <Suspense fallback={null}>
           <SidebarMiniPlayer collapsed={navCollapsed} />
         </Suspense>
@@ -355,7 +369,9 @@ export default function NavigationRailDesktop({
           )}
         >
           {isSettingsActive ? (
-            <span
+            <m.span
+              layoutId="desktop-nav-active-bar"
+              transition={INDICATOR_SPRING}
               aria-hidden
               className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
             />

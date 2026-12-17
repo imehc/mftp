@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { ChevronRight, UserRound } from "lucide-react";
 import { useId } from "react";
 
+import { CollapsibleMotion } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import {
   Sheet,
@@ -85,16 +86,13 @@ export function CollapsibleStrains({
         />
         <Trans>平仄</Trans>
       </Button>
-      {open ? (
-        <div
-          id={contentId}
-          className="border-border/70 bg-muted/35 mt-2 w-full max-w-md rounded-lg border px-4 py-2.5 text-center font-mono text-xs leading-6"
-        >
+      <CollapsibleMotion open={open} id={contentId} className="w-full max-w-md">
+        <div className="border-border/70 bg-muted/35 mt-2 rounded-lg border px-4 py-2.5 text-center font-mono text-xs leading-6">
           {strains.map((line, index) => (
             <StrainLine key={index} line={line} />
           ))}
         </div>
-      ) : null}
+      </CollapsibleMotion>
     </section>
   );
 }

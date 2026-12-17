@@ -1,8 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
+import {
+  COLLAPSE_TRANSITION,
+  SURFACE_ENTER_TRANSITION,
+  SURFACE_EXIT_TRANSITION,
+} from "~/lib/motion";
 import { useDockOffsetStore } from "~/store/dock-offset";
 import { type TransferState, useTransfersStore } from "~/store/transfers";
 
@@ -118,54 +124,80 @@ export default function TransferDock({
     };
   }, [hasVisible, bottomChrome, setOffset]);
 
-  if (!hasVisible) return null;
-
   const shown = expanded ? visible : visible.slice(0, COLLAPSED_COUNT);
   const hiddenCount = visible.length - shown.length;
 
   return (
-    <div
-      ref={containerRef}
-      role="status"
-      aria-live="polite"
-      style={
-        {
-          "--dock-mobile-bottom":
-            bottomChrome > 0
-              ? `calc(${bottomChrome}px + 0.75rem)`
-              : "max(0.75rem, var(--safe-bottom, 0px))",
-          "--mini-offset": `${miniPlayerHeight}px`,
-        } as React.CSSProperties
-      }
-      className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-(--dock-mobile-bottom) z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[calc(max(1rem,var(--safe-bottom,0px))+var(--mini-offset,0px))] md:w-88"
-    >
-      <div className="border-border/80 bg-popover text-popover-foreground pointer-events-auto overflow-hidden rounded-xl border shadow-lg">
-        {visible.length > 1 || onOpenActivity ? (
-          <DockSummary items={visible} onOpenActivity={onOpenActivity} />
-        ) : null}
-        <div className="divide-border/70 divide-y">
-          {shown.map((item) => (
-            <DockItem
-              key={item.id}
-              transfer={item}
-              onCancel={() => void actions.cancelTransfer(item)}
-              onTogglePause={() => void actions.togglePause(item)}
-              onRetry={() => void actions.retryTransfer(item)}
-              onDismiss={() => dismiss(item.id)}
-            />
-          ))}
-        </div>
-        {hiddenCount > 0 ? (
-          <CollapseButton onClick={() => setExpanded(true)}>
-            <Trans>展开其余 {hiddenCount} 个任务</Trans>
-          </CollapseButton>
-        ) : expanded && visible.length > COLLAPSED_COUNT ? (
-          <CollapseButton onClick={() => setExpanded(false)}>
-            <Trans>收起</Trans>
-          </CollapseButton>
-        ) : null}
-      </div>
-    </div>
+    <AnimatePresence>
+      {hasVisible ? (
+        <m.div
+          key="transfer-dock"
+          ref={containerRef}
+          role="status"
+          aria-live="polite"
+          initial={{ opacity: 0, y: 12, scale: 0.97 }}
+          animate={{
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            transition: SURFACE_ENTER_TRANSITION,
+          }}
+          exit={{
+            opacity: 0,
+            y: 10,
+            scale: 0.97,
+            transition: SURFACE_EXIT_TRANSITION,
+          }}
+          style={
+            {
+              "--dock-mobile-bottom":
+                bottomChrome > 0
+                  ? `calc(${bottomChrome}px + 0.75rem)`
+                  : "max(0.75rem, var(--safe-bottom, 0px))",
+              "--mini-offset": `${miniPlayerHeight}px`,
+            } as React.CSSProperties
+          }
+          className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-(--dock-mobile-bottom) z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[calc(max(1rem,var(--safe-bottom,0px))+var(--mini-offset,0px))] md:w-88"
+        >
+          <div className="border-border/80 bg-popover text-popover-foreground pointer-events-auto overflow-hidden rounded-xl border shadow-lg">
+            {visible.length > 1 || onOpenActivity ? (
+              <DockSummary items={visible} onOpenActivity={onOpenActivity} />
+            ) : null}
+            <div className="divide-border/70 divide-y">
+              <AnimatePresence initial={false}>
+                {shown.map((item) => (
+                  <m.div
+                    key={item.id}
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={COLLAPSE_TRANSITION}
+                    className="overflow-hidden"
+                  >
+                    <DockItem
+                      transfer={item}
+                      onCancel={() => void actions.cancelTransfer(item)}
+                      onTogglePause={() => void actions.togglePause(item)}
+                      onRetry={() => void actions.retryTransfer(item)}
+                      onDismiss={() => dismiss(item.id)}
+                    />
+                  </m.div>
+                ))}
+              </AnimatePresence>
+            </div>
+            {hiddenCount > 0 ? (
+              <CollapseButton onClick={() => setExpanded(true)}>
+                <Trans>展开其余 {hiddenCount} 个任务</Trans>
+              </CollapseButton>
+            ) : expanded && visible.length > COLLAPSED_COUNT ? (
+              <CollapseButton onClick={() => setExpanded(false)}>
+                <Trans>收起</Trans>
+              </CollapseButton>
+            ) : null}
+          </div>
+        </m.div>
+      ) : null}
+    </AnimatePresence>
   );
 }
 

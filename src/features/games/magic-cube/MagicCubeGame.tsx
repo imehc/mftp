@@ -364,19 +364,18 @@ function MagicCubeGameContent() {
         details={state.data.assisted ? <Trans>使用过撤销</Trans> : null}
       />
 
-      {state.saved && (
-        <GameRestoreDialog
-          description={<Trans>发现上次的魔方进度，是否继续？</Trans>}
-          summary={summarizeCheckpoint(state.saved)}
-          busy={state.busy}
-          error={state.error ? describeError(state.error, t) : undefined}
-          onRestore={() => {
-            setReady(false);
-            store.restore();
-          }}
-          onDiscard={() => void store.discard()}
-        />
-      )}
+      <GameRestoreDialog
+        open={Boolean(state.saved)}
+        description={<Trans>发现上次的魔方进度，是否继续？</Trans>}
+        summary={state.saved ? summarizeCheckpoint(state.saved) : null}
+        busy={state.busy}
+        error={state.error ? describeError(state.error, t) : undefined}
+        onRestore={() => {
+          setReady(false);
+          store.restore();
+        }}
+        onDiscard={() => void store.discard()}
+      />
 
       {state.error && !state.saved && (
         <div className="shrink-0 px-3 pt-2 md:px-4">

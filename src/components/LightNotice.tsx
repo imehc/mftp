@@ -51,11 +51,13 @@ export function LightNotice({
       <span
         aria-hidden={!visible}
         className={cn(
-          "bg-popover/95 max-w-full rounded-lg border px-3 py-1.5 text-center text-xs leading-relaxed font-medium wrap-anywhere shadow-md backdrop-blur-md transition-opacity duration-150 motion-reduce:transition-none",
+          "bg-popover/95 max-w-full rounded-lg border px-3 py-1.5 text-center text-xs leading-relaxed font-medium wrap-anywhere shadow-md backdrop-blur-md transition-[opacity,transform] duration-150 ease-(--ease-ui-out) motion-reduce:transform-none motion-reduce:transition-none",
           notice.tone === "error"
             ? "border-destructive/35 text-destructive"
             : "border-border/80 text-popover-foreground",
-          visible ? "opacity-100" : "opacity-0",
+          visible
+            ? "translate-y-0 scale-100 opacity-100"
+            : "-translate-y-1 scale-[0.97] opacity-0",
         )}
       >
         {notice?.message}

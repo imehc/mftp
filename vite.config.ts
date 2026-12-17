@@ -184,6 +184,14 @@ export default defineConfig(({ command, isPreview }) => {
                   // 避免它们随着动画运行时一起预加载。
                   if (id.includes("/gsap/")) return "vendor-interaction";
                   if (
+                    id.includes("/motion/") ||
+                    id.includes("/framer-motion/") ||
+                    id.includes("/motion-dom/") ||
+                    id.includes("/motion-utils/")
+                  ) {
+                    return "vendor-motion";
+                  }
+                  if (
                     id.includes("/qrcode.react/") ||
                     id.includes("/qrcode/")
                   ) {

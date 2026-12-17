@@ -48,7 +48,9 @@ export function SplitWorkbench({
       <section
         className={cn(
           "bg-background flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
-          mobileView === "master" ? "hidden md:flex" : "w-full",
+          mobileView === "master"
+            ? "hidden md:flex"
+            : "max-md:motion-safe:animate-in max-md:fade-in-0 max-md:slide-in-from-right-3 w-full max-md:duration-200 max-md:ease-(--ease-ui-out) max-md:motion-reduce:animate-none",
           detailClassName,
         )}
       >

@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:488
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:487
 msgid "[00:12.00] 粘贴或导入歌词内容…"
 msgstr "[00:12.00] Paste or import lyrics…"
 
@@ -148,7 +148,7 @@ msgstr "{days, plural, one {# day {hours} hr} other {# days {hours} hr}}"
 msgid "{decisionSeat} 已连续两次犯规，再次连续犯规将判负。"
 msgstr "Consecutive fouls by {decisionSeat}: two. Another consecutive foul will lose the rack."
 
-#: src/features/transfers/TransferDock.tsx:215
+#: src/features/transfers/TransferDock.tsx:247
 msgid "{failed} 个失败"
 msgstr "{failed} failed"
 
@@ -293,7 +293,7 @@ msgstr "{onlineConnections} active connections"
 #. 魔方阶数，每条边的小块数量
 #: src/features/games/engine/ui/CheckpointDetailLine.tsx:21
 #: src/features/games/history/history-summary.tsx:148
-#: src/features/games/magic-cube/MagicCubeGame.tsx:493
+#: src/features/games/magic-cube/MagicCubeGame.tsx:492
 msgid "{order} 阶"
 msgstr "{order} × {order}"
 
@@ -439,7 +439,7 @@ msgstr "{remainingBallCount, plural, one {# ball remaining} other {# balls remai
 msgid "{rounded, plural, one {# 秒} other {# 秒}}"
 msgstr "{rounded, plural, one {# second} other {# seconds}}"
 
-#: src/features/transfers/TransferDock.tsx:213
+#: src/features/transfers/TransferDock.tsx:245
 msgid "{running} 个传输中"
 msgstr "{running} transferring"
 
@@ -543,9 +543,9 @@ msgid "{totalMatches} 局 · 胜率 {winRate}%"
 msgstr "{totalMatches} matches · {winRate}% win rate"
 
 #: src/features/games/magic-cube/MagicCubeGame.tsx:360
-#: src/features/games/magic-cube/MagicCubeGame.tsx:494
+#: src/features/games/magic-cube/MagicCubeGame.tsx:493
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:281
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:360
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:359
 msgid "{totalMoves, plural, other {# 步}}"
 msgstr "{totalMoves, plural, one {# move} other {# moves}}"
 
@@ -614,7 +614,7 @@ msgstr "9-ball re-spotted"
 #. 本机 AI agent 历史对话工具的名称
 #: src/features/agent-sessions/AgentSessionsTool.tsx:36
 #: src/features/home/entries.tsx:81
-#: src/features/navigation/NavigationRail.desktop.tsx:93
+#: src/features/navigation/NavigationRail.desktop.tsx:102
 msgid "Agent 会话"
 msgstr "Agent sessions"
 
@@ -661,8 +661,8 @@ msgstr "The AI database is newer than this app. Please update the app."
 #: src/features/activity/logs/log-labels.ts:171
 #: src/features/activity/logs/log-source.ts:28
 #: src/features/settings/SettingsOverview.tsx:34
-#: src/features/settings/SettingsPage.tsx:83
-#: src/features/settings/SettingsPage.tsx:127
+#: src/features/settings/SettingsPage.tsx:85
+#: src/features/settings/SettingsPage.tsx:129
 msgid "AI 服务"
 msgstr "AI Service"
 
@@ -1185,7 +1185,7 @@ msgstr "Next step"
 #. 播放下一首歌曲
 #. 播放下一首歌曲
 #: src/features/music/lyrics/LyricsView.tsx:190
-#: src/features/music/player/MiniPlayer.tsx:257
+#: src/features/music/player/MiniPlayer.tsx:280
 #: src/features/music/player/PlayerControls.tsx:166
 msgid "下一首"
 msgstr "Next song"
@@ -1368,24 +1368,24 @@ msgstr "Connection to the opponent was lost."
 
 #. 删除未完成的游戏存档，随后可开始新对局
 #. 确认删除未完成的游戏存档
-#: src/features/games/engine/ui/GameRestoreDialog.tsx:114
+#: src/features/games/engine/ui/GameRestoreDialog.tsx:117
 #: src/features/games/engine/ui/GameSessionNotice.tsx:113
 #: src/features/games/engine/ui/GameSessionNotice.tsx:159
-#: src/features/games/magic-cube/MagicCubeGame.tsx:405
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:324
+#: src/features/games/magic-cube/MagicCubeGame.tsx:404
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:323
 msgid "丢弃存档"
 msgstr "Discard save"
 
-#: src/features/games/engine/ui/GameRestoreDialog.tsx:72
+#: src/features/games/engine/ui/GameRestoreDialog.tsx:75
 #: src/features/games/engine/ui/GameSessionNotice.tsx:143
 msgid "丢弃对局存档？"
 msgstr "Discard this saved game?"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:395
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:394
 msgid "丢弃数字华容道存档？"
 msgstr "Discard the saved sliding puzzle?"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:548
+#: src/features/games/magic-cube/MagicCubeGame.tsx:547
 msgid "丢弃魔方存档？"
 msgstr "Discard saved cube?"
 
@@ -1402,7 +1402,7 @@ msgstr "Passwords do not match"
 msgid "个人空间"
 msgstr "Personal"
 
-#: src/features/todo/TodoItemDialog.tsx:249
+#: src/features/todo/TodoItemDialog.tsx:310
 #: src/features/todo/TodoRow.tsx:105
 #: src/features/todo/TodoTool.tsx:230
 msgid "中"
@@ -1460,7 +1460,7 @@ msgid "中等"
 msgstr "Medium"
 
 #: src/features/vault/VaultInlineEditor.tsx:338
-#: src/features/vault/VaultInspector.tsx:218
+#: src/features/vault/VaultInspector.tsx:221
 msgid "中等强度"
 msgstr "Medium strength"
 
@@ -1726,7 +1726,7 @@ msgid "任务进度同步暂不可用"
 msgstr "Task progress sync is unavailable"
 
 #. 按优先级筛选待办列表
-#: src/features/todo/TodoItemDialog.tsx:227
+#: src/features/todo/TodoItemDialog.tsx:288
 #: src/features/todo/TodoTool.tsx:213
 msgid "优先级"
 msgstr "Priority"
@@ -1778,7 +1778,7 @@ msgid "会话读取已取消"
 msgstr "Session read cancelled"
 
 #. 传输图标的无障碍名称，表示其他传输任务
-#: src/features/settings/SettingsPage.tsx:328
+#: src/features/settings/SettingsPage.tsx:332
 #: src/features/transfers/TransferStatusIcon.tsx:26
 msgid "传输"
 msgstr "Transfer"
@@ -1828,7 +1828,7 @@ msgstr "A transfer is in progress and cannot be changed right now."
 msgid "位置"
 msgstr "Location"
 
-#: src/features/todo/TodoItemDialog.tsx:252
+#: src/features/todo/TodoItemDialog.tsx:313
 #: src/features/todo/TodoRow.tsx:106
 #: src/features/todo/TodoTool.tsx:232
 msgid "低"
@@ -1915,9 +1915,9 @@ msgstr "Encrypt with a password; keep it safe for importing later."
 #: src/features/games/history/history-summary.tsx:158
 #: src/features/games/history/history-summary.tsx:169
 #: src/features/games/magic-cube/MagicCubeGame.tsx:364
-#: src/features/games/magic-cube/MagicCubeGame.tsx:498
+#: src/features/games/magic-cube/MagicCubeGame.tsx:497
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:285
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:364
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:363
 msgid "使用过撤销"
 msgstr "Undo used"
 
@@ -1939,10 +1939,10 @@ msgstr "Always contact the lowest-numbered ball first; pot the 9 legally to win.
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:342
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:466
-#: src/features/music/downloads/TrackMetadataDialog.tsx:526
+#: src/features/music/downloads/TrackMetadataDialog.tsx:530
 #: src/features/poetry/components/PoetryTranslationSection.tsx:372
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:512
-#: src/features/todo/TodoItemDialog.tsx:349
+#: src/features/todo/TodoItemDialog.tsx:408
 #: src/features/vault/VaultInlineEditor.tsx:181
 msgid "保存"
 msgstr "Save"
@@ -1962,13 +1962,13 @@ msgstr "Save AI model"
 msgid "保存 MCP 配置"
 msgstr "Save MCP configuration"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:526
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:544
+#: src/features/music/downloads/TrackMetadataDialog.tsx:530
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:539
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:512
 msgid "保存中…"
 msgstr "Saving..."
 
-#: src/features/games/engine/ui/GameRestoreDialog.tsx:100
+#: src/features/games/engine/ui/GameRestoreDialog.tsx:103
 msgid "保存于 {savedAtLabel}"
 msgstr "Saved {savedAtLabel}"
 
@@ -2009,7 +2009,7 @@ msgstr "Failed to save todo"
 msgid "保存权限"
 msgstr "Save permissions"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:544
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:539
 msgid "保存歌词"
 msgstr "Save lyrics"
 
@@ -2074,7 +2074,7 @@ msgstr "Modified Date"
 msgid "修改时间"
 msgstr "Modified Time"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:438
+#: src/features/music/downloads/TrackMetadataDialog.tsx:442
 msgid "修改歌名与歌手后会自动匹配封面，也可上传本地图片。"
 msgstr "Cover auto-matches as you edit title and artist, or upload an image."
 
@@ -2083,7 +2083,7 @@ msgstr "Cover auto-matches as you edit title and artist, or upload an image."
 msgid "倒计时暂停"
 msgstr "Pause after"
 
-#: src/features/settings/SettingsPage.tsx:108
+#: src/features/settings/SettingsPage.tsx:110
 msgid "偏好"
 msgstr "Preferences"
 
@@ -2218,7 +2218,7 @@ msgstr "Ball in hand anywhere"
 msgid "全字匹配"
 msgstr "By word"
 
-#: src/features/command-palette/CommandPalette.tsx:372
+#: src/features/command-palette/CommandPalette.tsx:374
 msgid "全局命令面板"
 msgstr "Command Palette"
 
@@ -2275,7 +2275,7 @@ msgstr "All agents"
 msgid "全部主机"
 msgstr "All hosts"
 
-#: src/features/transfers/TransferDock.tsx:229
+#: src/features/transfers/TransferDock.tsx:261
 msgid "全部任务"
 msgstr "All tasks"
 
@@ -2381,8 +2381,8 @@ msgstr "The shared folder does not exist or cannot be accessed. Check the sharin
 msgid "关于"
 msgstr "About"
 
-#: src/features/settings/SettingsPage.tsx:88
-#: src/features/settings/SettingsPage.tsx:156
+#: src/features/settings/SettingsPage.tsx:90
+#: src/features/settings/SettingsPage.tsx:158
 msgid "关于与存储"
 msgstr "About & Storage"
 
@@ -2403,13 +2403,13 @@ msgstr "Correlation ID"
 #: src/app/platform/without-rsync.tsx:40
 #: src/app/platform/without-rsync.tsx:41
 #: src/components/ui/dialog-layout.tsx:62
-#: src/components/ui/dialog.tsx:115
-#: src/components/ui/dialog.tsx:162
+#: src/components/ui/dialog.tsx:297
+#: src/components/ui/dialog.tsx:383
 #: src/components/ui/sheet.tsx:93
-#: src/features/games/engine/ui/GameRestoreDialog.tsx:129
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:535
+#: src/features/games/engine/ui/GameRestoreDialog.tsx:132
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:530
 #: src/features/ssh-sftp/components/Sidebar.tsx:173
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:205
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:204
 #: src/features/todo/TodoDetailsDialog.tsx:147
 #: src/features/transfers/TransferControls.tsx:45
 #: src/features/translation/selection/SelectionPanel.tsx:398
@@ -2454,8 +2454,8 @@ msgstr "Turn off timer"
 
 #. 关闭迷你播放器并暂停当前播放，保留队列
 #. 关闭迷你播放器并暂停当前播放，保留队列
-#: src/features/music/player/MiniPlayer.tsx:121
-#: src/features/music/player/SidebarMiniPlayer.tsx:73
+#: src/features/music/player/MiniPlayer.tsx:126
+#: src/features/music/player/SidebarMiniPlayer.tsx:76
 msgid "关闭播放栏"
 msgstr "Close player bar"
 
@@ -2606,7 +2606,7 @@ msgid "最近活动优先"
 msgstr "Most recent activity"
 
 #. 翻译历史默认列表的标题，记录按时间倒序
-#: src/features/translation/TranslationHistory.tsx:216
+#: src/features/translation/TranslationHistory.tsx:217
 msgid "最近记录"
 msgstr "Recent records"
 
@@ -2705,7 +2705,7 @@ msgstr "Shot controls and foul rules are in How to play."
 msgid "击球顺序"
 msgstr "Order of play"
 
-#: src/features/todo/TodoItemDialog.tsx:211
+#: src/features/todo/TodoItemDialog.tsx:272
 #: src/features/todo/TodoTool.tsx:243
 #: src/features/vault/VaultInlineEditor.tsx:233
 msgid "分类"
@@ -2769,14 +2769,14 @@ msgstr "Toggle encode / decode"
 msgid "切换翻译模型"
 msgstr "Switch translation model"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:550
+#: src/features/games/magic-cube/MagicCubeGame.tsx:549
 msgid "切换魔方阶数？"
 msgstr "Change cube size?"
 
 #. 翻译历史来源标签，表示从系统划词入口发起
 #: src/features/translation/selection/integration.tsx:169
 #: src/features/translation/selection/SelectionPanel.tsx:310
-#: src/features/translation/TranslationHistory.tsx:428
+#: src/features/translation/TranslationHistory.tsx:433
 #: src/features/translation/TranslationSettings.tsx:132
 msgid "划词翻译"
 msgstr "Selection translation"
@@ -2875,10 +2875,10 @@ msgstr "Create party room"
 #: src/features/ssh-sftp/SshSftpTool.tsx:519
 #: src/features/todo/TodoTool.tsx:452
 #: src/features/transfers/TransferStatusIcon.tsx:22
-#: src/features/translation/TranslationHistory.tsx:330
-#: src/features/translation/TranslationHistory.tsx:514
-#: src/features/vault/VaultInspector.tsx:157
-#: src/features/vault/VaultInspector.tsx:158
+#: src/features/translation/TranslationHistory.tsx:331
+#: src/features/translation/TranslationHistory.tsx:522
+#: src/features/vault/VaultInspector.tsx:160
+#: src/features/vault/VaultInspector.tsx:161
 #: src/features/vault/VaultTool.tsx:344
 msgid "删除"
 msgstr "Delete"
@@ -2952,7 +2952,7 @@ msgid "删除后将移除本地译文与赏析，可随时重新安装。"
 msgstr "Removes local translations and analyses. You can reinstall it anytime."
 
 #: src/features/todo/TodoTool.tsx:433
-#: src/features/translation/TranslationHistory.tsx:315
+#: src/features/translation/TranslationHistory.tsx:316
 msgid "删除后无法恢复。"
 msgstr "This cannot be undone."
 
@@ -2995,8 +2995,8 @@ msgstr "Before deleting the current key or model, select another one under this 
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:43
-#: src/features/todo/TodoInspectorPane.tsx:110
-#: src/features/todo/TodoInspectorPane.tsx:111
+#: src/features/todo/TodoInspectorPane.tsx:113
+#: src/features/todo/TodoInspectorPane.tsx:114
 #: src/features/todo/TodoRowActions.desktop.tsx:45
 #: src/features/todo/TodoRowActions.desktop.tsx:46
 #: src/features/todo/TodoRowActions.mobile.tsx:58
@@ -3089,7 +3089,7 @@ msgstr "Delete poetry collection"
 msgid "删除该账号？"
 msgstr "Delete this account?"
 
-#: src/features/translation/TranslationHistory.tsx:312
+#: src/features/translation/TranslationHistory.tsx:313
 msgid "删除这条翻译？"
 msgstr "Delete this translation?"
 
@@ -3125,9 +3125,9 @@ msgstr "Refresh MCP status"
 msgid "刷新房间"
 msgstr "Refresh rooms"
 
-#: src/features/music/MusicPage.tsx:380
-#: src/features/music/MusicPage.tsx:402
-#: src/features/music/MusicPage.tsx:515
+#: src/features/music/MusicPage.tsx:385
+#: src/features/music/MusicPage.tsx:407
+#: src/features/music/MusicPage.tsx:520
 msgid "刷新推荐"
 msgstr "Refresh recommendations"
 
@@ -3185,8 +3185,8 @@ msgid "功能"
 msgstr "Features"
 
 #: src/features/settings/SettingsOverview.tsx:40
-#: src/features/settings/SettingsPage.tsx:86
-#: src/features/settings/SettingsPage.tsx:117
+#: src/features/settings/SettingsPage.tsx:88
+#: src/features/settings/SettingsPage.tsx:119
 msgid "功能入口"
 msgstr "Feature entries"
 
@@ -3236,7 +3236,7 @@ msgstr "Encrypt export"
 
 #: src/features/crypto/CryptoTool.tsx:131
 #: src/features/home/entries.tsx:110
-#: src/features/navigation/NavigationRail.desktop.tsx:94
+#: src/features/navigation/NavigationRail.desktop.tsx:103
 msgid "加解密"
 msgstr "Encode / Decode"
 
@@ -3269,10 +3269,10 @@ msgstr "Loading"
 #: src/features/ssh-sftp/components/Sidebar.tsx:247
 #: src/features/ssh-sftp/SshSftpTool.tsx:140
 #: src/features/todo/TodoDetailsDialog.tsx:128
-#: src/features/todo/TodoInspectorPane.tsx:192
+#: src/features/todo/TodoInspectorPane.tsx:195
 #: src/features/todo/TodoTool.tsx:350
-#: src/features/translation/TranslationHistory.tsx:236
-#: src/features/translation/TranslationHistory.tsx:292
+#: src/features/translation/TranslationHistory.tsx:237
+#: src/features/translation/TranslationHistory.tsx:293
 #: src/features/translation/TranslationSettings.tsx:126
 #: src/features/vault/VaultTool.tsx:247
 msgid "加载中…"
@@ -3299,11 +3299,11 @@ msgstr "Contains {previewCount} data modules. Review below."
 msgid "包含密码库或主机凭据，当前将以明文 JSON 导出，请妥善保管。"
 msgstr "Includes vault or host credentials and will be exported as plaintext JSON. Keep it safe."
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:353
+#: src/features/music/downloads/TrackMetadataDialog.tsx:357
 msgid "匹配封面"
 msgstr "Match cover"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:266
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:269
 #: src/features/music/lyrics/LyricsView.tsx:218
 #: src/features/music/lyrics/LyricsView.tsx:225
 #: src/features/music/lyrics/LyricsView.tsx:364
@@ -3488,7 +3488,7 @@ msgstr "Raw bytes (hex)"
 #: src/features/poetry/components/PoemDetail.tsx:254
 #: src/features/poetry/components/PoemDetail.tsx:354
 #: src/features/poetry/components/ReadingModeTabs.tsx:19
-#: src/features/translation/TranslationHistory.tsx:469
+#: src/features/translation/TranslationHistory.tsx:477
 msgid "原文"
 msgstr "Original"
 
@@ -3571,7 +3571,7 @@ msgstr "New version available"
 #: src/features/music/downloads/DownloadsPanel.tsx:447
 #: src/features/music/library/LibraryPanel.tsx:468
 #: src/features/music/library/MusicNavigation.tsx:127
-#: src/features/music/MusicPage.tsx:299
+#: src/features/music/MusicPage.tsx:304
 #: src/features/music/PlayerPage.tsx:267
 msgid "发现音乐"
 msgstr "Discover"
@@ -3627,21 +3627,21 @@ msgstr "Send request"
 #: src/features/games/engine/ui/GameHeaderControls.tsx:152
 #: src/features/games/engine/ui/GameHeaderControls.tsx:182
 #: src/features/games/engine/ui/GameHistory.tsx:304
-#: src/features/games/engine/ui/GameRestoreDialog.tsx:114
+#: src/features/games/engine/ui/GameRestoreDialog.tsx:117
 #: src/features/games/engine/ui/GameSessionNotice.tsx:151
 #: src/features/games/junqi/ui/JunqiMatchView.tsx:334
 #: src/features/games/junqi/ui/JunqiMatchView.tsx:369
 #: src/features/games/junqi/ui/JunqiUndoDialog.tsx:58
-#: src/features/games/magic-cube/MagicCubeGame.tsx:567
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:416
+#: src/features/games/magic-cube/MagicCubeGame.tsx:566
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:415
 #: src/features/lan-transfer/LanConfirmDialog.tsx:45
 #: src/features/lan-transfer/LanShareDialog.tsx:165
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:457
 #: src/features/mcp/McpCredentialDialogs.tsx:61
 #: src/features/mcp/McpCredentialDialogs.tsx:120
 #: src/features/mcp/McpCredentialEditor.tsx:196
-#: src/features/music/downloads/TrackMetadataDialog.tsx:518
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:563
+#: src/features/music/downloads/TrackMetadataDialog.tsx:522
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:556
 #: src/features/music/tracks/MusicConfirm.tsx:46
 #: src/features/poetry/components/PoetryLocalManagement.tsx:196
 #: src/features/poetry/components/PoetryTranslationSection.tsx:359
@@ -3661,12 +3661,12 @@ msgstr "Send request"
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:252
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:220
 #: src/features/ssh-sftp/SshSftpTool.tsx:516
-#: src/features/todo/TodoItemDialog.tsx:107
-#: src/features/todo/TodoItemDialog.tsx:338
+#: src/features/todo/TodoItemDialog.tsx:172
+#: src/features/todo/TodoItemDialog.tsx:399
 #: src/features/todo/TodoTool.tsx:445
 #: src/features/transfers/TransferControls.tsx:41
 #: src/features/translation/ModelManager.tsx:356
-#: src/features/translation/TranslationHistory.tsx:320
+#: src/features/translation/TranslationHistory.tsx:321
 #: src/features/vault/VaultInlineEditor.tsx:153
 #: src/features/vault/VaultInlineEditor.tsx:171
 #: src/features/vault/VaultTool.tsx:334
@@ -3789,7 +3789,7 @@ msgid "口令保护"
 msgstr "Passphrase Protected"
 
 #: src/features/home/entries.tsx:174
-#: src/features/navigation/NavigationRail.desktop.tsx:100
+#: src/features/navigation/NavigationRail.desktop.tsx:109
 #: src/features/poetry/LibraryPage.tsx:194
 #: src/features/poetry/LibraryPage.tsx:468
 #: src/features/poetry/PoemDetailPage.tsx:47
@@ -3856,7 +3856,7 @@ msgstr "Available models"
 msgid "可落子"
 msgstr "Legal move"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:433
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:434
 msgid "可调整歌名或歌手重搜，或切换到本地粘贴导入。"
 msgstr "Try adjusting the title or artist, or switch to Local / Paste."
 
@@ -4090,7 +4090,7 @@ msgstr "I/O"
 msgid "启动 MCP 服务"
 msgstr "Start MCP server"
 
-#: src/features/settings/SettingsPage.tsx:323
+#: src/features/settings/SettingsPage.tsx:327
 msgid "启动与系统"
 msgstr "Startup & System"
 
@@ -4127,7 +4127,7 @@ msgstr "Activate AI service"
 msgid "命令"
 msgstr "Command"
 
-#: src/features/command-palette/CommandPalette.tsx:429
+#: src/features/command-palette/CommandPalette.tsx:431
 msgid "命令结果"
 msgstr "Command results"
 
@@ -4387,7 +4387,7 @@ msgstr "Online"
 msgid "在线发现、离线缓存与歌单播放"
 msgstr "Discover, offline cache & playlists"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:277
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:280
 msgid "在线搜索"
 msgstr "Online search"
 
@@ -4438,7 +4438,7 @@ msgstr "Balanced"
 msgid "基本信息"
 msgstr "General"
 
-#: src/features/translation/TranslationHistory.tsx:493
+#: src/features/translation/TranslationHistory.tsx:501
 msgid "填入翻译"
 msgstr "Use in translator"
 
@@ -4526,10 +4526,10 @@ msgstr "Could not decrypt the backup: the password is incorrect or the file is d
 
 #: src/features/todo/notes/TodoNoteEditor.tsx:81
 #: src/features/todo/TodoDetailsDialog.tsx:133
-#: src/features/todo/TodoItemDialog.tsx:299
+#: src/features/todo/TodoItemDialog.tsx:360
 #: src/features/todo/TodoRow.tsx:205
 #: src/features/vault/VaultInlineEditor.tsx:352
-#: src/features/vault/VaultInspector.tsx:276
+#: src/features/vault/VaultInspector.tsx:279
 msgid "备注"
 msgstr "Notes"
 
@@ -4619,11 +4619,11 @@ msgstr "Copy address"
 msgid "复制失败"
 msgstr "Copy failed"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:231
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:230
 msgid "复制安装命令"
 msgstr "Copy install command"
 
-#: src/features/vault/VaultInspector.tsx:241
+#: src/features/vault/VaultInspector.tsx:244
 #: src/features/vault/VaultMasterList.tsx:117
 msgid "复制密码"
 msgstr "Copy password"
@@ -4660,12 +4660,12 @@ msgstr "Copy confirmation code"
 msgid "复制结果"
 msgstr "Copy result"
 
-#: src/features/vault/VaultInspector.tsx:265
+#: src/features/vault/VaultInspector.tsx:268
 msgid "复制网址"
 msgstr "Copy URL"
 
 #. 复制当前历史记录的译文
-#: src/features/translation/TranslationHistory.tsx:501
+#: src/features/translation/TranslationHistory.tsx:509
 msgid "复制译文"
 msgstr "Copy translation"
 
@@ -4674,7 +4674,7 @@ msgstr "Copy translation"
 msgid "复制调用名 {name}"
 msgstr "Copy tool name {name}"
 
-#: src/features/vault/VaultInspector.tsx:183
+#: src/features/vault/VaultInspector.tsx:186
 msgid "复制账号"
 msgstr "Copy username"
 
@@ -4711,8 +4711,8 @@ msgstr "Multi-tab terminal, SFTP & monitor"
 #: src/features/music/downloads/DownloadsPanel.tsx:238
 #: src/features/music/library/LibraryPanel.tsx:289
 #: src/features/music/library/LibraryPanel.tsx:299
-#: src/features/music/MusicPage.tsx:358
-#: src/features/music/MusicPage.tsx:368
+#: src/features/music/MusicPage.tsx:363
+#: src/features/music/MusicPage.tsx:373
 #: src/features/music/queue/QueuePanel.tsx:75
 msgid "多选"
 msgstr "Select"
@@ -4759,7 +4759,7 @@ msgstr "Always show"
 
 #: src/features/home/entries.tsx:123
 #: src/features/media-compress/MediaCompressTool.tsx:62
-#: src/features/navigation/NavigationRail.desktop.tsx:95
+#: src/features/navigation/NavigationRail.desktop.tsx:104
 msgid "媒体处理"
 msgstr "Media Tools"
 
@@ -4802,7 +4802,7 @@ msgstr "Install"
 msgid "安装中"
 msgstr "Installing"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:182
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:181
 msgid "安装指引"
 msgstr "Install guide"
 
@@ -4836,7 +4836,7 @@ msgstr "Done"
 msgid "完成排序"
 msgstr "Done Reordering"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:380
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:379
 msgid "完成数字华容道后，成绩会显示在这里。"
 msgstr "Complete a sliding puzzle to see your results here."
 
@@ -4906,7 +4906,7 @@ msgstr "A different aspect ratio stretches the image."
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:287
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:304
 #: src/features/vault/VaultInlineEditor.tsx:299
-#: src/features/vault/VaultInspector.tsx:189
+#: src/features/vault/VaultInspector.tsx:192
 msgid "密码"
 msgstr "Password"
 
@@ -4919,7 +4919,7 @@ msgstr "Vault"
 #: src/features/activity/logs/log-labels.ts:178
 #: src/features/activity/logs/log-source.ts:19
 #: src/features/home/entries.tsx:153
-#: src/features/navigation/NavigationRail.desktop.tsx:98
+#: src/features/navigation/NavigationRail.desktop.tsx:107
 #: src/features/settings/backup/sections.tsx:33
 #: src/features/settings/backup/use-backup.ts:153
 #: src/features/vault/VaultTool.tsx:132
@@ -5106,8 +5106,8 @@ msgstr "Import"
 msgid "导入 SSH 密钥"
 msgstr "Import SSH key"
 
-#: src/features/settings/SettingsPage.tsx:87
-#: src/features/settings/SettingsPage.tsx:151
+#: src/features/settings/SettingsPage.tsx:89
+#: src/features/settings/SettingsPage.tsx:153
 msgid "导入与导出"
 msgstr "Import & Export"
 
@@ -5141,7 +5141,7 @@ msgstr "Import Key"
 msgid "导入应用数据"
 msgstr "Import app data"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:474
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:473
 msgid "导入文件"
 msgstr "Import file"
 
@@ -5188,12 +5188,12 @@ msgstr "Navigation"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:207
-#: src/features/music/downloads/TrackMetadataDialog.tsx:308
+#: src/features/music/downloads/TrackMetadataDialog.tsx:312
 msgid "封面"
 msgstr "Cover"
 
 #. 上传或拉取的歌曲封面超过大小上限
-#: src/features/music/downloads/TrackMetadataDialog.tsx:212
+#: src/features/music/downloads/TrackMetadataDialog.tsx:222
 #: src/lib/errors/messages.ts:389
 msgid "封面图片不能超过 5 MB"
 msgstr "Cover image cannot exceed 5 MB"
@@ -5331,7 +5331,7 @@ msgstr "Checkmate the opponent king to win; stalemate or insufficient material d
 msgid "将移出已选的 {count} 首歌曲，正在播放的歌曲被移出后会自动切换。"
 msgstr "Removes {count} selected songs from the queue. If the playing song is removed, playback switches automatically."
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:558
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:551
 msgid "将移除已绑定或导入的本地歌词，后续可随时重新匹配。"
 msgstr "This removes the saved lyrics for this track. You can match again anytime."
 
@@ -5356,8 +5356,8 @@ msgstr "Hour"
 #: src/features/command-palette/CommandPalette.tsx:175
 #: src/features/games/hub/GamesHubPage.tsx:83
 #: src/features/home/entries.tsx:57
-#: src/features/navigation/NavigationRail.desktop.tsx:144
-#: src/features/navigation/NavigationRail.desktop.tsx:145
+#: src/features/navigation/NavigationRail.desktop.tsx:153
+#: src/features/navigation/NavigationRail.desktop.tsx:154
 #: src/features/settings/FeatureEntrySettings.tsx:282
 msgid "小游戏"
 msgstr "Games"
@@ -5416,7 +5416,7 @@ msgstr "LAN file sharing, QR & folders"
 #: src/features/home/entries.tsx:100
 #: src/features/lan-transfer/LanServiceCard.tsx:57
 #: src/features/lan-transfer/LanTransferTool.tsx:51
-#: src/features/navigation/NavigationRail.desktop.tsx:92
+#: src/features/navigation/NavigationRail.desktop.tsx:101
 #: src/lib/errors/messages.ts:308
 msgid "局域网传输"
 msgstr "LAN Transfer"
@@ -5491,14 +5491,14 @@ msgstr "Show parent directories"
 msgid "展开主机列表"
 msgstr "Expand hosts"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:180
-#: src/features/navigation/NavigationRail.desktop.tsx:181
+#: src/features/navigation/NavigationRail.desktop.tsx:189
+#: src/features/navigation/NavigationRail.desktop.tsx:190
 #: src/features/poetry/components/PoemDetail.tsx:242
 #: src/features/poetry/components/PoemDetail.tsx:243
 msgid "展开侧栏"
 msgstr "Expand sidebar"
 
-#: src/features/transfers/TransferDock.tsx:160
+#: src/features/transfers/TransferDock.tsx:190
 msgid "展开其余 {hiddenCount} 个任务"
 msgstr "{hiddenCount, plural, one {Show # more task} other {Show # more tasks}}"
 
@@ -5508,7 +5508,7 @@ msgid "展开工具"
 msgstr "Expand tools"
 
 #. 将收纳到侧边栏的迷你播放器还原到底部
-#: src/features/music/player/SidebarMiniPlayer.tsx:69
+#: src/features/music/player/SidebarMiniPlayer.tsx:72
 msgid "展开播放条"
 msgstr "Expand player bar"
 
@@ -5770,19 +5770,19 @@ msgstr "Installed {toLocaleStringValue3} items, about 14MB"
 #: src/features/about/ResetBoundary.tsx:160
 #: src/features/games/history/history-summary.tsx:142
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:267
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:354
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:353
 #: src/features/music/downloads/DownloadsPanel.tsx:279
-#: src/features/todo/TodoInspectorPane.tsx:83
+#: src/features/todo/TodoInspectorPane.tsx:86
 #: src/features/todo/TodoTool.tsx:177
-#: src/features/transfers/TransferDock.tsx:217
+#: src/features/transfers/TransferDock.tsx:249
 msgid "已完成"
 msgstr "Completed"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:529
+#: src/features/games/magic-cube/MagicCubeGame.tsx:528
 msgid "已完成挑战的阶数、有效用时和步数。"
 msgstr "Cube size, active time, and moves for completed challenges."
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:378
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:377
 msgid "已完成棋盘的大小、有效用时与步数。"
 msgstr "Board size, active time, and moves for completed puzzles."
 
@@ -5809,7 +5809,7 @@ msgid "已将 {count} 首歌曲添加到歌单"
 msgstr "Added {count} songs to playlist"
 
 #: src/features/todo/TodoDetailsDialog.tsx:99
-#: src/features/todo/TodoInspectorPane.tsx:164
+#: src/features/todo/TodoInspectorPane.tsx:167
 #: src/features/todo/TodoRow.tsx:324
 #: src/features/todo/TodoTool.tsx:183
 msgid "已废弃"
@@ -6029,7 +6029,7 @@ msgid "已过期"
 msgstr "Expired"
 
 #: src/features/games/magic-cube/MagicCubeGame.tsx:342
-#: src/features/games/magic-cube/MagicCubeGame.tsx:488
+#: src/features/games/magic-cube/MagicCubeGame.tsx:487
 msgid "已还原"
 msgstr "Solved"
 
@@ -6097,7 +6097,7 @@ msgstr "Div"
 msgid "常规"
 msgstr "General"
 
-#: src/features/poetry/components/PoemAnnotations.tsx:86
+#: src/features/poetry/components/PoemAnnotations.tsx:87
 msgid "平仄"
 msgstr "Tonal pattern"
 
@@ -6116,7 +6116,7 @@ msgid "应用"
 msgstr "Application"
 
 #: src/features/navigation/BottomNavigation.mobile.tsx:46
-#: src/features/navigation/NavigationRail.desktop.tsx:221
+#: src/features/navigation/NavigationRail.desktop.tsx:230
 msgid "应用主导航"
 msgstr "Main navigation"
 
@@ -6183,7 +6183,7 @@ msgid "废弃时间"
 msgstr "Abandoned at"
 
 #: src/features/vault/VaultInlineEditor.tsx:339
-#: src/features/vault/VaultInspector.tsx:219
+#: src/features/vault/VaultInspector.tsx:222
 msgid "建议增强"
 msgstr "Weak password"
 
@@ -6212,7 +6212,7 @@ msgstr "Start"
 msgid "开始对局"
 msgstr "Start match"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:399
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:398
 msgid "开始新的数字华容道？"
 msgstr "Start a new sliding puzzle?"
 
@@ -6262,7 +6262,7 @@ msgid "开球结束后，第一颗合法落袋的球决定双方组别：一方�
 msgstr "After the break, the first ball legally potted sets the groups: one side takes solids 1-7 and the other stripes 9-15. Until then the table is open, and contacting the 8 first is a foul."
 
 #: src/features/vault/VaultInlineEditor.tsx:336
-#: src/features/vault/VaultInspector.tsx:216
+#: src/features/vault/VaultInspector.tsx:219
 msgid "强密码"
 msgstr "Strong password"
 
@@ -6390,7 +6390,7 @@ msgstr "Current server fingerprint"
 msgid "当前未保留执行详情，历史摘要仍可查看。"
 msgstr "Execution details are no longer available here. The saved summary is still accessible."
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:410
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:409
 msgid "当前棋盘进度和移动记录将被替换，无法恢复。"
 msgstr "Your current board and move history will be replaced. This cannot be undone."
 
@@ -6480,7 +6480,7 @@ msgstr "Current path"
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 msgstr "The configured address {bindHost} is not on an available network interface. The access URL may not work."
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:561
+#: src/features/games/magic-cube/MagicCubeGame.tsx:560
 msgid "当前魔方进度和撤销记录将被替换，无法恢复。"
 msgstr "Your current cube progress and undo history will be replaced. This cannot be undone."
 
@@ -6496,7 +6496,7 @@ msgstr "Todos"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:173
 #: src/features/home/entries.tsx:163
-#: src/features/navigation/NavigationRail.desktop.tsx:99
+#: src/features/navigation/NavigationRail.desktop.tsx:108
 #: src/features/todo/mcp-presentation.ts:4
 #: src/features/todo/TodoTool.tsx:126
 msgid "待办事项"
@@ -6612,15 +6612,15 @@ msgstr "Restore last page"
 msgid "恢复划词翻译"
 msgstr "Resume selection translation"
 
-#: src/features/todo/TodoInspectorPane.tsx:100
-#: src/features/todo/TodoInspectorPane.tsx:101
+#: src/features/todo/TodoInspectorPane.tsx:103
+#: src/features/todo/TodoInspectorPane.tsx:104
 #: src/features/todo/TodoRowActions.desktop.tsx:35
 #: src/features/todo/TodoRowActions.desktop.tsx:36
 #: src/features/todo/TodoRowActions.mobile.tsx:54
 msgid "恢复待办"
 msgstr "Restore todo"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:406
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:405
 msgid "恢复本局最初的打乱排列，用时与步数清零，当前移动记录无法恢复。"
 msgstr "Return to the original arrangement and reset time and moves. Your current move history will be lost."
 
@@ -6628,7 +6628,7 @@ msgstr "Return to the original arrangement and reset time and moves. Your curren
 msgid "恢复首次打开状态，下载目录与共享目录中的文件会保留。"
 msgstr "Restore initial state. Files in download and shared folders are kept."
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:380
+#: src/features/music/downloads/TrackMetadataDialog.tsx:384
 msgid "恢复默认"
 msgstr "Reset default"
 
@@ -6681,8 +6681,8 @@ msgstr "My playlists"
 
 #: src/features/music/library/MusicNavigation.tsx:135
 #: src/features/music/library/MusicNavigation.tsx:221
-#: src/features/music/MusicPage.tsx:198
-#: src/features/music/MusicPage.tsx:199
+#: src/features/music/MusicPage.tsx:203
+#: src/features/music/MusicPage.tsx:204
 msgid "我的音乐"
 msgstr "My music"
 
@@ -6773,7 +6773,7 @@ msgstr "Ball in hand: drag the cue ball within the D"
 msgid "打乱"
 msgstr "Scramble"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:532
+#: src/features/games/magic-cube/MagicCubeGame.tsx:531
 msgid "打乱魔方并完成还原后，成绩会显示在这里。"
 msgstr "Scramble a cube and solve it to see your results here."
 
@@ -6796,8 +6796,8 @@ msgstr "Open host list"
 msgid "打开已有项"
 msgstr "Open existing item"
 
-#: src/features/music/MusicPage.tsx:233
-#: src/features/music/MusicPage.tsx:240
+#: src/features/music/MusicPage.tsx:238
+#: src/features/music/MusicPage.tsx:245
 msgid "打开播放器"
 msgstr "Open player"
 
@@ -7156,7 +7156,7 @@ msgstr "Insert image"
 #: src/features/formatter/FormatterActions.tsx:74
 #: src/features/formatter/FormatterActions.tsx:167
 #: src/features/music/library/MusicSearch.tsx:140
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:334
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:337
 #: src/features/vault/VaultTool.tsx:198
 msgid "搜索"
 msgstr "Search"
@@ -7174,7 +7174,7 @@ msgstr "Search album artwork"
 msgid "搜索中"
 msgstr "Scanning"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:334
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:337
 msgid "搜索中…"
 msgstr "Searching…"
 
@@ -7193,7 +7193,7 @@ msgid "搜索历史"
 msgstr "Search history"
 
 #. 翻译历史的搜索框标签
-#: src/features/translation/TranslationHistory.tsx:101
+#: src/features/translation/TranslationHistory.tsx:102
 msgid "搜索原文或译文"
 msgstr "Search original text or translations"
 
@@ -7206,7 +7206,7 @@ msgstr "Search collections"
 msgid "搜索名称或调用名称"
 msgstr "Search tool or invocation name"
 
-#: src/features/command-palette/CommandPalette.tsx:392
+#: src/features/command-palette/CommandPalette.tsx:394
 msgid "搜索命令"
 msgstr "Search commands"
 
@@ -7220,7 +7220,7 @@ msgstr "Search conversations, projects, or session IDs"
 msgid "搜索工具名称或调用名称"
 msgstr "Search tool name or invocation name"
 
-#: src/features/command-palette/CommandPalette.tsx:375
+#: src/features/command-palette/CommandPalette.tsx:377
 msgid "搜索并跳转模块、主机、设置或执行快捷操作"
 msgstr "Jump to modules, SSH hosts, settings, or quick actions"
 
@@ -7229,12 +7229,12 @@ msgstr "Jump to modules, SSH hosts, settings, or quick actions"
 msgid "搜索待办"
 msgstr "Search tasks"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:197
-#: src/features/navigation/NavigationRail.desktop.tsx:198
+#: src/features/navigation/NavigationRail.desktop.tsx:206
+#: src/features/navigation/NavigationRail.desktop.tsx:207
 msgid "搜索或跳转"
 msgstr "Search or jump"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:208
+#: src/features/navigation/NavigationRail.desktop.tsx:217
 msgid "搜索或跳转…"
 msgstr "Search or jump…"
 
@@ -7251,7 +7251,7 @@ msgstr "Check the date range or shorten your search."
 msgid "搜索标题、账号、网址"
 msgstr "Search title, username, URL"
 
-#: src/features/command-palette/CommandPalette.tsx:418
+#: src/features/command-palette/CommandPalette.tsx:420
 #: src/features/home/HomePage.tsx:151
 msgid "搜索模块、SSH 主机、设置或快捷操作…"
 msgstr "Search modules, SSH hosts, settings, or actions…"
@@ -7272,13 +7272,13 @@ msgstr "Search songs or paste Bilibili link / BV ID"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:100
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:443
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:442
 msgid "搜索歌词"
 msgstr "Search lyrics"
 
 #. 翻译历史搜索命中列表的标题
-#: src/features/music/MusicPage.tsx:297
-#: src/features/translation/TranslationHistory.tsx:214
+#: src/features/music/MusicPage.tsx:302
+#: src/features/translation/TranslationHistory.tsx:215
 msgid "搜索结果"
 msgstr "Search results"
 
@@ -7343,7 +7343,7 @@ msgid "播放中断，请重试"
 msgstr "Playback was interrupted. Try again."
 
 #: src/features/music/downloads/DownloadsPanel.tsx:199
-#: src/features/music/MusicPage.tsx:329
+#: src/features/music/MusicPage.tsx:334
 msgid "播放全部"
 msgstr "Play all"
 
@@ -7368,23 +7368,23 @@ msgstr "Playback canceled"
 #. 音乐歌曲时间轴
 #. 音乐歌曲时间轴
 #: src/features/music/lyrics/LyricsView.tsx:376
-#: src/features/music/player/MiniPlayer.tsx:185
+#: src/features/music/player/MiniPlayer.tsx:208
 #: src/features/music/player/PlayerControls.tsx:125
 #: src/features/preview/MediaPlayer.tsx:158
 msgid "播放进度"
 msgstr "Playback position"
 
-#: src/features/music/player/MiniPlayer.tsx:171
+#: src/features/music/player/MiniPlayer.tsx:177
 msgid "播放遇到问题，点此重试"
 msgstr "Playback failed. Tap to retry."
 
 #. 打开播放队列
 #. 打开播放队列
 #. 打开播放队列
-#: src/features/music/MusicPage.tsx:213
-#: src/features/music/MusicPage.tsx:224
-#: src/features/music/player/MiniPlayer.tsx:299
-#: src/features/music/player/MiniPlayer.tsx:309
+#: src/features/music/MusicPage.tsx:218
+#: src/features/music/MusicPage.tsx:229
+#: src/features/music/player/MiniPlayer.tsx:325
+#: src/features/music/player/MiniPlayer.tsx:335
 #: src/features/music/queue/QueuePanel.tsx:99
 #: src/features/music/queue/QueueSheet.tsx:23
 msgid "播放队列"
@@ -7440,7 +7440,7 @@ msgstr "Action identifier"
 msgid "操作系统"
 msgstr "Operating system"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:432
+#: src/features/games/magic-cube/MagicCubeGame.tsx:431
 msgid "操作魔方"
 msgstr "Interact with cube"
 
@@ -7452,7 +7452,7 @@ msgstr "Supports 9×9, 13×13, and 19×19 boards with Chinese area scoring (ston
 msgid "支持本应用导出的 JSON 明文或加密备份文件。"
 msgstr "Supports plain JSON or encrypted backups exported by MFTP."
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:457
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:456
 msgid "支持标准 .lrc 时间轴歌词或纯文本歌词。"
 msgstr "Supports timed .lrc files or plain text lyrics."
 
@@ -7467,7 +7467,7 @@ msgid "收藏"
 msgstr "Add to favorites"
 
 #. 关闭更新弹窗并继续后台任务，不取消下载
-#: src/features/transfers/TransferDock.tsx:164
+#: src/features/transfers/TransferDock.tsx:194
 #: src/features/updater/UpdaterDialog.tsx:124
 msgid "收起"
 msgstr "Hide"
@@ -7477,19 +7477,19 @@ msgstr "Hide"
 msgid "收起主机列表"
 msgstr "Collapse hosts"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:180
-#: src/features/navigation/NavigationRail.desktop.tsx:181
+#: src/features/navigation/NavigationRail.desktop.tsx:189
+#: src/features/navigation/NavigationRail.desktop.tsx:190
 #: src/features/poetry/components/PoemDetail.tsx:242
 #: src/features/poetry/components/PoemDetail.tsx:243
 msgid "收起侧栏"
 msgstr "Collapse sidebar"
 
 #. 将桌面底部迷你播放器收纳到侧边栏，不中断播放
-#: src/features/music/player/MiniPlayer.tsx:117
+#: src/features/music/player/MiniPlayer.tsx:122
 msgid "收起到侧栏"
 msgstr "Minimize to sidebar"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:206
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:205
 msgid "收起提示"
 msgstr "Dismiss notice"
 
@@ -7513,13 +7513,13 @@ msgid "放弃"
 msgstr "Discard"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:370
-#: src/features/todo/TodoItemDialog.tsx:371
+#: src/features/todo/TodoItemDialog.tsx:108
 #: src/features/vault/VaultInlineEditor.tsx:390
 msgid "放弃修改"
 msgstr "Discard changes"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:351
-#: src/features/todo/TodoItemDialog.tsx:360
+#: src/features/todo/TodoItemDialog.tsx:91
 #: src/features/vault/VaultInlineEditor.tsx:373
 #: src/features/vault/VaultTool.tsx:359
 msgid "放弃未保存的修改？"
@@ -7551,7 +7551,7 @@ msgstr "Sliding puzzle"
 msgid "数字华容道已完成，但成绩尚未保存，请重试。"
 msgstr "The puzzle is complete, but the result has not been saved. Please retry."
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:377
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:376
 msgid "数字华容道成绩"
 msgstr "Sliding puzzle results"
 
@@ -7563,7 +7563,7 @@ msgstr "Sliding puzzle board"
 msgid "数据"
 msgstr "Data"
 
-#: src/features/settings/SettingsPage.tsx:147
+#: src/features/settings/SettingsPage.tsx:149
 msgid "数据与系统"
 msgstr "Data & System"
 
@@ -7731,8 +7731,8 @@ msgstr "Create a playlist to organize your favorite songs"
 msgid "新建主机"
 msgstr "New Host"
 
-#: src/features/todo/TodoItemDialog.tsx:76
-#: src/features/todo/TodoItemDialog.tsx:158
+#: src/features/todo/TodoItemDialog.tsx:146
+#: src/features/todo/TodoItemDialog.tsx:224
 #: src/features/todo/TodoTool.tsx:131
 #: src/features/todo/TodoTool.tsx:132
 #: src/features/todo/TodoTool.tsx:376
@@ -7807,7 +7807,7 @@ msgid "旅长"
 msgstr "Bde"
 
 #: src/features/activity/logs/ExecutionLogList.tsx:257
-#: src/features/command-palette/CommandPalette.tsx:435
+#: src/features/command-palette/CommandPalette.tsx:437
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:360
 #: src/features/ssh-sftp/components/Sidebar.tsx:253
 #: src/features/vault/VaultTool.tsx:270
@@ -8077,7 +8077,7 @@ msgid "显示大小"
 msgstr "Display size"
 
 #: src/components/ui/password-input.tsx:15
-#: src/features/vault/VaultInspector.tsx:231
+#: src/features/vault/VaultInspector.tsx:234
 msgid "显示密码"
 msgstr "Show password"
 
@@ -8147,7 +8147,7 @@ msgstr "No tasks"
 msgid "暂无会话记录"
 msgstr "No sessions yet"
 
-#: src/features/poetry/components/PoemAnnotations.tsx:162
+#: src/features/poetry/components/PoemAnnotations.tsx:160
 msgid "暂无作者小传。"
 msgstr "No author biography yet."
 
@@ -8168,7 +8168,7 @@ msgstr "No readable records"
 msgid "暂无回放数据"
 msgstr "No replay data"
 
-#: src/features/todo/TodoInspectorPane.tsx:197
+#: src/features/todo/TodoInspectorPane.tsx:200
 msgid "暂无备注"
 msgstr "No notes"
 
@@ -8203,11 +8203,11 @@ msgstr "No finished tasks"
 msgid "暂无待办"
 msgstr "No todos"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:379
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:378
 msgid "暂无成绩记录"
 msgstr "No results yet"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:530
+#: src/features/games/magic-cube/MagicCubeGame.tsx:529
 msgid "暂无挑战记录"
 msgstr "No challenges yet"
 
@@ -8233,7 +8233,7 @@ msgid "暂无此游戏记录"
 msgstr "No records for this game"
 
 #. 当前诗词没有注释、赏析或源注释时的阅读空态
-#: src/features/poetry/components/PoemAnnotations.tsx:116
+#: src/features/poetry/components/PoemAnnotations.tsx:114
 msgid "暂无注释"
 msgstr "No annotations yet"
 
@@ -8242,7 +8242,7 @@ msgid "暂无白名单"
 msgstr "No trusted devices"
 
 #. 本机没有翻译历史时的标题
-#: src/features/translation/TranslationHistory.tsx:249
+#: src/features/translation/TranslationHistory.tsx:250
 msgid "暂无翻译记录"
 msgstr "No translations yet"
 
@@ -8450,7 +8450,7 @@ msgstr "Valid range: 1024 – 65535"
 msgid "有朗诵"
 msgstr "Audio available"
 
-#: src/features/settings/SettingsPage.tsx:123
+#: src/features/settings/SettingsPage.tsx:125
 msgid "服务与能力"
 msgstr "Services & Capabilities"
 
@@ -8523,7 +8523,7 @@ msgstr "No undo used"
 msgid "未保存密钥"
 msgstr "No key saved"
 
-#: src/features/todo/TodoItemDialog.tsx:363
+#: src/features/todo/TodoItemDialog.tsx:94
 msgid "未保存的文字和图片将被丢弃，已保存的备注不受影响。"
 msgstr "Unsaved text and images will be discarded. Your saved note will not be affected."
 
@@ -8573,11 +8573,11 @@ msgstr "Not archived"
 msgid "未找到 rsync"
 msgstr "rsync not found"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:432
+#: src/features/music/downloads/TrackMetadataDialog.tsx:436
 msgid "未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。"
 msgstr "No matching cover found. Adjust title or artist, or upload an image."
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:431
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:432
 msgid "未找到匹配的歌词"
 msgstr "No matching lyrics found"
 
@@ -8701,11 +8701,11 @@ msgstr "No driver model configured,"
 msgid "未验证"
 msgstr "Unverified"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:280
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:283
 msgid "本地 / 粘贴"
 msgstr "Local / Paste"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:363
+#: src/features/music/downloads/TrackMetadataDialog.tsx:367
 msgid "本地上传"
 msgstr "Upload"
 
@@ -8769,12 +8769,12 @@ msgstr "Simplifications in this app"
 msgid "本机"
 msgstr "Local"
 
-#: src/features/settings/SettingsPage.tsx:139
+#: src/features/settings/SettingsPage.tsx:141
 msgid "本机 MCP"
 msgstr "Local MCP"
 
 #: src/features/command-palette/CommandPalette.tsx:184
-#: src/features/settings/SettingsPage.tsx:85
+#: src/features/settings/SettingsPage.tsx:87
 msgid "本机 MCP 服务"
 msgstr "Local MCP Server"
 
@@ -8868,7 +8868,7 @@ msgstr "Find"
 msgid "查看下载文件信息"
 msgstr "View download file details"
 
-#: src/features/poetry/components/PoemAnnotations.tsx:176
+#: src/features/poetry/components/PoemAnnotations.tsx:174
 msgid "查看作者作品"
 msgstr "View author's poems"
 
@@ -8985,8 +8985,8 @@ msgstr "Label"
 msgid "标记为完成"
 msgstr "Mark as completed"
 
-#: src/features/todo/TodoInspectorPane.tsx:100
-#: src/features/todo/TodoInspectorPane.tsx:101
+#: src/features/todo/TodoInspectorPane.tsx:103
+#: src/features/todo/TodoInspectorPane.tsx:104
 #: src/features/todo/TodoRowActions.desktop.tsx:35
 #: src/features/todo/TodoRowActions.desktop.tsx:36
 #: src/features/todo/TodoRowActions.mobile.tsx:54
@@ -8998,12 +8998,12 @@ msgstr "Mark as abandoned"
 msgid "标记为未完成"
 msgstr "Mark as incomplete"
 
-#: src/features/todo/TodoInspectorPane.tsx:83
+#: src/features/todo/TodoInspectorPane.tsx:86
 msgid "标记完成"
 msgstr "Mark Complete"
 
 #: src/features/poetry/components/SearchBar.tsx:43
-#: src/features/todo/TodoItemDialog.tsx:178
+#: src/features/todo/TodoItemDialog.tsx:244
 #: src/features/vault/VaultInlineEditor.tsx:206
 msgid "标题"
 msgstr "Title"
@@ -9046,7 +9046,7 @@ msgstr "Key metrics"
 #: src/features/formatter/FormatterActions.tsx:51
 #: src/features/formatter/FormatterTool.tsx:98
 #: src/features/home/entries.tsx:133
-#: src/features/navigation/NavigationRail.desktop.tsx:96
+#: src/features/navigation/NavigationRail.desktop.tsx:105
 msgid "格式化"
 msgstr "Formatter"
 
@@ -9184,9 +9184,9 @@ msgstr "楚 河"
 msgid "楚河汉界棋盘与 AI 博弈"
 msgstr "Chinese chess vs AI or LAN"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:228
-#: src/features/navigation/NavigationRail.desktop.tsx:229
-#: src/features/navigation/NavigationRail.desktop.tsx:250
+#: src/features/navigation/NavigationRail.desktop.tsx:237
+#: src/features/navigation/NavigationRail.desktop.tsx:238
+#: src/features/navigation/NavigationRail.desktop.tsx:261
 msgid "概览"
 msgstr "Overview"
 
@@ -9240,20 +9240,20 @@ msgstr "The first side to line up five stones wins."
 msgid "歌单名称最多 80 个字符"
 msgstr "Playlist names can contain up to 80 characters"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:473
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:316
+#: src/features/music/downloads/TrackMetadataDialog.tsx:477
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:319
 msgid "歌手"
 msgstr "Artist"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:322
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:325
 msgid "歌手（可选）"
 msgstr "Artist (optional)"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:198
+#: src/features/music/downloads/TrackMetadataDialog.tsx:208
 msgid "歌手名称不能包含 / 或 \\"
 msgstr "Artist name cannot contain / or \\"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:197
+#: src/features/music/downloads/TrackMetadataDialog.tsx:207
 msgid "歌手名称最多 120 个字符"
 msgstr "Artist name can be at most 120 characters"
 
@@ -9262,23 +9262,23 @@ msgstr "Artist name can be at most 120 characters"
 msgid "歌曲下载失败，请稍后重试"
 msgstr "Song download failed. Please try again later."
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:448
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:298
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:304
+#: src/features/music/downloads/TrackMetadataDialog.tsx:452
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:301
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:307
 msgid "歌曲名称"
 msgstr "Song title"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:178
+#: src/features/music/downloads/TrackMetadataDialog.tsx:188
 msgid "歌曲名称不能为空"
 msgstr "Song title cannot be empty"
 
 #. 重命名已下载歌曲时的非法字符校验提示
-#: src/features/music/downloads/TrackMetadataDialog.tsx:186
+#: src/features/music/downloads/TrackMetadataDialog.tsx:196
 msgid "歌曲名称不能包含 / 或 \\"
 msgstr "Song name cannot contain / or \\"
 
 #. 重命名已下载歌曲时的长度上限校验提示
-#: src/features/music/downloads/TrackMetadataDialog.tsx:180
+#: src/features/music/downloads/TrackMetadataDialog.tsx:190
 msgid "歌曲名称最多 120 个字符"
 msgstr "Song name can be at most 120 characters"
 
@@ -9293,7 +9293,7 @@ msgstr "Song actions"
 msgid "歌词"
 msgstr "Lyrics"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:482
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:481
 msgid "歌词内容"
 msgstr "Lyrics content"
 
@@ -9312,7 +9312,7 @@ msgstr "Delay lyrics by 0.5s"
 msgid "歌词提前 0.5 秒"
 msgstr "Advance lyrics by 0.5s"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:191
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:201
 msgid "歌词文件不能超过 200 KB"
 msgstr "Lyrics file cannot exceed 200 KB"
 
@@ -9384,7 +9384,7 @@ msgstr "Preparing the board…"
 msgid "正在准备翻译…"
 msgstr "Preparing translation…"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:455
+#: src/features/games/magic-cube/MagicCubeGame.tsx:454
 msgid "正在准备魔方…"
 msgstr "Preparing cube…"
 
@@ -9404,7 +9404,7 @@ msgstr "Encrypting backup…"
 #: src/features/music/downloads/DownloadsPanel.tsx:355
 #: src/features/music/library/LibraryPanel.tsx:408
 #: src/features/music/library/PartsDialog.tsx:58
-#: src/features/music/MusicPage.tsx:425
+#: src/features/music/MusicPage.tsx:430
 msgid "正在加载"
 msgstr "Loading"
 
@@ -9420,7 +9420,7 @@ msgstr "Loading lyrics…"
 msgid "正在加载物理引擎…"
 msgstr "Loading physics engine..."
 
-#: src/features/todo/TodoItemDialog.tsx:309
+#: src/features/todo/TodoItemDialog.tsx:370
 msgid "正在加载编辑器"
 msgstr "Loading editor"
 
@@ -9507,7 +9507,7 @@ msgstr "Committing data…"
 msgid "正在搜索…"
 msgstr "Scanning…"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:366
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:369
 msgid "正在搜索歌词…"
 msgstr "Searching lyrics…"
 
@@ -9670,7 +9670,7 @@ msgstr "Loading replay…"
 msgid "正在读取图片"
 msgstr "Loading image"
 
-#: src/features/todo/TodoItemDialog.tsx:101
+#: src/features/todo/TodoItemDialog.tsx:166
 msgid "正在读取备注"
 msgstr "Loading note"
 
@@ -9686,7 +9686,7 @@ msgstr "Reading conversation"
 msgid "正在读取执行详情…"
 msgstr "Loading execution details…"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:340
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:339
 msgid "正在读取进度"
 msgstr "Loading progress"
 
@@ -9736,10 +9736,10 @@ msgstr "This client’s previous requests will be invalidated and unfinished ope
 msgid "此操作仅保留摘要。"
 msgstr "Only a summary is available for this operation."
 
-#: src/features/games/engine/ui/GameRestoreDialog.tsx:81
+#: src/features/games/engine/ui/GameRestoreDialog.tsx:84
 #: src/features/games/engine/ui/GameSessionNotice.tsx:146
-#: src/features/games/magic-cube/MagicCubeGame.tsx:559
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:404
+#: src/features/games/magic-cube/MagicCubeGame.tsx:558
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:403
 msgid "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgstr "This will delete the save for this game. You will not be able to continue the previous match."
 
@@ -9827,7 +9827,7 @@ msgid "没有匹配的工具"
 msgstr "No matching tools"
 
 #. 原文和译文均无搜索命中时的标题
-#: src/features/translation/TranslationHistory.tsx:245
+#: src/features/translation/TranslationHistory.tsx:246
 msgid "没有匹配的翻译"
 msgstr "No matching translations"
 
@@ -9870,7 +9870,7 @@ msgid "法语"
 msgstr "French"
 
 #. 诗词阅读标签，展示注释、赏析和源注释
-#: src/features/poetry/components/PoemAnnotations.tsx:124
+#: src/features/poetry/components/PoemAnnotations.tsx:122
 #: src/features/poetry/components/ReadingModeTabs.tsx:25
 msgid "注释"
 msgstr "Notes"
@@ -9984,7 +9984,7 @@ msgstr "Test connection"
 msgid "测试通过"
 msgstr "Test passed"
 
-#: src/features/translation/TranslationHistory.tsx:165
+#: src/features/translation/TranslationHistory.tsx:166
 msgid "浏览、搜索或清空本机翻译历史记录"
 msgstr "Browse, search, or clear local translation history"
 
@@ -10050,7 +10050,7 @@ msgstr "Add to playlist"
 msgid "添加地址"
 msgstr "Add address"
 
-#: src/features/todo/TodoInspectorPane.tsx:206
+#: src/features/todo/TodoInspectorPane.tsx:209
 msgid "添加备注"
 msgstr "Add notes"
 
@@ -10149,12 +10149,12 @@ msgstr "Clear"
 msgid "清空全部游戏的历史记录？"
 msgstr "Clear history for all games?"
 
-#: src/features/translation/TranslationHistory.tsx:312
+#: src/features/translation/TranslationHistory.tsx:313
 msgid "清空全部翻译历史？"
 msgstr "Clear all translation history?"
 
 #. 打开全部翻译历史的清空确认
-#: src/features/translation/TranslationHistory.tsx:176
+#: src/features/translation/TranslationHistory.tsx:177
 msgid "清空历史"
 msgstr "Clear history"
 
@@ -10217,26 +10217,26 @@ msgstr "Clear finished"
 msgid "清除已结束的任务？"
 msgstr "Clear finished tasks?"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:555
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:548
 msgid "清除当前歌曲歌词？"
 msgstr "Clear lyrics for this song?"
 
 #. 清除翻译历史的搜索条件
-#: src/features/command-palette/CommandPalette.tsx:446
+#: src/features/command-palette/CommandPalette.tsx:448
 #: src/features/music/library/MusicSearch.tsx:126
-#: src/features/music/MusicPage.tsx:283
-#: src/features/music/MusicPage.tsx:284
+#: src/features/music/MusicPage.tsx:288
+#: src/features/music/MusicPage.tsx:289
 #: src/features/music/tracks/MusicNotice.tsx:121
 #: src/features/poetry/components/AuthorDirectory.tsx:57
 #: src/features/poetry/components/AuthorDirectory.tsx:58
 #: src/features/poetry/components/AuthorDirectory.tsx:103
 #: src/features/poetry/components/SearchBar.tsx:127
 #: src/features/poetry/components/SearchBar.tsx:128
-#: src/features/translation/TranslationHistory.tsx:105
+#: src/features/translation/TranslationHistory.tsx:106
 msgid "清除搜索"
 msgstr "Clear search"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:526
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:521
 msgid "清除歌词"
 msgstr "Clear lyrics"
 
@@ -10324,7 +10324,7 @@ msgstr "Game volume"
 msgid "源文件"
 msgstr "Source file"
 
-#: src/features/poetry/components/PoemAnnotations.tsx:128
+#: src/features/poetry/components/PoemAnnotations.tsx:126
 msgid "源注释"
 msgstr "Source notes"
 
@@ -10676,7 +10676,7 @@ msgstr "Computer wins"
 msgid "电脑走棋失败，请重新开始或恢复对局后重试。"
 msgstr "The computer could not make a move. Restart or restore the game and try again."
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:496
+#: src/features/music/downloads/TrackMetadataDialog.tsx:500
 msgid "留空使用默认来源名称，修改后将自动尝试匹配歌词。"
 msgstr "Leave empty to use the original source name; saving automatically matches lyrics."
 
@@ -10857,9 +10857,9 @@ msgstr "Delete host “{value}”? This action cannot be undone."
 msgid "确定删除共享目录“{pendingName}”？"
 msgstr "Delete shared directory “{pendingName}”?"
 
-#: src/features/games/engine/ui/GameRestoreDialog.tsx:122
-#: src/features/games/magic-cube/MagicCubeGame.tsx:577
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:426
+#: src/features/games/engine/ui/GameRestoreDialog.tsx:125
+#: src/features/games/magic-cube/MagicCubeGame.tsx:576
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:425
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:232
 msgid "确认"
 msgstr "Confirm"
@@ -10910,7 +10910,7 @@ msgstr "Confirm clear"
 msgid "确认清空"
 msgstr "Confirm clear"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:573
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:566
 msgid "确认清除"
 msgstr "Clear"
 
@@ -10951,7 +10951,7 @@ msgid "磁盘空间不足，无法保存上传内容"
 msgstr "There is not enough disk space to save the upload"
 
 #. 通过粘贴 B站链接或 BV号直达的视频分集列表标题
-#: src/features/music/MusicPage.tsx:293
+#: src/features/music/MusicPage.tsx:298
 msgid "视频分集"
 msgstr "Video parts"
 
@@ -11407,8 +11407,8 @@ msgid "粘贴或输入 {languageLabel} 内容"
 msgstr "Paste or type {languageLabel} content"
 
 #: src/features/games/magic-cube/MagicCubeGame.tsx:248
-#: src/features/games/magic-cube/MagicCubeGame.tsx:480
-#: src/features/games/magic-cube/MagicCubeGame.tsx:516
+#: src/features/games/magic-cube/MagicCubeGame.tsx:479
+#: src/features/games/magic-cube/MagicCubeGame.tsx:515
 msgid "精确转动"
 msgstr "Precise controls"
 
@@ -11497,7 +11497,7 @@ msgstr "About {ratioPercent}% of original size"
 msgid "紧凑"
 msgstr "Compact"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:393
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:396
 msgid "纯文本"
 msgstr "Plain text"
 
@@ -11591,7 +11591,7 @@ msgid "继续上次"
 msgstr "Continue Playing"
 
 #. 小游戏进入页面时，询问是否恢复本地保存的进度
-#: src/features/games/engine/ui/GameRestoreDialog.tsx:74
+#: src/features/games/engine/ui/GameRestoreDialog.tsx:77
 msgid "继续上次游戏？"
 msgstr "Resume your game?"
 
@@ -11630,12 +11630,12 @@ msgstr "Resume"
 msgid "继续朗读"
 msgstr "Resume reading"
 
-#: src/features/games/engine/ui/GameRestoreDialog.tsx:122
+#: src/features/games/engine/ui/GameRestoreDialog.tsx:125
 msgid "继续游戏"
 msgstr "Continue game"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:359
-#: src/features/todo/TodoItemDialog.tsx:368
+#: src/features/todo/TodoItemDialog.tsx:99
 #: src/features/vault/VaultInlineEditor.tsx:381
 #: src/features/vault/VaultTool.tsx:367
 msgid "继续编辑"
@@ -11691,7 +11691,7 @@ msgstr "Encoding, hashing, and JWT decoding"
 #: src/features/mcp/McpToolsTable.tsx:137
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:189
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:223
-#: src/features/vault/VaultInspector.tsx:151
+#: src/features/vault/VaultInspector.tsx:154
 msgid "编辑"
 msgstr "Edit"
 
@@ -11710,10 +11710,10 @@ msgstr "Edit address"
 msgid "编辑密钥"
 msgstr "Edit key"
 
-#: src/features/todo/TodoInspectorPane.tsx:90
-#: src/features/todo/TodoInspectorPane.tsx:91
-#: src/features/todo/TodoItemDialog.tsx:76
-#: src/features/todo/TodoItemDialog.tsx:158
+#: src/features/todo/TodoInspectorPane.tsx:93
+#: src/features/todo/TodoInspectorPane.tsx:94
+#: src/features/todo/TodoItemDialog.tsx:146
+#: src/features/todo/TodoItemDialog.tsx:224
 #: src/features/todo/TodoRowActions.desktop.tsx:25
 #: src/features/todo/TodoRowActions.desktop.tsx:26
 #: src/features/todo/TodoRowActions.mobile.tsx:50
@@ -11735,7 +11735,7 @@ msgstr "Edit model"
 #: src/features/music/downloads/DownloadsPanel.tsx:379
 #: src/features/music/downloads/DownloadsPanel.tsx:380
 #: src/features/music/downloads/DownloadsPanel.tsx:411
-#: src/features/music/downloads/TrackMetadataDialog.tsx:293
+#: src/features/music/downloads/TrackMetadataDialog.tsx:297
 #: src/features/music/tracks/TrackActions.tsx:208
 msgid "编辑歌曲信息"
 msgstr "Edit track info"
@@ -11776,7 +11776,7 @@ msgid "缩放比例"
 msgstr "Scale"
 
 #: src/features/vault/VaultInlineEditor.tsx:270
-#: src/features/vault/VaultInspector.tsx:249
+#: src/features/vault/VaultInspector.tsx:252
 msgid "网址"
 msgstr "URL"
 
@@ -11812,15 +11812,15 @@ msgid "翻棋"
 msgstr "Flip Junqi"
 
 #: src/features/home/entries.tsx:143
-#: src/features/navigation/NavigationRail.desktop.tsx:97
+#: src/features/navigation/NavigationRail.desktop.tsx:106
 #: src/features/settings/SettingsOverview.tsx:48
 #: src/features/translation/TranslationTool.tsx:155
 #: src/features/translation/TranslationTool.tsx:321
 msgid "翻译"
 msgstr "Translate"
 
-#: src/features/settings/SettingsPage.tsx:84
-#: src/features/settings/SettingsPage.tsx:132
+#: src/features/settings/SettingsPage.tsx:86
+#: src/features/settings/SettingsPage.tsx:134
 msgid "翻译与划词"
 msgstr "Translation & Selection"
 
@@ -11849,8 +11849,8 @@ msgid "翻译内容过长"
 msgstr "The translation is too long"
 
 #. 翻译工具标题栏打开历史的按钮
-#: src/features/translation/TranslationHistory.tsx:60
-#: src/features/translation/TranslationHistory.tsx:162
+#: src/features/translation/TranslationHistory.tsx:61
+#: src/features/translation/TranslationHistory.tsx:163
 msgid "翻译历史"
 msgstr "Translation history"
 
@@ -12145,7 +12145,7 @@ msgctxt "timestamp label"
 msgid "计划"
 msgstr "Planned"
 
-#: src/features/todo/TodoItemDialog.tsx:271
+#: src/features/todo/TodoItemDialog.tsx:332
 #: src/features/todo/TodoScheduleDialog.mobile.tsx:33
 #: src/features/todo/TodoSchedulePopover.desktop.tsx:25
 #: src/features/todo/TodoTimestamps.tsx:78
@@ -12212,14 +12212,14 @@ msgstr "Device Name"
 #: src/features/command-palette/CommandPalette.tsx:249
 #: src/features/command-palette/CommandPalette.tsx:258
 #: src/features/navigation/NavigationItems.tsx:57
-#: src/features/navigation/NavigationRail.desktop.tsx:347
-#: src/features/navigation/NavigationRail.desktop.tsx:348
-#: src/features/navigation/NavigationRail.desktop.tsx:372
-#: src/features/settings/SettingsPage.tsx:82
+#: src/features/navigation/NavigationRail.desktop.tsx:361
+#: src/features/navigation/NavigationRail.desktop.tsx:362
+#: src/features/navigation/NavigationRail.desktop.tsx:388
+#: src/features/settings/SettingsPage.tsx:84
 msgid "设置"
 msgstr "Settings"
 
-#: src/features/settings/SettingsPage.tsx:253
+#: src/features/settings/SettingsPage.tsx:255
 msgid "设置分类"
 msgstr "Settings sections"
 
@@ -12271,7 +12271,7 @@ msgstr "Accessing device"
 #. 翻译历史详情中的翻译结果标签
 #: src/features/poetry/components/PoetryTranslationSection.tsx:101
 #: src/features/poetry/components/ReadingModeTabs.tsx:30
-#: src/features/translation/TranslationHistory.tsx:480
+#: src/features/translation/TranslationHistory.tsx:488
 msgid "译文"
 msgstr "Translation"
 
@@ -12582,7 +12582,7 @@ msgstr "Enter the key passphrase before testing"
 msgid "请输入待办标题"
 msgstr "Enter a todo title"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:205
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:215
 msgid "请输入或导入歌词内容"
 msgstr "Enter or import lyrics"
 
@@ -12594,7 +12594,7 @@ msgstr "Enter valid text and choose a supported language."
 msgid "请输入有效的目标尺寸"
 msgstr "Enter a valid target size"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:136
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:146
 msgid "请输入歌曲名称"
 msgstr "Enter a song title"
 
@@ -12602,7 +12602,7 @@ msgstr "Enter a song title"
 msgid "请输入路径"
 msgstr "Enter a path"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:208
+#: src/features/music/downloads/TrackMetadataDialog.tsx:218
 msgid "请选择 PNG、JPG 或 WebP 图片"
 msgstr "Choose a PNG, JPG, or WebP image"
 
@@ -12687,7 +12687,7 @@ msgstr "Failed to load"
 msgid "读取完整图文"
 msgstr "Read full text and images"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:222
+#: src/features/music/downloads/TrackMetadataDialog.tsx:232
 msgid "读取封面图片失败"
 msgstr "Failed to read cover image"
 
@@ -12710,7 +12710,7 @@ msgstr "Read file information"
 msgid "读取未完成"
 msgstr "Read incomplete"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:198
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:208
 msgid "读取歌词文件失败"
 msgstr "Failed to read lyrics file"
 
@@ -12772,7 +12772,7 @@ msgstr "Resize"
 msgid "调整左侧面板宽度"
 msgstr "Resize left panel"
 
-#: src/features/translation/TranslationHistory.tsx:252
+#: src/features/translation/TranslationHistory.tsx:253
 msgid "调整搜索内容后重试"
 msgstr "Adjust your search and try again."
 
@@ -12818,11 +12818,11 @@ msgid "负载 {load1} / {load5} / {load15}"
 msgstr "Load {load1} / {load5} / {load15}"
 
 #: src/features/vault/VaultInlineEditor.tsx:253
-#: src/features/vault/VaultInspector.tsx:171
+#: src/features/vault/VaultInspector.tsx:174
 msgid "账号"
 msgstr "Username"
 
-#: src/features/poetry/components/PoemAnnotations.tsx:125
+#: src/features/poetry/components/PoemAnnotations.tsx:123
 msgid "赏析"
 msgstr "Appreciation"
 
@@ -12943,7 +12943,7 @@ msgstr "Enter the password used when exporting this backup."
 msgid "输入歌名，找到喜欢的音乐"
 msgstr "Search for a song to find music you love"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:445
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:444
 msgid "输入歌名与歌手后点击搜索，从候选结果中选用即可。"
 msgstr "Enter the song title and artist to search and pick a match."
 
@@ -13027,7 +13027,7 @@ msgid "返回会话列表"
 msgstr "Back to sessions"
 
 #: src/features/poetry/LibraryPage.tsx:501
-#: src/features/vault/VaultInspector.tsx:123
+#: src/features/vault/VaultInspector.tsx:126
 msgid "返回列表"
 msgstr "Back to list"
 
@@ -13072,11 +13072,11 @@ msgstr "Back to modes"
 
 #: src/features/about/AboutPanel.tsx:98
 #: src/features/settings/backup/BackupPage.tsx:62
-#: src/features/settings/SettingsPage.tsx:199
+#: src/features/settings/SettingsPage.tsx:201
 msgid "返回设置"
 msgstr "Back to settings"
 
-#: src/features/settings/SettingsPage.tsx:172
+#: src/features/settings/SettingsPage.tsx:174
 msgid "返回诗词"
 msgstr "Back to poem"
 
@@ -13305,7 +13305,7 @@ msgstr "Coy"
 
 #. 全局底部音乐控制栏
 #: src/features/music/MusicMiniPlayerSetting.tsx:24
-#: src/features/music/player/MiniPlayer.tsx:180
+#: src/features/music/player/MiniPlayer.tsx:189
 msgid "迷你播放器"
 msgstr "Mini player"
 
@@ -13341,7 +13341,7 @@ msgstr "Exit Match"
 msgid "退出当前对局？"
 msgstr "Exit the current match?"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:430
+#: src/features/games/magic-cube/MagicCubeGame.tsx:429
 msgid "退出画布操作"
 msgstr "Stop interacting"
 
@@ -13547,7 +13547,7 @@ msgstr "Select output resolution"
 msgid "选择输出格式"
 msgstr "Select output format"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:519
+#: src/features/games/magic-cube/MagicCubeGame.tsx:518
 msgid "选择面和层，再转动选中层。"
 msgstr "Choose a face and layer, then turn the selected layer."
 
@@ -13558,20 +13558,20 @@ msgstr "Recommended"
 
 #: src/features/ai-configuration/RowActions.desktop.tsx:19
 #: src/features/ai-configuration/RowActions.mobile.tsx:26
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:419
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:420
 msgid "选用"
 msgstr "Use"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:399
+#: src/features/music/downloads/TrackMetadataDialog.tsx:403
 msgid "选用封面：{candidateTitle}"
 msgstr "Use cover: {candidateTitle}"
 
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:391
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:394
 msgid "逐行同步"
 msgstr "Synced"
 
-#: src/features/settings/SettingsPage.tsx:82
-#: src/features/settings/SettingsPage.tsx:112
+#: src/features/settings/SettingsPage.tsx:84
+#: src/features/settings/SettingsPage.tsx:114
 msgid "通用与外观"
 msgstr "General & Appearance"
 
@@ -13689,7 +13689,7 @@ msgstr "Reload app"
 msgid "重新加载棋盘"
 msgstr "Reload board"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:472
+#: src/features/games/magic-cube/MagicCubeGame.tsx:471
 msgid "重新加载画布"
 msgstr "Reload canvas"
 
@@ -13703,11 +13703,11 @@ msgstr "Restart the match?"
 msgid "重新开始本局"
 msgstr "Restart puzzle"
 
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:397
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:396
 msgid "重新开始本局？"
 msgstr "Restart this puzzle?"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:552
+#: src/features/games/magic-cube/MagicCubeGame.tsx:551
 msgid "重新打乱魔方？"
 msgstr "Scramble the cube again?"
 
@@ -13729,7 +13729,7 @@ msgstr "Play again"
 msgid "重新检查"
 msgstr "Check Again"
 
-#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:199
+#: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:198
 msgid "重新检测"
 msgstr "Detect again"
 
@@ -13800,7 +13800,7 @@ msgstr "Reset view"
 msgid "重置魔方"
 msgstr "Reset cube"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:554
+#: src/features/games/magic-cube/MagicCubeGame.tsx:553
 msgid "重置魔方？"
 msgstr "Reset cube?"
 
@@ -13829,17 +13829,17 @@ msgstr "Reset cube?"
 #: src/features/games/engine/ui/GameSessionNotice.tsx:105
 #: src/features/games/engine/ui/GameSessionNotice.tsx:130
 #: src/features/games/junqi/render/JunqiStage.tsx:227
-#: src/features/games/magic-cube/MagicCubeGame.tsx:396
+#: src/features/games/magic-cube/MagicCubeGame.tsx:395
 #: src/features/games/replay/ReplayPage.tsx:108
 #: src/features/games/replay/ui/BilliardsReplayStage.tsx:108
 #: src/features/games/replay/ui/PuzzleReplayStage.tsx:56
 #: src/features/games/replay/ui/ReplayHistoryAction.tsx:68
 #: src/features/games/reversi/ReversiStage.tsx:67
-#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:315
+#: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:314
 #: src/features/lan-transfer/LanTransferTool.tsx:67
 #: src/features/music/downloads/DownloadsPanel.tsx:322
 #: src/features/music/downloads/DownloadTasksStrip.tsx:137
-#: src/features/music/lyrics/LyricsMatchDialog.tsx:356
+#: src/features/music/lyrics/LyricsMatchDialog.tsx:359
 #: src/features/music/lyrics/LyricsView.tsx:258
 #: src/features/music/tracks/MusicNotice.tsx:46
 #: src/features/music/tracks/MusicNotice.tsx:60
@@ -13860,15 +13860,15 @@ msgstr "Reset cube?"
 #: src/features/todo/notes/NoteEditorNodes.tsx:97
 #: src/features/todo/notes/TodoNoteImage.tsx:115
 #: src/features/todo/TodoDetailsDialog.tsx:116
-#: src/features/todo/TodoInspectorPane.tsx:180
-#: src/features/todo/TodoItemDialog.tsx:89
+#: src/features/todo/TodoInspectorPane.tsx:183
+#: src/features/todo/TodoItemDialog.tsx:154
 #: src/features/todo/TodoTool.tsx:324
 #: src/features/todo/TodoTool.tsx:342
 #: src/features/transfers/TransferControls.tsx:49
 #: src/features/translation/ModelManager.tsx:131
 #: src/features/translation/ModelManager.tsx:221
 #: src/features/translation/selection/SelectionPanel.tsx:476
-#: src/features/translation/TranslationHistory.tsx:278
+#: src/features/translation/TranslationHistory.tsx:279
 #: src/features/translation/TranslationSettings.tsx:118
 #: src/features/vault/VaultTool.tsx:169
 msgid "重试"
@@ -13884,7 +13884,7 @@ msgid "重试播放"
 msgstr "Retry playback"
 
 #. 迷你播放器出错时直接重试播放
-#: src/features/music/player/MiniPlayer.tsx:206
+#: src/features/music/player/MiniPlayer.tsx:229
 msgid "重试播放：{title}"
 msgstr "Retry playback: {title}"
 
@@ -13967,7 +13967,7 @@ msgid "降序"
 msgstr "Descending"
 
 #: src/components/ui/password-input.tsx:15
-#: src/features/vault/VaultInspector.tsx:231
+#: src/features/vault/VaultInspector.tsx:234
 msgid "隐藏密码"
 msgstr "Hide password"
 
@@ -14006,8 +14006,8 @@ msgstr "Randomize"
 #: src/features/music/downloads/DownloadsPanel.tsx:218
 #: src/features/music/library/LibraryPanel.tsx:269
 #: src/features/music/library/LibraryPanel.tsx:279
-#: src/features/music/MusicPage.tsx:338
-#: src/features/music/MusicPage.tsx:348
+#: src/features/music/MusicPage.tsx:343
+#: src/features/music/MusicPage.tsx:353
 #: src/features/music/player/PlayerControls.tsx:53
 msgid "随机播放"
 msgstr "Shuffle"
@@ -14075,8 +14075,8 @@ msgstr "Korean"
 #: src/features/home/entries.tsx:56
 #: src/features/home/entries.tsx:181
 #: src/features/music/MusicMiniPlayerSetting.tsx:46
-#: src/features/music/MusicPage.tsx:183
-#: src/features/navigation/NavigationRail.desktop.tsx:101
+#: src/features/music/MusicPage.tsx:188
+#: src/features/navigation/NavigationRail.desktop.tsx:110
 msgid "音乐"
 msgstr "Music"
 
@@ -14223,7 +14223,7 @@ msgstr "Knight"
 msgid "验证访问权限"
 msgstr "Verify access"
 
-#: src/features/todo/TodoItemDialog.tsx:246
+#: src/features/todo/TodoItemDialog.tsx:307
 #: src/features/todo/TodoRow.tsx:103
 #: src/features/todo/TodoTool.tsx:228
 msgid "高"
@@ -14269,7 +14269,7 @@ msgstr "Magic cube"
 msgid "魔方已还原，但挑战记录尚未保存，请重试。"
 msgstr "The cube is solved, but the challenge result has not been saved. Please retry."
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:528
+#: src/features/games/magic-cube/MagicCubeGame.tsx:527
 msgid "魔方挑战记录"
 msgstr "Cube challenge history"
 

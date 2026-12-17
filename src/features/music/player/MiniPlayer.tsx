@@ -12,6 +12,7 @@ import {
   SkipForward,
   X,
 } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -21,6 +22,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import {
+  SURFACE_ENTER_TRANSITION,
+  SURFACE_EXIT_TRANSITION,
+} from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useMediaQuery } from "~/lib/use-media-query";
 import { useDockOffsetStore } from "~/store/dock-offset";
@@ -98,9 +103,9 @@ export default function MiniPlayer() {
     };
   }, [hidden, setMiniPlayerHeight]);
 
-  if (hidden || !track) return null;
-  const meta = resolveTrackMeta(track, downloads.data);
-  const title = meta.title;
+  const visible = !hidden && !!track;
+  const meta = track ? resolveTrackMeta(track, downloads.data) : null;
+  const title = meta?.title ?? "";
   const intent = currentPlaybackIntent(state.status);
   // 与 MusicPage 右侧停靠队列的 `lg`（64rem）断点保持完全一致，避免 768–1023px 间按钮无响应。
   const canToggleDockedQueue = wide && path === "/music";
@@ -134,217 +139,240 @@ export default function MiniPlayer() {
     dismissMiniPlayer();
   }
 
-  const trackMeta = (
-    <>
-      <span className="group/art relative size-9 shrink-0">
-        <MusicArtwork
-          url={track.artworkUrl}
-          customKey={meta.key}
-          hasCustomArtwork={meta.hasCustomArtwork}
-          customRevision={meta.artworkRevision}
-          className="rounded-md"
-        />
-        {!state.error ? (
-          <span
-            aria-hidden
-            className="bg-background/80 absolute inset-0 flex items-center justify-center rounded-md opacity-0 transition-opacity group-hover/link:opacity-100 motion-reduce:transition-none"
-          >
-            <ChevronUp className="size-4" />
-          </span>
-        ) : null}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex min-w-0 items-center gap-1.5">
-          {state.status === "playing" ? (
-            <span className="text-primary shrink-0">
-              <PlayingIndicator />
+  const trackMeta =
+    track && meta ? (
+      <>
+        <span className="group/art relative size-9 shrink-0">
+          <MusicArtwork
+            url={track.artworkUrl}
+            customKey={meta.key}
+            hasCustomArtwork={meta.hasCustomArtwork}
+            customRevision={meta.artworkRevision}
+            className="rounded-md"
+          />
+          {!state.error ? (
+            <span
+              aria-hidden
+              className="bg-background/80 absolute inset-0 flex items-center justify-center rounded-md opacity-0 transition-opacity group-hover/link:opacity-100 motion-reduce:transition-none"
+            >
+              <ChevronUp className="size-4" />
             </span>
           ) : null}
-          <span className="truncate text-sm font-medium">{title}</span>
         </span>
-        <span
-          className={cn(
-            "truncate text-xs",
-            state.error ? "text-destructive" : "text-muted-foreground",
-          )}
-        >
-          {state.error ? <Trans>播放遇到问题，点此重试</Trans> : meta.creator}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex min-w-0 items-center gap-1.5">
+            {state.status === "playing" ? (
+              <span className="text-primary shrink-0">
+                <PlayingIndicator />
+              </span>
+            ) : null}
+            <span className="truncate text-sm font-medium">{title}</span>
+          </span>
+          <span
+            className={cn(
+              "truncate text-xs",
+              state.error ? "text-destructive" : "text-muted-foreground",
+            )}
+          >
+            {state.error ? <Trans>播放遇到问题，点此重试</Trans> : meta.creator}
+          </span>
         </span>
-      </span>
-    </>
-  );
+      </>
+    ) : null;
 
   return (
-    <section
-      ref={containerRef}
-      aria-label={t({ message: "迷你播放器", comment: "全局底部音乐控制栏" })}
-      className="ui-density-adaptive animate-in fade-in slide-in-from-bottom-2 border-border/80 bg-surface/95 shrink-0 border-t pb-[var(--safe-bottom,0px)] backdrop-blur-xs duration-200 in-data-[bottom-navigation=visible]:pb-0 motion-reduce:animate-none md:pb-0"
-    >
-      <div
-        role="progressbar"
-        aria-label={t({ message: "播放进度" })}
-        aria-valuemin={0}
-        aria-valuemax={playbackProgress.duration || 1}
-        aria-valuenow={playbackProgress.position}
-        className="bg-muted h-0.5"
-      >
-        <div
-          className="bg-primary h-full transition-[width] duration-200 ease-linear motion-reduce:transition-none"
-          style={{ width: `${progressPercent}%` }}
-        />
-      </div>
-
-      <div className="flex items-center justify-between gap-2 px-3 py-1.5 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-3 md:px-4">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {state.error ? (
-            <button
-              type="button"
-              disabled={actions.busy}
-              onClick={() =>
-                void actions.run(() => controlMusic({ type: "play" }))
-              }
-              aria-label={t({
-                message: `重试播放：${title}`,
-                comment: "迷你播放器出错时直接重试播放",
-              })}
-              className="group/link focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md text-left outline-none focus-visible:ring-2"
-            >
-              {trackMeta}
-            </button>
-          ) : (
-            <Link
-              to="/music/player"
-              className="group/link focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2"
-            >
-              {trackMeta}
-            </Link>
-          )}
-        </div>
-
-        {/* 移动端空间有限：仅保留播放/暂停与下一首；点击左侧直达完整播放器查看队列。 */}
-        {!desktop ? (
-          <div className="flex shrink-0 items-center gap-0.5">
-            <Button
-              type="button"
-              variant="soft"
-              size="icon-sm"
-              className="rounded-full"
-              disabled={!state.currentId || actions.busy}
-              aria-label={t(playbackLabels[intent])}
-              onClick={() =>
-                void actions.run(() =>
-                  controlMusic({
-                    type: intent === "pause" ? "pause" : "play",
-                  }),
-                )
-              }
-            >
-              {state.status === "loading" ? (
-                <Spinner />
-              ) : intent === "pause" ? (
-                <Pause aria-hidden />
-              ) : intent === "retry" || intent === "replay" ? (
-                <RotateCcw aria-hidden />
-              ) : (
-                <Play aria-hidden className="translate-x-px" />
-              )}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              disabled={!state.currentId || actions.busy}
-              aria-label={t({ message: "下一首", comment: "播放下一首歌曲" })}
-              onClick={() =>
-                void actions.run(() => controlMusic({ type: "next" }))
-              }
-            >
-              <SkipForward aria-hidden />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              disabled={actions.busy}
-              aria-label={closeLabel}
-              onClick={closePlayer}
-            >
-              <X aria-hidden />
-            </Button>
+    <AnimatePresence>
+      {visible && track ? (
+        <m.section
+          key="mini-player"
+          ref={containerRef}
+          aria-label={t({
+            message: "迷你播放器",
+            comment: "全局底部音乐控制栏",
+          })}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{
+            opacity: 1,
+            y: 0,
+            transition: SURFACE_ENTER_TRANSITION,
+          }}
+          exit={{
+            opacity: 0,
+            y: 12,
+            transition: SURFACE_EXIT_TRANSITION,
+          }}
+          className="ui-density-adaptive border-border/80 bg-surface/95 shrink-0 border-t pb-[var(--safe-bottom,0px)] backdrop-blur-xs in-data-[bottom-navigation=visible]:pb-0 md:pb-0"
+        >
+          <div
+            role="progressbar"
+            aria-label={t({ message: "播放进度" })}
+            aria-valuemin={0}
+            aria-valuemax={playbackProgress.duration || 1}
+            aria-valuenow={playbackProgress.position}
+            className="bg-muted h-0.5"
+          >
+            <div
+              className="bg-primary h-full transition-[width] duration-200 ease-linear motion-reduce:transition-none"
+              style={{ width: `${progressPercent}%` }}
+            />
           </div>
-        ) : (
-          <>
-            <div className="flex shrink-0 items-center justify-center gap-2">
-              <PlayerControls compact />
-              <span className="text-muted-foreground hidden font-mono text-[11px] tabular-nums lg:inline">
-                {timestamp(playbackProgress.position)} /{" "}
-                {timestamp(playbackProgress.duration)}
-              </span>
+
+          <div className="flex items-center justify-between gap-2 px-3 py-1.5 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-3 md:px-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              {state.error ? (
+                <button
+                  type="button"
+                  disabled={actions.busy}
+                  onClick={() =>
+                    void actions.run(() => controlMusic({ type: "play" }))
+                  }
+                  aria-label={t({
+                    message: `重试播放：${title}`,
+                    comment: "迷你播放器出错时直接重试播放",
+                  })}
+                  className="group/link focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md text-left outline-none focus-visible:ring-2"
+                >
+                  {trackMeta}
+                </button>
+              ) : (
+                <Link
+                  to="/music/player"
+                  className="group/link focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2"
+                >
+                  {trackMeta}
+                </Link>
+              )}
             </div>
 
-            <div className="flex shrink-0 items-center justify-end gap-0.5">
-              <span className="hidden lg:contents">
-                <FavoriteButton track={track} size="icon-sm" />
-                <SleepTimerButton size="icon-sm" />
-              </span>
-              <VolumeControl presentation="popover" size="icon-sm" />
-              {canToggleDockedQueue ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      variant={queueDocked ? "soft" : "ghost"}
-                      size="icon-sm"
-                      aria-pressed={queueDocked}
-                      aria-label={t({
-                        message: "播放队列",
-                        comment: "打开播放队列",
-                      })}
-                      onClick={toggleQueueDocked}
-                    >
-                      <ListMusic aria-hidden />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <Trans>播放队列</Trans>
-                  </TooltipContent>
-                </Tooltip>
-              ) : (
-                <QueueSheet size="icon-sm" />
-              )}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={minimizeLabel}
-                    onClick={() => setMinimized(true)}
-                  >
-                    <Minimize2 aria-hidden />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{minimizeLabel}</TooltipContent>
-              </Tooltip>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    disabled={actions.busy}
-                    aria-label={closeLabel}
-                    onClick={closePlayer}
-                  >
-                    <X aria-hidden />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{closeLabel}</TooltipContent>
-              </Tooltip>
-            </div>
-          </>
-        )}
-      </div>
-    </section>
+            {/* 移动端空间有限：仅保留播放/暂停与下一首；点击左侧直达完整播放器查看队列。 */}
+            {!desktop ? (
+              <div className="flex shrink-0 items-center gap-0.5">
+                <Button
+                  type="button"
+                  variant="soft"
+                  size="icon-sm"
+                  className="rounded-full"
+                  disabled={!state.currentId || actions.busy}
+                  aria-label={t(playbackLabels[intent])}
+                  onClick={() =>
+                    void actions.run(() =>
+                      controlMusic({
+                        type: intent === "pause" ? "pause" : "play",
+                      }),
+                    )
+                  }
+                >
+                  {state.status === "loading" ? (
+                    <Spinner />
+                  ) : intent === "pause" ? (
+                    <Pause aria-hidden />
+                  ) : intent === "retry" || intent === "replay" ? (
+                    <RotateCcw aria-hidden />
+                  ) : (
+                    <Play aria-hidden className="translate-x-px" />
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={!state.currentId || actions.busy}
+                  aria-label={t({
+                    message: "下一首",
+                    comment: "播放下一首歌曲",
+                  })}
+                  onClick={() =>
+                    void actions.run(() => controlMusic({ type: "next" }))
+                  }
+                >
+                  <SkipForward aria-hidden />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled={actions.busy}
+                  aria-label={closeLabel}
+                  onClick={closePlayer}
+                >
+                  <X aria-hidden />
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="flex shrink-0 items-center justify-center gap-2">
+                  <PlayerControls compact />
+                  <span className="text-muted-foreground hidden font-mono text-[11px] tabular-nums lg:inline">
+                    {timestamp(playbackProgress.position)} /{" "}
+                    {timestamp(playbackProgress.duration)}
+                  </span>
+                </div>
+
+                <div className="flex shrink-0 items-center justify-end gap-0.5">
+                  <span className="hidden lg:contents">
+                    <FavoriteButton track={track} size="icon-sm" />
+                    <SleepTimerButton size="icon-sm" />
+                  </span>
+                  <VolumeControl presentation="popover" size="icon-sm" />
+                  {canToggleDockedQueue ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          type="button"
+                          variant={queueDocked ? "soft" : "ghost"}
+                          size="icon-sm"
+                          aria-pressed={queueDocked}
+                          aria-label={t({
+                            message: "播放队列",
+                            comment: "打开播放队列",
+                          })}
+                          onClick={toggleQueueDocked}
+                        >
+                          <ListMusic aria-hidden />
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <Trans>播放队列</Trans>
+                      </TooltipContent>
+                    </Tooltip>
+                  ) : (
+                    <QueueSheet size="icon-sm" />
+                  )}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={minimizeLabel}
+                        onClick={() => setMinimized(true)}
+                      >
+                        <Minimize2 aria-hidden />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>{minimizeLabel}</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        disabled={actions.busy}
+                        aria-label={closeLabel}
+                        onClick={closePlayer}
+                      >
+                        <X aria-hidden />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>{closeLabel}</TooltipContent>
+                  </Tooltip>
+                </div>
+              </>
+            )}
+          </div>
+        </m.section>
+      ) : null}
+    </AnimatePresence>
   );
 }

@@ -16,6 +16,7 @@ import {
   RefreshCw,
   Shuffle,
 } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 
 import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
@@ -28,6 +29,10 @@ import {
   TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { StateView } from "~/components/workbench";
+import {
+  SURFACE_ENTER_TRANSITION,
+  SURFACE_EXIT_TRANSITION,
+} from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { useMusicDownloads } from "./downloads/download-store";
@@ -535,11 +540,29 @@ export default function MusicPage() {
         </section>
 
         {/* 桌面宽屏可停靠播放队列分栏 */}
-        {queueDocked ? (
-          <aside className="border-border/80 bg-canvas/45 hidden min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l lg:flex xl:w-92">
-            <QueuePanel onCloseDock={() => setQueueDocked(false)} />
-          </aside>
-        ) : null}
+        <AnimatePresence initial={false}>
+          {queueDocked ? (
+            <m.aside
+              key="music-docked-queue"
+              initial={{ width: 0, opacity: 0 }}
+              animate={{
+                width: "auto",
+                opacity: 1,
+                transition: SURFACE_ENTER_TRANSITION,
+              }}
+              exit={{
+                width: 0,
+                opacity: 0,
+                transition: SURFACE_EXIT_TRANSITION,
+              }}
+              className="border-border/80 bg-canvas/45 hidden min-h-0 shrink-0 flex-col overflow-hidden border-l lg:flex"
+            >
+              <div className="flex min-h-0 w-80 flex-1 flex-col xl:w-92">
+                <QueuePanel onCloseDock={() => setQueueDocked(false)} />
+              </div>
+            </m.aside>
+          ) : null}
+        </AnimatePresence>
       </div>
     </main>
   );

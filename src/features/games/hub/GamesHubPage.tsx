@@ -159,7 +159,7 @@ export default function GamesHubPage() {
                       </span>
                       <ChevronRight
                         aria-hidden
-                        className="text-muted-foreground/60 group-hover:text-muted-foreground size-4 shrink-0"
+                        className="text-muted-foreground/60 group-hover:text-muted-foreground size-4 shrink-0 transition-[transform,color] duration-150 ease-(--ease-ui-out) motion-reduce:transform-none motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
                       />
                     </Link>
                   );
@@ -284,7 +284,7 @@ function GameEntryGrid({
               </span>
               <ChevronRight
                 aria-hidden
-                className="text-muted-foreground/50 group-hover:text-muted-foreground mt-0.5 size-4 shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 pointer-coarse:opacity-100"
+                className="text-muted-foreground/50 group-hover:text-muted-foreground mt-0.5 size-4 shrink-0 transition-[opacity,transform,color] duration-150 ease-(--ease-ui-out) motion-reduce:transform-none motion-reduce:transition-none md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100 pointer-coarse:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
               />
             </div>
 

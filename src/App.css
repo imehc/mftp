@@ -200,6 +200,13 @@
   --ui-icon-size: 1rem;
   --ui-icon-size-sm: 0.875rem;
   --ui-icon-size-xs: 0.75rem;
+  /* 全站统一动效节奏与曲线：冷静克制，仅服务空间因果与状态确认。 */
+  --ease-ui-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ui-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-ui-switch: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --duration-ui-fast: 140ms;
+  --duration-ui-base: 200ms;
+  --duration-ui-panel: 260ms;
   /* 拉丁与中文分开成 token：主题与西文预设只改拉丁部分，中文字体由设置单独覆盖。 */
   --font-latin-token: "Geist Variable", Geist;
   --font-cjk-token:
@@ -427,7 +434,9 @@
   [data-slot="toggle-group-item"][data-variant="segmented"]::before {
     height: 2rem;
   }
-  [data-slot="toggle-group-item"][data-variant="segmented"][data-state="on"]::before {
+  [data-slot="toggle-group-item"][data-variant="segmented"]:not(
+      [data-has-indicator="true"]
+    )[data-state="on"]::before {
     background: var(--background);
     box-shadow: var(--shadow-sm);
   }
@@ -507,7 +516,7 @@
     pointer-events: none;
   }
   [data-slot="tabs-list"][data-density="adaptive"]
-    > [data-state="active"]::before {
+    > [data-state="active"]:not([data-has-indicator="true"])::before {
     background: var(--background);
     box-shadow: var(--shadow-sm);
   }

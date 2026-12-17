@@ -178,9 +178,9 @@ export default function TodoRow({
         >
           <span
             className={cn(
-              "block truncate text-sm font-medium",
+              "block truncate text-sm font-medium transition-[color,opacity] duration-150 motion-reduce:transition-none",
               (item.completed || item.abandoned) &&
-                "text-muted-foreground line-through",
+                "text-muted-foreground line-through opacity-75",
             )}
           >
             {item.title}
@@ -278,9 +278,9 @@ export default function TodoRow({
             >
               <span
                 className={cn(
-                  "line-clamp-2 block min-w-0 text-sm font-medium wrap-break-word",
+                  "line-clamp-2 block min-w-0 text-sm font-medium wrap-break-word transition-[color,opacity] duration-150 motion-reduce:transition-none",
                   (item.completed || item.abandoned) &&
-                    "text-muted-foreground line-through",
+                    "text-muted-foreground line-through opacity-75",
                 )}
               >
                 {item.title}

@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   Check,
-  ChevronDown,
   ChevronRight,
   Copy,
   LoaderCircle,
@@ -12,6 +11,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { CollapsibleMotion } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
@@ -174,11 +174,10 @@ export default function RsyncCapabilityNotice({
               aria-expanded={commandsOpen}
               onClick={() => setCommandsOpen((open) => !open)}
             >
-              {commandsOpen ? (
-                <ChevronDown data-icon="inline-start" />
-              ) : (
-                <ChevronRight data-icon="inline-start" />
-              )}
+              <ChevronRight
+                data-icon="inline-start"
+                className={`transition-transform duration-150 motion-reduce:transition-none ${commandsOpen ? "rotate-90" : ""}`}
+              />
               <Trans>安装指引</Trans>
             </Button>
           ) : null}
@@ -212,7 +211,7 @@ export default function RsyncCapabilityNotice({
         </div>
       </div>
 
-      {needsCommands && commandsOpen ? (
+      <CollapsibleMotion open={needsCommands && commandsOpen}>
         <div className="border-border/70 bg-background/85 flex min-w-0 flex-col gap-1.5 rounded-lg border px-2.5 py-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-muted-foreground text-[11px]">
@@ -235,7 +234,7 @@ export default function RsyncCapabilityNotice({
             <code>{INSTALL_COMMANDS}</code>
           </pre>
         </div>
-      ) : null}
+      </CollapsibleMotion>
     </div>
   );
 }

@@ -366,6 +366,8 @@ export default function CommandPalette() {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
+        origin="center"
+        focusMode
         className="gap-0 overflow-hidden p-0 md:max-w-lg"
       >
         <DialogTitle className="sr-only">

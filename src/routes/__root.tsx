@@ -4,7 +4,7 @@ import {
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 
 import { ActivityProvider } from "~/features/activity/ActivityProvider";
 import { ActiveCommandPalette } from "~/features/command-palette/ActiveCommandPalette";
@@ -19,7 +19,7 @@ import { useTransfersStore } from "~/store/transfers";
 
 const TransferDock = lazy(() => import("~/features/transfers/TransferDock"));
 
-/** 仅在存在传输记录时按需加载传输坞与动画依赖，避免首屏预加载 GSAP。 */
+/** 仅在存在过传输记录后按需加载传输坞与动画依赖，避免首屏预加载 GSAP；一旦加载后保持挂载以完整播放退场动画。 */
 function ActiveTransferDock({
   hidden,
   onOpenActivity,
@@ -28,10 +28,14 @@ function ActiveTransferDock({
   onOpenActivity: () => void;
 }) {
   const hasTransfers = useTransfersStore((state) => state.transfers.length > 0);
-  if (hidden || !hasTransfers) return null;
+  const [activated, setActivated] = useState(hasTransfers);
+  if (hasTransfers && !activated) {
+    setActivated(true);
+  }
+  if (!activated) return null;
   return (
     <Suspense fallback={null}>
-      <TransferDock onOpenActivity={onOpenActivity} />
+      <TransferDock hidden={hidden} onOpenActivity={onOpenActivity} />
     </Suspense>
   );
 }

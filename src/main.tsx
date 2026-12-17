@@ -8,6 +8,7 @@ import ReactDOM from "react-dom/client";
 import { AppRuntime } from "~/app/AppRuntime";
 import QueryProvider from "~/app/QueryProvider";
 import { AppErrorBoundary } from "~/components/AppErrorBoundary";
+import { MotionProvider } from "~/components/motion";
 import { Toaster } from "~/components/ui/sonner";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import ResetBoundary from "~/features/about/ResetBoundary";
@@ -49,18 +50,20 @@ function mountApp() {
         scriptProps={{ type: "application/x-next-themes" }}
       >
         <AppI18nProvider>
-          <TooltipProvider>
-            <AppErrorBoundary>
-              <ResetBoundary>
-                <QueryProvider>
-                  <AppRuntime />
-                  <RouterProvider router={router} />
-                  <UpdaterDialog />
-                </QueryProvider>
-              </ResetBoundary>
-            </AppErrorBoundary>
-          </TooltipProvider>
-          <AppToaster />
+          <MotionProvider>
+            <TooltipProvider>
+              <AppErrorBoundary>
+                <ResetBoundary>
+                  <QueryProvider>
+                    <AppRuntime />
+                    <RouterProvider router={router} />
+                    <UpdaterDialog />
+                  </QueryProvider>
+                </ResetBoundary>
+              </AppErrorBoundary>
+            </TooltipProvider>
+            <AppToaster />
+          </MotionProvider>
         </AppI18nProvider>
       </ThemeProvider>
     </React.StrictMode>,

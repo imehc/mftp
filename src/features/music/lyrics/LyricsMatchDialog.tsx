@@ -68,18 +68,28 @@ export default function LyricsMatchDialog({
   isCustomRenamed: boolean;
   currentLyrics: MusicLyrics | null;
 }) {
-  if (!open) return null;
   return (
-    <LyricsMatchDialogContent
-      key={trackKey}
-      track={track}
-      trackKey={trackKey}
-      displayTitle={displayTitle}
-      displayCreator={displayCreator}
-      isCustomRenamed={isCustomRenamed}
-      currentLyrics={currentLyrics}
-      onOpenChange={onOpenChange}
-    />
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogLayoutContent
+        placement="responsive-page"
+        className="md:h-[min(36rem,82dvh)] md:max-w-xl"
+        showCloseButton={false}
+        aria-describedby={undefined}
+      >
+        {open ? (
+          <LyricsMatchDialogContent
+            key={trackKey}
+            track={track}
+            trackKey={trackKey}
+            displayTitle={displayTitle}
+            displayCreator={displayCreator}
+            isCustomRenamed={isCustomRenamed}
+            currentLyrics={currentLyrics}
+            onOpenChange={onOpenChange}
+          />
+        ) : null}
+      </DialogLayoutContent>
+    </Dialog>
   );
 }
 
@@ -254,299 +264,282 @@ function LyricsMatchDialogContent({
 
   return (
     <>
-      <Dialog open onOpenChange={onOpenChange}>
-        <DialogLayoutContent
-          placement="responsive-page"
-          className="md:h-[min(36rem,82dvh)] md:max-w-xl"
-          showCloseButton={false}
-          aria-describedby={undefined}
+      <DialogLayoutHeader showCloseButton>
+        <DialogTitle>
+          <Trans>匹配歌词</Trans>
+        </DialogTitle>
+      </DialogLayoutHeader>
+      <DialogLayoutBody className="flex min-h-0 flex-col gap-3 overflow-hidden">
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setTab(value as "online" | "manual")}
+          className="shrink-0"
         >
-          <DialogLayoutHeader showCloseButton>
-            <DialogTitle>
-              <Trans>匹配歌词</Trans>
-            </DialogTitle>
-          </DialogLayoutHeader>
-          <DialogLayoutBody className="flex min-h-0 flex-col gap-3 overflow-hidden">
-            <Tabs
-              value={tab}
-              onValueChange={(value) => setTab(value as "online" | "manual")}
-              className="shrink-0"
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="online">
+              <Trans>在线搜索</Trans>
+            </TabsTrigger>
+            <TabsTrigger value="manual">
+              <Trans>本地 / 粘贴</Trans>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        {tab === "online" ? (
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
+            {/* 固定单行紧凑搜索栏，将主体高度充分留给结果列表 */}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void runSearch();
+              }}
+              className="flex shrink-0 flex-col gap-1.5"
             >
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="online">
-                  <Trans>在线搜索</Trans>
-                </TabsTrigger>
-                <TabsTrigger value="manual">
-                  <Trans>本地 / 粘贴</Trans>
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-
-            {tab === "online" ? (
-              <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
-                {/* 固定单行紧凑搜索栏，将主体高度充分留给结果列表 */}
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void runSearch();
-                  }}
-                  className="flex shrink-0 flex-col gap-1.5"
-                >
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <div className="flex min-w-0 flex-1 gap-2">
-                      <label htmlFor="lyrics-search-title" className="sr-only">
-                        <Trans>歌曲名称</Trans>
-                      </label>
-                      <Input
-                        id="lyrics-search-title"
-                        value={titleInput}
-                        disabled={searching || saving}
-                        placeholder={t`歌曲名称`}
-                        className="min-w-0 flex-[1.3]"
-                        onChange={(event) => {
-                          setTitleInput(event.target.value);
-                          if (titleError) setTitleError(null);
-                        }}
-                        aria-invalid={Boolean(titleError)}
-                        aria-describedby={
-                          titleError ? "lyrics-search-title-error" : undefined
-                        }
-                      />
-                      <label htmlFor="lyrics-search-artist" className="sr-only">
-                        <Trans>歌手</Trans>
-                      </label>
-                      <Input
-                        id="lyrics-search-artist"
-                        value={artistInput}
-                        disabled={searching || saving}
-                        placeholder={t`歌手（可选）`}
-                        className="min-w-0 flex-1"
-                        onChange={(event) => setArtistInput(event.target.value)}
-                      />
-                    </div>
-                    <Button
-                      type="submit"
-                      variant="soft"
-                      disabled={searching || saving}
-                      className="shrink-0"
-                    >
-                      <Search data-icon="inline-start" aria-hidden />
-                      {searching ? <Trans>搜索中…</Trans> : <Trans>搜索</Trans>}
-                    </Button>
-                  </div>
-                  {titleError ? (
-                    <FieldError id="lyrics-search-title-error">
-                      {titleError}
-                    </FieldError>
-                  ) : null}
-                </form>
-
-                {/* 仅结果区域独立滚动，表单、标签和底栏始终固定 */}
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                  {searchError ? (
-                    <InlineErrorBanner
-                      action={
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="xs"
-                          disabled={searching}
-                          onClick={() => void runSearch()}
-                        >
-                          <Trans>重试</Trans>
-                        </Button>
-                      }
-                    >
-                      {describeError(searchError, t)}
-                    </InlineErrorBanner>
-                  ) : searching ? (
-                    <StateView
-                      kind="loading"
-                      className="flex-1"
-                      title={<Trans>正在搜索歌词…</Trans>}
-                    />
-                  ) : candidates.length > 0 ? (
-                    <SurfacePanel
-                      variant="inset"
-                      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-1"
-                    >
-                      <HairlineList>
-                        {candidates.map((candidate) => {
-                          const snippet = previewLyricsLines(
-                            candidate.syncedLyrics,
-                            candidate.plainLyrics,
-                          );
-                          return (
-                            <div
-                              key={candidate.id}
-                              className="flex min-w-0 items-center gap-3 px-1.5 py-2"
-                            >
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span className="truncate text-sm font-medium">
-                                    {candidate.title}
-                                  </span>
-                                  <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.5 text-[11px]">
-                                    {candidate.syncedLyrics ? (
-                                      <Trans>逐行同步</Trans>
-                                    ) : (
-                                      <Trans>纯文本</Trans>
-                                    )}
-                                  </span>
-                                </div>
-                                <p className="text-muted-foreground mt-0.5 truncate text-xs tabular-nums">
-                                  {candidate.artist}
-                                  {candidate.album
-                                    ? ` · ${candidate.album}`
-                                    : ""}
-                                  {candidate.durationSeconds
-                                    ? ` · ${timestamp(candidate.durationSeconds)}`
-                                    : ""}
-                                </p>
-                                {snippet ? (
-                                  <p className="text-muted-foreground/80 mt-0.5 truncate text-xs">
-                                    {snippet}
-                                  </p>
-                                ) : null}
-                              </div>
-                              <Button
-                                type="button"
-                                variant="soft"
-                                size="xs"
-                                disabled={saving}
-                                onClick={() => void bindCandidate(candidate)}
-                              >
-                                <Trans>选用</Trans>
-                              </Button>
-                            </div>
-                          );
-                        })}
-                      </HairlineList>
-                    </SurfacePanel>
-                  ) : searched ? (
-                    <StateView
-                      kind="empty"
-                      className="flex-1"
-                      icon={<FileText className="size-4" />}
-                      title={<Trans>未找到匹配的歌词</Trans>}
-                      description={
-                        <Trans>
-                          可调整歌名或歌手重搜，或切换到本地粘贴导入。
-                        </Trans>
-                      }
-                    />
-                  ) : (
-                    <StateView
-                      kind="empty"
-                      className="flex-1"
-                      icon={<Search className="size-4" />}
-                      title={<Trans>搜索歌词</Trans>}
-                      description={
-                        <Trans>
-                          输入歌名与歌手后点击搜索，从候选结果中选用即可。
-                        </Trans>
-                      }
-                    />
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
-                <div className="flex shrink-0 items-center justify-between gap-2">
-                  <span className="app-description">
-                    <Trans>支持标准 .lrc 时间轴歌词或纯文本歌词。</Trans>
-                  </span>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".lrc,.txt,text/plain"
-                    className="sr-only"
-                    onChange={(event) => void handleLrcFile(event)}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={saving}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <Upload data-icon="inline-start" aria-hidden />
-                    <Trans>导入文件</Trans>
-                  </Button>
-                </div>
-                <Field
-                  data-invalid={Boolean(manualError) || undefined}
-                  className="flex min-h-0 flex-1 flex-col"
-                >
-                  <FieldLabel htmlFor="lyrics-manual-text" className="sr-only">
-                    <Trans>歌词内容</Trans>
-                  </FieldLabel>
-                  <Textarea
-                    id="lyrics-manual-text"
-                    value={manualText}
-                    disabled={saving}
-                    placeholder={t`[00:12.00] 粘贴或导入歌词内容…`}
-                    className="min-h-40 flex-1 resize-none font-mono text-base md:text-xs"
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 gap-2">
+                  <label htmlFor="lyrics-search-title" className="sr-only">
+                    <Trans>歌曲名称</Trans>
+                  </label>
+                  <Input
+                    id="lyrics-search-title"
+                    value={titleInput}
+                    disabled={searching || saving}
+                    placeholder={t`歌曲名称`}
+                    className="min-w-0 flex-[1.3]"
                     onChange={(event) => {
-                      setManualText(event.target.value);
-                      if (manualError) setManualError(null);
+                      setTitleInput(event.target.value);
+                      if (titleError) setTitleError(null);
                     }}
-                    aria-invalid={Boolean(manualError)}
+                    aria-invalid={Boolean(titleError)}
                     aria-describedby={
-                      manualError ? "lyrics-manual-error" : undefined
+                      titleError ? "lyrics-search-title-error" : undefined
                     }
                   />
-                  {manualError ? (
-                    <FieldError id="lyrics-manual-error">
-                      {manualError}
-                    </FieldError>
-                  ) : null}
-                </Field>
+                  <label htmlFor="lyrics-search-artist" className="sr-only">
+                    <Trans>歌手</Trans>
+                  </label>
+                  <Input
+                    id="lyrics-search-artist"
+                    value={artistInput}
+                    disabled={searching || saving}
+                    placeholder={t`歌手（可选）`}
+                    className="min-w-0 flex-1"
+                    onChange={(event) => setArtistInput(event.target.value)}
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  variant="soft"
+                  disabled={searching || saving}
+                  className="shrink-0"
+                >
+                  <Search data-icon="inline-start" aria-hidden />
+                  {searching ? <Trans>搜索中…</Trans> : <Trans>搜索</Trans>}
+                </Button>
               </div>
-            )}
+              {titleError ? (
+                <FieldError id="lyrics-search-title-error">
+                  {titleError}
+                </FieldError>
+              ) : null}
+            </form>
 
-            {saveError ? (
-              <div className="shrink-0">
-                <InlineErrorBanner>
-                  {describeError(saveError, t)}
+            {/* 仅结果区域独立滚动，表单、标签和底栏始终固定 */}
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              {searchError ? (
+                <InlineErrorBanner
+                  action={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      disabled={searching}
+                      onClick={() => void runSearch()}
+                    >
+                      <Trans>重试</Trans>
+                    </Button>
+                  }
+                >
+                  {describeError(searchError, t)}
                 </InlineErrorBanner>
-              </div>
-            ) : null}
-          </DialogLayoutBody>
-          <DialogLayoutFooter className="items-center">
-            {hasBoundLyrics ? (
+              ) : searching ? (
+                <StateView
+                  kind="loading"
+                  className="flex-1"
+                  title={<Trans>正在搜索歌词…</Trans>}
+                />
+              ) : candidates.length > 0 ? (
+                <SurfacePanel
+                  variant="inset"
+                  className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-1"
+                >
+                  <HairlineList>
+                    {candidates.map((candidate) => {
+                      const snippet = previewLyricsLines(
+                        candidate.syncedLyrics,
+                        candidate.plainLyrics,
+                      );
+                      return (
+                        <div
+                          key={candidate.id}
+                          className="flex min-w-0 items-center gap-3 px-1.5 py-2"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="truncate text-sm font-medium">
+                                {candidate.title}
+                              </span>
+                              <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.5 text-[11px]">
+                                {candidate.syncedLyrics ? (
+                                  <Trans>逐行同步</Trans>
+                                ) : (
+                                  <Trans>纯文本</Trans>
+                                )}
+                              </span>
+                            </div>
+                            <p className="text-muted-foreground mt-0.5 truncate text-xs tabular-nums">
+                              {candidate.artist}
+                              {candidate.album ? ` · ${candidate.album}` : ""}
+                              {candidate.durationSeconds
+                                ? ` · ${timestamp(candidate.durationSeconds)}`
+                                : ""}
+                            </p>
+                            {snippet ? (
+                              <p className="text-muted-foreground/80 mt-0.5 truncate text-xs">
+                                {snippet}
+                              </p>
+                            ) : null}
+                          </div>
+                          <Button
+                            type="button"
+                            variant="soft"
+                            size="xs"
+                            disabled={saving}
+                            onClick={() => void bindCandidate(candidate)}
+                          >
+                            <Trans>选用</Trans>
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </HairlineList>
+                </SurfacePanel>
+              ) : searched ? (
+                <StateView
+                  kind="empty"
+                  className="flex-1"
+                  icon={<FileText className="size-4" />}
+                  title={<Trans>未找到匹配的歌词</Trans>}
+                  description={
+                    <Trans>可调整歌名或歌手重搜，或切换到本地粘贴导入。</Trans>
+                  }
+                />
+              ) : (
+                <StateView
+                  kind="empty"
+                  className="flex-1"
+                  icon={<Search className="size-4" />}
+                  title={<Trans>搜索歌词</Trans>}
+                  description={
+                    <Trans>
+                      输入歌名与歌手后点击搜索，从候选结果中选用即可。
+                    </Trans>
+                  }
+                />
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden">
+            <div className="flex shrink-0 items-center justify-between gap-2">
+              <span className="app-description">
+                <Trans>支持标准 .lrc 时间轴歌词或纯文本歌词。</Trans>
+              </span>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".lrc,.txt,text/plain"
+                className="sr-only"
+                onChange={(event) => void handleLrcFile(event)}
+              />
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
+                size="sm"
                 disabled={saving}
-                className="text-muted-foreground hover:text-destructive md:mr-auto"
-                onClick={() => setConfirmClear(true)}
+                onClick={() => fileInputRef.current?.click()}
               >
-                <Trash2 data-icon="inline-start" aria-hidden />
-                <Trans>清除歌词</Trans>
+                <Upload data-icon="inline-start" aria-hidden />
+                <Trans>导入文件</Trans>
               </Button>
-            ) : null}
-            <Button
-              type="button"
-              variant="outline"
-              disabled={saving}
-              onClick={() => onOpenChange(false)}
+            </div>
+            <Field
+              data-invalid={Boolean(manualError) || undefined}
+              className="flex min-h-0 flex-1 flex-col"
             >
-              <Trans>关闭</Trans>
-            </Button>
-            {tab === "manual" ? (
-              <Button
-                type="button"
-                variant="soft"
+              <FieldLabel htmlFor="lyrics-manual-text" className="sr-only">
+                <Trans>歌词内容</Trans>
+              </FieldLabel>
+              <Textarea
+                id="lyrics-manual-text"
+                value={manualText}
                 disabled={saving}
-                onClick={() => void saveManual()}
-              >
-                {saving ? <Trans>保存中…</Trans> : <Trans>保存歌词</Trans>}
-              </Button>
-            ) : null}
-          </DialogLayoutFooter>
-        </DialogLayoutContent>
-      </Dialog>
+                placeholder={t`[00:12.00] 粘贴或导入歌词内容…`}
+                className="min-h-40 flex-1 resize-none font-mono text-base md:text-xs"
+                onChange={(event) => {
+                  setManualText(event.target.value);
+                  if (manualError) setManualError(null);
+                }}
+                aria-invalid={Boolean(manualError)}
+                aria-describedby={
+                  manualError ? "lyrics-manual-error" : undefined
+                }
+              />
+              {manualError ? (
+                <FieldError id="lyrics-manual-error">{manualError}</FieldError>
+              ) : null}
+            </Field>
+          </div>
+        )}
+
+        {saveError ? (
+          <div className="shrink-0">
+            <InlineErrorBanner>{describeError(saveError, t)}</InlineErrorBanner>
+          </div>
+        ) : null}
+      </DialogLayoutBody>
+      <DialogLayoutFooter className="items-center">
+        {hasBoundLyrics ? (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={saving}
+            className="text-muted-foreground hover:text-destructive md:mr-auto"
+            onClick={() => setConfirmClear(true)}
+          >
+            <Trash2 data-icon="inline-start" aria-hidden />
+            <Trans>清除歌词</Trans>
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          variant="outline"
+          disabled={saving}
+          onClick={() => onOpenChange(false)}
+        >
+          <Trans>关闭</Trans>
+        </Button>
+        {tab === "manual" ? (
+          <Button
+            type="button"
+            variant="soft"
+            disabled={saving}
+            onClick={() => void saveManual()}
+          >
+            {saving ? <Trans>保存中…</Trans> : <Trans>保存歌词</Trans>}
+          </Button>
+        ) : null}
+      </DialogLayoutFooter>
 
       <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>
         <AlertDialogContent>

@@ -53,7 +53,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 - 布局切换以 `md`（48rem）与 `useDesktopLayout` 为准，平台能力通过 `src/lib/platform.ts` 判断。不要：用窗口宽度推断操作系统。
 - 窄屏与粗指针下触控热区不低于 `max(44px, 2.75rem)`，由 `Button` 默认 `density="auto"` 与 `ui-density-adaptive` 自动承接；仅 `tests/checks/ui-guardrails.test.mjs` 显式放行的非标准容器允许 `density="default"`。不要：内联 `minHeight`/`minWidth` 或往默认自带作用域的弹窗/弹层重复叠加 `ui-density-adaptive`。
 - 悬停显现操作同步提供 `group-focus-within` 与 `pointer-coarse` 兜底；纯触控设备（`(hover: none)`）由 `Tooltip` 自动静默；桌面窄浮窗（如 360px 划词窗）须重置 `--ui-icon-size*` 避免误命中移动端放大规则。
-- 动效服务于状态与空间变化（150–250ms），所有旋转、脉冲和过渡动画必须处理 `prefers-reduced-motion`（`motion-safe:` / `motion-reduce:`，JS 侧用 `prefersReducedMotion()`）。折叠箭头统一“收起朝右、展开朝下”并配对 `aria-expanded`；虚拟列表响应 `useVirtualizerFontSize`。
+- 动效服务于状态与空间变化（150–250ms），统一遵循 `src/App.css` 曲线 Token 与 `src/lib/motion.ts` / `src/components/motion/` 原语：正面弹窗默认经触发源追踪（`src/lib/trigger-origin.ts`）克制自然地从点击按钮方向展开/收回，高频键盘入口（如 `⌘K` 命令面板）保持居中极速；移动端底部弹层走抽屉滑轨；悬停微位移限定 `@media (hover: hover) and (pointer: fine)`；所有旋转、脉冲和过渡动画必须处理 `prefers-reduced-motion`（`motion-safe:` / `motion-reduce:`、`MotionProvider`、`prefersReducedMotion()`）。折叠箭头统一“收起朝右、展开朝下”并配对 `aria-expanded`；虚拟列表响应 `useVirtualizerFontSize`。
 
 ## 交付前自检
 
@@ -67,7 +67,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 
 ## 参考入口
 
-- 工作台原语：`src/components/workbench/`
+- 工作台与动效原语：`src/components/workbench/`、`src/components/motion/`、`src/lib/motion.ts`、`src/lib/trigger-origin.ts`
 - 页面骨架与标题栏：`src/components/AppPageLayout.tsx`、`src/components/ToolPageHeader.tsx`
 - 模块真相源与命令面板：`src/lib/module-metadata.ts`、`src/features/command-palette/CommandPalette.tsx`
 - 壳体与浮层协调：`src/features/navigation/NavigationRail.desktop.tsx`、`src/features/navigation/BottomNavigation.mobile.tsx`、`src/store/dock-offset.ts`

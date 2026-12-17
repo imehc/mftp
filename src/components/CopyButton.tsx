@@ -78,11 +78,32 @@ export function CopyButton({
       aria-label={currentTitle}
       onClick={() => void copy(value)}
     >
-      {copied ? (
-        <Check data-icon="inline-start" />
-      ) : (
-        <Copy data-icon="inline-start" />
-      )}
+      <span
+        data-icon="inline-start"
+        className={cn(
+          "relative inline-flex shrink-0 items-center justify-center",
+          props.size === "xs" || props.size === "icon-xs"
+            ? "size-(--ui-icon-size-xs)"
+            : props.size === "sm"
+              ? "size-(--ui-icon-size-sm)"
+              : "size-(--ui-icon-size)",
+        )}
+      >
+        <Copy
+          aria-hidden
+          className={cn(
+            "absolute transition-[opacity,transform] duration-150 ease-(--ease-ui-out) motion-reduce:transform-none motion-reduce:transition-none",
+            copied ? "scale-75 opacity-0" : "scale-100 opacity-100",
+          )}
+        />
+        <Check
+          aria-hidden
+          className={cn(
+            "absolute transition-[opacity,transform] duration-150 ease-(--ease-ui-out) motion-reduce:transform-none motion-reduce:transition-none",
+            copied ? "scale-100 opacity-100" : "scale-75 opacity-0",
+          )}
+        />
+      </span>
       {showLabel ? currentTitle : null}
     </Button>
   );

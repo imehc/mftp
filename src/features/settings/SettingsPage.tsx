@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
+import { m } from "motion/react";
 import type { ReactNode } from "react";
 
 import AppPageContent from "~/components/AppPageContent";
@@ -31,6 +32,7 @@ import {
 } from "~/features/settings/DesktopSettings";
 import TranslationSettings from "~/features/translation/TranslationSettings";
 import { UpdateSettingsEntry } from "~/features/updater/integration";
+import { INDICATOR_SPRING } from "~/lib/motion";
 import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
@@ -274,7 +276,9 @@ export default function SettingsPage({
                       )}
                     >
                       {active ? (
-                        <span
+                        <m.span
+                          layoutId="settings-nav-active-bar"
+                          transition={INDICATOR_SPRING}
                           aria-hidden
                           className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
                         />
