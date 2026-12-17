@@ -1,5 +1,5 @@
 use super::{
-    artwork::{cached_cover, fetch_and_cache_cover},
+    artwork::{cached_cover, CoverFetcher},
     audio_source::{AudioSource, PcmChunk},
     decoder::{AudioDecoder, SeekOutcome},
     os_controls::OsControls,
@@ -233,6 +233,7 @@ fn run(
     let mut controls = OsControls::attach(listener.clone(), app, hwnd);
     let mut active: Option<Active> = None;
     let mut notified = Instant::now();
+    let mut cover_fetcher: Option<CoverFetcher> = None;
     loop {
         let command = if active.is_some() {
             rx.recv_timeout(Duration::from_millis(20)).ok()
@@ -360,26 +361,27 @@ fn run(
                             );
                         }
                         if cached.is_none() && !value.track.artwork_url.is_empty() {
-                            let url = value.track.artwork_url.clone();
-                            let dir = covers_dir.clone();
-                            let reply_tx = tx.clone();
-                            let current_gen = current.clone();
-                            let cover_diagnostics = diagnostics.clone();
-                            let _ = std::thread::Builder::new()
-                                .name("music-cover".into())
-                                .spawn(move || {
-                                    if current_gen.load(Ordering::Acquire) != generation {
-                                        return;
-                                    }
-                                    if let Some(path) =
-                                        fetch_and_cache_cover(&dir, &url, &cover_diagnostics)
-                                    {
-                                        if current_gen.load(Ordering::Acquire) == generation {
+                            if let Ok(lease) = operations.begin() {
+                                if cover_fetcher.is_none() {
+                                    let reply_tx = tx.clone();
+                                    cover_fetcher = CoverFetcher::start(
+                                        covers_dir.clone(),
+                                        current.clone(),
+                                        diagnostics.clone(),
+                                        move |gen_id, path| {
                                             let _ = reply_tx
-                                                .try_send(Command::ArtworkReady(generation, path));
-                                        }
-                                    }
-                                });
+                                                .try_send(Command::ArtworkReady(gen_id, path));
+                                        },
+                                    );
+                                }
+                                if let Some(fetcher) = &cover_fetcher {
+                                    fetcher.request(
+                                        generation,
+                                        value.track.artwork_url.clone(),
+                                        lease,
+                                    );
+                                }
+                            }
                         }
                         listener(
                             NativeEvent::state(

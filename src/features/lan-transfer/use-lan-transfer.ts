@@ -158,8 +158,8 @@ export function useLanTransfer() {
     action: () => Promise<T>,
     apply: (value: T) => void,
     notice: string,
-  ) {
-    if (writing || !mounted.current) return;
+  ): Promise<boolean> {
+    if (writing || !mounted.current) return false;
     const current = queryScopeGuard(queryClient, "lan");
     writing = true;
     const epoch = ++reads.current.epoch;
@@ -169,13 +169,14 @@ export function useLanTransfer() {
     try {
       const value = await action();
       if (!mounted.current || epoch !== reads.current.epoch || !current())
-        return;
+        return false;
       apply(value);
       toast.success(notice);
+      return true;
     } catch (error) {
       if (mounted.current && epoch === reads.current.epoch)
         toast.error(describeError(error, t));
-      return;
+      return false;
     } finally {
       writing = false;
       if (mounted.current) setBusy(false);

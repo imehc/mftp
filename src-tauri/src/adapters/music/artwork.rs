@@ -58,6 +58,7 @@ fn cover_client() -> Option<&'static reqwest::blocking::Client> {
             headers.insert(USER_AGENT, HeaderValue::from_static(BILIBILI_UA));
             reqwest::blocking::Client::builder()
                 .default_headers(headers)
+                .redirect(reqwest::redirect::Policy::none())
                 .timeout(Duration::from_secs(6))
                 .build()
                 .ok()
@@ -156,16 +157,16 @@ pub(super) fn fetch_and_cache_cover(
             return None;
         }
     };
-    // Decode and re-encode as JPEG via the bundled `image` crate so corrupt
-    // payloads are rejected and WebP covers render cleanly in macOS/Windows SMTC.
-    let img = image::load_from_memory(&bytes).ok()?;
+    // Decode with explicit dimension and allocation limits to reject decompression bombs,
+    // then normalize to JPEG so WebP covers render cleanly in macOS/Windows SMTC.
+    let img = decode_cover_image(&bytes)?;
     let resized = if img.width() > 600 || img.height() > 600 {
         img.thumbnail(600, 600)
     } else {
         img
     };
     fs::create_dir_all(covers_dir).ok()?;
-    let tmp = target.with_extension("jpg.tmp");
+    let tmp = target.with_file_name(format!(".cover-{}.jpg.tmp", uuid::Uuid::new_v4()));
     let mut file = fs::File::create(&tmp).ok()?;
     if resized
         .to_rgb8()
@@ -182,6 +183,21 @@ pub(super) fn fetch_and_cache_cover(
     }
     prune_old_covers(covers_dir);
     Some(target)
+}
+
+const MAX_COVER_EDGE: u32 = 8_192;
+const MAX_COVER_DECODE_ALLOC: u64 = 64 * 1024 * 1024;
+
+fn decode_cover_image(bytes: &[u8]) -> Option<image::DynamicImage> {
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?;
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(MAX_COVER_EDGE);
+    limits.max_image_height = Some(MAX_COVER_EDGE);
+    limits.max_alloc = Some(MAX_COVER_DECODE_ALLOC);
+    reader.limits(limits);
+    reader.decode().ok()
 }
 
 fn prune_old_covers(covers_dir: &Path) {
@@ -224,5 +240,85 @@ pub(super) fn format_souvlaki_cover_url(path: &Path) -> Option<String> {
     #[cfg(not(target_os = "windows"))]
     {
         Url::from_file_path(path).ok().map(String::from)
+    }
+}
+
+type CoverJob = (u32, String, crate::core::operations::OperationLease);
+
+/// Single-slot background cover fetcher: rapid track skipping replaces pending
+/// work instead of spawning unbounded threads, and Drop joins the worker cleanly.
+pub(super) struct CoverFetcher {
+    slot: std::sync::Arc<(parking_lot::Mutex<Option<CoverJob>>, parking_lot::Condvar)>,
+    stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    worker: Option<std::thread::JoinHandle<()>>,
+}
+
+impl CoverFetcher {
+    pub(super) fn start(
+        covers_dir: PathBuf,
+        current_gen: std::sync::Arc<std::sync::atomic::AtomicU32>,
+        diagnostics: std::sync::Arc<Diagnostics>,
+        on_ready: impl Fn(u32, PathBuf) + Send + 'static,
+    ) -> Option<Self> {
+        let slot = std::sync::Arc::new((
+            parking_lot::Mutex::new(None::<CoverJob>),
+            parking_lot::Condvar::new(),
+        ));
+        let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let worker_slot = slot.clone();
+        let worker_stop = stop.clone();
+        let handle = std::thread::Builder::new()
+            .name("music-cover".into())
+            .spawn(move || loop {
+                let job = {
+                    let mut guard = worker_slot.0.lock();
+                    while guard.is_none() && !worker_stop.load(std::sync::atomic::Ordering::Acquire)
+                    {
+                        worker_slot.1.wait(&mut guard);
+                    }
+                    if worker_stop.load(std::sync::atomic::Ordering::Acquire) {
+                        return;
+                    }
+                    guard.take()
+                };
+                let Some((gen_id, url, _lease)) = job else {
+                    continue;
+                };
+                if current_gen.load(std::sync::atomic::Ordering::Acquire) != gen_id {
+                    continue;
+                }
+                if let Some(path) = fetch_and_cache_cover(&covers_dir, &url, &diagnostics) {
+                    if current_gen.load(std::sync::atomic::Ordering::Acquire) == gen_id {
+                        on_ready(gen_id, path);
+                    }
+                }
+            })
+            .ok()?;
+        Some(Self {
+            slot,
+            stop,
+            worker: Some(handle),
+        })
+    }
+
+    pub(super) fn request(
+        &self,
+        generation: u32,
+        artwork_url: String,
+        lease: crate::core::operations::OperationLease,
+    ) {
+        *self.slot.0.lock() = Some((generation, artwork_url, lease));
+        self.slot.1.notify_one();
+    }
+}
+
+impl Drop for CoverFetcher {
+    fn drop(&mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::Release);
+        *self.slot.0.lock() = None;
+        self.slot.1.notify_all();
+        if let Some(handle) = self.worker.take() {
+            let _ = handle.join();
+        }
     }
 }

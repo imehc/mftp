@@ -94,10 +94,19 @@ export default function TransferDock({
     }
 
     // 上报"坞顶边到视口底的距离 + 间距"：自动包含坞自身的 bottom、迷你播放器与安全区，
-    // 全局 toast 据此把自己叠在坞正上方，右边缘与坞对齐。
+    // Android 软键盘可见时同时对齐 `--native-viewport-height`，避免 toast 偏移错位。
     const report = () => {
       const rect = element.getBoundingClientRect();
-      setOffset(Math.round(window.innerHeight - rect.top + 12));
+      const nativeHeight = Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+          "--native-viewport-height",
+        ),
+      );
+      const viewportHeight =
+        Number.isFinite(nativeHeight) && nativeHeight > 0
+          ? Math.min(window.innerHeight, nativeHeight)
+          : window.innerHeight;
+      setOffset(Math.round(viewportHeight - rect.top + 12));
     };
 
     report();

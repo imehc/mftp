@@ -281,7 +281,13 @@ function TodoWorkspace() {
                 disabled={saving}
                 onChange={(event) => setQuickTitle(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                  if (
+                    event.nativeEvent.isComposing ||
+                    event.key === "Process"
+                  ) {
+                    return;
+                  }
+                  if (event.key === "Enter") {
                     event.preventDefault();
                     void submitQuickCapture();
                   }

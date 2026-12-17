@@ -51,9 +51,9 @@ interface LanTransferSettingsDialogProps {
   running: boolean;
   busy: boolean;
   chooseDownloadDir: () => Promise<string | null>;
-  addTrustedDevice: (input: LanTrustedDeviceInput) => Promise<void>;
+  addTrustedDevice: (input: LanTrustedDeviceInput) => Promise<boolean>;
   deleteTrustedDevice: (id: string) => void;
-  saveSettings: (values: LanTransferSettings) => Promise<void>;
+  saveSettings: (values: LanTransferSettings) => Promise<boolean>;
 }
 
 /**

@@ -82,7 +82,7 @@ export default function MobileTerminalKeyBar({
   ];
 
   const keyClass =
-    "border-border/80 bg-surface text-foreground active:bg-accent focus-visible:ring-ring inline-flex h-8 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-md border px-2 font-mono text-xs font-medium transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none";
+    "border-border/80 bg-surface text-foreground active:bg-accent focus-visible:ring-ring inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border px-2.5 font-mono text-xs font-medium transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none";
 
   return (
     <div

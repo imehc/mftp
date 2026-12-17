@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { ArrowUpDown, KeyRound, Plus, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import {
@@ -21,6 +21,7 @@ import {
   SplitWorkbench,
   StateView,
 } from "~/components/workbench";
+import { useNativeBackGuard } from "~/features/navigation/native-back-guard";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { VaultEntry, VaultEntryInput } from "~/types";
@@ -63,6 +64,31 @@ export default function VaultTool() {
     }
     action();
   }
+
+  // 移动端详情/编辑子视图阻止系统原生手势直接离页，先回到列表并尊重未保存提示。
+  const mobileSubView = !desktop && mobileDetail;
+  useNativeBackGuard(mobileSubView);
+  const handleMobileBack = useEffectEvent(() => {
+    guardLeaveEdit(() => {
+      setEditorDirty(false);
+      setInspectorMode("view");
+      setMobileDetail(false);
+    });
+  });
+
+  useEffect(() => {
+    if (!mobileSubView) return;
+
+    const listener = (event: KeyboardEvent) => {
+      if (event.key !== "BrowserBack" || event.defaultPrevented) return;
+      event.preventDefault();
+      handleMobileBack();
+    };
+
+    document.addEventListener("keydown", listener, { capture: true });
+    return () =>
+      document.removeEventListener("keydown", listener, { capture: true });
+  }, [mobileSubView]);
 
   function clearFilters() {
     c.setSearch("");
@@ -269,10 +295,13 @@ export default function VaultTool() {
             categories={c.categories}
             busy={c.busy}
             showBack={!desktop}
-            onBack={() => {
-              setInspectorMode("view");
-              setMobileDetail(false);
-            }}
+            onBack={() =>
+              guardLeaveEdit(() => {
+                setEditorDirty(false);
+                setInspectorMode("view");
+                setMobileDetail(false);
+              })
+            }
             onStartCreate={startCreate}
             onStartEdit={startEdit}
             onDirtyChange={setEditorDirty}

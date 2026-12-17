@@ -59,6 +59,7 @@ export function useSftpNavigation(session: Session) {
   const loadInEffect = useEffectEvent(load);
   useEffect(() => {
     let cancelled = false;
+    const current = ++generation.current;
     (async () => {
       setLoadError(null);
       setLoading(true);
@@ -68,9 +69,10 @@ export function useSftpNavigation(session: Session) {
           .getState()
           .hosts.find((item) => item.id === session.hostId);
         const start = await ipc.sftpStartDir(sessionId, host?.defaultPath);
-        if (!cancelled) await loadInEffect(start);
+        if (!cancelled && generation.current === current)
+          await loadInEffect(start);
       } catch (e) {
-        if (!cancelled) {
+        if (!cancelled && generation.current === current) {
           setLoadError(toIpcError(e).payload);
           setLoading(false);
           setLoadingAction(null);

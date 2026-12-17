@@ -103,3 +103,24 @@ fn shares_json_escapes_control_characters() {
     assert_eq!(parsed[0]["id"], "s\t1");
     assert_eq!(parsed[0]["name"], "line1\nline2\"quoted\\end");
 }
+
+#[cfg(unix)]
+#[test]
+fn browse_json_skips_broken_symlinks_instead_of_failing_directory() {
+    let root = std::env::temp_dir().join(format!("mftp-lan-browse-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("ok.txt"), b"hello").unwrap();
+    std::os::unix::fs::symlink(root.join("does-not-exist"), root.join("broken")).unwrap();
+    let shares = vec![LanSharedDir {
+        id: "s1".into(),
+        name: "share".into(),
+        path: root.to_string_lossy().into(),
+        created_at: 0,
+    }];
+    let raw = browse_json("GET /api/browse?share=s1&path= HTTP/1.1", &shares).unwrap();
+    let parsed: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    let entries = parsed["entries"].as_array().unwrap();
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["name"], "ok.txt");
+    let _ = std::fs::remove_dir_all(&root);
+}

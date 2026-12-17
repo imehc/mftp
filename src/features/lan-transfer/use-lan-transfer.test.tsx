@@ -135,7 +135,7 @@ it("同一事件循环的启动和停止共用写锁，不重放操作", async (
       finish = done;
     }),
   );
-  let pending: Promise<void> | undefined;
+  let pending: Promise<boolean> | undefined;
   await act(async () => {
     pending = controller.start();
     void controller.start();
@@ -167,7 +167,7 @@ it("重置后迟到的停止结果不重建已清除的任务缓存", async () =
       finish = done;
     }),
   );
-  let pending: Promise<void> | undefined;
+  let pending: Promise<boolean> | undefined;
   await act(async () => {
     pending = controller.stop();
   });
@@ -188,7 +188,7 @@ it("写入期间离开后重开页面，旧请求退出会恢复新页面读取"
       finish = done;
     }),
   );
-  let pending: Promise<void> | undefined;
+  let pending: Promise<boolean> | undefined;
   await act(async () => {
     pending = controller.stop();
   });

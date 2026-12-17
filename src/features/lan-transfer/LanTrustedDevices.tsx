@@ -43,7 +43,7 @@ export default function LanTrustedDevices({
   open: boolean;
   settings: LanTransferSettings;
   trustedDevices: LanTrustedDevice[];
-  addTrustedDevice: (input: LanTrustedDeviceInput) => Promise<void>;
+  addTrustedDevice: (input: LanTrustedDeviceInput) => Promise<boolean>;
   deleteTrustedDevice: (id: string) => void;
 }) {
   const { t } = useLingui();
@@ -59,8 +59,10 @@ export default function LanTrustedDevices({
       onSubmit: createLanTrustedDeviceSchema(t),
     },
     onSubmit: async ({ value }) => {
-      await addTrustedDevice(lanTrustedDeviceFormValuesToInput(value));
-      trustedForm.reset(emptyTrustedDeviceFormValues);
+      const ok = await addTrustedDevice(
+        lanTrustedDeviceFormValuesToInput(value),
+      );
+      if (ok) trustedForm.reset(emptyTrustedDeviceFormValues);
     },
   });
 

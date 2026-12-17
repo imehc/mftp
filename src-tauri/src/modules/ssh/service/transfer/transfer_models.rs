@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use walkdir::WalkDir;
 
-pub(super) fn sftp_entries(read_dir: Vec<(PathBuf, FileStat)>) -> Vec<SftpEntry> {
+pub(super) fn sftp_entries(base_path: &str, read_dir: Vec<(PathBuf, FileStat)>) -> Vec<SftpEntry> {
     let mut entries = Vec::new();
     for (p, stat) in read_dir {
         let name = p
@@ -20,9 +20,12 @@ pub(super) fn sftp_entries(read_dir: Vec<(PathBuf, FileStat)>) -> Vec<SftpEntry>
         if name.is_empty() {
             continue;
         }
+        // `ssh2::Sftp::readdir` joins `base` and `name` with OS `Path::join`,
+        // producing `\` separators on Windows. Always build POSIX remote paths.
+        let path = join_remote(base_path, &name);
         entries.push(SftpEntry {
             name,
-            path: p.to_string_lossy().to_string(),
+            path,
             is_dir: stat.is_dir(),
             is_symlink: stat.file_type().is_symlink(),
             size: stat.size.unwrap_or(0),

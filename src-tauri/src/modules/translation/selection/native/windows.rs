@@ -104,7 +104,14 @@ fn marker(app: &AppHandle) -> AppResult<std::path::PathBuf> {
 }
 
 fn refresh_tray(app: &AppHandle, paused: bool) -> AppResult<()> {
-    let [open, pause, resume, quit] = LABELS.lock().clone().ok_or_else(invalid)?;
+    let [open, pause, resume, quit] = LABELS.lock().clone().unwrap_or_else(|| {
+        [
+            "Open MFTP".into(),
+            "Pause Selection Translation".into(),
+            "Resume Selection Translation".into(),
+            "Quit MFTP".into(),
+        ]
+    });
     let open = MenuItem::with_id(app, "selection.open", open, true, None::<&str>)?;
     let toggle = MenuItem::with_id(
         app,
@@ -214,7 +221,10 @@ pub(crate) fn stop() {
     let _change = CHANGES.blocking_lock();
     ENABLED.store(false, Ordering::Release);
     if let Some(app) = APP.get() {
-        let _ = app.run_on_main_thread(move || dismiss_immediately(app));
+        let _ = app.run_on_main_thread(move || {
+            dismiss_immediately(app);
+            let _ = app.remove_tray_by_id(TRAY);
+        });
     }
     stop_worker();
 }

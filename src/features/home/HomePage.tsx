@@ -90,6 +90,15 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.isComposing || event.key === "Process") return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          'input, textarea, select, [contenteditable="true"], .xterm',
+        )
+      ) {
+        return;
+      }
       if ((event.metaKey || event.ctrlKey) && event.key === ".") {
         event.preventDefault();
         handleGamesShortcut();

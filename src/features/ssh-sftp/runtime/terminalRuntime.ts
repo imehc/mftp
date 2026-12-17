@@ -143,7 +143,11 @@ function handleResize(entry: TerminalEntry, sessionId: string): void {
   if (!entry.mountedAt || entry.disposed) return;
   try {
     entry.fit.fit();
-    void ipc.sshResize(sessionId, entry.term.cols, entry.term.rows);
+    void ipc
+      .sshResize(sessionId, entry.term.cols, entry.term.rows)
+      .catch(() => {
+        /* shell 尚未打开或已关闭时的竞态 resize 属于预期，不抛出未捕获拒绝 */
+      });
   } catch {
     /* 容器尚不可测量 */
   }
@@ -285,7 +289,11 @@ function createEntry(sessionId: string): TerminalEntry | null {
           for (const listener of entry.onCtrlConsumed) listener();
         }
       }
-      void ipc.sshWrite(sessionId, bytesToBase64(enc.encode(payload)));
+      void ipc
+        .sshWrite(sessionId, bytesToBase64(enc.encode(payload)))
+        .catch(() => {
+          /* shell 尚未就绪或已断开时的按键输入静默丢弃，避免未捕获拒绝 */
+        });
     }),
     ctrlModifier: false,
     onCtrlConsumed: new Set(),
@@ -342,7 +350,9 @@ export function acquireTerminal(
 export function sendTerminalInput(sessionId: string, data: string): void {
   const entry = entries.get(sessionId);
   if (!entry || entry.disposed) return;
-  void ipc.sshWrite(sessionId, bytesToBase64(enc.encode(data)));
+  void ipc.sshWrite(sessionId, bytesToBase64(enc.encode(data))).catch(() => {
+    /* shell 尚未就绪或已断开 */
+  });
 }
 
 /** 切换移动端的粘滞 Ctrl 修饰状态，下一次在软键盘键入字母时自动转换为控制字节。 */

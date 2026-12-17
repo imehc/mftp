@@ -117,6 +117,16 @@ export default function CommandPalette() {
   const listRef = useRef<HTMLDivElement>(null);
   const keyboardNavigatingRef = useRef(false);
 
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      // 无论点击按钮还是快捷键打开，都重置上次搜索词与焦点项。
+      setQuery("");
+      setActiveIndex(0);
+    }
+  }
+
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen) {
       setQuery("");
@@ -127,8 +137,11 @@ export default function CommandPalette() {
 
   useEffect(() => {
     if (!open) return;
-    // 打开面板时按需预加载主机列表，不阻塞面板弹出。
-    void useHostsStore.getState().ensureLoaded();
+    // 打开面板时按需预加载主机列表，不阻塞面板弹出；失败状态由 store 承载。
+    void useHostsStore
+      .getState()
+      .ensureLoaded()
+      .catch(() => {});
     requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
 
@@ -368,6 +381,15 @@ export default function CommandPalette() {
           />
           <input
             ref={inputRef}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls="command-palette-listbox"
+            aria-activedescendant={
+              filtered[clampedIndex]
+                ? `command-palette-option-${clampedIndex}`
+                : undefined
+            }
+            aria-label={t`搜索命令`}
             value={query}
             data-slot="input"
             onChange={(event) => {
@@ -401,6 +423,7 @@ export default function CommandPalette() {
           </kbd>
         </div>
         <div
+          id="command-palette-listbox"
           ref={listRef}
           role="listbox"
           aria-label={t`命令结果`}
@@ -428,6 +451,7 @@ export default function CommandPalette() {
             filtered.map((item, index) => (
               <button
                 key={item.id}
+                id={`command-palette-option-${index}`}
                 type="button"
                 role="option"
                 aria-selected={index === clampedIndex}

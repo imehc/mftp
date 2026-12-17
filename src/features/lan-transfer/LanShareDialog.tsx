@@ -33,7 +33,7 @@ interface LanShareDialogProps {
   open: boolean;
   busy: boolean;
   onOpenChange: (open: boolean) => void;
-  onAdd: (input: LanSharedDirInput) => Promise<void>;
+  onAdd: (input: LanSharedDirInput) => Promise<boolean>;
 }
 
 const emptyShareFormValues: LanSharedDirFormValues = {

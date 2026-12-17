@@ -63,6 +63,7 @@ function StatusChip({
             ? t`检测失败`
             : null;
   if (!summary) return null;
+  const protocol = status.protocol;
   return (
     <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-xs">
       <span className="text-foreground font-medium">{label}</span>
@@ -70,10 +71,12 @@ function StatusChip({
       {status.version ? (
         <span className="text-muted-foreground font-mono text-[11px]">
           {status.version}
-          {status.protocol ? ` · protocol ${status.protocol}` : ""}
+          {protocol ? ` · ${t`协议 ${protocol}`}` : ""}
         </span>
       ) : null}
-      {status.status === "failed" && status.message ? (
+      {status.status === "failed" &&
+      status.message &&
+      status.message !== "no diagnostic" ? (
         <span className="text-muted-foreground font-mono text-[11px] break-all">
           {status.message}
         </span>

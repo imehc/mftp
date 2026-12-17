@@ -62,7 +62,7 @@ impl Manager {
             }
             Err(e) => return Err(e.into()),
         };
-        Ok(sftp_entries(read_dir))
+        Ok(sftp_entries(path, read_dir))
     }
 
     pub fn sftp_info(&self, session_id: &str, path: &str) -> AppResult<SftpFileInfo> {

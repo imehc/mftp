@@ -14,9 +14,14 @@ pub(super) fn browse_json(first_line: &str, shares: &[LanSharedDir]) -> AppResul
     let path = resolve_request_path(first_line, shares)?;
     let mut entries = Vec::new();
     for entry in std::fs::read_dir(path)? {
-        let entry = entry?;
+        let Ok(entry) = entry else {
+            continue;
+        };
         let name = entry.file_name().to_string_lossy().to_string();
-        let meta = entry.metadata()?;
+        // Skip broken symlinks or unreadable entries rather than aborting the whole listing.
+        let Ok(meta) = std::fs::metadata(entry.path()) else {
+            continue;
+        };
         entries.push(serde_json::json!({
             "name": name,
             "isDir": meta.is_dir(),

@@ -225,6 +225,7 @@ export default function NavigationRailDesktop({
           to="/"
           search={{ category: "tools" }}
           aria-current={isHubActive ? "page" : undefined}
+          aria-label={navCollapsed ? t`概览` : undefined}
           title={navCollapsed ? t`概览` : undefined}
           className={cn(
             "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
@@ -265,7 +266,7 @@ export default function NavigationRailDesktop({
                   type="button"
                   onClick={() => toggleDomainCollapsed(domain)}
                   aria-expanded={!domainCollapsed}
-                  className="text-muted-foreground/80 hover:text-sidebar-foreground flex h-6 w-full cursor-pointer items-center justify-between rounded-md px-2 text-[11px] font-medium transition-colors"
+                  className="text-muted-foreground/80 hover:text-sidebar-foreground focus-visible:ring-sidebar-ring flex h-6 w-full cursor-pointer items-center justify-between rounded-md px-2 text-[11px] font-medium transition-colors outline-none focus-visible:ring-2"
                 >
                   <span className="truncate">{domainLabels[domain]}</span>
                   <ChevronRight
@@ -288,6 +289,7 @@ export default function NavigationRailDesktop({
                         search={entry.search}
                         preload="intent"
                         aria-current={current ? "page" : undefined}
+                        aria-label={navCollapsed ? entry.tooltip : undefined}
                         title={navCollapsed ? entry.tooltip : undefined}
                         className={cn(
                           "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
@@ -342,6 +344,7 @@ export default function NavigationRailDesktop({
         <Link
           to="/settings"
           aria-current={isSettingsActive ? "page" : undefined}
+          aria-label={navCollapsed ? t`设置` : undefined}
           title={navCollapsed ? t`设置` : undefined}
           className={cn(
             "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
