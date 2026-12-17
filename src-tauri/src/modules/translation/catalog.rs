@@ -113,12 +113,23 @@ impl Profile {
     }
 
     pub fn parameters(self, legacy_stq: bool) -> mftp_translation_engine::Parameters {
+        let max_threads = if cfg!(mobile) { 4 } else { 8 };
+        let threads = std::thread::available_parallelism()
+            .map_or(2, |count| count.get().clamp(1, max_threads)) as u32;
+        // Enable full Metal offload on Apple Silicon macOS for non-STQ models;
+        // native bridge automatically falls back to CPU if Metal init fails.
+        let gpu_layers = if !legacy_stq && cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+            -1
+        } else {
+            0
+        };
         match self {
             Self::HyMt2 => mftp_translation_engine::Parameters {
                 context: 2048,
                 output: 512,
-                threads: std::thread::available_parallelism()
-                    .map_or(2, |count| count.get().clamp(1, 4)) as u32,
+                threads,
+                threads_batch: threads,
+                gpu_layers,
                 seed: 42,
                 top_k: 20,
                 top_p: 0.6,

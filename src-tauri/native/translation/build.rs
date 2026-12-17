@@ -51,6 +51,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         source.join(".mftp-version").display()
     );
     let target = std::env::var("TARGET")?;
+    let enable_metal = target == "aarch64-apple-darwin";
     println!("cargo:rerun-if-env-changed=CMAKE");
     println!("cargo:rerun-if-env-changed=ANDROID_NDK_HOME");
     println!("cargo:rerun-if-env-changed=NDK_HOME");
@@ -59,6 +60,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "MFTP_LLAMA_SOURCE",
         cmake_source_path(source.canonicalize()?),
     );
+    if enable_metal {
+        // Embed the Metal shader source into the static archive so no external
+        // metallib bundle file is needed at runtime.
+        build
+            .define("GGML_METAL", "ON")
+            .define("GGML_METAL_EMBED_LIBRARY", "ON")
+            .define("GGML_METAL_NDEBUG", "ON");
+    } else {
+        build
+            .define("GGML_METAL", "OFF")
+            .define("GGML_METAL_EMBED_LIBRARY", "OFF");
+    }
     if target == "aarch64-apple-darwin" || target == "aarch64-apple-ios-sim" {
         // Every Apple Silicon Mac (M1+) has dotprod and fp16 vector arithmetic.
         build.define("GGML_CPU_ARM_ARCH", "armv8.2-a+dotprod+fp16");
@@ -124,6 +137,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rustc-link-search=native={}/lib", output.display());
     for library in ["mftp-translation", "llama", "ggml", "ggml-cpu", "ggml-base"] {
         println!("cargo:rustc-link-lib=static={library}");
+    }
+    if enable_metal {
+        println!("cargo:rustc-link-lib=static=ggml-metal");
+        println!("cargo:rustc-link-lib=framework=Foundation");
+        println!("cargo:rustc-link-lib=framework=Metal");
+        println!("cargo:rustc-link-lib=framework=MetalKit");
     }
     if target.contains("android") {
         println!("cargo:rustc-link-lib=static=c++_static");

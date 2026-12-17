@@ -218,6 +218,7 @@ impl TranslationService {
         worker.progress(TranslationPhase::Loading, model.bytes);
         let mut pending = Vec::new();
         let mut sequence = 0;
+        let mut generating = false;
         let mut output_error = None;
         let mut complete_text = String::new();
         let result = mftp_translation_engine::translate(
@@ -226,7 +227,10 @@ impl TranslationService {
             &model.profile.parameters(model.legacy_stq),
             &worker.cancel,
             |chunk| {
-                worker.progress(TranslationPhase::Generating, model.bytes);
+                if !generating {
+                    generating = true;
+                    worker.progress(TranslationPhase::Generating, model.bytes);
+                }
                 pending.extend_from_slice(chunk);
                 let count = match std::str::from_utf8(&pending) {
                     Ok(text) => text.len(),
