@@ -22,6 +22,7 @@ const localizedSources: Record<string, MessageDescriptor> = {
   translation: msg`离线翻译`,
   data: msg`数据`,
   games: msg`游戏`,
+  agent_sessions: msg`Agent 会话`,
   runtime: msg`运行时`,
 };
 
@@ -54,6 +55,7 @@ export function logSourceLabels(localize = translate): Record<string, string> {
     translation: localize(localizedSources.translation),
     data: localize(localizedSources.data),
     games: localize(localizedSources.games),
+    agent_sessions: localize(localizedSources.agent_sessions),
     runtime: localize(localizedSources.runtime),
   };
 }

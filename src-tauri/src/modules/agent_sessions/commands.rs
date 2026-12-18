@@ -160,6 +160,28 @@ pub fn agent_sessions_cancel(state: State<'_, AppServices>, request_id: String) 
 
 #[tauri::command]
 #[specta::specta]
+pub async fn agent_session_mutate(
+    state: State<'_, AppServices>,
+    generation: String,
+    key: String,
+    action: AgentSessionAction,
+) -> AppResult<AgentSessionActionResult> {
+    mac_source!((state, generation, key, action), {
+        let service = state.agent_sessions.clone();
+        let diagnostics = state.diagnostics.clone();
+        let request = service.begin(format!("mutate:{}", uuid::Uuid::new_v4()))?;
+        state
+            .executor
+            .blocking_unlogged(move || {
+                let _request = request;
+                service.mutate(&generation, &key, action, Some(diagnostics.as_ref()))
+            })
+            .await
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn agent_session_image(
     state: State<'_, AppServices>,
     generation: String,

@@ -1,16 +1,29 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
+  Archive,
+  ArchiveRestore,
   ArrowLeft,
   Check,
   Copy,
   Info,
   Lock,
   MessagesSquare,
+  Trash2,
 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
-import type { AgentSessionSummary } from "~/bindings";
+import type { AgentSessionAction, AgentSessionSummary } from "~/bindings";
 import { CopyButton, useCopyFeedback } from "~/components/CopyButton";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import {
   Popover,
@@ -55,6 +68,8 @@ export function SessionDetail({
   onlyChat,
   expanded,
   partialNotified = false,
+  mutating = false,
+  onMutate,
   onOnlyChatChange,
   onClose,
 }: {
@@ -64,13 +79,46 @@ export function SessionDetail({
   onlyChat: boolean;
   expanded: boolean;
   partialNotified?: boolean;
+  mutating?: boolean;
+  onMutate?: (
+    session: AgentSessionSummary,
+    action: AgentSessionAction,
+  ) => Promise<void>;
   onOnlyChatChange: (value: boolean) => void;
   onClose: () => void;
 }) {
   const { t } = useLingui();
   const c = useSessionDetail(session, generation);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const { copied: copiedId, copy: copyId } = useCopyFeedback({
     onError: (error) => toast.error(describeError(error, t)),
+  });
+
+  async function runAction(action: AgentSessionAction) {
+    if (!onMutate || mutating) return;
+    try {
+      await onMutate(session, action);
+      if (action === "delete") setDeleteOpen(false);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    }
+  }
+
+  const canArchive = !!onMutate && !!session.actions?.archive;
+  const canUnarchive = !!onMutate && !!session.actions?.unarchive;
+  const canDelete = !!onMutate && !!session.actions?.delete;
+  const agentLabel = agentName(session.agent);
+  const archiveLabel = t({
+    message: "归档会话",
+    comment: "通过官方 CLI 将当前会话归档",
+  });
+  const unarchiveLabel = t({
+    message: "取消归档",
+    comment: "通过官方 CLI 将已归档会话恢复为活跃状态",
+  });
+  const deleteLabel = t({
+    message: "删除会话",
+    comment: "通过官方 CLI 永久删除当前会话",
   });
 
   const partial = c.result?.complete === false && !partialNotified;
@@ -108,6 +156,43 @@ export function SessionDetail({
           <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
             {session.title || <Trans>无标题会话</Trans>}
           </h2>
+          {canArchive ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={archiveLabel}
+              title={archiveLabel}
+              disabled={mutating}
+              onClick={() => void runAction("archive")}
+            >
+              {mutating ? <Spinner className="size-3.5" /> : <Archive />}
+            </Button>
+          ) : null}
+          {canUnarchive ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={unarchiveLabel}
+              title={unarchiveLabel}
+              disabled={mutating}
+              onClick={() => void runAction("unarchive")}
+            >
+              {mutating ? <Spinner className="size-3.5" /> : <ArchiveRestore />}
+            </Button>
+          ) : null}
+          {canDelete ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="hover:text-destructive"
+              aria-label={deleteLabel}
+              title={deleteLabel}
+              disabled={mutating}
+              onClick={() => setDeleteOpen(true)}
+            >
+              <Trash2 />
+            </Button>
+          ) : null}
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -313,6 +398,51 @@ export function SessionDetail({
           </>
         ))
       )}
+
+      {canDelete ? (
+        <AlertDialog
+          open={deleteOpen}
+          onOpenChange={(open) => {
+            if (!mutating) setDeleteOpen(open);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                <Trans>确认删除</Trans>
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                <Trans>
+                  将通过 {agentLabel} 官方 CLI 永久删除此会话，删除后无法恢复。
+                </Trans>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="bg-muted/50 border-border/70 flex flex-col gap-1 rounded-lg border px-3 py-2 text-xs">
+              <p className="text-foreground truncate font-medium">
+                {session.title || <Trans>无标题会话</Trans>}
+              </p>
+              {session.sessionId ? (
+                <p className="text-muted-foreground truncate font-mono text-[11px]">
+                  {session.sessionId}
+                </p>
+              ) : null}
+            </div>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={mutating}>
+                <Trans>取消</Trans>
+              </AlertDialogCancel>
+              <Button
+                variant="destructive"
+                disabled={mutating}
+                onClick={() => void runAction("delete")}
+              >
+                {mutating ? <Spinner className="size-3.5" /> : null}
+                <Trans>删除</Trans>
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      ) : null}
     </section>
   );
 }

@@ -145,6 +145,9 @@ const actionMessages: Record<string, MessageDescriptor> = {
   "lan:request": msg`访问局域网服务`,
   "lan:authorize": msg`验证访问权限`,
   "lan:authorize_request": msg`申请访问权限`,
+  "agent_sessions:session.archive": msg`归档会话`,
+  "agent_sessions:session.unarchive": msg`取消归档`,
+  "agent_sessions:session.delete": msg`删除会话`,
   "runtime:runtime": msg`运行时日志`,
   "runtime:selection-qa": msg`划词诊断追踪`,
 };
@@ -215,6 +218,8 @@ function objectKind(log: ActivityLog): MessageDescriptor | null {
       return msg`应用更新`;
     case "translation":
       return msg`翻译模型`;
+    case "agent_sessions":
+      return msg`Agent 会话`;
     case "runtime":
       return msg`运行时`;
     case "poetry":

@@ -30,6 +30,7 @@ vi.mock("~/lib/ipc", () => ({
   agentSessionsStorage: vi.fn(),
   agentSessionsQuery: vi.fn(),
   agentSessionsCancel: vi.fn(),
+  agentSessionMutate: vi.fn(),
 }));
 
 vi.mock("~/components/AppPageLayout", () => ({

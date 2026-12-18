@@ -47,6 +47,7 @@ function session(key: string): AgentSessionSummary {
     model: null,
     archived: false,
     contentAvailability: "full",
+    actions: { archive: false, unarchive: false, delete: false },
   };
 }
 

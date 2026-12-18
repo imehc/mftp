@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,
@@ -6,6 +7,7 @@ use std::sync::{
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use super::cache::ScanCache;
+use super::cli::{self, CliCapabilities};
 use super::discovery::{self, issue, Candidate};
 use super::model::*;
 use super::reader::{self, Reader};
@@ -56,6 +58,7 @@ fn parse(
             model: transcript.model,
             archived: resource.archived || transcript.archived,
             content_availability: transcript.content_availability,
+            actions: AgentSessionActions::default(),
         },
     };
 
@@ -136,7 +139,8 @@ struct Build {
 }
 
 impl Build {
-    fn push(&mut self, entry: Entry) {
+    fn push(&mut self, mut entry: Entry, home: &Path, cli: &CliCapabilities) {
+        entry.summary.actions = cli::session_actions(home, &entry.resource, &entry.summary, cli);
         if !entry.complete {
             issue(
                 &mut self.issues,
@@ -186,9 +190,11 @@ impl AgentSessionService {
         &self,
         previous: &Index,
         cancel: &AtomicBool,
+        refresh_cli: bool,
         mut send: impl FnMut(AgentSessionScanProgress),
     ) -> AppResult<AgentSessionsSnapshot> {
         let started = Instant::now();
+        let cli = self.cli_capabilities(refresh_cli);
         let old: HashMap<_, _> = previous
             .entries
             .iter()
@@ -245,19 +251,27 @@ impl AgentSessionService {
                     .filter(|e| e.summary.revision == revision)
                 {
                     cache.retain(&key);
-                    build.push(Entry {
-                        resource,
-                        summary: entry.summary.clone(),
-                        has_records: entry.has_records,
-                        complete: true,
-                    });
+                    build.push(
+                        Entry {
+                            resource,
+                            summary: entry.summary.clone(),
+                            has_records: entry.has_records,
+                            complete: true,
+                        },
+                        &self.home,
+                        &cli,
+                    );
                 } else if let Some((summary, has_records)) = cache.summary(&key, &revision) {
-                    build.push(Entry {
-                        resource,
-                        summary,
-                        has_records,
-                        complete: true,
-                    });
+                    build.push(
+                        Entry {
+                            resource,
+                            summary,
+                            has_records,
+                            complete: true,
+                        },
+                        &self.home,
+                        &cli,
+                    );
                 } else {
                     jobs.push(Job {
                         resource,
@@ -275,7 +289,7 @@ impl AgentSessionService {
                         if entry.complete {
                             cache.save_summary(&entry.summary, entry.has_records);
                         }
-                        build.push(entry);
+                        build.push(entry, &self.home, &cli);
                     }
                     Err(err) if err.code == CustomErrorCode::AgentSessionCancelled.as_str() => {
                         return Err(err)

@@ -29,7 +29,7 @@ msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# 个字符} other {# 个字符}}"
 
 #. placeholder {0}: session.messageCount
-#: src/features/agent-sessions/SessionDetail.tsx:197
+#: src/features/agent-sessions/SessionDetail.tsx:282
 msgid "{0, plural, one {# 条对话} other {# 条对话}}"
 msgstr "{0, plural, one {# 条对话} other {# 条对话}}"
 
@@ -415,7 +415,7 @@ msgstr "{points} 分"
 msgid "{proposer} 提议僵持重摆，由 {decisionSeat} 决定是否接受。接受后由本局原开球者开球。"
 msgstr "{proposer} 提议僵持重摆，由 {decisionSeat} 决定是否接受。接受后由本局原开球者开球。"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:65
+#: src/features/ai-configuration/ProviderDetails.tsx:66
 msgid "{providerName} · 模型与密钥"
 msgstr "{providerName} · 模型与密钥"
 
@@ -532,14 +532,14 @@ msgstr "{title}已清理"
 msgid "{title}已清理，释放 {freed}"
 msgstr "{title}已清理，释放 {freed}"
 
-#: src/features/games/engine/ui/GameSetupLayout.tsx:271
-#: src/features/games/engine/ui/GameSetupLayout.tsx:310
+#: src/features/games/engine/ui/GameSetupLayout.tsx:279
+#: src/features/games/engine/ui/GameSetupLayout.tsx:318
 #: src/features/games/hub/GamesHubPage.tsx:313
 msgid "{totalMatches, plural, other {# 局}}"
 msgstr "{totalMatches, plural, other {# 局}}"
 
-#: src/features/games/engine/ui/GameSetupLayout.tsx:267
-#: src/features/games/engine/ui/GameSetupLayout.tsx:306
+#: src/features/games/engine/ui/GameSetupLayout.tsx:275
+#: src/features/games/engine/ui/GameSetupLayout.tsx:314
 #: src/features/games/hub/GamesHubPage.tsx:309
 msgid "{totalMatches} 局 · 胜率 {winRate}%"
 msgstr "{totalMatches} 局 · 胜率 {winRate}%"
@@ -614,6 +614,9 @@ msgid "9 号球已复位"
 msgstr "9 号球已复位"
 
 #. 本机 AI agent 历史对话工具的名称
+#. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
+#: src/features/activity/logs/log-labels.ts:222
+#: src/features/activity/logs/log-source.ts:25
 #: src/features/agent-sessions/AgentSessionsTool.tsx:36
 #: src/features/home/entries.tsx:81
 #: src/features/navigation/NavigationRail.desktop.tsx:102
@@ -642,7 +645,7 @@ msgid "AI 密钥"
 msgstr "AI 密钥"
 
 #. AI 凭据认证期间应用退到后台或密钥被修改，需回到前台重新操作。
-#: src/lib/errors/messages.ts:214
+#: src/lib/errors/messages.ts:217
 msgid "AI 密钥认证已失效，请返回应用后重试"
 msgstr "AI 密钥认证已失效，请返回应用后重试"
 
@@ -654,21 +657,21 @@ msgstr "AI 已完成响应，但没有返回可用正文"
 msgid "AI 已达到输出或推理预算上限，结果不完整"
 msgstr "AI 已达到输出或推理预算上限，结果不完整"
 
-#: src/lib/errors/messages.ts:225
+#: src/lib/errors/messages.ts:228
 msgid "AI 数据库版本高于当前应用版本，请升级应用"
 msgstr "AI 数据库版本高于当前应用版本，请升级应用"
 
 #. 历史日志的来源名称及筛选选项，包含 AI 服务配置与请求操作
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:171
-#: src/features/activity/logs/log-source.ts:28
+#: src/features/activity/logs/log-labels.ts:174
+#: src/features/activity/logs/log-source.ts:29
 #: src/features/settings/SettingsOverview.tsx:34
 #: src/features/settings/SettingsPage.tsx:85
 #: src/features/settings/SettingsPage.tsx:129
 msgid "AI 服务"
 msgstr "AI 服务"
 
-#: src/lib/errors/messages.ts:203
+#: src/lib/errors/messages.ts:206
 msgid "AI 服务名称须为 1–80 个字符，且不能包含控制字符"
 msgstr "AI 服务名称须为 1–80 个字符，且不能包含控制字符"
 
@@ -677,7 +680,7 @@ msgstr "AI 服务名称须为 1–80 个字符，且不能包含控制字符"
 msgid "AI 服务地址不存在该接口，请检查地址与协议"
 msgstr "AI 服务地址不存在该接口，请检查地址与协议"
 
-#: src/lib/errors/messages.ts:209
+#: src/lib/errors/messages.ts:212
 msgid "AI 服务地址无效"
 msgstr "AI 服务地址无效"
 
@@ -706,7 +709,7 @@ msgstr "AI 服务未能完成本次请求"
 msgid "AI 服务返回 HTTP 错误，请检查服务配置"
 msgstr "AI 服务返回 HTTP 错误，请检查服务配置"
 
-#: src/lib/errors/messages.ts:223
+#: src/lib/errors/messages.ts:226
 msgid "AI 服务返回内容超出大小限制"
 msgstr "AI 服务返回内容超出大小限制"
 
@@ -729,7 +732,7 @@ msgstr "AI 服务长时间未报告生成进展，本次请求已停止"
 msgid "AI 模型"
 msgstr "AI 模型"
 
-#: src/lib/errors/messages.ts:219
+#: src/lib/errors/messages.ts:222
 msgid "AI 流式请求标识无效"
 msgstr "AI 流式请求标识无效"
 
@@ -741,26 +744,26 @@ msgstr "AI 生成"
 msgid "AI 生成及人工修订的诗词译文，不包含 API Key"
 msgstr "AI 生成及人工修订的诗词译文，不包含 API Key"
 
-#: src/lib/errors/messages.ts:230
+#: src/lib/errors/messages.ts:233
 msgid "AI 翻译保存失败"
 msgstr "AI 翻译保存失败"
 
-#: src/lib/errors/messages.ts:218
+#: src/lib/errors/messages.ts:221
 msgid "AI 设置未保存，且密钥回滚失败"
 msgstr "AI 设置未保存，且密钥回滚失败"
 
 #: src/features/settings/backup/sections.tsx:59
 #: src/features/settings/backup/use-backup.ts:157
-#: src/lib/errors/messages.ts:311
+#: src/lib/errors/messages.ts:314
 msgid "AI 译文"
 msgstr "AI 译文"
 
 #. 阻止数据清理或退出排空的在途 AI 任务名称。
-#: src/lib/errors/messages.ts:283
+#: src/lib/errors/messages.ts:286
 msgid "AI 请求"
 msgstr "AI 请求"
 
-#: src/lib/errors/messages.ts:222
+#: src/lib/errors/messages.ts:225
 msgid "AI 请求内容超出大小限制"
 msgstr "AI 请求内容超出大小限制"
 
@@ -776,11 +779,11 @@ msgstr "AI 请求已达到等待上限"
 msgid "AI 请求策略与当前服务不兼容"
 msgstr "AI 请求策略与当前服务不兼容"
 
-#: src/lib/errors/messages.ts:221
+#: src/lib/errors/messages.ts:224
 msgid "AI 请求过多，请等待现有任务结束后重试"
 msgstr "AI 请求过多，请等待现有任务结束后重试"
 
-#: src/lib/errors/messages.ts:224
+#: src/lib/errors/messages.ts:227
 msgid "AI 输出内容超出大小限制"
 msgstr "AI 输出内容超出大小限制"
 
@@ -792,11 +795,11 @@ msgstr "AI 返回内容不符合要求的格式"
 msgid "AI 返回的数据不符合所选协议"
 msgstr "AI 返回的数据不符合所选协议"
 
-#: src/lib/errors/messages.ts:275
+#: src/lib/errors/messages.ts:278
 msgid "AI 返回的译文格式无效"
 msgstr "AI 返回的译文格式无效"
 
-#: src/lib/errors/messages.ts:193
+#: src/lib/errors/messages.ts:196
 msgid "AI 配置已更新，请重新加载后重试"
 msgstr "AI 配置已更新，请重新加载后重试"
 
@@ -805,12 +808,12 @@ msgstr "AI 配置已更新，请重新加载后重试"
 msgid "Anthropic Messages"
 msgstr "Anthropic Messages"
 
-#: src/lib/errors/messages.ts:213
+#: src/lib/errors/messages.ts:216
 msgid "API Key 为空或过长"
 msgstr "API Key 为空或过长"
 
 #. 匿名 B站 API 返回非零状态码
-#: src/lib/errors/messages.ts:347
+#: src/lib/errors/messages.ts:350
 msgid "B站暂时拒绝了请求，内容可能已下架或请求过于频繁，请稍后重试"
 msgstr "B站暂时拒绝了请求，内容可能已下架或请求过于频繁，请稍后重试"
 
@@ -835,7 +838,7 @@ msgstr "English"
 msgid "Git Commit"
 msgstr "Git Commit"
 
-#: src/lib/errors/messages.ts:270
+#: src/lib/errors/messages.ts:273
 msgid "GitHub API 剩余请求次数不足，请稍后重试或改用桌面端下载"
 msgstr "GitHub API 剩余请求次数不足，请稍后重试或改用桌面端下载"
 
@@ -853,7 +856,7 @@ msgid "JWT 格式无效，无法解析"
 msgstr "JWT 格式无效，无法解析"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:212
+#: src/features/activity/logs/log-labels.ts:215
 msgid "MCP 凭据"
 msgstr "MCP 凭据"
 
@@ -862,19 +865,19 @@ msgid "MCP 客户端授权列表"
 msgstr "MCP 客户端授权列表"
 
 #. 应用内部 MCP 模块或工具登记无效；不是用户填写外部模型连接地址失败。
-#: src/lib/errors/messages.ts:60
+#: src/lib/errors/messages.ts:63
 msgid "MCP 工具注册失败，请检查模块配置"
 msgstr "MCP 工具注册失败，请检查模块配置"
 
-#: src/lib/errors/messages.ts:65
+#: src/lib/errors/messages.ts:68
 msgid "MCP 授权已撤销或不可用，请检查连接凭据"
 msgstr "MCP 授权已撤销或不可用，请检查连接凭据"
 
 #. 本地数据维护被 MCP 工具的编辑草稿或在途操作阻止时显示的任务名称。
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:213
+#: src/features/activity/logs/log-labels.ts:216
 #: src/features/mcp/integration.tsx:17
-#: src/lib/errors/messages.ts:296
+#: src/lib/errors/messages.ts:299
 msgid "MCP 服务"
 msgstr "MCP 服务"
 
@@ -889,11 +892,11 @@ msgstr "MCP 服务帮助"
 msgid "MCP 服务异常"
 msgstr "MCP 服务异常"
 
-#: src/lib/errors/messages.ts:68
+#: src/lib/errors/messages.ts:71
 msgid "MCP 服务连接失败，请检查端口和执行日志"
 msgstr "MCP 服务连接失败，请检查端口和执行日志"
 
-#: src/lib/errors/messages.ts:66
+#: src/lib/errors/messages.ts:69
 msgid "MCP 端口、授权名称或模块权限无效"
 msgstr "MCP 端口、授权名称或模块权限无效"
 
@@ -910,7 +913,7 @@ msgstr "PID"
 msgid "PNG · JPG · WebP"
 msgstr "PNG · JPG · WebP"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:107
+#: src/features/media-compress/resize/ImageResizePanel.tsx:108
 msgid "PNG · JPG · WebP，保持原格式输出"
 msgstr "PNG · JPG · WebP，保持原格式输出"
 
@@ -923,11 +926,11 @@ msgstr "PNG 为无损格式，压缩程度影响有限"
 msgid "Responses"
 msgstr "Responses"
 
-#: src/lib/errors/messages.ts:180
+#: src/lib/errors/messages.ts:183
 msgid "rsync 传输桥接失败，请重试"
 msgstr "rsync 传输桥接失败，请重试"
 
-#: src/lib/errors/messages.ts:181
+#: src/lib/errors/messages.ts:184
 msgid "rsync 传输桥接超时，请重试"
 msgstr "rsync 传输桥接超时，请重试"
 
@@ -944,11 +947,11 @@ msgid "rsync 暂不可用"
 msgstr "rsync 暂不可用"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:195
+#: src/features/activity/logs/log-labels.ts:198
 msgid "SFTP 会话"
 msgstr "SFTP 会话"
 
-#: src/lib/errors/messages.ts:166
+#: src/lib/errors/messages.ts:169
 msgid "SFTP 写入长时间没有进展，请重试"
 msgstr "SFTP 写入长时间没有进展，请重试"
 
@@ -965,11 +968,11 @@ msgid "SSH 主机"
 msgstr "SSH 主机"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:189
+#: src/features/activity/logs/log-labels.ts:192
 msgid "SSH 会话"
 msgstr "SSH 会话"
 
-#: src/lib/errors/messages.ts:128
+#: src/lib/errors/messages.ts:131
 msgid "SSH 会话不存在，请重新连接"
 msgstr "SSH 会话不存在，请重新连接"
 
@@ -978,28 +981,28 @@ msgid "SSH 会话已断开"
 msgstr "SSH 会话已断开"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:175
+#: src/features/activity/logs/log-labels.ts:178
 msgid "SSH 密钥"
 msgstr "SSH 密钥"
 
-#: src/lib/errors/messages.ts:138
+#: src/lib/errors/messages.ts:141
 msgid "SSH 已知主机记录无效"
 msgstr "SSH 已知主机记录无效"
 
-#: src/lib/errors/messages.ts:129
+#: src/lib/errors/messages.ts:132
 msgid "SSH 终端尚未打开"
 msgstr "SSH 终端尚未打开"
 
-#: src/lib/errors/messages.ts:130
+#: src/lib/errors/messages.ts:133
 msgid "SSH 终端已关闭"
 msgstr "SSH 终端已关闭"
 
 #: src/features/home/HomePage.tsx:179
-#: src/lib/errors/messages.ts:287
+#: src/lib/errors/messages.ts:290
 msgid "SSH 连接"
 msgstr "SSH 连接"
 
-#: src/lib/errors/messages.ts:317
+#: src/lib/errors/messages.ts:320
 msgid "SSH 连接或传输超时，请检查网络后重试。"
 msgstr "SSH 连接或传输超时，请检查网络后重试。"
 
@@ -1118,11 +1121,11 @@ msgstr "上传文件夹中"
 msgid "上传文件或新建文件夹"
 msgstr "上传文件或新建文件夹"
 
-#: src/lib/errors/messages.ts:101
+#: src/lib/errors/messages.ts:104
 msgid "上传文件的相对路径无效"
 msgstr "上传文件的相对路径无效"
 
-#: src/lib/errors/messages.ts:158
+#: src/lib/errors/messages.ts:161
 msgid "上传校验失败，远端临时文件不存在"
 msgstr "上传校验失败，远端临时文件不存在"
 
@@ -1130,28 +1133,28 @@ msgstr "上传校验失败，远端临时文件不存在"
 msgid "上传的文件夹"
 msgstr "上传的文件夹"
 
-#: src/lib/errors/messages.ts:104
+#: src/lib/errors/messages.ts:107
 msgid "上传目标不是普通文件或文件夹"
 msgstr "上传目标不是普通文件或文件夹"
 
-#: src/lib/errors/messages.ts:100
+#: src/lib/errors/messages.ts:103
 msgid "上传长度、分片范围或冲突处理方式无效"
 msgstr "上传长度、分片范围或冲突处理方式无效"
 
-#: src/lib/errors/messages.ts:269
+#: src/lib/errors/messages.ts:272
 msgid "上游接口返回数据缺少必要字段"
 msgstr "上游接口返回数据缺少必要字段"
 
-#: src/lib/errors/messages.ts:263
+#: src/lib/errors/messages.ts:266
 msgid "上游文件清单中没有匹配的文件"
 msgstr "上游文件清单中没有匹配的文件"
 
 #. 清单路径可能越过下载目录；path 是被拒绝的相对路径。
-#: src/lib/errors/messages.ts:264
+#: src/lib/errors/messages.ts:267
 msgid "上游文件清单包含不安全路径：{path}"
 msgstr "上游文件清单包含不安全路径：{path}"
 
-#: src/lib/errors/messages.ts:262
+#: src/lib/errors/messages.ts:265
 msgid "上游文件清单过大被截断，无法安全同步"
 msgstr "上游文件清单过大被截断，无法安全同步"
 
@@ -1250,7 +1253,7 @@ msgstr "下载中"
 msgid "下载压缩包中"
 msgstr "下载压缩包中"
 
-#: src/lib/errors/messages.ts:241
+#: src/lib/errors/messages.ts:244
 msgid "下载响应的范围、长度或版本不匹配，请重新下载"
 msgstr "下载响应的范围、长度或版本不匹配，请重新下载"
 
@@ -1316,7 +1319,7 @@ msgstr "下载音频"
 msgid "下面 D"
 msgstr "下面 D"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:424
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:447
 msgid "不会保存，仅在测试连接时使用"
 msgstr "不会保存，仅在测试连接时使用"
 
@@ -1336,23 +1339,23 @@ msgid "不指定时间"
 msgstr "不指定时间"
 
 #. SFTP 错误；path 是文件路径，特殊文件指设备、套接字等非普通文件。
-#: src/lib/errors/messages.ts:147
+#: src/lib/errors/messages.ts:150
 msgid "不支持传输特殊文件：{path}"
 msgstr "不支持传输特殊文件：{path}"
 
-#: src/lib/errors/messages.ts:231
+#: src/lib/errors/messages.ts:234
 msgid "不支持此翻译模型，请选择列表中的模型"
 msgstr "不支持此翻译模型，请选择列表中的模型"
 
-#: src/lib/errors/messages.ts:161
+#: src/lib/errors/messages.ts:164
 msgid "不支持的压缩包格式"
 msgstr "不支持的压缩包格式"
 
-#: src/lib/errors/messages.ts:271
+#: src/lib/errors/messages.ts:274
 msgid "不支持的译文包格式"
 msgstr "不支持的译文包格式"
 
-#: src/lib/errors/messages.ts:151
+#: src/lib/errors/messages.ts:154
 msgid "不能删除根目录或受保护的路径"
 msgstr "不能删除根目录或受保护的路径"
 
@@ -1409,7 +1412,7 @@ msgid "个人空间"
 msgstr "个人空间"
 
 #: src/features/todo/TodoFilters.tsx:95
-#: src/features/todo/TodoItemDialog.tsx:349
+#: src/features/todo/TodoItemDialog.tsx:360
 #: src/features/todo/TodoRow.tsx:105
 msgid "中"
 msgstr "中"
@@ -1427,7 +1430,7 @@ msgstr "中优先级"
 msgid "中国象棋"
 msgstr "中国象棋"
 
-#: src/features/activity/logs/log-labels.ts:275
+#: src/features/activity/logs/log-labels.ts:280
 msgid "中国象棋房间"
 msgstr "中国象棋房间"
 
@@ -1465,7 +1468,7 @@ msgstr "中杆"
 msgid "中等"
 msgstr "中等"
 
-#: src/features/vault/VaultInlineEditor.tsx:342
+#: src/features/vault/VaultInlineEditor.tsx:343
 #: src/features/vault/VaultInspector.tsx:223
 msgid "中等强度"
 msgstr "中等强度"
@@ -1487,18 +1490,18 @@ msgstr "主数据库和密钥文件包含正在使用的记录，请在对应模
 #: src/features/activity/logs/log-source.ts:20
 #: src/features/settings/backup/sections.tsx:39
 #: src/features/settings/backup/use-backup.ts:154
-#: src/lib/errors/messages.ts:308
+#: src/lib/errors/messages.ts:311
 msgid "主机"
 msgstr "主机"
 
 #. 活动日志中的单台主机，区别于导航里的主机列表
-#: src/features/activity/logs/log-labels.ts:162
+#: src/features/activity/logs/log-labels.ts:165
 msgctxt "单个对象"
 msgid "主机"
 msgstr "主机"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:176
+#: src/features/activity/logs/log-labels.ts:179
 #: src/features/ssh-sftp/components/Sidebar.tsx:154
 #: src/features/ssh-sftp/SshSftpTool.tsx:454
 msgid "主机列表"
@@ -1576,7 +1579,7 @@ msgstr "五十步规则"
 msgid "五子棋"
 msgstr "五子棋"
 
-#: src/features/activity/logs/log-labels.ts:274
+#: src/features/activity/logs/log-labels.ts:279
 msgid "五子棋房间"
 msgstr "五子棋房间"
 
@@ -1687,7 +1690,7 @@ msgstr "仅限同一局域网内联机"
 msgid "今天"
 msgstr "今天"
 
-#: src/lib/errors/messages.ts:32
+#: src/lib/errors/messages.ts:35
 msgid "仍有数据未清理，暂时无法完成重置"
 msgstr "仍有数据未清理，暂时无法完成重置"
 
@@ -1718,7 +1721,7 @@ msgid "代码块"
 msgstr "代码块"
 
 #: src/features/activity/ActivityCenter.tsx:59
-#: src/features/todo/TodoItemDialog.tsx:243
+#: src/features/todo/TodoItemDialog.tsx:244
 msgid "任务"
 msgstr "任务"
 
@@ -1738,7 +1741,7 @@ msgstr "任务进度同步暂不可用"
 #. 按优先级筛选待办列表
 #: src/features/todo/TodoFilters.tsx:78
 #: src/features/todo/TodoFilters.tsx:189
-#: src/features/todo/TodoItemDialog.tsx:327
+#: src/features/todo/TodoItemDialog.tsx:338
 msgid "优先级"
 msgstr "优先级"
 
@@ -1751,8 +1754,8 @@ msgstr "会删除备份涉及模块中的现有记录，再写入新数据。"
 msgid "会话"
 msgstr "会话"
 
-#: src/features/agent-sessions/SessionDetail.tsx:116
-#: src/features/agent-sessions/SessionDetail.tsx:117
+#: src/features/agent-sessions/SessionDetail.tsx:201
+#: src/features/agent-sessions/SessionDetail.tsx:202
 msgid "会话信息"
 msgstr "会话信息"
 
@@ -1796,12 +1799,12 @@ msgstr "传输"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:194
-#: src/features/activity/logs/log-labels.ts:233
+#: src/features/activity/logs/log-labels.ts:197
+#: src/features/activity/logs/log-labels.ts:238
 msgid "传输任务"
 msgstr "传输任务"
 
-#: src/lib/errors/messages.ts:139
+#: src/lib/errors/messages.ts:142
 msgid "传输任务尚未开始或已结束"
 msgstr "传输任务尚未开始或已结束"
 
@@ -1811,7 +1814,7 @@ msgstr "传输任务尚未开始或已结束"
 msgid "传输原始错误"
 msgstr "传输原始错误"
 
-#: src/lib/errors/messages.ts:145
+#: src/lib/errors/messages.ts:148
 msgid "传输已取消"
 msgstr "传输已取消"
 
@@ -1833,14 +1836,14 @@ msgstr "传输进度"
 msgid "传输进行中，暂不可修改。"
 msgstr "传输进行中，暂不可修改。"
 
-#: src/features/agent-sessions/SessionDetail.tsx:143
+#: src/features/agent-sessions/SessionDetail.tsx:228
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:123
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:91
 msgid "位置"
 msgstr "位置"
 
 #: src/features/todo/TodoFilters.tsx:97
-#: src/features/todo/TodoItemDialog.tsx:352
+#: src/features/todo/TodoItemDialog.tsx:363
 #: src/features/todo/TodoRow.tsx:106
 msgid "低"
 msgstr "低"
@@ -1915,7 +1918,7 @@ msgstr "你输了"
 msgid "使用"
 msgstr "使用"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:377
+#: src/features/ai-configuration/AiEditorDialog.tsx:384
 msgid "使用最新版本继续编辑"
 msgstr "使用最新版本继续编辑"
 
@@ -1952,14 +1955,14 @@ msgstr "供可信的本机客户端调用应用模块。"
 msgid "依次首碰台面最低号球，合法打进 9 号球获胜。"
 msgstr "依次首碰台面最低号球，合法打进 9 号球获胜。"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:394
+#: src/features/ai-configuration/AiEditorDialog.tsx:402
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:467
-#: src/features/music/downloads/TrackMetadataDialog.tsx:565
+#: src/features/music/downloads/TrackMetadataDialog.tsx:570
 #: src/features/poetry/components/PoetryTranslationSection.tsx:376
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:554
-#: src/features/todo/TodoItemDialog.tsx:452
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:579
+#: src/features/todo/TodoItemDialog.tsx:464
 #: src/features/vault/VaultInlineEditor.tsx:182
-#: src/features/vault/VaultInlineEditor.tsx:390
+#: src/features/vault/VaultInlineEditor.tsx:391
 msgid "保存"
 msgstr "保存"
 
@@ -1978,9 +1981,9 @@ msgstr "保存 AI 模型"
 msgid "保存 MCP 配置"
 msgstr "保存 MCP 配置"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:565
+#: src/features/music/downloads/TrackMetadataDialog.tsx:570
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:539
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:554
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:579
 msgid "保存中…"
 msgstr "保存中…"
 
@@ -2070,7 +2073,7 @@ msgid "信任并连接"
 msgstr "信任并连接"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:239
+#: src/features/activity/logs/log-labels.ts:244
 msgid "信任设备"
 msgstr "信任设备"
 
@@ -2090,7 +2093,7 @@ msgstr "修改日期"
 msgid "修改时间"
 msgstr "修改时间"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:474
+#: src/features/music/downloads/TrackMetadataDialog.tsx:478
 msgid "修改歌名与歌手后会自动匹配封面，也可上传本地图片。"
 msgstr "修改歌名与歌手后会自动匹配封面，也可上传本地图片。"
 
@@ -2245,7 +2248,7 @@ msgid "全屏"
 msgstr "全屏"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:223
+#: src/features/activity/logs/log-labels.ts:228
 msgid "全文索引"
 msgstr "全文索引"
 
@@ -2378,7 +2381,7 @@ msgid "共享存储无法独立计量"
 msgstr "共享存储无法独立计量"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:236
+#: src/features/activity/logs/log-labels.ts:241
 #: src/features/lan-transfer/LanShareDialog.tsx:145
 #: src/features/lan-transfer/LanTransferTool.tsx:141
 #: src/features/lan-transfer/LanTransferTool.tsx:207
@@ -2386,11 +2389,11 @@ msgid "共享目录"
 msgstr "共享目录"
 
 #. 局域网浏览/下载引用了不存在的共享；share 是共享目录标识。
-#: src/lib/errors/messages.ts:106
+#: src/lib/errors/messages.ts:109
 msgid "共享目录不存在或已被移除：{share}"
 msgstr "共享目录不存在或已被移除：{share}"
 
-#: src/lib/errors/messages.ts:114
+#: src/lib/errors/messages.ts:117
 msgid "共享目录不存在或无法访问，请检查共享设置"
 msgstr "共享目录不存在或无法访问，请检查共享设置"
 
@@ -2463,7 +2466,7 @@ msgstr "关闭可进一步减小体积"
 msgid "关闭同步失败提示"
 msgstr "关闭同步失败提示"
 
-#: src/features/vault/VaultInlineEditor.tsx:406
+#: src/features/vault/VaultInlineEditor.tsx:407
 msgid "关闭后，本次修改不会保存。"
 msgstr "关闭后，本次修改不会保存。"
 
@@ -2586,7 +2589,7 @@ msgstr "最佳 {bestTime}"
 msgid "最佳用时"
 msgstr "最佳用时"
 
-#: src/lib/errors/messages.ts:197
+#: src/lib/errors/messages.ts:200
 msgid "最多保存 5 个 AI 服务地址"
 msgstr "最多保存 5 个 AI 服务地址"
 
@@ -2594,7 +2597,7 @@ msgstr "最多保存 5 个 AI 服务地址"
 msgid "最多授权 16 个客户端"
 msgstr "最多授权 16 个客户端"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:252
+#: src/features/media-compress/resize/ImageResizePanel.tsx:258
 msgid "最大边长"
 msgstr "最大边长"
 
@@ -2603,7 +2606,7 @@ msgstr "最大边长"
 msgid "最小占用"
 msgstr "最小占用"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:261
+#: src/features/media-compress/resize/ImageResizePanel.tsx:267
 msgid "最小边长"
 msgstr "最小边长"
 
@@ -2619,9 +2622,9 @@ msgid "最近 7 天"
 msgstr "最近 7 天"
 
 #: src/features/games/engine/ui/GameHistory.tsx:363
-#: src/features/games/engine/ui/GameSetupLayout.tsx:258
-#: src/features/games/engine/ui/GameSetupLayout.tsx:261
-#: src/features/games/engine/ui/GameSetupLayout.tsx:320
+#: src/features/games/engine/ui/GameSetupLayout.tsx:266
+#: src/features/games/engine/ui/GameSetupLayout.tsx:269
+#: src/features/games/engine/ui/GameSetupLayout.tsx:328
 #: src/features/games/hub/GamesHubPage.tsx:207
 msgid "最近对局"
 msgstr "最近对局"
@@ -2737,7 +2740,7 @@ msgstr "击球顺序"
 
 #: src/features/todo/TodoFilters.tsx:115
 #: src/features/todo/TodoFilters.tsx:195
-#: src/features/todo/TodoItemDialog.tsx:311
+#: src/features/todo/TodoItemDialog.tsx:322
 #: src/features/vault/VaultInlineEditor.tsx:235
 msgid "分类"
 msgstr "分类"
@@ -2814,7 +2817,7 @@ msgid "划词翻译"
 msgstr "划词翻译"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:149
+#: src/features/activity/logs/log-labels.ts:152
 msgid "划词诊断追踪"
 msgstr "划词诊断追踪"
 
@@ -2884,6 +2887,7 @@ msgstr "创建联机房间"
 #. 增量同步删除策略：删除目标多余文件（--delete）
 #. 打开单条翻译历史的删除确认
 #. 确认永久删除翻译历史的按钮
+#: src/features/agent-sessions/SessionDetail.tsx:440
 #: src/features/ai-configuration/RowActions.desktop.tsx:37
 #: src/features/ai-configuration/RowActions.desktop.tsx:38
 #: src/features/ai-configuration/RowActions.mobile.tsx:53
@@ -2968,6 +2972,13 @@ msgid "删除主机"
 msgstr "删除主机"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#. 通过官方 CLI 永久删除当前会话
+#: src/features/activity/logs/log-labels.ts:150
+#: src/features/agent-sessions/SessionDetail.tsx:119
+msgid "删除会话"
+msgstr "删除会话"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:138
 msgid "删除信任设备"
 msgstr "删除信任设备"
@@ -3022,7 +3033,7 @@ msgstr "删除已下载歌曲"
 msgid "删除已知主机"
 msgstr "删除已知主机"
 
-#: src/lib/errors/messages.ts:208
+#: src/lib/errors/messages.ts:211
 msgid "删除当前密钥或模型前，请选择此地址下的其他项作为替代"
 msgstr "删除当前密钥或模型前，请选择此地址下的其他项作为替代"
 
@@ -3252,7 +3263,7 @@ msgstr "加入播放队列"
 msgid "加入游戏房间"
 msgstr "加入游戏房间"
 
-#: src/lib/errors/messages.ts:91
+#: src/lib/errors/messages.ts:94
 msgid "加入游戏房间被拒绝"
 msgstr "加入游戏房间被拒绝"
 
@@ -3338,7 +3349,7 @@ msgstr "包含 {previewCount} 个数据模块，可在下方核对范围。"
 msgid "包含密码库或主机凭据，当前将以明文 JSON 导出，请妥善保管。"
 msgstr "包含密码库或主机凭据，当前将以明文 JSON 导出，请妥善保管。"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:389
+#: src/features/music/downloads/TrackMetadataDialog.tsx:393
 msgid "匹配封面"
 msgstr "匹配封面"
 
@@ -3450,12 +3461,12 @@ msgstr "压缩中"
 msgid "压缩包"
 msgstr "压缩包"
 
-#: src/lib/errors/messages.ts:268
+#: src/lib/errors/messages.ts:271
 msgid "压缩包包含不安全路径"
 msgstr "压缩包包含不安全路径"
 
 #. 解压被拒绝；path 是压缩包内可能越过目标目录的路径。
-#: src/lib/errors/messages.ts:162
+#: src/lib/errors/messages.ts:165
 msgid "压缩包包含不安全路径：{path}"
 msgstr "压缩包包含不安全路径：{path}"
 
@@ -3503,7 +3514,7 @@ msgid "原信任指纹"
 msgstr "原信任指纹"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:71
-#: src/features/media-compress/resize/ImageResizePanel.tsx:90
+#: src/features/media-compress/resize/ImageResizePanel.tsx:91
 msgid "原图预览"
 msgstr "原图预览"
 
@@ -3531,7 +3542,7 @@ msgstr "原始字节（十六进制）"
 msgid "原文"
 msgstr "原文"
 
-#: src/lib/errors/messages.ts:239
+#: src/lib/errors/messages.ts:242
 msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "原文超出模型上下文限制，请缩短文本后重试"
 
@@ -3616,7 +3627,7 @@ msgstr "发现新版本"
 msgid "发现音乐"
 msgstr "发现音乐"
 
-#: src/lib/errors/messages.ts:278
+#: src/lib/errors/messages.ts:281
 msgid "发生未知错误，请重试"
 msgstr "发生未知错误，请重试"
 
@@ -3657,8 +3668,9 @@ msgstr "发送请求"
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:193
 #: src/features/activity/transfers/TransferActivityToolbar.tsx:156
 #: src/features/agent-sessions/AgentCacheSetting.tsx:121
+#: src/features/agent-sessions/SessionDetail.tsx:432
 #: src/features/ai-configuration/AiDeleteDialog.tsx:123
-#: src/features/ai-configuration/AiEditorDialog.tsx:387
+#: src/features/ai-configuration/AiEditorDialog.tsx:395
 #: src/features/command-palette/CommandPalette.tsx:456
 #: src/features/games/billiards/ui/BilliardsConcedeDialog.tsx:47
 #: src/features/games/chess/ChessDialogs.tsx:79
@@ -3681,7 +3693,7 @@ msgstr "发送请求"
 #: src/features/mcp/McpCredentialDialogs.tsx:61
 #: src/features/mcp/McpCredentialDialogs.tsx:120
 #: src/features/mcp/McpCredentialEditor.tsx:196
-#: src/features/music/downloads/TrackMetadataDialog.tsx:557
+#: src/features/music/downloads/TrackMetadataDialog.tsx:562
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:556
 #: src/features/music/tracks/MusicConfirm.tsx:46
 #: src/features/poetry/components/PoetryLocalManagement.tsx:196
@@ -3691,7 +3703,7 @@ msgstr "发送请求"
 #: src/features/poetry/components/TranslationPackManager.tsx:178
 #: src/features/poetry/LibraryManagePage.tsx:201
 #: src/features/settings/backup/BackupPage.tsx:238
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:545
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:570
 #: src/features/ssh-sftp/components/hosts/HostKeyPrompt.tsx:177
 #: src/features/ssh-sftp/components/hosts/PassphrasePrompt.tsx:99
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:346
@@ -3702,15 +3714,15 @@ msgstr "发送请求"
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:254
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:220
 #: src/features/ssh-sftp/SshSftpTool.tsx:516
-#: src/features/todo/TodoItemDialog.tsx:174
-#: src/features/todo/TodoItemDialog.tsx:443
+#: src/features/todo/TodoItemDialog.tsx:175
+#: src/features/todo/TodoItemDialog.tsx:455
 #: src/features/todo/TodoTool.tsx:368
 #: src/features/transfers/TransferControls.tsx:41
 #: src/features/translation/ModelManager.tsx:444
 #: src/features/translation/TranslationHistory.tsx:306
 #: src/features/vault/VaultInlineEditor.tsx:153
 #: src/features/vault/VaultInlineEditor.tsx:172
-#: src/features/vault/VaultInlineEditor.tsx:381
+#: src/features/vault/VaultInlineEditor.tsx:382
 #: src/features/vault/VaultTool.tsx:334
 msgid "取消"
 msgstr "取消"
@@ -3784,6 +3796,13 @@ msgstr "取消固定显示"
 msgid "取消处理"
 msgstr "取消处理"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#. 通过官方 CLI 将已归档会话恢复为活跃状态
+#: src/features/activity/logs/log-labels.ts:149
+#: src/features/agent-sessions/SessionDetail.tsx:115
+msgid "取消归档"
+msgstr "取消归档"
+
 #. 批量取消收藏确认弹窗标题
 #: src/features/music/tracks/FavoriteButton.tsx:29
 #: src/features/music/tracks/TrackActions.tsx:191
@@ -3806,7 +3825,7 @@ msgstr "取消等待"
 msgid "取消诗词同步"
 msgstr "取消诗词同步"
 
-#: src/lib/errors/messages.ts:141
+#: src/lib/errors/messages.ts:144
 msgid "取消超时，请等待任务结束后重试。"
 msgstr "取消超时，请等待任务结束后重试。"
 
@@ -3914,7 +3933,7 @@ msgstr "可选位置"
 msgid "台球"
 msgstr "台球"
 
-#: src/features/activity/logs/log-labels.ts:279
+#: src/features/activity/logs/log-labels.ts:284
 msgid "台球房间"
 msgstr "台球房间"
 
@@ -4037,7 +4056,7 @@ msgstr "同步失败"
 msgid "同步完成"
 msgstr "同步完成"
 
-#: src/lib/errors/messages.ts:184
+#: src/lib/errors/messages.ts:187
 msgid "同步目标无效：{path}"
 msgstr "同步目标无效：{path}"
 
@@ -4046,16 +4065,16 @@ msgstr "同步目标无效：{path}"
 msgid "同步诗词库"
 msgstr "同步诗词库"
 
-#: src/lib/errors/messages.ts:186
+#: src/lib/errors/messages.ts:189
 msgid "同步选项已变化，请重新预览"
 msgstr "同步选项已变化，请重新预览"
 
-#: src/lib/errors/messages.ts:185
+#: src/lib/errors/messages.ts:188
 msgid "同步预览已过期，请重新预览"
 msgstr "同步预览已过期，请重新预览"
 
 #. MCP 工具的可读名称，而非协议调用名
-#: src/features/ai-configuration/AiEditorDialog.tsx:196
+#: src/features/ai-configuration/AiEditorDialog.tsx:201
 #: src/features/lan-transfer/LanShareDialog.tsx:136
 #: src/features/lan-transfer/LanTrustedDevices.tsx:86
 #: src/features/lan-transfer/LanTrustedDevices.tsx:94
@@ -4210,11 +4229,11 @@ msgstr "回放尚未保存"
 msgid "回放已移除"
 msgstr "回放已移除"
 
-#: src/lib/errors/messages.ts:443
+#: src/lib/errors/messages.ts:446
 msgid "回放数据损坏或版本不兼容。"
 msgstr "回放数据损坏或版本不兼容。"
 
-#: src/lib/errors/messages.ts:444
+#: src/lib/errors/messages.ts:447
 msgid "回放超出存储上限，结果记录已保留。"
 msgstr "回放超出存储上限，结果记录已保留。"
 
@@ -4261,7 +4280,7 @@ msgstr "围住更多的地域即为优势，双方停手后按数子计分。"
 msgid "围棋"
 msgstr "围棋"
 
-#: src/features/activity/logs/log-labels.ts:277
+#: src/features/activity/logs/log-labels.ts:282
 msgid "围棋房间"
 msgstr "围棋房间"
 
@@ -4303,7 +4322,7 @@ msgstr "固定高度"
 msgid "国际象棋"
 msgstr "国际象棋"
 
-#: src/features/activity/logs/log-labels.ts:278
+#: src/features/activity/logs/log-labels.ts:283
 msgid "国际象棋房间"
 msgstr "国际象棋房间"
 
@@ -4323,7 +4342,7 @@ msgstr "图片不可用"
 msgid "图片不可用或格式不支持"
 msgstr "图片不可用或格式不支持"
 
-#: src/lib/errors/messages.ts:80
+#: src/lib/errors/messages.ts:83
 msgid "图片单边超过 8192 像素限制，请先缩小后再添加"
 msgstr "图片单边超过 8192 像素限制，请先缩小后再添加"
 
@@ -4338,11 +4357,11 @@ msgstr "图片压缩"
 msgid "图片备注"
 msgstr "图片备注"
 
-#: src/lib/errors/messages.ts:78
+#: src/lib/errors/messages.ts:81
 msgid "图片大小、像素或数量超过限制"
 msgstr "图片大小、像素或数量超过限制"
 
-#: src/lib/errors/messages.ts:84
+#: src/lib/errors/messages.ts:87
 msgid "图片导入已取消"
 msgstr "图片导入已取消"
 
@@ -4350,7 +4369,7 @@ msgstr "图片导入已取消"
 msgid "图片导入已取消，请移除后重新插入。"
 msgstr "图片导入已取消，请移除后重新插入。"
 
-#: src/lib/errors/messages.ts:82
+#: src/lib/errors/messages.ts:85
 msgid "图片损坏或无法处理，请重新选择"
 msgstr "图片损坏或无法处理，请重新选择"
 
@@ -4359,15 +4378,15 @@ msgid "图片操作失败"
 msgstr "图片操作失败"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:81
-#: src/features/media-compress/resize/ImageResizePanel.tsx:100
+#: src/features/media-compress/resize/ImageResizePanel.tsx:101
 msgid "图片文件"
 msgstr "图片文件"
 
-#: src/lib/errors/messages.ts:77
+#: src/lib/errors/messages.ts:80
 msgid "图片正在处理，请稍后再试"
 msgstr "图片正在处理，请稍后再试"
 
-#: src/lib/errors/messages.ts:79
+#: src/lib/errors/messages.ts:82
 msgid "图片超过 1200 万像素限制，请先缩小后再添加"
 msgstr "图片超过 1200 万像素限制，请先缩小后再添加"
 
@@ -4384,7 +4403,7 @@ msgstr "在下方选择本机私钥文件导入"
 msgid "在全台合法位置摆放母球，由 {player} 击球。"
 msgstr "在全台合法位置摆放母球，由 {player} 击球。"
 
-#: src/features/agent-sessions/SessionDetail.tsx:327
+#: src/features/agent-sessions/SessionDetail.tsx:457
 msgid "在左侧列表选择任意会话以浏览对话记录"
 msgstr "在左侧列表选择任意会话以浏览对话记录"
 
@@ -4477,7 +4496,7 @@ msgstr "均衡"
 msgid "均衡版"
 msgstr "均衡版"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:315
+#: src/features/music/downloads/TrackMetadataDialog.tsx:316
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:85
 msgid "基本信息"
 msgstr "基本信息"
@@ -4517,11 +4536,11 @@ msgstr "处理完成"
 msgid "处理已取消"
 msgstr "处理已取消"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:330
+#: src/features/media-compress/resize/ImageResizePanel.tsx:339
 msgid "处理结果"
 msgstr "处理结果"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:347
+#: src/features/media-compress/resize/ImageResizePanel.tsx:356
 msgid "处理结果预览"
 msgstr "处理结果预览"
 
@@ -4534,7 +4553,7 @@ msgstr "备份密码"
 msgid "备份数据已写入本机"
 msgstr "备份数据已写入本机"
 
-#: src/lib/errors/messages.ts:85
+#: src/lib/errors/messages.ts:88
 msgid "备份数据超过当前支持的大小，请减少导出内容"
 msgstr "备份数据超过当前支持的大小，请减少导出内容"
 
@@ -4542,43 +4561,43 @@ msgstr "备份数据超过当前支持的大小，请减少导出内容"
 msgid "备份文件"
 msgstr "备份文件"
 
-#: src/lib/errors/messages.ts:50
+#: src/lib/errors/messages.ts:53
 msgid "备份文件中没有可导入的数据"
 msgstr "备份文件中没有可导入的数据"
 
 #. 某个数据节解析失败；section 已由前端本地化为数据节名称。
-#: src/lib/errors/messages.ts:51
+#: src/lib/errors/messages.ts:54
 msgid "备份文件中的「{section}」数据无效，无法导入"
 msgstr "备份文件中的「{section}」数据无效，无法导入"
 
-#: src/lib/errors/messages.ts:47
+#: src/lib/errors/messages.ts:50
 msgid "备份文件使用了不支持的加密算法，请升级应用后重试"
 msgstr "备份文件使用了不支持的加密算法，请升级应用后重试"
 
-#: src/lib/errors/messages.ts:46
+#: src/lib/errors/messages.ts:49
 msgid "备份文件使用了不支持的密钥派生算法，请升级应用后重试"
 msgstr "备份文件使用了不支持的密钥派生算法，请升级应用后重试"
 
 #. 导入文件信封校验失败；field 是备份文件的英文字段名（如 kdf、salt）。
-#: src/lib/errors/messages.ts:41
+#: src/lib/errors/messages.ts:44
 msgid "备份文件格式无效：缺少字段 {field} 或取值不正确"
 msgstr "备份文件格式无效：缺少字段 {field} 或取值不正确"
 
-#: src/lib/errors/messages.ts:48
+#: src/lib/errors/messages.ts:51
 msgid "备份文件解密失败：密码错误或文件已损坏"
 msgstr "备份文件解密失败：密码错误或文件已损坏"
 
 #: src/features/todo/notes/TodoNoteEditor.tsx:81
 #: src/features/todo/TodoDetailsDialog.tsx:143
-#: src/features/todo/TodoItemDialog.tsx:246
-#: src/features/todo/TodoItemDialog.tsx:402
+#: src/features/todo/TodoItemDialog.tsx:247
+#: src/features/todo/TodoItemDialog.tsx:413
 #: src/features/todo/TodoRow.tsx:205
-#: src/features/vault/VaultInlineEditor.tsx:356
+#: src/features/vault/VaultInlineEditor.tsx:357
 #: src/features/vault/VaultInspector.tsx:281
 msgid "备注"
 msgstr "备注"
 
-#: src/lib/errors/messages.ts:72
+#: src/lib/errors/messages.ts:75
 msgid "备注内容无效或超过限制"
 msgstr "备注内容无效或超过限制"
 
@@ -4588,7 +4607,7 @@ msgstr "备注内容无效或超过限制"
 msgid "备注图片"
 msgstr "备注图片"
 
-#: src/lib/errors/messages.ts:83
+#: src/lib/errors/messages.ts:86
 msgid "备注图片不可用，请重新插入"
 msgstr "备注图片不可用，请重新插入"
 
@@ -4596,11 +4615,11 @@ msgstr "备注图片不可用，请重新插入"
 msgid "备注插入工具"
 msgstr "备注插入工具"
 
-#: src/lib/errors/messages.ts:73
+#: src/lib/errors/messages.ts:76
 msgid "备注版本暂不支持，请更新应用"
 msgstr "备注版本暂不支持，请更新应用"
 
-#: src/lib/errors/messages.ts:75
+#: src/lib/errors/messages.ts:78
 msgid "备注编辑会话已关闭，请重新打开"
 msgstr "备注编辑会话已关闭，请重新打开"
 
@@ -4624,8 +4643,8 @@ msgstr "备注首图"
 msgid "复制"
 msgstr "复制"
 
-#: src/features/agent-sessions/SessionDetail.tsx:180
-#: src/features/agent-sessions/SessionDetail.tsx:181
+#: src/features/agent-sessions/SessionDetail.tsx:265
+#: src/features/agent-sessions/SessionDetail.tsx:266
 msgid "复制 session ID"
 msgstr "复制 session ID"
 
@@ -4832,11 +4851,11 @@ msgstr "字体"
 msgid "字号"
 msgstr "字号"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:117
+#: src/features/agent-sessions/AgentSessionsTool.tsx:119
 msgid "存储占用统计失败"
 msgstr "存储占用统计失败"
 
-#: src/lib/errors/messages.ts:245
+#: src/lib/errors/messages.ts:248
 msgid "存储空间不足，请清理空间后重试"
 msgstr "存储空间不足，请清理空间后重试"
 
@@ -4857,7 +4876,7 @@ msgstr "安装中"
 msgid "安装指引"
 msgstr "安装指引"
 
-#: src/lib/errors/messages.ts:451
+#: src/lib/errors/messages.ts:454
 msgid "安装未完成，可重试安装或稍后再试。"
 msgstr "安装未完成，可重试安装或稍后再试。"
 
@@ -4899,10 +4918,18 @@ msgstr "完成时间"
 msgid "完成次数"
 msgstr "完成次数"
 
-#: src/features/agent-sessions/SessionDetail.tsx:145
+#: src/features/agent-sessions/SessionDetail.tsx:230
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:96
 msgid "完整路径"
 msgstr "完整路径"
+
+#: src/lib/errors/messages.ts:22
+msgid "官方 CLI 执行失败，请查看执行日志"
+msgstr "官方 CLI 执行失败，请查看执行日志"
+
+#: src/lib/errors/messages.ts:23
+msgid "官方 CLI 执行超时，请稍后刷新重试"
+msgstr "官方 CLI 执行超时，请稍后刷新重试"
 
 #. 在长播放队列中滚动定位到正在播放的歌曲
 #: src/features/music/queue/QueuePanel.tsx:71
@@ -4940,7 +4967,7 @@ msgstr "实际请求"
 msgid "客户端授权"
 msgstr "客户端授权"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:234
+#: src/features/media-compress/resize/ImageResizePanel.tsx:239
 msgid "宽度"
 msgstr "宽度"
 
@@ -4950,24 +4977,24 @@ msgid "宽松"
 msgstr "宽松"
 
 #. 固定宽高与原图比例不同时的后果
-#: src/features/media-compress/resize/ImageResizePanel.tsx:271
+#: src/features/media-compress/resize/ImageResizePanel.tsx:277
 msgid "宽高比例不同会拉伸变形"
 msgstr "宽高比例不同会拉伸变形"
 
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:298
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:316
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:332
 #: src/features/vault/VaultInlineEditor.tsx:303
 #: src/features/vault/VaultInspector.tsx:194
 msgid "密码"
 msgstr "密码"
 
-#: src/lib/errors/messages.ts:307
+#: src/lib/errors/messages.ts:310
 msgid "密码库"
 msgstr "密码库"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/about/use-about.ts:74
-#: src/features/activity/logs/log-labels.ts:178
+#: src/features/activity/logs/log-labels.ts:181
 #: src/features/activity/logs/log-source.ts:19
 #: src/features/home/entries.tsx:153
 #: src/features/navigation/NavigationRail.desktop.tsx:107
@@ -4978,24 +5005,24 @@ msgid "密码本"
 msgstr "密码本"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:178
+#: src/features/activity/logs/log-labels.ts:181
 msgid "密码条目"
 msgstr "密码条目"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:118
-#: src/features/ai-configuration/ProviderDetails.tsx:98
+#: src/features/ai-configuration/AiEditorDialog.tsx:119
+#: src/features/ai-configuration/ProviderDetails.tsx:99
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:301
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:344
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:361
 #: src/features/ssh-sftp/SshSftpTool.tsx:340
 msgid "密钥"
 msgstr "密钥"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:272
+#: src/features/ai-configuration/AiEditorDialog.tsx:279
 msgid "密钥值"
 msgstr "密钥值"
 
 #. 主机表单中仅用于测试连接的密钥口令
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:413
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:436
 msgid "密钥口令（仅用于测试）"
 msgstr "密钥口令（仅用于测试）"
 
@@ -5004,7 +5031,7 @@ msgstr "密钥口令（仅用于测试）"
 msgid "密钥文件"
 msgstr "密钥文件"
 
-#: src/lib/errors/messages.ts:204
+#: src/lib/errors/messages.ts:207
 msgid "密钥标签须为 1–80 个字符，且不能包含控制字符"
 msgstr "密钥标签须为 1–80 个字符，且不能包含控制字符"
 
@@ -5029,11 +5056,11 @@ msgstr "对局中断"
 msgid "对局回放"
 msgstr "对局回放"
 
-#: src/lib/errors/messages.ts:439
+#: src/lib/errors/messages.ts:442
 msgid "对局存档损坏或版本不兼容，无法恢复。原存档未被删除。"
 msgstr "对局存档损坏或版本不兼容，无法恢复。原存档未被删除。"
 
-#: src/lib/errors/messages.ts:440
+#: src/lib/errors/messages.ts:443
 msgid "对局尚未成功保存，请重试。异常退出后可能丢失最新进度。"
 msgstr "对局尚未成功保存，请重试。异常退出后可能丢失最新进度。"
 
@@ -5121,7 +5148,7 @@ msgstr "对照"
 msgid "对话图片"
 msgstr "对话图片"
 
-#: src/features/agent-sessions/SessionDetail.tsx:238
+#: src/features/agent-sessions/SessionDetail.tsx:323
 msgid "对话正文已加密"
 msgstr "对话正文已加密"
 
@@ -5239,27 +5266,27 @@ msgid "导航"
 msgstr "导航"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:207
-#: src/features/music/downloads/TrackMetadataDialog.tsx:318
-#: src/features/music/downloads/TrackMetadataDialog.tsx:344
+#: src/features/activity/logs/log-labels.ts:210
+#: src/features/music/downloads/TrackMetadataDialog.tsx:319
+#: src/features/music/downloads/TrackMetadataDialog.tsx:348
 msgid "封面"
 msgstr "封面"
 
 #. 上传或拉取的歌曲封面超过大小上限
-#: src/features/music/downloads/TrackMetadataDialog.tsx:226
-#: src/lib/errors/messages.ts:391
+#: src/features/music/downloads/TrackMetadataDialog.tsx:227
+#: src/lib/errors/messages.ts:394
 msgid "封面图片不能超过 5 MB"
 msgstr "封面图片不能超过 5 MB"
 
 #. 桌面系统媒体控制解码歌曲封面失败
 #. 解码或规范化歌曲自定义封面图片失败
-#: src/lib/errors/messages.ts:395
-#: src/lib/errors/messages.ts:403
+#: src/lib/errors/messages.ts:398
+#: src/lib/errors/messages.ts:406
 msgid "封面图片格式不受支持或已损坏"
 msgstr "封面图片格式不受支持或已损坏"
 
 #. 在线封面搜索接口响应解析失败
-#: src/lib/errors/messages.ts:387
+#: src/lib/errors/messages.ts:390
 msgid "封面搜索返回的数据无效，请稍后重试"
 msgstr "封面搜索返回的数据无效，请稍后重试"
 
@@ -5402,6 +5429,10 @@ msgstr "将移除此队列条目，正在播放的条目移除后会切换到下
 msgid "将结果写回输入并切换模式"
 msgstr "将结果写回输入并切换模式"
 
+#: src/features/agent-sessions/SessionDetail.tsx:415
+msgid "将通过 {agentLabel} 官方 CLI 永久删除此会话，删除后无法恢复。"
+msgstr "将通过 {agentLabel} 官方 CLI 永久删除此会话，删除后无法恢复。"
+
 #. 计划时刻的小时选择，24 小时制
 #: src/features/todo/hooks/use-todo-time-fields.ts:23
 msgid "小时"
@@ -5416,7 +5447,7 @@ msgstr "小时"
 msgid "小游戏"
 msgstr "小游戏"
 
-#: src/lib/errors/messages.ts:135
+#: src/lib/errors/messages.ts:138
 msgid "尚未信任该主机的 SSH 密钥指纹，请确认指纹后再连接"
 msgstr "尚未信任该主机的 SSH 密钥指纹，请确认指纹后再连接"
 
@@ -5453,7 +5484,7 @@ msgstr "尚未配置 AI 服务"
 msgid "就绪"
 msgstr "就绪"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:200
+#: src/features/media-compress/resize/ImageResizePanel.tsx:206
 msgid "尺寸模式"
 msgstr "尺寸模式"
 
@@ -5471,36 +5502,36 @@ msgstr "局域网互传、二维码与共享目录"
 #: src/features/lan-transfer/LanServiceCard.tsx:57
 #: src/features/lan-transfer/LanTransferTool.tsx:51
 #: src/features/navigation/NavigationRail.desktop.tsx:101
-#: src/lib/errors/messages.ts:310
+#: src/lib/errors/messages.ts:313
 msgid "局域网传输"
 msgstr "局域网传输"
 
-#: src/lib/errors/messages.ts:97
+#: src/lib/errors/messages.ts:100
 msgid "局域网传输任务已达并发上限，请稍后重试"
 msgstr "局域网传输任务已达并发上限，请稍后重试"
 
-#: src/lib/errors/messages.ts:95
+#: src/lib/errors/messages.ts:98
 msgid "局域网传输已取消"
 msgstr "局域网传输已取消"
 
-#: src/lib/errors/messages.ts:96
+#: src/lib/errors/messages.ts:99
 msgid "局域网传输意外结束，请重试"
 msgstr "局域网传输意外结束，请重试"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:242
+#: src/features/activity/logs/log-labels.ts:247
 msgid "局域网传输服务"
 msgstr "局域网传输服务"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:228
+#: src/features/activity/logs/log-labels.ts:233
 #: src/features/lan-transfer/LanHeaderActions.tsx:51
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:108
 msgid "局域网传输设置"
 msgstr "局域网传输设置"
 
 #: src/features/about/AboutPanel.tsx:171
-#: src/lib/errors/messages.ts:294
+#: src/lib/errors/messages.ts:297
 msgid "局域网服务"
 msgstr "局域网服务"
 
@@ -5513,11 +5544,11 @@ msgstr "局域网联机"
 msgid "局域网设备的上传与下载进度会实时显示在这里"
 msgstr "局域网设备的上传与下载进度会实时显示在这里"
 
-#: src/lib/errors/messages.ts:99
+#: src/lib/errors/messages.ts:102
 msgid "局域网请求头超出大小限制"
 msgstr "局域网请求头超出大小限制"
 
-#: src/lib/errors/messages.ts:98
+#: src/lib/errors/messages.ts:101
 msgid "局域网请求无效或不完整"
 msgstr "局域网请求无效或不完整"
 
@@ -5635,7 +5666,7 @@ msgid "已下载 {downloadedSize}"
 msgstr "已下载 {downloadedSize}"
 
 #. 重命名或读取本地已下载歌曲时记录或文件缺失
-#: src/lib/errors/messages.ts:375
+#: src/lib/errors/messages.ts:378
 msgid "已下载歌曲不存在或文件已移除"
 msgstr "已下载歌曲不存在或文件已移除"
 
@@ -5662,7 +5693,7 @@ msgstr "已从播放缓存保存到已下载"
 msgid "已保存"
 msgstr "已保存"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:173
+#: src/features/ai-configuration/ProviderDetails.tsx:177
 msgid "已保存 · 未验证"
 msgstr "已保存 · 未验证"
 
@@ -5671,11 +5702,11 @@ msgstr "已保存 · 未验证"
 msgid "已保存到已下载"
 msgstr "已保存到已下载"
 
-#: src/lib/errors/messages.ts:226
+#: src/lib/errors/messages.ts:229
 msgid "已保存的 AI 翻译记录无效"
 msgstr "已保存的 AI 翻译记录无效"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:294
+#: src/features/ai-configuration/AiEditorDialog.tsx:301
 msgid "已保存的密钥不会回显，只能输入新值覆盖。"
 msgstr "已保存的密钥不会回显，只能输入新值覆盖。"
 
@@ -5802,7 +5833,7 @@ msgid "已复制"
 msgstr "已复制"
 
 #. AI 服务地址下已有同名标签或模型
-#: src/features/ai-configuration/AiEditorDialog.tsx:336
+#: src/features/ai-configuration/AiEditorDialog.tsx:343
 msgid "已存在相同的标签或模型。"
 msgstr "已存在相同的标签或模型。"
 
@@ -5889,7 +5920,7 @@ msgstr "已开始下载 {total} 首歌曲"
 msgid "已开始调整歌曲顺序"
 msgstr "已开始调整歌曲顺序"
 
-#: src/features/agent-sessions/SessionDetail.tsx:173
+#: src/features/agent-sessions/SessionDetail.tsx:258
 #: src/features/agent-sessions/SessionFilters.tsx:154
 #: src/features/agent-sessions/SessionResults.tsx:151
 msgid "已归档"
@@ -5982,7 +6013,7 @@ msgstr "已新建歌单并添加歌曲"
 msgid "已是最新版本"
 msgstr "已是最新版本"
 
-#: src/features/agent-sessions/SessionDetail.tsx:259
+#: src/features/agent-sessions/SessionDetail.tsx:344
 msgid "已显示命中的工具、思考或系统记录。"
 msgstr "已显示命中的工具、思考或系统记录。"
 
@@ -6003,7 +6034,7 @@ msgstr "已替换 $ 处匹配"
 msgid "已替换第 $ 行的匹配"
 msgstr "已替换第 $ 行的匹配"
 
-#: src/lib/errors/messages.ts:246
+#: src/lib/errors/messages.ts:249
 msgid "已有诗词库同步任务在运行，请稍后重试"
 msgstr "已有诗词库同步任务在运行，请稍后重试"
 
@@ -6037,7 +6068,7 @@ msgid "已生成"
 msgstr "已生成"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:184
+#: src/features/activity/logs/log-labels.ts:187
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:139
 msgid "已知主机"
 msgstr "已知主机"
@@ -6181,20 +6212,20 @@ msgid "应用启动后自动开启服务"
 msgstr "应用启动后自动开启服务"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:197
+#: src/features/activity/logs/log-labels.ts:200
 msgid "应用数据"
 msgstr "应用数据"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:215
+#: src/features/activity/logs/log-labels.ts:218
 msgid "应用更新"
 msgstr "应用更新"
 
-#: src/lib/errors/messages.ts:28
+#: src/lib/errors/messages.ts:31
 msgid "应用正在清理数据，请稍后重试"
 msgstr "应用正在清理数据，请稍后重试"
 
-#: src/lib/errors/messages.ts:27
+#: src/lib/errors/messages.ts:30
 msgid "应用正在退出，无法执行此操作"
 msgstr "应用正在退出，无法执行此操作"
 
@@ -6214,7 +6245,7 @@ msgstr "应用记录已清空。继续清理剩余内容后即可重新使用应
 msgid "应用重置尚未完成"
 msgstr "应用重置尚未完成"
 
-#: src/lib/errors/messages.ts:30
+#: src/lib/errors/messages.ts:33
 msgid "应用重置尚未完成，请先继续清理"
 msgstr "应用重置尚未完成，请先继续清理"
 
@@ -6237,7 +6268,7 @@ msgstr "废弃"
 msgid "废弃时间"
 msgstr "废弃时间"
 
-#: src/features/vault/VaultInlineEditor.tsx:343
+#: src/features/vault/VaultInlineEditor.tsx:344
 #: src/features/vault/VaultInspector.tsx:224
 msgid "建议增强"
 msgstr "建议增强"
@@ -6259,11 +6290,11 @@ msgstr "开始压缩"
 msgid "开始同步"
 msgstr "开始同步"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:311
+#: src/features/media-compress/resize/ImageResizePanel.tsx:320
 msgid "开始处理"
 msgstr "开始处理"
 
-#: src/features/games/engine/ui/GameSetupLayout.tsx:242
+#: src/features/games/engine/ui/GameSetupLayout.tsx:250
 msgid "开始对局"
 msgstr "开始对局"
 
@@ -6316,23 +6347,30 @@ msgstr "开球母球须在头线后，可调整至出杆。"
 msgid "开球结束后，第一颗合法落袋的球决定双方组别：一方全色 1–7，另一方花色 9–15。分组前台面处于未分组状态，此时首碰 8 号算犯规。"
 msgstr "开球结束后，第一颗合法落袋的球决定双方组别：一方全色 1–7，另一方花色 9–15。分组前台面处于未分组状态，此时首碰 8 号算犯规。"
 
-#: src/features/vault/VaultInlineEditor.tsx:340
+#: src/features/vault/VaultInlineEditor.tsx:341
 #: src/features/vault/VaultInspector.tsx:221
 msgid "强密码"
 msgstr "强密码"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#. 通过官方 CLI 将当前会话归档
+#: src/features/activity/logs/log-labels.ts:148
+#: src/features/agent-sessions/SessionDetail.tsx:111
+msgid "归档会话"
+msgstr "归档会话"
 
 #: src/features/agent-sessions/SessionFilters.tsx:125
 msgid "归档状态"
 msgstr "归档状态"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:229
-#: src/features/ai-configuration/ProviderDetails.tsx:124
-#: src/features/ai-configuration/ProviderDetails.tsx:167
+#: src/features/ai-configuration/ProviderDetails.tsx:126
+#: src/features/ai-configuration/ProviderDetails.tsx:171
 #: src/features/translation/ModelManager.tsx:345
 msgid "当前"
 msgstr "当前"
 
-#: src/lib/errors/messages.ts:192
+#: src/lib/errors/messages.ts:195
 msgid "当前 AI 服务地址已变更，请重新打开模型菜单"
 msgstr "当前 AI 服务地址已变更，请重新打开模型菜单"
 
@@ -6344,15 +6382,15 @@ msgstr "当前 WebView 不支持音频转码"
 msgid "当前不可用"
 msgstr "当前不可用"
 
-#: src/lib/errors/messages.ts:92
+#: src/lib/errors/messages.ts:95
 msgid "当前不在游戏房间中"
 msgstr "当前不在游戏房间中"
 
-#: src/lib/errors/messages.ts:236
+#: src/lib/errors/messages.ts:239
 msgid "当前任务尚未退出，请停止后再试"
 msgstr "当前任务尚未退出，请停止后再试"
 
-#: src/lib/errors/messages.ts:140
+#: src/lib/errors/messages.ts:143
 msgid "当前传输阶段无法暂停"
 msgstr "当前传输阶段无法暂停"
 
@@ -6404,7 +6442,7 @@ msgstr "当前对局的进度将会丢失。"
 msgid "当前平台不支持 rsync，请选择压缩包或直连。"
 msgstr "当前平台不支持 rsync，请选择压缩包或直连。"
 
-#: src/lib/errors/messages.ts:160
+#: src/lib/errors/messages.ts:163
 msgid "当前平台不支持创建本地符号链接"
 msgstr "当前平台不支持创建本地符号链接"
 
@@ -6412,20 +6450,20 @@ msgstr "当前平台不支持创建本地符号链接"
 msgid "当前平台不支持增量同步。"
 msgstr "当前平台不支持增量同步。"
 
-#: src/lib/errors/messages.ts:330
+#: src/lib/errors/messages.ts:333
 msgid "当前平台不支持此更新操作"
 msgstr "当前平台不支持此更新操作"
 
-#: src/lib/errors/messages.ts:21
+#: src/lib/errors/messages.ts:24
 msgid "当前平台暂不支持系统朗读"
 msgstr "当前平台暂不支持系统朗读"
 
-#: src/lib/errors/messages.ts:29
+#: src/lib/errors/messages.ts:32
 msgid "当前操作尚未完成，请稍后重试清理数据"
 msgstr "当前操作尚未完成，请稍后重试清理数据"
 
 #. 军棋规则或对局状态校验失败，原始诊断保留在错误协议中
-#: src/lib/errors/messages.ts:459
+#: src/lib/errors/messages.ts:462
 msgid "当前操作无法完成，请恢复对局或重新开始。"
 msgstr "当前操作无法完成，请恢复对局或重新开始。"
 
@@ -6449,6 +6487,10 @@ msgstr "当前服务器指纹"
 msgid "当前未保留执行详情，历史摘要仍可查看。"
 msgstr "当前未保留执行详情，历史摘要仍可查看。"
 
+#: src/lib/errors/messages.ts:21
+msgid "当前来源或本机 CLI 不支持此操作"
+msgstr "当前来源或本机 CLI 不支持此操作"
+
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:419
 msgid "当前棋盘进度和移动记录将被替换，无法恢复。"
 msgstr "当前棋盘进度和移动记录将被替换，无法恢复。"
@@ -6458,7 +6500,7 @@ msgstr "当前棋盘进度和移动记录将被替换，无法恢复。"
 msgid "当前模型"
 msgstr "当前模型"
 
-#: src/lib/errors/messages.ts:244
+#: src/lib/errors/messages.ts:247
 msgid "当前模型已切换，请重新翻译"
 msgstr "当前模型已切换，请重新翻译"
 
@@ -6552,13 +6594,13 @@ msgstr "当前魔方进度和撤销记录将被替换，无法恢复。"
 #: src/features/activity/logs/log-source.ts:18
 #: src/features/settings/backup/sections.tsx:45
 #: src/features/settings/backup/use-backup.ts:155
-#: src/lib/errors/messages.ts:309
+#: src/lib/errors/messages.ts:312
 msgid "待办"
 msgstr "待办"
 
 #. MCP 工具目录和授权矩阵中的模块名称
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:173
+#: src/features/activity/logs/log-labels.ts:176
 #: src/features/home/entries.tsx:163
 #: src/features/navigation/NavigationRail.desktop.tsx:108
 #: src/features/todo/mcp-presentation.ts:4
@@ -6566,11 +6608,11 @@ msgstr "待办"
 msgid "待办事项"
 msgstr "待办事项"
 
-#: src/lib/errors/messages.ts:74
+#: src/lib/errors/messages.ts:77
 msgid "待办已被更新，请重新打开后编辑"
 msgstr "待办已被更新，请重新打开后编辑"
 
-#: src/lib/errors/messages.ts:70
+#: src/lib/errors/messages.ts:73
 msgid "待办截止日期需使用 YYYY-MM-DD 格式"
 msgstr "待办截止日期需使用 YYYY-MM-DD 格式"
 
@@ -6579,7 +6621,7 @@ msgstr "待办截止日期需使用 YYYY-MM-DD 格式"
 msgid "待办操作"
 msgstr "待办操作"
 
-#: src/lib/errors/messages.ts:59
+#: src/lib/errors/messages.ts:62
 msgid "待办标题不能为空"
 msgstr "待办标题不能为空"
 
@@ -6588,7 +6630,7 @@ msgstr "待办标题不能为空"
 msgid "待办状态"
 msgstr "待办状态"
 
-#: src/lib/errors/messages.ts:69
+#: src/lib/errors/messages.ts:72
 msgid "待办计划时间无效"
 msgstr "待办计划时间无效"
 
@@ -6645,7 +6687,7 @@ msgstr "快速添加待办，回车即建（支持 #分类 !高）"
 msgid "快速连接"
 msgstr "快速连接"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:151
+#: src/features/ai-configuration/AiEditorDialog.tsx:156
 msgid "快速预设"
 msgstr "快速预设"
 
@@ -6692,7 +6734,7 @@ msgstr "恢复本局最初的打乱排列，用时与步数清零，当前移动
 msgid "恢复首次打开状态，下载目录与共享目录中的文件会保留。"
 msgstr "恢复首次打开状态，下载目录与共享目录中的文件会保留。"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:416
+#: src/features/music/downloads/TrackMetadataDialog.tsx:420
 msgid "恢复默认"
 msgstr "恢复默认"
 
@@ -6750,7 +6792,7 @@ msgstr "我的歌单"
 msgid "我的音乐"
 msgstr "我的音乐"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:239
+#: src/features/ai-configuration/AiEditorDialog.tsx:244
 msgid "我确认将密钥和生成请求发送到新的服务地址。"
 msgstr "我确认将密钥和生成请求发送到新的服务地址。"
 
@@ -6771,7 +6813,7 @@ msgstr "房间名（可选）"
 msgid "房间名称"
 msgstr "房间名称"
 
-#: src/lib/errors/messages.ts:90
+#: src/lib/errors/messages.ts:93
 msgid "房间的游戏类型不匹配"
 msgstr "房间的游戏类型不匹配"
 
@@ -6801,11 +6843,11 @@ msgstr "所有小游戏在本机的已完成记录将被清空，无法恢复。
 msgid "所有者"
 msgstr "所有者"
 
-#: src/lib/errors/messages.ts:39
+#: src/lib/errors/messages.ts:42
 msgid "所选文件不是有效的 JSON，请检查导入文件"
 msgstr "所选文件不是有效的 JSON，请检查导入文件"
 
-#: src/lib/errors/messages.ts:40
+#: src/lib/errors/messages.ts:43
 msgid "所选文件不是本应用导出的备份文件"
 msgstr "所选文件不是本应用导出的备份文件"
 
@@ -6857,7 +6899,7 @@ msgid "打开主机列表"
 msgstr "打开主机列表"
 
 #. 打开当前 AI 服务地址中已存在的密钥或模型编辑表单，不启用该项
-#: src/features/ai-configuration/AiEditorDialog.tsx:351
+#: src/features/ai-configuration/AiEditorDialog.tsx:358
 msgid "打开已有项"
 msgstr "打开已有项"
 
@@ -6877,7 +6919,7 @@ msgstr "打开文件"
 msgid "打开日志文件夹"
 msgstr "打开日志文件夹"
 
-#: src/lib/errors/messages.ts:76
+#: src/lib/errors/messages.ts:79
 msgid "打开的备注过多，请先关闭其他编辑窗口"
 msgstr "打开的备注过多，请先关闭其他编辑窗口"
 
@@ -7403,7 +7445,7 @@ msgid "播放 {title}"
 msgstr "播放 {title}"
 
 #. 音乐音频流读取失败
-#: src/lib/errors/messages.ts:359
+#: src/lib/errors/messages.ts:362
 msgid "播放中断，请重试"
 msgstr "播放中断，请重试"
 
@@ -7426,7 +7468,7 @@ msgid "播放回放"
 msgstr "播放回放"
 
 #. 切歌或停止取消旧音轨
-#: src/lib/errors/messages.ts:363
+#: src/lib/errors/messages.ts:366
 msgid "播放已取消"
 msgstr "播放已取消"
 
@@ -7567,7 +7609,7 @@ msgstr "改为自动选择"
 msgid "放大"
 msgstr "放大"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:193
+#: src/features/media-compress/resize/ImageResizePanel.tsx:198
 #: src/features/preview/ImagePreview.tsx:170
 msgctxt "zoom"
 msgid "放大"
@@ -7577,15 +7619,15 @@ msgstr "放大"
 msgid "放弃"
 msgstr "放弃"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:422
-#: src/features/todo/TodoItemDialog.tsx:110
-#: src/features/vault/VaultInlineEditor.tsx:420
+#: src/features/ai-configuration/AiEditorDialog.tsx:430
+#: src/features/todo/TodoItemDialog.tsx:111
+#: src/features/vault/VaultInlineEditor.tsx:421
 msgid "放弃修改"
 msgstr "放弃修改"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:403
-#: src/features/todo/TodoItemDialog.tsx:93
-#: src/features/vault/VaultInlineEditor.tsx:403
+#: src/features/ai-configuration/AiEditorDialog.tsx:411
+#: src/features/todo/TodoItemDialog.tsx:94
+#: src/features/vault/VaultInlineEditor.tsx:404
 #: src/features/vault/VaultTool.tsx:359
 msgid "放弃未保存的修改？"
 msgstr "放弃未保存的修改？"
@@ -7612,7 +7654,7 @@ msgstr "数字从左到右、从上到下递增，最后一格为空位。"
 msgid "数字华容道"
 msgstr "数字华容道"
 
-#: src/lib/errors/messages.ts:448
+#: src/lib/errors/messages.ts:451
 msgid "数字华容道已完成，但成绩尚未保存，请重试。"
 msgstr "数字华容道已完成，但成绩尚未保存，请重试。"
 
@@ -7675,7 +7717,7 @@ msgid "文件传输"
 msgstr "文件传输"
 
 #. SFTP 上传或下载校验；actual 为目标文件字节数，expected 为源文件字节数。
-#: src/lib/errors/messages.ts:152
+#: src/lib/errors/messages.ts:155
 msgid "文件传输校验失败：实际大小为 {actual} 字节，预期为 {expected} 字节"
 msgstr "文件传输校验失败：实际大小为 {actual} 字节，预期为 {expected} 字节"
 
@@ -7703,7 +7745,7 @@ msgstr "文件夹已在该位置"
 msgid "文件已在该位置"
 msgstr "文件已在该位置"
 
-#: src/lib/errors/messages.ts:143
+#: src/lib/errors/messages.ts:146
 msgid "文件或远端临时内容已变化，无法继续。请重新上传。"
 msgstr "文件或远端临时内容已变化，无法继续。请重新上传。"
 
@@ -7796,8 +7838,8 @@ msgstr "新建一个歌单后，即可保存喜欢的歌曲"
 msgid "新建主机"
 msgstr "新建主机"
 
-#: src/features/todo/TodoItemDialog.tsx:148
-#: src/features/todo/TodoItemDialog.tsx:229
+#: src/features/todo/TodoItemDialog.tsx:149
+#: src/features/todo/TodoItemDialog.tsx:230
 #: src/features/todo/TodoTool.tsx:122
 #: src/features/todo/TodoTool.tsx:123
 #: src/features/todo/TodoTool.tsx:299
@@ -7888,7 +7930,7 @@ msgid "无合法落点时自动跳过；双方都无法落子时终局，子多�
 msgstr "无合法落点时自动跳过；双方都无法落子时终局，子多者胜。"
 
 #. 局域网绑定或可信设备校验；ip 是用户输入的地址。
-#: src/lib/errors/messages.ts:115
+#: src/lib/errors/messages.ts:118
 msgid "无效的 IP 地址：{ip}"
 msgstr "无效的 IP 地址：{ip}"
 
@@ -7896,7 +7938,8 @@ msgstr "无效的 IP 地址：{ip}"
 msgid "无权限"
 msgstr "无权限"
 
-#: src/features/agent-sessions/SessionDetail.tsx:109
+#: src/features/agent-sessions/SessionDetail.tsx:157
+#: src/features/agent-sessions/SessionDetail.tsx:422
 #: src/features/agent-sessions/SessionResults.tsx:162
 msgid "无标题会话"
 msgstr "无标题会话"
@@ -7915,7 +7958,7 @@ msgstr "无气之子被提走；禁止自杀，且禁止全局同形再现（单
 msgid "无法创建画布上下文"
 msgstr "无法创建画布上下文"
 
-#: src/lib/errors/messages.ts:441
+#: src/lib/errors/messages.ts:444
 msgid "无法删除对局存档，请重试。"
 msgstr "无法删除对局存档，请重试。"
 
@@ -7923,15 +7966,15 @@ msgstr "无法删除对局存档，请重试。"
 msgid "无法单独计量的共享数据库会话不参与大小筛选。"
 msgstr "无法单独计量的共享数据库会话不参与大小筛选。"
 
-#: src/lib/errors/messages.ts:328
+#: src/lib/errors/messages.ts:331
 msgid "无法备份翻译模型文件"
 msgstr "无法备份翻译模型文件"
 
-#: src/lib/errors/messages.ts:325
+#: src/lib/errors/messages.ts:328
 msgid "无法打开日志目录"
 msgstr "无法打开日志目录"
 
-#: src/lib/errors/messages.ts:326
+#: src/lib/errors/messages.ts:329
 msgid "无法打开目标文件或目录"
 msgstr "无法打开目标文件或目录"
 
@@ -7939,24 +7982,24 @@ msgstr "无法打开目标文件或目录"
 msgid "无法播放，请重试或使用系统应用打开"
 msgstr "无法播放，请重试或使用系统应用打开"
 
-#: src/lib/errors/messages.ts:446
+#: src/lib/errors/messages.ts:449
 msgid "无法显示 3D 魔方。请重新加载画布；已提交的转动进度会保留。"
 msgstr "无法显示 3D 魔方。请重新加载画布；已提交的转动进度会保留。"
 
-#: src/lib/errors/messages.ts:437
+#: src/lib/errors/messages.ts:440
 msgid "无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。"
 msgstr "无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。"
 
-#: src/lib/errors/messages.ts:449
+#: src/lib/errors/messages.ts:452
 msgid "无法检查更新，请稍后重试。"
 msgstr "无法检查更新，请稍后重试。"
 
 #. rsync 能力探测失败；side 是“本机/远端”，detail 是诊断信息。
-#: src/lib/errors/messages.ts:171
+#: src/lib/errors/messages.ts:174
 msgid "无法检测{side}的 rsync：{detail}"
 msgstr "无法检测{side}的 rsync：{detail}"
 
-#: src/lib/errors/messages.ts:445
+#: src/lib/errors/messages.ts:448
 msgid "无法清理回放数据，请重试。"
 msgstr "无法清理回放数据，请重试。"
 
@@ -7975,26 +8018,26 @@ msgstr "无法确认主机 {target} 的真实性。请核对以下 SHA-256 指�
 
 #. 在线匹配或下载歌曲封面时发生网络或服务错误
 #. 桌面系统媒体控制拉取歌曲封面失败
-#: src/lib/errors/messages.ts:383
-#: src/lib/errors/messages.ts:399
+#: src/lib/errors/messages.ts:386
+#: src/lib/errors/messages.ts:402
 msgid "无法获取封面，请检查网络后重试"
 msgstr "无法获取封面，请检查网络后重试"
 
-#: src/lib/errors/messages.ts:134
+#: src/lib/errors/messages.ts:137
 msgid "无法获取本地用户名，请手动填写 SSH 用户名"
 msgstr "无法获取本地用户名，请手动填写 SSH 用户名"
 
 #. 使用本地密钥解密数据库中的密码或私钥失败
-#: src/lib/errors/messages.ts:423
+#: src/lib/errors/messages.ts:426
 msgid "无法解密本地保存的凭据，请确认当前设备的系统钥匙串未被清除。"
 msgstr "无法解密本地保存的凭据，请确认当前设备的系统钥匙串未被清除。"
 
 #. 读写系统钥匙串、凭据管理器或 Android Keystore 失败
-#: src/lib/errors/messages.ts:419
+#: src/lib/errors/messages.ts:422
 msgid "无法访问系统凭据存储，请检查系统钥匙串或生物识别权限后重试。"
 msgstr "无法访问系统凭据存储，请检查系统钥匙串或生物识别权限后重试。"
 
-#: src/lib/errors/messages.ts:187
+#: src/lib/errors/messages.ts:190
 msgid "无法识别远端操作系统"
 msgstr "无法识别远端操作系统"
 
@@ -8002,15 +8045,15 @@ msgstr "无法识别远端操作系统"
 msgid "无法读取会话目录，请检查访问权限"
 msgstr "无法读取会话目录，请检查访问权限"
 
-#: src/lib/errors/messages.ts:327
+#: src/lib/errors/messages.ts:330
 msgid "无法读取剪贴板图片"
 msgstr "无法读取剪贴板图片"
 
-#: src/lib/errors/messages.ts:442
+#: src/lib/errors/messages.ts:445
 msgid "无法读取回放，请重试。"
 msgstr "无法读取回放，请重试。"
 
-#: src/lib/errors/messages.ts:438
+#: src/lib/errors/messages.ts:441
 msgid "无法读取对局存档，请重试。原存档未被删除。"
 msgstr "无法读取对局存档，请重试。原存档未被删除。"
 
@@ -8018,7 +8061,7 @@ msgstr "无法读取对局存档，请重试。原存档未被删除。"
 msgid "无法读取视频信息"
 msgstr "无法读取视频信息"
 
-#: src/lib/errors/messages.ts:33
+#: src/lib/errors/messages.ts:36
 msgid "无法读取重置记录，请保留应用数据并联系维护者"
 msgstr "无法读取重置记录，请保留应用数据并联系维护者"
 
@@ -8031,12 +8074,12 @@ msgid "无法转换该视频（{detail}）"
 msgstr "无法转换该视频（{detail}）"
 
 #. 在线搜索或自动匹配歌词时发生网络或服务错误
-#: src/lib/errors/messages.ts:407
+#: src/lib/errors/messages.ts:410
 msgid "无法连接歌词服务，请检查网络后重试"
 msgstr "无法连接歌词服务，请检查网络后重试"
 
 #. 音乐来源请求网络错误
-#: src/lib/errors/messages.ts:351
+#: src/lib/errors/messages.ts:354
 msgid "无法连接音源，请检查网络后重试"
 msgstr "无法连接音源，请检查网络后重试"
 
@@ -8046,15 +8089,15 @@ msgstr "无法连接音源，请检查网络后重试"
 msgid "日志"
 msgstr "日志"
 
-#: src/lib/errors/messages.ts:319
+#: src/lib/errors/messages.ts:322
 msgid "日志写入繁忙，请稍后重试"
 msgstr "日志写入繁忙，请稍后重试"
 
-#: src/lib/errors/messages.ts:323
+#: src/lib/errors/messages.ts:326
 msgid "日志分页游标已失效，请刷新列表"
 msgstr "日志分页游标已失效，请刷新列表"
 
-#: src/lib/errors/messages.ts:322
+#: src/lib/errors/messages.ts:325
 msgid "日志已达容量上限，请清理后重试"
 msgstr "日志已达容量上限，请清理后重试"
 
@@ -8063,19 +8106,19 @@ msgstr "日志已达容量上限，请清理后重试"
 msgid "日志操作"
 msgstr "日志操作"
 
-#: src/lib/errors/messages.ts:320
+#: src/lib/errors/messages.ts:323
 msgid "日志操作超时，请稍后重试"
 msgstr "日志操作超时，请稍后重试"
 
-#: src/lib/errors/messages.ts:318
+#: src/lib/errors/messages.ts:321
 msgid "日志服务暂不可用，请稍后重试"
 msgstr "日志服务暂不可用，请稍后重试"
 
-#: src/lib/errors/messages.ts:324
+#: src/lib/errors/messages.ts:327
 msgid "日志查询超出上限，请缩小范围后重试"
 msgstr "日志查询超出上限，请缩小范围后重试"
 
-#: src/lib/errors/messages.ts:321
+#: src/lib/errors/messages.ts:324
 msgid "日志目录正被其他进程占用"
 msgstr "日志目录正被其他进程占用"
 
@@ -8094,7 +8137,7 @@ msgid "日志详情操作"
 msgstr "日志详情操作"
 
 #: src/features/agent-sessions/SessionFilters.tsx:189
-#: src/features/todo/TodoScheduleDialog.mobile.tsx:56
+#: src/features/todo/TodoScheduleDialog.mobile.tsx:57
 msgid "日期"
 msgstr "日期"
 
@@ -8108,7 +8151,7 @@ msgstr "旧版授权（需更新）"
 
 #: src/features/activity/logs/ExecutionLogList.tsx:176
 #: src/features/activity/logs/LogFilters.tsx:120
-#: src/features/todo/TodoScheduleDialog.mobile.tsx:59
+#: src/features/todo/TodoScheduleDialog.mobile.tsx:60
 #: src/features/todo/TodoTimeSelect.desktop.tsx:33
 msgid "时间"
 msgstr "时间"
@@ -8137,7 +8180,7 @@ msgstr "昵称"
 msgid "显示全部"
 msgstr "显示全部"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:319
+#: src/features/ai-configuration/AiEditorDialog.tsx:326
 msgid "显示名称（可选）"
 msgstr "显示名称（可选）"
 
@@ -8196,7 +8239,7 @@ msgstr "暂停回放"
 msgid "暂停朗读"
 msgstr "暂停朗读"
 
-#: src/lib/errors/messages.ts:142
+#: src/lib/errors/messages.ts:145
 msgid "暂停超时，未能安全停止传输。任务退出后可重试。"
 msgstr "暂停超时，未能安全停止传输。任务退出后可重试。"
 
@@ -8228,7 +8271,7 @@ msgstr "暂无共享目录"
 msgid "暂无发现设备"
 msgstr "暂无发现设备"
 
-#: src/features/agent-sessions/SessionDetail.tsx:267
+#: src/features/agent-sessions/SessionDetail.tsx:352
 msgid "暂无可读记录"
 msgstr "暂无可读记录"
 
@@ -8250,7 +8293,7 @@ msgstr "暂无失败任务"
 msgid "暂无密钥"
 msgstr "暂无密钥"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:402
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:425
 msgid "暂无密钥，请先导入"
 msgstr "暂无密钥，请先导入"
 
@@ -8341,7 +8384,7 @@ msgid "暂时无法完成重置"
 msgstr "暂时无法完成重置"
 
 #. 原生音乐播放器或音频设备错误
-#: src/lib/errors/messages.ts:367
+#: src/lib/errors/messages.ts:370
 msgid "暂时无法播放，请检查音频输出后重试"
 msgstr "暂时无法播放，请检查音频输出后重试"
 
@@ -8430,11 +8473,11 @@ msgstr "更新 AI 流式设置"
 msgid "更新 MCP 凭据"
 msgstr "更新 MCP 凭据"
 
-#: src/lib/errors/messages.ts:329
+#: src/lib/errors/messages.ts:332
 msgid "更新下载已取消"
 msgstr "更新下载已取消"
 
-#: src/lib/errors/messages.ts:450
+#: src/lib/errors/messages.ts:453
 msgid "更新下载或校验失败，请重试。"
 msgstr "更新下载或校验失败，请重试。"
 
@@ -8443,7 +8486,7 @@ msgstr "更新下载或校验失败，请重试。"
 msgid "更新主机"
 msgstr "更新主机"
 
-#: src/lib/errors/messages.ts:453
+#: src/lib/errors/messages.ts:456
 msgid "更新信息已失效，请重新检查更新"
 msgstr "更新信息已失效，请重新检查更新"
 
@@ -8536,13 +8579,13 @@ msgid "服务器指纹"
 msgstr "服务器指纹"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:140
-#: src/features/ai-configuration/AiEditorDialog.tsx:115
-#: src/features/ai-configuration/AiEditorDialog.tsx:214
+#: src/features/ai-configuration/AiEditorDialog.tsx:116
+#: src/features/ai-configuration/AiEditorDialog.tsx:219
 msgid "服务地址"
 msgstr "服务地址"
 
 #. AI 服务地址处于需要修复的状态
-#: src/features/ai-configuration/ProviderDetails.tsx:58
+#: src/features/ai-configuration/ProviderDetails.tsx:59
 msgid "服务地址需要修复。"
 msgstr "服务地址需要修复。"
 
@@ -8562,7 +8605,7 @@ msgstr "服务状态"
 msgid "服务生命周期"
 msgstr "服务生命周期"
 
-#: src/lib/errors/messages.ts:22
+#: src/lib/errors/messages.ts:25
 msgid "朗读内容过长或参数无效"
 msgstr "朗读内容过长或参数无效"
 
@@ -8576,7 +8619,7 @@ msgstr "朗读原文"
 msgid "朗读已暂停"
 msgstr "朗读已暂停"
 
-#: src/lib/errors/messages.ts:24
+#: src/lib/errors/messages.ts:27
 msgid "朗读操作尚未完成，请稍后重试"
 msgstr "朗读操作尚未完成，请稍后重试"
 
@@ -8589,11 +8632,11 @@ msgstr "朗读设置"
 msgid "未使用撤销"
 msgstr "未使用撤销"
 
-#: src/features/ai-configuration/ProviderDetails.tsx:175
+#: src/features/ai-configuration/ProviderDetails.tsx:179
 msgid "未保存密钥"
 msgstr "未保存密钥"
 
-#: src/features/todo/TodoItemDialog.tsx:96
+#: src/features/todo/TodoItemDialog.tsx:97
 msgid "未保存的文字和图片将被丢弃，已保存的备注不受影响。"
 msgstr "未保存的文字和图片将被丢弃，已保存的备注不受影响。"
 
@@ -8643,7 +8686,7 @@ msgstr "未归档"
 msgid "未找到 rsync"
 msgstr "未找到 rsync"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:468
+#: src/features/music/downloads/TrackMetadataDialog.tsx:472
 msgid "未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。"
 msgstr "未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。"
 
@@ -8651,44 +8694,44 @@ msgstr "未找到匹配封面，可调整歌名或歌手重试，或直接本地
 msgid "未找到匹配的歌词"
 msgstr "未找到匹配的歌词"
 
-#: src/lib/errors/messages.ts:133
+#: src/lib/errors/messages.ts:136
 msgid "未找到可用的 SSH 代理或本地私钥"
 msgstr "未找到可用的 SSH 代理或本地私钥"
 
-#: src/lib/errors/messages.ts:23
+#: src/lib/errors/messages.ts:26
 msgid "未找到可用的中文音色，请在系统设置中下载中文语音后重试"
 msgstr "未找到可用的中文音色，请在系统设置中下载中文语音后重试"
 
-#: src/lib/errors/messages.ts:167
+#: src/lib/errors/messages.ts:170
 msgid "未找到本机的 rsync，请安装后重新检测"
 msgstr "未找到本机的 rsync，请安装后重新检测"
 
-#: src/lib/errors/messages.ts:194
+#: src/lib/errors/messages.ts:197
 msgid "未找到该 AI 服务地址，可能已被删除"
 msgstr "未找到该 AI 服务地址，可能已被删除"
 
-#: src/lib/errors/messages.ts:229
+#: src/lib/errors/messages.ts:232
 msgid "未找到该 AI 翻译"
 msgstr "未找到该 AI 翻译"
 
-#: src/lib/errors/messages.ts:58
+#: src/lib/errors/messages.ts:61
 msgid "未找到该 SSH 密钥，可能已被删除"
 msgstr "未找到该 SSH 密钥，可能已被删除"
 
-#: src/lib/errors/messages.ts:56
+#: src/lib/errors/messages.ts:59
 msgid "未找到该主机，可能已被删除"
 msgstr "未找到该主机，可能已被删除"
 
-#: src/lib/errors/messages.ts:55
+#: src/lib/errors/messages.ts:58
 msgid "未找到该密码条目，可能已被删除"
 msgstr "未找到该密码条目，可能已被删除"
 
-#: src/lib/errors/messages.ts:71
+#: src/lib/errors/messages.ts:74
 msgid "未找到该待办事项，可能已被删除"
 msgstr "未找到该待办事项，可能已被删除"
 
 #. 诗词详情读取失败；uid 是诗词唯一标识。
-#: src/lib/errors/messages.ts:248
+#: src/lib/errors/messages.ts:251
 msgid "未找到该诗词：{uid}"
 msgstr "未找到该诗词：{uid}"
 
@@ -8703,7 +8746,7 @@ msgid "未知棋子"
 msgstr "未知棋子"
 
 #. 同步请求引用了目录中不存在的数据来源；sourceId 是数据来源标识。
-#: src/lib/errors/messages.ts:257
+#: src/lib/errors/messages.ts:260
 msgid "未知的诗词数据来源：{sourceId}"
 msgstr "未知的诗词数据来源：{sourceId}"
 
@@ -8776,7 +8819,7 @@ msgstr "未验证"
 msgid "本地 / 粘贴"
 msgstr "本地 / 粘贴"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:399
+#: src/features/music/downloads/TrackMetadataDialog.tsx:403
 msgid "本地上传"
 msgstr "本地上传"
 
@@ -8800,11 +8843,11 @@ msgstr "本地文件与数据工具"
 msgid "本地文件夹名称"
 msgstr "本地文件夹名称"
 
-#: src/lib/errors/messages.ts:238
+#: src/lib/errors/messages.ts:241
 msgid "本地模型运行失败，请检查模型或尝试更小的模型"
 msgstr "本地模型运行失败，请检查模型或尝试更小的模型"
 
-#: src/lib/errors/messages.ts:146
+#: src/lib/errors/messages.ts:149
 msgid "本地源路径不是文件夹"
 msgstr "本地源路径不是文件夹"
 
@@ -8812,7 +8855,7 @@ msgstr "本地源路径不是文件夹"
 msgid "本地目录"
 msgstr "本地目录"
 
-#: src/lib/errors/messages.ts:159
+#: src/lib/errors/messages.ts:162
 msgid "本地目标已是文件夹，无法覆盖"
 msgstr "本地目标已是文件夹，无法覆盖"
 
@@ -8849,11 +8892,11 @@ msgstr "本机 MCP"
 msgid "本机 MCP 服务"
 msgstr "本机 MCP 服务"
 
-#: src/lib/errors/messages.ts:182
+#: src/lib/errors/messages.ts:185
 msgid "本机 rsync 异常结束（退出码 {exitCode}）"
 msgstr "本机 rsync 异常结束（退出码 {exitCode}）"
 
-#: src/lib/errors/messages.ts:168
+#: src/lib/errors/messages.ts:171
 msgid "本机 rsync 版本不受支持，需要 3.1 或更高版本"
 msgstr "本机 rsync 版本不受支持，需要 3.1 或更高版本"
 
@@ -8890,7 +8933,7 @@ msgstr "本次操作尚未执行任何写入。"
 msgid "本次更新"
 msgstr "本次更新"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:406
+#: src/features/ai-configuration/AiEditorDialog.tsx:414
 msgid "本次输入的内容将被清除。"
 msgstr "本次输入的内容将被清除。"
 
@@ -8913,7 +8956,7 @@ msgstr "杆法"
 msgid "来源"
 msgstr "来源"
 
-#: src/features/agent-sessions/SessionDetail.tsx:193
+#: src/features/agent-sessions/SessionDetail.tsx:278
 msgid "来源未记录 session ID"
 msgstr "来源未记录 session ID"
 
@@ -8967,12 +9010,12 @@ msgid "查看分集"
 msgstr "查看分集"
 
 #. 查看会话扫描失败或超限的来源文件
-#: src/features/agent-sessions/AgentSessionsTool.tsx:136
+#: src/features/agent-sessions/AgentSessionsTool.tsx:138
 msgid "查看原因"
 msgstr "查看原因"
 
 #. 关闭只看对话，展示此加密会话中可读的工具和记忆
-#: src/features/agent-sessions/SessionDetail.tsx:247
+#: src/features/agent-sessions/SessionDetail.tsx:332
 msgid "查看可读记录"
 msgstr "查看可读记录"
 
@@ -9047,7 +9090,7 @@ msgid "标准国际象棋规则与立体视角"
 msgstr "标准国际象棋规则与立体视角"
 
 #. AI 密钥的可复用名称，不是密钥值
-#: src/features/ai-configuration/AiEditorDialog.tsx:257
+#: src/features/ai-configuration/AiEditorDialog.tsx:264
 msgid "标签"
 msgstr "标签"
 
@@ -9075,7 +9118,7 @@ msgid "标记完成"
 msgstr "标记完成"
 
 #: src/features/poetry/components/SearchBar.tsx:38
-#: src/features/todo/TodoItemDialog.tsx:280
+#: src/features/todo/TodoItemDialog.tsx:289
 #: src/features/vault/VaultInlineEditor.tsx:208
 msgid "标题"
 msgstr "标题"
@@ -9168,7 +9211,7 @@ msgid "检查诗词库版本"
 msgstr "检查诗词库版本"
 
 #. rsync 能力探测超时；side 是“本机/远端”。
-#: src/lib/errors/messages.ts:175
+#: src/lib/errors/messages.ts:178
 msgid "检测{side}的 rsync 超时，请重试"
 msgstr "检测{side}的 rsync 超时，请重试"
 
@@ -9214,7 +9257,7 @@ msgid "棋盘加载失败"
 msgstr "棋盘加载失败"
 
 #. 军棋二维棋盘初始化失败
-#: src/lib/errors/messages.ts:455
+#: src/lib/errors/messages.ts:458
 msgid "棋盘加载失败，请重试。"
 msgstr "棋盘加载失败，请重试。"
 
@@ -9223,7 +9266,7 @@ msgid "棋盘大小"
 msgstr "棋盘大小"
 
 #. 军棋 WebGL 上下文丢失，可重建渲染器
-#: src/lib/errors/messages.ts:463
+#: src/lib/errors/messages.ts:466
 msgid "棋盘显示已中断，对局仍保留，请重试。"
 msgstr "棋盘显示已中断，对局仍保留，请重试。"
 
@@ -9271,14 +9314,14 @@ msgstr "概览工作台"
 msgid "模块"
 msgstr "模块"
 
-#: src/features/agent-sessions/SessionDetail.tsx:134
-#: src/features/ai-configuration/AiEditorDialog.tsx:304
-#: src/features/ai-configuration/ProviderDetails.tsx:92
+#: src/features/agent-sessions/SessionDetail.tsx:219
+#: src/features/ai-configuration/AiEditorDialog.tsx:311
+#: src/features/ai-configuration/ProviderDetails.tsx:93
 #: src/features/translation/TranslationSettings.tsx:138
 msgid "模型"
 msgstr "模型"
 
-#: src/lib/errors/messages.ts:242
+#: src/lib/errors/messages.ts:245
 msgid "模型下载失败，请检查网络后重试"
 msgstr "模型下载失败，请检查网络后重试"
 
@@ -9290,15 +9333,15 @@ msgstr "模型下载进度"
 msgid "模型列表加载失败"
 msgstr "模型列表加载失败"
 
-#: src/lib/errors/messages.ts:233
+#: src/lib/errors/messages.ts:236
 msgid "模型文件或安装记录无效，请移除后重新下载"
 msgstr "模型文件或安装记录无效，请移除后重新下载"
 
-#: src/lib/errors/messages.ts:205
+#: src/lib/errors/messages.ts:208
 msgid "模型显示名称不能超过 80 个字符或包含控制字符"
 msgstr "模型显示名称不能超过 80 个字符或包含控制字符"
 
-#: src/lib/errors/messages.ts:234
+#: src/lib/errors/messages.ts:237
 msgid "模型校验失败，请移除未完成的下载后重试"
 msgstr "模型校验失败，请移除未完成的下载后重试"
 
@@ -9312,7 +9355,7 @@ msgstr "横、竖或斜线先连成五子的一方获胜。"
 msgid "歌单名称最多 80 个字符"
 msgstr "歌单名称最多 80 个字符"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:512
+#: src/features/music/downloads/TrackMetadataDialog.tsx:516
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:319
 msgid "歌手"
 msgstr "歌手"
@@ -9321,36 +9364,36 @@ msgstr "歌手"
 msgid "歌手（可选）"
 msgstr "歌手（可选）"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:212
+#: src/features/music/downloads/TrackMetadataDialog.tsx:213
 msgid "歌手名称不能包含 / 或 \\"
 msgstr "歌手名称不能包含 / 或 \\"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:211
+#: src/features/music/downloads/TrackMetadataDialog.tsx:212
 msgid "歌手名称最多 120 个字符"
 msgstr "歌手名称最多 120 个字符"
 
 #. 应用内音乐下载写入或完整性校验失败
-#: src/lib/errors/messages.ts:371
+#: src/lib/errors/messages.ts:374
 msgid "歌曲下载失败，请稍后重试"
 msgstr "歌曲下载失败，请稍后重试"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:487
+#: src/features/music/downloads/TrackMetadataDialog.tsx:491
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:301
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:307
 msgid "歌曲名称"
 msgstr "歌曲名称"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:192
+#: src/features/music/downloads/TrackMetadataDialog.tsx:193
 msgid "歌曲名称不能为空"
 msgstr "歌曲名称不能为空"
 
 #. 重命名已下载歌曲时的非法字符校验提示
-#: src/features/music/downloads/TrackMetadataDialog.tsx:200
+#: src/features/music/downloads/TrackMetadataDialog.tsx:201
 msgid "歌曲名称不能包含 / 或 \\"
 msgstr "歌曲名称不能包含 / 或 \\"
 
 #. 重命名已下载歌曲时的长度上限校验提示
-#: src/features/music/downloads/TrackMetadataDialog.tsx:194
+#: src/features/music/downloads/TrackMetadataDialog.tsx:195
 msgid "歌曲名称最多 120 个字符"
 msgstr "歌曲名称最多 120 个字符"
 
@@ -9360,7 +9403,7 @@ msgid "歌曲操作"
 msgstr "歌曲操作"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:201
+#: src/features/activity/logs/log-labels.ts:204
 #: src/features/music/PlayerPage.tsx:278
 #: src/features/music/PlayerPage.tsx:371
 msgid "歌词"
@@ -9371,7 +9414,7 @@ msgid "歌词内容"
 msgstr "歌词内容"
 
 #. 歌词文件或文本超过存储上限
-#: src/lib/errors/messages.ts:415
+#: src/lib/errors/messages.ts:418
 msgid "歌词内容过长，无法保存"
 msgstr "歌词内容过长，无法保存"
 
@@ -9390,7 +9433,7 @@ msgid "歌词文件不能超过 200 KB"
 msgstr "歌词文件不能超过 200 KB"
 
 #. 在线歌词搜索接口响应解析失败
-#: src/lib/errors/messages.ts:411
+#: src/lib/errors/messages.ts:414
 msgid "歌词服务返回的数据无效，请稍后重试"
 msgstr "歌词服务返回的数据无效，请稍后重试"
 
@@ -9411,7 +9454,7 @@ msgstr "正在下载"
 msgid "正在下载此目录文件的传输会被中断。"
 msgstr "正在下载此目录文件的传输会被中断。"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:394
+#: src/features/ai-configuration/AiEditorDialog.tsx:402
 msgid "正在保存"
 msgstr "正在保存"
 
@@ -9494,7 +9537,7 @@ msgstr "正在加载歌词…"
 msgid "正在加载物理引擎…"
 msgstr "正在加载物理引擎…"
 
-#: src/features/todo/TodoItemDialog.tsx:413
+#: src/features/todo/TodoItemDialog.tsx:424
 msgid "正在加载编辑器"
 msgstr "正在加载编辑器"
 
@@ -9569,7 +9612,7 @@ msgstr "正在打开文件夹…"
 msgid "正在打开终端…"
 msgstr "正在打开终端…"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:174
+#: src/features/agent-sessions/AgentSessionsTool.tsx:176
 msgid "正在扫描本机会话"
 msgstr "正在扫描本机会话"
 
@@ -9598,7 +9641,7 @@ msgstr "正在暂停"
 msgid "正在更新…"
 msgstr "正在更新…"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:179
+#: src/features/agent-sessions/AgentSessionsTool.tsx:181
 msgid "正在查找 {source} 会话…"
 msgstr "正在查找 {source} 会话…"
 
@@ -9719,7 +9762,7 @@ msgstr "正在试听"
 msgid "正在读取"
 msgstr "正在读取"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:181
+#: src/features/agent-sessions/AgentSessionsTool.tsx:183
 msgid "正在读取 {source} · 已处理 {processed} / {total} 条"
 msgstr "正在读取 {source} · 已处理 {processed} / {total} 条"
 
@@ -9745,7 +9788,7 @@ msgstr "正在读取回放…"
 msgid "正在读取图片"
 msgstr "正在读取图片"
 
-#: src/features/todo/TodoItemDialog.tsx:168
+#: src/features/todo/TodoItemDialog.tsx:169
 msgid "正在读取备注"
 msgstr "正在读取备注"
 
@@ -9753,7 +9796,7 @@ msgstr "正在读取备注"
 msgid "正在读取对局存档…"
 msgstr "正在读取对局存档…"
 
-#: src/features/agent-sessions/SessionDetail.tsx:229
+#: src/features/agent-sessions/SessionDetail.tsx:314
 msgid "正在读取对话"
 msgstr "正在读取对话"
 
@@ -9795,11 +9838,11 @@ msgstr "正文未保留"
 msgid "正文索引已更新"
 msgstr "正文索引已更新"
 
-#: src/lib/errors/messages.ts:201
+#: src/lib/errors/messages.ts:204
 msgid "此 AI 服务地址下已存在相同的密钥标签"
 msgstr "此 AI 服务地址下已存在相同的密钥标签"
 
-#: src/lib/errors/messages.ts:202
+#: src/lib/errors/messages.ts:205
 msgid "此 AI 服务地址下已存在相同的模型 ID"
 msgstr "此 AI 服务地址下已存在相同的模型 ID"
 
@@ -9822,7 +9865,7 @@ msgstr "此操作仅保留摘要。"
 msgid "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgstr "此操作会删除该游戏的存档，无法继续上次的对局。"
 
-#: src/features/agent-sessions/SessionDetail.tsx:239
+#: src/features/agent-sessions/SessionDetail.tsx:324
 msgid "此来源的用户与助手正文无法读取。"
 msgstr "此来源的用户与助手正文无法读取。"
 
@@ -9834,7 +9877,7 @@ msgstr "此游戏在本机的历史记录将被清空，无法恢复。"
 msgid "此记录使用旧版授权。保存后将改为全部模块授权，当前默认只读。"
 msgstr "此记录使用旧版授权。保存后将改为全部模块授权，当前默认只读。"
 
-#: src/lib/errors/messages.ts:243
+#: src/lib/errors/messages.ts:246
 msgid "此设备暂时无法使用该模型，请在模型管理中查看原因"
 msgstr "此设备暂时无法使用该模型，请在模型管理中查看原因"
 
@@ -9860,19 +9903,19 @@ msgstr "母球落袋、未碰到任何球、首碰不是最低号球、未进球
 msgid "每一杆必须首先碰到台面最低号球，落袋任意球都算有效；有球落袋可以继续击球，否则交换球权。"
 msgstr "每一杆必须首先碰到台面最低号球，落袋任意球都算有效；有球落袋可以继续击球，否则交换球权。"
 
-#: src/lib/errors/messages.ts:199
+#: src/lib/errors/messages.ts:202
 msgid "每个 AI 服务地址最多保存 10 个模型"
 msgstr "每个 AI 服务地址最多保存 10 个模型"
 
-#: src/lib/errors/messages.ts:198
+#: src/lib/errors/messages.ts:201
 msgid "每个 AI 服务地址最多保存 5 把密钥"
 msgstr "每个 AI 服务地址最多保存 5 把密钥"
 
-#: src/lib/errors/messages.ts:206
+#: src/lib/errors/messages.ts:209
 msgid "每个 AI 服务地址至少保留一个密钥条目"
 msgstr "每个 AI 服务地址至少保留一个密钥条目"
 
-#: src/lib/errors/messages.ts:207
+#: src/lib/errors/messages.ts:210
 msgid "每个 AI 服务地址至少保留一个模型"
 msgstr "每个 AI 服务地址至少保留一个模型"
 
@@ -9966,7 +10009,7 @@ msgstr "注释包"
 msgid "注释包（译文 / 赏析）"
 msgstr "注释包（译文 / 赏析）"
 
-#: src/lib/errors/messages.ts:254
+#: src/lib/errors/messages.ts:257
 msgid "注释包下载仅支持桌面端"
 msgstr "注释包下载仅支持桌面端"
 
@@ -10041,7 +10084,7 @@ msgstr "测试 AI 服务"
 msgid "测试 AI 流式服务"
 msgstr "测试 AI 流式服务"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:538
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:563
 msgid "测试中…"
 msgstr "测试中…"
 
@@ -10059,7 +10102,7 @@ msgstr "测试失败"
 msgid "测试服务"
 msgstr "测试服务"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:538
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:563
 msgid "测试连接"
 msgstr "测试连接"
 
@@ -10129,7 +10172,7 @@ msgstr "添加到歌单"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:152
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:174
-#: src/features/ai-configuration/AiEditorDialog.tsx:68
+#: src/features/ai-configuration/AiEditorDialog.tsx:69
 msgid "添加地址"
 msgstr "添加地址"
 
@@ -10141,8 +10184,8 @@ msgstr "添加备注"
 msgid "添加客户端授权并保存一次性凭据，再启动服务。将连接配置中的占位符替换为凭据。客户端需支持 Streamable HTTP 和 Bearer 认证。"
 msgstr "添加客户端授权并保存一次性凭据，再启动服务。将连接配置中的占位符替换为凭据。客户端需支持 Streamable HTTP 和 Bearer 认证。"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:73
-#: src/features/ai-configuration/ProviderDetails.tsx:83
+#: src/features/ai-configuration/AiEditorDialog.tsx:74
+#: src/features/ai-configuration/ProviderDetails.tsx:84
 msgid "添加密钥"
 msgstr "添加密钥"
 
@@ -10159,8 +10202,8 @@ msgstr "添加服务商后，可在古诗词译文等 AI 能力中使用"
 msgid "添加本机文件夹后，同局域网设备即可按权限浏览或传输"
 msgstr "添加本机文件夹后，同局域网设备即可按权限浏览或传输"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:76
-#: src/features/ai-configuration/ProviderDetails.tsx:81
+#: src/features/ai-configuration/AiEditorDialog.tsx:77
+#: src/features/ai-configuration/ProviderDetails.tsx:82
 msgid "添加模型"
 msgstr "添加模型"
 
@@ -10368,32 +10411,32 @@ msgid "游戏历史"
 msgstr "游戏历史"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:199
-#: src/lib/errors/messages.ts:295
+#: src/features/activity/logs/log-labels.ts:202
+#: src/lib/errors/messages.ts:298
 msgid "游戏房间"
 msgstr "游戏房间"
 
-#: src/lib/errors/messages.ts:93
+#: src/lib/errors/messages.ts:96
 msgid "游戏房间中的对方尚未连接"
 msgstr "游戏房间中的对方尚未连接"
 
-#: src/lib/errors/messages.ts:87
+#: src/lib/errors/messages.ts:90
 msgid "游戏房间响应异常，请重新加入"
 msgstr "游戏房间响应异常，请重新加入"
 
-#: src/lib/errors/messages.ts:86
+#: src/lib/errors/messages.ts:89
 msgid "游戏房间地址格式不正确"
 msgstr "游戏房间地址格式不正确"
 
-#: src/lib/errors/messages.ts:89
+#: src/lib/errors/messages.ts:92
 msgid "游戏房间已满"
 msgstr "游戏房间已满"
 
-#: src/lib/errors/messages.ts:94
+#: src/lib/errors/messages.ts:97
 msgid "游戏房间数据过大，请缩短房间信息或减少发送内容"
 msgstr "游戏房间数据过大，请缩短房间信息或减少发送内容"
 
-#: src/lib/errors/messages.ts:88
+#: src/lib/errors/messages.ts:91
 msgid "游戏房间码不正确"
 msgstr "游戏房间码不正确"
 
@@ -10609,7 +10652,7 @@ msgid "环境信息"
 msgstr "环境信息"
 
 #. 台球图形上下文丢失，当前对局已停止；通过已有重开操作恢复
-#: src/lib/errors/messages.ts:467
+#: src/lib/errors/messages.ts:470
 msgid "球桌显示已中断，请重开对局。"
 msgstr "球桌显示已中断，请重开对局。"
 
@@ -10622,7 +10665,7 @@ msgstr "生成"
 msgid "生成凭据"
 msgstr "生成凭据"
 
-#: src/features/vault/VaultInlineEditor.tsx:314
+#: src/features/vault/VaultInlineEditor.tsx:315
 msgid "生成强密码"
 msgstr "生成强密码"
 
@@ -10655,7 +10698,7 @@ msgstr "用户 {cpuUserPct} · 系统 {cpuSysPct}"
 msgid "用户名"
 msgstr "用户名"
 
-#: src/features/agent-sessions/SessionDetail.tsx:148
+#: src/features/agent-sessions/SessionDetail.tsx:233
 msgid "用户和助手正文已加密，仅能读取工具与记忆。"
 msgstr "用户和助手正文已加密，仅能读取工具与记忆。"
 
@@ -10759,15 +10802,15 @@ msgstr "电脑思考中"
 msgid "电脑获胜"
 msgstr "电脑获胜"
 
-#: src/lib/errors/messages.ts:436
+#: src/lib/errors/messages.ts:439
 msgid "电脑走棋失败，请重新开始或恢复对局后重试。"
 msgstr "电脑走棋失败，请重新开始或恢复对局后重试。"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:535
+#: src/features/music/downloads/TrackMetadataDialog.tsx:539
 msgid "留空使用默认来源名称，修改后将自动尝试匹配歌词。"
 msgstr "留空使用默认来源名称，修改后将自动尝试匹配歌词。"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:289
+#: src/features/ai-configuration/AiEditorDialog.tsx:296
 msgid "留空则保留现有密钥"
 msgstr "留空则保留现有密钥"
 
@@ -10777,7 +10820,7 @@ msgid "留空则用 SSH 配置或系统用户"
 msgstr "留空则用 SSH 配置或系统用户"
 
 #. 默认目录为空或不存在时的回退行为
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:457
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:482
 msgid "留空或目录不存在时使用主目录"
 msgstr "留空或目录不存在时使用主目录"
 
@@ -10837,7 +10880,7 @@ msgstr "监控"
 msgid "监控采集超时"
 msgstr "监控采集超时"
 
-#: src/lib/errors/messages.ts:261
+#: src/lib/errors/messages.ts:264
 msgid "目录中缺少所需的诗词数据来源"
 msgstr "目录中缺少所需的诗词数据来源"
 
@@ -10852,11 +10895,11 @@ msgstr "目录操作"
 msgid "目标"
 msgstr "目标"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:255
+#: src/features/media-compress/resize/ImageResizePanel.tsx:261
 msgid "目标最大边长"
 msgstr "目标最大边长"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:264
+#: src/features/media-compress/resize/ImageResizePanel.tsx:270
 msgid "目标最小边长"
 msgstr "目标最小边长"
 
@@ -10872,11 +10915,11 @@ msgstr "目标多余文件：保留"
 msgid "目标多余文件：删除"
 msgstr "目标多余文件：删除"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:237
+#: src/features/media-compress/resize/ImageResizePanel.tsx:242
 msgid "目标宽度"
 msgstr "目标宽度"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:318
+#: src/features/media-compress/resize/ImageResizePanel.tsx:327
 #: src/features/media-compress/resize/resize.ts:169
 #: src/features/media-compress/resize/use-image-resize.ts:144
 msgid "目标尺寸需在 1–10000 像素之间"
@@ -10896,11 +10939,11 @@ msgstr "目标已是最新"
 msgid "目标排列"
 msgstr "目标排列"
 
-#: src/lib/errors/messages.ts:103
+#: src/lib/errors/messages.ts:106
 msgid "目标文件正在上传，请稍后重试"
 msgstr "目标文件正在上传，请稍后重试"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:246
+#: src/features/media-compress/resize/ImageResizePanel.tsx:252
 msgid "目标高度"
 msgstr "目标高度"
 
@@ -10913,7 +10956,7 @@ msgstr "直连"
 msgid "相似推荐"
 msgstr "相似推荐"
 
-#: src/lib/errors/messages.ts:220
+#: src/lib/errors/messages.ts:223
 msgid "相同的 AI 任务正在执行中"
 msgstr "相同的 AI 任务正在执行中"
 
@@ -10955,6 +10998,7 @@ msgstr "确认"
 msgid "确认修改"
 msgstr "确认修改"
 
+#: src/features/agent-sessions/SessionDetail.tsx:412
 #: src/features/ai-configuration/AiDeleteDialog.tsx:135
 msgid "确认删除"
 msgstr "确认删除"
@@ -11033,7 +11077,7 @@ msgstr "磁盘 I/O"
 msgid "磁盘挂载"
 msgstr "磁盘挂载"
 
-#: src/lib/errors/messages.ts:105
+#: src/lib/errors/messages.ts:108
 msgid "磁盘空间不足，无法保存上传内容"
 msgstr "磁盘空间不足，无法保存上传内容"
 
@@ -11068,7 +11112,7 @@ msgid "离线模型与多语言翻译"
 msgstr "离线模型与多语言翻译"
 
 #: src/features/activity/logs/log-source.ts:22
-#: src/lib/errors/messages.ts:293
+#: src/lib/errors/messages.ts:296
 msgid "离线翻译"
 msgstr "离线翻译"
 
@@ -11124,11 +11168,11 @@ msgstr "移动到第 {position} 项"
 msgid "移动开始计时"
 msgstr "移动开始计时"
 
-#: src/lib/errors/messages.ts:252
+#: src/lib/errors/messages.ts:255
 msgid "移动端不支持从本地导入诗词库"
 msgstr "移动端不支持从本地导入诗词库"
 
-#: src/lib/errors/messages.ts:253
+#: src/lib/errors/messages.ts:256
 msgid "移动端不支持导入本地译文包"
 msgstr "移动端不支持导入本地译文包"
 
@@ -11263,7 +11307,7 @@ msgid "端口"
 msgstr "端口"
 
 #. 局域网服务启动失败；startPort/endPort 是尝试的端口范围。
-#: src/lib/errors/messages.ts:123
+#: src/lib/errors/messages.ts:126
 msgid "端口 {startPort}-{endPort} 范围内没有可用端口，请更换起始端口后重试"
 msgstr "端口 {startPort}-{endPort} 范围内没有可用端口，请更换起始端口后重试"
 
@@ -11456,7 +11500,7 @@ msgstr "简体中文"
 msgid "简单"
 msgstr "简单"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:353
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:373
 msgid "管理 / 导入密钥"
 msgstr "管理 / 导入密钥"
 
@@ -11513,11 +11557,11 @@ msgstr "精确转动"
 msgid "系统"
 msgstr "系统"
 
-#: src/lib/errors/messages.ts:26
+#: src/lib/errors/messages.ts:29
 msgid "系统朗读未能开始，请换一个音色或检查中文语音是否已下载"
 msgstr "系统朗读未能开始，请换一个音色或检查中文语音是否已下载"
 
-#: src/lib/errors/messages.ts:25
+#: src/lib/errors/messages.ts:28
 msgid "系统未能调整朗读状态，请重试"
 msgstr "系统未能调整朗读状态，请重试"
 
@@ -11526,7 +11570,7 @@ msgid "系统架构"
 msgstr "系统架构"
 
 #. SSH 系统监控错误；os 是远端操作系统名称。
-#: src/lib/errors/messages.ts:188
+#: src/lib/errors/messages.ts:191
 msgid "系统监控暂不支持 {os}，仅支持 Linux"
 msgstr "系统监控暂不支持 {os}，仅支持 Linux"
 
@@ -11632,7 +11676,7 @@ msgstr "终端会话"
 msgid "终端快捷按键"
 msgstr "终端快捷按键"
 
-#: src/lib/errors/messages.ts:132
+#: src/lib/errors/messages.ts:135
 msgid "终端输入数据格式无效"
 msgstr "终端输入数据格式无效"
 
@@ -11646,7 +11690,7 @@ msgid "绑定 IP"
 msgstr "绑定 IP"
 
 #. 局域网服务绑定校验；ip 是被拒绝的绑定地址。
-#: src/lib/errors/messages.ts:119
+#: src/lib/errors/messages.ts:122
 msgid "绑定 IP 不是局域网地址：{ip}"
 msgstr "绑定 IP 不是局域网地址：{ip}"
 
@@ -11732,9 +11776,9 @@ msgstr "继续朗读"
 msgid "继续游戏"
 msgstr "继续游戏"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:411
-#: src/features/todo/TodoItemDialog.tsx:101
-#: src/features/vault/VaultInlineEditor.tsx:411
+#: src/features/ai-configuration/AiEditorDialog.tsx:419
+#: src/features/todo/TodoItemDialog.tsx:102
+#: src/features/vault/VaultInlineEditor.tsx:412
 #: src/features/vault/VaultTool.tsx:367
 msgid "继续编辑"
 msgstr "继续编辑"
@@ -11743,7 +11787,7 @@ msgstr "继续编辑"
 msgid "继续走棋"
 msgstr "继续走棋"
 
-#: src/lib/errors/messages.ts:102
+#: src/lib/errors/messages.ts:105
 msgid "续传位置与目标文件大小不一致，请刷新后重试"
 msgstr "续传位置与目标文件大小不一致，请刷新后重试"
 
@@ -11762,7 +11806,7 @@ msgid "缓存媒体封面"
 msgstr "缓存媒体封面"
 
 #. 尝试将播放缓存保存为已下载时缓存文件不存在
-#: src/lib/errors/messages.ts:379
+#: src/lib/errors/messages.ts:382
 msgid "缓存文件已失效，请重新下载"
 msgstr "缓存文件已失效，请重新下载"
 
@@ -11803,19 +11847,19 @@ msgstr "编辑主机"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:276
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:277
-#: src/features/ai-configuration/AiEditorDialog.tsx:69
-#: src/features/ai-configuration/ProviderDetails.tsx:54
+#: src/features/ai-configuration/AiEditorDialog.tsx:70
+#: src/features/ai-configuration/ProviderDetails.tsx:55
 msgid "编辑地址"
 msgstr "编辑地址"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:72
+#: src/features/ai-configuration/AiEditorDialog.tsx:73
 msgid "编辑密钥"
 msgstr "编辑密钥"
 
 #: src/features/todo/TodoInspectorPane.tsx:93
 #: src/features/todo/TodoInspectorPane.tsx:94
-#: src/features/todo/TodoItemDialog.tsx:148
-#: src/features/todo/TodoItemDialog.tsx:229
+#: src/features/todo/TodoItemDialog.tsx:149
+#: src/features/todo/TodoItemDialog.tsx:230
 #: src/features/todo/TodoRowActions.desktop.tsx:25
 #: src/features/todo/TodoRowActions.desktop.tsx:26
 #: src/features/todo/TodoRowActions.mobile.tsx:50
@@ -11830,14 +11874,14 @@ msgstr "编辑授权"
 msgid "编辑权限"
 msgstr "编辑权限"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:75
+#: src/features/ai-configuration/AiEditorDialog.tsx:76
 msgid "编辑模型"
 msgstr "编辑模型"
 
 #: src/features/music/downloads/DownloadsPanel.tsx:382
 #: src/features/music/downloads/DownloadsPanel.tsx:383
 #: src/features/music/downloads/DownloadsPanel.tsx:414
-#: src/features/music/downloads/TrackMetadataDialog.tsx:301
+#: src/features/music/downloads/TrackMetadataDialog.tsx:302
 #: src/features/music/tracks/TrackActions.tsx:208
 msgid "编辑歌曲信息"
 msgstr "编辑歌曲信息"
@@ -11862,18 +11906,18 @@ msgstr "编辑路径"
 msgid "缩小"
 msgstr "缩小"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:190
+#: src/features/media-compress/resize/ImageResizePanel.tsx:195
 #: src/features/preview/ImagePreview.tsx:142
 msgctxt "zoom"
 msgid "缩小"
 msgstr "缩小"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:136
+#: src/features/media-compress/resize/ImageResizePanel.tsx:137
 #: src/features/media-compress/resize/ResizeControls.tsx:72
 msgid "缩放方式"
 msgstr "缩放方式"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:149
+#: src/features/media-compress/resize/ImageResizePanel.tsx:154
 msgid "缩放比例"
 msgstr "缩放比例"
 
@@ -11935,7 +11979,7 @@ msgstr "翻译与划词设置"
 msgid "翻译中"
 msgstr "翻译中"
 
-#: src/lib/errors/messages.ts:235
+#: src/lib/errors/messages.ts:238
 msgid "翻译任务已取消"
 msgstr "翻译任务已取消"
 
@@ -11943,11 +11987,11 @@ msgstr "翻译任务已取消"
 msgid "翻译偏好"
 msgstr "翻译偏好"
 
-#: src/lib/errors/messages.ts:227
+#: src/lib/errors/messages.ts:230
 msgid "翻译内容不能为空"
 msgstr "翻译内容不能为空"
 
-#: src/lib/errors/messages.ts:228
+#: src/lib/errors/messages.ts:231
 msgid "翻译内容过长"
 msgstr "翻译内容过长"
 
@@ -11969,7 +12013,7 @@ msgstr "翻译引擎正在处理其他任务。"
 #: src/features/about/use-about.ts:79
 #: src/features/about/use-about.ts:106
 #: src/features/about/use-about.ts:258
-#: src/features/activity/logs/log-labels.ts:217
+#: src/features/activity/logs/log-labels.ts:220
 msgid "翻译模型"
 msgstr "翻译模型"
 
@@ -12251,8 +12295,8 @@ msgctxt "timestamp label"
 msgid "计划"
 msgstr "计划"
 
-#: src/features/todo/TodoItemDialog.tsx:371
-#: src/features/todo/TodoScheduleDialog.mobile.tsx:43
+#: src/features/todo/TodoItemDialog.tsx:382
+#: src/features/todo/TodoScheduleDialog.mobile.tsx:44
 #: src/features/todo/TodoSchedulePopover.desktop.tsx:25
 #: src/features/todo/TodoTimestamps.tsx:78
 msgid "计划时间"
@@ -12368,12 +12412,12 @@ msgid "访问权限"
 msgstr "访问权限"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:231
+#: src/features/activity/logs/log-labels.ts:236
 msgid "访问申请"
 msgstr "访问申请"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:244
+#: src/features/activity/logs/log-labels.ts:249
 msgid "访问设备"
 msgstr "访问设备"
 
@@ -12394,11 +12438,11 @@ msgid "译文内容"
 msgstr "译文内容"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:221
+#: src/features/activity/logs/log-labels.ts:226
 msgid "译文包"
 msgstr "译文包"
 
-#: src/lib/errors/messages.ts:272
+#: src/lib/errors/messages.ts:275
 msgid "译文包内容无效"
 msgstr "译文包内容无效"
 
@@ -12416,7 +12460,7 @@ msgstr "译文将显示在这里"
 msgid "译文浮窗位置"
 msgstr "译文浮窗位置"
 
-#: src/lib/errors/messages.ts:240
+#: src/lib/errors/messages.ts:243
 msgid "译文达到输出上限，当前结果不完整，请分段翻译"
 msgstr "译文达到输出上限，当前结果不完整，请分段翻译"
 
@@ -12429,7 +12473,7 @@ msgstr "试听音色"
 msgid "试试其他歌名"
 msgstr "试试其他歌名"
 
-#: src/lib/errors/messages.ts:274
+#: src/lib/errors/messages.ts:277
 msgid "诗词内容过大，无法发起 AI 翻译"
 msgstr "诗词内容过大，无法发起 AI 翻译"
 
@@ -12447,7 +12491,7 @@ msgstr "诗词同步进度"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/about/use-about.ts:77
-#: src/features/activity/logs/log-labels.ts:224
+#: src/features/activity/logs/log-labels.ts:229
 #: src/features/activity/logs/log-source.ts:21
 msgid "诗词库"
 msgstr "诗词库"
@@ -12456,11 +12500,11 @@ msgstr "诗词库"
 msgid "诗词库与临时文件"
 msgstr "诗词库与临时文件"
 
-#: src/lib/errors/messages.ts:292
+#: src/lib/errors/messages.ts:295
 msgid "诗词库同步"
 msgstr "诗词库同步"
 
-#: src/lib/errors/messages.ts:247
+#: src/lib/errors/messages.ts:250
 msgid "诗词库同步已取消"
 msgstr "诗词库同步已取消"
 
@@ -12473,40 +12517,40 @@ msgid "诗词数据管理"
 msgstr "诗词数据管理"
 
 #. 活动日志对象：诗词的本地注释与赏析数据
-#: src/features/activity/logs/log-labels.ts:313
+#: src/features/activity/logs/log-labels.ts:318
 msgid "诗词注释库"
 msgstr "诗词注释库"
 
-#: src/lib/errors/messages.ts:256
+#: src/lib/errors/messages.ts:259
 msgid "诗词源文件解析失败"
 msgstr "诗词源文件解析失败"
 
-#: src/lib/errors/messages.ts:255
+#: src/lib/errors/messages.ts:258
 msgid "诗词目录配置无效"
 msgstr "诗词目录配置无效"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:222
+#: src/features/activity/logs/log-labels.ts:227
 msgid "诗词集"
 msgstr "诗词集"
 
-#: src/lib/errors/messages.ts:200
+#: src/lib/errors/messages.ts:203
 msgid "该 AI 服务地址已存在"
 msgstr "该 AI 服务地址已存在"
 
-#: src/lib/errors/messages.ts:57
+#: src/lib/errors/messages.ts:60
 msgid "该主机存储的认证方式无效，请重新编辑并保存"
 msgstr "该主机存储的认证方式无效，请重新编辑并保存"
 
-#: src/lib/errors/messages.ts:136
+#: src/lib/errors/messages.ts:139
 msgid "该主机的 SSH 密钥指纹已变更，可能存在中间人攻击或服务器重装，请核对后再决定是否信任"
 msgstr "该主机的 SSH 密钥指纹已变更，可能存在中间人攻击或服务器重装，请核对后再决定是否信任"
 
-#: src/lib/errors/messages.ts:49
+#: src/lib/errors/messages.ts:52
 msgid "该备份文件已加密，请输入密码"
 msgstr "该备份文件已加密，请输入密码"
 
-#: src/lib/errors/messages.ts:195
+#: src/lib/errors/messages.ts:198
 msgid "该密钥不存在或不属于此 AI 服务地址"
 msgstr "该密钥不存在或不属于此 AI 服务地址"
 
@@ -12522,11 +12566,11 @@ msgstr "该文件夹及其全部内容将被永久删除。"
 msgid "该格式不支持预览"
 msgstr "该格式不支持预览"
 
-#: src/lib/errors/messages.ts:38
+#: src/lib/errors/messages.ts:41
 msgid "该模块数据不在主数据库中，请通过对应功能入口清理"
 msgstr "该模块数据不在主数据库中，请通过对应功能入口清理"
 
-#: src/lib/errors/messages.ts:196
+#: src/lib/errors/messages.ts:199
 msgid "该模型不存在或不属于此 AI 服务地址"
 msgstr "该模型不存在或不属于此 AI 服务地址"
 
@@ -12544,7 +12588,7 @@ msgstr "该私钥有口令"
 msgid "该设备需要重新连接才能继续访问。"
 msgstr "该设备需要重新连接才能继续访问。"
 
-#: src/lib/errors/messages.ts:273
+#: src/lib/errors/messages.ts:276
 msgid "该诗词没有可翻译的正文"
 msgstr "该诗词没有可翻译的正文"
 
@@ -12562,7 +12606,7 @@ msgstr "语速"
 msgid "说明已截断"
 msgstr "说明已截断"
 
-#: src/lib/errors/messages.ts:131
+#: src/lib/errors/messages.ts:134
 msgid "请为主机选择认证密钥"
 msgstr "请为主机选择认证密钥"
 
@@ -12570,15 +12614,15 @@ msgstr "请为主机选择认证密钥"
 msgid "请先下载模型"
 msgstr "请先下载模型"
 
-#: src/lib/errors/messages.ts:237
+#: src/lib/errors/messages.ts:240
 msgid "请先下载翻译模型"
 msgstr "请先下载翻译模型"
 
-#: src/lib/errors/messages.ts:211
+#: src/lib/errors/messages.ts:214
 msgid "请先保存 AI 服务地址和模型"
 msgstr "请先保存 AI 服务地址和模型"
 
-#: src/lib/errors/messages.ts:212
+#: src/lib/errors/messages.ts:215
 msgid "请先保存 API Key"
 msgstr "请先保存 API Key"
 
@@ -12586,12 +12630,12 @@ msgstr "请先保存 API Key"
 msgid "请先保存新端口后再启动服务"
 msgstr "请先保存新端口后再启动服务"
 
-#: src/lib/errors/messages.ts:67
+#: src/lib/errors/messages.ts:70
 msgid "请先停止 MCP 服务并等待任务完成"
 msgstr "请先停止 MCP 服务并等待任务完成"
 
 #. 数据清理被在途任务阻止；participant 已由前端本地化为任务名称。
-#: src/lib/errors/messages.ts:34
+#: src/lib/errors/messages.ts:37
 msgid "请先停止{participant}，稍后再清理数据"
 msgstr "请先停止{participant}，稍后再清理数据"
 
@@ -12599,7 +12643,7 @@ msgstr "请先停止{participant}，稍后再清理数据"
 msgid "请先安装离线翻译模型。"
 msgstr "请先安装离线翻译模型。"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:377
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:397
 msgid "请先导入私钥"
 msgstr "请先导入私钥"
 
@@ -12632,7 +12676,7 @@ msgstr "请勿关闭应用"
 msgid "请在系统设置的辅助功能中下载中文语音，再刷新音色列表。"
 msgstr "请在系统设置的辅助功能中下载中文语音，再刷新音色列表。"
 
-#: src/lib/errors/messages.ts:210
+#: src/lib/errors/messages.ts:213
 msgid "请填写 AI 模型名称，或名称过长"
 msgstr "请填写 AI 模型名称，或名称过长"
 
@@ -12660,7 +12704,7 @@ msgid "请求 Bilibili 接口"
 msgstr "请求 Bilibili 接口"
 
 #. 局域网共享路径校验被拒；path 是被拒绝的相对路径。
-#: src/lib/errors/messages.ts:110
+#: src/lib/errors/messages.ts:113
 msgid "请求路径无效或超出共享目录：{path}"
 msgstr "请求路径无效或超出共享目录：{path}"
 
@@ -12701,11 +12745,11 @@ msgstr "请输入待办标题"
 msgid "请输入或导入歌词内容"
 msgstr "请输入或导入歌词内容"
 
-#: src/lib/errors/messages.ts:232
+#: src/lib/errors/messages.ts:235
 msgid "请输入有效文本并选择支持的语言"
 msgstr "请输入有效文本并选择支持的语言"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:300
+#: src/features/media-compress/resize/ImageResizePanel.tsx:309
 msgid "请输入有效的目标尺寸"
 msgstr "请输入有效的目标尺寸"
 
@@ -12717,7 +12761,7 @@ msgstr "请输入歌曲名称"
 msgid "请输入路径"
 msgstr "请输入路径"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:222
+#: src/features/music/downloads/TrackMetadataDialog.tsx:223
 msgid "请选择 PNG、JPG 或 WebP 图片"
 msgstr "请选择 PNG、JPG 或 WebP 图片"
 
@@ -12737,7 +12781,7 @@ msgstr "请选择替代项"
 msgid "请选择有效的计划日期和时间"
 msgstr "请选择有效的计划日期和时间"
 
-#: src/lib/errors/messages.ts:81
+#: src/lib/errors/messages.ts:84
 msgid "请选择静态 PNG、JPEG 或 WebP 图片"
 msgstr "请选择静态 PNG、JPEG 或 WebP 图片"
 
@@ -12802,7 +12846,7 @@ msgstr "读取失败"
 msgid "读取完整图文"
 msgstr "读取完整图文"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:236
+#: src/features/music/downloads/TrackMetadataDialog.tsx:237
 msgid "读取封面图片失败"
 msgstr "读取封面图片失败"
 
@@ -13032,7 +13076,7 @@ msgstr "轮换 MCP 凭据"
 msgid "轻量版"
 msgstr "轻量版"
 
-#: src/features/agent-sessions/SessionDetail.tsx:293
+#: src/features/agent-sessions/SessionDetail.tsx:378
 msgid "较早记录"
 msgstr "较早记录"
 
@@ -13045,7 +13089,7 @@ msgstr "辅助"
 msgid "输入"
 msgstr "输入"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:290
+#: src/features/ai-configuration/AiEditorDialog.tsx:297
 msgid "输入 API Key"
 msgstr "输入 API Key"
 
@@ -13099,7 +13143,7 @@ msgid "输出格式"
 msgstr "输出格式"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:111
-#: src/features/media-compress/resize/ImageResizePanel.tsx:130
+#: src/features/media-compress/resize/ImageResizePanel.tsx:131
 #: src/features/media-compress/video/VideoCompressPanel.tsx:155
 msgid "输出设置"
 msgstr "输出设置"
@@ -13116,13 +13160,13 @@ msgid "运行中"
 msgstr "运行中"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:219
-#: src/features/activity/logs/log-source.ts:25
+#: src/features/activity/logs/log-labels.ts:224
+#: src/features/activity/logs/log-source.ts:26
 msgid "运行时"
 msgstr "运行时"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:148
+#: src/features/activity/logs/log-labels.ts:151
 msgid "运行时日志"
 msgstr "运行时日志"
 
@@ -13145,7 +13189,7 @@ msgstr "近 7 天"
 msgid "返回"
 msgstr "返回"
 
-#: src/features/agent-sessions/SessionDetail.tsx:103
+#: src/features/agent-sessions/SessionDetail.tsx:151
 msgid "返回会话列表"
 msgstr "返回会话列表"
 
@@ -13237,7 +13281,7 @@ msgid "这里还没有音乐"
 msgstr "这里还没有音乐"
 
 #. B站视频没有可匿名播放的独立 AAC 音轨
-#: src/lib/errors/messages.ts:355
+#: src/lib/errors/messages.ts:358
 msgid "这首歌曲暂时无法播放"
 msgstr "这首歌曲暂时无法播放"
 
@@ -13265,15 +13309,15 @@ msgstr "进行中传输"
 msgid "远端"
 msgstr "远端"
 
-#: src/lib/errors/messages.ts:183
+#: src/lib/errors/messages.ts:186
 msgid "远端 rsync 异常结束（退出码 {exitCode}）"
 msgstr "远端 rsync 异常结束（退出码 {exitCode}）"
 
-#: src/lib/errors/messages.ts:170
+#: src/lib/errors/messages.ts:173
 msgid "远端 rsync 版本不受支持，需要 3.1 或更高版本"
 msgstr "远端 rsync 版本不受支持，需要 3.1 或更高版本"
 
-#: src/lib/errors/messages.ts:137
+#: src/lib/errors/messages.ts:140
 msgid "远端 SSH 服务器未返回有效的主机密钥"
 msgstr "远端 SSH 服务器未返回有效的主机密钥"
 
@@ -13296,11 +13340,11 @@ msgstr "远端已存在 “{name}”"
 msgid "远端已有名称"
 msgstr "远端已有名称"
 
-#: src/lib/errors/messages.ts:179
+#: src/lib/errors/messages.ts:182
 msgid "远端拒绝了 rsync 命令，请检查服务器设置"
 msgstr "远端拒绝了 rsync 命令，请检查服务器设置"
 
-#: src/lib/errors/messages.ts:144
+#: src/lib/errors/messages.ts:147
 msgid "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
 msgstr "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
 
@@ -13308,7 +13352,7 @@ msgstr "远端操作的结果尚未确认。请先检查目标文件，再决定
 msgid "远端文件夹名称"
 msgstr "远端文件夹名称"
 
-#: src/lib/errors/messages.ts:169
+#: src/lib/errors/messages.ts:172
 msgid "远端服务器未安装 rsync，请安装后重新检测"
 msgstr "远端服务器未安装 rsync，请安装后重新检测"
 
@@ -13317,7 +13361,7 @@ msgstr "远端服务器未安装 rsync，请安装后重新检测"
 msgid "远端解压中"
 msgstr "远端解压中"
 
-#: src/lib/errors/messages.ts:454
+#: src/lib/errors/messages.ts:457
 msgid "远端连接在终端打开前已关闭"
 msgstr "远端连接在终端打开前已关闭"
 
@@ -13366,7 +13410,7 @@ msgstr "连接失败"
 msgid "连接已关闭"
 msgstr "连接已关闭"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:504
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:529
 #: src/features/ssh-sftp/components/hosts/use-host-test.ts:82
 msgid "连接成功"
 msgstr "连接成功"
@@ -13504,7 +13548,7 @@ msgstr "选择"
 msgid "选择 AI 服务配置"
 msgstr "选择 AI 服务配置"
 
-#: src/features/agent-sessions/SessionDetail.tsx:326
+#: src/features/agent-sessions/SessionDetail.tsx:456
 msgid "选择一个会话"
 msgstr "选择一个会话"
 
@@ -13513,7 +13557,7 @@ msgid "选择一个视频"
 msgstr "选择一个视频"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:87
-#: src/features/media-compress/resize/ImageResizePanel.tsx:106
+#: src/features/media-compress/resize/ImageResizePanel.tsx:107
 msgid "选择一张图片"
 msgstr "选择一张图片"
 
@@ -13554,8 +13598,8 @@ msgstr "选择压缩程度"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:80
 #: src/features/media-compress/image/ImageCompressPanel.tsx:89
-#: src/features/media-compress/resize/ImageResizePanel.tsx:99
-#: src/features/media-compress/resize/ImageResizePanel.tsx:108
+#: src/features/media-compress/resize/ImageResizePanel.tsx:100
+#: src/features/media-compress/resize/ImageResizePanel.tsx:109
 msgid "选择图片"
 msgstr "选择图片"
 
@@ -13568,7 +13612,7 @@ msgstr "选择备份文件"
 msgid "选择导出数据"
 msgstr "选择导出数据"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:211
+#: src/features/media-compress/resize/ImageResizePanel.tsx:218
 msgid "选择尺寸模式"
 msgstr "选择尺寸模式"
 
@@ -13625,7 +13669,7 @@ msgstr "选择目标语言"
 msgid "选择视频"
 msgstr "选择视频"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:378
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:398
 msgid "选择私钥"
 msgstr "选择私钥"
 
@@ -13641,7 +13685,7 @@ msgstr "选择移动位置"
 msgid "选择算法"
 msgstr "选择算法"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:185
+#: src/features/media-compress/resize/ImageResizePanel.tsx:190
 msgid "选择缩放比例"
 msgstr "选择缩放比例"
 
@@ -13684,7 +13728,7 @@ msgstr "选推荐"
 msgid "选用"
 msgstr "选用"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:435
+#: src/features/music/downloads/TrackMetadataDialog.tsx:439
 msgid "选用封面：{candidateTitle}"
 msgstr "选用封面：{candidateTitle}"
 
@@ -13711,7 +13755,7 @@ msgstr "逼和"
 msgid "道路与安全区"
 msgstr "道路与安全区"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:165
+#: src/features/agent-sessions/AgentSessionsTool.tsx:167
 msgid "部分会话占用未能计量，已显示可确认的记录大小。"
 msgstr "部分会话占用未能计量，已显示可确认的记录大小。"
 
@@ -13722,7 +13766,7 @@ msgstr "部分会话占用未能计量，已显示可确认的记录大小。"
 msgid "部分内容已截断"
 msgstr "部分内容已截断"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:132
+#: src/features/agent-sessions/AgentSessionsTool.tsx:134
 msgid "部分来源无法读取"
 msgstr "部分来源无法读取"
 
@@ -13734,7 +13778,7 @@ msgstr "部分步骤未记录时间，使用固定间隔播放。"
 msgid "部分记录损坏、不完整或超过读取上限"
 msgstr "部分记录损坏、不完整或超过读取上限"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:367
+#: src/features/ai-configuration/AiEditorDialog.tsx:374
 msgid "配置已更新，草稿已保留。请核对最新配置后再保存。"
 msgstr "配置已更新，草稿已保留。请核对最新配置后再保存。"
 
@@ -13759,7 +13803,7 @@ msgstr "重做转动"
 msgid "重启中"
 msgstr "重启中"
 
-#: src/lib/errors/messages.ts:452
+#: src/lib/errors/messages.ts:455
 msgid "重启失败，请重试或手动重新打开应用。"
 msgstr "重启失败，请重试或手动重新打开应用。"
 
@@ -13910,7 +13954,7 @@ msgstr "重置"
 msgid "重置文件传输连接"
 msgstr "重置文件传输连接"
 
-#: src/lib/errors/messages.ts:31
+#: src/lib/errors/messages.ts:34
 msgid "重置状态已改变，请重新检查状态"
 msgstr "重置状态已改变，请重新检查状态"
 
@@ -13938,9 +13982,9 @@ msgstr "重置魔方？"
 #: src/features/about/AboutPanel.tsx:132
 #: src/features/activity/logs/ExecutionLogList.tsx:143
 #: src/features/activity/transfers/TransferActivity.tsx:44
-#: src/features/agent-sessions/AgentSessionsTool.tsx:97
-#: src/features/agent-sessions/AgentSessionsTool.tsx:113
-#: src/features/agent-sessions/SessionDetail.tsx:211
+#: src/features/agent-sessions/AgentSessionsTool.tsx:99
+#: src/features/agent-sessions/AgentSessionsTool.tsx:115
+#: src/features/agent-sessions/SessionDetail.tsx:296
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:132
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:62
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:60
@@ -13983,7 +14027,7 @@ msgstr "重置魔方？"
 #: src/features/todo/notes/TodoNoteImage.tsx:115
 #: src/features/todo/TodoDetailsDialog.tsx:126
 #: src/features/todo/TodoInspectorPane.tsx:183
-#: src/features/todo/TodoItemDialog.tsx:156
+#: src/features/todo/TodoItemDialog.tsx:157
 #: src/features/todo/TodoTool.tsx:247
 #: src/features/todo/TodoTool.tsx:265
 #: src/features/transfers/TransferControls.tsx:49
@@ -14076,7 +14120,7 @@ msgstr "陆战棋"
 msgid "陆战棋又称军棋，双方棋子身份公开，夺取对方军旗即获胜。"
 msgstr "陆战棋又称军棋，双方棋子身份公开，夺取对方军旗即获胜。"
 
-#: src/features/activity/logs/log-labels.ts:284
+#: src/features/activity/logs/log-labels.ts:289
 msgid "陆战棋房间"
 msgstr "陆战棋房间"
 
@@ -14148,7 +14192,7 @@ msgstr "需停止服务后修改。"
 msgid "需先完成自己的一手棋，并等待当前同步或协商结束。"
 msgstr "需先完成自己的一手棋，并等待当前同步或协商结束。"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:392
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:415
 msgid "需口令"
 msgstr "需口令"
 
@@ -14196,7 +14240,7 @@ msgstr "韩语"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #. 独立音乐导航分类
 #. 独立音乐导航分类
-#: src/features/activity/logs/log-labels.ts:209
+#: src/features/activity/logs/log-labels.ts:212
 #: src/features/activity/logs/log-source.ts:16
 #: src/features/home/entries.tsx:56
 #: src/features/home/entries.tsx:181
@@ -14212,12 +14256,12 @@ msgid "音乐导航"
 msgstr "音乐导航"
 
 #. 清理音乐或重置前需要清空的音乐会话
-#: src/lib/errors/messages.ts:288
+#: src/lib/errors/messages.ts:291
 msgid "音乐播放队列"
 msgstr "音乐播放队列"
 
 #. 音乐队列、收藏或歌单的输入校验失败
-#: src/lib/errors/messages.ts:331
+#: src/lib/errors/messages.ts:334
 msgid "音乐操作无效或已达到容量上限"
 msgstr "音乐操作无效或已达到容量上限"
 
@@ -14235,12 +14279,12 @@ msgstr "音乐缓存"
 #: src/features/about/use-about.ts:259
 #: src/features/settings/backup/sections.tsx:27
 #: src/features/settings/backup/use-backup.ts:152
-#: src/lib/errors/messages.ts:306
+#: src/lib/errors/messages.ts:309
 msgid "音乐资料"
 msgstr "音乐资料"
 
 #. 本地音乐数据库迁移版本不支持
-#: src/lib/errors/messages.ts:335
+#: src/lib/errors/messages.ts:338
 msgid "音乐资料版本不兼容，请更新应用"
 msgstr "音乐资料版本不兼容，请更新应用"
 
@@ -14250,12 +14294,12 @@ msgid "音乐音频文件"
 msgstr "音乐音频文件"
 
 #. 音乐来源 HTTP 请求失败
-#: src/lib/errors/messages.ts:343
+#: src/lib/errors/messages.ts:346
 msgid "音源服务暂时不可用，请稍后重试"
 msgstr "音源服务暂时不可用，请稍后重试"
 
 #. 音乐来源 API 响应异常
-#: src/lib/errors/messages.ts:339
+#: src/lib/errors/messages.ts:342
 msgid "音源返回的数据无效，请稍后重试"
 msgstr "音源返回的数据无效，请稍后重试"
 
@@ -14350,7 +14394,7 @@ msgid "验证访问权限"
 msgstr "验证访问权限"
 
 #: src/features/todo/TodoFilters.tsx:93
-#: src/features/todo/TodoItemDialog.tsx:346
+#: src/features/todo/TodoItemDialog.tsx:357
 #: src/features/todo/TodoRow.tsx:103
 msgid "高"
 msgstr "高"
@@ -14366,7 +14410,7 @@ msgstr "高优先级"
 msgid "高对比"
 msgstr "高对比"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:243
+#: src/features/media-compress/resize/ImageResizePanel.tsx:249
 msgid "高度"
 msgstr "高度"
 
@@ -14391,7 +14435,7 @@ msgstr "高质量"
 msgid "魔方"
 msgstr "魔方"
 
-#: src/lib/errors/messages.ts:447
+#: src/lib/errors/messages.ts:450
 msgid "魔方已还原，但挑战记录尚未保存，请重试。"
 msgstr "魔方已还原，但挑战记录尚未保存，请重试。"
 
@@ -14480,7 +14524,7 @@ msgstr "黑球"
 msgid "黑白棋"
 msgstr "黑白棋"
 
-#: src/features/activity/logs/log-labels.ts:276
+#: src/features/activity/logs/log-labels.ts:281
 msgid "黑白棋房间"
 msgstr "黑白棋房间"
 
@@ -14503,9 +14547,9 @@ msgstr "默认"
 msgid "默认权限"
 msgstr "默认权限"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:444
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:453
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:473
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:469
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:478
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:498
 msgid "默认目录"
 msgstr "默认目录"
 

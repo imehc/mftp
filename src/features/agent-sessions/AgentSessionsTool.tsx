@@ -51,7 +51,9 @@ export default function AgentSessionsTool() {
               message: "刷新记录",
               comment: "搜索工具栏刷新按钮，重新读取本机 agent 会话目录",
             })}
-            disabled={c.refreshing || c.sources.isFetching}
+            disabled={
+              c.refreshing || c.sources.isFetching || c.mutatingKey !== null
+            }
             onClick={() => void c.refresh()}
           >
             <RefreshCw
@@ -228,6 +230,8 @@ export default function AgentSessionsTool() {
                   partialNotified={issues.some(
                     (issue) => issue.path === c.selected?.path,
                   )}
+                  mutating={c.mutatingKey === c.selected.key}
+                  onMutate={c.mutateSession}
                   onOnlyChatChange={setOnlyChat}
                   onClose={() => c.setSelected(null)}
                 />

@@ -25,6 +25,7 @@ vi.mock("~/lib/ipc", () => ({
   agentSessionsStorage: vi.fn(),
   agentSessionsQuery: vi.fn(),
   agentSessionsCancel: vi.fn(),
+  agentSessionMutate: vi.fn(),
 }));
 
 const snapshot: AgentSessionsSnapshot = {
@@ -114,6 +115,7 @@ describe("会话检索生命周期", () => {
       model: null,
       archived: false,
       contentAvailability: "full",
+      actions: { archive: false, unarchive: false, delete: false },
     });
     const first = {
       ...empty,
@@ -351,5 +353,83 @@ describe("会话检索生命周期", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("归档成功后同步更新快照与选中键，删除后清空选中并回退为空来源", async () => {
+    const target: AgentSessionPage["items"][number] = {
+      key: "codex:old",
+      agent: "codex",
+      sessionId: "019a20cb-2bff-7922-8e21-843bb7cc7477",
+      title: "Codex 会话",
+      preview: "正文",
+      cwd: "/fixture",
+      path: "/fixture/old.jsonl",
+      updatedAt: 0,
+      createdAt: null,
+      messageCount: 1,
+      revision: "r1",
+      matchIndex: null,
+      model: null,
+      archived: false,
+      contentAvailability: "full",
+      actions: { archive: true, unarchive: false, delete: true },
+    };
+    const archivedTarget = {
+      ...target,
+      key: "codex:archived",
+      archived: true,
+      actions: { archive: false, unarchive: true, delete: true },
+    };
+    await act(async () => c.setSelected(target));
+    vi.mocked(ipc.agentSessionMutate).mockResolvedValueOnce({
+      snapshot: { ...snapshot, generation: "after-archive" },
+      sessionKey: "codex:archived",
+    });
+    vi.mocked(ipc.agentSessionsQuery).mockResolvedValueOnce({
+      ...empty,
+      generation: "after-archive",
+      items: [archivedTarget],
+      total: 1,
+    });
+
+    await act(async () => {
+      await c.mutateSession(target, "archive");
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+
+    expect(ipc.agentSessionMutate).toHaveBeenCalledWith(
+      "first",
+      "codex:old",
+      "archive",
+    );
+    expect(c.selected?.key).toBe("codex:archived");
+    expect(c.selected?.archived).toBe(true);
+
+    // 切换到只看 codex 来源并删除该会话，来源归零后应自动切回全部并清空选中。
+    await act(async () => c.setAgent("codex"));
+    await act(async () => c.setSelected(archivedTarget));
+    vi.mocked(ipc.agentSessionMutate).mockResolvedValueOnce({
+      snapshot: {
+        ...snapshot,
+        generation: "after-delete",
+        total: 3,
+        sources: snapshot.sources.map((source) =>
+          source.agent === "codex" ? { ...source, count: 0 } : source,
+        ),
+      },
+      sessionKey: null,
+    });
+
+    await act(async () => {
+      await c.mutateSession(archivedTarget, "delete");
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+
+    expect(c.selected).toBeNull();
+    expect(c.agent).toBe("all");
   });
 });

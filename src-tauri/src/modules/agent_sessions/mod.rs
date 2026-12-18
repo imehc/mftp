@@ -1,4 +1,6 @@
-//! Read-only local transcript discovery, usage and retrieval, available on macOS.
+//! Local transcript discovery, usage, retrieval and official CLI mutations, available on macOS.
+#[cfg(target_os = "macos")]
+mod actions;
 #[cfg(target_os = "macos")]
 #[path = "providers/antigravity.rs"]
 mod antigravity;
@@ -7,6 +9,8 @@ mod antigravity;
 mod antigravity_steps;
 #[cfg(target_os = "macos")]
 mod cache;
+#[cfg(target_os = "macos")]
+mod cli;
 #[cfg(target_os = "macos")]
 #[path = "providers/codebuddy.rs"]
 mod codebuddy;
@@ -65,6 +69,8 @@ mod vscode;
 #[cfg(target_os = "macos")]
 pub(crate) use service::AgentSessionService;
 
+#[cfg(all(test, target_os = "macos"))]
+mod actions_tests;
 #[cfg(all(test, target_os = "macos"))]
 mod storage_service_tests;
 

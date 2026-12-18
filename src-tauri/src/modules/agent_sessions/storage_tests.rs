@@ -35,6 +35,7 @@ impl Fixture {
                 model: None,
                 archived: false,
                 content_availability: SessionContentAvailability::Full,
+                actions: AgentSessionActions::default(),
             },
             resource: Candidate {
                 agent,

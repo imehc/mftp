@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use parking_lot::Mutex;
 
 use super::cache::Cache;
+use super::cli::{CliCapabilities, CliProbeMode};
 use super::discovery::{issue, Candidate};
 use super::model::*;
 use super::reader::Reader;
@@ -37,10 +38,12 @@ pub(crate) struct AgentSessionService {
     pub(super) home: PathBuf,
     pub(super) index: Mutex<Arc<Index>>,
     pub(super) cache: Option<Cache>,
+    pub(super) cli: Mutex<Option<CliCapabilities>>,
+    pub(super) cli_mode: CliProbeMode,
     pub(super) workers: usize,
     #[cfg(test)]
     pub(super) parsed: std::sync::atomic::AtomicUsize,
-    scan_gate: Mutex<()>,
+    pub(super) scan_gate: Mutex<()>,
     requests: Mutex<HashMap<String, Arc<AtomicBool>>>,
 }
 
@@ -65,6 +68,8 @@ impl AgentSessionService {
         Self {
             home,
             index: Default::default(),
+            cli: Mutex::new(None),
+            cli_mode: CliProbeMode::default(),
             workers: std::thread::available_parallelism().map_or(1, |n| n.get().min(4)),
             cache: None,
             #[cfg(test)]
@@ -72,6 +77,20 @@ impl AgentSessionService {
             scan_gate: Mutex::new(()),
             requests: Mutex::new(HashMap::new()),
         }
+    }
+
+    #[cfg(test)]
+    pub(super) fn with_cli_search_dirs(
+        mut self,
+        dirs: Vec<PathBuf>,
+        action_timeout: Duration,
+    ) -> Self {
+        self.cli_mode = CliProbeMode::SearchDirs {
+            dirs,
+            action_timeout,
+        };
+        *self.cli.lock() = None;
+        self
     }
 
     pub(crate) fn with_cache(mut self, root: Option<PathBuf>) -> Self {
@@ -96,6 +115,7 @@ impl AgentSessionService {
             cache.clear()?;
         }
         *self.index.lock() = Default::default();
+        *self.cli.lock() = None;
         Ok(())
     }
 
@@ -157,7 +177,7 @@ impl AgentSessionService {
                 return Ok(snapshot.clone());
             }
         }
-        let result = self.build_index(&old, cancel, send);
+        let result = self.build_index(&old, cancel, refresh, send);
         if result.is_err() {
             *self.index.lock() = old;
         }

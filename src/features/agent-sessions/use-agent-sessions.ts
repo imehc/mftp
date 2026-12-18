@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import type {
+  AgentSessionAction,
   AgentSessionPage,
   AgentSessionQueryProgress,
   AgentSessionScanProgress,
@@ -11,6 +12,7 @@ import type {
 import { toIpcError } from "~/lib/errors";
 import { listenAgentSessionQuery } from "~/lib/events";
 import {
+  agentSessionMutate,
   agentSessionsCancel,
   agentSessionsQuery,
   agentSessionsSnapshot,
@@ -63,7 +65,9 @@ export function useAgentSessions() {
   const [refreshError, setRefreshError] = useState<ReturnType<
     typeof toIpcError
   > | null>(null);
+  const [mutatingKey, setMutatingKey] = useState<string | null>(null);
   const refreshRequest = useRef<string | null>(null);
+  const mutatingRef = useRef(false);
   const mounted = useRef(true);
   const bounds = sessionDateBounds(range, from, to, new Date(), month);
   const snapshot =
@@ -286,7 +290,7 @@ export function useAgentSessions() {
   }, []);
 
   async function refresh() {
-    if (refreshRequest.current) return;
+    if (refreshRequest.current || mutatingRef.current) return;
     const requestId = crypto.randomUUID();
     refreshRequest.current = requestId;
     setRefreshing(true);
@@ -311,6 +315,65 @@ export function useAgentSessions() {
     } finally {
       refreshRequest.current = null;
       if (mounted.current) setRefreshing(false);
+    }
+  }
+
+  async function mutateSession(
+    session: AgentSessionSummary,
+    action: AgentSessionAction,
+  ) {
+    if (!generation || mutatingRef.current || refreshRequest.current) return;
+    mutatingRef.current = true;
+    setMutatingKey(session.key);
+    const currentScope = queryScopeGuard(client, "agent-sessions");
+    try {
+      const result = await agentSessionMutate(generation, session.key, action);
+      if (!mounted.current || !currentScope()) return;
+      if (action === "delete") {
+        setSelection((previous) =>
+          previous?.session?.key === session.key ? null : previous,
+        );
+      } else {
+        const nextArchived = action === "archive";
+        const staysVisible =
+          archive === "all" || (archive === "archived") === nextArchived;
+        if (!staysVisible || !result.sessionKey) {
+          setSelection((previous) =>
+            previous?.session?.key === session.key ? null : previous,
+          );
+        } else {
+          const nextKey = result.sessionKey;
+          setSelection((previous) =>
+            previous?.session?.key === session.key
+              ? {
+                  filter: criteria,
+                  session: {
+                    ...session,
+                    key: nextKey,
+                    archived: nextArchived,
+                    actions: {
+                      archive: false,
+                      unarchive: false,
+                      delete: session.actions?.delete ?? false,
+                    },
+                  },
+                }
+              : previous,
+          );
+        }
+      }
+      setAgent((selectedAgent) =>
+        selectedAgent === "all" ||
+        result.snapshot.sources.some(
+          (source) => source.agent === selectedAgent && source.count > 0,
+        )
+          ? selectedAgent
+          : "all",
+      );
+      client.setQueryData(agentSourcesQuery().queryKey, result.snapshot);
+    } finally {
+      mutatingRef.current = false;
+      if (mounted.current) setMutatingKey(null);
     }
   }
 
@@ -365,6 +428,8 @@ export function useAgentSessions() {
     refresh,
     refreshing,
     refreshError,
+    mutatingKey,
+    mutateSession,
     clearFilters,
     filtered:
       agent !== "all" ||

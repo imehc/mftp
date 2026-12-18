@@ -156,9 +156,11 @@ it("新增模块来源、操作与对象说明完整覆盖", () => {
   expect(labels.music).toBe("音乐");
   expect(labels.mcp).toBe("MCP");
   expect(labels.updater).toBe("更新");
+  expect(labels.agent_sessions).toBe("Agent 会话");
   expect(logSource("music")).toBe("音乐");
   expect(logSource("mcp")).toBe("MCP");
   expect(logSource("translation")).toBe("离线翻译");
+  expect(logSource("agent_sessions")).toBe("Agent 会话");
   expect(logSource("runtime")).toBe("运行时");
 
   expect(logAction({ source: "music", requestType: "bilibili" })).toBe(
@@ -197,6 +199,15 @@ it("新增模块来源、操作与对象说明完整覆盖", () => {
   expect(logAction({ source: "runtime", requestType: "selection-qa" })).toBe(
     "划词诊断追踪",
   );
+  expect(
+    logAction({ source: "agent_sessions", requestType: "session.archive" }),
+  ).toBe("归档会话");
+  expect(
+    logAction({ source: "agent_sessions", requestType: "session.unarchive" }),
+  ).toBe("取消归档");
+  expect(
+    logAction({ source: "agent_sessions", requestType: "session.delete" }),
+  ).toBe("删除会话");
 
   expect(
     logObject({
@@ -222,6 +233,14 @@ it("新增模块来源、操作与对象说明完整覆盖", () => {
       ip: id,
     }),
   ).toBe("MCP 凭据 · 12345678…");
+  expect(
+    logObject({
+      ...log,
+      source: "agent_sessions",
+      requestType: "session.delete",
+      ip: "codex:019a20cb",
+    }),
+  ).toBe("Agent 会话 · codex:019a20cb");
   expect(
     logObject({
       ...log,

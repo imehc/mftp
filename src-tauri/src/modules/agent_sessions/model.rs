@@ -112,6 +112,29 @@ pub struct AgentSessionStorageItem {
     pub allocated_bytes: Option<f64>,
 }
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentSessionActions {
+    pub archive: bool,
+    pub unarchive: bool,
+    pub delete: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum AgentSessionAction {
+    Archive,
+    Unarchive,
+    Delete,
+}
+
+#[derive(Debug, Clone, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AgentSessionActionResult {
+    pub snapshot: AgentSessionsSnapshot,
+    pub session_key: Option<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AgentSessionSummary {
@@ -130,6 +153,8 @@ pub struct AgentSessionSummary {
     pub model: Option<String>,
     pub archived: bool,
     pub content_availability: SessionContentAvailability,
+    #[serde(default)]
+    pub actions: AgentSessionActions,
 }
 
 #[derive(Debug, Clone, Deserialize, Type)]
