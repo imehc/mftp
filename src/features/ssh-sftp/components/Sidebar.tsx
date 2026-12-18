@@ -15,12 +15,15 @@ import {
 } from "@dnd-kit/sortable";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { KeyRound, Plus, Search, Server, X } from "lucide-react";
+import { KeyRound, Plus, Server, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
-import { InlineErrorBanner, StateView } from "~/components/workbench";
+import {
+  InlineErrorBanner,
+  SearchInput,
+  StateView,
+} from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { useHostsStore } from "~/store/hosts";
 import type { Host, Session } from "~/types";
@@ -145,7 +148,7 @@ export default function Sidebar({
   return (
     <aside className="bg-canvas/55 flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       {overlay ? (
-        <div className="border-border/70 flex min-h-[max(52px,3.25rem)] shrink-0 items-center justify-between gap-2 border-b px-3 py-1.5">
+        <div className="border-border/70 flex min-h-13 shrink-0 items-center justify-between gap-2 border-b px-3 py-1.5">
           <span className="flex items-center gap-2 text-sm font-semibold">
             <Server aria-hidden className="text-muted-foreground size-4" />
             <Trans>主机列表</Trans>
@@ -181,20 +184,12 @@ export default function Sidebar({
 
       {/* 搜索 + 活跃状态筛选：与 VaultTool 侧栏保持同一紧凑轻描边样式。 */}
       <div className="border-border/70 flex shrink-0 flex-col gap-2 border-b p-2.5">
-        <div className="relative min-w-0">
-          <Search
-            aria-hidden
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t`搜索…`}
-            aria-label={t`搜索主机`}
-            className="h-8 pl-8 text-base md:text-xs"
-          />
-        </div>
+        <SearchInput
+          value={query}
+          onValueChange={setQuery}
+          placeholder={t`搜索…`}
+          aria-label={t`搜索主机`}
+        />
         {connectedCount > 0 ? (
           <div className="flex items-center gap-1">
             <button

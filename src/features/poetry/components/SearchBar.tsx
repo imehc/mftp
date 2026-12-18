@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChevronDown, History, Search, X } from "lucide-react";
+import { ChevronDown, History, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
@@ -9,12 +9,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "~/components/ui/input-group";
+import { SearchInput } from "~/components/workbench";
 import type { PoetrySearchScope } from "~/types";
 
 interface SearchBarProps {
@@ -95,55 +90,42 @@ export default function SearchBar({
           }
         }}
       >
-        <InputGroup className="border-border/80 bg-muted/35 h-8 rounded-lg pointer-coarse:h-10">
-          <InputGroupAddon>
-            <Search aria-hidden className="size-3.5" />
-          </InputGroupAddon>
-          <InputGroupInput
-            value={input}
-            onChange={(event) => {
-              onInputChange(event.target.value);
+        <SearchInput
+          value={input}
+          onValueChange={(next) => {
+            onInputChange(next);
+            setHistoryOpen(false);
+          }}
+          onClear={() => {
+            onInputChange("");
+            setHistoryOpen(false);
+          }}
+          onFocus={() => setHistoryOpen(history.length > 0)}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.key === "Process") {
+              return;
+            }
+            if (event.key === "Enter" && input.trim()) {
+              onSubmit?.(input.trim());
               setHistoryOpen(false);
-            }}
-            onFocus={() => setHistoryOpen(history.length > 0)}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || event.key === "Process") {
-                return;
-              }
-              if (event.key === "Enter" && input.trim()) {
-                onSubmit?.(input.trim());
-                setHistoryOpen(false);
-              }
-              if (event.key === "Escape") setHistoryOpen(false);
-            }}
-            placeholder={t`标题、作者、正文`}
-            aria-label={t`搜索诗词`}
-            className="text-base md:text-xs"
-          />
-          {input ? (
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                size="icon-xs"
-                aria-label={t`清除搜索`}
-                title={t`清除搜索`}
-                onClick={() => {
-                  onInputChange("");
-                  setHistoryOpen(false);
-                }}
-              >
-                <X className="size-3.5" />
-              </InputGroupButton>
-            </InputGroupAddon>
-          ) : null}
-          <InputGroupAddon align="inline-end">
+            }
+            if (event.key === "Escape") setHistoryOpen(false);
+          }}
+          placeholder={t`标题、作者、正文`}
+          aria-label={t`搜索诗词`}
+          trailing={
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <InputGroupButton aria-label={t`搜索范围`} className="text-xs">
+                <button
+                  type="button"
+                  aria-label={t`搜索范围`}
+                  className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring ui-touch:h-8 ui-touch:px-2 inline-flex h-6 shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-1.5 text-xs font-medium transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2"
+                >
                   <span>
                     {SCOPES.find((item) => item.value === scope)?.label}
                   </span>
-                  <ChevronDown data-icon="inline-end" />
-                </InputGroupButton>
+                  <ChevronDown aria-hidden className="size-3.5" />
+                </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuRadioGroup
@@ -160,8 +142,8 @@ export default function SearchBar({
                 </DropdownMenuRadioGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-          </InputGroupAddon>
-        </InputGroup>
+          }
+        />
         {historyOpen && history.length > 0 ? (
           <div
             onMouseDown={(event) => event.preventDefault()}

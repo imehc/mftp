@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { ListTodo, Plus, Search, TriangleAlert, X } from "lucide-react";
+import { ListTodo, Plus, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
@@ -14,15 +14,6 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import {
   CaptureLine,
@@ -37,9 +28,9 @@ import { TodoNoteImages } from "./notes/use-note-image";
 import {
   ALL_TODO_CATEGORIES,
   ALL_TODO_PRIORITIES,
-  type TodoPriorityFilter,
   type TodoView,
 } from "./todo-utils";
+import TodoFilters from "./TodoFilters";
 import TodoInspectorPane from "./TodoInspectorPane";
 import TodoItemDialog from "./TodoItemDialog";
 import TodoList from "./TodoList";
@@ -188,87 +179,18 @@ function TodoWorkspace() {
           </TabsList>
         </Tabs>
 
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 lg:flex-nowrap lg:justify-end lg:py-1.5">
-          <div className="relative min-w-36 flex-1 lg:max-w-52">
-            <Search
-              aria-hidden
-              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
-            />
-            <Input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t`搜索待办`}
-              aria-label={t`搜索待办`}
-              className="border-border/80 bg-muted/35 h-8 pl-8 text-base md:text-xs"
-            />
-          </div>
-          <Select
-            value={priority}
-            onValueChange={(value) => setPriority(value as TodoPriorityFilter)}
-          >
-            <SelectTrigger
-              size="sm"
-              className="h-8 w-fit min-w-28 shrink-0 text-xs"
-              aria-label={t({
-                message: "优先级",
-                comment: "按优先级筛选待办列表",
-              })}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value={ALL_TODO_PRIORITIES}>
-                  <Trans>全部优先级</Trans>
-                </SelectItem>
-                {priorities.map((item) => (
-                  <SelectItem key={item} value={item}>
-                    {item === "high" ? (
-                      <Trans>高</Trans>
-                    ) : item === "medium" ? (
-                      <Trans>中</Trans>
-                    ) : (
-                      <Trans>低</Trans>
-                    )}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger
-              size="sm"
-              className="h-8 w-fit max-w-44 min-w-28 shrink-0 text-xs"
-              aria-label={t`分类`}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value={ALL_TODO_CATEGORIES}>
-                  <Trans>全部分类</Trans>
-                </SelectItem>
-                {categories.map((item) => (
-                  <SelectItem key={item} value={item}>
-                    {item}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          {hasFilters ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t`清除筛选`}
-              title={t`清除筛选`}
-              onClick={clearFilters}
-            >
-              <X />
-            </Button>
-          ) : null}
-        </div>
+        <TodoFilters
+          query={query}
+          onQueryChange={setQuery}
+          priority={priority}
+          onPriorityChange={setPriority}
+          priorities={priorities}
+          category={category}
+          onCategoryChange={setCategory}
+          categories={categories}
+          hasFilters={hasFilters}
+          onClearFilters={clearFilters}
+        />
       </div>
 
       {/* 主从工作区：桌面端有数据时展示右侧常驻检视面板；空态单栏居中避免双重空面板。 */}

@@ -10,7 +10,6 @@ import {
   Home,
   Pencil,
   RefreshCw,
-  Search,
   Upload,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -25,7 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { Input } from "~/components/ui/input";
+import { SearchInput } from "~/components/workbench";
 import {
   sftpColumnLabel,
   type SortKey,
@@ -262,19 +261,13 @@ export default function SftpToolbar({
 
       {/* 目录内实时筛选：与路径栏同高、同圆角、同轻描边。 */}
       {onFilterChange ? (
-        <div className="relative hidden w-36 shrink-0 md:block lg:w-44">
-          <Search
-            aria-hidden
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
-          />
-          <Input
-            type="search"
+        <div className="hidden w-36 shrink-0 md:block lg:w-44">
+          <SearchInput
             value={filter}
             disabled={!cwd}
-            onChange={(event) => onFilterChange(event.target.value)}
+            onValueChange={onFilterChange}
             placeholder={t`筛选当前目录`}
             aria-label={t`筛选当前目录`}
-            className="h-8 pl-8 text-base md:text-xs"
           />
         </div>
       ) : null}

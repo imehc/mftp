@@ -7,14 +7,13 @@ import {
   Copy,
   HardDrive,
   LayoutList,
-  Search,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { CollapsibleMotion } from "~/components/motion";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
-import { SurfacePanel } from "~/components/workbench";
+import { SearchInput, SurfacePanel } from "~/components/workbench";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
@@ -298,11 +297,11 @@ function ProcessRow({
           )}
         </Button>
       </div>
-      {expanded ? (
+      <CollapsibleMotion open={expanded}>
         <div className="bg-background/90 border-border/70 text-foreground mt-1.5 rounded-md border px-2.5 py-2 font-mono text-xs break-all md:px-2 md:py-1.5 md:text-[11px]">
           {proc.command}
         </div>
-      ) : null}
+      </CollapsibleMotion>
     </div>
   );
 }
@@ -372,18 +371,13 @@ export function ProcessesSection({
       icon={<LayoutList className="text-muted-foreground size-4" />}
       action={
         processes.length > 0 ? (
-          <div className="relative w-40 sm:w-44">
-            <Search
-              aria-hidden
-              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 md:left-2 md:size-3"
-            />
-            <Input
-              type="search"
+          <div className="w-40 sm:w-44">
+            <SearchInput
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onValueChange={setQuery}
               placeholder={t`筛选进程…`}
               aria-label={t`筛选进程`}
-              className="pl-8 text-base md:h-7 md:pl-7 md:text-xs"
+              className="md:h-7"
             />
           </div>
         ) : null

@@ -1,14 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { ArrowRight, History, Search, X } from "lucide-react";
+import { ArrowRight, History, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "~/components/ui/input-group";
+import { SearchInput } from "~/components/workbench";
 
 import { useMusicViewStore } from "../view-state";
 import { extractBilibiliVideoId } from "./bilibili-link";
@@ -80,69 +75,56 @@ export default function MusicSearch({
         }
       }}
     >
-      <InputGroup className="border-border/80 bg-muted/35 h-8">
-        <InputGroupAddon>
-          <Search aria-hidden className="size-3.5" />
-        </InputGroupAddon>
-        <InputGroupInput
-          value={value}
-          maxLength={300}
-          onFocus={() => {
-            if (recentKeywords.length > 0 && !value.trim()) {
-              setHistoryOpen(true);
+      <SearchInput
+        value={value}
+        maxLength={300}
+        onFocus={() => {
+          if (recentKeywords.length > 0 && !value.trim()) {
+            setHistoryOpen(true);
+          }
+        }}
+        onValueChange={(next) => {
+          change(next);
+          setHistoryOpen(!next.trim() && recentKeywords.length > 0);
+          if (!next) submit("");
+        }}
+        onClear={() => {
+          change("");
+          submit("");
+          setHistoryOpen(false);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setHistoryOpen(false);
+            if (value) {
+              change("");
+              submit("");
             }
-          }}
-          onChange={(event) => {
-            const next = event.target.value;
-            change(next);
-            setHistoryOpen(!next.trim() && recentKeywords.length > 0);
-            if (!next) submit("");
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              setHistoryOpen(false);
-              if (value) {
-                change("");
-                submit("");
-              }
-            }
-          }}
-          placeholder={t({
-            message: "搜索歌曲或粘贴 B站链接 / BV号",
-            comment: "音乐搜索框提示，同时支持粘贴 B站视频链接或 BV号直达分集",
-          })}
-          aria-label={t({ message: "搜索歌曲" })}
-          className="text-base md:text-xs"
-        />
-        <InputGroupAddon align="inline-end">
-          {detectedBv ? (
-            <span className="bg-accent-soft text-primary rounded px-1.5 py-0.5 font-mono text-[10px] leading-none font-medium">
-              BV
-            </span>
-          ) : null}
-          {value ? (
-            <InputGroupButton
-              size="icon-xs"
-              aria-label={t({ message: "清除搜索" })}
-              onClick={() => {
-                change("");
-                submit("");
-                setHistoryOpen(false);
-              }}
+          }
+        }}
+        placeholder={t({
+          message: "搜索歌曲或粘贴 B站链接 / BV号",
+          comment: "音乐搜索框提示，同时支持粘贴 B站视频链接或 BV号直达分集",
+        })}
+        aria-label={t({ message: "搜索歌曲" })}
+        trailing={
+          <>
+            {detectedBv ? (
+              <span className="bg-accent-soft text-primary rounded px-1.5 py-0.5 font-mono text-[10px] leading-none font-medium">
+                BV
+              </span>
+            ) : null}
+            <button
+              type="submit"
+              disabled={!value.trim()}
+              aria-label={t({ message: "搜索" })}
+              className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring ui-touch:size-8 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-40"
             >
-              <X className="size-3.5" />
-            </InputGroupButton>
-          ) : null}
-          <InputGroupButton
-            type="submit"
-            size="icon-xs"
-            disabled={!value.trim()}
-            aria-label={t({ message: "搜索" })}
-          >
-            <ArrowRight className="size-3.5" />
-          </InputGroupButton>
-        </InputGroupAddon>
-      </InputGroup>
+              <ArrowRight aria-hidden className="size-3.5" />
+            </button>
+          </>
+        }
+      />
 
       {historyOpen && recentKeywords.length > 0 ? (
         <div

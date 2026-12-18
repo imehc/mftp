@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { ArrowUpDown, KeyRound, Plus, Search } from "lucide-react";
+import { ArrowUpDown, KeyRound, Plus } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
@@ -15,9 +15,9 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import {
   InlineErrorBanner,
+  SearchInput,
   SplitWorkbench,
   StateView,
 } from "~/components/workbench";
@@ -184,21 +184,15 @@ export default function VaultTool() {
           <>
             <div className="border-border/70 flex shrink-0 flex-col gap-2 border-b p-2.5">
               <div className="flex items-center gap-1.5">
-                <div className="relative min-w-0 flex-1">
-                  <Search
-                    aria-hidden
-                    className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
-                  />
-                  <Input
-                    type="search"
+                <div className="min-w-0 flex-1">
+                  <SearchInput
                     value={c.search}
-                    onChange={(e) => {
-                      c.setSearch(e.target.value);
+                    onValueChange={(value) => {
+                      c.setSearch(value);
                       c.setSorting(false);
                     }}
                     placeholder={t`搜索标题、账号、网址`}
                     aria-label={t`搜索`}
-                    className="border-border/80 bg-muted/35 h-8 pl-8 text-base md:text-xs"
                   />
                 </div>
                 <Button

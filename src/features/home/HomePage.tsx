@@ -143,7 +143,7 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
               <button
                 type="button"
                 onClick={() => openPalette(true)}
-                className="border-border/80 bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground active:bg-muted/75 focus-visible:ring-ring flex h-11 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 text-sm transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 sm:h-9 sm:flex-1 sm:rounded-lg sm:px-3 sm:text-xs"
+                className="border-border/80 bg-muted/35 text-muted-foreground hover:border-border hover:bg-muted/55 hover:text-foreground active:bg-muted/70 focus-visible:border-primary/60 focus-visible:ring-primary/15 flex h-11 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-sm transition-[background-color,border-color,box-shadow,color] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 sm:h-9 sm:flex-1 sm:text-xs"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <Search aria-hidden className="size-4 shrink-0 sm:size-3.5" />
@@ -160,7 +160,7 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
                   variant="soft"
                   size="sm"
                   asChild
-                  className="h-11 shrink-0 justify-between rounded-xl px-3.5 sm:h-9 sm:justify-center sm:rounded-lg sm:px-2.5"
+                  className="h-11 shrink-0 justify-between rounded-lg px-3.5 sm:h-9 sm:justify-center sm:px-2.5"
                 >
                   <Link {...lastEntry.link}>
                     <span>

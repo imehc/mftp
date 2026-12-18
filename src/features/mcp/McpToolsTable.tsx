@@ -1,10 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { CopyButton } from "~/components/CopyButton";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import {
   Table,
   TableBody,
@@ -13,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "~/components/ui/table";
+import { SearchInput } from "~/components/workbench";
 import { SettingsGroup } from "~/features/settings/SettingsEntry";
 
 import { filterTools, type PresentedModule } from "./catalog-presentation";
@@ -54,18 +53,12 @@ export default function McpToolsTable({
             value={moduleId}
             onChange={setModuleId}
           />
-          <div className="relative w-44 max-w-full">
-            <Search
-              aria-hidden
-              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
-            />
-            <Input
-              type="search"
+          <div className="w-44 max-w-full">
+            <SearchInput
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onValueChange={setQuery}
               aria-label={t`搜索工具名称或调用名称`}
               placeholder={t`搜索名称或调用名称`}
-              className="h-8 pl-8 text-base md:text-xs"
             />
           </div>
         </div>

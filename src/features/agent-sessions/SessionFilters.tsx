@@ -1,10 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ListFilter, Search, X } from "lucide-react";
+import { ListFilter, X } from "lucide-react";
 
 import ToggleGroup from "~/components/FixedToggleGroup";
 import { Button } from "~/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
 import {
   Popover,
   PopoverContent,
@@ -19,6 +18,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { ToggleGroupItem } from "~/components/ui/toggle-group";
+import { SearchInput } from "~/components/workbench";
 
 import { AgentIcon, availableSessionAgents } from "./agents";
 import type { SessionDateRange } from "./date-range";
@@ -46,22 +46,16 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1.5">
-      <div className="relative min-w-0 flex-1 md:max-w-80">
-        <Search
-          aria-hidden="true"
-          className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
-        />
-        <Input
-          type="search"
+      <div className="min-w-0 flex-1 md:max-w-80">
+        <SearchInput
           value={c.search}
-          onChange={(event) => c.setSearch(event.target.value)}
+          onValueChange={c.setSearch}
           maxLength={256}
           aria-label={t({
             message: "搜索对话、项目或 session ID",
             comment: "本机会话全文检索输入框",
           })}
           placeholder={t`搜索对话、项目或 session ID`}
-          className="h-8 pl-8 text-base md:text-xs"
         />
       </div>
 

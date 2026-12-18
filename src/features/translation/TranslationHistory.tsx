@@ -7,7 +7,6 @@ import {
   CornerUpLeft,
   History,
   RotateCcw,
-  Search,
   Trash2,
   X,
 } from "lucide-react";
@@ -29,7 +28,6 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -39,7 +37,11 @@ import {
   SheetTrigger,
 } from "~/components/ui/sheet";
 import { Spinner } from "~/components/ui/spinner";
-import { InlineErrorBanner, StateView } from "~/components/workbench";
+import {
+  InlineErrorBanner,
+  SearchInput,
+  StateView,
+} from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import {
   listenTranslationEvent,
@@ -182,34 +184,15 @@ function HistoryContents({
       </SheetHeader>
 
       <div className="border-border/70 flex shrink-0 flex-col gap-2 border-b px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              aria-hidden="true"
-              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
-            />
-            <Input
-              ref={searchInput}
-              type="search"
-              value={search}
-              aria-label={searchLabel}
-              placeholder={searchLabel}
-              className="h-8 pl-8 text-base md:text-xs [&::-webkit-search-cancel-button]:hidden"
-              onChange={(event) => changeSearch(event.target.value)}
-            />
-          </div>
-          {search ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={clearSearchLabel}
-              title={clearSearchLabel}
-              onClick={clearSearch}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          ) : null}
-        </div>
+        <SearchInput
+          ref={searchInput}
+          value={search}
+          aria-label={searchLabel}
+          placeholder={searchLabel}
+          clearLabel={clearSearchLabel}
+          onValueChange={changeSearch}
+          onClear={clearSearch}
+        />
         {visibleCount > 0 ? (
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <p className="text-muted-foreground">

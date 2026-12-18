@@ -1,16 +1,14 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
-import { Search, UserRound, X } from "lucide-react";
+import { UserRound } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "~/components/ui/input-group";
-import { InlineErrorBanner, StateView } from "~/components/workbench";
+  InlineErrorBanner,
+  SearchInput,
+  StateView,
+} from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import type { AuthorSummary } from "~/types";
 
@@ -39,30 +37,12 @@ export default function AuthorDirectory({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="border-border/80 shrink-0 border-b px-3 py-2">
-        <InputGroup className="border-border/80 bg-muted/35 h-8 rounded-lg pointer-coarse:h-10">
-          <InputGroupAddon>
-            <Search aria-hidden className="size-3.5" />
-          </InputGroupAddon>
-          <InputGroupInput
-            value={keyword}
-            onChange={(event) => onKeywordChange(event.target.value)}
-            placeholder={t`搜索作者`}
-            aria-label={t`搜索作者`}
-            className="text-base md:text-xs"
-          />
-          {keyword ? (
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                size="icon-xs"
-                aria-label={t`清除搜索`}
-                title={t`清除搜索`}
-                onClick={() => onKeywordChange("")}
-              >
-                <X className="size-3.5" />
-              </InputGroupButton>
-            </InputGroupAddon>
-          ) : null}
-        </InputGroup>
+        <SearchInput
+          value={keyword}
+          onValueChange={onKeywordChange}
+          placeholder={t`搜索作者`}
+          aria-label={t`搜索作者`}
+        />
       </div>
 
       {query.error ? (
