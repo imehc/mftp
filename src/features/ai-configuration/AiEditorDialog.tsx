@@ -30,7 +30,9 @@ import {
 } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { PasswordInput } from "~/components/ui/password-input";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { describeError } from "~/lib/errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { AiProtocolField } from "./AiProtocolField";
 import { useAiEditor } from "./hooks/use-ai-editor";
@@ -49,12 +51,17 @@ export default function AiEditorDialog({
   onLocate: (target: AiEditorTarget) => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const view = useAiConfiguration((state) => state.view)!;
   const busy = useAiConfiguration((state) => state.busy);
   const { bindSecret, ...form } = useAiEditor(target, onSaved);
   const [discard, setDiscard] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"endpoint" | "credentials">(
+    "endpoint",
+  );
   const creating = target.kind === "provider" && !target.provider;
+  const useMobileTabs = !desktop && creating;
   const title =
     target.kind === "provider"
       ? creating
@@ -85,7 +92,7 @@ export default function AiEditorDialog({
         }}
       >
         <DialogLayoutContent
-          placement="responsive-page"
+          placement="responsive-sheet"
           className="md:max-w-lg"
           showCloseButton={false}
           aria-describedby={undefined}
@@ -94,8 +101,36 @@ export default function AiEditorDialog({
             <DialogTitle>{title}</DialogTitle>
           </DialogLayoutHeader>
           <DialogLayoutBody>
+            {useMobileTabs ? (
+              <Tabs
+                value={mobileTab}
+                onValueChange={(value) => {
+                  if (value === "endpoint" || value === "credentials")
+                    setMobileTab(value);
+                }}
+                className="mb-3 gap-0"
+              >
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="endpoint">
+                    <Trans>服务地址</Trans>
+                  </TabsTrigger>
+                  <TabsTrigger value="credentials">
+                    <Trans>密钥</Trans>
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            ) : null}
             <form
               id="ai-editor"
+              onInvalid={(event) => {
+                if (!useMobileTabs) return;
+                const el = event.target as HTMLElement | null;
+                if (el?.closest('[data-ai-tab="endpoint"]')) {
+                  setMobileTab("endpoint");
+                } else if (el?.closest('[data-ai-tab="credentials"]')) {
+                  setMobileTab("credentials");
+                }
+              }}
               onSubmit={(event) => {
                 event.preventDefault();
                 void form.save();
@@ -105,7 +140,11 @@ export default function AiEditorDialog({
               <fieldset disabled={busy} className="min-w-0">
                 <FieldGroup density="compact">
                   {target.kind === "provider" ? (
-                    <>
+                    <div
+                      data-ai-tab="endpoint"
+                      hidden={useMobileTabs && mobileTab !== "endpoint"}
+                      className="flex flex-col gap-3"
+                    >
                       {creating ? (
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-muted-foreground text-xs">
@@ -162,7 +201,7 @@ export default function AiEditorDialog({
                           onChange={(e) => form.setName(e.target.value)}
                           required
                           maxLength={80}
-                          autoFocus
+                          autoFocus={desktop}
                         />
                       </Field>
                       <AiProtocolField
@@ -203,80 +242,95 @@ export default function AiEditorDialog({
                           </FieldLabel>
                         </Field>
                       ) : null}
-                    </>
+                    </div>
                   ) : null}
-                  {creating || target.kind === "key" ? (
-                    <>
-                      <Field>
-                        <FieldLabel htmlFor="ai-key-label">
-                          <Trans comment="AI 密钥的可复用名称，不是密钥值">
-                            标签
-                          </Trans>
-                        </FieldLabel>
-                        <CandidateInput
-                          id="ai-key-label"
-                          candidates={view.labelCandidates}
-                          value={form.label}
-                          onChange={form.setLabel}
-                          disabled={busy}
-                          maxLength={80}
-                        />
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="ai-key-secret">
-                          <Trans>密钥值</Trans>
-                        </FieldLabel>
-                        <PasswordInput
-                          ref={bindSecret}
-                          id="ai-key-secret"
-                          autoComplete="new-password"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          onChange={(e) => form.setKeyDirty(!!e.target.value)}
-                          required={
-                            creating || (target.kind === "key" && !target.item)
-                          }
-                          placeholder={
-                            target.kind === "key" && target.item
-                              ? t`留空则保留现有密钥`
-                              : t`输入 API Key`
-                          }
-                        />
-                        <FieldDescription>
-                          <Trans>
-                            已保存的密钥不会回显，只能输入新值覆盖。
-                          </Trans>
-                        </FieldDescription>
-                      </Field>
-                    </>
-                  ) : null}
-                  {creating || target.kind === "model" ? (
-                    <Field>
-                      <FieldLabel htmlFor="ai-model-id">
-                        <Trans>模型</Trans>
-                      </FieldLabel>
-                      <CandidateInput
-                        id="ai-model-id"
-                        candidates={view.modelCandidates}
-                        value={form.model}
-                        onChange={form.setModel}
-                        disabled={busy}
-                        maxLength={256}
-                      />
-                    </Field>
-                  ) : null}
-                  {target.kind === "model" ? (
-                    <Field>
-                      <FieldLabel htmlFor="ai-display-name">
-                        <Trans>显示名称（可选）</Trans>
-                      </FieldLabel>
-                      <Input
-                        id="ai-display-name"
-                        value={form.displayName}
-                        onChange={(e) => form.setDisplayName(e.target.value)}
-                        maxLength={80}
-                      />
-                    </Field>
+                  {creating ||
+                  target.kind === "key" ||
+                  target.kind === "model" ? (
+                    <div
+                      data-ai-tab="credentials"
+                      hidden={useMobileTabs && mobileTab !== "credentials"}
+                      className="flex flex-col gap-3"
+                    >
+                      {creating || target.kind === "key" ? (
+                        <>
+                          <Field>
+                            <FieldLabel htmlFor="ai-key-label">
+                              <Trans comment="AI 密钥的可复用名称，不是密钥值">
+                                标签
+                              </Trans>
+                            </FieldLabel>
+                            <CandidateInput
+                              id="ai-key-label"
+                              candidates={view.labelCandidates}
+                              value={form.label}
+                              onChange={form.setLabel}
+                              disabled={busy}
+                              maxLength={80}
+                            />
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor="ai-key-secret">
+                              <Trans>密钥值</Trans>
+                            </FieldLabel>
+                            <PasswordInput
+                              ref={bindSecret}
+                              id="ai-key-secret"
+                              autoComplete="new-password"
+                              autoCapitalize="none"
+                              spellCheck={false}
+                              onChange={(e) =>
+                                form.setKeyDirty(!!e.target.value)
+                              }
+                              required={
+                                creating ||
+                                (target.kind === "key" && !target.item)
+                              }
+                              placeholder={
+                                target.kind === "key" && target.item
+                                  ? t`留空则保留现有密钥`
+                                  : t`输入 API Key`
+                              }
+                            />
+                            <FieldDescription>
+                              <Trans>
+                                已保存的密钥不会回显，只能输入新值覆盖。
+                              </Trans>
+                            </FieldDescription>
+                          </Field>
+                        </>
+                      ) : null}
+                      {creating || target.kind === "model" ? (
+                        <Field>
+                          <FieldLabel htmlFor="ai-model-id">
+                            <Trans>模型</Trans>
+                          </FieldLabel>
+                          <CandidateInput
+                            id="ai-model-id"
+                            candidates={view.modelCandidates}
+                            value={form.model}
+                            onChange={form.setModel}
+                            disabled={busy}
+                            maxLength={256}
+                          />
+                        </Field>
+                      ) : null}
+                      {target.kind === "model" ? (
+                        <Field>
+                          <FieldLabel htmlFor="ai-display-name">
+                            <Trans>显示名称（可选）</Trans>
+                          </FieldLabel>
+                          <Input
+                            id="ai-display-name"
+                            value={form.displayName}
+                            onChange={(e) =>
+                              form.setDisplayName(e.target.value)
+                            }
+                            maxLength={80}
+                          />
+                        </Field>
+                      ) : null}
+                    </div>
                   ) : null}
                   {form.existing ? (
                     <Field>

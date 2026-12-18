@@ -44,7 +44,7 @@ export default function TodoDetailsDialog({
   return (
     <Dialog open={item !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogLayoutContent
-        placement="responsive-page"
+        placement="responsive-sheet"
         className="md:max-w-xl"
         aria-describedby={undefined}
         showCloseButton={false}

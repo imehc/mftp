@@ -337,7 +337,7 @@ export default function PoetryTranslationSection({
         onOpenChange={(open) => !open && !savingEdit && setEditing(null)}
       >
         <DialogLayoutContent
-          placement="responsive-page"
+          placement="responsive-sheet"
           className="md:max-w-lg"
           showCloseButton={false}
         >

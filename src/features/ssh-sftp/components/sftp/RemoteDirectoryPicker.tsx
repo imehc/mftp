@@ -126,7 +126,7 @@ export default function RemoteDirectoryPicker({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogLayoutContent
-        placement="responsive-page"
+        placement="responsive-sheet"
         className="md:max-w-xl"
         showCloseButton={false}
         aria-describedby={undefined}

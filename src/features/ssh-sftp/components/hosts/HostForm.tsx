@@ -1,9 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
-import { CircleCheck, KeyRound, LoaderCircle, PlugZap } from "lucide-react";
+import { cn } from "cn";
+import {
+  ChevronRight,
+  CircleCheck,
+  KeyRound,
+  LoaderCircle,
+  PlugZap,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import ToggleGroup from "~/components/FixedToggleGroup";
+import { CollapsibleMotion } from "~/components/motion";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogTitle } from "~/components/ui/dialog";
@@ -30,7 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { ToggleGroupItem } from "~/components/ui/toggle-group";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
 import {
   createHostFormSchema,
@@ -42,6 +49,7 @@ import { useHostTestConnection } from "~/features/ssh-sftp/components/hosts/use-
 import KeyManager from "~/features/ssh-sftp/components/keys/KeyManager";
 import { describeError } from "~/lib/errors";
 import { firstFormError } from "~/lib/form-errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useHostsStore } from "~/store/hosts";
 import type { Host } from "~/types";
 
@@ -54,11 +62,13 @@ interface Props {
 
 export default function HostForm({ open, onOpenChange, host }: Props) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const keys = useHostsStore((s) => s.keys);
   const createHost = useHostsStore((s) => s.createHost);
   const updateHost = useHostsStore((s) => s.updateHost);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [keyManagerOpen, setKeyManagerOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(Boolean(host?.defaultPath));
   // 口令不进入表单状态与保存载荷，只在测试连接时读取。
   const passphraseRef = useRef<HTMLInputElement>(null);
   const form = useForm({
@@ -97,6 +107,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
       form.reset(hostToFormValues(host), { keepDefaultValues: true });
       if (passphraseRef.current) passphraseRef.current.value = "";
       setSubmitError(null);
+      setAdvancedOpen(Boolean(host?.defaultPath));
       resetTestState();
     });
   }, [form, host, open, resetTestState]);
@@ -121,7 +132,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogLayoutContent
-          placement="responsive-page"
+          placement="responsive-sheet"
           className="md:max-w-lg"
           showCloseButton={false}
           aria-describedby={undefined}
@@ -172,7 +183,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                   }}
                 </form.Field>
 
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_6.25rem]">
+                <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-3 md:grid-cols-[1fr_6.25rem]">
                   <form.Field name="host">
                     {(field) => {
                       const error = firstFormError(field.state.meta.errors);
@@ -274,23 +285,23 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                         <FieldLabel>
                           <Trans>认证方式</Trans>
                         </FieldLabel>
-                        <ToggleGroup
-                          type="single"
+                        <Tabs
                           value={field.state.value}
                           onValueChange={(v) => {
                             if (v === "password" || v === "key")
                               field.handleChange(v);
                           }}
-                          variant="outline"
-                          className="w-full"
+                          className="gap-0"
                         >
-                          <ToggleGroupItem value="password" className="flex-1">
-                            <Trans>密码</Trans>
-                          </ToggleGroupItem>
-                          <ToggleGroupItem value="key" className="flex-1">
-                            <Trans>密钥</Trans>
-                          </ToggleGroupItem>
-                        </ToggleGroup>
+                          <TabsList className="grid w-full grid-cols-2">
+                            <TabsTrigger value="password">
+                              <Trans>密码</Trans>
+                            </TabsTrigger>
+                            <TabsTrigger value="key">
+                              <Trans>密钥</Trans>
+                            </TabsTrigger>
+                          </TabsList>
+                        </Tabs>
                       </UiField>
                     )}
                   </form.Field>
@@ -425,26 +436,56 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                   </form.Subscribe>
 
                   <form.Field name="defaultPath">
-                    {(field) => (
-                      <UiField>
-                        <FieldLabel htmlFor="host-defpath">
-                          <Trans>默认目录</Trans>
-                        </FieldLabel>
-                        <Input
-                          id="host-defpath"
-                          value={field.state.value ?? ""}
-                          onBlur={field.handleBlur}
-                          onChange={(e) => field.handleChange(e.target.value)}
-                          placeholder="/var/www"
-                          className="font-mono"
-                        />
-                        <FieldDescription>
-                          <Trans comment="默认目录为空或不存在时的回退行为">
-                            留空或目录不存在时使用主目录
-                          </Trans>
-                        </FieldDescription>
-                      </UiField>
-                    )}
+                    {(field) => {
+                      const pathField = (
+                        <UiField>
+                          {desktop ? (
+                            <FieldLabel htmlFor="host-defpath">
+                              <Trans>默认目录</Trans>
+                            </FieldLabel>
+                          ) : null}
+                          <Input
+                            id="host-defpath"
+                            value={field.state.value ?? ""}
+                            onBlur={field.handleBlur}
+                            onChange={(e) => field.handleChange(e.target.value)}
+                            placeholder="/var/www"
+                            aria-label={t`默认目录`}
+                            className="font-mono"
+                          />
+                          <FieldDescription>
+                            <Trans comment="默认目录为空或不存在时的回退行为">
+                              留空或目录不存在时使用主目录
+                            </Trans>
+                          </FieldDescription>
+                        </UiField>
+                      );
+                      if (desktop) return pathField;
+                      return (
+                        <div className="border-border/60 border-t pt-2">
+                          <button
+                            type="button"
+                            aria-expanded={advancedOpen}
+                            onClick={() => setAdvancedOpen((v) => !v)}
+                            className="text-muted-foreground hover:text-foreground flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 text-xs font-medium transition-colors [-webkit-tap-highlight-color:transparent]"
+                          >
+                            <span>
+                              <Trans>默认目录</Trans>
+                            </span>
+                            <ChevronRight
+                              aria-hidden
+                              className={cn(
+                                "size-3.5 transition-transform duration-150 motion-reduce:transition-none",
+                                advancedOpen && "rotate-90",
+                              )}
+                            />
+                          </button>
+                          <CollapsibleMotion open={advancedOpen}>
+                            <div className="pt-2">{pathField}</div>
+                          </CollapsibleMotion>
+                        </div>
+                      );
+                    }}
                   </form.Field>
                 </FieldGroup>
               </div>

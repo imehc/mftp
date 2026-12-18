@@ -71,7 +71,7 @@ export default function LyricsMatchDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogLayoutContent
-        placement="responsive-page"
+        placement="responsive-sheet"
         className="md:h-[min(36rem,82dvh)] md:max-w-xl"
         showCloseButton={false}
         aria-describedby={undefined}

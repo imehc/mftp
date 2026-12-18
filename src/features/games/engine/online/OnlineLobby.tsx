@@ -468,7 +468,7 @@ export function OnlineLobby<M>({
         }}
       >
         <DialogLayoutContent
-          placement="responsive-page"
+          placement="responsive-sheet"
           className="md:max-w-md"
           showCloseButton={false}
           aria-describedby={undefined}

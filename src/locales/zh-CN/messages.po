@@ -1316,7 +1316,7 @@ msgstr "下载音频"
 msgid "下面 D"
 msgstr "下面 D"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:413
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:424
 msgid "不会保存，仅在测试连接时使用"
 msgstr "不会保存，仅在测试连接时使用"
 
@@ -1409,7 +1409,7 @@ msgid "个人空间"
 msgstr "个人空间"
 
 #: src/features/todo/TodoFilters.tsx:95
-#: src/features/todo/TodoItemDialog.tsx:310
+#: src/features/todo/TodoItemDialog.tsx:349
 #: src/features/todo/TodoRow.tsx:105
 msgid "中"
 msgstr "中"
@@ -1718,6 +1718,7 @@ msgid "代码块"
 msgstr "代码块"
 
 #: src/features/activity/ActivityCenter.tsx:59
+#: src/features/todo/TodoItemDialog.tsx:243
 msgid "任务"
 msgstr "任务"
 
@@ -1737,7 +1738,7 @@ msgstr "任务进度同步暂不可用"
 #. 按优先级筛选待办列表
 #: src/features/todo/TodoFilters.tsx:78
 #: src/features/todo/TodoFilters.tsx:189
-#: src/features/todo/TodoItemDialog.tsx:288
+#: src/features/todo/TodoItemDialog.tsx:327
 msgid "优先级"
 msgstr "优先级"
 
@@ -1839,7 +1840,7 @@ msgid "位置"
 msgstr "位置"
 
 #: src/features/todo/TodoFilters.tsx:97
-#: src/features/todo/TodoItemDialog.tsx:313
+#: src/features/todo/TodoItemDialog.tsx:352
 #: src/features/todo/TodoRow.tsx:106
 msgid "低"
 msgstr "低"
@@ -1914,7 +1915,7 @@ msgstr "你输了"
 msgid "使用"
 msgstr "使用"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:325
+#: src/features/ai-configuration/AiEditorDialog.tsx:377
 msgid "使用最新版本继续编辑"
 msgstr "使用最新版本继续编辑"
 
@@ -1939,7 +1940,7 @@ msgstr "使用过撤销"
 msgid "例如：GitHub / 公司邮箱"
 msgstr "例如：GitHub / 公司邮箱"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:157
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:168
 msgid "例如：生产环境 API"
 msgstr "例如：生产环境 API"
 
@@ -1951,12 +1952,12 @@ msgstr "供可信的本机客户端调用应用模块。"
 msgid "依次首碰台面最低号球，合法打进 9 号球获胜。"
 msgstr "依次首碰台面最低号球，合法打进 9 号球获胜。"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:342
+#: src/features/ai-configuration/AiEditorDialog.tsx:394
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:467
-#: src/features/music/downloads/TrackMetadataDialog.tsx:530
+#: src/features/music/downloads/TrackMetadataDialog.tsx:565
 #: src/features/poetry/components/PoetryTranslationSection.tsx:376
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:513
-#: src/features/todo/TodoItemDialog.tsx:408
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:554
+#: src/features/todo/TodoItemDialog.tsx:452
 #: src/features/vault/VaultInlineEditor.tsx:182
 #: src/features/vault/VaultInlineEditor.tsx:390
 msgid "保存"
@@ -1977,9 +1978,9 @@ msgstr "保存 AI 模型"
 msgid "保存 MCP 配置"
 msgstr "保存 MCP 配置"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:530
+#: src/features/music/downloads/TrackMetadataDialog.tsx:565
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:539
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:513
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:554
 msgid "保存中…"
 msgstr "保存中…"
 
@@ -2089,7 +2090,7 @@ msgstr "修改日期"
 msgid "修改时间"
 msgstr "修改时间"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:442
+#: src/features/music/downloads/TrackMetadataDialog.tsx:474
 msgid "修改歌名与歌手后会自动匹配封面，也可上传本地图片。"
 msgstr "修改歌名与歌手后会自动匹配封面，也可上传本地图片。"
 
@@ -2418,9 +2419,9 @@ msgstr "关联 ID"
 #. Dismiss a completed transfer notification
 #: src/app/platform/without-rsync.tsx:40
 #: src/app/platform/without-rsync.tsx:41
-#: src/components/ui/dialog-layout.tsx:62
-#: src/components/ui/dialog.tsx:304
-#: src/components/ui/dialog.tsx:390
+#: src/components/ui/dialog-layout.tsx:59
+#: src/components/ui/dialog.tsx:369
+#: src/components/ui/dialog.tsx:459
 #: src/components/ui/sheet.tsx:212
 #: src/components/ui/sheet.tsx:252
 #: src/features/games/engine/ui/GameRestoreDialog.tsx:132
@@ -2736,7 +2737,7 @@ msgstr "击球顺序"
 
 #: src/features/todo/TodoFilters.tsx:115
 #: src/features/todo/TodoFilters.tsx:195
-#: src/features/todo/TodoItemDialog.tsx:272
+#: src/features/todo/TodoItemDialog.tsx:311
 #: src/features/vault/VaultInlineEditor.tsx:235
 msgid "分类"
 msgstr "分类"
@@ -3337,7 +3338,7 @@ msgstr "包含 {previewCount} 个数据模块，可在下方核对范围。"
 msgid "包含密码库或主机凭据，当前将以明文 JSON 导出，请妥善保管。"
 msgstr "包含密码库或主机凭据，当前将以明文 JSON 导出，请妥善保管。"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:357
+#: src/features/music/downloads/TrackMetadataDialog.tsx:389
 msgid "匹配封面"
 msgstr "匹配封面"
 
@@ -3657,7 +3658,7 @@ msgstr "发送请求"
 #: src/features/activity/transfers/TransferActivityToolbar.tsx:156
 #: src/features/agent-sessions/AgentCacheSetting.tsx:121
 #: src/features/ai-configuration/AiDeleteDialog.tsx:123
-#: src/features/ai-configuration/AiEditorDialog.tsx:335
+#: src/features/ai-configuration/AiEditorDialog.tsx:387
 #: src/features/command-palette/CommandPalette.tsx:456
 #: src/features/games/billiards/ui/BilliardsConcedeDialog.tsx:47
 #: src/features/games/chess/ChessDialogs.tsx:79
@@ -3680,7 +3681,7 @@ msgstr "发送请求"
 #: src/features/mcp/McpCredentialDialogs.tsx:61
 #: src/features/mcp/McpCredentialDialogs.tsx:120
 #: src/features/mcp/McpCredentialEditor.tsx:196
-#: src/features/music/downloads/TrackMetadataDialog.tsx:522
+#: src/features/music/downloads/TrackMetadataDialog.tsx:557
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:556
 #: src/features/music/tracks/MusicConfirm.tsx:46
 #: src/features/poetry/components/PoetryLocalManagement.tsx:196
@@ -3690,7 +3691,7 @@ msgstr "发送请求"
 #: src/features/poetry/components/TranslationPackManager.tsx:178
 #: src/features/poetry/LibraryManagePage.tsx:201
 #: src/features/settings/backup/BackupPage.tsx:238
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:504
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:545
 #: src/features/ssh-sftp/components/hosts/HostKeyPrompt.tsx:177
 #: src/features/ssh-sftp/components/hosts/PassphrasePrompt.tsx:99
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:346
@@ -3701,8 +3702,8 @@ msgstr "发送请求"
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:254
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:220
 #: src/features/ssh-sftp/SshSftpTool.tsx:516
-#: src/features/todo/TodoItemDialog.tsx:172
-#: src/features/todo/TodoItemDialog.tsx:399
+#: src/features/todo/TodoItemDialog.tsx:174
+#: src/features/todo/TodoItemDialog.tsx:443
 #: src/features/todo/TodoTool.tsx:368
 #: src/features/transfers/TransferControls.tsx:41
 #: src/features/translation/ModelManager.tsx:444
@@ -4054,13 +4055,13 @@ msgid "同步预览已过期，请重新预览"
 msgstr "同步预览已过期，请重新预览"
 
 #. MCP 工具的可读名称，而非协议调用名
-#: src/features/ai-configuration/AiEditorDialog.tsx:157
+#: src/features/ai-configuration/AiEditorDialog.tsx:196
 #: src/features/lan-transfer/LanShareDialog.tsx:136
 #: src/features/lan-transfer/LanTrustedDevices.tsx:86
 #: src/features/lan-transfer/LanTrustedDevices.tsx:94
 #: src/features/lan-transfer/LanTrustedDevices.tsx:95
 #: src/features/mcp/McpToolsTable.tsx:71
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:150
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:161
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:264
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:87
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:228
@@ -4443,7 +4444,7 @@ msgstr "在远端服务器上执行对应命令。"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:163
 #: src/features/games/engine/online/OnlineLobby.tsx:493
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:182
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:193
 msgid "地址"
 msgstr "地址"
 
@@ -4476,6 +4477,7 @@ msgstr "均衡"
 msgid "均衡版"
 msgstr "均衡版"
 
+#: src/features/music/downloads/TrackMetadataDialog.tsx:315
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:85
 msgid "基本信息"
 msgstr "基本信息"
@@ -4568,7 +4570,8 @@ msgstr "备份文件解密失败：密码错误或文件已损坏"
 
 #: src/features/todo/notes/TodoNoteEditor.tsx:81
 #: src/features/todo/TodoDetailsDialog.tsx:143
-#: src/features/todo/TodoItemDialog.tsx:360
+#: src/features/todo/TodoItemDialog.tsx:246
+#: src/features/todo/TodoItemDialog.tsx:402
 #: src/features/todo/TodoRow.tsx:205
 #: src/features/vault/VaultInlineEditor.tsx:356
 #: src/features/vault/VaultInspector.tsx:281
@@ -4951,8 +4954,8 @@ msgstr "宽松"
 msgid "宽高比例不同会拉伸变形"
 msgstr "宽高比例不同会拉伸变形"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:288
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:305
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:298
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:316
 #: src/features/vault/VaultInlineEditor.tsx:303
 #: src/features/vault/VaultInspector.tsx:194
 msgid "密码"
@@ -4979,19 +4982,20 @@ msgstr "密码本"
 msgid "密码条目"
 msgstr "密码条目"
 
+#: src/features/ai-configuration/AiEditorDialog.tsx:118
 #: src/features/ai-configuration/ProviderDetails.tsx:98
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:291
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:333
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:301
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:344
 #: src/features/ssh-sftp/SshSftpTool.tsx:340
 msgid "密钥"
 msgstr "密钥"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:227
+#: src/features/ai-configuration/AiEditorDialog.tsx:272
 msgid "密钥值"
 msgstr "密钥值"
 
 #. 主机表单中仅用于测试连接的密钥口令
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:402
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:413
 msgid "密钥口令（仅用于测试）"
 msgstr "密钥口令（仅用于测试）"
 
@@ -5236,12 +5240,13 @@ msgstr "导航"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:207
-#: src/features/music/downloads/TrackMetadataDialog.tsx:312
+#: src/features/music/downloads/TrackMetadataDialog.tsx:318
+#: src/features/music/downloads/TrackMetadataDialog.tsx:344
 msgid "封面"
 msgstr "封面"
 
 #. 上传或拉取的歌曲封面超过大小上限
-#: src/features/music/downloads/TrackMetadataDialog.tsx:222
+#: src/features/music/downloads/TrackMetadataDialog.tsx:226
 #: src/lib/errors/messages.ts:391
 msgid "封面图片不能超过 5 MB"
 msgstr "封面图片不能超过 5 MB"
@@ -5670,7 +5675,7 @@ msgstr "已保存到已下载"
 msgid "已保存的 AI 翻译记录无效"
 msgstr "已保存的 AI 翻译记录无效"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:246
+#: src/features/ai-configuration/AiEditorDialog.tsx:294
 msgid "已保存的密钥不会回显，只能输入新值覆盖。"
 msgstr "已保存的密钥不会回显，只能输入新值覆盖。"
 
@@ -5797,7 +5802,7 @@ msgid "已复制"
 msgstr "已复制"
 
 #. AI 服务地址下已有同名标签或模型
-#: src/features/ai-configuration/AiEditorDialog.tsx:284
+#: src/features/ai-configuration/AiEditorDialog.tsx:336
 msgid "已存在相同的标签或模型。"
 msgstr "已存在相同的标签或模型。"
 
@@ -6640,7 +6645,7 @@ msgstr "快速添加待办，回车即建（支持 #分类 !高）"
 msgid "快速连接"
 msgstr "快速连接"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:112
+#: src/features/ai-configuration/AiEditorDialog.tsx:151
 msgid "快速预设"
 msgstr "快速预设"
 
@@ -6687,7 +6692,7 @@ msgstr "恢复本局最初的打乱排列，用时与步数清零，当前移动
 msgid "恢复首次打开状态，下载目录与共享目录中的文件会保留。"
 msgstr "恢复首次打开状态，下载目录与共享目录中的文件会保留。"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:384
+#: src/features/music/downloads/TrackMetadataDialog.tsx:416
 msgid "恢复默认"
 msgstr "恢复默认"
 
@@ -6745,7 +6750,7 @@ msgstr "我的歌单"
 msgid "我的音乐"
 msgstr "我的音乐"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:200
+#: src/features/ai-configuration/AiEditorDialog.tsx:239
 msgid "我确认将密钥和生成请求发送到新的服务地址。"
 msgstr "我确认将密钥和生成请求发送到新的服务地址。"
 
@@ -6852,7 +6857,7 @@ msgid "打开主机列表"
 msgstr "打开主机列表"
 
 #. 打开当前 AI 服务地址中已存在的密钥或模型编辑表单，不启用该项
-#: src/features/ai-configuration/AiEditorDialog.tsx:299
+#: src/features/ai-configuration/AiEditorDialog.tsx:351
 msgid "打开已有项"
 msgstr "打开已有项"
 
@@ -7572,14 +7577,14 @@ msgstr "放大"
 msgid "放弃"
 msgstr "放弃"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:370
-#: src/features/todo/TodoItemDialog.tsx:108
+#: src/features/ai-configuration/AiEditorDialog.tsx:422
+#: src/features/todo/TodoItemDialog.tsx:110
 #: src/features/vault/VaultInlineEditor.tsx:420
 msgid "放弃修改"
 msgstr "放弃修改"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:351
-#: src/features/todo/TodoItemDialog.tsx:91
+#: src/features/ai-configuration/AiEditorDialog.tsx:403
+#: src/features/todo/TodoItemDialog.tsx:93
 #: src/features/vault/VaultInlineEditor.tsx:403
 #: src/features/vault/VaultTool.tsx:359
 msgid "放弃未保存的修改？"
@@ -7782,7 +7787,7 @@ msgid "新建一个歌单后，即可保存喜欢的歌曲"
 msgstr "新建一个歌单后，即可保存喜欢的歌曲"
 
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:69
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:130
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:141
 #: src/features/ssh-sftp/components/Sidebar.tsx:168
 #: src/features/ssh-sftp/components/Sidebar.tsx:258
 #: src/features/ssh-sftp/SshSftpTool.tsx:346
@@ -7791,8 +7796,8 @@ msgstr "新建一个歌单后，即可保存喜欢的歌曲"
 msgid "新建主机"
 msgstr "新建主机"
 
-#: src/features/todo/TodoItemDialog.tsx:146
-#: src/features/todo/TodoItemDialog.tsx:224
+#: src/features/todo/TodoItemDialog.tsx:148
+#: src/features/todo/TodoItemDialog.tsx:229
 #: src/features/todo/TodoTool.tsx:122
 #: src/features/todo/TodoTool.tsx:123
 #: src/features/todo/TodoTool.tsx:299
@@ -8132,7 +8137,7 @@ msgstr "昵称"
 msgid "显示全部"
 msgstr "显示全部"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:271
+#: src/features/ai-configuration/AiEditorDialog.tsx:319
 msgid "显示名称（可选）"
 msgstr "显示名称（可选）"
 
@@ -8245,7 +8250,7 @@ msgstr "暂无失败任务"
 msgid "暂无密钥"
 msgstr "暂无密钥"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:391
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:402
 msgid "暂无密钥，请先导入"
 msgstr "暂无密钥，请先导入"
 
@@ -8531,7 +8536,8 @@ msgid "服务器指纹"
 msgstr "服务器指纹"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:140
-#: src/features/ai-configuration/AiEditorDialog.tsx:175
+#: src/features/ai-configuration/AiEditorDialog.tsx:115
+#: src/features/ai-configuration/AiEditorDialog.tsx:214
 msgid "服务地址"
 msgstr "服务地址"
 
@@ -8587,7 +8593,7 @@ msgstr "未使用撤销"
 msgid "未保存密钥"
 msgstr "未保存密钥"
 
-#: src/features/todo/TodoItemDialog.tsx:94
+#: src/features/todo/TodoItemDialog.tsx:96
 msgid "未保存的文字和图片将被丢弃，已保存的备注不受影响。"
 msgstr "未保存的文字和图片将被丢弃，已保存的备注不受影响。"
 
@@ -8637,7 +8643,7 @@ msgstr "未归档"
 msgid "未找到 rsync"
 msgstr "未找到 rsync"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:436
+#: src/features/music/downloads/TrackMetadataDialog.tsx:468
 msgid "未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。"
 msgstr "未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。"
 
@@ -8770,7 +8776,7 @@ msgstr "未验证"
 msgid "本地 / 粘贴"
 msgstr "本地 / 粘贴"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:367
+#: src/features/music/downloads/TrackMetadataDialog.tsx:399
 msgid "本地上传"
 msgstr "本地上传"
 
@@ -8884,7 +8890,7 @@ msgstr "本次操作尚未执行任何写入。"
 msgid "本次更新"
 msgstr "本次更新"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:354
+#: src/features/ai-configuration/AiEditorDialog.tsx:406
 msgid "本次输入的内容将被清除。"
 msgstr "本次输入的内容将被清除。"
 
@@ -9041,7 +9047,7 @@ msgid "标准国际象棋规则与立体视角"
 msgstr "标准国际象棋规则与立体视角"
 
 #. AI 密钥的可复用名称，不是密钥值
-#: src/features/ai-configuration/AiEditorDialog.tsx:212
+#: src/features/ai-configuration/AiEditorDialog.tsx:257
 msgid "标签"
 msgstr "标签"
 
@@ -9069,7 +9075,7 @@ msgid "标记完成"
 msgstr "标记完成"
 
 #: src/features/poetry/components/SearchBar.tsx:38
-#: src/features/todo/TodoItemDialog.tsx:244
+#: src/features/todo/TodoItemDialog.tsx:280
 #: src/features/vault/VaultInlineEditor.tsx:208
 msgid "标题"
 msgstr "标题"
@@ -9266,7 +9272,7 @@ msgid "模块"
 msgstr "模块"
 
 #: src/features/agent-sessions/SessionDetail.tsx:134
-#: src/features/ai-configuration/AiEditorDialog.tsx:256
+#: src/features/ai-configuration/AiEditorDialog.tsx:304
 #: src/features/ai-configuration/ProviderDetails.tsx:92
 #: src/features/translation/TranslationSettings.tsx:138
 msgid "模型"
@@ -9306,7 +9312,7 @@ msgstr "横、竖或斜线先连成五子的一方获胜。"
 msgid "歌单名称最多 80 个字符"
 msgstr "歌单名称最多 80 个字符"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:477
+#: src/features/music/downloads/TrackMetadataDialog.tsx:512
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:319
 msgid "歌手"
 msgstr "歌手"
@@ -9315,11 +9321,11 @@ msgstr "歌手"
 msgid "歌手（可选）"
 msgstr "歌手（可选）"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:208
+#: src/features/music/downloads/TrackMetadataDialog.tsx:212
 msgid "歌手名称不能包含 / 或 \\"
 msgstr "歌手名称不能包含 / 或 \\"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:207
+#: src/features/music/downloads/TrackMetadataDialog.tsx:211
 msgid "歌手名称最多 120 个字符"
 msgstr "歌手名称最多 120 个字符"
 
@@ -9328,23 +9334,23 @@ msgstr "歌手名称最多 120 个字符"
 msgid "歌曲下载失败，请稍后重试"
 msgstr "歌曲下载失败，请稍后重试"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:452
+#: src/features/music/downloads/TrackMetadataDialog.tsx:487
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:301
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:307
 msgid "歌曲名称"
 msgstr "歌曲名称"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:188
+#: src/features/music/downloads/TrackMetadataDialog.tsx:192
 msgid "歌曲名称不能为空"
 msgstr "歌曲名称不能为空"
 
 #. 重命名已下载歌曲时的非法字符校验提示
-#: src/features/music/downloads/TrackMetadataDialog.tsx:196
+#: src/features/music/downloads/TrackMetadataDialog.tsx:200
 msgid "歌曲名称不能包含 / 或 \\"
 msgstr "歌曲名称不能包含 / 或 \\"
 
 #. 重命名已下载歌曲时的长度上限校验提示
-#: src/features/music/downloads/TrackMetadataDialog.tsx:190
+#: src/features/music/downloads/TrackMetadataDialog.tsx:194
 msgid "歌曲名称最多 120 个字符"
 msgstr "歌曲名称最多 120 个字符"
 
@@ -9405,7 +9411,7 @@ msgstr "正在下载"
 msgid "正在下载此目录文件的传输会被中断。"
 msgstr "正在下载此目录文件的传输会被中断。"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:342
+#: src/features/ai-configuration/AiEditorDialog.tsx:394
 msgid "正在保存"
 msgstr "正在保存"
 
@@ -9488,7 +9494,7 @@ msgstr "正在加载歌词…"
 msgid "正在加载物理引擎…"
 msgstr "正在加载物理引擎…"
 
-#: src/features/todo/TodoItemDialog.tsx:370
+#: src/features/todo/TodoItemDialog.tsx:413
 msgid "正在加载编辑器"
 msgstr "正在加载编辑器"
 
@@ -9739,7 +9745,7 @@ msgstr "正在读取回放…"
 msgid "正在读取图片"
 msgstr "正在读取图片"
 
-#: src/features/todo/TodoItemDialog.tsx:166
+#: src/features/todo/TodoItemDialog.tsx:168
 msgid "正在读取备注"
 msgstr "正在读取备注"
 
@@ -10035,7 +10041,7 @@ msgstr "测试 AI 服务"
 msgid "测试 AI 流式服务"
 msgstr "测试 AI 流式服务"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:497
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:538
 msgid "测试中…"
 msgstr "测试中…"
 
@@ -10053,7 +10059,7 @@ msgstr "测试失败"
 msgid "测试服务"
 msgstr "测试服务"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:497
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:538
 msgid "测试连接"
 msgstr "测试连接"
 
@@ -10123,7 +10129,7 @@ msgstr "添加到歌单"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:152
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:174
-#: src/features/ai-configuration/AiEditorDialog.tsx:61
+#: src/features/ai-configuration/AiEditorDialog.tsx:68
 msgid "添加地址"
 msgstr "添加地址"
 
@@ -10135,7 +10141,7 @@ msgstr "添加备注"
 msgid "添加客户端授权并保存一次性凭据，再启动服务。将连接配置中的占位符替换为凭据。客户端需支持 Streamable HTTP 和 Bearer 认证。"
 msgstr "添加客户端授权并保存一次性凭据，再启动服务。将连接配置中的占位符替换为凭据。客户端需支持 Streamable HTTP 和 Bearer 认证。"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:66
+#: src/features/ai-configuration/AiEditorDialog.tsx:73
 #: src/features/ai-configuration/ProviderDetails.tsx:83
 msgid "添加密钥"
 msgstr "添加密钥"
@@ -10153,7 +10159,7 @@ msgstr "添加服务商后，可在古诗词译文等 AI 能力中使用"
 msgid "添加本机文件夹后，同局域网设备即可按权限浏览或传输"
 msgstr "添加本机文件夹后，同局域网设备即可按权限浏览或传输"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:69
+#: src/features/ai-configuration/AiEditorDialog.tsx:76
 #: src/features/ai-configuration/ProviderDetails.tsx:81
 msgid "添加模型"
 msgstr "添加模型"
@@ -10645,7 +10651,7 @@ msgstr "用户"
 msgid "用户 {cpuUserPct} · 系统 {cpuSysPct}"
 msgstr "用户 {cpuUserPct} · 系统 {cpuSysPct}"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:245
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:256
 msgid "用户名"
 msgstr "用户名"
 
@@ -10757,21 +10763,21 @@ msgstr "电脑获胜"
 msgid "电脑走棋失败，请重新开始或恢复对局后重试。"
 msgstr "电脑走棋失败，请重新开始或恢复对局后重试。"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:500
+#: src/features/music/downloads/TrackMetadataDialog.tsx:535
 msgid "留空使用默认来源名称，修改后将自动尝试匹配歌词。"
 msgstr "留空使用默认来源名称，修改后将自动尝试匹配歌词。"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:241
+#: src/features/ai-configuration/AiEditorDialog.tsx:289
 msgid "留空则保留现有密钥"
 msgstr "留空则保留现有密钥"
 
 #. 主机表单用户名为空时的实际回退顺序
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:260
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:271
 msgid "留空则用 SSH 配置或系统用户"
 msgstr "留空则用 SSH 配置或系统用户"
 
 #. 默认目录为空或不存在时的回退行为
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:442
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:457
 msgid "留空或目录不存在时使用主目录"
 msgstr "留空或目录不存在时使用主目录"
 
@@ -11252,7 +11258,7 @@ msgstr "站酷快乐体"
 #. MCP HTTP 服务监听端口
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:158
 #: src/features/mcp/McpServiceBar.tsx:164
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:215
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:226
 msgid "端口"
 msgstr "端口"
 
@@ -11450,7 +11456,7 @@ msgstr "简体中文"
 msgid "简单"
 msgstr "简单"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:342
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:353
 msgid "管理 / 导入密钥"
 msgstr "管理 / 导入密钥"
 
@@ -11726,8 +11732,8 @@ msgstr "继续朗读"
 msgid "继续游戏"
 msgstr "继续游戏"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:359
-#: src/features/todo/TodoItemDialog.tsx:99
+#: src/features/ai-configuration/AiEditorDialog.tsx:411
+#: src/features/todo/TodoItemDialog.tsx:101
 #: src/features/vault/VaultInlineEditor.tsx:411
 #: src/features/vault/VaultTool.tsx:367
 msgid "继续编辑"
@@ -11791,25 +11797,25 @@ msgstr "编码转换、摘要计算与 JWT 解析"
 msgid "编辑"
 msgstr "编辑"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:130
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:141
 msgid "编辑主机"
 msgstr "编辑主机"
 
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:276
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:277
-#: src/features/ai-configuration/AiEditorDialog.tsx:62
+#: src/features/ai-configuration/AiEditorDialog.tsx:69
 #: src/features/ai-configuration/ProviderDetails.tsx:54
 msgid "编辑地址"
 msgstr "编辑地址"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:65
+#: src/features/ai-configuration/AiEditorDialog.tsx:72
 msgid "编辑密钥"
 msgstr "编辑密钥"
 
 #: src/features/todo/TodoInspectorPane.tsx:93
 #: src/features/todo/TodoInspectorPane.tsx:94
-#: src/features/todo/TodoItemDialog.tsx:146
-#: src/features/todo/TodoItemDialog.tsx:224
+#: src/features/todo/TodoItemDialog.tsx:148
+#: src/features/todo/TodoItemDialog.tsx:229
 #: src/features/todo/TodoRowActions.desktop.tsx:25
 #: src/features/todo/TodoRowActions.desktop.tsx:26
 #: src/features/todo/TodoRowActions.mobile.tsx:50
@@ -11824,14 +11830,14 @@ msgstr "编辑授权"
 msgid "编辑权限"
 msgstr "编辑权限"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:68
+#: src/features/ai-configuration/AiEditorDialog.tsx:75
 msgid "编辑模型"
 msgstr "编辑模型"
 
 #: src/features/music/downloads/DownloadsPanel.tsx:382
 #: src/features/music/downloads/DownloadsPanel.tsx:383
 #: src/features/music/downloads/DownloadsPanel.tsx:414
-#: src/features/music/downloads/TrackMetadataDialog.tsx:297
+#: src/features/music/downloads/TrackMetadataDialog.tsx:301
 #: src/features/music/tracks/TrackActions.tsx:208
 msgid "编辑歌曲信息"
 msgstr "编辑歌曲信息"
@@ -12245,7 +12251,7 @@ msgctxt "timestamp label"
 msgid "计划"
 msgstr "计划"
 
-#: src/features/todo/TodoItemDialog.tsx:332
+#: src/features/todo/TodoItemDialog.tsx:371
 #: src/features/todo/TodoScheduleDialog.mobile.tsx:43
 #: src/features/todo/TodoSchedulePopover.desktop.tsx:25
 #: src/features/todo/TodoTimestamps.tsx:78
@@ -12265,7 +12271,7 @@ msgstr "计算"
 msgid "计算摘要失败"
 msgstr "计算摘要失败"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:275
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:286
 msgid "认证方式"
 msgstr "认证方式"
 
@@ -12593,7 +12599,7 @@ msgstr "请先停止{participant}，稍后再清理数据"
 msgid "请先安装离线翻译模型。"
 msgstr "请先安装离线翻译模型。"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:366
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:377
 msgid "请先导入私钥"
 msgstr "请先导入私钥"
 
@@ -12711,7 +12717,7 @@ msgstr "请输入歌曲名称"
 msgid "请输入路径"
 msgstr "请输入路径"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:218
+#: src/features/music/downloads/TrackMetadataDialog.tsx:222
 msgid "请选择 PNG、JPG 或 WebP 图片"
 msgstr "请选择 PNG、JPG 或 WebP 图片"
 
@@ -12796,7 +12802,7 @@ msgstr "读取失败"
 msgid "读取完整图文"
 msgstr "读取完整图文"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:232
+#: src/features/music/downloads/TrackMetadataDialog.tsx:236
 msgid "读取封面图片失败"
 msgstr "读取封面图片失败"
 
@@ -13039,7 +13045,7 @@ msgstr "辅助"
 msgid "输入"
 msgstr "输入"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:242
+#: src/features/ai-configuration/AiEditorDialog.tsx:290
 msgid "输入 API Key"
 msgstr "输入 API Key"
 
@@ -13360,7 +13366,7 @@ msgstr "连接失败"
 msgid "连接已关闭"
 msgstr "连接已关闭"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:463
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:504
 #: src/features/ssh-sftp/components/hosts/use-host-test.ts:82
 msgid "连接成功"
 msgstr "连接成功"
@@ -13619,7 +13625,7 @@ msgstr "选择目标语言"
 msgid "选择视频"
 msgstr "选择视频"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:367
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:378
 msgid "选择私钥"
 msgstr "选择私钥"
 
@@ -13678,7 +13684,7 @@ msgstr "选推荐"
 msgid "选用"
 msgstr "选用"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:403
+#: src/features/music/downloads/TrackMetadataDialog.tsx:435
 msgid "选用封面：{candidateTitle}"
 msgstr "选用封面：{candidateTitle}"
 
@@ -13728,7 +13734,7 @@ msgstr "部分步骤未记录时间，使用固定间隔播放。"
 msgid "部分记录损坏、不完整或超过读取上限"
 msgstr "部分记录损坏、不完整或超过读取上限"
 
-#: src/features/ai-configuration/AiEditorDialog.tsx:315
+#: src/features/ai-configuration/AiEditorDialog.tsx:367
 msgid "配置已更新，草稿已保留。请核对最新配置后再保存。"
 msgstr "配置已更新，草稿已保留。请核对最新配置后再保存。"
 
@@ -13977,7 +13983,7 @@ msgstr "重置魔方？"
 #: src/features/todo/notes/TodoNoteImage.tsx:115
 #: src/features/todo/TodoDetailsDialog.tsx:126
 #: src/features/todo/TodoInspectorPane.tsx:183
-#: src/features/todo/TodoItemDialog.tsx:154
+#: src/features/todo/TodoItemDialog.tsx:156
 #: src/features/todo/TodoTool.tsx:247
 #: src/features/todo/TodoTool.tsx:265
 #: src/features/transfers/TransferControls.tsx:49
@@ -14142,7 +14148,7 @@ msgstr "需停止服务后修改。"
 msgid "需先完成自己的一手棋，并等待当前同步或协商结束。"
 msgstr "需先完成自己的一手棋，并等待当前同步或协商结束。"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:381
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:392
 msgid "需口令"
 msgstr "需口令"
 
@@ -14344,7 +14350,7 @@ msgid "验证访问权限"
 msgstr "验证访问权限"
 
 #: src/features/todo/TodoFilters.tsx:93
-#: src/features/todo/TodoItemDialog.tsx:307
+#: src/features/todo/TodoItemDialog.tsx:346
 #: src/features/todo/TodoRow.tsx:103
 msgid "高"
 msgstr "高"
@@ -14497,7 +14503,9 @@ msgstr "默认"
 msgid "默认权限"
 msgstr "默认权限"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:431
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:444
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:453
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:473
 msgid "默认目录"
 msgstr "默认目录"
 

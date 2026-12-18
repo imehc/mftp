@@ -26,12 +26,14 @@ import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 interface DialogMotionContextValue {
   open: boolean;
+  close: () => void;
   triggerRect: RectBox | null;
   setTriggerRect: (rect: RectBox | null) => void;
 }
 
 const DialogMotionContext = React.createContext<DialogMotionContextValue>({
   open: false,
+  close: () => {},
   triggerRect: null,
   setTriggerRect: () => {},
 });
@@ -54,7 +56,14 @@ function Dialog({
   }
 
   return (
-    <DialogMotionContext.Provider value={{ open, triggerRect, setTriggerRect }}>
+    <DialogMotionContext.Provider
+      value={{
+        open,
+        close: () => handleOpenChange(false),
+        triggerRect,
+        setTriggerRect,
+      }}
+    >
       <DialogPrimitive.Root
         data-slot="dialog"
         open={open}
@@ -150,10 +159,14 @@ function estimatedDialogPanelRect(
   };
 }
 
+const SHEET_SWIPE_CLOSE_DISTANCE = 72;
+const SHEET_SWIPE_CLOSE_VELOCITY = 0.45;
+
 interface DialogAnimatedSurfaceProps extends React.ComponentProps<
   typeof DialogPrimitive.Content
 > {
   showCloseButton: boolean;
+  showGrabber?: boolean;
   placement: "center" | "responsive-sheet" | "responsive-page";
   focusMode: boolean;
   animate: boolean;
@@ -167,6 +180,7 @@ function DialogAnimatedSurface({
   className,
   children,
   showCloseButton,
+  showGrabber,
   placement,
   focusMode,
   animate,
@@ -177,6 +191,7 @@ function DialogAnimatedSurface({
   ...props
 }: DialogAnimatedSurfaceProps) {
   const desktop = useDesktopLayout();
+  const { close } = React.useContext(DialogMotionContext);
   const isPresent = useIsPresent();
   const [capturedOrigin] = React.useState<RectBox | null>(() => {
     if (origin !== "auto" || focusMode || !animate) return null;
@@ -185,6 +200,43 @@ function DialogAnimatedSurface({
 
   const isMobileDrawer = !desktop && placement === "responsive-sheet";
   const isMobilePage = !desktop && placement === "responsive-page";
+  const renderGrabber = showGrabber ?? isMobileDrawer;
+
+  const dragStartRef = React.useRef<{ y: number; time: number } | null>(null);
+  const [dragY, setDragY] = React.useState(0);
+  const [dragging, setDragging] = React.useState(false);
+
+  function handleGrabberPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (!isMobileDrawer) return;
+    dragStartRef.current = { y: event.clientY, time: performance.now() };
+    setDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handleGrabberPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!dragStartRef.current) return;
+    setDragY(Math.max(0, event.clientY - dragStartRef.current.y));
+  }
+
+  function finishGrabberDrag(event: React.PointerEvent<HTMLDivElement>) {
+    const start = dragStartRef.current;
+    if (!start) return;
+    dragStartRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const delta = Math.max(0, event.clientY - start.y);
+    const elapsed = Math.max(1, performance.now() - start.time);
+    const velocity = delta / elapsed;
+    setDragging(false);
+    setDragY(0);
+    if (
+      delta >= SHEET_SWIPE_CLOSE_DISTANCE ||
+      (delta >= 24 && velocity >= SHEET_SWIPE_CLOSE_VELOCITY)
+    ) {
+      close();
+    }
+  }
 
   const originMotion = computeDialogOriginOffset(
     !isMobileDrawer && !isMobilePage ? capturedOrigin : null,
@@ -252,7 +304,7 @@ function DialogAnimatedSurface({
         className={cn(
           "app-viewport pointer-events-none fixed inset-0 z-50 grid place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]",
           placement === "responsive-sheet" &&
-            "max-md:items-end max-md:px-0 max-md:pb-0",
+            "max-md:items-end max-md:px-0 max-md:pt-[max(3rem,calc(1.25rem+var(--safe-top,0px)))] max-md:pb-0",
           placement === "responsive-page" && "max-md:p-0",
         )}
       >
@@ -267,9 +319,9 @@ function DialogAnimatedSurface({
             animate={{
               opacity: 1,
               x: 0,
-              y: 0,
+              y: dragY,
               scale: 1,
-              transition: enterTransition,
+              transition: dragging ? { duration: 0 } : enterTransition,
             }}
             exit={exitState}
             style={{
@@ -284,13 +336,26 @@ function DialogAnimatedSurface({
               "group/dialog-content bg-popover text-popover-foreground border-border/90 relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-2xl border p-5 text-sm shadow-2xl will-change-[transform,opacity] outline-none md:max-w-sm",
               isPresent ? "pointer-events-auto" : "pointer-events-none",
               placement === "responsive-sheet" &&
-                "max-md:rounded-b-none max-md:pb-[calc(1.25rem+var(--safe-bottom,0px))]",
+                "max-md:max-h-[86dvh] max-md:rounded-t-2xl max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pt-2 max-md:pb-[calc(1.25rem+var(--safe-bottom,0px))]",
               placement === "responsive-page" &&
                 "max-md:h-full max-md:rounded-none max-md:border-0 max-md:pt-[calc(1rem+var(--safe-top,0px))] max-md:pr-[calc(1.25rem+var(--safe-right,0px))] max-md:pb-[calc(1.25rem+var(--safe-bottom,0px))] max-md:pl-[calc(1.25rem+var(--safe-left,0px))]",
               adaptiveDensity && "ui-density-adaptive",
               className,
             )}
           >
+            {renderGrabber ? (
+              <div
+                data-slot="dialog-grabber"
+                aria-hidden="true"
+                onPointerDown={handleGrabberPointerDown}
+                onPointerMove={handleGrabberPointerMove}
+                onPointerUp={finishGrabberDrag}
+                onPointerCancel={finishGrabberDrag}
+                className="-mb-2 flex shrink-0 touch-none items-center justify-center pt-0.5 pb-1 select-none md:hidden"
+              >
+                <span className="bg-muted-foreground/25 h-1 w-9 rounded-full" />
+              </div>
+            ) : null}
             {children}
             {showCloseButton && (
               <DialogPrimitive.Close data-slot="dialog-close" asChild>
@@ -315,6 +380,7 @@ function DialogAnimatedSurface({
 
 function DialogContent({
   showCloseButton = true,
+  showGrabber,
   placement = "center",
   focusMode = false,
   animate = true,
@@ -323,6 +389,8 @@ function DialogContent({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  /** 移动端底部抽屉顶部抓手条，默认在 responsive-sheet 模式下自动开启。 */
+  showGrabber?: boolean;
   placement?: "center" | "responsive-sheet" | "responsive-page";
   focusMode?: boolean;
   animate?: boolean;
@@ -338,6 +406,7 @@ function DialogContent({
         <DialogAnimatedSurface
           key="dialog-surface"
           showCloseButton={showCloseButton}
+          showGrabber={showGrabber}
           placement={placement}
           focusMode={focusMode}
           animate={animate}

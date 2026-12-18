@@ -21,6 +21,7 @@ import {
 } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { Spinner } from "~/components/ui/spinner";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import {
@@ -33,6 +34,7 @@ import {
   queryClient,
   queryScopeGuard,
 } from "~/lib/query-client";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { invalidateLyrics } from "../queries";
 import { trackKey } from "../session";
@@ -64,7 +66,7 @@ export default function TrackMetadataDialog({
   return (
     <Dialog open={!!download} onOpenChange={onOpenChange}>
       <DialogLayoutContent
-        placement="responsive-page"
+        placement="responsive-sheet"
         className="md:max-w-md"
         showCloseButton={false}
         aria-describedby={undefined}
@@ -89,6 +91,8 @@ function TrackMetadataDialogForm({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
+  const [mobileTab, setMobileTab] = useState<"info" | "cover">("info");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const searchSeqRef = useRef(0);
   const key = trackKey(download.track);
@@ -298,16 +302,44 @@ function TrackMetadataDialogForm({
         </DialogTitle>
       </DialogLayoutHeader>
       <DialogLayoutBody>
+        {!desktop ? (
+          <Tabs
+            value={mobileTab}
+            onValueChange={(value) => {
+              if (value === "info" || value === "cover") setMobileTab(value);
+            }}
+            className="mb-3 gap-0"
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="info">
+                <Trans>基本信息</Trans>
+              </TabsTrigger>
+              <TabsTrigger value="cover">
+                <Trans>封面</Trans>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        ) : null}
         <form
           id="music-metadata-form"
           onSubmit={(event) => {
             event.preventDefault();
+            if (
+              !desktop &&
+              mobileTab === "cover" &&
+              (validateTitleValue(title) || validateCreatorValue(creator))
+            ) {
+              setMobileTab("info");
+            }
             void handleSubmit();
           }}
           className="flex flex-col gap-4"
         >
           {/* 封面预览、自动匹配候选与本地更换 */}
-          <Field data-invalid={Boolean(artworkError) || undefined}>
+          <Field
+            hidden={!desktop && mobileTab !== "cover"}
+            data-invalid={Boolean(artworkError) || undefined}
+          >
             <FieldLabel>
               <Trans>封面</Trans>
             </FieldLabel>
@@ -446,7 +478,10 @@ function TrackMetadataDialogForm({
             )}
           </Field>
 
-          <FieldGroup density="compact">
+          <FieldGroup
+            density="compact"
+            hidden={!desktop && mobileTab !== "info"}
+          >
             <Field data-invalid={Boolean(titleError) || undefined}>
               <FieldLabel htmlFor="music-meta-title">
                 <Trans>歌曲名称</Trans>
