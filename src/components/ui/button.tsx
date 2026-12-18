@@ -48,10 +48,10 @@ const TOUCH_BUTTON_SIZE_CLASS: Record<
   NonNullable<VariantProps<typeof buttonVariants>["size"]>,
   string
 > = {
-  default: "ui-touch:h-11 ui-touch:px-3.5 ui-touch:text-sm",
-  lg: "ui-touch:h-11 ui-touch:px-4 ui-touch:text-sm",
-  sm: "ui-touch:h-10 ui-touch:px-3 ui-touch:text-[13px]",
-  xs: "ui-touch:h-9 ui-touch:px-2.5 ui-touch:text-xs",
+  default: "ui-touch:h-11 ui-touch:text-sm",
+  lg: "ui-touch:h-11 ui-touch:text-sm",
+  sm: "ui-touch:h-10 ui-touch:text-[13px]",
+  xs: "ui-touch:h-9 ui-touch:text-xs",
   icon: "ui-touch:size-11",
   "icon-lg": "ui-touch:size-11",
   "icon-sm": "ui-touch:size-10",

@@ -23,7 +23,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 
 - **单一心智域真相源**：模块 `domain`（`connect`/`dev`/`personal`/`leisure`）、平台能力与恢复路由统一声明于 `src/lib/module-metadata.ts`，桌面侧栏、概览页、命令面板与平台守卫均从此推导。
 - **桌面端壳体**：默认窗口 `1120×740`（最小 `760×520`），统一原生标题栏并保留 `data-tauri-drag-region`；左侧可折叠分组侧栏（`208px`/`56px`，持久化至 `settings`），顶部与 `ToolPageHeader` 等高（`h-11`），含 `⌘K` 命令面板入口，底部常驻活动与设置入口（收起的 `MiniPlayer` 化为 `SidebarMiniPlayer`）；侧栏可见时隐藏默认“返回首页”箭头，仅保留显式子页返回（`leading`）。
-- **移动端底部导航**：按一级分类与设置组织，采用贴底全宽磨砂底栏（`bg-sidebar/95 backdrop-blur-md border-t border-sidebar-border`、单项 `min-h-[max(48px,3rem)]`、激活项柔和胶囊 `bg-accent-soft text-primary`、`aria-current="page"`），通过 `ResizeObserver` 向 `useDockOffsetStore` 上报高度；子页隐藏底栏并保留原返回上下文。不要：混淆返回上一级与回首页。
+- **移动端底部导航**：按一级分类与设置组织，采用贴底全宽磨砂底栏（`bg-sidebar/95 backdrop-blur-md border-t border-sidebar-border`、单项 `min-h-12` 随显示大小等比缩放、激活项柔和胶囊 `bg-accent-soft text-primary`、`aria-current="page"`），通过 `ResizeObserver` 向 `useDockOffsetStore` 上报高度；子页隐藏底栏并保留原返回上下文。不要：混淆返回上一级与回首页。
 - **全局命令面板（`⌘K` / `Ctrl+K`）**：覆盖模块跳转、SSH 主机直连、设置子页与外观/侧栏快捷切换，全键盘操作。
 - **浮层协调**：`BottomNavigationMobile`、`MiniPlayer`、`TransferDock`、`Toaster` 统一经 `src/store/dock-offset.ts`（`useDockOffsetStore`）协同避让；桌面 `TransferDock` 与 `Toaster` 共用 `FLOATING_DOCK_WIDTH`（`22rem`）与 `FLOATING_DOCK_EDGE_PX`（`16px`）；`TransferDock` 在 `/activity` 自动隐藏。不要：硬编码 `bottom` 导致浮层互挡。
 - **移动端原生返回与键盘**：主导航切换不累积返回历史；iOS 返回手势与离开守卫同步 `useNativeBackGuard`，返回父级复用 `BackLink`；软键盘显隐依据原生通道状态切换底栏。不要：以全屏触摸监听模拟返回，或用输入框焦点代替原生键盘状态。
@@ -51,7 +51,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 ## 响应式、触控与动效
 
 - 布局切换以 `md`（48rem）与 `useDesktopLayout` 为准，平台能力通过 `src/lib/platform.ts` 判断。不要：用窗口宽度推断操作系统。
-- 窄屏与粗指针下使用**实体触控高度刻度**（常规按钮/输入框/下拉/分段/Tabs/菜单项实体 `44px`，紧凑工具栏按钮与小下拉实体 `40px`，行内微操作实体 `36px` 并以无布局占位伪元素补足 `44px` 触控缓冲；桌面精细指针完全保持原紧凑高度不受影响），由 `Button` 默认 `density="auto"` 与 `ui-density-adaptive` 自动承接；仅 `tests/checks/ui-guardrails.test.mjs` 显式放行的非标准容器允许 `density="default"`。不要：内联 `minHeight`/`minWidth`、往默认自带作用域的弹窗/弹层重复叠加 `ui-density-adaptive`，或把 44px 控件塞进写死 `h-10`/`h-11` 的移动端容器。
+- 窄屏与粗指针下使用**纯 rem 实体触控高度刻度**（默认 100% 比例下常规控件 `2.75rem`/44px、紧凑工具栏 `2.5rem`/40px、行内微操作 `2.25rem`/36px 并以无布局占位伪元素补足触控缓冲；随用户调整显示大小 75%/125% 等比缩放，不写死 px 下限；桌面精细指针完全保持原紧凑高度不受影响），由 `Button` 默认 `density="auto"` 与 `ui-density-adaptive` 自动承接；仅 `tests/checks/ui-guardrails.test.mjs` 显式放行的非标准容器允许 `density="default"`。不要：内联 `minHeight`/`minWidth`、往默认自带作用域的弹窗/弹层重复叠加 `ui-density-adaptive`，或把触控控件塞进写死 `h-10`/`h-11` 的移动端容器。
 - 软键盘（`data-ime-visible="true"`）可见时同步隐藏底部导航与 `MiniPlayer`；编辑态弹窗与终端挂载禁止无条件 `autoFocus` 强弹软键盘；关键移动端状态确认可复用 `src/lib/haptics.ts`（桌面端恒为空操作并尊重 `prefers-reduced-motion`）。
 - 悬停显现操作同步提供 `group-focus-within` 与 `pointer-coarse` 兜底；纯触控设备（`(hover: none)`）由 `Tooltip` 自动静默；桌面窄浮窗（如 360px 划词窗）须重置 `--ui-icon-size*` 避免误命中移动端放大规则。
 - 动效服务于状态与空间变化（150–250ms），统一遵循 `src/App.css` 曲线 Token 与 `src/lib/motion.ts` / `src/components/motion/` 原语：正面弹窗默认经触发源追踪（`src/lib/trigger-origin.ts`）克制自然地从点击按钮方向展开/收回，高频键盘入口（如 `⌘K` 命令面板）保持居中极速；移动端底部弹层走抽屉滑轨；悬停微位移限定 `@media (hover: hover) and (pointer: fine)`；所有旋转、脉冲和过渡动画必须处理 `prefers-reduced-motion`（`motion-safe:` / `motion-reduce:`、`MotionProvider`、`prefersReducedMotion()`）。折叠箭头统一“收起朝右、展开朝下”并配对 `aria-expanded`；虚拟列表响应 `useVirtualizerFontSize`。

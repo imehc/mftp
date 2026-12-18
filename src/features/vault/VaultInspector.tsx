@@ -117,7 +117,7 @@ export default function VaultInspector({
       key={entry.id}
       className="motion-safe:animate-in fade-in-0 flex min-h-0 flex-1 flex-col overflow-hidden duration-150 ease-(--ease-ui-out) motion-reduce:animate-none"
     >
-      <div className="border-border/80 flex min-h-[max(52px,3.25rem)] shrink-0 items-center justify-between gap-2 border-b px-3 py-2 md:min-h-0 md:px-6 md:py-2.5">
+      <div className="border-border/80 flex min-h-13 shrink-0 items-center justify-between gap-2 border-b px-3 py-2 md:min-h-0 md:px-6 md:py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           {showBack ? (
             <Button

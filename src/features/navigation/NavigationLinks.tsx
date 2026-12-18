@@ -50,7 +50,7 @@ export default function NavigationLinks({
             .catch(console.error);
         }}
         aria-current={isActive ? "page" : undefined}
-        className="group/tab focus-visible:ring-ring/60 relative flex min-h-[max(48px,3rem)] min-w-[max(44px,2.75rem)] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 transition-colors duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset motion-reduce:transition-none"
+        className="group/tab focus-visible:ring-ring/60 relative flex min-h-12 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 transition-colors duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset motion-reduce:transition-none"
       >
         <span
           className={cn(

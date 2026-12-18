@@ -70,7 +70,7 @@ export function GameRestoreDialog({
         }}
       >
         <AlertDialogHeader>
-          <AlertDialogTitle className="w-full max-md:px-10 md:pr-10">
+          <AlertDialogTitle className="w-full pr-10">
             {confirmDiscard ? (
               <Trans>丢弃对局存档？</Trans>
             ) : (

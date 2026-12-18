@@ -369,7 +369,7 @@
 
   /* 移动端与粗指针使用实体触控高度刻度（所见即所点），桌面精细指针完全不受影响。 */
   @media (width < theme(--breakpoint-md)), (pointer: coarse) {
-    /* 按钮按尺寸分级呈现实体触控高度：主/标准 44px，工具栏 sm 40px，行内 xs 36px。 */
+    /* 按钮按尺寸分级呈现实体触控高度（rem 随显示大小等比缩放）：主/标准 2.75rem，工具栏 sm 2.5rem，行内 xs 2.25rem。 */
     [data-ui-control="button"]:not([data-density="default"]):not(
         [data-density="row"]
       ):not([data-day]) {
@@ -384,22 +384,22 @@
         [data-size="icon"],
         [data-size="icon-lg"]
       ) {
-      min-height: max(44px, 2.75rem);
-      min-width: max(44px, 2.75rem);
+      min-height: 2.75rem;
+      min-width: 2.75rem;
     }
     [data-ui-control="button"]:not([data-density="default"]):not(
         [data-density="row"]
       ):not([data-day]):is([data-size="sm"], [data-size="icon-sm"]) {
-      min-height: max(40px, 2.5rem);
-      min-width: max(40px, 2.5rem);
+      min-height: 2.5rem;
+      min-width: 2.5rem;
     }
     [data-ui-control="button"]:not([data-density="default"]):not(
         [data-density="row"]
       ):not([data-day]):is([data-size="xs"], [data-size="icon-xs"]) {
-      min-height: max(36px, 2.25rem);
-      min-width: max(36px, 2.25rem);
+      min-height: 2.25rem;
+      min-width: 2.25rem;
     }
-    /* 紧凑按钮保留实体外观不撑爆行高，用无布局占位伪元素补足 44px 触控缓冲。 */
+    /* 紧凑按钮保留实体外观不撑爆行高，用无布局占位伪元素补足触控缓冲。 */
     [data-ui-control="button"]:not([data-density="default"]):not(
         [data-density="row"]
       ):not([data-day]):is(
@@ -425,15 +425,15 @@
         [data-slot="dropdown-menu-sub-trigger"],
         [data-slot="touch-label"]
       ):not([data-day]) {
-      min-height: max(44px, 2.75rem);
+      min-height: 2.75rem;
     }
     .ui-density-adaptive [data-slot="select-trigger"][data-size="sm"] {
-      min-height: max(40px, 2.5rem);
+      min-height: 2.5rem;
     }
     .ui-density-adaptive [data-slot="touch-label"]:not([data-day]) {
-      min-width: max(44px, 2.75rem);
+      min-width: 2.75rem;
     }
-    /* 滑块保留 32px 居中轨道高度，避免撑出大空隙错位，拇指自身通过伪元素扩至 44px 热区。 */
+    /* 滑块保留 2rem 居中轨道高度，避免撑出大空隙错位，拇指自身通过伪元素扩充热区。 */
     .ui-density-adaptive [data-slot="slider"] {
       min-height: 2rem;
     }
@@ -445,11 +445,11 @@
       height: 100%;
     }
 
-    /* 移动端与粗指针下，作用域内 Tabs 自动升级为实体 44px，不再出现 30px 过矮或下划线浮空。 */
+    /* 移动端与粗指针下，作用域内 Tabs 自动升级为实体 2.75rem，随显示大小等比缩放。 */
     .ui-density-adaptive [data-slot="tabs-list"],
     [data-slot="tabs-list"][data-density="adaptive"] {
       height: auto;
-      min-height: max(44px, 2.75rem);
+      min-height: 2.75rem;
     }
     .ui-density-adaptive [data-slot="tabs-list"]:not([data-variant="line"]),
     [data-slot="tabs-list"][data-density="adaptive"]:not(
@@ -461,7 +461,7 @@
     .ui-density-adaptive [data-slot="tabs-trigger"],
     [data-slot="tabs-list"][data-density="adaptive"]
       > [data-slot="tabs-trigger"] {
-      min-width: max(44px, 2.75rem);
+      min-width: 2.75rem;
       min-height: 2.25rem;
       font-size: 0.8125rem;
     }
@@ -470,13 +470,13 @@
       > [data-slot="tabs-trigger"],
     [data-slot="tabs-list"][data-density="adaptive"][data-variant="line"]
       > [data-slot="tabs-trigger"] {
-      min-height: max(44px, 2.75rem);
+      min-height: 2.75rem;
     }
 
-    /* 移动端与粗指针下，ToggleGroup 统一实体高度与最小触控宽度。 */
+    /* 移动端与粗指针下，ToggleGroup 统一实体高度与最小触控宽度（rem 等比缩放）。 */
     .ui-density-adaptive [data-slot="toggle-group"][data-variant="segmented"] {
       height: auto;
-      min-height: max(44px, 2.75rem);
+      min-height: 2.75rem;
       padding: 0.25rem;
       background: var(--muted);
     }
@@ -488,14 +488,14 @@
     }
     .ui-density-adaptive
       [data-slot="toggle-group-item"][data-variant="segmented"] {
-      min-width: max(44px, 2.75rem);
+      min-width: 2.75rem;
       min-height: 2.25rem;
       height: 2.25rem;
     }
     .ui-density-adaptive
       [data-slot="toggle-group-item"]:not([data-variant="segmented"]) {
-      min-width: max(44px, 2.75rem);
-      min-height: max(40px, 2.5rem);
+      min-width: 2.75rem;
+      min-height: 2.5rem;
     }
   }
 

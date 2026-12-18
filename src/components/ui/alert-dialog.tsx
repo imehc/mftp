@@ -199,7 +199,7 @@ function AlertDialogAnimatedSurface({
               ...style,
             }}
             className={cn(
-              "group/alert-dialog-content bg-popover text-popover-foreground ring-foreground/10 relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-xl p-4 ring-1 will-change-[transform,opacity] outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-xs data-[size=default]:md:max-w-sm",
+              "group/alert-dialog-content bg-popover text-popover-foreground ring-foreground/10 relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-xl p-4 ring-1 will-change-[transform,opacity] outline-none data-[size=default]:max-w-sm data-[size=sm]:max-w-xs",
               isPresent ? "pointer-events-auto" : "pointer-events-none",
               adaptiveDensity && "ui-density-adaptive",
               className,
@@ -250,7 +250,7 @@ function AlertDialogHeader({
     <div
       data-slot="alert-dialog-header"
       className={cn(
-        "grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4 md:group-data-[size=default]/alert-dialog-content:place-items-start md:group-data-[size=default]/alert-dialog-content:text-left md:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
+        "grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center group-data-[size=default]/alert-dialog-content:place-items-start group-data-[size=default]/alert-dialog-content:text-left has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4 md:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
         className,
       )}
       {...props}
@@ -314,7 +314,7 @@ function AlertDialogDescription({
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
       className={cn(
-        "text-muted-foreground *:[a]:hover:text-foreground text-sm text-balance md:text-pretty *:[a]:underline *:[a]:underline-offset-3",
+        "text-muted-foreground *:[a]:hover:text-foreground text-sm leading-relaxed text-pretty *:[a]:underline *:[a]:underline-offset-3",
         className,
       )}
       {...props}

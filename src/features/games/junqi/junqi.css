@@ -27,7 +27,7 @@
     /* 只在触控密度下保留非重叠棋位下限，空间不足时由棋盘区滚动。 */
     width: max(
       min(100cqw, calc(100cqh * var(--board-ratio))),
-      calc(max(44px, 2.75rem) * var(--board-columns))
+      calc(2.75rem * var(--board-columns))
     );
   }
 }

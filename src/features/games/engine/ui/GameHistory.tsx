@@ -87,7 +87,7 @@ export function GameHistoryList<P = unknown>({
                 type="button"
                 onClick={() => setSelectedId(record.id)}
                 className={cn(
-                  "focus-visible:ring-ring [@media(hover:hover)]:hover:bg-accent/60 relative flex min-h-[max(44px,2.75rem)] min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg text-left outline-none focus-visible:ring-2 motion-safe:transition-colors motion-safe:duration-150",
+                  "focus-visible:ring-ring [@media(hover:hover)]:hover:bg-accent/60 relative flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg text-left outline-none focus-visible:ring-2 motion-safe:transition-colors motion-safe:duration-150",
                   compact ? "px-1.5 py-2" : "px-2 py-2.5",
                 )}
               >

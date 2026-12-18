@@ -72,8 +72,8 @@ const editorLayout = EditorView.theme({
       fontSize: "1rem",
     },
     ".cm-search .cm-button, .cm-search .cm-textfield, .cm-search label, .cm-search button[name=close]":
-      { minHeight: "max(2.75rem, 44px)" },
-    ".cm-search button[name=close]": { minWidth: "max(2.75rem, 44px)" },
+      { minHeight: "2.75rem" },
+    ".cm-search button[name=close]": { minWidth: "2.75rem" },
   },
 });
 // 显式保留搜索扩展，避免受控内容变化触发重新配置时移除动态添加的搜索面板。
