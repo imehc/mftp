@@ -116,10 +116,11 @@ export default function KeyManager({ open, onOpenChange }: Props) {
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="right"
+          showCloseButton={false}
           aria-describedby={undefined}
           className="flex w-full max-w-full flex-col gap-0 md:max-w-md"
         >
-          <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
+          <SheetHeader showCloseButton className="border-border/80 border-b">
             <SheetTitle>
               <Trans>密钥管理</Trans>
             </SheetTitle>

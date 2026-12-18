@@ -217,6 +217,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                           <Input
                             id="host-port"
                             type="number"
+                            inputMode="numeric"
                             value={field.state.value}
                             onBlur={field.handleBlur}
                             onChange={(e) => field.handleChange(e.target.value)}
@@ -476,11 +477,11 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
             </form>
           </DialogLayoutBody>
 
-          <DialogLayoutFooter>
+          <DialogLayoutFooter className="max-md:flex-wrap">
             <Button
               type="button"
               variant="ghost"
-              className="md:mr-auto"
+              className="max-md:basis-full md:mr-auto"
               onClick={() => void testConnection()}
               disabled={isTesting}
             >

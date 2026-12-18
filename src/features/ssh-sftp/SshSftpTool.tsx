@@ -411,7 +411,7 @@ export default function SshSftpTool() {
         />
         <Panel
           id="workspace"
-          minSize="18rem"
+          minSize={compact ? undefined : "18rem"}
           className="h-full overflow-hidden"
         >
           <Workspace

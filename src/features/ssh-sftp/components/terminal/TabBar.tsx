@@ -89,35 +89,51 @@ function ViewTabs({
 
 function MobileSessionLabel({
   active,
+  sessionCount,
   statusLabels,
   closing,
+  onHosts,
   onClose,
 }: {
   active: Session;
+  sessionCount: number;
   statusLabels: Record<Session["status"], string>;
   closing: boolean;
+  onHosts: () => void;
   onClose: () => void;
 }) {
   const { t } = useLingui();
   return (
     <div
-      className="flex max-w-[48%] min-w-0 flex-none items-center gap-1.5"
+      className="flex min-w-0 flex-1 items-center gap-1"
       title={`${active.title} · ${statusLabels[active.status]}`}
     >
-      <SessionStatus session={active} />
-      <span className="min-w-0 truncate text-xs font-medium">
-        {active.title}
-      </span>
-      <span className="sr-only">{statusLabels[active.status]}</span>
       <button
         type="button"
-        className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 relative flex size-5 shrink-0 items-center justify-center rounded-md before:absolute before:-inset-3 before:content-[''] focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+        onClick={onHosts}
+        aria-label={t`打开主机列表`}
+        className="hover:bg-accent/60 active:bg-accent focus-visible:ring-ring flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-left transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2"
+      >
+        <SessionStatus session={active} />
+        <span className="min-w-0 truncate text-xs font-medium">
+          {active.title}
+        </span>
+        {sessionCount > 1 ? (
+          <span className="bg-muted text-muted-foreground shrink-0 rounded px-1 font-mono text-[10px] tabular-nums">
+            {sessionCount}
+          </span>
+        ) : null}
+        <span className="sr-only">{statusLabels[active.status]}</span>
+      </button>
+      <Button
+        variant="ghost"
+        size="icon-xs"
         aria-label={t`关闭连接`}
         disabled={closing}
         onClick={onClose}
       >
-        <X className="size-3.5" />
-      </button>
+        <X />
+      </Button>
     </div>
   );
 }
@@ -146,7 +162,7 @@ function DesktopSessionTabs({
     <Tabs value={activeId} onValueChange={onSelect} className="min-w-0 flex-1">
       <TabsList
         aria-label={t`已打开的连接`}
-        className="h-7.5 w-full min-w-0 justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0"
+        className="h-7.5 w-full min-w-0 justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 pointer-coarse:h-auto"
       >
         {sessions.map((session) => (
           <ContextMenu key={session.id}>
@@ -159,12 +175,12 @@ function DesktopSessionTabs({
                     onClose(session.id);
                   }
                 }}
-                className="group/session data-active:border-border/80 data-active:bg-background hover:bg-accent/60 flex h-7.5 w-fit max-w-48 min-w-0 flex-none items-center rounded-md border border-transparent transition-colors data-active:shadow-xs"
+                className="group/session data-active:border-border/80 data-active:bg-background hover:bg-accent/60 flex h-7.5 w-fit max-w-48 min-w-0 flex-none items-center rounded-md border border-transparent transition-colors data-active:shadow-xs pointer-coarse:h-10"
               >
                 <TabsTrigger
                   value={session.id}
                   title={`${session.title} · ${statusLabels[session.status]}`}
-                  className="text-muted-foreground data-[state=active]:text-foreground h-7.5 max-w-40 min-w-0 flex-none justify-start gap-1.5 bg-transparent px-2 pr-0.5 text-xs data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  className="text-muted-foreground data-[state=active]:text-foreground h-7.5 max-w-40 min-w-0 flex-none justify-start gap-1.5 bg-transparent px-2 pr-0.5 text-xs data-[state=active]:bg-transparent data-[state=active]:shadow-none pointer-coarse:h-10"
                 >
                   <SessionStatus session={session} />
                   <span className="min-w-0 truncate">{session.title}</span>
@@ -266,7 +282,7 @@ export default function TabBar({ onHosts }: { onHosts: () => void }) {
   return (
     <div
       className={cn(
-        "border-border/80 flex min-h-10 min-w-0 shrink-0 items-center gap-2 border-b px-2.5",
+        "border-border/80 flex min-h-10 min-w-0 shrink-0 items-center gap-2 border-b px-2.5 py-1 md:py-0",
         desktop && "bg-canvas/45",
       )}
     >
@@ -284,8 +300,10 @@ export default function TabBar({ onHosts }: { onHosts: () => void }) {
       ) : (
         <MobileSessionLabel
           active={active}
+          sessionCount={sessions.length}
           statusLabels={statusLabels}
           closing={closingId !== null}
+          onHosts={onHosts}
           onClose={() => void handleClose(active.id)}
         />
       )}

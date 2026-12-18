@@ -203,11 +203,48 @@ function ProcessRow({
   return (
     <div
       className={cn(
-        "group/proc flex flex-col rounded-md px-1.5 py-1.5 transition-colors",
+        "group/proc flex flex-col rounded-md px-1.5 py-2 transition-colors md:py-1.5",
         expanded ? "bg-muted/50" : "hover:bg-muted/40",
       )}
     >
-      <div className="grid grid-cols-[3rem_4.5rem_4.25rem_4.25rem_minmax(0,1fr)_1.5rem] items-center gap-x-2 text-xs md:grid-cols-[3rem_5rem_5.5rem_5.5rem_minmax(0,1fr)_1.5rem]">
+      {/* 移动端：双行进程卡片，命令完整可读且不与指标列碰撞 */}
+      <div className="flex flex-col gap-1.5 md:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={onToggleExpand}
+            title={proc.command}
+            className="text-foreground focus-visible:ring-ring min-h-9 min-w-0 flex-1 cursor-pointer truncate rounded-sm text-left font-mono text-xs font-medium outline-none focus-visible:ring-2"
+          >
+            {proc.command}
+          </button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t`复制`}
+            title={t`复制`}
+            className="shrink-0"
+            onClick={onCopyCommand}
+          >
+            {copied ? (
+              <Check className="text-success size-3.5" />
+            ) : (
+              <Copy className="size-3.5" />
+            )}
+          </Button>
+        </div>
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums">
+          <span>PID {proc.pid}</span>
+          <span className="max-w-28 truncate font-sans">{proc.user}</span>
+          <span className="text-foreground ml-auto">
+            CPU {proc.cpu.toFixed(1)}%
+          </span>
+          <span className="text-foreground">MEM {proc.memory.toFixed(1)}%</span>
+        </div>
+      </div>
+
+      {/* 桌面端：紧凑 6 列表格行 */}
+      <div className="hidden grid-cols-[3rem_5rem_5.5rem_5.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-2 text-xs md:grid">
         <span className="text-muted-foreground text-right font-mono tabular-nums">
           {proc.pid}
         </span>
@@ -216,7 +253,7 @@ function ProcessRow({
           <span className="w-9 text-right font-mono">
             {proc.cpu.toFixed(1)}%
           </span>
-          <span className="bg-muted hidden h-1 flex-1 overflow-hidden rounded-full md:block">
+          <span className="bg-muted h-1 flex-1 overflow-hidden rounded-full">
             <span
               className="block h-full rounded-full bg-(--viz-1)"
               style={{
@@ -229,7 +266,7 @@ function ProcessRow({
           <span className="w-9 text-right font-mono">
             {proc.memory.toFixed(1)}%
           </span>
-          <span className="bg-muted hidden h-1 flex-1 overflow-hidden rounded-full md:block">
+          <span className="bg-muted h-1 flex-1 overflow-hidden rounded-full">
             <span
               className="block h-full rounded-full bg-(--viz-3)"
               style={{
@@ -262,7 +299,7 @@ function ProcessRow({
         </Button>
       </div>
       {expanded ? (
-        <div className="bg-background/90 border-border/70 text-foreground mt-1.5 rounded-md border px-2 py-1.5 font-mono text-[11px] break-all">
+        <div className="bg-background/90 border-border/70 text-foreground mt-1.5 rounded-md border px-2.5 py-2 font-mono text-xs break-all md:px-2 md:py-1.5 md:text-[11px]">
           {proc.command}
         </div>
       ) : null}
@@ -335,10 +372,10 @@ export function ProcessesSection({
       icon={<LayoutList className="text-muted-foreground size-4" />}
       action={
         processes.length > 0 ? (
-          <div className="relative w-36 sm:w-44">
+          <div className="relative w-40 sm:w-44">
             <Search
               aria-hidden
-              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 size-3 -translate-y-1/2"
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 md:left-2 md:size-3"
             />
             <Input
               type="search"
@@ -346,7 +383,7 @@ export function ProcessesSection({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t`筛选进程…`}
               aria-label={t`筛选进程`}
-              className="h-7 pl-7 text-base md:text-xs"
+              className="pl-8 text-base md:h-7 md:pl-7 md:text-xs"
             />
           </div>
         ) : null
@@ -365,7 +402,33 @@ export function ProcessesSection({
         </div>
       ) : (
         <div className="flex flex-col">
-          <div className="border-border/70 text-muted-foreground grid grid-cols-[3rem_4.5rem_4.25rem_4.25rem_minmax(0,1fr)_1.5rem] items-center gap-x-2 border-b px-1.5 pb-1.5 text-[11px] font-medium md:grid-cols-[3rem_5rem_5.5rem_5.5rem_minmax(0,1fr)_1.5rem]">
+          {/* 移动端排序栏 */}
+          <div className="border-border/70 flex items-center gap-1.5 border-b pb-2 md:hidden">
+            {(
+              [
+                { key: "cpu", label: <Trans>CPU</Trans> },
+                { key: "memory", label: <Trans>内存</Trans> },
+                { key: "pid", label: <Trans>PID</Trans> },
+              ] as const
+            ).map((col) => (
+              <button
+                key={col.key}
+                type="button"
+                onClick={() => toggleSort(col.key)}
+                className={cn(
+                  "min-h-8 cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors [-webkit-tap-highlight-color:transparent]",
+                  sortKey === col.key
+                    ? "bg-accent-soft text-primary"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                )}
+              >
+                {col.label}
+                {sortKey === col.key ? (sortDir === "desc" ? " ↓" : " ↑") : ""}
+              </button>
+            ))}
+          </div>
+
+          <div className="border-border/70 text-muted-foreground hidden grid-cols-[3rem_5rem_5.5rem_5.5rem_minmax(0,1fr)_1.5rem] items-center gap-x-2 border-b px-1.5 pb-1.5 text-[11px] font-medium md:grid">
             <ProcessSortHeader
               column="pid"
               label={<Trans>PID</Trans>}

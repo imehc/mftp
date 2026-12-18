@@ -34,6 +34,7 @@ import {
 import SftpPathBreadcrumb from "~/features/ssh-sftp/components/sftp/SftpPathBreadcrumb";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
+import { isMobilePlatform } from "~/lib/platform";
 
 export default function SftpToolbar({
   cwd,
@@ -162,7 +163,7 @@ export default function SftpToolbar({
             aria-label={t`目录操作`}
             title={cwd ?? undefined}
           >
-            <span className="min-w-0 truncate font-mono text-xs">
+            <span className="min-w-0 truncate font-mono text-xs [direction:rtl] [unicode-bidi:plaintext]">
               {cwd ?? "…"}
             </span>
             <ChevronDown className="text-muted-foreground size-3.5 shrink-0" />
@@ -195,7 +196,7 @@ export default function SftpToolbar({
       </DropdownMenu>
 
       {/* 桌面端：一体式轻描边路径栏（可点击面包屑 + 原位输入 + 一键复制） */}
-      <div className="border-border/80 bg-muted/35 focus-within:border-primary/60 focus-within:bg-background hidden h-8 min-w-0 flex-1 items-center gap-1 rounded-lg border px-2 transition-colors md:flex">
+      <div className="border-border/80 bg-muted/35 focus-within:border-primary/60 focus-within:bg-background hidden h-8 min-w-0 flex-1 items-center gap-1 rounded-lg border px-2 transition-colors md:flex pointer-coarse:h-11">
         {editingPath ? (
           <input
             data-slot="input"
@@ -307,10 +308,12 @@ export default function SftpToolbar({
               <File />
               <Trans>上传文件</Trans>
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={onUploadDir}>
-              <FolderUp />
-              <Trans>上传文件夹</Trans>
-            </DropdownMenuItem>
+            {!isMobilePlatform() ? (
+              <DropdownMenuItem onSelect={onUploadDir}>
+                <FolderUp />
+                <Trans>上传文件夹</Trans>
+              </DropdownMenuItem>
+            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

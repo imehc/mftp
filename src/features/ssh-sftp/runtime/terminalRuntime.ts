@@ -331,10 +331,16 @@ export function acquireTerminal(
   entry.observer.observe(container);
   // 槽位刚搬进来，先量一次再让 ResizeObserver 接管后续变化。
   handleResize(entry, sessionId);
-  try {
-    entry.term.focus();
-  } catch {
-    /* 视图隐藏时不可聚焦 */
+  // 移动端挂载时不自动聚焦，避免切页或连接瞬间强弹软键盘盖住输出。
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia("(min-width: 48rem) and (pointer: fine)").matches
+  ) {
+    try {
+      entry.term.focus();
+    } catch {
+      /* 视图隐藏时不可聚焦 */
+    }
   }
 
   return () => {

@@ -45,7 +45,7 @@ describe("移动端 SSH 终端辅助键条", () => {
     host.remove();
   });
 
-  it("点击 Esc / ^C / 方向键会转发对应终端控制序列并保持焦点", async () => {
+  it("点击 Esc / ^C / 方向键会转发对应终端控制序列且不强行拉起已收起的软键盘", async () => {
     await act(async () => {
       root.render(
         <I18nProvider i18n={i18n}>
@@ -78,10 +78,10 @@ describe("移动端 SSH 终端辅助键条", () => {
       ["sess-1", "\x03"],
       ["sess-1", "\x1b[A"],
     ]);
-    expect(focusMock).toHaveBeenCalledTimes(3);
+    expect(focusMock).not.toHaveBeenCalled();
   });
 
-  it("点击 Ctrl 键切换粘滞修饰状态", async () => {
+  it("点击 Ctrl 键切换粘滞修饰状态并在开启时聚焦终端", async () => {
     await act(async () => {
       root.render(
         <I18nProvider i18n={i18n}>
@@ -100,6 +100,7 @@ describe("移动端 SSH 终端辅助键条", () => {
     });
 
     expect(ctrl?.getAttribute("aria-pressed")).toBe("true");
+    expect(focusMock).toHaveBeenCalledWith("sess-2");
     expect(ctrlMock).toHaveBeenLastCalledWith(
       "sess-2",
       true,

@@ -149,7 +149,7 @@ export default function Terminal({ session }: Props) {
         <div className="bg-background/95 border-border/80 shrink-0 border-b px-3 py-2">
           <InlineErrorBanner
             action={
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {matchedHost ? (
                   <Button
                     variant="soft"
@@ -196,7 +196,7 @@ export default function Terminal({ session }: Props) {
       {session.status === "connected" && !shellOpening ? (
         <MobileTerminalKeyBar sessionId={session.id} />
       ) : (
-        <div className="shrink-0 pb-[max(0.25rem,var(--safe-bottom,0px))] md:hidden" />
+        <div className="hidden shrink-0 pb-[max(0.25rem,var(--safe-bottom,0px))] max-md:block pointer-coarse:block" />
       )}
       {passphraseDialog}
     </div>

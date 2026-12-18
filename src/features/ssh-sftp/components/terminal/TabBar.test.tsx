@@ -127,8 +127,8 @@ describe("SSH 会话导航", () => {
     expect(container.textContent).toContain("生产服务器");
     expect(document.querySelector("[aria-label='连接视图']")).not.toBeNull();
     const closeButton = buttonByLabel("关闭连接");
-    expect(closeButton.className).toContain("size-5");
-    expect(closeButton.className).toContain("before:-inset-3");
+    expect(closeButton.getAttribute("data-ui-control")).toBe("button");
+    expect(closeButton.className).toContain("ui-touch:size-9");
 
     await click(closeButton);
 

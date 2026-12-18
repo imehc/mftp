@@ -30,19 +30,27 @@ export default function SftpActionsMobile({
         aria-describedby={undefined}
         header={<DialogTitle className="truncate">{name}</DialogTitle>}
       >
-        {actions.map(({ label, icon: Icon, run, destructive }) => (
-          <Button
+        {actions.map(({ label, icon: Icon, run, destructive }, index) => (
+          <div
             key={label}
-            variant={destructive ? "destructive" : "ghost"}
-            density="row"
-            onClick={() => {
-              onOpenChange(false);
-              run();
-            }}
+            className={
+              destructive && index > 0
+                ? "border-border/70 mt-1 border-t pt-1"
+                : undefined
+            }
           >
-            <Icon />
-            {label}
-          </Button>
+            <Button
+              variant={destructive ? "destructive" : "ghost"}
+              density="row"
+              onClick={() => {
+                onOpenChange(false);
+                run();
+              }}
+            >
+              <Icon />
+              {label}
+            </Button>
+          </div>
         ))}
       </ActionListSheetContent>
     </Dialog>

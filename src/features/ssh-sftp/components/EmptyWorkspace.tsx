@@ -83,8 +83,8 @@ export default function EmptyWorkspace({
   const shortcut = macos ? "⌘K" : "Ctrl K";
 
   return (
-    <div className="app-scroll-safe-end flex h-full items-center justify-center overflow-y-auto p-6">
-      <div className="flex w-full max-w-lg flex-col gap-4">
+    <div className="app-scroll-safe-end flex h-full overflow-y-auto overscroll-contain p-4 md:p-6">
+      <div className="m-auto flex w-full max-w-lg flex-col gap-4">
         <div className="flex flex-col items-center gap-1.5 text-center">
           <span className="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-lg">
             <TerminalSquare className="size-4" />
@@ -142,20 +142,29 @@ export default function EmptyWorkspace({
                   <Button
                     variant="ghost"
                     size="xs"
+                    className="max-sm:px-2"
                     onClick={() => onConnect(host, "terminal")}
                     aria-label={t`打开终端`}
                   >
-                    <TerminalIcon data-icon="inline-start" />
-                    <Trans>终端</Trans>
+                    <TerminalIcon
+                      data-icon="inline-start"
+                      className="max-sm:m-0"
+                    />
+                    <span className="hidden sm:inline">
+                      <Trans>终端</Trans>
+                    </span>
                   </Button>
                   <Button
                     variant="ghost"
                     size="xs"
+                    className="max-sm:px-2"
                     onClick={() => onConnect(host, "sftp")}
                     aria-label={t`打开文件`}
                   >
-                    <Folder data-icon="inline-start" />
-                    <Trans>文件</Trans>
+                    <Folder data-icon="inline-start" className="max-sm:m-0" />
+                    <span className="hidden sm:inline">
+                      <Trans>文件</Trans>
+                    </span>
                   </Button>
                 </div>
               </div>

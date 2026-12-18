@@ -145,7 +145,7 @@ export default function Sidebar({
   return (
     <aside className="bg-canvas/55 flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       {overlay ? (
-        <div className="border-border/70 flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3">
+        <div className="border-border/70 flex min-h-[max(52px,3.25rem)] shrink-0 items-center justify-between gap-2 border-b px-3 py-1.5">
           <span className="flex items-center gap-2 text-sm font-semibold">
             <Server aria-hidden className="text-muted-foreground size-4" />
             <Trans>主机列表</Trans>
@@ -201,7 +201,7 @@ export default function Sidebar({
               type="button"
               onClick={() => setScope("all")}
               className={cn(
-                "shrink-0 cursor-pointer rounded-md px-2 py-0.5 text-xs tabular-nums transition-colors",
+                "min-h-9 shrink-0 cursor-pointer rounded-md px-3 py-1 text-xs tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
                 effectiveScope === "all"
                   ? "bg-accent-soft text-primary font-medium"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -214,7 +214,7 @@ export default function Sidebar({
               type="button"
               onClick={() => setScope("connected")}
               className={cn(
-                "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 text-xs tabular-nums transition-colors",
+                "inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
                 effectiveScope === "connected"
                   ? "bg-accent-soft text-primary font-medium"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",

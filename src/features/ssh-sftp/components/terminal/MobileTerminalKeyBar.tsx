@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ArrowUp,
   CornerDownLeft,
+  KeyboardOff,
 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 
@@ -14,6 +15,7 @@ import {
   sendTerminalInput,
   setTerminalCtrlModifier,
 } from "~/features/ssh-sftp/runtime/terminalRuntime";
+import { triggerHaptic } from "~/lib/haptics";
 
 interface KeyAction {
   id: string;
@@ -24,8 +26,8 @@ interface KeyAction {
 
 /**
  * 移动端 / 触控设备 SSH 终端精简辅助键条：
- * 补齐手机系统软键盘缺失的 Esc / Tab / Ctrl / ^C / 方向键与常用路径符号，
- * 通过阻止 pointerdown 默认焦点转移保持系统软键盘不收起。
+ * 补齐手机系统软键盘缺失的 Esc / Tab / Ctrl / ^C / ^D / ^L / 方向键与常用路径符号，
+ * 保留自然横向滑动不阻断手势，且点按方向键/中断键不强行重新拉起已收起的软键盘。
  */
 export default function MobileTerminalKeyBar({
   sessionId,
@@ -45,6 +47,8 @@ export default function MobileTerminalKeyBar({
     { id: "esc", label: "Esc", ariaLabel: t`发送 Esc`, data: "\x1b" },
     { id: "tab", label: "Tab", ariaLabel: t`发送 Tab`, data: "\t" },
     { id: "ctrl-c", label: "^C", ariaLabel: t`发送 Ctrl+C`, data: "\x03" },
+    { id: "ctrl-d", label: "^D", ariaLabel: "Ctrl+D", data: "\x04" },
+    { id: "ctrl-l", label: "^L", ariaLabel: "Ctrl+L", data: "\x0c" },
     {
       id: "up",
       label: <ArrowUp aria-hidden className="size-3.5" />,
@@ -82,22 +86,30 @@ export default function MobileTerminalKeyBar({
   ];
 
   const keyClass =
-    "border-border/80 bg-surface text-foreground active:bg-accent focus-visible:ring-ring inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md border px-2.5 font-mono text-xs font-medium transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none";
+    "border-border/80 bg-surface text-foreground active:bg-accent focus-visible:ring-ring inline-flex min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border px-2.5 font-mono text-xs font-medium transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none";
+
+  function dismissKeyboard() {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
 
   return (
     <div
       role="toolbar"
       aria-label={t`终端快捷按键`}
-      className="border-border/80 bg-canvas/95 hidden shrink-0 items-center gap-1 overflow-x-auto border-t px-2 pt-1.5 pb-[max(0.375rem,var(--safe-bottom,0px))] select-none max-md:flex pointer-coarse:flex"
+      className="border-border/80 bg-canvas/95 hidden shrink-0 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto border-t px-2 pt-1.5 pb-[max(0.5rem,var(--safe-bottom,0px))] select-none max-md:flex pointer-coarse:flex"
     >
       <button
         type="button"
         aria-pressed={ctrlActive}
         aria-label={t`切换 Ctrl 修饰键`}
-        onPointerDown={(event) => event.preventDefault()}
+        onMouseDown={(event) => event.preventDefault()}
         onClick={() => {
-          setCtrlActive((active) => !active);
-          focusTerminal(sessionId);
+          triggerHaptic("selection");
+          const next = !ctrlActive;
+          setCtrlActive(next);
+          if (next) focusTerminal(sessionId);
         }}
         className={cn(
           keyClass,
@@ -112,25 +124,38 @@ export default function MobileTerminalKeyBar({
           key={key.id}
           type="button"
           aria-label={key.ariaLabel}
-          onPointerDown={(event) => event.preventDefault()}
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
-            if (ctrlActive && key.data.length === 1) {
-              const code = key.data.toUpperCase().charCodeAt(0);
-              if (code >= 64 && code <= 95) {
-                sendTerminalInput(sessionId, String.fromCharCode(code & 0x1f));
-                setCtrlActive(false);
-                focusTerminal(sessionId);
-                return;
+            triggerHaptic("selection");
+            if (ctrlActive) {
+              setCtrlActive(false);
+              if (key.data.length === 1) {
+                const code = key.data.toUpperCase().charCodeAt(0);
+                if (code >= 64 && code <= 95) {
+                  sendTerminalInput(
+                    sessionId,
+                    String.fromCharCode(code & 0x1f),
+                  );
+                  return;
+                }
               }
             }
             sendTerminalInput(sessionId, key.data);
-            focusTerminal(sessionId);
           }}
           className={keyClass}
         >
           {key.label}
         </button>
       ))}
+      <button
+        type="button"
+        aria-label={t`关闭`}
+        title={t`关闭`}
+        onClick={dismissKeyboard}
+        className={cn(keyClass, "text-muted-foreground")}
+      >
+        <KeyboardOff aria-hidden className="size-4" />
+      </button>
     </div>
   );
 }
