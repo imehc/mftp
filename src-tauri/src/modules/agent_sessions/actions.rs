@@ -57,12 +57,7 @@ impl AgentSessionService {
             &capabilities,
         )?;
 
-        cli::execute(
-            &spec,
-            action,
-            self.cli_mode.action_timeout(),
-            diagnostics,
-        )?;
+        cli::execute(&spec, action, self.cli_mode.action_timeout(), diagnostics)?;
 
         let cancel = AtomicBool::new(false);
         let snapshot = self.build_index(&old, &cancel, false, |_| {})?;
@@ -80,7 +75,12 @@ impl AgentSessionService {
                         && target_id.is_some()
                         && entry.summary.session_id.as_deref() == target_id
                 })
-                .or_else(|| refreshed.entries.iter().find(|entry| entry.summary.key == key))
+                .or_else(|| {
+                    refreshed
+                        .entries
+                        .iter()
+                        .find(|entry| entry.summary.key == key)
+                })
                 .map(|entry| entry.summary.key.clone())
         };
 

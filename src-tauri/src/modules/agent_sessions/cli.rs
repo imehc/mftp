@@ -36,30 +36,19 @@ pub(super) struct CliCapabilities {
     pub antigravity_delete: Option<PathBuf>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Default, Clone)]
 pub(super) enum CliProbeMode {
     #[cfg_attr(test, allow(dead_code))]
+    #[cfg_attr(not(test), default)]
     System,
     #[cfg(test)]
+    #[default]
     Disabled,
     #[cfg(test)]
     SearchDirs {
         dirs: Vec<PathBuf>,
         action_timeout: Duration,
     },
-}
-
-impl Default for CliProbeMode {
-    fn default() -> Self {
-        #[cfg(test)]
-        {
-            Self::Disabled
-        }
-        #[cfg(not(test))]
-        {
-            Self::System
-        }
-    }
 }
 
 impl CliProbeMode {
@@ -92,7 +81,10 @@ struct ProcessOutput {
 
 pub(super) fn probe(home: &Path, mode: &CliProbeMode) -> CliCapabilities {
     let (search_dirs, extra_opencode) = match mode {
-        CliProbeMode::System => (system_search_dirs(home), Some(PathBuf::from(OPENCODE_APP_CLI))),
+        CliProbeMode::System => (
+            system_search_dirs(home),
+            Some(PathBuf::from(OPENCODE_APP_CLI)),
+        ),
         #[cfg(test)]
         CliProbeMode::Disabled => return CliCapabilities::default(),
         #[cfg(test)]
@@ -100,10 +92,9 @@ pub(super) fn probe(home: &Path, mode: &CliProbeMode) -> CliCapabilities {
     };
 
     let codex = find_executable("codex", &search_dirs, None).and_then(probe_codex);
-    let opencode_delete =
-        find_executable("opencode", &search_dirs, extra_opencode.as_deref()).and_then(probe_opencode);
-    let antigravity_delete =
-        find_executable("agy", &search_dirs, None).and_then(probe_antigravity);
+    let opencode_delete = find_executable("opencode", &search_dirs, extra_opencode.as_deref())
+        .and_then(probe_opencode);
+    let antigravity_delete = find_executable("agy", &search_dirs, None).and_then(probe_antigravity);
 
     CliCapabilities {
         codex,
@@ -165,7 +156,9 @@ pub(super) fn build_command(
         AgentSessionAction::Delete => supported.delete,
     };
     if !allowed {
-        return Err(AppError::custom(CustomErrorCode::AgentSessionActionUnsupported));
+        return Err(AppError::custom(
+            CustomErrorCode::AgentSessionActionUnsupported,
+        ));
     }
     let session_id = summary
         .session_id
@@ -239,7 +232,9 @@ pub(super) fn build_command(
                 target,
             })
         }
-        _ => Err(AppError::custom(CustomErrorCode::AgentSessionActionUnsupported)),
+        _ => Err(AppError::custom(
+            CustomErrorCode::AgentSessionActionUnsupported,
+        )),
     }
 }
 
@@ -254,7 +249,8 @@ pub(super) fn execute(
         AgentSessionAction::Unarchive => "session.unarchive",
         AgentSessionAction::Delete => "session.delete",
     };
-    let mut recorder = diagnostics.and_then(|d| d.begin("agent_sessions", action_label, &spec.target));
+    let mut recorder =
+        diagnostics.and_then(|d| d.begin("agent_sessions", action_label, &spec.target));
     let cmd_index = recorder
         .as_mut()
         .and_then(|rec| rec.command(&spec.display, true));
@@ -319,14 +315,20 @@ fn system_search_dirs(home: &Path) -> Vec<PathBuf> {
     dirs
 }
 
-fn find_executable(name: &str, search_dirs: &[PathBuf], fallback: Option<&Path>) -> Option<PathBuf> {
+fn find_executable(
+    name: &str,
+    search_dirs: &[PathBuf],
+    fallback: Option<&Path>,
+) -> Option<PathBuf> {
     for dir in search_dirs {
         let candidate = dir.join(name);
         if is_executable(&candidate) {
             return Some(candidate);
         }
     }
-    fallback.filter(|path| is_executable(path)).map(Path::to_path_buf)
+    fallback
+        .filter(|path| is_executable(path))
+        .map(Path::to_path_buf)
 }
 
 fn is_executable(path: &Path) -> bool {
@@ -376,16 +378,16 @@ fn probe_help(program: &Path, args: &[&str]) -> Option<String> {
 fn has_subcommand(help_text: &str, name: &str) -> bool {
     help_text
         .lines()
-        .any(|line| line.trim_start().split_whitespace().next() == Some(name))
+        .any(|line| line.split_whitespace().next() == Some(name))
 }
 
 fn is_safe_session_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 256
         && !id.starts_with('-')
-        && id
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.' | b':' | b'@'))
+        && id.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.' | b':' | b'@')
+        })
 }
 
 fn is_default_antigravity_path(home: &Path, path: &Path) -> bool {
@@ -399,11 +401,7 @@ fn is_default_antigravity_path(home: &Path, path: &Path) -> bool {
     canonical_path.starts_with(&canonical_root)
 }
 
-fn run_bounded(
-    program: &Path,
-    args: &[String],
-    timeout: Duration,
-) -> AppResult<ProcessOutput> {
+fn run_bounded(program: &Path, args: &[String], timeout: Duration) -> AppResult<ProcessOutput> {
     let mut child = Command::new(program)
         .args(args.iter().map(OsStr::new))
         .stdin(Stdio::null())

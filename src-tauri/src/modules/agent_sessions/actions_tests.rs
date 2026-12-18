@@ -109,7 +109,12 @@ fn missing_clis_hide_actions_and_reject_mutations() {
     for item in &page.items {
         assert_eq!(item.actions, AgentSessionActions::default());
         let err = service
-            .mutate(&snapshot.generation, &item.key, AgentSessionAction::Delete, None)
+            .mutate(
+                &snapshot.generation,
+                &item.key,
+                AgentSessionAction::Delete,
+                None,
+            )
             .unwrap_err();
         assert_eq!(
             err.code,
@@ -127,7 +132,12 @@ fn codex_archive_unarchive_and_delete_use_official_cli_and_refresh_index() {
     let active_path = write_codex_session(&fixture, &active_rel, id, "codex task");
     let archived_path = fixture.0.join(&archived_rel);
     // Non-UUID session ID should not advertise CLI actions.
-    write_codex_session(&fixture, ".codex/sessions/non-uuid.jsonl", "not-a-uuid", "skip");
+    write_codex_session(
+        &fixture,
+        ".codex/sessions/non-uuid.jsonl",
+        "not-a-uuid",
+        "skip",
+    );
 
     let bin = fixture.0.join("bin");
     let log_file = fixture.0.join("codex.log");
@@ -285,7 +295,10 @@ exit 2
     fs::remove_file(bin.join("codex")).unwrap();
     let after_remove = service.snapshot(true, &cancel).unwrap();
     let page_after_remove = service.query(query(&after_remove, ""), &cancel).unwrap();
-    assert_eq!(page_after_remove.items[0].actions, AgentSessionActions::default());
+    assert_eq!(
+        page_after_remove.items[0].actions,
+        AgentSessionActions::default()
+    );
 }
 
 #[test]
@@ -406,7 +419,9 @@ exit 2
     assert_eq!(after_opencode.snapshot.total, 2);
 
     // Delete default Antigravity session
-    let page2 = service.query(query(&after_opencode.snapshot, ""), &cancel).unwrap();
+    let page2 = service
+        .query(query(&after_opencode.snapshot, ""), &cancel)
+        .unwrap();
     let default_agy_2 = page2
         .items
         .iter()
@@ -486,7 +501,12 @@ exit 2
     // Busy scan_gate rejects mutation
     let _guard = service.scan_gate.lock();
     let busy = service
-        .mutate(&snap.generation, &item.key, AgentSessionAction::Delete, None)
+        .mutate(
+            &snap.generation,
+            &item.key,
+            AgentSessionAction::Delete,
+            None,
+        )
         .unwrap_err();
     assert_eq!(busy.code, CustomErrorCode::AgentSessionBusy.as_str());
     drop(_guard);
@@ -559,7 +579,12 @@ exit 0
     let item = &service.query(query(&snap, ""), &cancel).unwrap().items[0];
     assert_eq!(item.actions, AgentSessionActions::default());
     let err = service
-        .mutate(&snap.generation, &item.key, AgentSessionAction::Delete, None)
+        .mutate(
+            &snap.generation,
+            &item.key,
+            AgentSessionAction::Delete,
+            None,
+        )
         .unwrap_err();
     assert_eq!(
         err.code,
