@@ -76,7 +76,7 @@ function DialogLayoutBody({
     <div
       data-slot="dialog-layout-body"
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto overscroll-contain",
+        "min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]",
         className,
       )}
       {...props}

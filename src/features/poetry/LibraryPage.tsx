@@ -10,8 +10,8 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import { useState } from "react";
-import { Group, Panel, Separator } from "react-resizable-panels";
+import { useEffect, useState } from "react";
+import { Group, Panel, Separator, usePanelRef } from "react-resizable-panels";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
@@ -90,7 +90,16 @@ export default function LibraryPage({
     desc?: string;
   } | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const sidebarPanelRef = usePanelRef();
   const [browseItems, setBrowseItems] = useState<PoemSummary[]>([]);
+
+  // 桌面端切换侧栏折叠态或退回欢迎页时同步驱动 Panel 展开/收起，保留阅读区滚动位置。
+  const effectiveCollapsed = sidebarCollapsed && Boolean(search.poem);
+  useEffect(() => {
+    if (narrow) return;
+    if (effectiveCollapsed) sidebarPanelRef.current?.collapse();
+    else sidebarPanelRef.current?.expand();
+  }, [effectiveCollapsed, narrow, sidebarPanelRef]);
 
   const toggleCollection = usePoetryStore((s) => s.toggleCollection);
   const setActiveCollectionIds = usePoetryStore(
@@ -505,18 +514,45 @@ export default function LibraryPage({
             listPane
           )}
         </div>
-      ) : sidebarCollapsed && search.poem ? (
-        <div className="min-h-0 flex-1 overflow-hidden">{detailPane}</div>
       ) : (
         <Group
           orientation="horizontal"
-          className="min-h-0 flex-1 overflow-hidden"
+          className="panel-group min-h-0 flex-1 overflow-hidden"
         >
-          <Panel id="library-list" defaultSize="28" minSize="22" maxSize="44">
-            {listPane}
+          <Panel
+            panelRef={sidebarPanelRef}
+            id="library-list"
+            defaultSize="28"
+            minSize="22"
+            maxSize="44"
+            collapsedSize="0px"
+            collapsible
+            onResize={(size, _id, previousSize) => {
+              if (!previousSize || !search.poem) return;
+              const collapsed =
+                sidebarPanelRef.current?.isCollapsed() ?? size.inPixels <= 1;
+              if (collapsed !== sidebarCollapsed) {
+                setSidebarCollapsed(collapsed);
+              }
+            }}
+            className="h-full overflow-hidden"
+          >
+            <div
+              inert={effectiveCollapsed || undefined}
+              aria-hidden={effectiveCollapsed || undefined}
+              className="h-full min-w-56 transition-opacity duration-200 motion-reduce:transition-none"
+              style={{ opacity: effectiveCollapsed ? 0 : 1 }}
+            >
+              {listPane}
+            </div>
           </Panel>
           <Separator
-            className="group/sep bg-border/80 hover:bg-primary/50 focus-visible:bg-primary/60 data-[separator=active]:bg-primary/60 relative w-px shrink-0 transition-colors focus-visible:outline-none"
+            className={cn(
+              "group/sep relative shrink-0 transition-[background-color,opacity] duration-200 focus-visible:outline-none",
+              effectiveCollapsed
+                ? "pointer-events-none w-0 opacity-0"
+                : "bg-border/80 hover:bg-primary/50 focus-visible:bg-primary/60 data-[separator=active]:bg-primary/60 w-px",
+            )}
             aria-label={t`调整双栏宽度`}
           >
             <span

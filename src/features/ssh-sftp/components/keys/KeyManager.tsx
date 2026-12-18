@@ -118,7 +118,7 @@ export default function KeyManager({ open, onOpenChange }: Props) {
           side="right"
           showCloseButton={false}
           aria-describedby={undefined}
-          className="flex w-full max-w-full flex-col gap-0 md:max-w-md"
+          className="flex w-full max-w-full flex-col gap-0 max-md:h-[78dvh] md:max-w-md"
         >
           <SheetHeader showCloseButton className="border-border/80 border-b">
             <SheetTitle>

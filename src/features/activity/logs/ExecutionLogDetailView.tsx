@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import type { AppError, DiagnosticOperation } from "~/bindings";
+import { CollapsibleMotion } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import { InlineErrorBanner } from "~/components/workbench";
 import { copyPlainText } from "~/lib/clipboard";
@@ -170,7 +171,7 @@ export default function ExecutionLogDetailView({
 
       <ExecutionLogDetails blocks={blocks} />
 
-      {metadata ? (
+      <CollapsibleMotion open={metadata}>
         <section className="border-border/80 bg-card/70 overflow-hidden rounded-xl border">
           <div className="border-border/70 bg-muted/35 border-b px-3.5 py-2">
             <h2 className="text-muted-foreground text-xs font-medium">
@@ -211,7 +212,7 @@ export default function ExecutionLogDetailView({
             <ExecutionLogMetadata operation={currentOperation} />
           </dl>
         </section>
-      ) : null}
+      </CollapsibleMotion>
     </LogDetailShell>
   );
 }

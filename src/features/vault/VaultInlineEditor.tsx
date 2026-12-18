@@ -298,7 +298,7 @@ export default function VaultInlineEditor({
                   const strength = passwordStrength(field.state.value);
                   return (
                     <div className="flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex h-5 items-center justify-between gap-2">
                         <Label htmlFor="vault-password" className="text-xs">
                           <Trans>密码</Trans>
                         </Label>
@@ -306,6 +306,7 @@ export default function VaultInlineEditor({
                           type="button"
                           variant="ghost"
                           size="xs"
+                          className="-my-2 -mr-2"
                           onClick={() =>
                             field.handleChange(generateStrongPassword())
                           }

@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { CollapsibleMotion } from "~/components/motion";
+import { AnimatedHeight, CollapsibleMotion } from "~/components/motion";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogTitle } from "~/components/ui/dialog";
@@ -306,133 +306,158 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                     )}
                   </form.Field>
 
-                  <form.Subscribe selector={(state) => state.values.authType}>
-                    {(authType) =>
-                      authType === "password" ? (
-                        <form.Field name="password">
-                          {(field) => (
-                            <UiField>
-                              <FieldLabel htmlFor="host-pw">
-                                <Trans>密码</Trans>
-                              </FieldLabel>
-                              <PasswordInput
-                                id="host-pw"
-                                value={field.state.value ?? ""}
-                                onBlur={field.handleBlur}
-                                onChange={(e) =>
-                                  field.handleChange(e.target.value)
-                                }
-                              />
-                            </UiField>
-                          )}
-                        </form.Field>
-                      ) : (
-                        <form.Field name="keyId">
-                          {(field) => {
-                            const missingKeys = keys.length === 0;
-                            const error = firstFormError(
-                              field.state.meta.errors,
-                            );
-                            const selectedKey = keys.find(
-                              (key) => key.id === field.state.value,
-                            );
-                            return (
-                              <>
-                                <UiField data-invalid={!!error}>
-                                  <div className="flex items-center justify-between gap-2">
-                                    <FieldLabel htmlFor="host-key">
-                                      <Trans>密钥</Trans>
+                  <form.Subscribe
+                    selector={(state) => ({
+                      authType: state.values.authType,
+                      keyId: state.values.keyId,
+                    })}
+                  >
+                    {({ authType, keyId }) => {
+                      const hasPassphrase =
+                        authType === "key" &&
+                        Boolean(
+                          keys.find((key) => key.id === keyId)?.hasPassphrase,
+                        );
+                      return (
+                        <AnimatedHeight
+                          transitionKey={`${authType}:${hasPassphrase}`}
+                          innerClassName="flex min-h-24 flex-col gap-4"
+                        >
+                          {authType === "password" ? (
+                            <form.Field name="password">
+                              {(field) => (
+                                <UiField>
+                                  <div className="flex h-5 items-center justify-between gap-2">
+                                    <FieldLabel htmlFor="host-pw">
+                                      <Trans>密码</Trans>
                                     </FieldLabel>
-                                    <Button
-                                      type="button"
-                                      variant="ghost"
-                                      size="xs"
-                                      onClick={() => setKeyManagerOpen(true)}
-                                    >
-                                      <KeyRound data-icon="inline-start" />
-                                      <Trans>管理 / 导入密钥</Trans>
-                                    </Button>
                                   </div>
-                                  <Select
+                                  <PasswordInput
+                                    id="host-pw"
                                     value={field.state.value ?? ""}
-                                    onValueChange={(v) => {
-                                      field.handleChange(v || null);
-                                      // 换用其它密钥后旧口令不再适用。
-                                      if (passphraseRef.current)
-                                        passphraseRef.current.value = "";
-                                    }}
-                                    disabled={missingKeys}
-                                  >
-                                    <SelectTrigger
-                                      id="host-key"
-                                      className="w-full"
-                                      aria-invalid={!!error}
-                                      aria-describedby={
-                                        error ? "host-key-error" : undefined
-                                      }
-                                    >
-                                      <SelectValue
-                                        placeholder={
-                                          missingKeys
-                                            ? t`请先导入私钥`
-                                            : t`选择私钥`
-                                        }
-                                      />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectGroup>
-                                        {keys.map((k) => (
-                                          <SelectItem key={k.id} value={k.id}>
-                                            {k.label}
-                                            {k.hasPassphrase ? (
-                                              <Badge
-                                                variant="secondary"
-                                                className="ml-1.5"
-                                              >
-                                                <Trans>需口令</Trans>
-                                              </Badge>
-                                            ) : null}
-                                          </SelectItem>
-                                        ))}
-                                      </SelectGroup>
-                                    </SelectContent>
-                                  </Select>
-                                  {missingKeys ? (
-                                    <FieldDescription>
-                                      <Trans>暂无密钥，请先导入</Trans>
-                                    </FieldDescription>
-                                  ) : error ? (
-                                    <FieldError id="host-key-error">
-                                      {error}
-                                    </FieldError>
-                                  ) : null}
+                                    onBlur={field.handleBlur}
+                                    onChange={(e) =>
+                                      field.handleChange(e.target.value)
+                                    }
+                                  />
                                 </UiField>
-                                {selectedKey?.hasPassphrase ? (
-                                  <UiField>
-                                    <FieldLabel htmlFor="host-key-passphrase">
-                                      <Trans comment="主机表单中仅用于测试连接的密钥口令">
-                                        密钥口令（仅用于测试）
-                                      </Trans>
-                                    </FieldLabel>
-                                    <PasswordInput
-                                      id="host-key-passphrase"
-                                      ref={passphraseRef}
-                                      autoComplete="off"
-                                      aria-describedby="host-key-passphrase-desc"
-                                    />
-                                    <FieldDescription id="host-key-passphrase-desc">
-                                      <Trans>
-                                        不会保存，仅在测试连接时使用
-                                      </Trans>
-                                    </FieldDescription>
-                                  </UiField>
-                                ) : null}
-                              </>
-                            );
-                          }}
-                        </form.Field>
-                      )
-                    }
+                              )}
+                            </form.Field>
+                          ) : (
+                            <form.Field name="keyId">
+                              {(field) => {
+                                const missingKeys = keys.length === 0;
+                                const error = firstFormError(
+                                  field.state.meta.errors,
+                                );
+                                const selectedKey = keys.find(
+                                  (key) => key.id === field.state.value,
+                                );
+                                return (
+                                  <>
+                                    <UiField data-invalid={!!error}>
+                                      <div className="flex h-5 items-center justify-between gap-2">
+                                        <FieldLabel htmlFor="host-key">
+                                          <Trans>密钥</Trans>
+                                        </FieldLabel>
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="xs"
+                                          className="-my-2 -mr-2"
+                                          onClick={() =>
+                                            setKeyManagerOpen(true)
+                                          }
+                                        >
+                                          <KeyRound data-icon="inline-start" />
+                                          <Trans>管理 / 导入密钥</Trans>
+                                        </Button>
+                                      </div>
+                                      <Select
+                                        value={field.state.value ?? ""}
+                                        onValueChange={(v) => {
+                                          field.handleChange(v || null);
+                                          // 换用其它密钥后旧口令不再适用。
+                                          if (passphraseRef.current)
+                                            passphraseRef.current.value = "";
+                                        }}
+                                        disabled={missingKeys}
+                                      >
+                                        <SelectTrigger
+                                          id="host-key"
+                                          className="w-full"
+                                          aria-invalid={!!error}
+                                          aria-describedby={
+                                            error ? "host-key-error" : undefined
+                                          }
+                                        >
+                                          <SelectValue
+                                            placeholder={
+                                              missingKeys
+                                                ? t`请先导入私钥`
+                                                : t`选择私钥`
+                                            }
+                                          />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          <SelectGroup>
+                                            {keys.map((k) => (
+                                              <SelectItem
+                                                key={k.id}
+                                                value={k.id}
+                                              >
+                                                {k.label}
+                                                {k.hasPassphrase ? (
+                                                  <Badge
+                                                    variant="secondary"
+                                                    className="ml-1.5"
+                                                  >
+                                                    <Trans>需口令</Trans>
+                                                  </Badge>
+                                                ) : null}
+                                              </SelectItem>
+                                            ))}
+                                          </SelectGroup>
+                                        </SelectContent>
+                                      </Select>
+                                      {missingKeys ? (
+                                        <FieldDescription>
+                                          <Trans>暂无密钥，请先导入</Trans>
+                                        </FieldDescription>
+                                      ) : error ? (
+                                        <FieldError id="host-key-error">
+                                          {error}
+                                        </FieldError>
+                                      ) : null}
+                                    </UiField>
+                                    {selectedKey?.hasPassphrase ? (
+                                      <UiField>
+                                        <FieldLabel htmlFor="host-key-passphrase">
+                                          <Trans comment="主机表单中仅用于测试连接的密钥口令">
+                                            密钥口令（仅用于测试）
+                                          </Trans>
+                                        </FieldLabel>
+                                        <PasswordInput
+                                          id="host-key-passphrase"
+                                          ref={passphraseRef}
+                                          autoComplete="off"
+                                          aria-describedby="host-key-passphrase-desc"
+                                        />
+                                        <FieldDescription id="host-key-passphrase-desc">
+                                          <Trans>
+                                            不会保存，仅在测试连接时使用
+                                          </Trans>
+                                        </FieldDescription>
+                                      </UiField>
+                                    ) : null}
+                                  </>
+                                );
+                              }}
+                            </form.Field>
+                          )}
+                        </AnimatedHeight>
+                      );
+                    }}
                   </form.Subscribe>
 
                   <form.Field name="defaultPath">

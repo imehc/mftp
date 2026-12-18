@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "~/components/CopyButton";
+import { CollapsibleMotion } from "~/components/motion";
 import { Spinner } from "~/components/ui/spinner";
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
@@ -117,7 +118,7 @@ export default function HistoryLogDetailView({
         </div>
       </section>
 
-      {metadata ? (
+      <CollapsibleMotion open={metadata}>
         <section className="border-border/80 bg-card/70 overflow-hidden rounded-xl border">
           <div className="border-border/70 bg-muted/35 border-b px-3.5 py-2">
             <h2 className="text-muted-foreground text-xs font-medium">
@@ -151,7 +152,7 @@ export default function HistoryLogDetailView({
             ) : null}
           </dl>
         </section>
-      ) : null}
+      </CollapsibleMotion>
     </LogDetailShell>
   );
 }

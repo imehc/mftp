@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import type { TodoNoteDraft, TodoNoteSaveInput } from "~/bindings";
 import CandidateInput from "~/components/CandidateInput";
+import { AnimatedHeight } from "~/components/motion";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -270,170 +271,177 @@ function TodoItemForm({
           }}
         >
           <fieldset disabled={busy}>
-            <FieldGroup density="compact">
-              <div
-                hidden={!desktop && mobileTab !== "basic"}
-                className="flex flex-col gap-3"
-              >
-                <form.Field name="title">
-                  {(field) => {
-                    const error = firstFormError(field.state.meta.errors);
-                    return (
-                      <Field data-invalid={!!error}>
-                        <FieldLabel htmlFor="todo-title">
-                          <Trans>标题</Trans>
-                        </FieldLabel>
-                        <Input
-                          id="todo-title"
-                          value={field.state.value}
-                          onBlur={field.handleBlur}
-                          onChange={(event) =>
-                            field.handleChange(event.target.value)
-                          }
-                          aria-invalid={!!error}
-                          aria-describedby={
-                            error ? "todo-title-error" : undefined
-                          }
-                          autoFocus={desktop && !item}
-                        />
-                        {error ? (
-                          <FieldError id="todo-title-error">{error}</FieldError>
-                        ) : null}
-                      </Field>
-                    );
-                  }}
-                </form.Field>
-
-                <FieldGroup
-                  density="compact"
-                  className="md:grid md:grid-cols-2"
+            <AnimatedHeight
+              transitionKey={desktop ? "desktop" : mobileTab}
+              innerClassName={!desktop ? "min-h-72" : undefined}
+            >
+              <FieldGroup density="compact">
+                <div
+                  hidden={!desktop && mobileTab !== "basic"}
+                  className="flex flex-col gap-3"
                 >
-                  <form.Field name="category">
-                    {(field) => (
-                      <Field>
-                        <FieldLabel htmlFor="todo-category">
-                          <Trans>分类</Trans>
-                        </FieldLabel>
-                        <CandidateInput
-                          id="todo-category"
-                          candidates={categories}
-                          required={false}
-                          value={field.state.value}
-                          onChange={field.handleChange}
-                        />
-                      </Field>
-                    )}
+                  <form.Field name="title">
+                    {(field) => {
+                      const error = firstFormError(field.state.meta.errors);
+                      return (
+                        <Field data-invalid={!!error}>
+                          <FieldLabel htmlFor="todo-title">
+                            <Trans>标题</Trans>
+                          </FieldLabel>
+                          <Input
+                            id="todo-title"
+                            value={field.state.value}
+                            onBlur={field.handleBlur}
+                            onChange={(event) =>
+                              field.handleChange(event.target.value)
+                            }
+                            aria-invalid={!!error}
+                            aria-describedby={
+                              error ? "todo-title-error" : undefined
+                            }
+                            autoFocus={desktop && !item}
+                          />
+                          {error ? (
+                            <FieldError id="todo-title-error">
+                              {error}
+                            </FieldError>
+                          ) : null}
+                        </Field>
+                      );
+                    }}
                   </form.Field>
-                  <form.Field name="priority">
-                    {(field) => (
-                      <Field>
-                        <FieldLabel htmlFor="todo-priority">
-                          <Trans>优先级</Trans>
-                        </FieldLabel>
-                        <ToggleGroup
-                          type="single"
-                          id="todo-priority"
-                          variant="outline"
-                          className="w-fit max-w-full"
-                          value={field.state.value}
-                          onValueChange={(value) => {
-                            if (
-                              value === "" ||
-                              value === "high" ||
-                              value === "medium" ||
-                              value === "low"
-                            )
-                              field.handleChange(value);
-                          }}
-                        >
-                          <ToggleGroupItem value="high">
-                            <Trans>高</Trans>
-                          </ToggleGroupItem>
-                          <ToggleGroupItem value="medium">
-                            <Trans>中</Trans>
-                          </ToggleGroupItem>
-                          <ToggleGroupItem value="low">
-                            <Trans>低</Trans>
-                          </ToggleGroupItem>
-                        </ToggleGroup>
-                      </Field>
-                    )}
-                  </form.Field>
-                  <form.Field name="dueDate">
-                    {(dateField) => (
-                      <form.Field name="dueTime">
-                        {(timeField) => {
-                          const error = firstFormError(
-                            timeField.state.meta.errors,
-                          );
-                          return (
-                            <Field
-                              className="md:col-span-2"
-                              data-invalid={!!error}
-                            >
-                              <FieldLabel htmlFor="todo-schedule">
-                                <Trans>计划时间</Trans>
-                              </FieldLabel>
-                              <TodoSchedulePicker
-                                date={dateField.state.value}
-                                time={timeField.state.value}
-                                error={!!error}
-                                onChange={(date, time) => {
-                                  dateField.handleChange(date);
-                                  timeField.handleChange(time);
-                                }}
-                              />
-                              {error ? (
-                                <FieldError id="todo-time-error">
-                                  {error}
-                                </FieldError>
-                              ) : null}
-                            </Field>
-                          );
-                        }}
-                      </form.Field>
-                    )}
-                  </form.Field>
-                </FieldGroup>
-              </div>
 
-              <div hidden={!desktop && mobileTab !== "notes"}>
-                <form.Field name="document">
-                  {(field) => (
-                    <Field>
-                      {desktop ? (
-                        <FieldLabel htmlFor="todo-notes">
-                          <Trans>备注</Trans>
-                        </FieldLabel>
-                      ) : null}
-                      <Suspense
-                        fallback={
-                          <div
-                            className="flex min-h-36 items-center justify-center"
-                            role="status"
+                  <FieldGroup
+                    density="compact"
+                    className="md:grid md:grid-cols-2"
+                  >
+                    <form.Field name="category">
+                      {(field) => (
+                        <Field>
+                          <FieldLabel htmlFor="todo-category">
+                            <Trans>分类</Trans>
+                          </FieldLabel>
+                          <CandidateInput
+                            id="todo-category"
+                            candidates={categories}
+                            required={false}
+                            value={field.state.value}
+                            onChange={field.handleChange}
+                          />
+                        </Field>
+                      )}
+                    </form.Field>
+                    <form.Field name="priority">
+                      {(field) => (
+                        <Field>
+                          <FieldLabel htmlFor="todo-priority">
+                            <Trans>优先级</Trans>
+                          </FieldLabel>
+                          <ToggleGroup
+                            type="single"
+                            id="todo-priority"
+                            variant="outline"
+                            className="w-fit max-w-full"
+                            value={field.state.value}
+                            onValueChange={(value) => {
+                              if (
+                                value === "" ||
+                                value === "high" ||
+                                value === "medium" ||
+                                value === "low"
+                              )
+                                field.handleChange(value);
+                            }}
                           >
-                            <Spinner />
-                            <span className="sr-only">
-                              <Trans>正在加载编辑器</Trans>
-                            </span>
-                          </div>
-                        }
-                      >
-                        <TodoNoteEditor
-                          draft={draft}
-                          disabled={busy}
-                          onChange={field.handleChange}
-                          onStatus={setStatus}
-                          onReady={(handle) => {
-                            editorRef.current = handle;
+                            <ToggleGroupItem value="high">
+                              <Trans>高</Trans>
+                            </ToggleGroupItem>
+                            <ToggleGroupItem value="medium">
+                              <Trans>中</Trans>
+                            </ToggleGroupItem>
+                            <ToggleGroupItem value="low">
+                              <Trans>低</Trans>
+                            </ToggleGroupItem>
+                          </ToggleGroup>
+                        </Field>
+                      )}
+                    </form.Field>
+                    <form.Field name="dueDate">
+                      {(dateField) => (
+                        <form.Field name="dueTime">
+                          {(timeField) => {
+                            const error = firstFormError(
+                              timeField.state.meta.errors,
+                            );
+                            return (
+                              <Field
+                                className="md:col-span-2"
+                                data-invalid={!!error}
+                              >
+                                <FieldLabel htmlFor="todo-schedule">
+                                  <Trans>计划时间</Trans>
+                                </FieldLabel>
+                                <TodoSchedulePicker
+                                  date={dateField.state.value}
+                                  time={timeField.state.value}
+                                  error={!!error}
+                                  onChange={(date, time) => {
+                                    dateField.handleChange(date);
+                                    timeField.handleChange(time);
+                                  }}
+                                />
+                                {error ? (
+                                  <FieldError id="todo-time-error">
+                                    {error}
+                                  </FieldError>
+                                ) : null}
+                              </Field>
+                            );
                           }}
-                        />
-                      </Suspense>
-                    </Field>
-                  )}
-                </form.Field>
-              </div>
-            </FieldGroup>
+                        </form.Field>
+                      )}
+                    </form.Field>
+                  </FieldGroup>
+                </div>
+
+                <div hidden={!desktop && mobileTab !== "notes"}>
+                  <form.Field name="document">
+                    {(field) => (
+                      <Field>
+                        {desktop ? (
+                          <FieldLabel htmlFor="todo-notes">
+                            <Trans>备注</Trans>
+                          </FieldLabel>
+                        ) : null}
+                        <Suspense
+                          fallback={
+                            <div
+                              className="flex min-h-36 items-center justify-center"
+                              role="status"
+                            >
+                              <Spinner />
+                              <span className="sr-only">
+                                <Trans>正在加载编辑器</Trans>
+                              </span>
+                            </div>
+                          }
+                        >
+                          <TodoNoteEditor
+                            draft={draft}
+                            disabled={busy}
+                            onChange={field.handleChange}
+                            onStatus={setStatus}
+                            onReady={(handle) => {
+                              editorRef.current = handle;
+                            }}
+                          />
+                        </Suspense>
+                      </Field>
+                    )}
+                  </form.Field>
+                </div>
+              </FieldGroup>
+            </AnimatedHeight>
           </fieldset>
         </form>
       </DialogLayoutBody>

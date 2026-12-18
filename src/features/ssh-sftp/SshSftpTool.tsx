@@ -385,27 +385,36 @@ export default function SshSftpTool() {
           collapsedSize="0px"
           collapsible
         >
-          {compact || sidebarCollapsed ? null : (
-            <Sidebar
-              activeId={activeId}
-              sessionByHost={sessionByHost}
-              disconnecting={disconnecting}
-              onConnect={(host, view) => void connect(host, view)}
-              onDisconnect={(host) => void disconnect(host)}
-              onCopyAddress={(host) => void copyAddress(host)}
-              onCreateHost={openCreateHost}
-              onEditHost={openEditHost}
-              onDeleteHost={setDeleteTarget}
-              onOpenKeys={() => setKeysOpen(true)}
-              onReorder={reorder}
-            />
+          {compact ? null : (
+            <div
+              inert={sidebarCollapsed || undefined}
+              aria-hidden={sidebarCollapsed || undefined}
+              className="h-full min-w-60 transition-opacity duration-200 motion-reduce:transition-none"
+              style={{ opacity: sidebarCollapsed ? 0 : 1 }}
+            >
+              <Sidebar
+                activeId={activeId}
+                sessionByHost={sessionByHost}
+                disconnecting={disconnecting}
+                onConnect={(host, view) => void connect(host, view)}
+                onDisconnect={(host) => void disconnect(host)}
+                onCopyAddress={(host) => void copyAddress(host)}
+                onCreateHost={openCreateHost}
+                onEditHost={openEditHost}
+                onDeleteHost={setDeleteTarget}
+                onOpenKeys={() => setKeysOpen(true)}
+                onReorder={reorder}
+              />
+            </div>
           )}
         </Panel>
         <Separator
           className={
-            compact || sidebarCollapsed
+            compact
               ? "hidden"
-              : "bg-border hover:bg-primary/40 data-resize-handle-active:bg-primary/60 relative w-px shrink-0 transition-colors after:absolute after:inset-y-0 after:-left-1 after:w-2.5 after:content-['']"
+              : sidebarCollapsed
+                ? "pointer-events-none w-0 shrink-0 opacity-0 transition-opacity duration-200"
+                : "bg-border hover:bg-primary/40 data-[separator=active]:bg-primary/60 relative w-px shrink-0 transition-[background-color,opacity] duration-200 after:absolute after:inset-y-0 after:-left-1 after:w-2.5 after:content-['']"
           }
           aria-label={t`调整左侧面板宽度`}
         />

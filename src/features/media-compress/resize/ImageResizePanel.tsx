@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { ArrowRight, ImageIcon } from "lucide-react";
 import { useRef } from "react";
 
+import { AnimatedHeight } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import { Field, FieldLabel } from "~/components/ui/field";
 import {
@@ -142,139 +143,147 @@ export default function ImageResizePanel() {
               />
             </Field>
 
-            {method === "ratio" ? (
-              <Field className="min-w-0">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <FieldLabel>
-                    <Trans>缩放比例</Trans>
-                  </FieldLabel>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <div className="flex flex-wrap items-center gap-1 md:gap-0.5">
-                      {RATIO_PRESETS.map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          disabled={processing}
-                          onClick={() => setRatio(preset)}
-                          className={cn(
-                            "min-h-8 cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:rounded md:px-1.5 md:py-0.5 md:text-[11px]",
-                            ratio === preset
-                              ? "bg-accent-soft text-primary font-medium"
-                              : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                          )}
-                        >
-                          {preset}%
-                        </button>
-                      ))}
+            <AnimatedHeight
+              transitionKey={`${method}:${method === "dimension" ? dimensionMode : ""}`}
+              innerClassName="flex flex-col gap-3.5"
+            >
+              {method === "ratio" ? (
+                <Field className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <FieldLabel>
+                      <Trans>缩放比例</Trans>
+                    </FieldLabel>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1 md:gap-0.5">
+                        {RATIO_PRESETS.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            disabled={processing}
+                            onClick={() => setRatio(preset)}
+                            className={cn(
+                              "min-h-8 cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:rounded md:px-1.5 md:py-0.5 md:text-[11px]",
+                              ratio === preset
+                                ? "bg-accent-soft text-primary font-medium"
+                                : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                            )}
+                          >
+                            {preset}%
+                          </button>
+                        ))}
+                      </div>
+                      <span className="text-foreground min-w-10 text-right font-mono text-xs font-medium tabular-nums">
+                        {ratio}%
+                      </span>
                     </div>
-                    <span className="text-foreground min-w-10 text-right font-mono text-xs font-medium tabular-nums">
-                      {ratio}%
+                  </div>
+                  <Slider
+                    min={RATIO_MIN}
+                    max={RATIO_MAX}
+                    step={RATIO_STEP}
+                    value={[ratio]}
+                    onValueChange={(values) => {
+                      const next = values[0];
+                      if (typeof next === "number") setRatio(next);
+                    }}
+                    disabled={processing}
+                    aria-label={t`选择缩放比例`}
+                    className="mt-1"
+                  />
+                  <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px]">
+                    <span>
+                      <Trans context="zoom">缩小</Trans>
+                    </span>
+                    <span>
+                      <Trans context="zoom">放大</Trans>
                     </span>
                   </div>
-                </div>
-                <Slider
-                  min={RATIO_MIN}
-                  max={RATIO_MAX}
-                  step={RATIO_STEP}
-                  value={[ratio]}
-                  onValueChange={(values) => {
-                    const next = values[0];
-                    if (typeof next === "number") setRatio(next);
-                  }}
-                  disabled={processing}
-                  aria-label={t`选择缩放比例`}
-                  className="mt-1"
-                />
-                <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px]">
-                  <span>
-                    <Trans context="zoom">缩小</Trans>
-                  </span>
-                  <span>
-                    <Trans context="zoom">放大</Trans>
-                  </span>
-                </div>
-              </Field>
-            ) : (
-              <Field>
-                <FieldLabel>
-                  <Trans>尺寸模式</Trans>
-                </FieldLabel>
-                <Select
-                  value={dimensionMode}
-                  onValueChange={(value) => {
-                    if (isDimensionMode(value)) onDimensionModeChange(value);
-                  }}
-                  disabled={processing}
-                >
-                  <SelectTrigger
-                    className="w-full"
-                    aria-label={t`选择尺寸模式`}
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {DIMENSION_MODES.map((mode) => (
-                        <SelectItem key={mode} value={mode}>
-                          {dimensionModeLabel(mode)}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Field>
-            )}
-          </div>
+                </Field>
+              ) : (
+                <>
+                  <Field>
+                    <FieldLabel>
+                      <Trans>尺寸模式</Trans>
+                    </FieldLabel>
+                    <Select
+                      value={dimensionMode}
+                      onValueChange={(value) => {
+                        if (isDimensionMode(value))
+                          onDimensionModeChange(value);
+                      }}
+                      disabled={processing}
+                    >
+                      <SelectTrigger
+                        className="w-full"
+                        aria-label={t`选择尺寸模式`}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {DIMENSION_MODES.map((mode) => (
+                            <SelectItem key={mode} value={mode}>
+                              {dimensionModeLabel(mode)}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  </Field>
 
-          {method === "dimension" ? (
-            <div className="mt-3.5">
-              <div className="grid gap-3 md:grid-cols-2">
-                {(dimensionMode === "exact" || dimensionMode === "width") && (
-                  <DimensionInput
-                    label={<Trans>宽度</Trans>}
-                    value={widthInput}
-                    disabled={processing}
-                    ariaLabel={t`目标宽度`}
-                    onChange={setWidthInput}
-                  />
-                )}
-                {(dimensionMode === "exact" || dimensionMode === "height") && (
-                  <DimensionInput
-                    label={<Trans>高度</Trans>}
-                    value={heightInput}
-                    disabled={processing}
-                    ariaLabel={t`目标高度`}
-                    onChange={setHeightInput}
-                  />
-                )}
-                {dimensionMode === "longest" && (
-                  <DimensionInput
-                    label={<Trans>最大边长</Trans>}
-                    value={edgeInput}
-                    disabled={processing}
-                    ariaLabel={t`目标最大边长`}
-                    onChange={setEdgeInput}
-                  />
-                )}
-                {dimensionMode === "shortest" && (
-                  <DimensionInput
-                    label={<Trans>最小边长</Trans>}
-                    value={edgeInput}
-                    disabled={processing}
-                    ariaLabel={t`目标最小边长`}
-                    onChange={setEdgeInput}
-                  />
-                )}
-              </div>
-              {dimensionMode === "exact" ? (
-                <p className="app-description mt-2">
-                  <Trans comment="固定宽高与原图比例不同时的后果">
-                    宽高比例不同会拉伸变形
-                  </Trans>
-                </p>
-              ) : null}
-            </div>
-          ) : null}
+                  <div>
+                    <div className="grid gap-3 md:grid-cols-2">
+                      {(dimensionMode === "exact" ||
+                        dimensionMode === "width") && (
+                        <DimensionInput
+                          label={<Trans>宽度</Trans>}
+                          value={widthInput}
+                          disabled={processing}
+                          ariaLabel={t`目标宽度`}
+                          onChange={setWidthInput}
+                        />
+                      )}
+                      {(dimensionMode === "exact" ||
+                        dimensionMode === "height") && (
+                        <DimensionInput
+                          label={<Trans>高度</Trans>}
+                          value={heightInput}
+                          disabled={processing}
+                          ariaLabel={t`目标高度`}
+                          onChange={setHeightInput}
+                        />
+                      )}
+                      {dimensionMode === "longest" && (
+                        <DimensionInput
+                          label={<Trans>最大边长</Trans>}
+                          value={edgeInput}
+                          disabled={processing}
+                          ariaLabel={t`目标最大边长`}
+                          onChange={setEdgeInput}
+                        />
+                      )}
+                      {dimensionMode === "shortest" && (
+                        <DimensionInput
+                          label={<Trans>最小边长</Trans>}
+                          value={edgeInput}
+                          disabled={processing}
+                          ariaLabel={t`目标最小边长`}
+                          onChange={setEdgeInput}
+                        />
+                      )}
+                    </div>
+                    {dimensionMode === "exact" ? (
+                      <p className="app-description mt-2">
+                        <Trans comment="固定宽高与原图比例不同时的后果">
+                          宽高比例不同会拉伸变形
+                        </Trans>
+                      </p>
+                    ) : null}
+                  </div>
+                </>
+              )}
+            </AnimatedHeight>
+          </div>
 
           <div className="border-border/70 mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3.5">
             <div className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs tabular-nums">

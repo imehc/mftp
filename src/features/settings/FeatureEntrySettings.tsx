@@ -20,6 +20,7 @@ import { cn } from "cn";
 import { Gamepad2, GripVertical, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 
+import { CollapsibleMotion } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
 import {
@@ -309,7 +310,9 @@ export default function FeatureEntrySettings() {
               onCheckedChange={toggleGamesCategory}
             />
           </SettingsControl>
-          {gamesEnabled ? <SortableCategoryList category="games" /> : null}
+          <CollapsibleMotion open={gamesEnabled}>
+            <SortableCategoryList category="games" />
+          </CollapsibleMotion>
         </SettingsGroup>
       ) : null}
     </div>

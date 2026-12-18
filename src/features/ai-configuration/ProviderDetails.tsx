@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Plus } from "lucide-react";
 
 import type { AiProviderView } from "~/bindings";
+import { AnimatedHeight } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
@@ -103,93 +104,97 @@ export default function ProviderDetails({
             </TabsList>
           </div>
 
-          <TabsContent value="models" className="divide-border/70 divide-y">
-            {provider.models.map((item) => {
-              const current = provider.currentModelId === item.id;
-              return (
-                <div
-                  key={item.id}
-                  className="flex min-h-12 items-center gap-3 px-3.5 py-2.5"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span
-                        className="truncate font-mono text-sm"
-                        title={item.modelId}
-                      >
-                        {item.modelId}
-                      </span>
-                      {current ? (
-                        <span className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium">
-                          <Trans>当前</Trans>
+          <AnimatedHeight transitionKey={activeKind}>
+            <TabsContent value="models" className="divide-border/70 divide-y">
+              {provider.models.map((item) => {
+                const current = provider.currentModelId === item.id;
+                return (
+                  <div
+                    key={item.id}
+                    className="flex min-h-12 items-center gap-3 px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          className="truncate font-mono text-sm"
+                          title={item.modelId}
+                        >
+                          {item.modelId}
                         </span>
+                        {current ? (
+                          <span className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium">
+                            <Trans>当前</Trans>
+                          </span>
+                        ) : null}
+                      </div>
+                      {item.displayName ? (
+                        <p className="app-description mt-0.5 truncate">
+                          {item.displayName}
+                        </p>
                       ) : null}
                     </div>
-                    {item.displayName ? (
-                      <p className="app-description mt-0.5 truncate">
-                        {item.displayName}
-                      </p>
-                    ) : null}
+                    <RowActions
+                      current={current}
+                      disabled={busy}
+                      canDelete={provider.models.length > 1}
+                      onSelect={() =>
+                        onSelect(provider.currentKeyId ?? "", item.id)
+                      }
+                      onEdit={() => onEdit({ kind: "model", provider, item })}
+                      onDelete={() =>
+                        onDelete({ kind: "model", provider, item })
+                      }
+                    />
                   </div>
-                  <RowActions
-                    current={current}
-                    disabled={busy}
-                    canDelete={provider.models.length > 1}
-                    onSelect={() =>
-                      onSelect(provider.currentKeyId ?? "", item.id)
-                    }
-                    onEdit={() => onEdit({ kind: "model", provider, item })}
-                    onDelete={() => onDelete({ kind: "model", provider, item })}
-                  />
-                </div>
-              );
-            })}
-          </TabsContent>
+                );
+              })}
+            </TabsContent>
 
-          <TabsContent value="keys" className="divide-border/70 divide-y">
-            {provider.keys.map((item) => {
-              const current = provider.currentKeyId === item.id;
-              return (
-                <div
-                  key={item.id}
-                  className="flex min-h-12 items-center gap-3 px-3.5 py-2.5"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span
-                        className="truncate text-sm font-medium"
-                        title={item.label}
-                      >
-                        {item.label}
-                      </span>
-                      {current ? (
-                        <span className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium">
-                          <Trans>当前</Trans>
+            <TabsContent value="keys" className="divide-border/70 divide-y">
+              {provider.keys.map((item) => {
+                const current = provider.currentKeyId === item.id;
+                return (
+                  <div
+                    key={item.id}
+                    className="flex min-h-12 items-center gap-3 px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          className="truncate text-sm font-medium"
+                          title={item.label}
+                        >
+                          {item.label}
                         </span>
-                      ) : null}
+                        {current ? (
+                          <span className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium">
+                            <Trans>当前</Trans>
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="app-description mt-0.5">
+                        {item.state === "savedUnverified" ? (
+                          <Trans>已保存 · 未验证</Trans>
+                        ) : (
+                          <Trans>未保存密钥</Trans>
+                        )}
+                      </p>
                     </div>
-                    <p className="app-description mt-0.5">
-                      {item.state === "savedUnverified" ? (
-                        <Trans>已保存 · 未验证</Trans>
-                      ) : (
-                        <Trans>未保存密钥</Trans>
-                      )}
-                    </p>
+                    <RowActions
+                      current={current}
+                      disabled={busy}
+                      canDelete={provider.keys.length > 1}
+                      onSelect={() =>
+                        onSelect(item.id, provider.currentModelId ?? "")
+                      }
+                      onEdit={() => onEdit({ kind: "key", provider, item })}
+                      onDelete={() => onDelete({ kind: "key", provider, item })}
+                    />
                   </div>
-                  <RowActions
-                    current={current}
-                    disabled={busy}
-                    canDelete={provider.keys.length > 1}
-                    onSelect={() =>
-                      onSelect(item.id, provider.currentModelId ?? "")
-                    }
-                    onEdit={() => onEdit({ kind: "key", provider, item })}
-                    onDelete={() => onDelete({ kind: "key", provider, item })}
-                  />
-                </div>
-              );
-            })}
-          </TabsContent>
+                );
+              })}
+            </TabsContent>
+          </AnimatedHeight>
         </Tabs>
       </SettingsGroup>
     </div>

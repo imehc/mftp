@@ -2,9 +2,10 @@ import { Plural, Trans } from "@lingui/react/macro";
 import { cn } from "cn";
 import { History, Play } from "lucide-react";
 import { m } from "motion/react";
-import { type ReactNode, useId, useState } from "react";
+import { Children, type ReactNode, useId, useState } from "react";
 
 import AppPageContent from "~/components/AppPageContent";
+import { AnimatedHeight } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import {
   Sheet,
@@ -227,10 +228,17 @@ export function GameSetupLayout({
     }
   };
 
+  const optionCount = Children.toArray(children).filter(Boolean).length;
   const controls = (
     <>
       {mode}
-      <div className="flex flex-col gap-2.5 empty:hidden">{children}</div>
+      <AnimatedHeight
+        transitionKey={optionCount}
+        className={optionCount === 0 ? "-my-1.75" : undefined}
+        innerClassName="flex flex-col gap-2.5 empty:hidden"
+      >
+        {children}
+      </AnimatedHeight>
       <Button
         variant="soft"
         fullWidth
