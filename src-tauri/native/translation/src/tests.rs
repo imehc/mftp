@@ -12,7 +12,7 @@ fn parameters() -> Parameters {
         top_p: 0.6,
         temperature: 0.7,
         repeat_penalty: 1.05,
-        legacy_stq: 1,
+        format: ModelFormat::HyMt2Stq,
     }
 }
 
@@ -79,7 +79,7 @@ fn official_model_translates_and_cancels() {
     let path = std::env::var("MFTP_TEST_TRANSLATION_MODEL").expect("isolated model path");
     let mut params = parameters();
     if std::env::var("MFTP_TEST_TRANSLATION_LEGACY").as_deref() == Ok("0") {
-        params.legacy_stq = 0;
+        params.format = ModelFormat::Standard;
     }
     let mut bytes = Vec::new();
     translate(Path::new(&path), "将以下文本翻译为英语，注意只需要输出翻译后的结果，不要额外解释：今天天气很好，我们一起去公园散步吧。",
@@ -257,12 +257,14 @@ fn stage0_profile_baseline() {
     let path = Path::new(&path_str);
     let legacy = std::env::var("MFTP_TEST_TRANSLATION_LEGACY").as_deref() != Ok("0");
     let mut base = parameters();
-    base.legacy_stq = u8::from(legacy);
+    if !legacy {
+        base.format = ModelFormat::Standard;
+    }
     let cases = benchmark_cases();
 
     println!(
-        "=== Stage 0 Benchmark (legacy_stq={}, parallel={:?}) ===",
-        base.legacy_stq,
+        "=== Stage 0 Benchmark (format={:?}, parallel={:?}) ===",
+        base.format,
         std::thread::available_parallelism().ok()
     );
 
@@ -369,7 +371,7 @@ fn stage2_metal_poc_benchmark() {
     let cases = benchmark_cases();
 
     let mut cpu_best = parameters();
-    cpu_best.legacy_stq = 0;
+    cpu_best.format = ModelFormat::Standard;
     cpu_best.threads = 8;
     cpu_best.threads_batch = 8;
     cpu_best.gpu_layers = 0;
@@ -497,3 +499,5 @@ fn stage2_metal_poc_benchmark() {
 }
 
 mod arm_dotprod;
+
+mod phase3;

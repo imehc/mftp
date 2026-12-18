@@ -191,7 +191,7 @@ pub(super) fn install(
             CustomErrorCode::TranslationResourceInvalid,
         ));
     }
-    if fs2::available_space(root)? < model.bytes - start + 16 * 1024 * 1024 {
+    if fs2::available_space(root)? < model.bytes - start + super::device::STORAGE_MARGIN {
         return Err(AppError::custom(CustomErrorCode::TranslationSpace));
     }
     if start < model.bytes {
@@ -310,7 +310,16 @@ pub(super) fn install(
         result?;
     }
     worker.progress(TranslationPhase::Verifying, model.bytes);
-    files::verify(&partial, model, &worker.cancel)?;
+    if let Err(error) = files::verify(&partial, model, &worker.cancel) {
+        // A corrupt completed partial would otherwise fail every retry without a new request.
+        if error.code == CustomErrorCode::TranslationChecksum.as_str() {
+            fs::remove_file(&partial)?;
+            if files::size(&etag_path)?.is_some() {
+                fs::remove_file(&etag_path)?;
+            }
+        }
+        return Err(error);
+    }
     files::cancelled(&worker.cancel)?;
     let published = files::publish(&partial, &destination)?;
     if etag_path.exists() {

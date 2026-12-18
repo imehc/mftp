@@ -1,6 +1,30 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum TranslationTier {
+    Light,
+    Balanced,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum TranslationRestriction {
+    LicenseReview,
+    PendingValidation,
+    PhysicalMemory,
+    MemoryPressure,
+    Storage,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum TranslationRecommendation {
+    LowMemory,
+    Balanced,
+}
+
 #[derive(Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct TranslationModel {
@@ -9,11 +33,13 @@ pub struct TranslationModel {
     pub family: String,
     pub quantization: String,
     pub bytes: f64,
-    pub license: String,
+    pub license: Option<String>,
     pub source_url: String,
     pub installed: bool,
     pub downloaded_bytes: f64,
-    pub recommended: bool,
+    pub tier: TranslationTier,
+    pub restriction: Option<TranslationRestriction>,
+    pub recommendation: Option<TranslationRecommendation>,
 }
 
 #[derive(Clone, Copy, Serialize, Type, PartialEq, Eq)]
@@ -90,4 +116,5 @@ pub struct TranslationHistoryEntry {
     pub original: String,
     pub translated: String,
     pub from_selection: bool,
+    pub model_id: Option<String>,
 }

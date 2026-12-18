@@ -6,6 +6,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+enum { MFTP_STANDARD = 0, MFTP_STQ_MT2 = 1, MFTP_STQ_MT3 = 2 };
 typedef struct {
     uint32_t context;
     uint32_t output;
@@ -17,7 +18,7 @@ typedef struct {
     float top_p;
     float temperature;
     float repeat_penalty;
-    uint8_t legacy_stq;
+    uint8_t format;
 } mftp_translation_params;
 typedef struct {
     double model_load_ms;

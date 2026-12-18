@@ -19,6 +19,7 @@ const rows = (start: number, count: number): TranslationHistoryEntry[] =>
     original: "fixture",
     translated: "隔离记录",
     fromSelection: false,
+    modelId: null,
   }));
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;

@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import type {
   TranslationModel,
@@ -50,6 +50,7 @@ import {
   PropertyRow,
   SurfacePanel,
 } from "~/components/workbench";
+import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
@@ -66,6 +67,26 @@ function installPhaseLabel(phase: TranslationPhase): ReactNode {
     default:
       return <Trans>准备中</Trans>;
   }
+}
+
+function ModelNote({ model }: { model: TranslationModel }) {
+  switch (model.restriction) {
+    case "licenseReview":
+      return <Trans>许可待确认，暂不开放下载</Trans>;
+    case "pendingValidation":
+      return <Trans>此平台尚未完成验证</Trans>;
+    case "physicalMemory":
+      return <Trans>需要超过 4 GB 的可识别内存</Trans>;
+    case "memoryPressure":
+      return <Trans>当前可用内存不足，请稍后重试</Trans>;
+    case "storage":
+      return <Trans>剩余存储空间不足，请清理后重试</Trans>;
+  }
+  if (model.recommendation === "lowMemory")
+    return <Trans>内存占用较低，适合此设备</Trans>;
+  if (model.recommendation === "balanced")
+    return <Trans>兼顾翻译质量和资源占用</Trans>;
+  return null;
 }
 
 interface ModelAction {
@@ -95,6 +116,21 @@ export function ModelManager({
   const { snapshot, busy, error } = controller;
   const modelName = removing?.name ?? "";
   const installError = error != null && isModelManagementError(error);
+
+  const models = snapshot?.models ?? [];
+  const families = [...new Set(models.map((model) => model.family))];
+  const selectable = models.filter(
+    (model) => model.installed && !model.restriction,
+  );
+  const refreshOnOpen = useEffectEvent(() => void controller.refresh());
+  useEffect(() => {
+    if (open) refreshOnOpen();
+  }, [open]);
+
+  function selectInstalled(id: string) {
+    setLastDownloadId(null);
+    void controller.select(id);
+  }
 
   function startDownload(modelId: string) {
     setLastDownloadId(modelId);
@@ -173,9 +209,21 @@ export function ModelManager({
           className="flex w-full max-w-full flex-col gap-0 md:max-w-lg"
         >
           <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
-            <SheetTitle>
-              <Trans>离线翻译模型</Trans>
-            </SheetTitle>
+            <div className="flex items-center justify-between gap-2 pr-7">
+              <SheetTitle>
+                <Trans>离线翻译模型</Trans>
+              </SheetTitle>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={t`刷新`}
+                title={t`刷新`}
+                disabled={busy}
+                onClick={() => void controller.refresh(true)}
+              >
+                <RefreshCw />
+              </Button>
+            </div>
           </SheetHeader>
 
           <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
@@ -186,20 +234,25 @@ export function ModelManager({
               >
                 <Select
                   value={snapshot?.selectedId ?? ""}
-                  disabled={!snapshot || busy}
-                  onValueChange={(id) => void controller.select(id)}
+                  disabled={!selectable.length || busy}
+                  onValueChange={selectInstalled}
                 >
                   <SelectTrigger
-                    className="max-w-full min-w-44"
+                    className="max-w-full min-w-0"
                     aria-label={t`当前模型`}
                   >
-                    <SelectValue placeholder={t`选择翻译模型`} />
+                    <SelectValue placeholder={t`请先下载模型`} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      {snapshot?.models.map((model) => (
+                      {selectable.map((model) => (
                         <SelectItem key={model.id} value={model.id}>
-                          {model.name}
+                          {model.family} 1.8B ·{" "}
+                          {model.tier === "light" ? (
+                            <Trans>轻量版</Trans>
+                          ) : (
+                            <Trans>均衡版</Trans>
+                          )}
                         </SelectItem>
                       ))}
                     </SelectGroup>
@@ -226,112 +279,143 @@ export function ModelManager({
               </InlineErrorBanner>
             ) : null}
 
-            {snapshot?.models.length ? (
-              <SurfacePanel variant="inset" title={<Trans>可用模型</Trans>}>
+            {snapshot && installError ? (
+              <InlineErrorBanner>{describeError(error, t)}</InlineErrorBanner>
+            ) : null}
+            {families.map((family) => (
+              <SurfacePanel key={family} variant="inset" title={family}>
                 <HairlineList>
-                  {snapshot.models.map((model) => {
-                    const task =
-                      snapshot.task?.modelId === model.id
-                        ? snapshot.task
-                        : null;
-                    const size = formatBytes(model.bytes);
-                    const downloading = task?.phase === "downloading";
-                    const progressBytes = downloading
-                      ? task.completedBytes
-                      : model.downloadedBytes;
-                    const downloadPercent = Math.min(
-                      100,
-                      Math.floor((progressBytes / model.bytes) * 100),
-                    );
-                    const hasPartialDownload =
-                      !model.installed && progressBytes > 0;
-                    const action = actionFor(model, task);
-                    const isSelected = snapshot.selectedId === model.id;
+                  {models
+                    .filter((model) => model.family === family)
+                    .map((model) => {
+                      const task =
+                        snapshot?.task?.modelId === model.id
+                          ? snapshot.task
+                          : null;
+                      const name = model.name;
+                      const size = formatBytes(model.bytes);
+                      const downloading = task?.phase === "downloading";
+                      const progressBytes = downloading
+                        ? task.completedBytes
+                        : model.downloadedBytes;
+                      const downloadPercent = Math.min(
+                        100,
+                        Math.floor((progressBytes / model.bytes) * 100),
+                      );
+                      const hasPartialDownload =
+                        !model.installed && progressBytes > 0;
+                      const action = actionFor(model, task);
+                      const isSelected = snapshot?.selectedId === model.id;
 
-                    return (
-                      <div
-                        key={model.id}
-                        className="flex flex-col gap-2 py-3 first:pt-0.5 last:pb-0.5"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <h3
-                                className="min-w-0 truncate text-[13px] font-medium"
-                                title={model.name}
-                              >
-                                {model.name}
-                              </h3>
-                              {model.recommended ? (
-                                <span className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.25 text-[10.5px] font-medium">
-                                  <Trans>推荐</Trans>
-                                </span>
-                              ) : null}
-                              {model.installed ? (
-                                <span className="bg-success/12 text-success inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.25 text-[10.5px] font-medium">
-                                  <Check aria-hidden className="size-2.5" />
-                                  <Trans>已安装</Trans>
-                                </span>
-                              ) : null}
-                              {isSelected && model.installed ? (
-                                <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.25 text-[10.5px]">
-                                  <Trans>当前</Trans>
-                                </span>
+                      return (
+                        <div
+                          key={model.id}
+                          className="flex flex-col gap-2 py-3 first:pt-0.5 last:pb-0.5"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <h3
+                                  className="min-w-0 truncate text-[13px] font-medium"
+                                  title={model.name}
+                                >
+                                  {model.tier === "light" ? (
+                                    <Trans>轻量版</Trans>
+                                  ) : (
+                                    <Trans>均衡版</Trans>
+                                  )}
+                                </h3>
+                                {model.recommendation ? (
+                                  <span className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.25 text-[10.5px] font-medium">
+                                    <Trans>推荐</Trans>
+                                  </span>
+                                ) : null}
+                                {model.installed ? (
+                                  <span className="bg-success/12 text-success inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.25 text-[10.5px] font-medium">
+                                    <Check aria-hidden className="size-2.5" />
+                                    <Trans>已安装</Trans>
+                                  </span>
+                                ) : null}
+                                {isSelected && model.installed ? (
+                                  <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.25 text-[10.5px]">
+                                    <Trans>当前</Trans>
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="text-muted-foreground mt-0.5 truncate font-mono text-[11px] tabular-nums">
+                                {size} · {model.quantization}
+                                {model.license ? ` · ${model.license}` : null}
+                              </p>
+                              {model.restriction || model.recommendation ? (
+                                <p className="text-muted-foreground mt-1 text-xs">
+                                  <ModelNote model={model} />
+                                </p>
                               ) : null}
                             </div>
-                            <p className="text-muted-foreground mt-0.5 truncate font-mono text-[11px] tabular-nums">
-                              {size} · {model.license}
-                            </p>
+
+                            <div className="flex shrink-0 items-center gap-1">
+                              {!model.installed ? (
+                                <Button
+                                  variant="soft"
+                                  size="xs"
+                                  disabled={
+                                    action.disabled ||
+                                    (!task && !!model.restriction)
+                                  }
+                                  onClick={action.onClick}
+                                >
+                                  {action.icon}
+                                  {action.label}
+                                </Button>
+                              ) : (
+                                <>
+                                  {!isSelected && !model.restriction ? (
+                                    <Button
+                                      size="xs"
+                                      variant="soft"
+                                      disabled={busy}
+                                      onClick={() => selectInstalled(model.id)}
+                                    >
+                                      <Trans>使用</Trans>
+                                    </Button>
+                                  ) : null}
+                                  <Button
+                                    variant="ghost"
+                                    size="icon-xs"
+                                    aria-label={t`移除 ${name}`}
+                                    title={t`移除`}
+                                    className="text-muted-foreground hover:text-destructive"
+                                    disabled={busy}
+                                    onClick={() => setRemoving(model)}
+                                  >
+                                    <Trash2 />
+                                  </Button>
+                                </>
+                              )}
+                            </div>
                           </div>
 
-                          <div className="flex shrink-0 items-center gap-1">
-                            {!model.installed ? (
-                              <Button
-                                variant="soft"
-                                size="xs"
-                                disabled={action.disabled}
-                                onClick={action.onClick}
-                              >
-                                {action.icon}
-                                {action.label}
-                              </Button>
-                            ) : (
-                              <Button
-                                variant="ghost"
-                                size="icon-xs"
-                                aria-label={t`移除`}
-                                title={t`移除`}
-                                className="text-muted-foreground hover:text-destructive"
-                                disabled={busy}
-                                onClick={() => setRemoving(model)}
-                              >
-                                <Trash2 />
-                              </Button>
-                            )}
-                          </div>
+                          {downloading || hasPartialDownload ? (
+                            <div className="flex flex-col gap-1">
+                              <div className="text-muted-foreground flex justify-between gap-3 font-mono text-[11px] tabular-nums">
+                                <span>
+                                  {formatBytes(progressBytes)} / {size}
+                                </span>
+                                <span>{downloadPercent}%</span>
+                              </div>
+                              <Progress
+                                value={downloadPercent}
+                                className="h-1.5"
+                                aria-label={t`模型下载进度`}
+                              />
+                            </div>
+                          ) : null}
                         </div>
-
-                        {downloading || hasPartialDownload ? (
-                          <div className="flex flex-col gap-1">
-                            <div className="text-muted-foreground flex justify-between gap-3 font-mono text-[11px] tabular-nums">
-                              <span>
-                                {formatBytes(progressBytes)} / {size}
-                              </span>
-                              <span>{downloadPercent}%</span>
-                            </div>
-                            <Progress
-                              value={downloadPercent}
-                              className="h-1.5"
-                              aria-label={t`模型下载进度`}
-                            />
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </HairlineList>
               </SurfacePanel>
-            ) : null}
+            ))}
           </div>
         </SheetContent>
       </Sheet>
@@ -358,6 +442,7 @@ export function ModelManager({
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
+                setLastDownloadId(null);
                 if (removing) void controller.remove(removing.id);
                 setRemoving(null);
               }}

@@ -48,7 +48,7 @@ uint64_t peak_rss_bytes() {
 // Kept between requests so only the first translation pays for loading. Guarded by engine_mutex.
 struct Engine {
     std::string path;
-    bool legacy = false;
+    uint8_t format = 0;
     bool perf_enabled = false;
     int32_t requested_gpu_layers = 0;
     int32_t active_gpu_layers = 0;
@@ -75,17 +75,20 @@ struct AbortScope {
     ~AbortScope() { llama_set_abort_callback(context, nullptr, nullptr); }
 };
 
-llama_model *load_model_with_layers(const char *path, bool legacy, int32_t gpu_layers,
+llama_model *load_model_with_layers(const char *path, uint8_t format, int32_t gpu_layers,
                                     Callbacks &callbacks) {
     auto mp = llama_model_default_params();
     mp.n_gpu_layers = gpu_layers;
+    // Zero layers alone still allows opportunistic Metal operations on CPU tensors.
+    static ggml_backend_dev_t cpu_only[] = {nullptr};
+    if (gpu_layers == 0) mp.devices = cpu_only;
     mp.progress_callback = [](float, void *ptr) { return !static_cast<Callbacks *>(ptr)->stop(); };
     mp.progress_callback_user_data = &callbacks;
     llama_model_kv_override overrides[2] = {};
-    if (legacy) {
-        std::snprintf(overrides[0].key, sizeof(overrides[0].key), "mftp.legacy_stq1_0");
-        overrides[0].tag = LLAMA_KV_OVERRIDE_TYPE_BOOL;
-        overrides[0].val_bool = true;
+    if (format) {
+        std::snprintf(overrides[0].key, sizeof(overrides[0].key), "mftp.stq_format");
+        overrides[0].tag = LLAMA_KV_OVERRIDE_TYPE_INT;
+        overrides[0].val_i64 = format;
         mp.kv_overrides = overrides;
     }
     return llama_model_load_from_file(path, mp);
@@ -119,26 +122,27 @@ int generate(const char *path, const char *prompt, const mftp_translation_params
     });
     if (callbacks.stop()) return 1;
     std::lock_guard<std::mutex> lock(engine_mutex);
-    const bool legacy = p.legacy_stq != 0;
+    const auto format = p.format;
+    if (format > MFTP_STQ_MT3) { diagnostic = "Unknown model format"; return 4; }
     const uint32_t threads_batch = p.threads_batch ? p.threads_batch : p.threads;
-    // Legacy STQ kernels are CPU-only; GPU offload also requires runtime backend support.
-    const int32_t target_gpu_layers = (!legacy && llama_supports_gpu_offload()) ? p.gpu_layers : 0;
+    // STQ kernels are CPU-only; GPU offload also requires runtime backend support.
+    const int32_t target_gpu_layers = (!format && llama_supports_gpu_offload()) ? p.gpu_layers : 0;
     const bool want_perf = perf != nullptr;
 
     auto ensure_model = [&](int32_t gpu_layers) -> int {
         engine.release();
         const auto load_start = Clock::now();
-        engine.model.reset(load_model_with_layers(path, legacy, gpu_layers, callbacks));
+        engine.model.reset(load_model_with_layers(path, format, gpu_layers, callbacks));
         if (perf) perf->model_load_ms += elapsed_ms(load_start);
         if (!engine.model) return callbacks.stop() ? 1 : 4;
         engine.path = path;
-        engine.legacy = legacy;
+        engine.format = format;
         engine.requested_gpu_layers = target_gpu_layers;
         engine.active_gpu_layers = gpu_layers;
         return 0;
     };
 
-    if (!engine.model || engine.path != path || engine.legacy != legacy ||
+    if (!engine.model || engine.path != path || engine.format != format ||
         engine.requested_gpu_layers != target_gpu_layers) {
         int status = ensure_model(target_gpu_layers);
         if (status == 4 && target_gpu_layers != 0 && !callbacks.stop()) {
@@ -158,7 +162,7 @@ int generate(const char *path, const char *prompt, const mftp_translation_params
     if (model_template.find("<｜hy_begin▁of▁sentence｜>") != std::string_view::npos &&
         model_template.find("<｜hy_User｜>{{ message['content'] }}") != std::string_view::npos &&
         model_template.find("<｜hy_place▁holder▁no▁8｜>") != std::string_view::npos) {
-        // The pinned heuristic mistakes HY-MT2 for Hunyuan-VL, reversing the user prefix.
+        // The pinned heuristic mistakes HY-MT for Hunyuan-VL, reversing the user prefix.
         // Render the model's single-user generation branch, including exactly one BOS.
         formatted = std::string("<｜hy_begin▁of▁sentence｜><｜hy_User｜>") + prompt + "<｜hy_Assistant｜>";
         add_special = false;

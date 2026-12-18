@@ -9,6 +9,8 @@ export function isModelManagementError(error: unknown) {
     code === "translation:download" ||
     code === "translation:download_range" ||
     code === "translation:resource_invalid" ||
+    code === "translation:model_restricted" ||
+    code === "translation:not_installed" ||
     code === "translation:space"
   );
 }

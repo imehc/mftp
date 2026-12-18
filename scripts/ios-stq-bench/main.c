@@ -154,7 +154,7 @@ int run_benchmark(void) {
         .top_p = 0.6f,
         .temperature = 0.7f,
         .repeat_penalty = 1.05f,
-        .legacy_stq = 1,
+        .format = MFTP_STQ_MT2,
     };
 
     static struct case_spec cases[MAX_CASES];

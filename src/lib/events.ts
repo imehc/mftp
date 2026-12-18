@@ -162,6 +162,7 @@ export async function listenNativeFileDrop(
 }
 
 /** 翻译通知只携带失效信号，正文由当前窗口向后端读取。 */
+export const TRANSLATION_MODELS_CHANGED = "translation://models";
 export const TRANSLATION_HISTORY_CHANGED = "translation://history";
 export const SELECTION_CHANGED = "selection://changed";
 export const SELECTION_STATUS = "selection://status";

@@ -4,6 +4,14 @@ use std::ffi::{c_char, c_void, CStr, CString};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ModelFormat {
+    Standard = 0,
+    HyMt2Stq = 1,
+    HyMt3Stq = 2,
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct Parameters {
@@ -17,7 +25,7 @@ pub struct Parameters {
     pub top_p: f32,
     pub temperature: f32,
     pub repeat_penalty: f32,
-    pub legacy_stq: u8,
+    pub format: ModelFormat,
 }
 
 #[cfg(test)]
@@ -69,7 +77,7 @@ unsafe extern "C" {
         perf: *mut PerfMetrics,
     ) -> i32;
     fn mftp_translation_release();
-    #[cfg(any(test, target_os = "ios"))]
+    #[cfg(any(test, target_os = "ios", target_os = "android"))]
     fn mftp_translation_arm_dotprod_active() -> i32;
     #[cfg(test)]
     fn mftp_translation_set_arm_dotprod_override(mode: i32);
@@ -82,7 +90,7 @@ pub fn release() {
 }
 
 /// Whether the runtime dispatcher selected the accelerated ARM kernels.
-#[cfg(any(test, target_os = "ios"))]
+#[cfg(any(test, target_os = "ios", target_os = "android"))]
 pub fn arm_dotprod_active() -> bool {
     unsafe { mftp_translation_arm_dotprod_active() != 0 }
 }

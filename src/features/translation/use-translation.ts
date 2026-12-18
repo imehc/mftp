@@ -1,8 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { isTauri } from "@tauri-apps/api/core";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import type { TranslationRequest } from "~/bindings";
 import { toIpcError } from "~/lib/errors";
+import {
+  listenTranslationEvent,
+  TRANSLATION_MODELS_CHANGED,
+} from "~/lib/events";
 import {
   translationCancel,
   translationDownload,
@@ -43,8 +48,19 @@ export function useTranslation() {
     };
   }, []);
 
+  const onModelChange = useEffectEvent(() => void refresh());
+  useEffect(() => {
+    if (!isTauri()) return;
+    const unsubscribe = listenTranslationEvent(TRANSLATION_MODELS_CHANGED, () =>
+      onModelChange(),
+    );
+    return () => {
+      void unsubscribe.then((stop) => stop()).catch(() => {});
+    };
+  }, []);
+
   async function refresh(clearError = false) {
-    const result = await snapshotRead.refetch({ cancelRefetch: false });
+    const result = await snapshotRead.refetch();
     if (clearError && !result.error && mounted.current) setError(null);
   }
 

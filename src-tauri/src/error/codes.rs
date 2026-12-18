@@ -50,6 +50,8 @@ custom_codes! {
     TranslationOutputLimit => ("translation:output_limit", "Translation stopped at the output limit; result is incomplete"),
     TranslationDownloadRange => ("translation:download_range", "Invalid model download range, length or validator"),
     TranslationDownload => ("translation:download", "Translation model download failed"),
+    TranslationModelRestricted => ("translation:model_restricted", "Translation model unavailable on this device"),
+    TranslationModelChanged => ("translation:model_changed", "Selected translation model changed"),
     TranslationSpace => ("translation:space", "Insufficient disk space for translation model"),
     AppShuttingDown => ("app:shutting_down", "Application is shutting down"),
     AppMaintenanceInProgress => ("app:maintenance_in_progress", "Application data maintenance is in progress"),

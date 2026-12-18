@@ -1,5 +1,6 @@
 mod catalog;
 pub(crate) mod commands;
+mod device;
 mod direction;
 mod download;
 mod files;

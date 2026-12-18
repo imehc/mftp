@@ -240,6 +240,8 @@ export const customErrorMessages = {
   "translation:output_limit": msg`译文达到输出上限，当前结果不完整，请分段翻译`,
   "translation:download_range": msg`下载响应的范围、长度或版本不匹配，请重新下载`,
   "translation:download": msg`模型下载失败，请检查网络后重试`,
+  "translation:model_restricted": msg`此设备暂时无法使用该模型，请在模型管理中查看原因`,
+  "translation:model_changed": msg`当前模型已切换，请重新翻译`,
   "translation:space": msg`存储空间不足，请清理空间后重试`,
   "poetry:sync_busy": msg`已有诗词库同步任务在运行，请稍后重试`,
   "poetry:sync_cancelled": msg`诗词库同步已取消`,

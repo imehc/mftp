@@ -1,4 +1,4 @@
-use super::{catalog, files, model::*};
+use super::{catalog, device::Device, files, model::*};
 use crate::core::operations::{OperationLease, Operations};
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use parking_lot::{Condvar, Mutex};
@@ -23,6 +23,7 @@ pub(crate) struct TranslationService {
     operations: Arc<Operations>,
     active: Mutex<Option<Active>>,
     idle: Condvar,
+    device: Mutex<Option<Device>>,
     /// Bumped per translation so only the latest idle timer frees the engine.
     uses: AtomicU64,
 }
@@ -88,6 +89,7 @@ impl TranslationService {
             operations,
             active: Mutex::new(None),
             idle: Condvar::new(),
+            device: Mutex::new(None),
             uses: AtomicU64::new(0),
         }
     }
@@ -176,15 +178,29 @@ impl TranslationService {
     }
 
     pub(super) fn snapshot(&self) -> AppResult<TranslationSnapshot> {
-        let selected_id = files::selected(&self.root)?;
-        let models = catalog::available()
+        // Busy snapshots are polled every 500 ms. Reuse the last idle probe.
+        let busy = self.is_busy();
+        let device = {
+            let mut cached = self.device.lock();
+            if !busy {
+                *cached = None;
+            }
+            *cached.get_or_insert_with(|| Device::detect(&self.root))
+        };
+        self.snapshot_for(device)
+    }
+
+    pub(super) fn snapshot_for(&self, device: Device) -> AppResult<TranslationSnapshot> {
+        let preference = files::preference(&self.root)?;
+        let mut models = catalog::available()
             .map(|spec| {
                 let installed =
                     files::size(&files::model_path(&self.root, spec))? == Some(spec.bytes);
                 let partial = files::size(&files::partial_path(&self.root, spec))?.unwrap_or(0);
-                Ok(spec.view(installed, partial))
+                Ok(device.view(spec, installed, partial))
             })
             .collect::<AppResult<Vec<_>>>()?;
+        let selected_id = device.choose(&mut models, preference.as_deref());
         Ok(TranslationSnapshot {
             models,
             selected_id,
@@ -196,6 +212,61 @@ impl TranslationService {
         })
     }
 
+    // Preserve explicit preferences during temporary memory pressure. Pin the
+    // implicit fallback before a second installation can change its ranking.
+    pub(super) fn pin_selection(&self, device: Device) -> AppResult<()> {
+        let preference = files::preference(&self.root)?;
+        let snapshot = self.snapshot_for(device)?;
+        if !snapshot.selected_id.is_empty()
+            && !snapshot
+                .models
+                .iter()
+                .any(|model| model.installed && Some(model.id.as_str()) == preference.as_deref())
+        {
+            files::select(&self.root, &snapshot.selected_id)?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn remove(&self, worker: &Worker, model_id: &str, device: Device) -> AppResult<()> {
+        files::cancelled(&worker.cancel)?;
+        let model = catalog::find(model_id)?;
+        let current = self.snapshot_for(device)?.selected_id;
+        // Mapped weights must be unloaded before deletion (required on Windows).
+        mftp_translation_engine::release();
+        let path = files::model_path(&self.root, model);
+        let partial = files::partial_path(&self.root, model);
+        for file in [
+            files::verified_path(&path),
+            partial.with_extension("etag"),
+            partial,
+            path,
+        ] {
+            if files::size(&file)?.is_some() {
+                std::fs::remove_file(file)?;
+            }
+        }
+        if current == model.id {
+            self.pin_selection(device)?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn select(&self, worker: &Worker, id: &str) -> AppResult<()> {
+        let model = catalog::find(id)?;
+        Device::detect(&self.root).require(model)?;
+        let path = files::model_path(&self.root, model);
+        if files::size(&path)?.is_none() {
+            return Err(AppError::custom(CustomErrorCode::TranslationNotInstalled));
+        }
+        worker.progress(TranslationPhase::Verifying, 0);
+        files::verify_once(&path, model, &worker.cancel)?;
+        files::cancelled(&worker.cancel)?;
+        files::select(&self.root, id)?;
+        mftp_translation_engine::release();
+        Ok(())
+    }
+
     pub(super) fn generate(
         &self,
         worker: &Worker,
@@ -203,9 +274,14 @@ impl TranslationService {
         channel: tauri::ipc::Channel<TranslationOutput>,
     ) -> AppResult<String> {
         let model = catalog::find(&request.model_id)?;
+        let device = Device::detect(&self.root);
+        device.require(model)?;
         let path = files::model_path(&self.root, model);
         if files::size(&path)?.is_none() {
             return Err(AppError::custom(CustomErrorCode::TranslationNotInstalled));
+        }
+        if self.snapshot_for(device)?.selected_id != request.model_id {
+            return Err(AppError::custom(CustomErrorCode::TranslationModelChanged));
         }
         let prompt = model.profile.prompt(
             &request.source_language,
@@ -213,7 +289,7 @@ impl TranslationService {
             &request.text,
         )?;
         worker.progress(TranslationPhase::Verifying, 0);
-        // The legacy tensor remapping is enabled only after checking this exact official artifact.
+        // STQ tensor remapping is enabled only after checking this exact official artifact.
         files::verify_once(&path, model, &worker.cancel)?;
         worker.progress(TranslationPhase::Loading, model.bytes);
         let mut pending = Vec::new();
@@ -224,7 +300,7 @@ impl TranslationService {
         let result = mftp_translation_engine::translate(
             &path,
             &prompt,
-            &model.profile.parameters(model.legacy_stq),
+            &model.profile.parameters(model.format),
             &worker.cancel,
             |chunk| {
                 if !generating {

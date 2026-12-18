@@ -428,6 +428,9 @@ function HistoryRow({
                 <ArrowRight className="size-3 shrink-0" aria-hidden="true" />
                 <span className="wrap-anywhere">{targetLabel}</span>
               </span>
+              {open && row.modelId ? (
+                <span className="font-mono wrap-anywhere">{row.modelId}</span>
+              ) : null}
               {row.fromSelection ? (
                 <span className="bg-accent-soft text-primary rounded px-1.5 py-0.25 text-[10px] font-medium">
                   <Trans comment="翻译历史来源标签，表示从系统划词入口发起">

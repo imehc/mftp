@@ -8,7 +8,7 @@ fn stage2b_arm_dotprod_benchmark() {
     let cases = benchmark_cases();
 
     let mut base = parameters();
-    base.legacy_stq = 1;
+    base.format = ModelFormat::HyMt2Stq;
     base.gpu_layers = 0;
     base.threads = 4;
     base.threads_batch = 4;

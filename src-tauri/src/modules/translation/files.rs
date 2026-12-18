@@ -40,7 +40,7 @@ pub(super) fn size(path: &Path) -> AppResult<Option<u64>> {
     }
 }
 
-pub(super) fn selected(root: &Path) -> AppResult<String> {
+pub(super) fn preference(root: &Path) -> AppResult<Option<String>> {
     match fs::read(root.join("selection.json")) {
         Ok(bytes) => {
             let selection: Selection = serde_json::from_slice(&bytes)?;
@@ -49,16 +49,9 @@ pub(super) fn selected(root: &Path) -> AppResult<String> {
                     CustomErrorCode::TranslationResourceInvalid,
                 ));
             }
-            catalog::find_any(&selection.selected)?;
-            if catalog::find(&selection.selected).is_ok() {
-                Ok(selection.selected)
-            } else {
-                Ok(catalog::default_id().into())
-            }
+            Ok(Some(selection.selected))
         }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            Ok(catalog::default_id().into())
-        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(error.into()),
     }
 }
