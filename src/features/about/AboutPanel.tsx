@@ -243,7 +243,7 @@ export default function AboutPanel({
             {c.storageRows.map(({ key, label, bytes, module }) => (
               <div
                 key={key}
-                className="flex min-h-12 items-center justify-between gap-3 px-3.5 py-2.5"
+                className="flex min-h-14 items-center justify-between gap-3 px-3.5 py-2.5 md:min-h-12"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <HardDrive

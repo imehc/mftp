@@ -70,10 +70,10 @@ export default function DataManagementDialogs({
         </AlertDialogHeader>
         {c.target && c.target !== "all" ? (
           <div className="flex items-center justify-between gap-3 text-sm">
-            <span>
+            <span className="shrink-0">
               <Trans>清理范围</Trans>
             </span>
-            <span className="tabular-nums">
+            <span className="min-w-0 text-right tabular-nums">
               {title} ·{" "}
               {c.moduleBytes ? formatBytes(c.moduleBytes[c.target]) : "—"}
             </span>

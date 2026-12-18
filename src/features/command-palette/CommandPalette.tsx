@@ -18,10 +18,12 @@ import {
   SlidersHorizontal,
   Sparkles,
   Sun,
+  X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { Button } from "~/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -43,6 +45,7 @@ import {
   type ModuleId,
   moduleMetadata,
 } from "~/lib/module-metadata";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useHostsStore } from "~/store/hosts";
 import { useSessionsStore } from "~/store/sessions";
 import { useSettingsStore } from "~/store/settings";
@@ -109,6 +112,7 @@ export default function CommandPalette() {
     (state) => state.homeEntryVisibility,
   );
   const setColorTheme = useSettingsStore((state) => state.setColorTheme);
+  const desktop = useDesktopLayout();
   const hosts = useHostsStore((state) => state.hosts);
   const openSession = useSessionsStore((state) => state.openSession);
   const [query, setQuery] = useState("");
@@ -277,18 +281,22 @@ export default function CommandPalette() {
         ),
       run: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
     },
-    {
-      id: "act:sidebar",
-      label: navCollapsed ? (
-        <Trans>展开桌面侧栏</Trans>
-      ) : (
-        <Trans>折叠桌面侧栏</Trans>
-      ),
-      keywords: "sidebar collapse rail 侧栏 折叠 展开",
-      group: t`快捷操作`,
-      icon: <PanelLeft className="size-4" />,
-      run: () => setNavCollapsed(!navCollapsed),
-    },
+    ...(desktop
+      ? [
+          {
+            id: "act:sidebar",
+            label: navCollapsed ? (
+              <Trans>展开桌面侧栏</Trans>
+            ) : (
+              <Trans>折叠桌面侧栏</Trans>
+            ),
+            keywords: "sidebar collapse rail 侧栏 折叠 展开",
+            group: t`快捷操作`,
+            icon: <PanelLeft className="size-4" />,
+            run: () => setNavCollapsed(!navCollapsed),
+          },
+        ]
+      : []),
     {
       id: "act:games",
       label: showGames ? (
@@ -368,7 +376,7 @@ export default function CommandPalette() {
         showCloseButton={false}
         origin="center"
         focusMode
-        className="gap-0 overflow-hidden p-0 md:max-w-lg"
+        className="flex max-h-full flex-col gap-0 overflow-hidden p-0 max-md:self-start md:max-w-lg"
       >
         <DialogTitle className="sr-only">
           <Trans>全局命令面板</Trans>
@@ -376,13 +384,19 @@ export default function CommandPalette() {
         <DialogDescription className="sr-only">
           <Trans>搜索并跳转模块、主机、设置或执行快捷操作</Trans>
         </DialogDescription>
-        <div className="border-border flex items-center gap-2.5 border-b px-3.5 py-2.5">
+        <div className="border-border flex shrink-0 items-center gap-2 border-b px-3 py-1.5 md:gap-2.5 md:px-3.5 md:py-2.5">
           <Search
             aria-hidden
             className="text-muted-foreground size-4 shrink-0"
           />
           <input
             ref={inputRef}
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
             role="combobox"
             aria-expanded={open}
             aria-controls="command-palette-listbox"
@@ -418,9 +432,33 @@ export default function CommandPalette() {
               }
             }}
             placeholder={t`搜索模块、SSH 主机、设置或快捷操作…`}
-            className="placeholder:text-muted-foreground/75 min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
+            className="placeholder:text-muted-foreground/75 min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
-          <kbd className="text-muted-foreground/75 hidden font-mono text-[11px] sm:inline">
+          {query ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label={t`清除搜索`}
+              onClick={() => {
+                setQuery("");
+                setActiveIndex(0);
+                inputRef.current?.focus();
+              }}
+            >
+              <X aria-hidden />
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground shrink-0 md:hidden"
+            onClick={() => setOpen(false)}
+          >
+            <Trans>取消</Trans>
+          </Button>
+          <kbd className="text-muted-foreground/75 hidden font-mono text-[11px] md:inline">
             ESC
           </kbd>
         </div>
@@ -429,7 +467,7 @@ export default function CommandPalette() {
           ref={listRef}
           role="listbox"
           aria-label={t`命令结果`}
-          className="max-h-80 overflow-y-auto p-1.5"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 md:max-h-80"
         >
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-8 text-center text-xs">
@@ -437,16 +475,18 @@ export default function CommandPalette() {
                 <Trans>无匹配结果</Trans>
               </span>
               {query.trim() ? (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => {
                     setQuery("");
                     setActiveIndex(0);
+                    inputRef.current?.focus();
                   }}
-                  className="text-primary cursor-pointer text-xs hover:underline"
                 >
                   <Trans>清除搜索</Trans>
-                </button>
+                </Button>
               ) : null}
             </div>
           ) : (
@@ -458,13 +498,14 @@ export default function CommandPalette() {
                 role="option"
                 aria-selected={index === clampedIndex}
                 onMouseEnter={() => {
+                  if (!desktop) return;
                   keyboardNavigatingRef.current = false;
                   setActiveIndex(index);
                 }}
                 onClick={() => execute(item)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-sm transition-colors motion-reduce:transition-none",
-                  index === clampedIndex
+                  "active:bg-accent-soft flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none md:min-h-0 md:rounded-md md:px-2.5",
+                  desktop && index === clampedIndex
                     ? "bg-accent-soft text-foreground"
                     : "text-foreground/90 hover:bg-accent",
                 )}

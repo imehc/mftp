@@ -74,7 +74,7 @@ export default function ExecutionLogRow({
       <span className="text-muted-foreground col-span-2 row-start-2 flex min-w-0 items-center gap-2 text-xs lg:hidden">
         <span className="min-w-0 flex-1 truncate">{object}</span>
         <time className="shrink-0 tabular-nums">{time}</time>
-        <span className="max-w-16 truncate">{sourceLabel}</span>
+        <span className="max-w-28 shrink-0 truncate">{sourceLabel}</span>
       </span>
     </>
   );

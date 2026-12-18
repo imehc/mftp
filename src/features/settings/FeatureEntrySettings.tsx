@@ -82,19 +82,21 @@ function SortableEntryRow({
       <button
         type="button"
         disabled={disabled}
-        className="text-muted-foreground/60 hover:text-foreground focus-visible:ring-ring -ml-1 flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded transition-colors outline-none focus-visible:ring-2 active:cursor-grabbing disabled:pointer-events-none disabled:opacity-40"
+        className="text-muted-foreground/60 hover:text-foreground focus-visible:ring-ring -ml-2 flex size-10 shrink-0 cursor-grab touch-none items-center justify-center rounded-md transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 active:cursor-grabbing disabled:pointer-events-none disabled:opacity-40 md:-ml-1 md:size-6 md:rounded"
         {...attributes}
         {...listeners}
         aria-label={t`拖动排序`}
         title={t`拖动排序`}
       >
-        <GripVertical aria-hidden className="size-3.5" />
+        <GripVertical aria-hidden className="size-4 md:size-3.5" />
       </button>
       <Icon aria-hidden className="text-muted-foreground size-4 shrink-0" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{entry.title}</div>
         {description ? (
-          <div className="app-description mt-0.5 truncate">{description}</div>
+          <div className="app-description mt-0.5 md:truncate">
+            {description}
+          </div>
         ) : null}
       </div>
       <Switch

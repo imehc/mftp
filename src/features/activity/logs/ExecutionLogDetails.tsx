@@ -34,7 +34,7 @@ export default function ExecutionLogDetails({
           >
             <div
               className={cn(
-                "flex items-center justify-between gap-2 border-b px-3.5 py-2",
+                "flex items-center justify-between gap-2 border-b py-1.5 pr-2 pl-3.5 md:px-3.5 md:py-2",
                 isError
                   ? "border-destructive/20 bg-destructive/8"
                   : "border-border/70 bg-muted/35",

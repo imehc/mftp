@@ -117,7 +117,7 @@ export default function ImportPanel({
                 disabled={c.busy}
                 onChange={(e) => c.setImportPassword(e.target.value)}
                 autoComplete="off"
-                className="w-48 max-w-full"
+                className="w-full max-w-full md:w-48"
               />
             </SettingsControl>
           ) : null}
@@ -138,7 +138,7 @@ export default function ImportPanel({
             >
               <SelectTrigger
                 id="import-mode"
-                className="w-44 max-w-full text-xs"
+                className="w-full max-w-full text-base md:w-44 md:text-xs"
                 aria-label={t`导入模式`}
               >
                 <SelectValue />

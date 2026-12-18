@@ -99,10 +99,11 @@ export default function LanTransferSettingsDialog({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
+        showCloseButton={false}
         aria-describedby={undefined}
         className="flex w-full max-w-full flex-col gap-0 md:max-w-lg"
       >
-        <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
+        <SheetHeader showCloseButton className="border-border/80 border-b">
           <SheetTitle>
             <Trans>局域网传输设置</Trans>
           </SheetTitle>

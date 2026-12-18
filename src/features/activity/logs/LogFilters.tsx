@@ -132,12 +132,25 @@ export default function LogFilters({
         />
         <Input
           type="search"
+          enterKeyHint="search"
           aria-label={t`搜索日志`}
           placeholder={t`搜索日志`}
           value={c.query}
           onChange={(e) => c.setQuery(e.target.value)}
-          className="h-8 pl-8 text-base md:text-xs"
+          className="h-8 pr-9 pl-8 text-base md:pr-2.5 md:text-xs [&::-webkit-search-cancel-button]:hidden"
         />
+        {c.query ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t`清除搜索`}
+            onClick={() => c.setQuery("")}
+            className="absolute top-1/2 right-1 -translate-y-1/2 md:hidden"
+          >
+            <X aria-hidden />
+          </Button>
+        ) : null}
       </div>
       {wide ? (
         <div className="flex shrink-0 items-center gap-1.5">
@@ -165,11 +178,7 @@ export default function LogFilters({
         </div>
       ) : (
         <Button
-          variant={
-            c.source !== "all" || c.result !== "all" || c.range !== "all"
-              ? "soft"
-              : "outline"
-          }
+          variant={hasFilters ? "soft" : "outline"}
           size="icon-sm"
           aria-label={t`筛选日志`}
           onClick={() => setOpen(true)}

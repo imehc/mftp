@@ -20,7 +20,7 @@ export function SettingsEntry({
     <button
       type="button"
       className={cn(
-        "hover:bg-accent/60 focus-visible:ring-ring flex min-h-12 w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:opacity-50",
+        "hover:bg-accent/60 active:bg-accent/75 focus-visible:ring-ring flex min-h-12 w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset disabled:opacity-50",
         className,
       )}
       {...props}
@@ -74,8 +74,8 @@ export function SettingsGroup({
 }) {
   return (
     <section className={cn("@container/settings min-w-0", className)}>
-      <div className="mb-1.5 flex items-end justify-between gap-2 px-1">
-        <div className="min-w-0">
+      <div className="mb-1.5 flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5 px-1">
+        <div className="min-w-0 flex-1">
           <h2 className="text-muted-foreground text-xs font-medium tracking-wide">
             {title}
           </h2>

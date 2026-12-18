@@ -95,7 +95,7 @@ function PreviewContent({
       {kind === "text" ? (
         <div
           className={cn(
-            "min-h-0 flex-1 overflow-auto",
+            "min-h-0 flex-1 overflow-auto overscroll-contain",
             bottomInset && "app-scroll-safe-end",
           )}
           tabIndex={0}
@@ -124,7 +124,10 @@ function PreviewContent({
       {kind === "other" ? (
         <StateView
           kind="empty"
-          className="m-auto"
+          className={cn(
+            "m-auto",
+            bottomInset && "pb-[max(0.75rem,var(--safe-bottom,0px))]",
+          )}
           title={<Trans>该格式不支持预览</Trans>}
         />
       ) : null}

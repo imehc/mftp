@@ -114,7 +114,8 @@ export default function MediaPlayer({
           }}
           playsInline
           aria-label={name}
-          className="bg-muted/40 min-h-0 w-full flex-1 rounded-lg object-contain"
+          onClick={() => void togglePlay()}
+          className="bg-muted/40 min-h-0 w-full flex-1 cursor-pointer rounded-lg object-contain"
         />
       ) : (
         <div className="bg-muted/40 flex min-h-0 flex-1 flex-col items-center justify-center gap-4 rounded-lg p-4">
@@ -150,7 +151,7 @@ export default function MediaPlayer({
           >
             {playing ? <Pause /> : <Play />}
           </Button>
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:gap-2">
             <span className="text-muted-foreground text-xs tabular-nums">
               {timestamp(scrubbing ?? position)} / {timestamp(duration)}
             </span>

@@ -52,9 +52,9 @@ export function ActivityCenter({
     >
       <div
         data-activity-toolbar
-        className="border-border/80 flex shrink-0 flex-wrap items-center gap-2 border-b px-3 md:gap-4 md:px-4"
+        className="border-border/80 flex min-h-10 shrink-0 flex-wrap items-center gap-2 border-b px-3 max-md:min-h-12 md:gap-4 md:px-4"
       >
-        <TabsList variant="line" className="h-10 shrink-0">
+        <TabsList variant="line" className="h-10 shrink-0 self-stretch">
           <TabsTrigger value="tasks" className="gap-1.5 text-xs">
             <Trans>任务</Trans>
             {runningCount > 0 ? (
@@ -78,7 +78,7 @@ export function ActivityCenter({
 
       <TabsContent
         value="tasks"
-        className="group/activity-tasks flex min-h-0 flex-1 flex-col gap-2.5 [&>section]:mx-3 [&>section]:first:mt-3 md:[&>section]:mx-4 md:[&>section]:first:mt-4"
+        className="group/activity-tasks flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto md:overflow-hidden [&>section]:mx-3 [&>section]:shrink-0 [&>section]:first:mt-3 md:[&>section]:mx-4 md:[&>section]:first:mt-4"
       >
         <UpdaterActivity />
         <PoetrySyncActivity />

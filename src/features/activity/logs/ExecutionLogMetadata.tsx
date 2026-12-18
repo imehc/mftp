@@ -71,12 +71,9 @@ export default function ExecutionLogMetadata({
     const captured = numberFormat.format(body.capturedBytes);
     const received = numberFormat.format(body.receivedBytes);
     return (
-      <div
-        key={index}
-        className="col-span-2 flex min-w-0 flex-wrap gap-x-2 gap-y-1"
-      >
-        <dt>{label}</dt>
-        <dd>
+      <div key={index} className="contents">
+        <dt className="text-muted-foreground">{label}</dt>
+        <dd className="min-w-0 wrap-anywhere">
           {t({
             comment:
               "日志元信息中的捕获/读取字节数，数字已本地化，不在正文常驻展示",

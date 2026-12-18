@@ -27,6 +27,7 @@ import {
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError, toIpcError } from "~/lib/errors";
 import { logsOpenDirectory } from "~/lib/ipc";
+import { isIosPlatform } from "~/lib/platform";
 
 import { useActivityViewStore } from "../activity-view-store";
 import type { ExecutionLogs } from "./use-execution-logs";
@@ -80,7 +81,6 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
             <Button
               variant="ghost"
               size="icon-sm"
-              className="hidden md:inline-flex"
               onClick={onLatest}
               aria-label={t({
                 comment: "跳到运行期日志列表顶部并恢复跟随",
@@ -138,13 +138,17 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
                     跟随最新
                   </Trans>
                 </DropdownMenuCheckboxItem>
-                <DropdownMenuItem
-                  disabled={logs.loading}
-                  onSelect={() => void openDirectory()}
-                >
-                  <FolderOpen />
-                  <Trans comment="打开应用专属日志文件夹">打开日志文件夹</Trans>
-                </DropdownMenuItem>
+                {!isIosPlatform() ? (
+                  <DropdownMenuItem
+                    disabled={logs.loading}
+                    onSelect={() => void openDirectory()}
+                  >
+                    <FolderOpen />
+                    <Trans comment="打开应用专属日志文件夹">
+                      打开日志文件夹
+                    </Trans>
+                  </DropdownMenuItem>
+                ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   disabled={logs.loading}

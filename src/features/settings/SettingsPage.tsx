@@ -205,10 +205,12 @@ export default function SettingsPage({
             ) : undefined
           }
           trailing={
-            <div className="flex items-center gap-1">
-              {activeSection === "ai" ? <AiWorkspaceMenu /> : null}
-              {poetryBackButton}
-            </div>
+            activeSection === "ai" || poetryBackButton ? (
+              <div className="flex items-center gap-1">
+                {activeSection === "ai" ? <AiWorkspaceMenu /> : null}
+                {poetryBackButton}
+              </div>
+            ) : undefined
           }
         />
         {activeSection === "translation" ? (
@@ -241,10 +243,12 @@ export default function SettingsPage({
         showHome={false}
         title={sectionTitles[activeSection]}
         trailing={
-          <div className="flex items-center gap-1.5">
-            {activeSection === "ai" ? <AiWorkspaceMenu /> : null}
-            {poetryBackButton}
-          </div>
+          activeSection === "ai" || poetryBackButton ? (
+            <div className="flex items-center gap-1.5">
+              {activeSection === "ai" ? <AiWorkspaceMenu /> : null}
+              {poetryBackButton}
+            </div>
+          ) : undefined
         }
       />
       <SplitWorkbench
@@ -269,7 +273,7 @@ export default function SettingsPage({
                       onClick={() => selectSection(item.id)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "hover:bg-accent hover:text-foreground focus-visible:ring-ring relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
+                        "hover:bg-accent hover:text-foreground focus-visible:ring-ring relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2 pointer-coarse:min-h-11",
                         active
                           ? "bg-accent text-foreground font-medium"
                           : "text-muted-foreground",

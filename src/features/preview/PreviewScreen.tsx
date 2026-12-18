@@ -43,7 +43,7 @@ export default function PreviewScreen({
   return (
     <main
       data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background flex h-full min-h-0 flex-col"
+      className="ui-density-adaptive bg-background flex h-full min-h-0 flex-col overflow-hidden"
     >
       <ToolPageHeader
         showHome={false}
@@ -64,12 +64,14 @@ export default function PreviewScreen({
       />
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-3 pt-3 md:px-4 md:pt-4">
         {error ? (
-          <StateView
-            kind="error"
-            className="border-border/80 flex-1 rounded-lg border"
-            icon={<TriangleAlert className="size-4" />}
-            title={error}
-          />
+          <div className="flex min-h-0 flex-1 pb-[max(0.75rem,var(--safe-bottom,0px))]">
+            <StateView
+              kind="error"
+              className="border-border/80 flex-1 rounded-lg border"
+              icon={<TriangleAlert className="size-4" />}
+              title={error}
+            />
+          </div>
         ) : url ? (
           <PreviewSurface
             url={url}
@@ -78,11 +80,13 @@ export default function PreviewScreen({
             bottomInset={!footer}
           />
         ) : (
-          <StateView
-            kind="loading"
-            className="border-border/80 flex-1 rounded-lg border"
-            title={loadingLabel ?? <Trans>加载中…</Trans>}
-          />
+          <div className="flex min-h-0 flex-1 pb-[max(0.75rem,var(--safe-bottom,0px))]">
+            <StateView
+              kind="loading"
+              className="border-border/80 flex-1 rounded-lg border"
+              title={loadingLabel ?? <Trans>加载中…</Trans>}
+            />
+          </div>
         )}
         {footer ? (
           <div className="shrink-0 pb-[max(0.75rem,var(--safe-bottom,0px))]">

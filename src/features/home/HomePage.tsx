@@ -139,14 +139,14 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
             aria-label={t`工作台快捷概览`}
             className="flex flex-col gap-3"
           >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2">
               <button
                 type="button"
                 onClick={() => openPalette(true)}
-                className="border-border/80 bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground focus-visible:ring-ring flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-xs transition-colors outline-none focus-visible:ring-2"
+                className="border-border/80 bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground active:bg-muted/75 focus-visible:ring-ring flex h-11 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 text-sm transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 sm:h-9 sm:flex-1 sm:rounded-lg sm:px-3 sm:text-xs"
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  <Search aria-hidden className="size-3.5 shrink-0" />
+                  <Search aria-hidden className="size-4 shrink-0 sm:size-3.5" />
                   <span className="truncate">
                     <Trans>搜索模块、SSH 主机、设置或快捷操作…</Trans>
                   </span>
@@ -160,7 +160,7 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
                   variant="soft"
                   size="sm"
                   asChild
-                  className="h-9 shrink-0 justify-between sm:justify-center"
+                  className="h-11 shrink-0 justify-between rounded-xl px-3.5 sm:h-9 sm:justify-center sm:rounded-lg sm:px-2.5"
                 >
                   <Link {...lastEntry.link}>
                     <span>
@@ -172,7 +172,7 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
               ) : null}
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <StatusTile
                 to="/tools/ssh-sftp"
                 icon={<TerminalSquare className="size-4" />}
@@ -265,7 +265,7 @@ function StatusTile({
     <Link
       to={to}
       search={search}
-      className="border-border/80 bg-card/70 hover:border-border hover:bg-accent/55 focus-visible:ring-ring flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors outline-none focus-visible:ring-2"
+      className="border-border/80 bg-card/70 hover:border-border hover:bg-accent/55 active:bg-accent/75 focus-visible:ring-ring flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 sm:gap-3 sm:px-3.5"
     >
       <span className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
         <span className="shrink-0">{icon}</span>
@@ -308,7 +308,7 @@ function EntryGrid({
           <Link
             key={entry.id}
             {...entry.link}
-            className="group border-border/80 bg-card/70 hover:border-border hover:bg-accent/55 focus-visible:ring-ring flex min-h-16 min-w-0 items-center gap-3 rounded-xl border px-3.5 py-3 transition-colors outline-none focus-visible:ring-2"
+            className="group border-border/80 bg-card/70 hover:border-border hover:bg-accent/55 active:bg-accent/75 focus-visible:ring-ring flex min-h-16 min-w-0 items-center gap-3 rounded-xl border px-3.5 py-3 transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2"
           >
             <Icon
               aria-hidden

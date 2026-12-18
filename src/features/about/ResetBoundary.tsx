@@ -118,10 +118,10 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
             >
               <HairlineList>
                 <div className="flex items-center justify-between gap-3 py-2.5">
-                  <span>
+                  <span className="min-w-0">
                     <Trans>应用记录</Trans>
                   </span>
-                  <Badge variant="secondary">
+                  <Badge variant="secondary" className="shrink-0">
                     <Trans comment="重置恢复页面，表示该阶段已经完成清理">
                       已清理
                     </Trans>
@@ -132,8 +132,9 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
                     key={step}
                     className="flex items-center justify-between gap-3 py-2.5"
                   >
-                    <span>{labels[step]}</span>
+                    <span className="min-w-0">{labels[step]}</span>
                     <Badge
+                      className="shrink-0"
                       variant={
                         progress.pending.includes(step)
                           ? "outline"
@@ -153,10 +154,13 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
                   </div>
                 ))}
                 <div className="flex items-center justify-between gap-3 py-2.5">
-                  <span>
+                  <span className="min-w-0">
                     <Trans>本地偏好与启动设置</Trans>
                   </span>
-                  <Badge variant={finished ? "secondary" : "outline"}>
+                  <Badge
+                    className="shrink-0"
+                    variant={finished ? "secondary" : "outline"}
+                  >
                     {finished ? t`已完成` : t`待处理`}
                   </Badge>
                 </div>

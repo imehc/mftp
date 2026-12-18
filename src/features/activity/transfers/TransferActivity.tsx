@@ -123,7 +123,7 @@ function TransferEmpty({ filter }: { filter: TransferFilter }) {
     <StateView
       kind="empty"
       icon={<ArrowDownUp className="size-4" />}
-      className="min-h-32 flex-1 group-has-[>section]/activity-tasks:hidden"
+      className="app-scroll-safe-end min-h-32 flex-1 group-has-[>section]/activity-tasks:hidden"
       title={
         filter === "running" ? (
           <Trans comment="活动页传输中筛选的空状态">暂无任务</Trans>

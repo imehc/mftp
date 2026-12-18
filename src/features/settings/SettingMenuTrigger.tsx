@@ -15,7 +15,7 @@ export default function SettingMenuTrigger({
       variant="outline"
       // 设置值允许换行，表面高度由完整标签决定。
       density="default"
-      className="border-border/80 bg-muted/40 hover:border-border hover:bg-muted/55 h-auto min-h-8 w-44 max-w-full justify-between py-1 pr-2 pl-2.5 text-left text-xs font-normal whitespace-normal"
+      className="border-border/80 bg-muted/40 hover:border-border hover:bg-muted/55 ui-touch:min-h-11 h-auto min-h-8 w-full max-w-full justify-between py-2 pr-2.5 pl-3 text-left text-base font-normal whitespace-normal md:w-44 md:py-1 md:pr-2 md:pl-2.5 md:text-xs"
     >
       <span className="min-w-0 wrap-break-word">{label}</span>
       <ChevronDown aria-hidden className="text-muted-foreground size-3.5" />

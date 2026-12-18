@@ -62,6 +62,9 @@ export default function BackupPage({
                 aria-label={t`返回设置`}
                 aria-disabled={c.busy}
                 tabIndex={c.busy ? -1 : undefined}
+                className={
+                  c.busy ? "pointer-events-none opacity-50" : undefined
+                }
               >
                 <ArrowLeft />
               </BackLink>
@@ -88,7 +91,7 @@ export default function BackupPage({
           </div>
         </div>
 
-        <AppPageContent bottomInset="scroll">
+        <AppPageContent bottomInset="page">
           <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
             {c.error && !c.confirmOverwrite ? (
               <InlineErrorBanner>{describeError(c.error, t)}</InlineErrorBanner>
@@ -104,7 +107,7 @@ export default function BackupPage({
       </Tabs>
 
       <footer className="border-border/80 bg-canvas/55 shrink-0 border-t px-3 py-2.5 pb-[max(0.625rem,var(--safe-bottom,0px))] md:px-4">
-        <div className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3">
+        <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {c.tab === "export" ? (
             <>
               {c.busy && c.statusLabel ? (

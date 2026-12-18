@@ -92,20 +92,8 @@ export function LogDetailShell({
       />
 
       <div
-        data-log-context
-        className="border-border/70 bg-canvas/45 shrink-0 border-b px-3 py-2 md:px-4"
-      >
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            {contextMeta}
-          </div>
-          {contextAction}
-        </div>
-      </div>
-
-      <div
         ref={scroll}
-        className="app-scroll-safe-end min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 outline-none md:px-4"
+        className="app-scroll-safe-end min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain outline-none"
         role="region"
         aria-label={t({
           comment: "单条日志详情的无障碍名称",
@@ -119,7 +107,19 @@ export function LogDetailShell({
           }
         }}
       >
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+        <div
+          data-log-context
+          className="border-border/70 bg-canvas/45 border-b px-3 py-2 md:sticky md:top-0 md:z-10 md:px-4 md:backdrop-blur-xs"
+        >
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              {contextMeta}
+            </div>
+            {contextAction}
+          </div>
+        </div>
+
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 px-3 py-4 md:px-4">
           {children}
         </div>
       </div>
