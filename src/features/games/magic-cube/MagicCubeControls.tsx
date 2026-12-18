@@ -1,8 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { RotateCcw, RotateCw } from "lucide-react";
+import { m } from "motion/react";
+import { useId } from "react";
 
 import { Button } from "~/components/ui/button";
+import { INDICATOR_SPRING } from "~/lib/motion";
 
 import { faceMove } from "./engine";
 import { FACE_LABELS } from "./labels";
@@ -27,6 +30,8 @@ export function MagicCubeControls({
   disabled: boolean;
 }) {
   const { t } = useLingui();
+  const faceIndicatorId = useId();
+  const layerIndicatorId = useId();
   const layers = Array.from({ length: order }, (_, i) => i + 1);
 
   return (
@@ -53,12 +58,20 @@ export function MagicCubeControls({
                 aria-checked={active}
                 onClick={() => onFace(value)}
                 className={cn(
-                  "focus-visible:ring-ring flex min-h-9 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
+                  "focus-visible:ring-ring relative isolate flex min-h-9 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
                   active
-                    ? "border-primary/35 bg-accent-soft text-primary font-medium"
+                    ? "text-primary border-transparent font-medium"
                     : "border-border/80 bg-muted/35 text-muted-foreground hover:text-foreground",
                 )}
               >
+                {active ? (
+                  <m.span
+                    layoutId={faceIndicatorId}
+                    transition={INDICATOR_SPRING}
+                    aria-hidden
+                    className="border-primary/35 bg-accent-soft pointer-events-none absolute inset-0 -z-10 rounded-[inherit] border"
+                  />
+                ) : null}
                 {t(FACE_LABELS[value])}
               </button>
             );
@@ -93,12 +106,20 @@ export function MagicCubeControls({
                 aria-label={label}
                 onClick={() => onDepth(layer)}
                 className={cn(
-                  "focus-visible:ring-ring flex min-h-9 min-w-9 flex-1 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
+                  "focus-visible:ring-ring relative isolate flex min-h-9 min-w-9 flex-1 cursor-pointer items-center justify-center rounded-lg border px-2 text-xs tabular-nums transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
                   active
-                    ? "border-primary/35 bg-accent-soft text-primary font-medium"
+                    ? "text-primary border-transparent font-medium"
                     : "border-border/80 bg-muted/35 text-muted-foreground hover:text-foreground",
                 )}
               >
+                {active ? (
+                  <m.span
+                    layoutId={layerIndicatorId}
+                    transition={INDICATOR_SPRING}
+                    aria-hidden
+                    className="border-primary/35 bg-accent-soft pointer-events-none absolute inset-0 -z-10 rounded-[inherit] border"
+                  />
+                ) : null}
                 {layer}
               </button>
             );

@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { Volume1, Volume2, VolumeX } from "lucide-react";
+import { m } from "motion/react";
 import { useId, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -16,6 +17,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import { INDICATOR_SPRING } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { controlMusic, useMusicSession } from "../session";
@@ -162,12 +164,20 @@ export default function VolumeControl({
                     aria-pressed={active}
                     onClick={() => change(preset)}
                     className={cn(
-                      "focus-visible:ring-ring flex min-h-10 cursor-pointer items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
+                      "focus-visible:ring-ring relative isolate flex min-h-10 cursor-pointer items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
                       active
-                        ? "bg-surface text-foreground font-medium shadow-xs"
+                        ? "text-foreground font-medium"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
+                    {active ? (
+                      <m.span
+                        layoutId={`${titleId}-preset`}
+                        transition={INDICATOR_SPRING}
+                        aria-hidden
+                        className="bg-surface pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-xs"
+                      />
+                    ) : null}
                     {Math.round(preset * 100)}%
                   </button>
                 );

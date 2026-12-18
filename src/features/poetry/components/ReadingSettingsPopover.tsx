@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { Columns2, RotateCcw, Rows2, Type } from "lucide-react";
+import { m } from "motion/react";
 import { useId } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -11,6 +12,7 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { Slider } from "~/components/ui/slider";
+import { INDICATOR_SPRING } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import {
@@ -54,6 +56,8 @@ export default function ReadingSettingsPopover({
   const fontId = useId();
   const lineId = useId();
   const layoutId = useId();
+  const lineIndicatorId = useId();
+  const layoutIndicatorId = useId();
 
   const modified =
     fontSize !== DEFAULT_POETRY_FONT_SIZE ||
@@ -214,12 +218,20 @@ export default function ReadingSettingsPopover({
                       aria-pressed={active}
                       onClick={() => onLineHeightChange(preset.value)}
                       className={cn(
-                        "focus-visible:ring-ring flex min-h-10 cursor-pointer items-center justify-center rounded-md px-2 text-xs transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
+                        "focus-visible:ring-ring relative isolate flex min-h-10 cursor-pointer items-center justify-center rounded-md px-2 text-xs transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
                         active
-                          ? "bg-surface text-foreground font-medium shadow-xs"
+                          ? "text-foreground font-medium"
                           : "text-muted-foreground hover:text-foreground",
                       )}
                     >
+                      {active ? (
+                        <m.span
+                          layoutId={lineIndicatorId}
+                          transition={INDICATOR_SPRING}
+                          aria-hidden
+                          className="bg-surface pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-xs"
+                        />
+                      ) : null}
                       {preset.key === "compact" ? (
                         <Trans comment="诗词阅读行距预设：紧凑 1.6">紧凑</Trans>
                       ) : preset.key === "default" ? (
@@ -266,12 +278,20 @@ export default function ReadingSettingsPopover({
                   aria-pressed={readingLayout === "split"}
                   onClick={() => onReadingLayoutChange("split")}
                   className={cn(
-                    "focus-visible:ring-ring flex min-h-7.5 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                    "focus-visible:ring-ring relative isolate flex min-h-7.5 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
                     readingLayout === "split"
-                      ? "bg-surface text-foreground font-medium shadow-xs"
+                      ? "text-foreground font-medium"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
+                  {readingLayout === "split" ? (
+                    <m.span
+                      layoutId={layoutIndicatorId}
+                      transition={INDICATOR_SPRING}
+                      aria-hidden
+                      className="bg-surface pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-xs"
+                    />
+                  ) : null}
                   <Columns2 className="size-3.5" aria-hidden />
                   <Trans comment="桌面端诗词左原文右注译分栏布局">对照</Trans>
                 </button>
@@ -280,12 +300,20 @@ export default function ReadingSettingsPopover({
                   aria-pressed={readingLayout === "stacked"}
                   onClick={() => onReadingLayoutChange("stacked")}
                   className={cn(
-                    "focus-visible:ring-ring flex min-h-7.5 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                    "focus-visible:ring-ring relative isolate flex min-h-7.5 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
                     readingLayout === "stacked"
-                      ? "bg-surface text-foreground font-medium shadow-xs"
+                      ? "text-foreground font-medium"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
+                  {readingLayout === "stacked" ? (
+                    <m.span
+                      layoutId={layoutIndicatorId}
+                      transition={INDICATOR_SPRING}
+                      aria-hidden
+                      className="bg-surface pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-xs"
+                    />
+                  ) : null}
                   <Rows2 className="size-3.5" aria-hidden />
                   <Trans comment="桌面端诗词上下单栏通读布局">通读</Trans>
                 </button>

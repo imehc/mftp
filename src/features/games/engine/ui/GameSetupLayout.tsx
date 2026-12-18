@@ -1,6 +1,7 @@
 import { Plural, Trans } from "@lingui/react/macro";
 import { cn } from "cn";
 import { History, Play } from "lucide-react";
+import { m } from "motion/react";
 import { type ReactNode, useId, useState } from "react";
 
 import AppPageContent from "~/components/AppPageContent";
@@ -13,7 +14,7 @@ import {
   SheetTitle,
 } from "~/components/ui/sheet";
 import { SurfacePanel } from "~/components/workbench";
-import { prefersReducedMotion } from "~/lib/motion";
+import { INDICATOR_SPRING, prefersReducedMotion } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { computeGameStats } from "../../hub/game-stats";
@@ -47,6 +48,7 @@ export function GameSelect({
   options,
 }: GameSelectProps) {
   const labelId = useId();
+  const indicatorId = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <span
@@ -75,12 +77,20 @@ export function GameSelect({
                 if (!active) onChange(option.value);
               }}
               className={cn(
-                "focus-visible:ring-ring flex min-h-10 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-xs transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
+                "focus-visible:ring-ring relative isolate flex min-h-10 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-xs transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
                 active
-                  ? "bg-background text-foreground ring-border/70 font-medium shadow-2xs ring-1"
+                  ? "text-foreground font-medium"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
+              {active ? (
+                <m.span
+                  layoutId={indicatorId}
+                  transition={INDICATOR_SPRING}
+                  aria-hidden
+                  className="bg-background ring-border/70 pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-2xs ring-1"
+                />
+              ) : null}
               {option.icon}
               <span className="truncate">{option.label}</span>
             </button>
@@ -99,6 +109,7 @@ export function GameModeSelect({
   options,
 }: GameSelectProps) {
   const labelId = useId();
+  const indicatorId = useId();
   return (
     <div className="flex min-w-0 flex-col">
       <span id={labelId} className="sr-only">
@@ -124,12 +135,20 @@ export function GameModeSelect({
                 if (!active) onChange(option.value);
               }}
               className={cn(
-                "focus-visible:ring-ring flex min-h-10 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-xs whitespace-nowrap transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
+                "focus-visible:ring-ring relative isolate flex min-h-10 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-xs whitespace-nowrap transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
                 active
-                  ? "bg-background text-foreground ring-border/70 font-medium shadow-2xs ring-1"
+                  ? "text-foreground font-medium"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
+              {active ? (
+                <m.span
+                  layoutId={indicatorId}
+                  transition={INDICATOR_SPRING}
+                  aria-hidden
+                  className="bg-background ring-border/70 pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-2xs ring-1"
+                />
+              ) : null}
               {option.icon ? (
                 <span className="max-[360px]:hidden">{option.icon}</span>
               ) : null}
@@ -215,7 +234,7 @@ export function GameSetupLayout({
       <Button
         variant="soft"
         fullWidth
-        className="h-9"
+        className="md:h-9"
         disabled={starting}
         onClick={() => void handleStart()}
       >
@@ -331,10 +350,10 @@ export function GameSetupLayout({
     );
   }
 
-  /* 移动端中间配置页：紧凑排布、零多余空白 */
+  /* 移动端中间配置页：垂直居中、紧凑排布，内容较长时仍可自然滚动不裁切 */
   return (
     <AppPageContent bottomInset="scroll">
-      <div className="mx-auto flex w-full max-w-md min-w-0 flex-col gap-3.5">
+      <div className="mx-auto my-auto flex w-full max-w-md min-w-0 flex-col gap-3.5 py-2">
         <SurfacePanel variant="inset" className="flex flex-col gap-3 p-3.5">
           {controls}
         </SurfacePanel>

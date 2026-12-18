@@ -1,6 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { Headphones, LoaderCircle, RefreshCw, Square } from "lucide-react";
+import { m } from "motion/react";
+import { useId } from "react";
 
 import type { SpeechVoice } from "~/bindings";
 import { Button } from "~/components/ui/button";
@@ -21,6 +23,7 @@ import {
 } from "~/components/ui/tooltip";
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
+import { INDICATOR_SPRING } from "~/lib/motion";
 
 const SPEECH_RATE_PRESETS = [0.7, 0.9, 1.0, 1.2] as const;
 
@@ -61,6 +64,7 @@ export function SpeechSettingsBody({
   onRefresh: () => void;
 }) {
   const { t } = useLingui();
+  const rateIndicatorId = useId();
   const refreshLabel = t({
     message: "刷新音色",
     comment: "重新查询设备已安装的语音音色",
@@ -192,12 +196,20 @@ export function SpeechSettingsBody({
                 aria-pressed={active}
                 onClick={() => onSelectRate(preset)}
                 className={cn(
-                  "focus-visible:ring-ring flex min-h-10 cursor-pointer items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
+                  "focus-visible:ring-ring relative isolate flex min-h-10 cursor-pointer items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
                   active
-                    ? "bg-surface text-foreground font-medium shadow-xs"
+                    ? "text-foreground font-medium"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
+                {active ? (
+                  <m.span
+                    layoutId={rateIndicatorId}
+                    transition={INDICATOR_SPRING}
+                    aria-hidden
+                    className="bg-surface pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-xs"
+                  />
+                ) : null}
                 {preset.toFixed(1)}×
               </button>
             );

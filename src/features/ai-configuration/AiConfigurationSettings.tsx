@@ -9,6 +9,7 @@ import {
   Trash2,
   Zap,
 } from "lucide-react";
+import { m } from "motion/react";
 
 import AppPageContent from "~/components/AppPageContent";
 import { Button } from "~/components/ui/button";
@@ -18,6 +19,7 @@ import { InlineErrorBanner, StateView } from "~/components/workbench";
 import SettingsControl from "~/features/settings/SettingsControl";
 import { SettingsGroup } from "~/features/settings/SettingsEntry";
 import { describeError } from "~/lib/errors";
+import { INDICATOR_SPRING } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import AiDeleteDialog from "./AiDeleteDialog";
@@ -197,9 +199,11 @@ export default function AiConfigurationSettings() {
                       )}
                     >
                       {selected ? (
-                        <span
+                        <m.span
+                          layoutId="ai-provider-active-bar"
+                          transition={INDICATOR_SPRING}
                           aria-hidden
-                          className="bg-primary absolute top-2 bottom-2 left-0 w-0.5 rounded-r-full"
+                          className="bg-primary pointer-events-none absolute top-2 bottom-2 left-0 w-0.5 rounded-r-full"
                         />
                       ) : null}
                       <button

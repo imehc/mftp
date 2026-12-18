@@ -8,6 +8,7 @@ import {
   ListMusic,
   Plus,
 } from "lucide-react";
+import { m } from "motion/react";
 import { useState } from "react";
 
 import type { MusicPlaylist } from "~/bindings";
@@ -20,6 +21,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import { INDICATOR_SPRING } from "~/lib/motion";
 
 import { useMusicActions } from "../tracks/use-music-actions";
 
@@ -86,9 +88,11 @@ export default function MusicNavigation({
         onClick={() => choose(id)}
       >
         {isActive && !mobile ? (
-          <span
+          <m.span
+            layoutId="music-nav-active-bar"
+            transition={INDICATOR_SPRING}
             aria-hidden
-            className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"
+            className="bg-primary pointer-events-none absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"
           />
         ) : null}
         <span className="flex min-w-0 items-center gap-2">

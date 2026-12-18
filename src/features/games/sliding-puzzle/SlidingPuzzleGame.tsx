@@ -3,6 +3,7 @@ import "./sliding-puzzle.css";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { History, Redo2, RotateCcw, Shuffle, Undo2 } from "lucide-react";
+import { m } from "motion/react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import {
@@ -19,6 +20,7 @@ import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
+import { INDICATOR_SPRING } from "~/lib/motion";
 import { useSettingsStore } from "~/store/settings";
 
 import { useGameAudio } from "../engine/audio/use-game-audio";
@@ -212,12 +214,20 @@ function SlidingPuzzleGameContent() {
                     if (!active) request({ kind: "new", size: value });
                   }}
                   className={cn(
-                    "focus-visible:ring-ring cursor-pointer rounded-sm px-2 py-0.5 text-[11px] tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                    "focus-visible:ring-ring relative isolate cursor-pointer rounded-sm px-2 py-0.5 text-[11px] tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
                     active
-                      ? "bg-background text-foreground font-medium shadow-2xs"
+                      ? "text-foreground font-medium"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
+                  {active ? (
+                    <m.span
+                      layoutId="sliding-puzzle-size-pill"
+                      transition={INDICATOR_SPRING}
+                      aria-hidden
+                      className="bg-background pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-2xs"
+                    />
+                  ) : null}
                   {value}×{value}
                 </button>
               );

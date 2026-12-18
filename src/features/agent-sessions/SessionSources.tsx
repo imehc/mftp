@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { MessagesSquare } from "lucide-react";
+import { m } from "motion/react";
 
 import type {
   AgentSessionsSnapshot,
@@ -13,6 +14,7 @@ import {
   TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { formatBytes } from "~/lib/format";
+import { INDICATOR_SPRING } from "~/lib/motion";
 
 import { AgentIcon, availableSessionAgents } from "./agents";
 
@@ -53,9 +55,11 @@ export function SessionSources({
           )}
         >
           {selected === "all" ? (
-            <span
+            <m.span
+              layoutId="session-source-active-bar"
+              transition={INDICATOR_SPRING}
               aria-hidden
-              className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
+              className="bg-primary pointer-events-none absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
             />
           ) : null}
           <MessagesSquare
@@ -111,6 +115,14 @@ export function SessionSources({
               onClick={() => onSelect(agent.id)}
               aria-pressed={active}
             >
+              {active ? (
+                <m.span
+                  layoutId="session-source-active-bar"
+                  transition={INDICATOR_SPRING}
+                  aria-hidden
+                  className="bg-primary pointer-events-none absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
+                />
+              ) : null}
               <AgentIcon agent={agent.id} />
               <span
                 data-slot="agent-source-name"
