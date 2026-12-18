@@ -16,12 +16,14 @@ vi.mock("next-themes", () => ({
   useTheme: () => ({ resolvedTheme: "light", setTheme: vi.fn() }),
 }));
 
+const ensureLoadedMock = vi.fn().mockResolvedValue(undefined);
+
 vi.mock("~/store/hosts", () => ({
   useHostsStore: Object.assign(
     (selector: (state: { hosts: never[] }) => unknown) =>
       selector({ hosts: [] }),
     {
-      getState: () => ({ ensureLoaded: vi.fn().mockResolvedValue(undefined) }),
+      getState: () => ({ ensureLoaded: ensureLoadedMock }),
     },
   ),
 }));
@@ -58,6 +60,7 @@ describe("全局命令面板搜索与键盘导航", () => {
     });
     useCommandPaletteStore.setState({ open: true });
     navigateMock.mockReset();
+    ensureLoadedMock.mockClear();
   });
 
   afterEach(async () => {
@@ -171,5 +174,10 @@ describe("全局命令面板搜索与键盘导航", () => {
       (node) => node.textContent ?? "",
     );
     expect(gameOptions.some((text) => text.includes("五子棋"))).toBe(false);
+  });
+
+  it("打开命令面板时不主动触发主机凭据加载，避免弹出系统钥匙串授权", async () => {
+    await renderPalette();
+    expect(ensureLoadedMock).not.toHaveBeenCalled();
   });
 });

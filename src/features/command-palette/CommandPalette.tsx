@@ -141,11 +141,8 @@ export default function CommandPalette() {
 
   useEffect(() => {
     if (!open) return;
-    // 打开面板时按需预加载主机列表，不阻塞面板弹出；失败状态由 store 承载。
-    void useHostsStore
-      .getState()
-      .ensureLoaded()
-      .catch(() => {});
+    // 不在打开全局搜索时主动读取主机列表，避免触发系统钥匙串/密钥库授权弹窗；
+    // 仅在用户进入 SSH/SFTP 模块后，直接复用内存中已加载的主机条目。
     requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
 
