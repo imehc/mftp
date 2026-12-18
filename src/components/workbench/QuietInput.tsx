@@ -19,7 +19,7 @@ export function CaptureLine({
     <div
       data-slot="capture-line"
       className={cn(
-        "border-border/85 bg-muted/35 hover:border-border focus-within:border-primary/60 focus-within:bg-background focus-within:ring-ring/25 flex min-h-9 items-center gap-2 rounded-lg border px-2.5 transition-colors focus-within:ring-2",
+        "border-border/85 bg-muted/35 hover:border-border focus-within:border-primary/60 focus-within:bg-background focus-within:ring-ring/25 ui-touch:min-h-11 ui-touch:px-3 flex min-h-9 items-center gap-2 rounded-lg border px-2.5 transition-colors focus-within:ring-2",
         className,
       )}
     >

@@ -253,11 +253,15 @@ function DialogAnimatedSurface({
           "app-viewport pointer-events-none fixed inset-0 z-50 grid place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]",
           placement === "responsive-sheet" &&
             "max-md:items-end max-md:px-0 max-md:pb-0",
-          placement === "responsive-page" &&
-            "max-md:pt-(--safe-top,0px) max-md:pr-(--safe-right,0px) max-md:pb-(--safe-bottom,0px) max-md:pl-(--safe-left,0px)",
+          placement === "responsive-page" && "max-md:p-0",
         )}
       >
-        <DialogPrimitive.Content data-slot="dialog-content" asChild {...props}>
+        <DialogPrimitive.Content
+          data-slot="dialog-content"
+          data-placement={placement}
+          asChild
+          {...props}
+        >
           <m.div
             initial={initialState}
             animate={{
@@ -277,12 +281,12 @@ function DialogAnimatedSurface({
               ...style,
             }}
             className={cn(
-              "bg-popover text-popover-foreground border-border/90 relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-2xl border p-5 text-sm shadow-2xl will-change-[transform,opacity] outline-none md:max-w-sm",
+              "group/dialog-content bg-popover text-popover-foreground border-border/90 relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-2xl border p-5 text-sm shadow-2xl will-change-[transform,opacity] outline-none md:max-w-sm",
               isPresent ? "pointer-events-auto" : "pointer-events-none",
               placement === "responsive-sheet" &&
-                "max-md:rounded-b-none max-md:pb-[calc(1rem+var(--safe-bottom,0px))]",
+                "max-md:rounded-b-none max-md:pb-[calc(1.25rem+var(--safe-bottom,0px))]",
               placement === "responsive-page" &&
-                "max-md:h-full max-md:rounded-none max-md:border-0",
+                "max-md:h-full max-md:rounded-none max-md:border-0 max-md:pt-[calc(1rem+var(--safe-top,0px))] max-md:pr-[calc(1.25rem+var(--safe-right,0px))] max-md:pb-[calc(1.25rem+var(--safe-bottom,0px))] max-md:pl-[calc(1.25rem+var(--safe-left,0px))]",
               adaptiveDensity && "ui-density-adaptive",
               className,
             )}
@@ -373,7 +377,7 @@ function DialogFooter({
       className={cn(
         "border-border/80 flex flex-row gap-2 border-t md:justify-end max-md:[&>button]:min-w-0 max-md:[&>button]:flex-1",
         surface === "muted"
-          ? "bg-canvas/75 -mx-5 -mb-5 rounded-b-2xl px-5 py-3.5"
+          ? "bg-canvas/75 -mx-5 -mb-5 rounded-b-2xl px-5 py-3.5 max-md:group-data-[placement=responsive-page]/dialog-content:-mb-[calc(1.25rem+var(--safe-bottom,0px))] max-md:group-data-[placement=responsive-page]/dialog-content:rounded-b-none max-md:group-data-[placement=responsive-page]/dialog-content:pb-[calc(0.875rem+var(--safe-bottom,0px))] max-md:group-data-[placement=responsive-sheet]/dialog-content:-mb-[calc(1.25rem+var(--safe-bottom,0px))] max-md:group-data-[placement=responsive-sheet]/dialog-content:rounded-b-none max-md:group-data-[placement=responsive-sheet]/dialog-content:pb-[calc(0.875rem+var(--safe-bottom,0px))]"
           : "pt-4",
         className,
       )}

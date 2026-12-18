@@ -121,7 +121,7 @@ function ToggleGroupItem({
           size: context.size || size,
         }),
         resolvedVariant === "segmented" &&
-          "relative isolate h-10 bg-transparent shadow-none hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:shadow-none",
+          "ui-touch:data-[state=on]:not-data-[has-indicator=true]:bg-background ui-touch:data-[state=on]:not-data-[has-indicator=true]:shadow-sm relative isolate h-10 bg-transparent shadow-none hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:shadow-none",
         className,
       )}
       {...props}
@@ -131,7 +131,7 @@ function ToggleGroupItem({
           layoutId={context.indicatorId}
           transition={INDICATOR_SPRING}
           aria-hidden
-          className="bg-background pointer-events-none absolute inset-x-0 top-1/2 -z-10 h-8 -translate-y-1/2 rounded-[inherit] shadow-sm"
+          className="bg-background ui-touch:inset-0 ui-touch:top-0 ui-touch:h-auto ui-touch:translate-y-0 pointer-events-none absolute inset-x-0 top-1/2 -z-10 h-8 -translate-y-1/2 rounded-[inherit] shadow-sm"
         />
       ) : null}
       {children}

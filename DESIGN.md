@@ -30,7 +30,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 
 ## 页面骨架与滚动安全区
 
-- **标题栏**：统一复用 `ToolPageHeader`（桌面 `min-h-11`，窄屏/粗指针最低 48px，全页唯一 `<h1>`），保持单行 `[返回] · [标题与副说明] · [最多 1 主动作 + 次要动作]`；搜索筛选放内容区，自动保存等常规后台成功态默认静默。小游戏标题栏、状态与辅助弹窗统一复用 `src/features/games/engine/ui/` 原语。
+- **标题栏**：统一复用 `ToolPageHeader`（桌面 `min-h-11`，窄屏/粗指针最低 52px，全页唯一 `<h1>`），保持单行 `[返回] · [标题与副说明] · [最多 1 主动作 + 次要动作]`；搜索筛选放内容区，自动保存等常规后台成功态默认静默。小游戏标题栏、状态与辅助弹窗统一复用 `src/features/games/engine/ui/` 原语。
 - **内容容器与滚动**：优先使用 `AppPageLayout`（限宽 `app-page-width` 72rem，画布显式 `width="full"`），间距由 `contentDensity` 控制，不要用 `contentClassName` 覆盖 `gap-*`；显式声明 `scroll="page"` 或 `scroll="content"`，每屏只设一个主要滚动容器，不在可滚动页内嵌固定高度滚动盒（虚拟列表除外）；`bottomInset="scroll"` 的内部滚动容器须带 `app-scroll-safe-end`。
 - **触底加载与画布手势**：分页续载复用 `ScrollLoadTrigger`；沉浸式画布合理区分手势归属，不让 `touch-action: none` 吞掉页面滚动。
 
@@ -43,7 +43,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 ## 控件、表单、弹窗与状态
 
 - **直操作与表单**：速记用 `CaptureLine`，行内轻编辑用 `Input/Textarea variant="quiet"`，开关用 `Switch`，2–5 项固定模式用 `FixedToggleGroup`，多维筛选用 `Select`。完整表单用 `FieldGroup`/`Field`/`FieldLabel`/`FieldDescription`/`FieldError`，错误只用 `FieldError`（`role="alert"`）并配对 `id` + `aria-describedby`；凭据输入非受控、不回显、卸载擦除。
-- **弹窗与抽屉**：短确认用 `AlertDialog`，复杂编辑用 `DialogLayoutContent`，队列/详情/预览优先 `Sheet`（移动端转底部抽屉）。`DialogContent`、`AlertDialogContent`、`DialogLayoutContent`、`SheetContent`、`PopoverContent`、`SelectContent`、`DropdownMenuContent`、`ContextMenuContent` 与 `AppPageLayout` 默认启用 `adaptiveDensity = true`；`SheetContent` 的四向安全区留白固定追加在 `className` 之后；桌面弹窗宽度必须带 `md:` 前缀（如 `md:max-w-lg`）。
+- **弹窗与抽屉**：短确认用 `AlertDialog`，复杂编辑用 `DialogLayoutContent`，队列/详情/预览优先 `Sheet`（桌面默认侧滑，移动端默认转为带顶置抓手与下拉关闭的底部抽屉，且按贴边方向精确分配安全区——底部抽屉不叠加 `--safe-top`）。`SheetHeader` 与 `DialogLayoutHeader` 优先启用 `showCloseButton`（并配合 `actions` 插槽）同排居中对齐，禁止靠 `pr-7` 硬留白与绝对定位关闭键拼凑。`DialogContent`、`AlertDialogContent`、`DialogLayoutContent`、`SheetContent`、`PopoverContent`、`SelectContent`、`DropdownMenuContent`、`ContextMenuContent` 与 `AppPageLayout` 默认启用 `adaptiveDensity = true`；`SheetContent` 的安全区留白固定追加在 `className` 之后；桌面弹窗宽度必须带 `md:` 前缀（如 `md:max-w-lg`）。
 - **危险确认与取消**：删除、清空、覆盖、停止任务等破坏性确认按钮强制 `variant="destructive"`，取消按钮统一 `variant="outline"`。
 - **六态完整与错误分层**：整区加载（`role="status"`）、空态与失败（`role="alert"`）统一用 `StateView`；局部失败与告警统一用 `InlineErrorBanner`（支持 `tone="error" | "warning"` 与重试动作），与 `FieldError` 及 `toast` 各司其职。空态区分“暂无数据”（提供主创建 CTA）与“筛选无结果”（提供“清除筛选”）。
 - **行操作双端对等**：移动端 ≤3 项用下拉菜单，4–6 项用底部弹层（`ActionListSheetContent` + `density="row"`）。
@@ -51,7 +51,8 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 ## 响应式、触控与动效
 
 - 布局切换以 `md`（48rem）与 `useDesktopLayout` 为准，平台能力通过 `src/lib/platform.ts` 判断。不要：用窗口宽度推断操作系统。
-- 窄屏与粗指针下触控热区不低于 `max(44px, 2.75rem)`，由 `Button` 默认 `density="auto"` 与 `ui-density-adaptive` 自动承接；仅 `tests/checks/ui-guardrails.test.mjs` 显式放行的非标准容器允许 `density="default"`。不要：内联 `minHeight`/`minWidth` 或往默认自带作用域的弹窗/弹层重复叠加 `ui-density-adaptive`。
+- 窄屏与粗指针下使用**实体触控高度刻度**（常规按钮/输入框/下拉/分段/Tabs/菜单项实体 `44px`，紧凑工具栏按钮与小下拉实体 `40px`，行内微操作实体 `36px` 并以无布局占位伪元素补足 `44px` 触控缓冲；桌面精细指针完全保持原紧凑高度不受影响），由 `Button` 默认 `density="auto"` 与 `ui-density-adaptive` 自动承接；仅 `tests/checks/ui-guardrails.test.mjs` 显式放行的非标准容器允许 `density="default"`。不要：内联 `minHeight`/`minWidth`、往默认自带作用域的弹窗/弹层重复叠加 `ui-density-adaptive`，或把 44px 控件塞进写死 `h-10`/`h-11` 的移动端容器。
+- 软键盘（`data-ime-visible="true"`）可见时同步隐藏底部导航与 `MiniPlayer`；编辑态弹窗与终端挂载禁止无条件 `autoFocus` 强弹软键盘；关键移动端状态确认可复用 `src/lib/haptics.ts`（桌面端恒为空操作并尊重 `prefers-reduced-motion`）。
 - 悬停显现操作同步提供 `group-focus-within` 与 `pointer-coarse` 兜底；纯触控设备（`(hover: none)`）由 `Tooltip` 自动静默；桌面窄浮窗（如 360px 划词窗）须重置 `--ui-icon-size*` 避免误命中移动端放大规则。
 - 动效服务于状态与空间变化（150–250ms），统一遵循 `src/App.css` 曲线 Token 与 `src/lib/motion.ts` / `src/components/motion/` 原语：正面弹窗默认经触发源追踪（`src/lib/trigger-origin.ts`）克制自然地从点击按钮方向展开/收回，高频键盘入口（如 `⌘K` 命令面板）保持居中极速；移动端底部弹层走抽屉滑轨；悬停微位移限定 `@media (hover: hover) and (pointer: fine)`；所有旋转、脉冲和过渡动画必须处理 `prefers-reduced-motion`（`motion-safe:` / `motion-reduce:`、`MotionProvider`、`prefersReducedMotion()`）。折叠箭头统一“收起朝右、展开朝下”并配对 `aria-expanded`；虚拟列表响应 `useVirtualizerFontSize`。
 

@@ -220,7 +220,12 @@ test("弹窗与页面外壳默认启用自适应密度", () => {
   const safeAreaPos = sheet.indexOf("pt-(--safe-top,0px)");
   assert.ok(
     classNamePos >= 0 && safeAreaPos > classNamePos,
-    "SheetContent 的四向安全区留白必须追加在 className 之后",
+    "SheetContent 的安全区留白必须追加在 className 之后",
+  );
+  assert.match(
+    sheet,
+    /effectiveSide\s*!==\s*"bottom"\s*&&\s*"pt-\(--safe-top,0px\)"/,
+    "SheetContent 底部抽屉不得叠加顶部安全区留白",
   );
 });
 

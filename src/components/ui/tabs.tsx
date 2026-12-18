@@ -125,10 +125,9 @@ function TabsTrigger({
         onBlur?.(event);
       }}
       className={cn(
-        "text-foreground focus-visible:ring-ring/50 relative isolate inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+        "text-foreground focus-visible:ring-ring/50 relative isolate inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2.5 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] [-webkit-tap-highlight-color:transparent] focus-visible:ring-[3px] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
         "data-[pointer-focus=true]:focus-visible:ring-0",
         variant === "default" &&
-          density === "default" &&
           !hasIndicator &&
           "data-[state=active]:bg-background data-[state=active]:shadow-sm",
         variant === "line" &&
@@ -148,13 +147,6 @@ function TabsTrigger({
             transition={INDICATOR_SPRING}
             aria-hidden
             className="bg-primary pointer-events-none absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full"
-          />
-        ) : density === "adaptive" ? (
-          <m.span
-            layoutId={tabsValue.indicatorId}
-            transition={INDICATOR_SPRING}
-            aria-hidden
-            className="bg-background pointer-events-none absolute inset-x-0 top-1/2 -z-10 h-[calc(var(--tab-surface-height,2rem)-0.375rem)] -translate-y-1/2 rounded-[inherit] shadow-sm"
           />
         ) : (
           <m.span

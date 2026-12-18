@@ -186,6 +186,7 @@ export default function MiniPlayer() {
         <m.section
           key="mini-player"
           ref={containerRef}
+          data-slot="mini-player"
           aria-label={t({
             message: "迷你播放器",
             comment: "全局底部音乐控制栏",
@@ -230,14 +231,14 @@ export default function MiniPlayer() {
                     message: `重试播放：${title}`,
                     comment: "迷你播放器出错时直接重试播放",
                   })}
-                  className="group/link focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md text-left outline-none focus-visible:ring-2"
+                  className="group/link focus-visible:ring-ring flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2.5 self-stretch rounded-md text-left outline-none focus-visible:ring-2 md:min-h-0"
                 >
                   {trackMeta}
                 </button>
               ) : (
                 <Link
                   to="/music/player"
-                  className="group/link focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2"
+                  className="group/link focus-visible:ring-ring flex min-h-11 min-w-0 flex-1 items-center gap-2.5 self-stretch rounded-md outline-none focus-visible:ring-2 md:min-h-0"
                 >
                   {trackMeta}
                 </Link>

@@ -37,7 +37,7 @@ export function ToolPageHeader({
       data-slot="tool-page-header"
       data-tauri-drag-region
       className={cn(
-        "border-border flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b px-3 max-md:min-h-[max(48px,3rem)] sm:gap-x-3 md:px-4 pointer-coarse:min-h-[max(48px,3rem)]",
+        "border-border flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b px-3 max-md:min-h-[max(52px,3.25rem)] sm:gap-x-3 md:px-4 pointer-coarse:min-h-[max(52px,3.25rem)]",
         TOUCH_TARGET_CHILDREN_CLASS,
       )}
     >

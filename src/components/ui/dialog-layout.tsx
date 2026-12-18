@@ -107,11 +107,22 @@ function ActionListSheetContent({
       {...props}
       placement="responsive-sheet"
       showCloseButton={false}
-      className="grid-rows-[auto_minmax(0,1fr)] max-md:gap-0 max-md:px-0 max-md:pt-3 max-md:pb-(--safe-bottom,0px)"
+      className="grid-rows-[auto_minmax(0,1fr)] max-md:gap-0 max-md:px-0 max-md:pt-0 max-md:pb-(--safe-bottom,0px)"
     >
-      <DialogLayoutHeader showCloseButton className="max-md:px-4 max-md:pb-2">
-        {header}
-      </DialogLayoutHeader>
+      <div className="shrink-0">
+        <div
+          aria-hidden="true"
+          className="flex items-center justify-center pt-2.5 pb-1 md:hidden"
+        >
+          <span className="bg-muted-foreground/25 h-1 w-9 rounded-full" />
+        </div>
+        <DialogLayoutHeader
+          showCloseButton
+          className="max-md:px-4 max-md:pb-2.5"
+        >
+          {header}
+        </DialogLayoutHeader>
+      </div>
       <DialogLayoutBody className="flex flex-col md:gap-1">
         {children}
       </DialogLayoutBody>

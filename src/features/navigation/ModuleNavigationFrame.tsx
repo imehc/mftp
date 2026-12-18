@@ -11,6 +11,7 @@ import {
 import { useMiniPlayerSurface } from "~/features/music/player/visibility";
 import { prefersReducedMotion } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useDockOffsetStore } from "~/store/dock-offset";
 import { useSettingsStore } from "~/store/settings";
 
 import BottomNavigationMobile from "./BottomNavigation.mobile";
@@ -54,7 +55,13 @@ export default function ModuleNavigationFrame({
     (state) => state.hiddenHomeCategories,
   );
   const visibility = useSettingsStore((state) => state.homeEntryVisibility);
+  const miniPlayerHeight = useDockOffsetStore(
+    (state) => state.miniPlayerHeight,
+  );
   const items = navigationItems(showGames, hiddenCategories, visibility);
+  const showBottomNavigation = !wide && primary;
+  const hasBottomChrome =
+    showBottomNavigation || (!wide && miniPlayerHeight > 0);
 
   // 普通主内容路由切换时做极轻 120ms 纯透明度过渡，不重挂子树也不与移动端返回快照冲突。
   useEffect(() => {
@@ -87,8 +94,10 @@ export default function ModuleNavigationFrame({
 
   return (
     <div
-      data-bottom-inset="scroll"
-      data-bottom-navigation={!wide && primary ? "visible" : undefined}
+      data-slot="module-navigation-frame"
+      data-bottom-inset={hasBottomChrome ? "scroll" : undefined}
+      data-bottom-navigation={showBottomNavigation ? "visible" : undefined}
+      data-bottom-chrome={hasBottomChrome ? "visible" : undefined}
       className="flex h-full min-h-0"
     >
       {wide ? <NavigationRailDesktop active={active} /> : null}
@@ -97,7 +106,7 @@ export default function ModuleNavigationFrame({
           {children}
         </div>
         <ActiveMiniPlayer />
-        {!wide && primary ? (
+        {showBottomNavigation ? (
           <BottomNavigationMobile items={items} active={active} />
         ) : null}
       </div>
