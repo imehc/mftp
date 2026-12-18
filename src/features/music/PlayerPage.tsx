@@ -6,6 +6,7 @@ import {
   Check,
   Compass,
   Download,
+  FileText,
   ListPlus,
   Music2,
   X,
@@ -292,14 +293,14 @@ export default function PlayerPage() {
               })}
               className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-6 md:px-8 lg:px-12"
             >
-              <div className="mx-auto my-auto flex w-full max-w-md flex-col gap-6">
+              <div className="mx-auto my-auto flex w-full max-w-md flex-col gap-4 md:gap-6">
                 {/* 封面：点击切换沉浸式歌词 */}
                 <div className="flex items-center justify-center">
                   <button
                     type="button"
                     onClick={() => setShowLyrics(true)}
                     aria-label={t`查看歌词`}
-                    className="focus-visible:ring-ring motion-safe:animate-in motion-safe:fade-in-0 relative aspect-square w-[min(100%,42dvh,22rem)] cursor-pointer overflow-hidden rounded-2xl outline-none focus-visible:ring-2 motion-safe:duration-200"
+                    className="focus-visible:ring-ring motion-safe:animate-in motion-safe:fade-in-0 relative aspect-square w-[min(100%,38dvh,22rem)] cursor-pointer overflow-hidden rounded-2xl outline-none focus-visible:ring-2 motion-safe:duration-200 md:w-[min(100%,42dvh,22rem)]"
                   >
                     <MusicArtwork
                       url={track.artworkUrl}
@@ -360,6 +361,15 @@ export default function PlayerPage() {
                   ) : (
                     <>
                       <VolumeControl presentation="popover" />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowLyrics(true)}
+                      >
+                        <FileText data-icon="inline-start" aria-hidden />
+                        <Trans>歌词</Trans>
+                      </Button>
                       <Button
                         type="button"
                         variant="ghost"

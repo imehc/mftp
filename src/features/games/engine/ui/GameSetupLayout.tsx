@@ -75,7 +75,7 @@ export function GameSelect({
                 if (!active) onChange(option.value);
               }}
               className={cn(
-                "focus-visible:ring-ring flex min-h-8 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                "focus-visible:ring-ring flex min-h-10 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-2 text-xs transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
                 active
                   ? "bg-background text-foreground ring-border/70 font-medium shadow-2xs ring-1"
                   : "text-muted-foreground hover:text-foreground",
@@ -124,7 +124,7 @@ export function GameModeSelect({
                 if (!active) onChange(option.value);
               }}
               className={cn(
-                "focus-visible:ring-ring flex min-h-8 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-xs whitespace-nowrap transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                "focus-visible:ring-ring flex min-h-10 min-w-0 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-xs whitespace-nowrap transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
                 active
                   ? "bg-background text-foreground ring-border/70 font-medium shadow-2xs ring-1"
                   : "text-muted-foreground hover:text-foreground",
@@ -227,8 +227,12 @@ export function GameSetupLayout({
 
   const historySheet = (
     <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
-      <SheetContent side="right" className="w-full gap-0 p-0 md:max-w-md">
-        <SheetHeader className="border-border/80 border-b pr-12">
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        className="w-full gap-0 p-0 md:max-w-md"
+      >
+        <SheetHeader showCloseButton className="border-border/80 border-b">
           <SheetTitle>
             {meta ? (
               <>

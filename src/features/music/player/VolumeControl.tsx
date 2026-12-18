@@ -162,7 +162,7 @@ export default function VolumeControl({
                     aria-pressed={active}
                     onClick={() => change(preset)}
                     className={cn(
-                      "focus-visible:ring-ring flex min-h-7 cursor-pointer items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                      "focus-visible:ring-ring flex min-h-10 cursor-pointer items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
                       active
                         ? "bg-surface text-foreground font-medium shadow-xs"
                         : "text-muted-foreground hover:text-foreground",

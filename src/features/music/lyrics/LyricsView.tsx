@@ -384,7 +384,7 @@ export default function LyricsView({
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
-            <div className="text-muted-foreground flex items-center justify-between gap-2 text-[11px]">
+            <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px]">
               <span className="font-mono tabular-nums">
                 {timestamp(current)} / {timestamp(duration)}
               </span>
@@ -410,7 +410,7 @@ export default function LyricsView({
                     disabled={offsetSaving || (record?.offsetMs ?? 0) === 0}
                     onClick={() => void adjustOffset(0)}
                     title={t`点击重置时间偏移`}
-                    className="hover:text-foreground min-w-10 cursor-pointer text-center font-mono text-[11px] tabular-nums disabled:cursor-default disabled:opacity-70"
+                    className="hover:text-foreground min-h-9 min-w-10 cursor-pointer rounded px-1.5 text-center font-mono text-xs tabular-nums disabled:cursor-default disabled:opacity-70 md:min-h-0 md:px-0 md:text-[11px]"
                   >
                     {(record?.offsetMs ?? 0) > 0
                       ? `+${offsetSeconds}s`

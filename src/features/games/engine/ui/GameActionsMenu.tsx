@@ -68,7 +68,7 @@ export function GameActionsMenu({
         </PopoverTrigger>
         <PopoverContent
           align="end"
-          className="flex max-h-(--radix-popover-content-available-height) w-fit max-w-[calc(100vw-2rem)] min-w-56 flex-col gap-0 overflow-y-auto px-0 pt-1 pb-(--safe-bottom,0px) motion-safe:data-closed:animate-none max-md:max-h-[calc(var(--radix-popover-content-available-height)-var(--safe-bottom,0px))] md:gap-1 md:p-2 max-md:[&>[data-slot=field]]:px-4"
+          className="flex max-h-(--radix-popover-content-available-height) w-fit max-w-[calc(100vw-2rem)] min-w-56 flex-col gap-0 overflow-y-auto px-0 pt-1 pb-[max(0.5rem,var(--safe-bottom,0px))] motion-safe:data-closed:animate-none max-md:max-h-[calc(var(--radix-popover-content-available-height)-var(--safe-bottom,0px))] md:gap-1 md:p-2 max-md:[&>[data-slot=field]]:px-4"
           onCloseAutoFocus={(event) => {
             const action = pendingAction;
             setPendingAction(null);

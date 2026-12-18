@@ -123,7 +123,7 @@ export function ReplayControls({
         </span>
       </div>
 
-      <div className="mx-auto grid w-full max-w-4xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+      <div className="mx-auto grid w-full max-w-4xl grid-cols-2 items-center gap-x-2 gap-y-1.5 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:gap-2">
         <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs tabular-nums">
           <span className="bg-muted/55 rounded-md px-2 py-0.5 text-[11px] font-medium whitespace-nowrap">
             {continuous ? (
@@ -150,7 +150,7 @@ export function ReplayControls({
         </div>
 
         <div
-          className="flex items-center justify-center gap-0.5 md:gap-1"
+          className="col-span-2 row-start-2 flex items-center justify-center gap-1 md:col-span-1 md:row-start-auto"
           data-replay-transport
         >
           {controls.map(({ icon: Icon, label, disabled, action }, index) => (
@@ -168,7 +168,7 @@ export function ReplayControls({
           ))}
         </div>
 
-        <div className="flex justify-end">
+        <div className="col-start-2 row-start-1 flex justify-end md:col-start-auto md:row-start-auto">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

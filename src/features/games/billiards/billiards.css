@@ -88,10 +88,10 @@
 }
 .billiards-actions {
   container-type: inline-size;
-  height: calc(3.5rem + var(--safe-bottom, 0px));
-  flex: 0 0 calc(3.5rem + var(--safe-bottom, 0px));
-  padding-bottom: var(--safe-bottom, 0px);
-  min-height: 44px;
+  min-height: calc(3.5rem + var(--safe-bottom, 0px));
+  flex: 0 0 auto;
+  padding-top: 0.375rem;
+  padding-bottom: max(0.375rem, var(--safe-bottom, 0px));
   border-top: 1px solid var(--border);
 }
 .billiards-actions > .billiards-controls {
@@ -129,11 +129,9 @@
 
 .billiards-game[data-landscape="true"] {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr) 7rem;
-  /* 第一行留给存档/保存失败提示；无提示时高度为 0。 */
+  grid-template-columns: 8.5rem minmax(0, 1fr) 7.5rem;
+  /* 第一行留给存档/保存失败提示；无提示时高度为 0。左右安全区已由 .app-shell 承担。 */
   grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr);
-  padding-left: var(--safe-left, 0px);
-  padding-right: var(--safe-right, 0px);
   padding-bottom: var(--safe-bottom, 0px);
 }
 .billiards-game[data-landscape="true"] .billiards-session-notice {

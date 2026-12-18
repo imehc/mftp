@@ -189,7 +189,7 @@ export default function PoetrySpeech({
       {/* 单行一体化朗读胶囊：不加 overflow-hidden，以免裁切移动触控伪元素热区。 */}
       <div
         className={cn(
-          "inline-flex h-7 items-center gap-0.5 rounded-lg border px-0.5 transition-colors duration-150 motion-reduce:transition-none",
+          "inline-flex min-h-7 items-center gap-0.5 rounded-lg border px-0.5 transition-colors duration-150 motion-reduce:transition-none md:h-7",
           playing || phase === "preparing"
             ? "border-primary/25 bg-accent-soft/75"
             : active

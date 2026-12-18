@@ -20,7 +20,7 @@ export default function DailyPoemLink({
       onClick={() => onSelect(poem.uid)}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "border-border/70 relative flex h-9 shrink-0 cursor-pointer items-center gap-2 border-b px-3 text-left text-xs transition-colors",
+        "border-border/70 relative flex h-11 shrink-0 cursor-pointer items-center gap-2 border-b px-3 text-left text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:h-9",
         active ? "bg-accent/70" : "bg-primary/4 hover:bg-accent/55",
       )}
     >

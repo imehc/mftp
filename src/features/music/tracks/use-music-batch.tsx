@@ -358,7 +358,10 @@ export function useMusicBatch({
       className="border-border/80 bg-accent-soft/35 flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 md:px-4"
     >
       <div className="flex items-center gap-3">
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium select-none">
+        <label
+          data-slot="touch-label"
+          className="flex cursor-pointer items-center gap-2 text-xs font-medium select-none"
+        >
           <Checkbox
             checked={
               selection.allSelected

@@ -336,7 +336,11 @@ export default function PoetryTranslationSection({
         open={editing !== null}
         onOpenChange={(open) => !open && !savingEdit && setEditing(null)}
       >
-        <DialogLayoutContent className="md:max-w-lg" showCloseButton={false}>
+        <DialogLayoutContent
+          placement="responsive-page"
+          className="md:max-w-lg"
+          showCloseButton={false}
+        >
           <DialogLayoutHeader showCloseButton>
             <DialogTitle>{t`编辑译文`}</DialogTitle>
           </DialogLayoutHeader>

@@ -229,7 +229,7 @@ function FilterChip({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        "focus-visible:ring-ring inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+        "focus-visible:ring-ring inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1 text-xs transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-8 md:px-2.5",
         active
           ? "border-primary/35 bg-accent-soft text-primary font-medium"
           : muted

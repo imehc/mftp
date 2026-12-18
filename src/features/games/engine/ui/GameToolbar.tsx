@@ -68,9 +68,16 @@ export function GameToolbarAction({
                 ? (event) => invoke(() => props.onClick?.(event))
                 : undefined
             }
-            className={cn("game-toolbar-action", className)}
+            className={cn(
+              "game-toolbar-action",
+              !secondary && "max-md:w-10 max-md:px-0",
+              className,
+            )}
           >
-            <Icon data-icon="inline-start" />
+            <Icon
+              data-icon="inline-start"
+              className={!secondary ? "max-md:m-0" : undefined}
+            />
             <span className="game-toolbar-action-label">{label}</span>
           </Button>
         </span>

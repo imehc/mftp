@@ -62,7 +62,7 @@ function SleepTimerBody({
               type="button"
               disabled={busy}
               onClick={() => onSelect({ type: "minutes", minutes })}
-              className="focus-visible:ring-ring text-muted-foreground hover:bg-surface hover:text-foreground flex min-h-7.5 cursor-pointer items-center justify-center rounded-md px-1 font-mono text-xs tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none"
+              className="focus-visible:ring-ring text-muted-foreground hover:bg-surface hover:text-foreground flex min-h-10 cursor-pointer items-center justify-center rounded-md px-1 font-mono text-xs tabular-nums transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7.5"
             >
               {t({
                 message: `${minutes} 分钟`,
@@ -79,7 +79,7 @@ function SleepTimerBody({
         aria-pressed={activeAfterTrack}
         onClick={() => onSelect({ type: "afterTrack" })}
         className={cn(
-          "border-border/80 focus-visible:ring-ring flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+          "border-border/80 focus-visible:ring-ring flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-9 md:text-xs",
           activeAfterTrack
             ? "border-primary/30 bg-accent-soft/75 text-primary font-medium"
             : "bg-muted/35 text-foreground hover:bg-accent/55",

@@ -138,7 +138,7 @@ function PlaybackTimeline() {
         <button
           type="button"
           onClick={() => setShowRemaining((value) => !value)}
-          className="hover:text-foreground cursor-pointer transition-colors"
+          className="hover:text-foreground -mr-1.5 min-h-8 cursor-pointer rounded px-1.5 transition-colors md:mr-0 md:min-h-0 md:px-0"
           aria-label={t({ message: "切换剩余时长显示" })}
         >
           {showRemaining && progress.duration > 0
@@ -206,7 +206,7 @@ export default function PlayerControls({
               variant={compact ? "soft" : "default"}
               size={compact ? "icon-sm" : "icon-lg"}
               className={cn(
-                !compact && "size-11 rounded-full shadow-xs",
+                !compact && "size-12 rounded-full shadow-xs md:size-11",
                 compact && "rounded-full",
               )}
               disabled={disabled}

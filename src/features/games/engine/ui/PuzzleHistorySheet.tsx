@@ -48,12 +48,13 @@ export function PuzzleHistorySheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side={desktop ? "right" : "bottom"}
+        showCloseButton={false}
         className={cn(
           "gap-0 p-0",
           desktop ? "w-full md:max-w-md" : "max-h-[85dvh] rounded-t-2xl",
         )}
       >
-        <SheetHeader className="border-border/80 border-b pr-12">
+        <SheetHeader showCloseButton className="border-border/80 border-b">
           <SheetTitle>{title}</SheetTitle>
           <SheetDescription>{description}</SheetDescription>
         </SheetHeader>

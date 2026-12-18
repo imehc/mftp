@@ -131,7 +131,7 @@ export default function MusicNavigation({
         </div>
 
         <div className="border-border/60 flex flex-col gap-0.5 border-t pt-2.5">
-          <span className="text-muted-foreground/85 px-2.5 pb-1 text-[11px] font-medium">
+          <span className="text-muted-foreground/85 px-4 pb-1 text-[11px] font-medium md:px-2.5">
             <Trans>我的音乐</Trans>
           </span>
           {renderNavRow({
@@ -159,7 +159,7 @@ export default function MusicNavigation({
         </div>
 
         <div className="border-border/60 flex flex-col gap-0.5 border-t pt-2.5">
-          <div className="flex items-center justify-between gap-2 px-2.5 pb-1">
+          <div className="flex items-center justify-between gap-2 px-4 pb-1 md:px-2.5">
             <span className="text-muted-foreground/85 text-[11px] font-medium">
               <Trans>我的歌单</Trans>
             </span>

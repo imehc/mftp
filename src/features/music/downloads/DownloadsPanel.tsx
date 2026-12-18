@@ -249,7 +249,10 @@ export default function DownloadsPanel({
                 onValueChange={(value) => setTab(value as DownloadTab)}
                 className="gap-0"
               >
-                <TabsList variant="line" className="h-10 w-full md:w-auto">
+                <TabsList
+                  variant="line"
+                  className="w-full max-w-full [scrollbar-width:none] justify-start overflow-x-auto md:h-10 md:w-auto md:justify-center"
+                >
                   <TabsTrigger value="all" className="gap-1.5 px-2.5 text-xs">
                     <Trans>全部</Trans>
                     <span className="text-muted-foreground font-mono text-[11px] tabular-nums">

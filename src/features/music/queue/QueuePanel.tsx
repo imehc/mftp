@@ -93,7 +93,7 @@ export default function QueuePanel({
         </div>
       ) : null}
 
-      <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-1.5 border-b px-3.5">
+      <div className="border-border/80 flex min-h-11 shrink-0 items-center justify-between gap-1.5 border-b px-3.5 py-1 md:py-0">
         <div className="flex min-w-0 items-baseline gap-2">
           <Title className="truncate text-xs font-semibold">
             <Trans>播放队列</Trans>

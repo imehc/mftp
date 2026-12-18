@@ -42,11 +42,12 @@ export default function QueueSheet({
       <SheetContent
         side={side}
         showCloseButton={false}
+        showGrabber={false}
         aria-describedby={undefined}
         className={
           desktop
             ? "bg-background h-full w-96 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden py-0"
-            : "bg-background max-h-[min(80dvh,40rem)] min-h-[min(12rem,80dvh)] gap-0 overflow-hidden rounded-t-xl py-0"
+            : "bg-background max-h-[min(80dvh,40rem)] min-h-[min(12rem,80dvh)] gap-0 overflow-hidden rounded-t-2xl py-0"
         }
       >
         <QueuePanel inSheet sheetSide={side} />

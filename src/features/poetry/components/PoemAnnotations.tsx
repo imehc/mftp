@@ -148,9 +148,10 @@ export function AuthorBioSheet({
     <Sheet open={bio !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
-        className="max-md:inset-x-0 max-md:top-auto max-md:right-auto max-md:bottom-0 max-md:h-auto max-md:max-h-[75dvh] max-md:w-full max-md:max-w-none max-md:border-t max-md:border-l-0 md:w-90 md:max-w-[85vw]"
+        showCloseButton={false}
+        className="max-md:max-h-[75dvh] md:w-90 md:max-w-[85vw]"
       >
-        <SheetHeader>
+        <SheetHeader showCloseButton className="border-border/80 border-b">
           <SheetTitle className="font-poetry text-lg tracking-wide">
             {bio?.name}
           </SheetTitle>

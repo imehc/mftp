@@ -512,6 +512,7 @@ export default function PoemDetail({
         </TabsContent>
 
         <div
+          hidden={narrow && activeView === "original"}
           className={cn(
             splitMode
               ? "border-border/75 bg-canvas/35 flex min-h-0 flex-col overflow-hidden border-l"

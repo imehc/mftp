@@ -98,7 +98,7 @@ export default function ReadingSettingsPopover({
         sideOffset={6}
         collisionPadding={12}
         aria-labelledby={titleId}
-        className="app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-76 max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto rounded-xl p-0 font-sans"
+        className="max-h-(--radix-popover-content-available-height) w-76 max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto rounded-xl p-0 font-sans"
       >
         <div className="divide-border/75 divide-y">
           {/* 顶栏：标题 + 条件显现的一键重置 */}
@@ -159,7 +159,7 @@ export default function ReadingSettingsPopover({
                   aria-label={t`缩小`}
                   title={t`缩小`}
                   onClick={() => stepFontSize(-1)}
-                  className="border-border/80 bg-muted/35 w-8 shrink-0 font-mono text-xs"
+                  className="border-border/80 bg-muted/35 shrink-0 font-mono text-xs md:w-8"
                 >
                   A-
                 </Button>
@@ -181,7 +181,7 @@ export default function ReadingSettingsPopover({
                   aria-label={t`放大`}
                   title={t`放大`}
                   onClick={() => stepFontSize(1)}
-                  className="border-border/80 bg-muted/35 w-8 shrink-0 font-mono text-xs"
+                  className="border-border/80 bg-muted/35 shrink-0 font-mono text-xs md:w-8"
                 >
                   A+
                 </Button>
@@ -214,7 +214,7 @@ export default function ReadingSettingsPopover({
                       aria-pressed={active}
                       onClick={() => onLineHeightChange(preset.value)}
                       className={cn(
-                        "focus-visible:ring-ring flex min-h-7 cursor-pointer items-center justify-center rounded-md px-2 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                        "focus-visible:ring-ring flex min-h-10 cursor-pointer items-center justify-center rounded-md px-2 text-xs transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
                         active
                           ? "bg-surface text-foreground font-medium shadow-xs"
                           : "text-muted-foreground hover:text-foreground",

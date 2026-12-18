@@ -138,7 +138,7 @@ export function GameHistoryList<P = unknown>({
               </button>
 
               {/* 固定宽度尾部动作列：有回放为快捷回放按钮，无回放为等宽箭头提示，全列表严格右对齐 */}
-              <div className="flex w-8 shrink-0 items-center justify-center">
+              <div className="flex w-10 shrink-0 items-center justify-center md:w-8">
                 {canReplay ? (
                   <Button
                     variant="ghost"
@@ -179,12 +179,13 @@ export function GameHistoryList<P = unknown>({
       >
         <SheetContent
           side={desktop ? "right" : "bottom"}
+          showCloseButton={false}
           className={cn(
             "gap-0 p-0",
             desktop ? "w-full md:max-w-md" : "max-h-[85dvh] rounded-t-2xl",
           )}
         >
-          <SheetHeader className="border-border/80 border-b pr-12">
+          <SheetHeader showCloseButton className="border-border/80 border-b">
             <SheetTitle className="flex items-center gap-2">
               {SelectedIcon ? (
                 <span className="bg-muted text-muted-foreground flex size-6 shrink-0 items-center justify-center rounded-md">

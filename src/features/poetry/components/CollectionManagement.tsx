@@ -458,7 +458,7 @@ export function CollectionDownloadButton({
       title={t`下载所选`}
       onClick={onDownload}
     >
-      <Download data-icon="inline-start" aria-hidden />
+      <Download data-icon={desktop ? "inline-start" : undefined} aria-hidden />
       {desktop ? (
         <>
           <Trans>下载所选</Trans>
@@ -468,7 +468,7 @@ export function CollectionDownloadButton({
         </>
       ) : count > 0 ? (
         <Badge
-          className="pointer-events-none absolute -end-0.5 -top-0.5 min-w-5 px-1 tabular-nums"
+          className="pointer-events-none absolute -end-1 -top-1 min-w-5 px-1 tabular-nums"
           aria-hidden
         >
           {count}

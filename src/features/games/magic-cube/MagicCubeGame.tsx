@@ -417,7 +417,7 @@ function MagicCubeGameContent() {
         data-interacting={interacting}
       >
         <div className="magic-cube-stage">
-          <div className="absolute top-3 left-[max(0.75rem,var(--safe-left,0px))] z-10">
+          <div className="absolute top-3 left-3 z-10">
             <Button
               className="magic-cube-scroll-toggle"
               size="sm"

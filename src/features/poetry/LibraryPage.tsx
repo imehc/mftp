@@ -18,7 +18,6 @@ import { Button } from "~/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { StateView } from "~/components/workbench";
 import { BackLink } from "~/features/navigation/BackLink";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { AuthorSummary, PoemSummary } from "~/types";
 
@@ -227,7 +226,7 @@ export default function LibraryPage({
           type="button"
           onClick={() => clearCollectionFilter()}
           className={cn(
-            "shrink-0 cursor-pointer rounded-md px-2 py-0.5 text-xs transition-colors",
+            "min-h-9 shrink-0 cursor-pointer rounded-md px-3 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
             activeCollectionIds.length === 0
               ? "bg-primary/12 text-primary font-medium"
               : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
@@ -244,7 +243,7 @@ export default function LibraryPage({
               onClick={() => toggleCollection(collection.id)}
               title={collection.name}
               className={cn(
-                "max-w-32 shrink-0 cursor-pointer truncate rounded-md px-2 py-0.5 text-xs transition-colors",
+                "min-h-9 max-w-36 shrink-0 cursor-pointer truncate rounded-md px-3 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:max-w-32 md:px-2 md:py-0.5",
                 active
                   ? "bg-primary/12 text-primary font-medium"
                   : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
@@ -280,7 +279,7 @@ export default function LibraryPage({
           <button
             type="button"
             onClick={() => clearCollectionFilter()}
-            className="text-muted-foreground hover:text-foreground cursor-pointer text-[11px] transition-colors"
+            className="text-muted-foreground hover:text-foreground min-h-9 cursor-pointer rounded px-2 text-xs transition-colors md:min-h-0 md:px-0 md:text-[11px]"
           >
             <Trans>清除筛选</Trans>
           </button>
@@ -466,6 +465,20 @@ export default function LibraryPage({
       <ToolPageHeader
         showHome={false}
         title={<Trans>古诗词</Trans>}
+        leading={
+          narrow && search.poem ? (
+            <Button variant="ghost" size="icon-sm" asChild>
+              <BackLink
+                to="/library"
+                search={{ q: search.q, view: search.view }}
+                aria-label={t`返回列表`}
+                title={t`返回列表`}
+              >
+                <ArrowLeft />
+              </BackLink>
+            </Button>
+          ) : undefined
+        }
         trailing={
           <>
             <Button
@@ -486,22 +499,6 @@ export default function LibraryPage({
         <div className="min-h-0 flex-1 overflow-hidden">
           {search.poem ? (
             <div className="flex h-full min-h-0 flex-col">
-              <div className="border-border/80 flex shrink-0 items-center border-b px-2 py-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={TOUCH_TARGET_CLASS}
-                  asChild
-                >
-                  <BackLink
-                    to="/library"
-                    search={{ q: search.q, view: search.view }}
-                  >
-                    <ArrowLeft data-icon="inline-start" />
-                    <Trans>返回列表</Trans>
-                  </BackLink>
-                </Button>
-              </div>
               <div className="min-h-0 flex-1">{detailPane}</div>
             </div>
           ) : (
