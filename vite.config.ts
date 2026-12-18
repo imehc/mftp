@@ -200,7 +200,10 @@ export default defineConfig(({ command, isPreview }) => {
                   if (id.includes("/react-resizable-panels/")) {
                     return "vendor-panels";
                   }
-                  if (id.includes("/react/") || id.includes("/react-dom/")) {
+                  // React 初始化依赖 scheduler，匹配完整包名以排除 @floating-ui/react-dom 等同名子路径。
+                  if (
+                    /\/node_modules\/(react|react-dom|scheduler)\//.test(id)
+                  ) {
                     return "vendor-react";
                   }
                   if (

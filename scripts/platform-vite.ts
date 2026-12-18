@@ -105,6 +105,15 @@ export function platformBuildPlugin(target: string | null): Plugin {
     },
     generateBundle(_options, bundle) {
       if (!target) return;
+      // 通用依赖会在模块顶层调用 React，反向导入会导致 WebView 启动时读取未初始化的导出。
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== "chunk" || chunk.name !== "vendor-react") continue;
+        for (const file of chunk.imports) {
+          const dependency = bundle[file];
+          if (dependency?.type === "chunk" && dependency.name === "vendor")
+            this.error("vendor-react must not import the shared vendor chunk");
+        }
+      }
       const modules = [
         ...new Set(
           Object.values(bundle).flatMap((item) =>
