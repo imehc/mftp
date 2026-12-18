@@ -1,0 +1,52 @@
+# Dev-only Xcode project for the iOS device Stage 2B benchmark harness.
+# Copy this directory to a temporary folder and run xcodegen generate there.
+# Pass DEVELOPMENT_TEAM, HEADER_SEARCH_PATHS (native/translation) and
+# MFTP_IOS_LIB_DIR (Cargo's aarch64-apple-ios Release out/lib) to xcodebuild.
+# Copy the verified STQ model to the test app's Documents directory and launch
+# with MFTP_BENCH_MODEL set to its filename. Set MFTP_BENCH_REPEAT_SHORT=1
+# for the alternating 4/6 and 6/6 short-input runs. Uninstall after testing.
+name: mftp-stq-bench
+options:
+  bundleIdPrefix: com.imehc.mftp
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+targets:
+  mftp-stq-bench:
+    type: application
+    platform: iOS
+    sources:
+      - path: main.c
+      - path: app.m
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: STQ Bench
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Benchmark
+                UISceneDelegateClassName: BenchSceneDelegate
+        UIRequiredDeviceCapabilities: [arm64]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.imehc.mftp.stqbench
+        TARGETED_DEVICE_FAMILY: 1
+        CODE_SIGN_STYLE: Automatic
+        ARCHS: arm64
+        ONLY_ACTIVE_ARCH: YES
+        ENABLE_BITCODE: NO
+        HEADER_SEARCH_PATHS: $(SRCROOT)/../../src-tauri/native/translation
+        LIBRARY_SEARCH_PATHS: $(MFTP_IOS_LIB_DIR)
+        # Static libs come from the cargo iOS build dir; keep build.rs link order.
+        OTHER_LDFLAGS:
+          - -lmftp-translation
+          - -lllama
+          - -lggml
+          - -lggml-cpu
+          - -lggml-base
+          - -lc++
