@@ -114,9 +114,13 @@ impl Profile {
 
     pub fn parameters(self, legacy_stq: bool) -> mftp_translation_engine::Parameters {
         let parallel = std::thread::available_parallelism().map_or(2, |count| count.get());
-        let (max_threads, max_threads_batch) = if cfg!(target_os = "android") {
-            // Hybrid Android SoCs (e.g. 1+5+2 / 1+4+3) regress when prefill spills onto
-            // all cores including efficiency cores; 4 decode / 6 batch is the measured sweet spot.
+        // More prefill workers help on Android and dotprod-capable iPhones.
+        // Keep decode at four to avoid latency spikes on short inputs.
+        #[cfg(target_os = "ios")]
+        let fast_batch = mftp_translation_engine::arm_dotprod_active();
+        #[cfg(not(target_os = "ios"))]
+        let fast_batch = cfg!(target_os = "android");
+        let (max_threads, max_threads_batch) = if fast_batch {
             (4, 6)
         } else if cfg!(mobile) {
             (4, 4)

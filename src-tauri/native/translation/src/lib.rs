@@ -69,7 +69,7 @@ unsafe extern "C" {
         perf: *mut PerfMetrics,
     ) -> i32;
     fn mftp_translation_release();
-    #[cfg(test)]
+    #[cfg(any(test, target_os = "ios"))]
     fn mftp_translation_arm_dotprod_active() -> i32;
     #[cfg(test)]
     fn mftp_translation_set_arm_dotprod_override(mode: i32);
@@ -81,8 +81,9 @@ pub fn release() {
     unsafe { mftp_translation_release() }
 }
 
-#[cfg(test)]
-pub(crate) fn arm_dotprod_active() -> bool {
+/// Whether the runtime dispatcher selected the accelerated ARM kernels.
+#[cfg(any(test, target_os = "ios"))]
+pub fn arm_dotprod_active() -> bool {
     unsafe { mftp_translation_arm_dotprod_active() != 0 }
 }
 

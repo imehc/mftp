@@ -84,13 +84,15 @@
          metadata_ptr.reset(gguf_init_from_file_ptr(file, params));
 --- a/ggml/src/ggml-cpu/arch/arm/quants.c
 +++ b/ggml/src/ggml-cpu/arch/arm/quants.c
-@@ -15,6 +15,43 @@
+@@ -15,6 +15,49 @@
  #include <stdlib.h> // for qsort
  #include <stdio.h>  // for GGML_ASSERT
 
 +#if defined(MFTP_ARM_DOTPROD_DISPATCH) && defined(__aarch64__) && defined(__ARM_NEON) && !defined(__ARM_FEATURE_DOTPROD)
 +#if defined(__ANDROID__) || defined(__linux__)
 +#include <sys/auxv.h>
++#elif defined(__APPLE__)
++#include <sys/sysctl.h>
 +#endif
 +#ifndef HWCAP_ASIMDDP
 +#define HWCAP_ASIMDDP (1UL << 20)
@@ -116,6 +118,10 @@
 +    if (val < 0) {
 +#if defined(__ANDROID__) || defined(__linux__)
 +        val = (getauxval(AT_HWCAP) & HWCAP_ASIMDDP) ? 1 : 0;
++#elif defined(__APPLE__)
++        int supported = 0;
++        size_t size = sizeof(supported);
++        val = (sysctlbyname("hw.optional.arm.FEAT_DotProd", &supported, &size, NULL, 0) == 0 && supported != 0) ? 1 : 0;
 +#else
 +        val = 0;
 +#endif
@@ -128,7 +134,7 @@
  #define GROUP_MAX_EPS 1e-15f
  #define GROUP_MAX_EPS_IQ3_XXS 1e-8f
  #define GROUP_MAX_EPS_IQ2_S 1e-8f
-@@ -1148,6 +1185,12 @@ void ggml_vec_dot_q4_1_q8_1(int n, float * GGML_RESTRICT s, size_t bs, const voi
+@@ -1148,6 +1191,12 @@ void ggml_vec_dot_q4_1_q8_1(int n, float * GGML_RESTRICT s, size_t bs, const voi
  }
 
  void ggml_vec_dot_q8_0_q8_0(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
@@ -141,7 +147,7 @@
      const int qk = QK8_0;
      const int nb = n / qk;
 
-@@ -1683,6 +1726,12 @@ void ggml_vec_dot_tq2_0_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const vo
+@@ -1683,6 +1732,12 @@ void ggml_vec_dot_tq2_0_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const vo
  }
 
  void ggml_vec_dot_stq1_0_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
@@ -154,7 +160,7 @@
      assert(nrc == 1);
      UNUSED(nrc);
      UNUSED(bx);
-@@ -2439,6 +2488,12 @@ void ggml_vec_dot_q3_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
+@@ -2439,6 +2494,12 @@ void ggml_vec_dot_q3_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
  #endif
 
  void ggml_vec_dot_q4_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {
@@ -167,7 +173,7 @@
      assert(n % QK_K == 0);
  #ifdef __ARM_FEATURE_MATMUL_INT8
      assert((nrc == 2) || (nrc == 1));
-@@ -3069,6 +3124,12 @@ void ggml_vec_dot_q5_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
+@@ -3069,6 +3130,12 @@ void ggml_vec_dot_q5_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const voi
  }
 
  void ggml_vec_dot_q6_K_q8_K(int n, float * GGML_RESTRICT s, size_t bs, const void * GGML_RESTRICT vx, size_t bx, const void * GGML_RESTRICT vy, size_t by, int nrc) {

@@ -1,7 +1,7 @@
 // Hardware dotprod (ARMv8.2-A+dotprod) vec_dot kernels for targets whose base
-// ISA must stay armv8-a (e.g. Android arm64-v8a). Compiled as an isolated
+// ISA must stay armv8-a (Android arm64-v8a and iOS devices). Compiled as an isolated
 // translation unit with -march=armv8.2-a+dotprod and only called after a
-// runtime HWCAP_ASIMDDP check in arm/quants.c.
+// runtime CPU feature check in arm/quants.c.
 
 #if !defined(__aarch64__) || !defined(__ARM_NEON) || !defined(__ARM_FEATURE_DOTPROD)
 #error "arm_dotprod_kernels.c must be compiled with aarch64 + dotprod enabled"

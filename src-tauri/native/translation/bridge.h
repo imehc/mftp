@@ -43,8 +43,9 @@ int mftp_translate_profiled(const char *, const char *, const mftp_translation_p
                             mftp_translation_perf *);
 // Frees the model and context kept between requests; waits for a running request.
 void mftp_translation_release(void);
-// Test-only hooks for runtime ARM dotprod dispatch verification and A/B benchmarks.
+// Reports whether runtime ARM dotprod dispatch is active.
 int mftp_translation_arm_dotprod_active(void);
+// Test-only override for isolated A/B benchmarks.
 void mftp_translation_set_arm_dotprod_override(int mode);
 #ifdef __cplusplus
 }

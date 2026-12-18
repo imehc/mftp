@@ -53,9 +53,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let target = std::env::var("TARGET")?;
     let enable_metal = target == "aarch64-apple-darwin";
-    // Android arm64-v8a keeps the portable armv8-a baseline while dispatching
-    // hot quantization dot products to hardware dotprod when supported at runtime.
-    let enable_arm_dotprod_dispatch = target == "aarch64-linux-android";
+    // Android arm64-v8a and iOS device builds keep the portable armv8-a baseline
+    // while dispatching hot quantization dot products to hardware dotprod at runtime.
+    let enable_arm_dotprod_dispatch =
+        target == "aarch64-linux-android" || target == "aarch64-apple-ios";
     println!("cargo:rerun-if-env-changed=CMAKE");
     println!("cargo:rerun-if-env-changed=ANDROID_NDK_HOME");
     println!("cargo:rerun-if-env-changed=NDK_HOME");
