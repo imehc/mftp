@@ -128,33 +128,35 @@ export default function VaultTool() {
       data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
-      <ToolPageHeader
-        title={<Trans>密码本</Trans>}
-        trailing={
-          c.sorting ? (
-            <Button
-              variant="soft"
-              size="sm"
-              disabled={c.busy}
-              onClick={() => c.setSorting(false)}
-            >
-              <Trans>完成排序</Trans>
-            </Button>
-          ) : (
-            <Button
-              variant={desktop ? "soft" : "ghost"}
-              size={desktop ? "sm" : "icon-sm"}
-              aria-label={t`新建账号`}
-              title={t`新建账号`}
-              disabled={c.busy || c.loading || !!c.error}
-              onClick={startCreate}
-            >
-              <Plus data-icon={desktop ? "inline-start" : undefined} />
-              {desktop ? <Trans>新建账号</Trans> : null}
-            </Button>
-          )
-        }
-      />
+      {desktop || !mobileDetail ? (
+        <ToolPageHeader
+          title={<Trans>密码本</Trans>}
+          trailing={
+            c.sorting ? (
+              <Button
+                variant="soft"
+                size="sm"
+                disabled={c.busy}
+                onClick={() => c.setSorting(false)}
+              >
+                <Trans>完成排序</Trans>
+              </Button>
+            ) : (
+              <Button
+                variant={desktop ? "soft" : "ghost"}
+                size={desktop ? "sm" : "icon-sm"}
+                aria-label={t`新建账号`}
+                title={t`新建账号`}
+                disabled={c.busy || c.loading || !!c.error}
+                onClick={startCreate}
+              >
+                <Plus data-icon={desktop ? "inline-start" : undefined} />
+                {desktop ? <Trans>新建账号</Trans> : null}
+              </Button>
+            )
+          }
+        />
+      ) : null}
 
       {c.error ? (
         <div className="border-border/80 shrink-0 border-b px-3 py-2 md:px-4">
@@ -217,7 +219,7 @@ export default function VaultTool() {
                 </Button>
               </div>
               {c.categories.length > 0 ? (
-                <div className="flex gap-1 overflow-x-auto pb-0.5">
+                <div className="flex [scrollbar-width:none] gap-1 overflow-x-auto pb-0.5">
                   {[ALL_CATEGORIES, ...c.categories].map((cat) => {
                     const active = c.category === cat;
                     return (
@@ -229,7 +231,7 @@ export default function VaultTool() {
                           c.setSorting(false);
                         }}
                         className={cn(
-                          "shrink-0 cursor-pointer rounded-md px-2 py-0.5 text-xs transition-colors",
+                          "min-h-9 shrink-0 cursor-pointer rounded-md px-3 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
                           active
                             ? "bg-accent-soft text-primary font-medium"
                             : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -244,7 +246,11 @@ export default function VaultTool() {
             </div>
 
             {c.loading && c.entries.length === 0 ? (
-              <StateView kind="loading" title={<Trans>加载中…</Trans>} />
+              <StateView
+                kind="loading"
+                className="flex-1"
+                title={<Trans>加载中…</Trans>}
+              />
             ) : c.filtered.length > 0 ? (
               <VaultMasterList
                 entries={c.filtered}

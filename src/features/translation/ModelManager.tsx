@@ -205,17 +205,17 @@ export function ModelManager({
 
         <SheetContent
           side="right"
+          showCloseButton={false}
           aria-describedby={undefined}
           className="flex w-full max-w-full flex-col gap-0 md:max-w-lg"
         >
-          <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
-            <div className="flex items-center justify-between gap-2 pr-7">
-              <SheetTitle>
-                <Trans>离线翻译模型</Trans>
-              </SheetTitle>
+          <SheetHeader
+            showCloseButton
+            className="border-border/80 border-b"
+            actions={
               <Button
                 variant="ghost"
-                size="icon-xs"
+                size="icon-sm"
                 aria-label={t`刷新`}
                 title={t`刷新`}
                 disabled={busy}
@@ -223,7 +223,11 @@ export function ModelManager({
               >
                 <RefreshCw />
               </Button>
-            </div>
+            }
+          >
+            <SheetTitle>
+              <Trans>离线翻译模型</Trans>
+            </SheetTitle>
           </SheetHeader>
 
           <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">

@@ -129,7 +129,17 @@ export default function TodoList({
       {!onSelect ? (
         <TodoDetailsDialog
           item={detailsItem}
+          pending={!!detailsItem && pendingIds.has(detailsItem.id)}
           onClose={() => setDetailsId(null)}
+          onToggle={onToggle}
+          onEdit={(target) => {
+            setDetailsId(null);
+            onEdit(target);
+          }}
+          onDelete={(target) => {
+            setDetailsId(null);
+            onDelete(target);
+          }}
         />
       ) : null}
     </>

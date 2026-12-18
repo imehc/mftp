@@ -152,7 +152,7 @@ function TodoWorkspace() {
               message: "待办状态",
               comment: "切换进行中、逾期、已完成和已废弃待办的标签栏",
             })}
-            className="h-10 w-full md:w-auto"
+            className="w-full max-w-full [scrollbar-width:none] justify-start overflow-x-auto md:h-10 md:w-auto md:justify-center"
           >
             <TabsTrigger value="active" className="gap-1.5 px-2.5 text-xs">
               <Trans>进行中</Trans>
@@ -279,6 +279,7 @@ function TodoWorkspace() {
               <CaptureLine
                 value={quickTitle}
                 disabled={saving}
+                enterKeyHint="done"
                 onChange={(event) => setQuickTitle(event.target.value)}
                 onKeyDown={(event) => {
                   if (

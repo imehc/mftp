@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { describeError } from "~/lib/errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import type { FormatterController } from "./use-formatter";
 
@@ -33,6 +34,7 @@ export function FormatterActions({
   controller: FormatterController;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const searchOnClose = useRef(false);
   const empty = !c.value.trim();
 
@@ -40,16 +42,14 @@ export function FormatterActions({
     <div className="flex items-center gap-1">
       <Button
         variant="soft"
-        size="sm"
+        size={desktop ? "sm" : "icon-sm"}
         aria-label={t`格式化`}
         title={t`格式化`}
         onClick={c.handleFormat}
         disabled={empty || !c.isDocValid}
       >
-        <Braces data-icon="inline-start" />
-        <span className="hidden sm:inline">
-          <Trans>格式化</Trans>
-        </span>
+        <Braces data-icon={desktop ? "inline-start" : undefined} />
+        {desktop ? <Trans>格式化</Trans> : null}
       </Button>
 
       {c.language.minify ? (
@@ -81,10 +81,10 @@ export function FormatterActions({
 
       <CopyButton
         variant="ghost"
-        size="sm"
+        size={desktop ? "sm" : "icon-sm"}
         value={c.value}
         disabled={!c.value}
-        showLabel
+        showLabel={desktop}
         onError={(error) => toast.error(describeError(error, t))}
       />
 

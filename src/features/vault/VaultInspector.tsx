@@ -117,7 +117,7 @@ export default function VaultInspector({
       key={entry.id}
       className="motion-safe:animate-in fade-in-0 flex min-h-0 flex-1 flex-col overflow-hidden duration-150 ease-(--ease-ui-out) motion-reduce:animate-none"
     >
-      <div className="border-border/80 flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2.5 md:px-6">
+      <div className="border-border/80 flex min-h-[max(52px,3.25rem)] shrink-0 items-center justify-between gap-2 border-b px-3 py-2 md:min-h-0 md:px-6 md:py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           {showBack ? (
             <Button
@@ -145,13 +145,15 @@ export default function VaultInspector({
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <Button
-            variant="outline"
-            size="sm"
+            variant={showBack ? "ghost" : "outline"}
+            size={showBack ? "icon-sm" : "sm"}
+            aria-label={t`编辑`}
+            title={t`编辑`}
             disabled={busy}
             onClick={() => onStartEdit(entry)}
           >
-            <Pencil data-icon="inline-start" />
-            <Trans>编辑</Trans>
+            <Pencil data-icon={showBack ? undefined : "inline-start"} />
+            {!showBack ? <Trans>编辑</Trans> : null}
           </Button>
           <Button
             variant="ghost"
@@ -254,7 +256,7 @@ export default function VaultInspector({
                   <button
                     type="button"
                     onClick={handleOpenUrl}
-                    className="text-primary inline-flex max-w-full cursor-pointer items-center gap-1.5 text-left text-sm break-all hover:underline"
+                    className="text-primary inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1.5 py-1 text-left text-sm break-all hover:underline md:min-h-0 md:py-0"
                   >
                     <span>{entry.url}</span>
                     <ExternalLink aria-hidden className="size-3.5 shrink-0" />

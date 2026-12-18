@@ -148,8 +148,8 @@ export default function ImageResizePanel() {
                   <FieldLabel>
                     <Trans>缩放比例</Trans>
                   </FieldLabel>
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex items-center gap-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1 md:gap-0.5">
                       {RATIO_PRESETS.map((preset) => (
                         <button
                           key={preset}
@@ -157,7 +157,7 @@ export default function ImageResizePanel() {
                           disabled={processing}
                           onClick={() => setRatio(preset)}
                           className={cn(
-                            "cursor-pointer rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-colors",
+                            "min-h-8 cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:rounded md:px-1.5 md:py-0.5 md:text-[11px]",
                             ratio === preset
                               ? "bg-accent-soft text-primary font-medium"
                               : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -341,7 +341,7 @@ export default function ImageResizePanel() {
               ) : null
             }
             preview={
-              <div className="h-64 w-full overflow-hidden rounded-md">
+              <div className="h-44 w-full overflow-hidden rounded-md md:h-64">
                 <img
                   src={result.url}
                   alt={t`处理结果预览`}

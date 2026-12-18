@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
+import { CheckCircle2, Circle, Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogClose, DialogTitle } from "~/components/ui/dialog";
@@ -13,6 +14,7 @@ import {
 import { Spinner } from "~/components/ui/spinner";
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
+import { triggerHaptic } from "~/lib/haptics";
 import type { TodoItem } from "~/types";
 
 import TodoNoteContent from "./notes/TodoNoteContent";
@@ -21,10 +23,18 @@ import TodoTimestamps from "./TodoTimestamps";
 
 export default function TodoDetailsDialog({
   item,
+  pending = false,
   onClose,
+  onToggle,
+  onEdit,
+  onDelete,
 }: {
   item: TodoItem | null;
+  pending?: boolean;
   onClose: () => void;
+  onToggle?: (item: TodoItem) => void;
+  onEdit?: (item: TodoItem) => void;
+  onDelete?: (item: TodoItem) => void;
 }) {
   const { t } = useLingui();
   const query = useQuery(todoDetailsQuery(item?.id, item?.updatedAt));
@@ -142,11 +152,62 @@ export default function TodoDetailsDialog({
           ) : null}
         </DialogLayoutBody>
         <DialogLayoutFooter>
-          <DialogClose asChild>
-            <Button variant="outline" fullWidth>
-              <Trans>关闭</Trans>
-            </Button>
-          </DialogClose>
+          {item && (onToggle || onEdit || onDelete) ? (
+            <>
+              {onToggle && !item.abandoned ? (
+                <Button
+                  type="button"
+                  variant={item.completed ? "outline" : "soft"}
+                  disabled={pending}
+                  onClick={() => {
+                    triggerHaptic("light");
+                    onToggle(item);
+                  }}
+                >
+                  {item.completed ? (
+                    <CheckCircle2 data-icon="inline-start" />
+                  ) : (
+                    <Circle data-icon="inline-start" />
+                  )}
+                  {item.completed ? (
+                    <Trans>已完成</Trans>
+                  ) : (
+                    <Trans>标记完成</Trans>
+                  )}
+                </Button>
+              ) : null}
+              {onEdit ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => onEdit(item)}
+                >
+                  <Pencil data-icon="inline-start" />
+                  <Trans>编辑</Trans>
+                </Button>
+              ) : null}
+              {onDelete ? (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon"
+                  className="max-md:flex-none"
+                  disabled={pending}
+                  aria-label={t`删除`}
+                  onClick={() => onDelete(item)}
+                >
+                  <Trash2 />
+                </Button>
+              ) : null}
+            </>
+          ) : (
+            <DialogClose asChild>
+              <Button variant="outline" fullWidth>
+                <Trans>关闭</Trans>
+              </Button>
+            </DialogClose>
+          )}
         </DialogLayoutFooter>
       </DialogLayoutContent>
     </Dialog>

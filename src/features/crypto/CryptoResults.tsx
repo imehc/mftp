@@ -30,7 +30,7 @@ export function ShaDigestView({
 }) {
   if (!digests) {
     return (
-      <div className="flex h-full items-center justify-center p-6">
+      <div className="flex min-h-40 flex-1 items-center justify-center p-6">
         <StateView
           kind="empty"
           icon={<ShieldCheck className="size-4" />}
@@ -77,7 +77,7 @@ export function JwtDecodedView({ jwt }: { jwt: JwtDecoded | null }) {
 
   if (!jwt) {
     return (
-      <div className="flex h-full items-center justify-center p-6">
+      <div className="flex min-h-40 flex-1 items-center justify-center p-6">
         <StateView
           kind="empty"
           icon={<KeyRound className="size-4" />}

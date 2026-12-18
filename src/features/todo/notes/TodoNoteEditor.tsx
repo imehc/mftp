@@ -80,7 +80,7 @@ export default function TodoNoteEditor(props: Props) {
         "aria-multiline": "true",
         "aria-label": t`备注`,
         class:
-          "min-h-36 min-w-0 px-3 py-2 text-sm leading-6 outline-none [&_p]:min-h-6 [&_p]:whitespace-pre-wrap [&_p]:break-words [&_pre]:my-2 [&_pre]:max-w-full [&_pre]:rounded-md [&_pre]:bg-muted [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:wrap-anywhere [&_pre]:whitespace-pre-wrap",
+          "min-h-36 min-w-0 px-3 py-2 text-base md:text-sm leading-6 outline-none [&_p]:min-h-6 [&_p]:whitespace-pre-wrap [&_p]:break-words [&_pre]:my-2 [&_pre]:max-w-full [&_pre]:rounded-md [&_pre]:bg-muted [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-xs [&_pre]:wrap-anywhere [&_pre]:whitespace-pre-wrap",
       },
     },
   });

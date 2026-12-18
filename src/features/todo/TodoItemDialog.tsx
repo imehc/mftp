@@ -254,7 +254,7 @@ function TodoItemForm({
                         aria-describedby={
                           error ? "todo-title-error" : undefined
                         }
-                        autoFocus
+                        autoFocus={!item}
                       />
                       {error ? (
                         <FieldError id="todo-title-error">{error}</FieldError>

@@ -43,16 +43,16 @@ export function CompressQualityField({
         <FieldLabel>
           <Trans>压缩程度</Trans>
         </FieldLabel>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {presets && !disabled ? (
-            <div className="flex items-center gap-0.5">
+            <div className="flex flex-wrap items-center gap-1 md:gap-0.5">
               {presets.map((preset) => (
                 <button
                   key={preset.value}
                   type="button"
                   onClick={() => onChange(preset.value)}
                   className={cn(
-                    "cursor-pointer rounded px-1.5 py-0.5 text-[11px] transition-colors",
+                    "min-h-8 cursor-pointer rounded-md px-2.5 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:rounded md:px-1.5 md:py-0.5 md:text-[11px]",
                     value === preset.value
                       ? "bg-accent-soft text-primary font-medium"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground",

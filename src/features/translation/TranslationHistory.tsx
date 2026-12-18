@@ -154,18 +154,13 @@ function HistoryContents({
   return (
     <SheetContent
       side="right"
+      showCloseButton={false}
       className="flex w-full max-w-full flex-col gap-0 md:max-w-lg"
     >
-      <SheetHeader className="border-border/80 shrink-0 border-b px-4 py-3.5">
-        <div className="flex items-center justify-between gap-2 pr-7">
-          <div className="min-w-0">
-            <SheetTitle>
-              <Trans>翻译历史</Trans>
-            </SheetTitle>
-            <SheetDescription className="sr-only">
-              <Trans>浏览、搜索或清空本机翻译历史记录</Trans>
-            </SheetDescription>
-          </div>
+      <SheetHeader
+        showCloseButton
+        className="border-border/80 border-b"
+        actions={
           <Button
             variant="ghost"
             size="xs"
@@ -176,7 +171,14 @@ function HistoryContents({
             <Trash2 data-icon="inline-start" aria-hidden="true" />
             <Trans comment="打开全部翻译历史的清空确认">清空历史</Trans>
           </Button>
-        </div>
+        }
+      >
+        <SheetTitle>
+          <Trans>翻译历史</Trans>
+        </SheetTitle>
+        <SheetDescription className="sr-only">
+          <Trans>浏览、搜索或清空本机翻译历史记录</Trans>
+        </SheetDescription>
       </SheetHeader>
 
       <div className="border-border/70 flex shrink-0 flex-col gap-2 border-b px-4 py-2.5">

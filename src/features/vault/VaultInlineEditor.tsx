@@ -144,7 +144,7 @@ export default function VaultInlineEditor({
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="border-border/80 flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2.5 md:px-6">
+        <div className="border-border/80 flex min-h-[max(52px,3.25rem)] shrink-0 items-center justify-between gap-2 border-b px-3 py-2 md:min-h-0 md:px-6 md:py-2.5">
           <div className="flex items-center gap-2">
             {showBack ? (
               <Button
@@ -160,32 +160,34 @@ export default function VaultInlineEditor({
               {entry ? <Trans>编辑账号</Trans> : <Trans>新建账号</Trans>}
             </h2>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={busy}
-              onClick={requestCancel}
-            >
-              <Trans>取消</Trans>
-            </Button>
-            <form.Subscribe selector={(s) => s.isSubmitting}>
-              {(submitting) => (
-                <Button
-                  type="submit"
-                  form="vault-inline-form"
-                  size="sm"
-                  disabled={busy || submitting}
-                >
-                  <Trans>保存</Trans>
-                </Button>
-              )}
-            </form.Subscribe>
-          </div>
+          {!showBack ? (
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={requestCancel}
+              >
+                <Trans>取消</Trans>
+              </Button>
+              <form.Subscribe selector={(s) => s.isSubmitting}>
+                {(submitting) => (
+                  <Button
+                    type="submit"
+                    form="vault-inline-form"
+                    size="sm"
+                    disabled={busy || submitting}
+                  >
+                    <Trans>保存</Trans>
+                  </Button>
+                )}
+              </form.Subscribe>
+            </div>
+          ) : null}
         </div>
 
-        <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
           <form
             id="vault-inline-form"
             autoComplete="off"
@@ -215,7 +217,7 @@ export default function VaultInlineEditor({
                           aria-describedby={
                             error ? "vault-title-error" : undefined
                           }
-                          autoFocus
+                          autoFocus={!entry}
                         />
                         {error ? (
                           <FieldError id="vault-title-error">
@@ -271,6 +273,8 @@ export default function VaultInlineEditor({
                         </Label>
                         <Input
                           id="vault-url"
+                          type="url"
+                          inputMode="url"
                           value={field.state.value}
                           onBlur={field.handleBlur}
                           onChange={(e) => field.handleChange(e.target.value)}
@@ -364,6 +368,32 @@ export default function VaultInlineEditor({
             </fieldset>
           </form>
         </div>
+
+        {showBack ? (
+          <div className="border-border/80 bg-canvas/55 shrink-0 border-t px-4 pt-2.5 pb-[max(0.75rem,var(--safe-bottom,0px))]">
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={requestCancel}
+              >
+                <Trans>取消</Trans>
+              </Button>
+              <form.Subscribe selector={(s) => s.isSubmitting}>
+                {(submitting) => (
+                  <Button
+                    type="submit"
+                    form="vault-inline-form"
+                    disabled={busy || submitting}
+                  >
+                    <Trans>保存</Trans>
+                  </Button>
+                )}
+              </form.Subscribe>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <AlertDialog open={discard} onOpenChange={setDiscard}>

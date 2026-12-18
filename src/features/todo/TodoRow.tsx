@@ -131,7 +131,7 @@ export default function TodoRow({
     return (
       <div
         className={cn(
-          "group/row border-border/60 relative flex h-10 cursor-pointer items-center gap-2.5 border-b px-4 transition-colors",
+          "group/row border-border/60 relative flex h-10 cursor-pointer items-center gap-2.5 border-b px-4 transition-colors pointer-coarse:h-auto pointer-coarse:min-h-11",
           selected ? "bg-accent/70" : "hover:bg-accent/45",
         )}
         onClick={handleRowClick}

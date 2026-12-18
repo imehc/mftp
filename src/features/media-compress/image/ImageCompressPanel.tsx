@@ -224,7 +224,7 @@ export default function ImageCompressPanel() {
             blob={result.blob}
             onSizeChange={setResultSize}
             preview={
-              <div className="h-64 w-full overflow-hidden rounded-md">
+              <div className="h-44 w-full overflow-hidden rounded-md md:h-64">
                 <img
                   src={result.url}
                   alt={t`压缩结果预览`}

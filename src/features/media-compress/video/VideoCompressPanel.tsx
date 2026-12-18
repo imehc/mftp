@@ -110,6 +110,7 @@ export default function VideoCompressPanel() {
             <video
               src={previewUrl}
               controls
+              playsInline
               className="size-full object-contain"
             />
           ) : undefined
@@ -176,7 +177,7 @@ export default function VideoCompressPanel() {
               >
                 <TabsList
                   aria-label={t`选择输出分辨率`}
-                  className="h-8 w-full p-0.5"
+                  className="h-8 w-full max-w-full [scrollbar-width:none] justify-start overflow-x-auto p-0.5 md:justify-center"
                 >
                   <TabsTrigger
                     value="original"
@@ -229,7 +230,11 @@ export default function VideoCompressPanel() {
             />
 
             <PropertyRow
-              label={<Trans>保留音频</Trans>}
+              label={
+                <label htmlFor="video-keep-audio" className="cursor-pointer">
+                  <Trans>保留音频</Trans>
+                </label>
+              }
               description={
                 meta && !meta.hasAudio ? (
                   <Trans>源视频没有音轨</Trans>
@@ -292,10 +297,11 @@ export default function VideoCompressPanel() {
             blob={result.blob}
             onSizeChange={setResultSize}
             preview={
-              <div className="h-64 w-full overflow-hidden rounded-md">
+              <div className="h-44 w-full overflow-hidden rounded-md md:h-64">
                 <video
                   src={result.url}
                   controls
+                  playsInline
                   className="h-full w-full object-contain"
                 />
               </div>

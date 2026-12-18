@@ -12,6 +12,7 @@ import { useRef } from "react";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { InlineErrorBanner } from "~/components/workbench";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { FormatterActions } from "./FormatterActions";
 import { formatterLanguages } from "./languages";
@@ -63,7 +64,13 @@ const editorLayout = EditorView.theme({
     minHeight: "2rem",
     fontSize: "1.25rem",
   },
-  "@media (pointer: coarse)": {
+  "@media (width < 48rem), (pointer: coarse)": {
+    "&": { fontSize: "1rem" },
+    ".cm-panels": { maxHeight: "42dvh", overflowY: "auto" },
+    ".cm-search": {
+      padding: "0.5rem 3.5rem 0.5rem 0.5rem",
+      fontSize: "1rem",
+    },
     ".cm-search .cm-button, .cm-search .cm-textfield, .cm-search label, .cm-search button[name=close]":
       { minHeight: "max(2.75rem, 44px)" },
     ".cm-search button[name=close]": { minWidth: "max(2.75rem, 44px)" },
@@ -85,6 +92,7 @@ const INDENT_OPTIONS: ReadonlyArray<{ id: IndentId; spaces?: number }> = [
  */
 export default function FormatterTool() {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const editorRef = useRef<ReactCodeMirrorRef>(null);
   const c = useFormatter(editorRef);
   const languageLabel = c.language.label;
@@ -131,6 +139,7 @@ export default function FormatterTool() {
             ...c.extensions,
             Prec.highest(editorLayout),
             editorSearch,
+            ...(desktop ? [] : [EditorView.lineWrapping]),
             EditorView.contentAttributes.of({
               "aria-label": t`格式化内容编辑器`,
             }),
@@ -145,8 +154,13 @@ export default function FormatterTool() {
       </div>
 
       {/* IDE 风格底部状态栏：左实时语法状态，右行列计数 + 紧凑缩进微切换。 */}
-      <footer className="border-border/80 bg-canvas/55 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-3 pt-1 pb-[max(0.25rem,var(--safe-bottom,0px))] text-[11px] md:px-4 md:pb-1">
-        <div className="flex min-w-0 items-center gap-1.5">
+      <footer className="border-border/80 bg-canvas/55 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t px-3 pt-1.5 pb-[max(0.5rem,var(--safe-bottom,0px))] text-[11px] md:px-4 md:pt-1 md:pb-1">
+        <div
+          className={cn(
+            "flex min-w-0 items-center gap-1.5",
+            c.errorMessage && "hidden md:flex",
+          )}
+        >
           {c.status ? (
             <span
               aria-hidden
@@ -196,7 +210,7 @@ export default function FormatterTool() {
                   aria-pressed={active}
                   onClick={() => c.setIndent(option.id)}
                   className={cn(
-                    "focus-visible:ring-ring/50 cursor-pointer rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors outline-none focus-visible:ring-2",
+                    "focus-visible:ring-ring/50 min-h-9 cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 md:min-h-0 md:rounded md:px-1.5 md:py-0.5 md:text-[11px]",
                     active
                       ? "bg-accent-soft text-primary font-medium"
                       : "text-muted-foreground hover:bg-accent hover:text-foreground",

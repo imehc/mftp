@@ -71,7 +71,7 @@ export default function TodoInspectorPane({
       key={item.id}
       className="motion-safe:animate-in fade-in-0 flex min-h-0 flex-1 flex-col overflow-hidden duration-150 ease-(--ease-ui-out) motion-reduce:animate-none"
     >
-      <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-4">
+      <div className="border-border/80 flex min-h-11 shrink-0 items-center justify-between gap-2 border-b px-4 py-1">
         <Button
           variant={item.completed ? "outline" : "soft"}
           size="sm"

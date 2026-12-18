@@ -219,7 +219,7 @@ export function CompressDropzone({
               </Button>
             </div>
           </div>
-          <div className="bg-canvas/55 flex h-64 items-center justify-center overflow-hidden p-3">
+          <div className="bg-canvas/55 flex h-44 items-center justify-center overflow-hidden p-3 md:h-64">
             {preview}
           </div>
           {footer ? (
