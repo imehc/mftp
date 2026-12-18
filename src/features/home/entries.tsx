@@ -18,9 +18,9 @@ import {
   ListTodo,
   LockKeyhole,
   MessagesSquare,
+  MonitorSmartphone,
   Music2,
   TerminalSquare,
-  Wifi,
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 
@@ -96,7 +96,7 @@ export const homeEntries: HomeEntry[] = [
       to: "/tools/lan-transfer",
       preload: "intent",
     }),
-    icon: Wifi,
+    icon: MonitorSmartphone,
     title: <Trans>局域网传输</Trans>,
   },
   {

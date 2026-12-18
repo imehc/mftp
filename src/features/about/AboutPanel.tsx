@@ -7,10 +7,10 @@ import {
   HardDrive,
   Languages,
   LoaderCircle,
+  MonitorSmartphone,
   RefreshCw,
   TerminalSquare,
   Trash2,
-  Wifi,
 } from "lucide-react";
 
 import AppLogo from "~/components/AppLogo";
@@ -167,7 +167,7 @@ export default function AboutPanel({
             />
             {isDesktopPlatform() ? (
               <SettingsInfoRow
-                icon={Wifi}
+                icon={MonitorSmartphone}
                 title={t`局域网服务`}
                 value={
                   c.lanError

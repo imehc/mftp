@@ -5,10 +5,10 @@ import {
   KeyRound,
   Link2,
   Plus,
+  Radar,
   RefreshCw,
   UserRound,
   Users,
-  Wifi,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -138,7 +138,7 @@ export function OnlineLobby<M>({
               >
                 <div className="flex items-center gap-3">
                   <span className="bg-accent-soft text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
-                    <Wifi aria-hidden className="size-5" />
+                    <Radar aria-hidden className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
@@ -331,7 +331,7 @@ export function OnlineLobby<M>({
                       className="flex flex-col items-center gap-2 py-8 text-center"
                     >
                       <span className="bg-muted/70 text-muted-foreground flex size-9 items-center justify-center rounded-lg">
-                        <Wifi aria-hidden className="size-4" />
+                        <Radar aria-hidden className="size-4" />
                       </span>
                       <p className="text-muted-foreground text-xs">
                         {c.discovery.scanning ? (

@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Bot, Users, Wifi } from "lucide-react";
+import { Bot, Radar, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { Difficulty } from "../ai";
@@ -64,7 +64,7 @@ export function BoardModeMenu({
           {
             value: "online",
             label: t({ message: "局域网联机" }),
-            icon: <Wifi aria-hidden className="size-3.5 shrink-0" />,
+            icon: <Radar aria-hidden className="size-3.5 shrink-0" />,
           },
         ]
       : []),
@@ -96,7 +96,7 @@ export function BoardModeMenu({
         />
       }
       actionIcon={
-        mode === "online" ? <Wifi data-icon="inline-start" /> : undefined
+        mode === "online" ? <Radar data-icon="inline-start" /> : undefined
       }
       actionLabel={
         mode === "online" ? <Trans>创建或加入房间</Trans> : undefined

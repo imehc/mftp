@@ -3,10 +3,10 @@ import {
   KeyRound,
   ListTodo,
   type LucideIcon,
+  MonitorSmartphone,
   Music2,
   Server,
   Sparkles,
-  Wifi,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -49,7 +49,7 @@ export const exportSections: ExportSectionMeta[] = [
   },
   {
     id: "lan",
-    icon: Wifi,
+    icon: MonitorSmartphone,
     title: <Trans>局域网</Trans>,
     description: <Trans>传输设置、共享目录和信任设备</Trans>,
   },
