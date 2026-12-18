@@ -87,6 +87,7 @@ src-tauri/src/
 ## 提交规范
 
 - 改动必须在独立分支提交，禁止直接在主分支提交；开始提交前先核对分支。
+- 提交前须确保改动涉及的格式与静态检查通过后再 commit：前端通过 `pnpm lint` 与 `pnpm format:check`；Rust 通过 `cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check` 与 `cargo clippy --manifest-path src-tauri/Cargo.toml --locked --lib -- -D warnings`（含测试改动时一并检查 `--tests`）。
 - 完成改动后不自动提交，先向用户呈现改动摘要并等待确认后再 commit；只提交不推送，推送需明确要求；半成品只暂存不提交，按主题拆分提交，只涉及本次改动文件。
 - 提交标题须符合 `type: emoji 中文简述`（不使用 scope，支持 `!` 破坏性标记；type 为 `feat`/`fix`/`perf`/`refactor`/`docs`/`test`/`build`/`ci`/`style`/`chore`/`revert`，emoji 与 `commitlint.config.mjs` 对应，可用 `pnpm commit` 生成），除非要求否则不写测试/构建通过结果。
 
