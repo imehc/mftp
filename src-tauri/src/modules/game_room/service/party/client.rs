@@ -229,7 +229,7 @@ impl PartyManager {
                         shared.status.connection_generation,
                     )
                 };
-                if !stop.is_stopped() {
+                if !stop.is_leaving() {
                     events(RoomEvent::Party(GamePartyEvent::Disconnected {
                         instance_id,
                         connection_generation,

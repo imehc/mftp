@@ -245,7 +245,7 @@ fn handle_incoming(stream: TcpStream, ctx: &HostCtx) {
         peer: candidate.clone(),
     };
     let membership = ctx.membership.lock();
-    if ctx.stop.is_stopped() {
+    if ctx.stop.is_leaving() {
         return;
     }
     if ctx.link.lock().is_some() {
@@ -266,7 +266,7 @@ fn handle_incoming(stream: TcpStream, ctx: &HostCtx) {
     if stream.set_read_timeout(Some(IDLE_TIMEOUT)).is_err() {
         return;
     }
-    if ctx.stop.is_stopped() {
+    if ctx.stop.is_leaving() {
         return;
     }
     *ctx.link.lock() = Some(candidate.clone());
@@ -297,7 +297,7 @@ impl Drop for PeerSession<'_> {
         link.take();
         *self.ctx.peer_name.lock() = None;
         drop(link);
-        if !self.ctx.stop.is_stopped() {
+        if !self.ctx.stop.is_leaving() {
             (self.ctx.events)(RoomEvent::PeerLeft);
         }
     }

@@ -340,7 +340,7 @@ fn disconnect_member(host: &Host, member_id: &str, generation: u32, explicit: bo
             false
         }
     };
-    if changed && !host.stop.is_stopped() {
+    if changed && !host.stop.is_leaving() {
         publish_members(&host.shared, &host.events);
     }
 }
@@ -363,7 +363,7 @@ fn join_member(
     let dispatch = host.shared.lock().dispatch.clone();
     let _dispatch = dispatch.lock();
     let mut shared = host.shared.lock();
-    if host.stop.is_stopped()
+    if host.stop.is_leaving()
         || version != protocol::VERSION
         || game_id != shared.status.game_id
         || rules != shared.status.rules_version

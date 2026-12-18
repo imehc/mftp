@@ -1,6 +1,9 @@
 use crate::core::operations::OperationLease;
 use parking_lot::{Condvar, Mutex};
-use std::sync::Arc;
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc,
+};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
@@ -10,10 +13,20 @@ use super::wire::PeerLink;
 #[derive(Default)]
 pub(super) struct StopSignal {
     stopped: Mutex<bool>,
+    // Graceful leave is announced before workers stop so peers still receive
+    // the Leave frame while teardown no longer emits connection-lost events.
+    leaving: AtomicBool,
     changed: Condvar,
 }
 
 impl StopSignal {
+    pub(super) fn begin_leave(&self) {
+        self.leaving.store(true, Ordering::Release);
+    }
+
+    pub(super) fn is_leaving(&self) -> bool {
+        self.leaving.load(Ordering::Acquire) || self.is_stopped()
+    }
     pub(super) fn stop(&self) {
         *self.stopped.lock() = true;
         self.changed.notify_all();
@@ -66,10 +79,13 @@ impl RoomHandle {
         Ok(())
     }
     pub(super) fn stop_and_join(&mut self) {
-        self.stop.stop();
+        // Send a graceful Leave before workers can shut the socket down and
+        // discard the frame in flight.
+        self.stop.begin_leave();
         if let Some(peer) = self.peer.take() {
             peer.leave();
         }
+        self.stop.stop();
         // The accept worker owns and joins every handshake/reader connection.
         for worker in self.workers.drain(..).rev() {
             let _ = worker.join();
