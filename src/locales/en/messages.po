@@ -4352,7 +4352,7 @@ msgstr "Chess room"
 msgid "国际象棋棋盘"
 msgstr "Chess board"
 
-#: src/features/games/engine/render/pixi-stage.tsx:145
+#: src/features/games/engine/render/pixi-stage.tsx:146
 msgid "图形上下文初始化失败或已重置，请重试。"
 msgstr "Graphics context failed to initialize or was reset. Please retry."
 
@@ -9343,7 +9343,7 @@ msgstr "Board Size"
 msgid "棋盘显示已中断，对局仍保留，请重试。"
 msgstr "The board display was interrupted. Your game is preserved. Please try again."
 
-#: src/features/games/engine/render/pixi-stage.tsx:144
+#: src/features/games/engine/render/pixi-stage.tsx:145
 msgid "棋盘渲染不可用"
 msgstr "Board rendering unavailable"
 
@@ -14108,7 +14108,7 @@ msgstr "Reset cube?"
 #: src/features/games/billiards/BilliardsGame.tsx:164
 #: src/features/games/billiards/ui/BilliardsMatchView.tsx:248
 #: src/features/games/engine/online/OnlineLobby.tsx:323
-#: src/features/games/engine/render/pixi-stage.tsx:149
+#: src/features/games/engine/render/pixi-stage.tsx:150
 #: src/features/games/engine/ui/GameSessionNotice.tsx:105
 #: src/features/games/engine/ui/GameSessionNotice.tsx:130
 #: src/features/games/junqi/render/JunqiStage.tsx:227

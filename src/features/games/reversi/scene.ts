@@ -1,6 +1,7 @@
 import gsap from "gsap";
-import { Application, Container, Graphics, Sprite } from "pixi.js";
+import { Container, Graphics, Sprite } from "pixi.js";
 
+import { Application } from "../engine/render/pixi-application";
 import { createReversiTextures } from "./textures";
 import type { ReversiState, Stone } from "./types";
 
@@ -21,7 +22,10 @@ interface Disc {
 }
 
 /** 与五子棋共用 PixiJS 路径；静态纹理只生成一次，翻转期间按需重绘。 */
-export async function createReversiScene(canvas: HTMLCanvasElement) {
+export async function createReversiScene(
+  canvas: HTMLCanvasElement,
+  onRenderError: () => void,
+) {
   const app = new Application();
   await app.init({
     canvas,
@@ -62,7 +66,12 @@ export async function createReversiScene(canvas: HTMLCanvasElement) {
 
     const render = () => {
       frame = null;
-      if (!disposed && !document.hidden) app.render();
+      if (disposed || document.hidden) return;
+      try {
+        app.render();
+      } catch {
+        onRenderError();
+      }
     };
 
     const invalidate = () => {

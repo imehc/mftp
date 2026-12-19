@@ -1,9 +1,10 @@
 import { Trans } from "@lingui/react/macro";
 import { RefreshCw, TriangleAlert } from "lucide-react";
-import { Application } from "pixi.js";
 
 import { Button } from "~/components/ui/button";
 import { StateView } from "~/components/workbench";
+
+import { Application } from "./pixi-application";
 
 /**
  * 为静态棋盘封装按需渲染器：

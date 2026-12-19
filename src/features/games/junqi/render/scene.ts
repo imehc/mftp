@@ -1,8 +1,9 @@
 import gsap from "gsap";
-import { Application, Container, Graphics, Sprite, Texture } from "pixi.js";
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
 
 import { prefersReducedMotion } from "~/lib/motion";
 
+import { Application } from "../../engine/render/pixi-application";
 import { createSceneMotion } from "../../engine/render/scene-motion";
 import type { PieceKind } from "../types";
 import type { ViewBoard } from "../view-types";
