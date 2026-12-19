@@ -33,6 +33,7 @@ fn real_preview_sync_delete_incremental_and_delta() {
         username: USER.into(),
         method: AuthMethod::Password(Some(password)),
         identity_files: Vec::new(),
+        host_key_verifier: crate::modules::ssh::known_hosts::accept_any_for_tests(),
     };
     let root = std::env::temp_dir().join(format!("mftp-stage2-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);

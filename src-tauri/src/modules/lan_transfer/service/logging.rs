@@ -22,6 +22,7 @@ pub(super) fn record_access_error(
     error: &AppError,
     detail: Option<&str>,
 ) {
+    super::diagnostics::record_error(error);
     write(
         db_path,
         ip,
@@ -68,7 +69,7 @@ fn write(
             result: result.into(),
             detail: detail.map(str::to_owned),
             error: error.cloned(),
-            operation_id: None,
+            operation_id: super::diagnostics::current_operation_id(),
         });
     }
 }

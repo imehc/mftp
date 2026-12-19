@@ -60,7 +60,7 @@ export function McpStopDialog({
           <AlertDialogCancel disabled={busy}>
             <Trans>取消</Trans>
           </AlertDialogCancel>
-          <Button disabled={busy} onClick={onConfirm}>
+          <Button variant="destructive" disabled={busy} onClick={onConfirm}>
             <Trans>停止服务</Trans>
           </Button>
         </AlertDialogFooter>
@@ -100,6 +100,8 @@ export function McpCredentialConfirmation({
           <AlertDialogDescription>
             {action.credential.name}
           </AlertDialogDescription>
+        </AlertDialogHeader>
+        <div className="flex flex-col gap-1.5">
           <p className="text-muted-foreground text-sm">
             <Trans>
               此客户端的旧请求将失效，未完成的操作会被中断。已保存的数据不会删除。
@@ -112,7 +114,7 @@ export function McpCredentialConfirmation({
               </Trans>
             </p>
           ) : null}
-        </AlertDialogHeader>
+        </div>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>
             <Trans>取消</Trans>
@@ -149,8 +151,12 @@ export function McpIssuedDialog({
         if (!open) onClose();
       }}
     >
-      <DialogLayoutContent placement="responsive-page" className="md:max-w-lg">
-        <DialogLayoutHeader>
+      <DialogLayoutContent
+        placement="responsive-page"
+        className="md:max-w-lg"
+        showCloseButton={false}
+      >
+        <DialogLayoutHeader showCloseButton>
           <DialogTitle>
             <Trans>保存连接凭据</Trans>
           </DialogTitle>

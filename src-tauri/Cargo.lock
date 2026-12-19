@@ -3100,6 +3100,7 @@ dependencies = [
  "specta",
  "specta-typescript",
  "ssh2",
+ "symphonia",
  "tar",
  "tauri",
  "tauri-build",
@@ -4569,7 +4570,6 @@ dependencies = [
  "cpal",
  "dasp_sample",
  "num-rational",
- "symphonia",
 ]
 
 [[package]]

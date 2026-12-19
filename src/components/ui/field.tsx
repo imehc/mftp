@@ -146,7 +146,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="field-description"
       className={cn(
-        "app-description text-left group-has-data-horizontal/field:text-balance",
+        "app-description text-left md:group-has-data-horizontal/field:text-balance",
         "[&>a:hover]:text-primary [&>a]:underline [&>a]:underline-offset-4",
         className,
       )}
@@ -227,7 +227,10 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-destructive text-sm font-normal", className)}
+      className={cn(
+        "text-destructive motion-safe:animate-in fade-in-0 slide-in-from-top-1 text-sm font-normal duration-150 ease-(--ease-ui-out) motion-reduce:animate-none",
+        className,
+      )}
       {...props}
     >
       {content}

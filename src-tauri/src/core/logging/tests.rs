@@ -162,6 +162,146 @@ fn legacy_import_is_idempotent() {
 }
 
 #[test]
+fn page_with_progress_reports_processed_and_total_files() {
+    let root = temp_root("progress");
+    let run_id = uuid::Uuid::new_v4();
+    for segment in 0..3u32 {
+        let path = root.join(format!("mftp-2026-12-16-{run_id}-{segment:06}.jsonl"));
+        let mut out = fs::File::create(&path).unwrap();
+        let event = super::model::Event {
+            schema_version: 1,
+            event_id: format!("e-{segment}"),
+            run_id: run_id.to_string(),
+            sequence: format!("{segment}"),
+            timestamp: 1_700_000_000_000 + i64::from(segment),
+            generation: 0,
+            payload: Payload::Operation {
+                record: record(&format!("history-progress-{segment}")),
+            },
+        };
+        serde_json::to_writer(&mut out, &event).unwrap();
+        writeln!(out).unwrap();
+    }
+    let logs = LogService::open(root.clone());
+    let mut events = Vec::new();
+    let page = logs
+        .page_with_progress(None, 100, |progress| events.push(progress))
+        .unwrap();
+    assert_eq!(page.entries.len(), 3);
+    assert!(!events.is_empty());
+    let last = events.last().unwrap();
+    assert_eq!(last.processed_files, last.total_files);
+    assert!(last.total_files >= 3);
+
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn payload_keeps_protocol_variant_private_to_the_reader() {
     let _ = Payload::Gap { discarded: 1 };
+}
+
+#[test]
+fn non_ascii_filenames_in_log_dir_are_ignored_without_panicking() {
+    let root = temp_root("utf8-name");
+    let logs = LogService::open(root.clone());
+    // Length > 37 bytes where `prefix.len() - 36` lands inside a multi-byte UTF-8 char.
+    fs::write(
+        root.join("mftp-日志测试文件名日志测试文件名日志-000001.jsonl"),
+        b"ignored\n",
+    )
+    .unwrap();
+    logs.operation(record("after-utf8"));
+    let page = logs.page(None, 50).unwrap();
+    assert_eq!(page.entries.len(), 1);
+    assert_eq!(page.entries[0].summary.as_ref().unwrap().id, "after-utf8");
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn cached_projection_handles_exact_hits_incremental_appends_and_clears() {
+    let root = temp_root("cache");
+    let logs = LogService::open(root.clone());
+    logs.operation(record("first"));
+    let page1 = logs.page(None, 50).unwrap();
+    assert_eq!(page1.entries.len(), 1);
+
+    // Exact cache hit with no new writes returns identical snapshot.
+    let page1_cached = logs.page(None, 50).unwrap();
+    assert_eq!(page1_cached.entries.len(), 1);
+    assert_eq!(
+        page1_cached.entries[0].summary.as_ref().unwrap().id,
+        "first"
+    );
+
+    // Tail append updates the projection incrementally without losing earlier entries.
+    logs.operation(record("second"));
+    let page2 = logs.page(None, 50).unwrap();
+    assert_eq!(page2.entries.len(), 2);
+
+    // Clear invalidates cached projection.
+    logs.clear(None).unwrap();
+    let page3 = logs.page(None, 50).unwrap();
+    assert!(page3.entries.is_empty());
+
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+#[ignore = "explicit isolated timing baseline measurement"]
+fn benchmark_projection_page_and_detail_baseline() {
+    use super::model::Event;
+    let root = temp_root("bench");
+    let run_id = uuid::Uuid::new_v4();
+    let payload_body = "x".repeat(1200);
+    let mut target_id = String::new();
+    for segment in 0..10u32 {
+        let path = root.join(format!("mftp-2026-12-16-{run_id}-{segment:06}.jsonl"));
+        let mut out = fs::File::create(&path).unwrap();
+        for i in 0..1500u32 {
+            let op_id = format!("op-{segment}-{i}");
+            if segment == 9 && i == 1499 {
+                target_id = op_id.clone();
+            }
+            let event = Event {
+                schema_version: 1,
+                event_id: format!("e-{segment}-{i}"),
+                run_id: run_id.to_string(),
+                sequence: format!("{segment}-{i}"),
+                timestamp: 1_700_000_000_000 + i64::from(segment * 1500 + i),
+                generation: 0,
+                payload: Payload::Operation {
+                    record: ActivityLog {
+                        id: format!("rec-{segment}-{i}"),
+                        created_at: 1_700_000_000_000 + i64::from(segment * 1500 + i),
+                        source: "http".into(),
+                        ip: "127.0.0.1".into(),
+                        request_type: "get".into(),
+                        result: "success".into(),
+                        detail: Some(payload_body.clone()),
+                        operation_id: Some(op_id),
+                        error: None,
+                    },
+                },
+            };
+            serde_json::to_writer(&mut out, &event).unwrap();
+            writeln!(out).unwrap();
+        }
+    }
+    let logs = LogService::open(root.clone());
+    let t0 = std::time::Instant::now();
+    let page = logs.page(None, 500).unwrap();
+    let page_ms = t0.elapsed().as_millis();
+
+    let t1 = std::time::Instant::now();
+    let _ = logs.detail(&target_id).unwrap();
+    let detail_ms = t1.elapsed().as_millis();
+
+    let usage_mb = logs.usage().unwrap() as f64 / (1024.0 * 1024.0);
+    println!(
+        "LOGGING_BASELINE files=10 size={usage_mb:.2}MiB entries={} malformed={} page_ms={page_ms} detail_ms={detail_ms}",
+        page.entries.len(),
+        page.health.malformed
+    );
+    fs::remove_dir_all(root).unwrap();
 }

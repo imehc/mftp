@@ -13,8 +13,8 @@ pub(crate) fn init(conn: &mut Connection) -> AppResult<()> {
         )
         .optional()?;
     match version.as_deref() {
-        Some("2") => return Ok(()),
-        Some("1") | None => {}
+        Some("3") => return Ok(()),
+        Some("1" | "2") | None => {}
         Some(_) => {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
@@ -38,8 +38,9 @@ pub(crate) fn init(conn: &mut Connection) -> AppResult<()> {
         "from_selection",
         "INTEGER NOT NULL DEFAULT 0",
     )?;
+    add_column_if_missing(&tx, "translation_history", "model_id", "TEXT")?;
     tx.execute(
-        "INSERT INTO app_meta(key,value) VALUES('translation_schema_version','2')
+        "INSERT INTO app_meta(key,value) VALUES('translation_schema_version','3')
         ON CONFLICT(key) DO UPDATE SET value=excluded.value",
         [],
     )?;
@@ -85,9 +86,9 @@ pub(super) fn record(
     output: &str,
     from_selection: bool,
 ) -> AppResult<()> {
-    conn.execute("INSERT OR IGNORE INTO translation_history(id,created,source,target,original,translated,from_selection)
-        SELECT ?1,?2,?3,?4,?5,?6,?7 FROM translation_preferences WHERE id=1 AND save=1 AND generation=?8",
-        params![request.request_id,now_ms(),request.source_language,request.target_language,request.text,output,from_selection,generation])?;
+    conn.execute("INSERT OR IGNORE INTO translation_history(id,created,source,target,original,translated,from_selection,model_id)
+        SELECT ?1,?2,?3,?4,?5,?6,?7,?8 FROM translation_preferences WHERE id=1 AND save=1 AND generation=?9",
+        params![request.request_id,now_ms(),request.source_language,request.target_language,request.text,output,from_selection,request.model_id,generation])?;
     Ok(())
 }
 
@@ -97,7 +98,7 @@ pub(super) fn page(
     offset: u32,
 ) -> AppResult<Vec<TranslationHistoryEntry>> {
     let mut stmt = conn.prepare(
-        "SELECT id,created,source,target,original,translated,from_selection FROM translation_history
+        "SELECT id,created,source,target,original,translated,from_selection,model_id FROM translation_history
         WHERE ?1='' OR instr(lower(original),lower(?1))>0 OR instr(lower(translated),lower(?1))>0
         ORDER BY created DESC,id DESC LIMIT 31 OFFSET ?2",
     )?;
@@ -110,6 +111,7 @@ pub(super) fn page(
             original: r.get(4)?,
             translated: r.get(5)?,
             from_selection: r.get(6)?,
+            model_id: r.get(7)?,
         })
     })?;
     Ok(rows.collect::<Result<_, _>>()?)

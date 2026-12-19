@@ -11,6 +11,8 @@ import { translate } from "~/i18n/translate";
 import { aiProviderErrorMessages } from "./errors/ai-provider";
 import {
   appDataSectionNames,
+  type BackendExternalErrorCode,
+  backendExternalErrorMessages,
   customErrorMessages,
   dataBusyParticipantNames,
   type FrontendErrorCode,
@@ -127,10 +129,6 @@ export function describeError(
   localize: (message: MessageDescriptor) => string = translate,
 ): string {
   const { payload } = toIpcError(value);
-  if (payload.kind === "external" && payload.code === "ssh:timed_out")
-    return localize(msg`SSH 连接或传输超时，请检查网络后重试。`);
-  if (payload.code === "diagnostics:unavailable")
-    return localize(msg`执行日志已关闭或达到容量上限，请重新进入页面。`);
   if (
     payload.kind === "custom" &&
     Object.hasOwn(customErrorMessages, payload.code)
@@ -148,6 +146,14 @@ export function describeError(
   ) {
     return localize(
       aiProviderErrorMessages[payload.code as AiProviderErrorCode],
+    );
+  }
+  if (
+    payload.kind === "external" &&
+    Object.hasOwn(backendExternalErrorMessages, payload.code)
+  ) {
+    return localize(
+      backendExternalErrorMessages[payload.code as BackendExternalErrorCode],
     );
   }
   if (

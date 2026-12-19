@@ -1,4 +1,5 @@
 import { Plural, Trans } from "@lingui/react/macro";
+import { RefreshCw, Undo2, WifiOff } from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
@@ -48,7 +49,8 @@ export function OnlineMatchDialogs({
       <AlertDialog open={undoFlow?.kind === "incoming"}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <Undo2 aria-hidden className="text-primary size-4 shrink-0" />
               <Trans>对方请求悔棋</Trans>
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -75,7 +77,8 @@ export function OnlineMatchDialogs({
       <AlertDialog open={rematchIncoming}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <RefreshCw aria-hidden className="text-primary size-4 shrink-0" />
               <Trans>对方想再来一局</Trans>
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -92,17 +95,26 @@ export function OnlineMatchDialogs({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <AlertDialog open={endReason !== null}>
+      <AlertDialog
+        open={endReason !== null}
+        onOpenChange={(open) => {
+          if (!open) onExit();
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <WifiOff
+                aria-hidden
+                className="text-destructive size-4 shrink-0"
+              />
               <Trans>对局中断</Trans>
             </AlertDialogTitle>
             <AlertDialogDescription>{endReason}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogAction onClick={onExit}>
-              <Trans>返回选择</Trans>
+              <Trans>退出</Trans>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

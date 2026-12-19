@@ -1,20 +1,28 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { History, Languages } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { isTauri } from "@tauri-apps/api/core";
+import { ArrowRightLeft, Download, History, Languages } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import type { TranslationPreferences } from "~/bindings";
+import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
+import { StateView } from "~/components/workbench";
 import SettingChoice from "~/features/settings/SettingChoice";
 import SettingsControl from "~/features/settings/SettingsControl";
-import { SettingsGroup } from "~/features/settings/SettingsEntry";
+import {
+  SettingsEntry,
+  SettingsGroup,
+} from "~/features/settings/SettingsEntry";
 import {
   SelectionPositionSetting,
   SelectionSetting,
 } from "~/features/translation/selection/integration";
 import { describeError } from "~/lib/errors";
 import { translationPreferences, translationPreferencesSave } from "~/lib/ipc";
+import { selectionTranslationSupportedPlatform } from "~/lib/platform";
 import { ipcQuery, queryScopeGuard } from "~/lib/query-client";
 
 import { languages } from "./languages";
@@ -24,8 +32,14 @@ const preferencesQuery = ipcQuery(
   translationPreferences,
 );
 
+/**
+ * 翻译与划词设置页：
+ * 与其余设置子页共用统一的 SettingsGroup 单列节奏，
+ * 将“翻译偏好”“划词翻译”“离线模型”清晰分层，并补齐加载/失败重试态。
+ */
 export default function TranslationSettings() {
   const { t, i18n } = useLingui();
+  const navigate = useNavigate();
   const client = useQueryClient();
   const query = useQuery(preferencesQuery);
   const [saving, setSaving] = useState(false);
@@ -33,6 +47,8 @@ export default function TranslationSettings() {
   const options = languages
     .filter((lang) => lang.value !== "auto")
     .map((lang) => ({ value: lang.value, label: i18n._(lang.label) }));
+  const showSelectionGroup =
+    isTauri() && selectionTranslationSupportedPlatform();
 
   async function save(update: Partial<TranslationPreferences>) {
     if (!prefs || saving) return;
@@ -50,7 +66,7 @@ export default function TranslationSettings() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-5">
       <SettingsGroup title={t`翻译偏好`}>
         {prefs ? (
           <>
@@ -65,7 +81,7 @@ export default function TranslationSettings() {
             />
             <SettingChoice
               id="translation-from-english"
-              icon={Languages}
+              icon={ArrowRightLeft}
               title={t`英文译为`}
               value={prefs.englishTarget}
               options={options}
@@ -77,6 +93,7 @@ export default function TranslationSettings() {
               icon={History}
               title={t`保存翻译历史`}
               description={t`在本机保存成功翻译的原文和译文。`}
+              compact
             >
               <Switch
                 id="translation-save"
@@ -87,14 +104,49 @@ export default function TranslationSettings() {
             </SettingsControl>
           </>
         ) : query.error ? (
-          <p role="alert">{describeError(query.error, t)}</p>
+          <StateView
+            kind="error"
+            className="py-6"
+            title={<Trans>读取翻译偏好失败</Trans>}
+            description={describeError(query.error, t)}
+            action={
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void query.refetch()}
+              >
+                <Trans>重试</Trans>
+              </Button>
+            }
+          />
         ) : (
-          <p role="status">
-            <Trans>加载中…</Trans>
-          </p>
+          <StateView
+            kind="loading"
+            className="py-6"
+            title={<Trans>加载中…</Trans>}
+          />
         )}
-        <SelectionSetting />
-        <SelectionPositionSetting />
+      </SettingsGroup>
+
+      {showSelectionGroup ? (
+        <SettingsGroup title={t`划词翻译`}>
+          <SelectionSetting />
+          <SelectionPositionSetting />
+        </SettingsGroup>
+      ) : null}
+
+      <SettingsGroup title={t`模型`}>
+        <SettingsEntry
+          icon={Download}
+          title={t`离线翻译模型`}
+          description={t`前往翻译页下载、切换或管理本机离线模型`}
+          onClick={() =>
+            void navigate({
+              to: "/tools/translation",
+              search: { models: true },
+            })
+          }
+        />
       </SettingsGroup>
     </div>
   );

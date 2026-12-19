@@ -98,9 +98,13 @@ function button(label: string) {
 }
 
 describe("rsync 同步确认弹窗", () => {
-  it("预览期间显示检测状态且不能开始同步", async () => {
-    await renderDialog(state({ loading: true }));
-    expect(text()).toContain("正在检测 rsync 并生成同步预览…");
+  it("预览期间按阶段显示检测与差异文案且不能开始同步", async () => {
+    await renderDialog(state({ loading: true, stage: "probing" }));
+    expect(text()).toContain("正在检测 rsync 环境…");
+    expect(button("开始同步")?.disabled).toBe(true);
+
+    await renderDialog(state({ loading: true, stage: "diffing" }));
+    expect(text()).toContain("正在生成同步预览…");
     expect(button("开始同步")?.disabled).toBe(true);
   });
 

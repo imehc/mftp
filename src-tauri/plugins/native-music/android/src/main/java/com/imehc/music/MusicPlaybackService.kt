@@ -1,5 +1,6 @@
 package com.imehc.music
 
+import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.os.Binder
@@ -13,15 +14,19 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import app.tauri.plugin.Channel
 import app.tauri.plugin.JSObject
+import com.google.common.util.concurrent.MoreExecutors
 import java.io.File
+import java.util.concurrent.Executors
 
 @androidx.media3.common.util.UnstableApi
 class MusicPlaybackService : MediaSessionService() {
@@ -37,7 +42,10 @@ class MusicPlaybackService : MediaSessionService() {
     private var mirror = 0
     private var title = ""
     private var creator = ""
+    private var artworkUrl = ""
     private var expectedDuration = 0.0
+    private var canPrevious = true
+    private var canNext = true
     private val main = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() { emitState(); main.postDelayed(this, 500) }
@@ -48,9 +56,22 @@ class MusicPlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
-    private fun action(type: String) {
+    private fun action(type: String, value: Double? = null) {
+        val payload = JSObject().put("type", type)
+        if (value != null) payload.put("value", value)
         events?.send(JSObject().put("event", "action").put("generation", generation)
-            .put("action", JSObject().put("type", type)))
+            .put("action", payload))
+    }
+
+    private fun launchPendingIntent(): PendingIntent? {
+        val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return null
+        launch.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        return PendingIntent.getActivity(
+            this,
+            0,
+            launch,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     private fun preparePlayer() {
@@ -68,20 +89,54 @@ class MusicPlaybackService : MediaSessionService() {
         native.setWakeMode(C.WAKE_MODE_LOCAL)
         player = native
         val forwarding = object : ForwardingPlayer(native) {
-            override fun getAvailableCommands(): Player.Commands = super.getAvailableCommands().buildUpon()
-                .add(Player.COMMAND_SEEK_TO_NEXT).add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
-                .add(Player.COMMAND_SEEK_TO_PREVIOUS).add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM).build()
+            override fun getAvailableCommands(): Player.Commands {
+                val builder = super.getAvailableCommands().buildUpon()
+                    .add(Player.COMMAND_PLAY_PAUSE)
+                    .add(Player.COMMAND_STOP)
+                    .add(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
+                if (canNext) {
+                    builder.add(Player.COMMAND_SEEK_TO_NEXT).add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                } else {
+                    builder.remove(Player.COMMAND_SEEK_TO_NEXT).remove(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                }
+                if (canPrevious) {
+                    builder.add(Player.COMMAND_SEEK_TO_PREVIOUS).add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                } else {
+                    builder.remove(Player.COMMAND_SEEK_TO_PREVIOUS).remove(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                }
+                return builder.build()
+            }
             override fun isCommandAvailable(command: Int): Boolean = availableCommands.contains(command)
+            override fun hasNextMediaItem(): Boolean = canNext
+            override fun hasPreviousMediaItem(): Boolean = canPrevious
             override fun seekToNext() { action("next") }
             override fun seekToNextMediaItem() { action("next") }
             override fun seekToPrevious() { action("previous") }
             override fun seekToPreviousMediaItem() { action("previous") }
+            override fun seekTo(positionMs: Long) {
+                super.seekTo(positionMs)
+                action("seek", positionMs.coerceAtLeast(0L) / 1000.0)
+            }
             override fun play() { action("play") }
             override fun pause() { action("pause") }
             override fun stop() { action("stop") }
         }
-        session = MediaSession.Builder(this, forwarding).build()
+        val bitmapLoader = CacheBitmapLoader(
+            DataSourceBitmapLoader(
+                MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor()),
+                dataSource,
+            ),
+        )
+        val sessionBuilder = MediaSession.Builder(this, forwarding)
+            .setBitmapLoader(bitmapLoader)
+        launchPendingIntent()?.let { sessionBuilder.setSessionActivity(it) }
+        session = sessionBuilder.build()
         main.post(ticker)
+    }
+
+    fun setCapabilities(args: CapabilitiesArgs) {
+        canPrevious = args.canPrevious
+        canNext = args.canNext
     }
 
     private fun safeLocalUri(rawPath: String?): String? {
@@ -105,6 +160,7 @@ class MusicPlaybackService : MediaSessionService() {
         mirror = 0
         title = args.track.title
         creator = args.track.creator
+        artworkUrl = args.track.artworkUrl
         expectedDuration = args.track.durationSeconds
         player?.volume = args.volume
         player?.playWhenReady = args.playing
@@ -141,10 +197,16 @@ class MusicPlaybackService : MediaSessionService() {
         }
         playbackListener = listener
         native.addListener(listener)
+        val metadataBuilder = MediaMetadata.Builder()
+            .setTitle(title)
+            .setArtist(creator)
+        if (artworkUrl.startsWith("https://")) {
+            metadataBuilder.setArtworkUri(Uri.parse(artworkUrl))
+        }
         val item = MediaItem.Builder().setUri(mirrors[mirror])
             .setMediaId("$loadedGeneration:$attempt")
             .setMimeType("audio/mp4")
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(creator).build()).build()
+            .setMediaMetadata(metadataBuilder.build()).build()
         player?.setMediaItem(item, position)
         player?.prepare()
     }

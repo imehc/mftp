@@ -58,6 +58,13 @@ fn default_runtime_result() -> String {
     "failed".into()
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct LogReadProgress {
+    pub processed_files: u32,
+    pub total_files: u32,
+}
+
 #[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct LogHealth {

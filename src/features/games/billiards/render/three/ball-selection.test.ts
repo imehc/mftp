@@ -2,8 +2,8 @@ import gsap from "gsap";
 import { Mesh, MeshPhysicalMaterial, SphereGeometry, Vector3 } from "three";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { SNOOKER } from "../../equipment";
-import { createSnookerState } from "../../snooker";
+import { SNOOKER } from "../../physics/equipment";
+import { createSnookerState } from "../../rules/snooker";
 import type { BallSelectionView } from "../scene-contract";
 import { createBallSelection } from "./ball-selection";
 import { createTableCamera } from "./camera";

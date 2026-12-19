@@ -23,5 +23,7 @@ pub fn call<R: Runtime, T: serde::de::DeserializeOwned>(
     command: &str,
     payload: impl serde::Serialize,
 ) -> Result<T, tauri::plugin::mobile::PluginInvokeError> {
-    app.state::<NativeMusic<R>>().0.run_mobile_plugin(command, payload)
+    app.state::<NativeMusic<R>>()
+        .0
+        .run_mobile_plugin(command, payload)
 }

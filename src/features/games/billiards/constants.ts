@@ -1,7 +1,7 @@
 /** 通用模拟参数，以及尚在迁移的中式八球常量门面。 */
-import { CHINESE_EIGHT, createPocketSpecs } from "./equipment";
+import { CHINESE_EIGHT, createPocketSpecs } from "./physics/equipment";
 
-export type { PocketSpec } from "./equipment";
+export type { PocketSpec } from "./physics/equipment";
 
 export const TABLE_EQUIPMENT = CHINESE_EIGHT;
 export const TABLE_W = CHINESE_EIGHT.tableWidth;

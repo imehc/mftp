@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { useTheme } from "next-themes";
 import { useEffect } from "react";
 
@@ -13,6 +14,8 @@ import {
   resolveColorTheme,
 } from "~/lib/color-theme";
 import { applyDisplaySize } from "~/lib/display-size";
+import * as ipc from "~/lib/ipc";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useSettingsStore } from "~/store/settings";
 
 /**
@@ -40,6 +43,15 @@ export function AppRuntime() {
   useEffect(() => {
     applyColorTheme(resolveColorTheme(colorTheme));
   }, [colorTheme]);
+  // 桌面端实时同步当前主题与有效日夜间模式到局域网传输服务：
+  // 固定外观时跟随主应用，跟随系统时按宿主机系统自动切换，Web 端自动热更新。
+  useEffect(() => {
+    if (!isDesktopPlatform() || !isTauri() || !resolvedTheme) return;
+    const mode = resolvedTheme === "dark" ? "dark" : "light";
+    void ipc
+      .lanTransferSyncAppearance(resolveColorTheme(colorTheme), mode)
+      .catch(() => undefined);
+  }, [colorTheme, resolvedTheme]);
   useEffect(() => {
     applyCjkFont(resolveCjkFont(cjkFont));
   }, [cjkFont]);

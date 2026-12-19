@@ -3,7 +3,7 @@ use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
 use std::sync::Arc;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 const MAX_AUTH_FAILURES: u32 = 5;
 const AUTH_BAN_DURATION: Duration = Duration::from_secs(10 * 60);
@@ -66,7 +66,10 @@ pub(super) fn authorize(
         record_auth_failure(auth_attempts, peer_ip);
         return AuthorizeOutcome::Denied;
     };
-    if Some(code.as_str()) != confirmation_code {
+    let matched = confirmation_code.is_some_and(|expected| {
+        crate::core::security::constant_time_eq(code.as_bytes(), expected.as_bytes())
+    });
+    if !matched {
         record_auth_failure(auth_attempts, peer_ip);
         return if is_banned(auth_attempts, peer_ip) {
             AuthorizeOutcome::Banned
@@ -99,10 +102,11 @@ fn is_banned(auth_attempts: &Arc<Mutex<HashMap<String, AuthAttemptState>>>, peer
     let Some(state) = attempts.get(peer_ip) else {
         return false;
     };
-    if let Some(until) = state.banned_until {
-        if Instant::now() < until {
-            return true;
-        }
+    let Some(until) = state.banned_until else {
+        return false;
+    };
+    if Instant::now() < until {
+        return true;
     }
     attempts.remove(peer_ip);
     false
@@ -427,19 +431,30 @@ pub(super) fn resolve_auth_request(
 pub(super) fn auth_decision_json(
     pending: &Arc<Mutex<HashMap<String, PendingAuthRequest>>>,
     id: &str,
+    peer_ip: &str,
 ) -> (String, Option<(String, String)>) {
     prune_auth_requests(pending);
-    let pending = pending.lock();
+    let mut pending = pending.lock();
     let Some(request) = pending.get(id) else {
         return (r#"{"status":"expired"}"#.to_string(), None);
     };
+    // Bind approval polling to the requesting peer IP so another host cannot steal the cookie.
+    if request.ip != peer_ip {
+        return (r#"{"status":"expired"}"#.to_string(), None);
+    }
     match &request.status {
         PendingAuthStatus::Pending => (r#"{"status":"pending"}"#.to_string(), None),
         PendingAuthStatus::Rejected => (r#"{"status":"rejected"}"#.to_string(), None),
-        PendingAuthStatus::Approved { token, permission } => (
-            format!(r#"{{"status":"approved","permission":"{permission}"}}"#),
-            Some((token.clone(), permission.clone())),
-        ),
+        PendingAuthStatus::Approved { token, permission } => {
+            let token = token.clone();
+            let permission = permission.clone();
+            // Consume the approved decision once so the session cookie cannot be minted repeatedly.
+            pending.remove(id);
+            (
+                format!(r#"{{"status":"approved","permission":"{permission}"}}"#),
+                Some((token, permission)),
+            )
+        }
     }
 }
 
@@ -451,16 +466,33 @@ pub(super) fn prune_auth_requests(pending: &Arc<Mutex<HashMap<String, PendingAut
 }
 
 pub(super) fn generate_code() -> String {
-    let millis = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_millis() as u64)
-        .unwrap_or(0);
-    format!("{:06}", (millis % 900_000) + 100_000)
+    // Reject values above the largest multiple of 900_000 to avoid modulo bias.
+    const RANGE: u32 = 900_000;
+    const LIMIT: u32 = u32::MAX - (u32::MAX % RANGE);
+    let mut bytes = [0u8; 4];
+    loop {
+        if getrandom::fill(&mut bytes).is_err() {
+            // Fallback only if OS entropy fails; uuid v4 already handles entropy safely.
+            let fallback = uuid::Uuid::new_v4();
+            let raw = u32::from_le_bytes([
+                fallback.as_bytes()[0],
+                fallback.as_bytes()[1],
+                fallback.as_bytes()[2],
+                fallback.as_bytes()[3],
+            ]);
+            return format!("{:06}", (raw % RANGE) + 100_000);
+        }
+        let value = u32::from_le_bytes(bytes);
+        if value < LIMIT {
+            return format!("{:06}", (value % RANGE) + 100_000);
+        }
+    }
 }
 
+#[cfg(test)]
+#[path = "auth_tests.rs"]
+mod tests;
+
 fn now_ms() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|duration| duration.as_millis() as i64)
-        .unwrap_or(0)
+    crate::storage::now_ms()
 }

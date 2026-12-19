@@ -36,10 +36,7 @@ fn transport_failure(
 }
 
 fn headers(values: &HeaderMap) -> Vec<(String, Vec<u8>)> {
-    values
-        .iter()
-        .map(|(name, value)| (name.to_string(), value.as_bytes().to_vec()))
-        .collect()
+    crate::core::diagnostics::headers_to_pairs(values)
 }
 
 pub(super) fn fetch(
@@ -57,7 +54,7 @@ pub(super) fn fetch(
         .retry(reqwest::retry::never())
         .build()
         .map_err(|error| {
-            let error = transport_failure("client", &error, &mut log);
+            let error = transport_failure("client", &error.without_url(), &mut log);
             if let Some(log) = &mut log {
                 log.finish(Some(&error));
             }
@@ -94,7 +91,7 @@ fn fetch_with(
                 .header("Accept-Encoding", "identity")
                 .timeout(remaining)
                 .build()
-                .map_err(|error| transport_failure("request", &error, &mut log))?;
+                .map_err(|error| transport_failure("request", &error.without_url(), &mut log))?;
             if let Some(log) = &mut log {
                 log.http_request(
                     request.method().as_str(),
@@ -105,7 +102,7 @@ fn fetch_with(
             }
             let mut response = client
                 .execute(request)
-                .map_err(|error| transport_failure("request", &error, &mut log))?;
+                .map_err(|error| transport_failure("request", &error.without_url(), &mut log))?;
             if let Some(log) = &mut log {
                 log.http_response(response.status().as_u16(), headers(response.headers()));
             }

@@ -1,4 +1,11 @@
-use super::{range_reader::RangeReader, Listener, NativeEvent};
+use super::{
+    artwork::{cached_cover, CoverFetcher},
+    audio_source::{AudioSource, PcmChunk},
+    decoder::{AudioDecoder, SeekOutcome},
+    os_controls::OsControls,
+    range_reader::RangeReader,
+    Listener, NativeEvent, QueueCapabilities,
+};
 use crate::{
     core::{
         activity::ActivitySink,
@@ -9,10 +16,11 @@ use crate::{
     modules::music::model::*,
 };
 use parking_lot::Mutex;
-use rodio::{Decoder, OutputStream, OutputStreamBuilder, Sink, Source};
+use rodio::{OutputStream, OutputStreamBuilder, Sink};
 use std::{
     fs::File,
-    io::{self, BufReader, Read, Seek, SeekFrom},
+    io::BufReader,
+    path::PathBuf,
     sync::{
         atomic::{AtomicU32, AtomicU64, Ordering},
         mpsc::{self, Receiver, SyncSender},
@@ -22,44 +30,12 @@ use std::{
     time::{Duration, Instant},
 };
 
-enum AudioSource {
-    Remote(RangeReader),
-    Local {
-        reader: BufReader<File>,
-        length: u64,
-    },
-}
-
-impl AudioSource {
-    fn length(&self) -> u64 {
-        match self {
-            Self::Remote(reader) => reader.length(),
-            Self::Local { length, .. } => *length,
-        }
-    }
-}
-
-impl Read for AudioSource {
-    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        match self {
-            Self::Remote(reader) => reader.read(buf),
-            Self::Local { reader, .. } => reader.read(buf),
-        }
-    }
-}
-
-impl Seek for AudioSource {
-    fn seek(&mut self, pos: SeekFrom) -> io::Result<u64> {
-        match self {
-            Self::Remote(reader) => reader.seek(pos),
-            Self::Local { reader, .. } => reader.seek(pos),
-        }
-    }
-}
-
 enum Command {
     Load(u32, Box<MusicTrack>, MusicStream, f64, f32, bool),
-    Seek(f64),
+    Seek(u64, f64),
+    PlaybackSync(bool),
+    Capabilities(QueueCapabilities),
+    ArtworkReady(u32, PathBuf),
     Stop,
     Quit,
 }
@@ -67,6 +43,7 @@ enum Command {
 pub(crate) struct Player {
     tx: SyncSender<Command>,
     generation: Arc<AtomicU32>,
+    seek_epoch: Arc<AtomicU64>,
     sink: Arc<Mutex<Option<Arc<Sink>>>>,
     worker: Option<JoinHandle<()>>,
 }
@@ -78,11 +55,15 @@ impl Player {
         operations: Arc<Operations>,
         diagnostics: Arc<Diagnostics>,
         activity: Arc<dyn ActivitySink>,
+        covers_dir: PathBuf,
     ) -> AppResult<Self> {
         let (tx, rx) = mpsc::sync_channel(32);
+        let worker_tx = tx.clone();
         let generation = Arc::new(AtomicU32::new(0));
+        let seek_epoch = Arc::new(AtomicU64::new(0));
         let sink = Arc::new(Mutex::new(None));
-        let (current, output) = (generation.clone(), sink.clone());
+        let (current, current_seek, output) =
+            (generation.clone(), seek_epoch.clone(), sink.clone());
         #[cfg(windows)]
         let hwnd = {
             use tauri::Manager;
@@ -91,27 +72,30 @@ impl Player {
                 .map(|h| h.0 as usize)
         };
         #[cfg(not(windows))]
-        let hwnd: Option<usize> = {
-            let _ = app;
-            None
-        };
+        let hwnd: Option<usize> = None;
+        let app_handle = app.clone();
         let worker = std::thread::Builder::new()
             .name("music-decoder".into())
             .spawn(move || {
                 run(
                     rx,
+                    worker_tx,
                     current,
+                    current_seek,
                     output,
                     listener,
                     operations,
                     diagnostics,
                     activity,
+                    covers_dir,
+                    app_handle,
                     hwnd,
                 );
             })?;
         Ok(Self {
             tx,
             generation,
+            seek_epoch,
             sink,
             worker: Some(worker),
         })
@@ -127,6 +111,7 @@ impl Player {
         playing: bool,
     ) -> AppResult<()> {
         self.generation.store(generation, Ordering::Release);
+        self.seek_epoch.store(0, Ordering::Release);
         if let Some(sink) = self.sink.lock().as_ref() {
             sink.stop();
         }
@@ -142,7 +127,12 @@ impl Player {
 
     pub(crate) fn control(&mut self, action: &MusicAction) -> AppResult<()> {
         match action {
-            MusicAction::Seek(position) => self.send(Command::Seek(*position))?,
+            MusicAction::Seek(position) => {
+                // Increment seek_epoch before enqueuing so in-flight ticks from
+                // the previous position are ignored until seek completes.
+                let epoch = self.seek_epoch.fetch_add(1, Ordering::AcqRel) + 1;
+                self.send(Command::Seek(epoch, *position))?;
+            }
             MusicAction::Stop | MusicAction::Clear => {
                 self.generation.fetch_add(1, Ordering::AcqRel);
                 if let Some(sink) = self.sink.lock().as_ref() {
@@ -153,8 +143,14 @@ impl Player {
             _ => {
                 if let Some(sink) = self.sink.lock().as_ref() {
                     match action {
-                        MusicAction::Play => sink.play(),
-                        MusicAction::Pause => sink.pause(),
+                        MusicAction::Play => {
+                            sink.play();
+                            let _ = self.tx.try_send(Command::PlaybackSync(true));
+                        }
+                        MusicAction::Pause => {
+                            sink.pause();
+                            let _ = self.tx.try_send(Command::PlaybackSync(false));
+                        }
                         MusicAction::Volume(v) => sink.set_volume(*v),
                         _ => {}
                     }
@@ -162,6 +158,10 @@ impl Player {
             }
         }
         Ok(())
+    }
+
+    pub(crate) fn set_capabilities(&mut self, caps: QueueCapabilities) {
+        let _ = self.tx.try_send(Command::Capabilities(caps));
     }
 
     fn send(&self, command: Command) -> AppResult<()> {
@@ -192,8 +192,10 @@ impl Drop for Player {
 
 struct Active {
     generation: u32,
+    seek_epoch: u64,
     track: MusicTrack,
-    decoder: Decoder<AudioSource>,
+    duration: f64,
+    decoder: AudioDecoder,
     sink: Arc<Sink>,
     _output: OutputStream,
     _lease: OperationLease,
@@ -213,56 +215,25 @@ impl Active {
     }
 }
 
-// Audio callbacks only pull PCM already decoded on this worker. The bound is
-// eight quarter-second chunks, plus one 256 KiB compressed HTTP range.
-struct PcmChunk {
-    samples: std::vec::IntoIter<f32>,
-    channels: u16,
-    rate: u32,
-    consumed: Arc<AtomicU64>,
-}
-
-impl Iterator for PcmChunk {
-    type Item = f32;
-    fn next(&mut self) -> Option<f32> {
-        let value = self.samples.next()?;
-        self.consumed.fetch_add(1, Ordering::Relaxed);
-        Some(value)
-    }
-    fn size_hint(&self) -> (usize, Option<usize>) {
-        self.samples.size_hint()
-    }
-}
-
-impl Source for PcmChunk {
-    fn current_span_len(&self) -> Option<usize> {
-        Some(self.samples.len())
-    }
-    fn channels(&self) -> u16 {
-        self.channels
-    }
-    fn sample_rate(&self) -> u32 {
-        self.rate
-    }
-    fn total_duration(&self) -> Option<Duration> {
-        None
-    }
-}
-
 #[allow(clippy::too_many_arguments)]
 fn run(
     rx: Receiver<Command>,
+    tx: SyncSender<Command>,
     current: Arc<AtomicU32>,
+    current_seek: Arc<AtomicU64>,
     output: Arc<Mutex<Option<Arc<Sink>>>>,
     listener: Listener,
     operations: Arc<Operations>,
     diagnostics: Arc<Diagnostics>,
     activity: Arc<dyn ActivitySink>,
+    covers_dir: PathBuf,
+    app: tauri::AppHandle,
     hwnd: Option<usize>,
 ) {
-    let mut controls = system_controls(listener.clone(), hwnd);
+    let mut controls = OsControls::attach(listener.clone(), app, hwnd);
     let mut active: Option<Active> = None;
     let mut notified = Instant::now();
+    let mut cover_fetcher: Option<CoverFetcher> = None;
     loop {
         let command = if active.is_some() {
             rx.recv_timeout(Duration::from_millis(20)).ok()
@@ -275,7 +246,34 @@ fn run(
                 active = None;
                 *output.lock() = None;
                 if let Some(c) = &mut controls {
-                    let _ = c.set_playback(souvlaki::MediaPlayback::Stopped);
+                    c.set_stopped();
+                }
+            }
+            Some(Command::Capabilities(caps)) => {
+                if let Some(c) = &mut controls {
+                    c.set_capabilities(caps);
+                }
+            }
+            Some(Command::PlaybackSync(playing)) => {
+                if let (Some(c), Some(value)) = (&mut controls, &active) {
+                    c.set_playback(playing, value.position());
+                }
+            }
+            Some(Command::ArtworkReady(generation, path)) => {
+                if let Some(value) = &active {
+                    if value.generation == generation
+                        && current.load(Ordering::Acquire) == generation
+                    {
+                        if let Some(c) = &mut controls {
+                            c.set_metadata(
+                                &value.track,
+                                value.duration,
+                                !value.sink.is_paused(),
+                                value.position(),
+                                Some(&path),
+                            );
+                        }
+                    }
                 }
             }
             Some(Command::Load(generation, track, stream, position, volume, playing)) => {
@@ -305,23 +303,26 @@ fn run(
                             activity.clone(),
                         )?)
                     };
-                    let length = reader.length();
-                    let mut decoder = Decoder::builder()
-                        .with_data(reader)
-                        .with_byte_len(length)
-                        .with_seekable(true)
-                        .with_hint("m4a")
-                        .build()
-                        .map_err(player_error)?;
-                    if position > 0.0 {
-                        decoder
-                            .try_seek(Duration::from_secs_f64(position))
-                            .map_err(player_error)?;
-                    }
+                    let mut decoder = AudioDecoder::open(reader)?;
+                    let duration = decoder.total_duration().unwrap_or(track.duration_seconds);
+                    let start_pos = if duration > 0.0 {
+                        position.clamp(0.0, duration)
+                    } else {
+                        position.max(0.0)
+                    };
+                    let mut exhausted = false;
+                    let base = if start_pos > 0.0 {
+                        match decoder.seek(start_pos)? {
+                            SeekOutcome::Position(landed) => landed,
+                            SeekOutcome::EndOfStream => {
+                                exhausted = true;
+                                duration.max(start_pos)
+                            }
+                        }
+                    } else {
+                        0.0
+                    };
                     let (channels, rate) = (decoder.channels(), decoder.sample_rate());
-                    if channels == 0 || rate == 0 {
-                        return Err(AppError::external("music:player", "Invalid audio format"));
-                    }
                     let mut stream =
                         OutputStreamBuilder::open_default_stream().map_err(player_error)?;
                     stream.log_on_drop(false);
@@ -333,37 +334,65 @@ fn run(
                     *output.lock() = Some(sink.clone());
                     Ok(Active {
                         generation,
+                        seek_epoch: 0,
                         track: *track,
+                        duration,
                         decoder,
                         sink,
                         _output: stream,
                         _lease: lease,
                         consumed: Arc::new(AtomicU64::new(0)),
-                        base: position,
-                        exhausted: false,
+                        base,
+                        exhausted,
                         channels,
                         rate,
                     })
                 })();
                 match result {
                     Ok(value) => {
+                        let cached = cached_cover(&covers_dir, &value.track.artwork_url);
                         if let Some(c) = &mut controls {
-                            let _ = c.set_metadata(souvlaki::MediaMetadata {
-                                title: Some(&value.track.title),
-                                artist: Some(&value.track.creator),
-                                cover_url: None,
-                                duration: Some(Duration::from_secs_f64(
-                                    value.track.duration_seconds,
-                                )),
-                                ..Default::default()
-                            });
+                            c.set_metadata(
+                                &value.track,
+                                value.duration,
+                                playing,
+                                value.base,
+                                cached.as_deref(),
+                            );
                         }
-                        listener(NativeEvent::state(
-                            generation,
-                            if playing { "playing" } else { "paused" },
-                            position,
-                            value.track.duration_seconds,
-                        ));
+                        if cached.is_none() && !value.track.artwork_url.is_empty() {
+                            if let Ok(lease) = operations.begin() {
+                                if cover_fetcher.is_none() {
+                                    let reply_tx = tx.clone();
+                                    cover_fetcher = CoverFetcher::start(
+                                        covers_dir.clone(),
+                                        current.clone(),
+                                        diagnostics.clone(),
+                                        move |gen_id, path| {
+                                            let _ = reply_tx
+                                                .try_send(Command::ArtworkReady(gen_id, path));
+                                        },
+                                    );
+                                }
+                                if let Some(fetcher) = &cover_fetcher {
+                                    fetcher.request(
+                                        generation,
+                                        value.track.artwork_url.clone(),
+                                        lease,
+                                    );
+                                }
+                            }
+                        }
+                        listener(
+                            NativeEvent::state(
+                                generation,
+                                if playing { "playing" } else { "paused" },
+                                value.base,
+                                value.duration,
+                            )
+                            .with_seek_epoch(value.seek_epoch),
+                        );
+                        notified = Instant::now();
                         active = Some(value);
                     }
                     Err(error) => {
@@ -373,27 +402,59 @@ fn run(
                     }
                 }
             }
-            Some(Command::Seek(position)) => {
+            Some(Command::Seek(epoch, position)) => {
                 if let Some(value) = &mut active {
+                    // Coalesce rapid seeks by skipping superseded epochs in the queue.
+                    if epoch < current_seek.load(Ordering::Acquire) {
+                        continue;
+                    }
+                    let target = if value.duration > 0.0 {
+                        position.clamp(0.0, value.duration)
+                    } else {
+                        position.max(0.0)
+                    };
                     let paused = value.sink.is_paused();
                     value.sink.clear();
                     if !paused {
                         value.sink.play();
                     }
-                    match value.decoder.try_seek(Duration::from_secs_f64(position)) {
-                        Ok(()) => {
-                            value.base = position;
+                    match value.decoder.seek(target) {
+                        Ok(SeekOutcome::Position(landed)) => {
+                            value.base = landed;
                             value.consumed = Arc::new(AtomicU64::new(0));
                             value.exhausted = false;
+                            value.seek_epoch = epoch;
+                            let playing = !value.sink.is_paused();
+                            listener(
+                                NativeEvent::state(
+                                    value.generation,
+                                    if playing { "playing" } else { "paused" },
+                                    landed,
+                                    value.duration,
+                                )
+                                .with_seek_epoch(epoch),
+                            );
+                            if let Some(c) = &mut controls {
+                                c.set_playback(playing, landed);
+                            }
+                            notified = Instant::now();
+                        }
+                        Ok(SeekOutcome::EndOfStream) => {
+                            value.base = value.duration.max(target);
+                            value.consumed = Arc::new(AtomicU64::new(0));
+                            value.exhausted = true;
+                            value.seek_epoch = epoch;
+                            notified = Instant::now();
                         }
                         Err(error) => {
                             let mut event = NativeEvent::state(
                                 value.generation,
                                 "error",
                                 value.position(),
-                                0.0,
-                            );
-                            event.error = Some(player_error(error));
+                                value.duration,
+                            )
+                            .with_seek_epoch(epoch);
+                            event.error = Some(error);
                             listener(event);
                         }
                     }
@@ -412,53 +473,65 @@ fn run(
             active = None;
             continue;
         }
+        let chunk_samples = usize::from(value.channels) * value.rate as usize / 4;
         while !value.exhausted && value.sink.len() < 8 {
-            let samples: Vec<f32> = value
-                .decoder
-                .by_ref()
-                .take(usize::from(value.channels) * value.rate as usize / 4)
-                .collect();
-            if samples.is_empty() {
-                value.exhausted = true;
-                break;
+            match value.decoder.read_samples(chunk_samples) {
+                Ok(samples) if samples.is_empty() => {
+                    value.exhausted = true;
+                    break;
+                }
+                Ok(samples) => {
+                    value.sink.append(PcmChunk {
+                        samples: samples.into_iter(),
+                        channels: value.channels,
+                        rate: value.rate,
+                        consumed: value.consumed.clone(),
+                    });
+                }
+                Err(error) => {
+                    let mut event = NativeEvent::state(
+                        value.generation,
+                        "error",
+                        value.position(),
+                        value.duration,
+                    )
+                    .with_seek_epoch(value.seek_epoch);
+                    event.error = Some(error);
+                    listener(event);
+                    active = None;
+                    break;
+                }
             }
-            value.sink.append(PcmChunk {
-                samples: samples.into_iter(),
-                channels: value.channels,
-                rate: value.rate,
-                consumed: value.consumed.clone(),
-            });
         }
-        if notified.elapsed() >= Duration::from_millis(500) {
-            let playing = !value.sink.is_paused();
-            let position = value.position();
-            listener(NativeEvent::state(
-                value.generation,
-                if playing { "playing" } else { "paused" },
-                position,
-                value.track.duration_seconds,
-            ));
-            if let Some(c) = &mut controls {
-                let progress = Some(souvlaki::MediaPosition(Duration::from_secs_f64(
-                    position.max(0.0),
-                )));
-                let _ = c.set_playback(if playing {
-                    souvlaki::MediaPlayback::Playing { progress }
-                } else {
-                    souvlaki::MediaPlayback::Paused { progress }
-                });
+        let Some(value) = &mut active else {
+            continue;
+        };
+        if notified.elapsed() >= Duration::from_millis(250) {
+            if current_seek.load(Ordering::Acquire) == value.seek_epoch {
+                let playing = !value.sink.is_paused();
+                let position = value.position();
+                listener(
+                    NativeEvent::state(
+                        value.generation,
+                        if playing { "playing" } else { "paused" },
+                        position,
+                        value.duration,
+                    )
+                    .with_seek_epoch(value.seek_epoch),
+                );
             }
             notified = Instant::now();
         }
         if value.exhausted && value.sink.empty() {
             let position = value.position();
-            let short = position + 3.0 < value.track.duration_seconds;
+            let short = value.duration > 0.0 && position + 3.0 < value.duration;
             let mut event = NativeEvent::state(
                 value.generation,
                 if short { "error" } else { "ended" },
                 position,
-                value.track.duration_seconds,
-            );
+                value.duration,
+            )
+            .with_seek_epoch(value.seek_epoch);
             if short {
                 event.error = Some(AppError::external(
                     "music:stream",
@@ -474,36 +547,4 @@ fn run(
 
 fn player_error(error: impl std::fmt::Display) -> AppError {
     AppError::external("music:player", error.to_string())
-}
-
-fn system_controls(listener: Listener, hwnd: Option<usize>) -> Option<souvlaki::MediaControls> {
-    use souvlaki::{MediaControlEvent as E, PlatformConfig};
-    let mut controls = souvlaki::MediaControls::new(PlatformConfig {
-        display_name: "MFTP",
-        dbus_name: "mftp.music",
-        hwnd: hwnd.map(|v| v as *mut std::ffi::c_void),
-    })
-    .ok()?;
-    controls
-        .attach(move |event| {
-            let action = match event {
-                E::Play => MusicAction::Play,
-                E::Pause => MusicAction::Pause,
-                E::Toggle => {
-                    listener(NativeEvent::state(0, "toggle", 0.0, 0.0));
-                    return;
-                }
-                E::Next => MusicAction::Next,
-                E::Previous => MusicAction::Previous,
-                E::Stop => MusicAction::Stop,
-                E::SetPosition(position) => MusicAction::Seek(position.0.as_secs_f64()),
-                E::SetVolume(volume) => MusicAction::Volume(volume.clamp(0.0, 1.0) as f32),
-                _ => return,
-            };
-            let mut event = NativeEvent::state(0, "action", 0.0, 0.0);
-            event.action = Some(action);
-            listener(event);
-        })
-        .ok()?;
-    Some(controls)
 }

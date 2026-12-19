@@ -18,6 +18,9 @@ export const customErrorMessages = {
     message: "会话格式不受支持或记录已损坏",
     comment: "本机会话读取失败，包含压缩格式、未知存储结构和损坏的 JSON/数据库",
   }),
+  "agent_sessions:action_unsupported": msg`当前来源或本机 CLI 不支持此操作`,
+  "agent_sessions:action_failed": msg`官方 CLI 执行失败，请查看执行日志`,
+  "agent_sessions:action_timeout": msg`官方 CLI 执行超时，请稍后刷新重试`,
   "speech:unavailable": msg`当前平台暂不支持系统朗读`,
   "speech:input_invalid": msg`朗读内容过长或参数无效`,
   "speech:voice_missing": msg`未找到可用的中文音色，请在系统设置中下载中文语音后重试`,
@@ -132,6 +135,10 @@ export const customErrorMessages = {
   "ssh:invalid_write_payload": msg`终端输入数据格式无效`,
   "ssh:no_auth_method": msg`未找到可用的 SSH 代理或本地私钥`,
   "ssh:username_unavailable": msg`无法获取本地用户名，请手动填写 SSH 用户名`,
+  "ssh:host_key_unknown": msg`尚未信任该主机的 SSH 密钥指纹，请确认指纹后再连接`,
+  "ssh:host_key_changed": msg`该主机的 SSH 密钥指纹已变更，可能存在中间人攻击或服务器重装，请核对后再决定是否信任`,
+  "ssh:host_key_unavailable": msg`远端 SSH 服务器未返回有效的主机密钥`,
+  "ssh:known_host_invalid": msg`SSH 已知主机记录无效`,
   "sftp:transfer_not_found": msg`传输任务尚未开始或已结束`,
   "sftp:transfer_not_pausable": msg`当前传输阶段无法暂停`,
   "sftp:cancel_timed_out": msg`取消超时，请等待任务结束后重试。`,
@@ -236,6 +243,8 @@ export const customErrorMessages = {
   "translation:output_limit": msg`译文达到输出上限，当前结果不完整，请分段翻译`,
   "translation:download_range": msg`下载响应的范围、长度或版本不匹配，请重新下载`,
   "translation:download": msg`模型下载失败，请检查网络后重试`,
+  "translation:model_restricted": msg`此设备暂时无法使用该模型，请在模型管理中查看原因`,
+  "translation:model_changed": msg`当前模型已切换，请重新翻译`,
   "translation:space": msg`存储空间不足，请清理空间后重试`,
   "poetry:sync_busy": msg`已有诗词库同步任务在运行，请稍后重试`,
   "poetry:sync_cancelled": msg`诗词库同步已取消`,
@@ -305,10 +314,23 @@ export const appDataSectionNames: Record<string, MessageDescriptor> = {
   aiTranslations: msg`AI 译文`,
 };
 
-// 前端自产的 external 错误（后端没有对应 code）：保留完整协议，同时在
-// 渲染时本地化。只有确实无法从后端拿到错误、又需要向用户解释的时序
-// （如终端打开前连接被关闭）才在这里登记。
-export const frontendErrorMessages = {
+// 后端以 `AppError::external` 抛出的面向用户错误码：不进入 CustomErrorCode
+// 枚举，但展示时需按 code 本地化，避免在界面露出英文诊断。
+export const backendExternalErrorMessages = {
+  "ssh:timed_out": msg`SSH 连接或传输超时，请检查网络后重试。`,
+  "logs:unavailable": msg`日志服务暂不可用，请稍后重试`,
+  "logs:busy": msg`日志写入繁忙，请稍后重试`,
+  "logs:timeout": msg`日志操作超时，请稍后重试`,
+  "logs:locked": msg`日志目录正被其他进程占用`,
+  "logs:capacity": msg`日志已达容量上限，请清理后重试`,
+  "logs:cursor": msg`日志分页游标已失效，请刷新列表`,
+  "logs:query-capacity": msg`日志查询超出上限，请缩小范围后重试`,
+  "logs:open-directory": msg`无法打开日志目录`,
+  "opener:open": msg`无法打开目标文件或目录`,
+  "todo:clipboard_read": msg`无法读取剪贴板图片`,
+  "translation:backup": msg`无法备份翻译模型文件`,
+  "updater:download_cancelled": msg`更新下载已取消`,
+  "updater:unsupported": msg`当前平台不支持此更新操作`,
   "music:invalid": msg({
     message: "音乐操作无效或已达到容量上限",
     comment: "音乐队列、收藏或歌单的输入校验失败",
@@ -361,6 +383,59 @@ export const frontendErrorMessages = {
     message: "缓存文件已失效，请重新下载",
     comment: "尝试将播放缓存保存为已下载时缓存文件不存在",
   }),
+  "music:artwork_network": msg({
+    message: "无法获取封面，请检查网络后重试",
+    comment: "在线匹配或下载歌曲封面时发生网络或服务错误",
+  }),
+  "music:artwork_parse": msg({
+    message: "封面搜索返回的数据无效，请稍后重试",
+    comment: "在线封面搜索接口响应解析失败",
+  }),
+  "music:artwork_too_large": msg({
+    message: "封面图片不能超过 5 MB",
+    comment: "上传或拉取的歌曲封面超过大小上限",
+  }),
+  "music:artwork_invalid": msg({
+    message: "封面图片格式不受支持或已损坏",
+    comment: "解码或规范化歌曲自定义封面图片失败",
+  }),
+  "music:cover_network": msg({
+    message: "无法获取封面，请检查网络后重试",
+    comment: "桌面系统媒体控制拉取歌曲封面失败",
+  }),
+  "music:cover_invalid": msg({
+    message: "封面图片格式不受支持或已损坏",
+    comment: "桌面系统媒体控制解码歌曲封面失败",
+  }),
+  "music:lyrics_network": msg({
+    message: "无法连接歌词服务，请检查网络后重试",
+    comment: "在线搜索或自动匹配歌词时发生网络或服务错误",
+  }),
+  "music:lyrics_parse": msg({
+    message: "歌词服务返回的数据无效，请稍后重试",
+    comment: "在线歌词搜索接口响应解析失败",
+  }),
+  "music:lyrics_too_large": msg({
+    message: "歌词内容过长，无法保存",
+    comment: "歌词文件或文本超过存储上限",
+  }),
+  "credential:store": msg({
+    message: "无法访问系统凭据存储，请检查系统钥匙串或生物识别权限后重试。",
+    comment: "读写系统钥匙串、凭据管理器或 Android Keystore 失败",
+  }),
+  "credential:decrypt": msg({
+    message: "无法解密本地保存的凭据，请确认当前设备的系统钥匙串未被清除。",
+    comment: "使用本地密钥解密数据库中的密码或私钥失败",
+  }),
+} satisfies Record<string, MessageDescriptor>;
+
+export type BackendExternalErrorCode =
+  keyof typeof backendExternalErrorMessages;
+
+// 前端自产的 external 错误（后端没有对应 code）：保留完整协议，同时在
+// 渲染时本地化。只有确实无法从后端拿到错误、又需要向用户解释的时序
+// （如终端打开前连接被关闭）才在这里登记。
+export const frontendErrorMessages = {
   "chess:ai": msg`电脑走棋失败，请重新开始或恢复对局后重试。`,
   "chess:render": msg`无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。`,
   "games:checkpoint_read": msg`无法读取对局存档，请重试。原存档未被删除。`,

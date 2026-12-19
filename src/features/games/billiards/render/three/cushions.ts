@@ -5,7 +5,7 @@ import {
   Vector2,
 } from "three";
 
-import type { CushionSegment } from "../../geometry";
+import type { CushionSegment } from "../../physics/geometry";
 
 /** 凸形库边向内部偏移；连接两袋颚后端的库背不缩进，保持与木框齐接。 */
 function insetRing(points: Vector2[], distance: number, frontEdge: number) {

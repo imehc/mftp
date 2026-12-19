@@ -3,7 +3,7 @@ use crate::{
     core::logging::{LogFile, LogPage},
     error::AppResult,
 };
-use tauri::State;
+use tauri::{Emitter, State};
 
 #[tauri::command]
 #[specta::specta]
@@ -28,14 +28,26 @@ pub async fn diagnostics_clear(state: State<'_, AppServices>) -> AppResult<()> {
 #[tauri::command]
 #[specta::specta]
 pub async fn logs_page(
+    app: tauri::AppHandle,
     state: State<'_, AppServices>,
     after: Option<String>,
     limit: Option<u32>,
+    request_id: Option<String>,
 ) -> AppResult<LogPage> {
     let logs = state.storage.logs.clone();
+    let event = request_id
+        .as_deref()
+        .filter(|id| uuid::Uuid::parse_str(id).is_ok())
+        .map(|id| format!("logs://read-progress/{id}"));
     state
         .executor
-        .blocking_unlogged(move || logs.page(after.as_deref(), limit.unwrap_or(100)))
+        .blocking_unlogged(move || {
+            logs.page_with_progress(after.as_deref(), limit.unwrap_or(100), |progress| {
+                if let Some(name) = &event {
+                    let _ = app.emit(name, progress);
+                }
+            })
+        })
         .await
 }
 
@@ -95,7 +107,7 @@ pub async fn logs_open_directory(
     let path = state.storage.logs.directory().to_path_buf();
     state
         .executor
-        .blocking_unlogged(move || crate::file_opener::open(&app, &path))
+        .blocking_unlogged(move || crate::adapters::file_opener::open(&app, &path))
         .await
 }
 

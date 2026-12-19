@@ -27,7 +27,7 @@ export default function DeleteConfirmDialog({
   const value = target?.name;
   return (
     <AlertDialog open={!!target} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="ui-density-adaptive">
+      <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
             {target?.isDir ? t`删除文件夹` : t`删除文件`}

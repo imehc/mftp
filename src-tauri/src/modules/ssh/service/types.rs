@@ -1,3 +1,4 @@
+use super::super::known_hosts::HostKeyVerifier;
 use super::monitor::MonitorSample;
 use super::shell_lifecycle::ShellHandle;
 use super::transport::ManagedSession;
@@ -40,6 +41,28 @@ pub enum AuthMethod {
     },
 }
 
+impl Drop for AuthMethod {
+    fn drop(&mut self) {
+        use zeroize::Zeroize;
+        match self {
+            Self::Password(password) => {
+                if let Some(secret) = password {
+                    secret.zeroize();
+                }
+            }
+            Self::Key {
+                private_key,
+                passphrase,
+            } => {
+                private_key.zeroize();
+                if let Some(secret) = passphrase {
+                    secret.zeroize();
+                }
+            }
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct AuthMaterial {
     pub host: String,
@@ -47,6 +70,7 @@ pub struct AuthMaterial {
     pub username: String,
     pub method: AuthMethod,
     pub identity_files: Vec<PathBuf>,
+    pub host_key_verifier: Arc<dyn HostKeyVerifier>,
 }
 
 /// Jobs sent to a shell worker thread.

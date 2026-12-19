@@ -6,6 +6,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal as XTerm } from "@xterm/xterm";
 import { toast } from "sonner";
 
+import { parseHostKeyChallenge } from "~/features/ssh-sftp/components/hosts/HostKeyPrompt";
 import { translate } from "~/i18n/translate";
 import { describeError, frontendError, toIpcError } from "~/lib/errors";
 import {
@@ -46,6 +47,8 @@ interface TerminalEntry {
   listeners: Set<OpeningListener>;
   subscriptions: Subscription[];
   onData: { dispose: () => void };
+  ctrlModifier: boolean;
+  onCtrlConsumed: Set<() => void>;
   opening: boolean;
   disposed: boolean;
 }
@@ -133,13 +136,18 @@ function disposeEntry(sessionId: string, entry: TerminalEntry): void {
   entry.term.dispose();
   entry.slot.remove();
   entry.listeners.clear();
+  entry.onCtrlConsumed.clear();
 }
 
 function handleResize(entry: TerminalEntry, sessionId: string): void {
   if (!entry.mountedAt || entry.disposed) return;
   try {
     entry.fit.fit();
-    void ipc.sshResize(sessionId, entry.term.cols, entry.term.rows);
+    void ipc
+      .sshResize(sessionId, entry.term.cols, entry.term.rows)
+      .catch(() => {
+        /* shell 尚未打开或已关闭时的竞态 resize 属于预期，不抛出未捕获拒绝 */
+      });
   } catch {
     /* 容器尚不可测量 */
   }
@@ -214,8 +222,11 @@ function openShell(sessionId: string, entry: TerminalEntry): void {
             status: "error",
             error: toIpcError(error).payload,
           });
-          const failure = describeError(error);
-          toast.error(translate(msg`打开终端失败：${failure}`));
+          // 主机密钥未知或变更由共享确认弹窗接管，不额外弹出错误吐司。
+          if (!parseHostKeyChallenge(error)) {
+            const failure = describeError(error);
+            toast.error(translate(msg`打开终端失败：${failure}`));
+          }
         });
     },
   );
@@ -267,10 +278,25 @@ function createEntry(sessionId: string): TerminalEntry | null {
     stopFontSize: () => {},
     listeners: new Set(),
     subscriptions: [],
-    // 终端 → 后端：将按键以 base64 转发。
+    // 终端 → 后端：将按键以 base64 转发；移动端开启 Ctrl 粘滞键时将下一字符转为控制字节。
     onData: term.onData((data) => {
-      void ipc.sshWrite(sessionId, bytesToBase64(enc.encode(data)));
+      let payload = data;
+      if (entry.ctrlModifier && data.length === 1) {
+        const code = data.toUpperCase().charCodeAt(0);
+        if (code >= 64 && code <= 95) {
+          payload = String.fromCharCode(code & 0x1f);
+          entry.ctrlModifier = false;
+          for (const listener of entry.onCtrlConsumed) listener();
+        }
+      }
+      void ipc
+        .sshWrite(sessionId, bytesToBase64(enc.encode(payload)))
+        .catch(() => {
+          /* shell 尚未就绪或已断开时的按键输入静默丢弃，避免未捕获拒绝 */
+        });
     }),
+    ctrlModifier: false,
+    onCtrlConsumed: new Set(),
     opening: false,
     disposed: false,
   };
@@ -305,10 +331,16 @@ export function acquireTerminal(
   entry.observer.observe(container);
   // 槽位刚搬进来，先量一次再让 ResizeObserver 接管后续变化。
   handleResize(entry, sessionId);
-  try {
-    entry.term.focus();
-  } catch {
-    /* 视图隐藏时不可聚焦 */
+  // 移动端挂载时不自动聚焦，避免切页或连接瞬间强弹软键盘盖住输出。
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia("(min-width: 48rem) and (pointer: fine)").matches
+  ) {
+    try {
+      entry.term.focus();
+    } catch {
+      /* 视图隐藏时不可聚焦 */
+    }
   }
 
   return () => {
@@ -318,4 +350,50 @@ export function acquireTerminal(
     entry.mountedAt = null;
     hostEl().appendChild(entry.slot);
   };
+}
+
+/** 向已连接的终端发送按键或控制序列，供移动端辅助键条直接输入 Esc / Tab / 方向键等。 */
+export function sendTerminalInput(sessionId: string, data: string): void {
+  const entry = entries.get(sessionId);
+  if (!entry || entry.disposed) return;
+  void ipc.sshWrite(sessionId, bytesToBase64(enc.encode(data))).catch(() => {
+    /* shell 尚未就绪或已断开 */
+  });
+}
+
+/** 切换移动端的粘滞 Ctrl 修饰状态，下一次在软键盘键入字母时自动转换为控制字节。 */
+export function setTerminalCtrlModifier(
+  sessionId: string,
+  active: boolean,
+  onConsumed?: () => void,
+): () => void {
+  const entry = entries.get(sessionId);
+  if (!entry || entry.disposed) return () => undefined;
+  entry.ctrlModifier = active;
+  if (!onConsumed) return () => undefined;
+  entry.onCtrlConsumed.add(onConsumed);
+  return () => {
+    entry.onCtrlConsumed.delete(onConsumed);
+  };
+}
+
+/** 重新聚焦当前会话终端，避免点击辅助键后丢失软键盘焦点。 */
+export function focusTerminal(sessionId: string): void {
+  const entry = entries.get(sessionId);
+  if (!entry || entry.disposed) return;
+  try {
+    entry.term.focus();
+  } catch {
+    /* 视图隐藏时不可聚焦 */
+  }
+}
+
+/** 信任主机密钥后重置前端终端槽位并重试同一后端会话（保留后端已登记的密钥口令）。 */
+export function retryTerminalSession(sessionId: string): void {
+  const existing = entries.get(sessionId);
+  if (existing) disposeEntry(sessionId, existing);
+  useSessionsStore.getState().patch(sessionId, {
+    status: "connecting",
+    error: undefined,
+  });
 }

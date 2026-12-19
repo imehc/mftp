@@ -1,11 +1,11 @@
 import { Vector2 } from "three";
 import { describe, expect, it } from "vitest";
 
-import { SNOOKER } from "../../equipment";
-import { createNineBallState } from "../../nine-ball";
-import { equipmentForState } from "../../placement";
-import { createInitialState } from "../../rules";
-import { createSnookerState } from "../../snooker";
+import { SNOOKER } from "../../physics/equipment";
+import { equipmentForState } from "../../physics/placement";
+import { createNineBallState } from "../../rules/nine-ball";
+import { createInitialState } from "../../rules/rules";
+import { createSnookerState } from "../../rules/snooker";
 import { rackBallPositions, rackGeometry, rackLayout } from "./rack-geometry";
 
 const fixtures = [

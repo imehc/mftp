@@ -1,8 +1,13 @@
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { TodoNoteSaveInput, TodoNoteSummary } from "~/bindings";
+import type {
+  TodoItemInput,
+  TodoNoteSaveInput,
+  TodoNoteSummary,
+} from "~/bindings";
 import { toIpcError } from "~/lib/errors";
 import {
+  todoItemCreate,
   todoItemDelete,
   todoItemSetAbandoned,
   todoItemSetCompleted,
@@ -37,6 +42,7 @@ type WriteResult = { ok: true } | { ok: false; error: AppError } | null;
 
 const defaultApi = {
   list: todoItemsList,
+  create: todoItemCreate,
   save: todoNoteSave,
   summaries: todoNoteSummaries,
   setCompleted: todoItemSetCompleted,
@@ -44,9 +50,13 @@ const defaultApi = {
   remove: todoItemDelete,
 };
 
+type TodoControllerApi = Omit<typeof defaultApi, "create"> & {
+  create?: typeof todoItemCreate;
+};
+
 /** 页面实例拥有数据与写入准入；不持久化，也不重放失败的写操作。 */
 export function createTodoController(
-  api = defaultApi,
+  api: TodoControllerApi = defaultApi,
   client: QueryClient = createAppQueryClient(),
 ) {
   const itemsResource = createQueryResource(
@@ -233,6 +243,17 @@ export function createTodoController(
     }
   }
 
+  async function quickCreate(input: TodoItemInput) {
+    const life = lifetime;
+    return write(null, true, async () => {
+      const created = await (api.create ?? todoItemCreate)(input);
+      if (!active || lifetime !== life) return;
+      store.setState((state) => ({
+        items: sortTodoItems([...state.items, created]),
+      }));
+    });
+  }
+
   async function submit(input: TodoNoteSaveInput) {
     const { editing, dialogOpen } = store.getState();
     if (!dialogOpen) return null;
@@ -332,6 +353,7 @@ export function createTodoController(
     edit,
     setDialogOpen,
     setDeleting,
+    quickCreate,
     submit,
     toggle,
     abandon,

@@ -1,6 +1,6 @@
-import { CHINESE_EIGHT, type TableEquipment } from "../equipment";
-import { guideClearance } from "../geometry";
-import { targetBallIds } from "../targets";
+import { CHINESE_EIGHT, type TableEquipment } from "../physics/equipment";
+import { guideClearance } from "../physics/geometry";
+import { targetBallIds } from "../rules/targets";
 import type { BilliardsState } from "../types";
 
 /** 优先直击最近的合法球；距离相同时按球号，避免遍历顺序改变朝向。 */

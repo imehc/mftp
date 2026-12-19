@@ -3,18 +3,14 @@ import { Check, RotateCcw } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import type { AppDataResetStep } from "~/bindings";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty";
 import { Spinner } from "~/components/ui/spinner";
+import {
+  HairlineList,
+  InlineErrorBanner,
+  SurfacePanel,
+} from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 
 import {
@@ -69,25 +65,33 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
     }),
   };
   return (
-    <div className="app-shell">
+    <div className="app-shell bg-background text-foreground">
       <main
         ref={root}
         tabIndex={-1}
         aria-labelledby="reset-title"
-        className="ui-density-adaptive flex h-full overflow-y-auto p-4"
+        className="ui-density-adaptive flex h-full overflow-y-auto p-4 outline-none"
       >
-        <Empty className="m-auto max-w-lg">
-          <EmptyHeader>
-            <EmptyMedia variant="icon" aria-hidden>
+        <div className="m-auto flex w-full max-w-md flex-col items-center gap-4 text-center">
+          <div className="flex flex-col items-center gap-2">
+            <span
+              aria-hidden
+              className="bg-muted text-muted-foreground flex size-10 items-center justify-center rounded-xl"
+            >
               {busy ? (
                 <Spinner className="motion-reduce:animate-none" />
               ) : finished ? (
-                <Check />
+                <Check className="text-success size-5" />
               ) : (
-                <RotateCcw />
+                <RotateCcw className="size-5" />
               )}
-            </EmptyMedia>
-            <EmptyTitle id="reset-title" role="status" aria-live="polite">
+            </span>
+            <h1
+              id="reset-title"
+              role="status"
+              aria-live="polite"
+              className="text-base font-semibold"
+            >
               {phase === "checking"
                 ? t`正在检查重置状态`
                 : phase === "running"
@@ -97,23 +101,27 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
                     : progress
                       ? t`应用重置尚未完成`
                       : t`暂时无法完成重置`}
-            </EmptyTitle>
+            </h1>
             {busy || finished ? null : (
-              <EmptyDescription>
+              <p className="app-description max-w-sm">
                 {progress
                   ? t`应用记录已清空。继续清理剩余内容后即可重新使用应用；下载和共享目录中的文件会保留。`
                   : t`请检查重置状态后再继续，避免重复清理。`}
-              </EmptyDescription>
+              </p>
             )}
-          </EmptyHeader>
-          <EmptyContent>
-            {progress ? (
-              <div className="flex w-full flex-col gap-2 text-left">
-                <div className="flex items-center justify-between gap-3">
-                  <span>
+          </div>
+
+          {progress ? (
+            <SurfacePanel
+              variant="inset"
+              className="w-full px-3.5 py-1 text-left text-sm"
+            >
+              <HairlineList>
+                <div className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="min-w-0">
                     <Trans>应用记录</Trans>
                   </span>
-                  <Badge variant="secondary">
+                  <Badge variant="secondary" className="shrink-0">
                     <Trans comment="重置恢复页面，表示该阶段已经完成清理">
                       已清理
                     </Trans>
@@ -122,10 +130,11 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
                 {(Object.keys(labels) as AppDataResetStep[]).map((step) => (
                   <div
                     key={step}
-                    className="flex items-center justify-between gap-3"
+                    className="flex items-center justify-between gap-3 py-2.5"
                   >
-                    <span>{labels[step]}</span>
+                    <span className="min-w-0">{labels[step]}</span>
                     <Badge
+                      className="shrink-0"
                       variant={
                         progress.pending.includes(step)
                           ? "outline"
@@ -144,65 +153,70 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
                     </Badge>
                   </div>
                 ))}
-                <div className="flex items-center justify-between gap-3">
-                  <span>
+                <div className="flex items-center justify-between gap-3 py-2.5">
+                  <span className="min-w-0">
                     <Trans>本地偏好与启动设置</Trans>
                   </span>
-                  <Badge variant={finished ? "secondary" : "outline"}>
+                  <Badge
+                    className="shrink-0"
+                    variant={finished ? "secondary" : "outline"}
+                  >
                     {finished ? t`已完成` : t`待处理`}
                   </Badge>
                 </div>
-              </div>
-            ) : null}
-            {failures.map(({ step, error }) => (
-              <Alert key={step} variant="destructive">
-                <AlertDescription className="text-left wrap-anywhere">
+              </HairlineList>
+            </SurfacePanel>
+          ) : null}
+
+          {failures.length > 0 || errors.length > 0 ? (
+            <div className="flex w-full flex-col gap-2 text-left">
+              {failures.map(({ step, error }) => (
+                <InlineErrorBanner key={step} className="wrap-anywhere">
                   {labels[step]}：{describeError(error, t)}
-                </AlertDescription>
-              </Alert>
-            ))}
-            {errors.map((error, i) => (
-              <Alert key={i} variant="destructive">
-                <AlertDescription className="text-left wrap-anywhere">
+                </InlineErrorBanner>
+              ))}
+              {errors.map((error, i) => (
+                <InlineErrorBanner key={i} className="wrap-anywhere">
                   {describeError(error, t)}
-                </AlertDescription>
-              </Alert>
-            ))}
-            {!busy ? (
-              <div className="mt-2 flex flex-wrap justify-center gap-2">
-                {finished ? (
-                  <Button onClick={() => window.location.assign("/")}>
-                    <Trans>重新打开应用</Trans>
-                  </Button>
-                ) : (
-                  <>
-                    {progress ? (
-                      <Button onClick={() => void startReset(true)}>
-                        <Trans comment="仅继续当前重置中未完成的清理，不再次清空主数据库">
-                          继续完成重置
-                        </Trans>
-                      </Button>
-                    ) : null}
+                </InlineErrorBanner>
+              ))}
+            </div>
+          ) : null}
+
+          {!busy ? (
+            <div className="flex flex-wrap justify-center gap-2">
+              {finished ? (
+                <Button
+                  variant="soft"
+                  onClick={() => window.location.assign("/")}
+                >
+                  <Trans>重新打开应用</Trans>
+                </Button>
+              ) : (
+                <>
+                  {progress ? (
                     <Button
-                      variant="outline"
-                      onClick={() => void inspectReset()}
+                      variant="soft"
+                      onClick={() => void startReset(true)}
                     >
-                      <Trans>检查状态</Trans>
+                      <Trans comment="仅继续当前重置中未完成的清理，不再次清空主数据库">
+                        继续完成重置
+                      </Trans>
                     </Button>
-                    {canReturn ? (
-                      <Button
-                        variant="outline"
-                        onClick={returnFromRejectedReset}
-                      >
-                        <Trans>返回应用</Trans>
-                      </Button>
-                    ) : null}
-                  </>
-                )}
-              </div>
-            ) : null}
-          </EmptyContent>
-        </Empty>
+                  ) : null}
+                  <Button variant="outline" onClick={() => void inspectReset()}>
+                    <Trans>检查状态</Trans>
+                  </Button>
+                  {canReturn ? (
+                    <Button variant="outline" onClick={returnFromRejectedReset}>
+                      <Trans>返回应用</Trans>
+                    </Button>
+                  ) : null}
+                </>
+              )}
+            </div>
+          ) : null}
+        </div>
       </main>
     </div>
   );

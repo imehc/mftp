@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { RotateCw } from "lucide-react";
+import { History, RotateCw, TriangleAlert } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -10,44 +10,41 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import { Spinner } from "~/components/ui/spinner";
+import { StateView } from "~/components/workbench";
 import { previousAppLocation } from "~/features/navigation/back-history";
 import { describeError } from "~/lib/errors";
 
-import { BoardGameHeader } from "../engine/BoardGameHeader";
 import { gameMetadata } from "../engine/game-catalog";
-import { GameHeaderActionsProvider } from "../engine/GameHeaderActions";
-import { GameInfoPopover } from "../engine/GameInfoPopover";
 import {
   type GameHistoryRecord,
   useGamesHistoryStore,
-} from "../engine/history";
+} from "../engine/storage/history";
+import { BoardGameHeader } from "../engine/ui/BoardGameHeader";
+import { GameHeaderActionsProvider } from "../engine/ui/GameHeaderActions";
+import { GameInfoPopover } from "../engine/ui/GameInfoPopover";
 import { summarizeHistory } from "../history/history-summary";
 import { ReplayController } from "./controller";
 import { replayQuery } from "./queries";
-import { ReplayControls } from "./ReplayControls";
-import { ReplayHelp } from "./ReplayHelp";
-import { ReplayMatchStatus } from "./ReplayMatchStatus";
 import type { ReplayDocument } from "./types";
+import { ReplayControls } from "./ui/ReplayControls";
+import { ReplayHelp } from "./ui/ReplayHelp";
+import { ReplayMatchStatus } from "./ui/ReplayMatchStatus";
 
-const PublicStage = lazy(() => import("./PublicReplayStage"));
-const JunqiStage = lazy(() => import("./JunqiReplayStage"));
-const PuzzleStage = lazy(() => import("./PuzzleReplayStage"));
-const BilliardsStage = lazy(() => import("./BilliardsReplayStage"));
+const PublicStage = lazy(() => import("./ui/PublicReplayStage"));
+const JunqiStage = lazy(() => import("./ui/JunqiReplayStage"));
+const PuzzleStage = lazy(() => import("./ui/PuzzleReplayStage"));
+const BilliardsStage = lazy(() => import("./ui/BilliardsReplayStage"));
 
 const ignore = () => {};
 
 function Loading() {
   return (
-    <div
-      className="flex min-h-0 flex-1 items-center justify-center gap-2 text-sm"
-      role="status"
-    >
-      <Spinner />
-      <Trans>正在读取回放…</Trans>
-    </div>
+    <StateView
+      kind="loading"
+      className="min-h-0 flex-1"
+      title={<Trans>正在读取回放…</Trans>}
+    />
   );
 }
 
@@ -81,7 +78,10 @@ export default function ReplayPage({
       />
     );
   return (
-    <div className="ui-density-adaptive flex h-full min-h-0 flex-col">
+    <main
+      data-bottom-inset="scroll"
+      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
+    >
       <BoardGameHeader
         title={<Trans>对局回放</Trans>}
         variant="replay"
@@ -93,25 +93,36 @@ export default function ReplayPage({
       />
       {record && query.isPending ? (
         <Loading />
+      ) : query.error ? (
+        <StateView
+          kind="error"
+          className="min-h-0 flex-1"
+          icon={<TriangleAlert className="size-4" />}
+          title={describeError(query.error, t)}
+          action={
+            <Button
+              variant="soft"
+              size="sm"
+              onClick={() => void query.refetch()}
+            >
+              <Trans>重试</Trans>
+            </Button>
+          }
+        />
       ) : (
-        <div className="flex min-h-0 flex-1 items-center justify-center p-4">
-          {query.error ? (
-            <Alert variant="destructive" className="max-w-md">
-              <AlertDescription>
-                {describeError(query.error, t)}
-                <Button variant="outline" onClick={() => void query.refetch()}>
-                  <Trans>重试</Trans>
-                </Button>
-              </AlertDescription>
-            </Alert>
-          ) : (
-            <p className="app-description">
-              <Trans>暂无回放数据</Trans>
-            </p>
-          )}
-        </div>
+        <StateView
+          kind="empty"
+          className="min-h-0 flex-1"
+          icon={<History className="size-4" />}
+          title={<Trans>暂无回放数据</Trans>}
+          action={
+            <Button variant="soft" size="sm" onClick={back}>
+              <Trans>返回历史记录</Trans>
+            </Button>
+          }
+        />
       )}
-    </div>
+    </main>
   );
 }
 
@@ -169,13 +180,16 @@ function ReplayPlayer({
     );
   return (
     <GameHeaderActionsProvider>
-      <div
-        className="ui-density-adaptive relative flex h-full min-h-0 flex-col overflow-hidden"
+      <main
+        data-bottom-inset="scroll"
+        className="ui-density-adaptive bg-background text-foreground relative flex h-full min-h-0 flex-col overflow-hidden outline-none"
         data-game-replay
         tabIndex={0}
         onKeyDown={(event) => {
           if (
             event.defaultPrevented ||
+            event.nativeEvent.isComposing ||
+            event.key === "Process" ||
             event.altKey ||
             event.ctrlKey ||
             event.metaKey ||
@@ -200,9 +214,13 @@ function ReplayPlayer({
       >
         <BoardGameHeader
           title={
-            <>
-              {metadata?.title} · <Trans>回放</Trans>
-            </>
+            metadata ? (
+              <>
+                {metadata.title} · <Trans>回放</Trans>
+              </>
+            ) : (
+              <Trans>对局回放</Trans>
+            )
           }
           variant="replay"
           active
@@ -233,7 +251,7 @@ function ReplayPlayer({
                       })
                     }
                   >
-                    <RotateCw />
+                    <RotateCw data-icon="inline-start" />
                     <Trans>翻转棋盘</Trans>
                   </Button>
                 )
@@ -271,7 +289,7 @@ function ReplayPlayer({
           <Suspense fallback={<Loading />}>{stage}</Suspense>
         </div>
         <ReplayControls controller={controller} />
-      </div>
+      </main>
     </GameHeaderActionsProvider>
   );
 }

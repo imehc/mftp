@@ -5,7 +5,7 @@ import {
   checkpointSchema,
   countSchema,
   seatSchema,
-} from "../engine/checkpoint-schema";
+} from "../engine/storage/checkpoint-schema";
 import type { XiangqiState } from "./types";
 import { BOARD_COLS, BOARD_ROWS, XIANGQI_GAME_ID } from "./types";
 

@@ -1,6 +1,6 @@
 import { Graphics } from "pixi.js";
 
-import { isCamp } from "../board";
+import { isCamp } from "../rules/board";
 import type { ViewBoard } from "../view-types";
 import { cellPosition } from "./geometry";
 

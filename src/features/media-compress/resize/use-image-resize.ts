@@ -122,9 +122,9 @@ export function useImageResize() {
       setPhase("idle");
     } catch (err) {
       if (probeRunRef.current !== runId) return;
-      setError(describeError(err));
+      setError(describeError(err, t));
       setPhase("error");
-      toast.error(describeError(err));
+      toast.error(describeError(err, t));
     }
   }
 
@@ -170,7 +170,7 @@ export function useImageResize() {
         return;
       }
       if (abortRef.current !== controller) return;
-      const message = describeError(err);
+      const message = describeError(err, t);
       setError(message);
       setPhase("error");
       toast.error(message);

@@ -70,7 +70,7 @@ function Calendar({
           defaultClassNames.button_next,
         ),
         month_caption: cn(
-          "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size) max-md:min-h-[max(44px,2.75rem)] pointer-coarse:min-h-[max(44px,2.75rem)]",
+          "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size) max-md:min-h-11 pointer-coarse:min-h-11",
           defaultClassNames.month_caption,
         ),
         dropdowns: cn(

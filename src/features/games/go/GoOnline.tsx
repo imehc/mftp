@@ -1,19 +1,12 @@
-import { useEffect } from "react";
-
 /**
  * 联机（局域网）流程：大厅交接 + 共享对局控制器的网络对局视图接线。
- * 棋盘规格通过游戏 id（go-9 / go-13 / go-19）协商，使双方总能构建
- * 完全一致的初始局面；走法时序与悔棋/重赛协商由 OnlineMatchController 收口。
+ * 棋盘规格通过游戏 id（go-9 / go-13 / go-19）协商，使双方总能构建完全一致的初始局面。
  */
 import { useSettingsStore } from "~/store/settings";
 
+import { BoardOnlineFlow } from "../engine/online/BoardOnlineFlow";
 import type { OnlineGame } from "../engine/online/matchTypes";
-import { OnlineLobby } from "../engine/online/OnlineLobby";
-import { OnlineMatchDialogs } from "../engine/online/OnlineMatchDialogs";
-import { hashString, OnlineMatchSession } from "../engine/online/session";
-import { useOnlineMatch } from "../engine/online/useOnlineMatch";
-import { useOnlineRoom } from "../engine/online/useOnlineRoom";
-import type { MoveResolution } from "../engine/types";
+import { hashString } from "../engine/online/session";
 import {
   goAudio,
   playCaptureSound,
@@ -26,7 +19,6 @@ import { createInitialGoState, goGame } from "./rules";
 import {
   type BoardSize,
   GO_GAME_ID,
-  type GoMode,
   type GoMove,
   type GoPresentation,
   type GoState,
@@ -67,98 +59,44 @@ const GO_ONLINE: Record<
 export function GoOnlineFlow({
   boardSize,
   onPlayingChange,
+  onLobbyExit,
   onExit,
   onFinishedChange,
 }: {
   boardSize: BoardSize;
   onPlayingChange: (playing: boolean) => void;
-  onExit: () => void;
-  onFinishedChange: (finished: boolean) => void;
-}) {
-  const { owner, ready } = useOnlineRoom(
-    `${GO_GAME_ID}-${boardSize}`,
-    GO_ONLINE[boardSize],
-  );
-  useEffect(() => {
-    onPlayingChange(ready !== null);
-  }, [ready, onPlayingChange]);
-  if (!ready) {
-    return (
-      <OnlineLobby<GoMove>
-        gameId={`${GO_GAME_ID}-${boardSize}`}
-        parseMove={goMoveParser(boardSize)}
-        owner={owner}
-        onExit={onExit}
-      />
-    );
-  }
-  return (
-    <OnlineMatch
-      session={ready.session}
-      boardSize={boardSize}
-      onExit={onExit}
-      onFinishedChange={onFinishedChange}
-    />
-  );
-}
-
-function OnlineMatch({
-  session,
-  boardSize,
-  onExit,
-  onFinishedChange,
-}: {
-  session: OnlineMatchSession<GoMove>;
-  boardSize: BoardSize;
+  onLobbyExit?: () => void;
   onExit: () => void;
   onFinishedChange: (finished: boolean) => void;
 }) {
   const volume = useSettingsStore((s) => s.gamesVolume);
-
-  const present = (resolution: MoveResolution<GoState, GoPresentation>) => {
-    if (resolution.presentation.captured.length > 0) playCaptureSound(volume);
-    else playStoneSound(volume);
-    if (resolution.state.finished) playFinishSound(volume);
-  };
-
-  const {
-    controller,
-    notice,
-    snapshot,
-    undoFlow,
-    endReason,
-    rematchWaiting,
-    rematchIncoming,
-  } = useOnlineMatch(session, present);
-  useEffect(() => () => goAudio.stop(), [snapshot.round]);
-  const mode: GoMode = { kind: "online", boardSize };
   return (
-    <>
-      {/* 重赛由控制器换 round；视图按 round 重建以复位结果条与历史录制。 */}
-      <GoMatchView
-        key={snapshot.round}
-        mode={mode}
-        session={{ runner: snapshot.match.runner, local: snapshot.match.local }}
-        online={{
-          notice,
-          peerName: session.peerName,
-          localSeat: snapshot.localSeat,
-          undoWaiting: undoFlow?.kind === "waiting",
-          rematchWaiting,
-          onRequestUndo: controller.requestUndo,
-        }}
-        onRematch={controller.requestRematch}
-        onExit={onExit}
-        onFinishedChange={onFinishedChange}
-      />
-      <OnlineMatchDialogs
-        undoFlow={undoFlow}
-        onRespondUndo={controller.respondUndo}
-        rematchIncoming={rematchIncoming}
-        onRespondRematch={controller.respondRematch}
-        endReason={endReason}
-        onExit={onExit}
-      />
-    </>
+    <BoardOnlineFlow
+      gameId={`${GO_GAME_ID}-${boardSize}`}
+      onlineGame={GO_ONLINE[boardSize]}
+      parseMove={goMoveParser(boardSize)}
+      present={(resolution) => {
+        if (resolution.presentation.captured.length > 0)
+          playCaptureSound(volume);
+        else playStoneSound(volume);
+        if (resolution.state.finished) playFinishSound(volume);
+      }}
+      onRoundCleanup={() => goAudio.stop()}
+      onPlayingChange={onPlayingChange}
+      onLobbyExit={onLobbyExit}
+      onExit={onExit}
+      onFinishedChange={onFinishedChange}
+      renderMatch={({ round, session, online, onRematch }) => (
+        <GoMatchView
+          key={round}
+          mode={{ kind: "online", boardSize }}
+          session={session}
+          online={online}
+          onRematch={onRematch}
+          onExit={onExit}
+          onFinishedChange={onFinishedChange}
+        />
+      )}
+    />
   );
 }

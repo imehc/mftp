@@ -8,7 +8,7 @@ import {
   Vector2,
 } from "three";
 
-import type { TableEquipment } from "../../equipment";
+import type { TableEquipment } from "../../physics/equipment";
 import { tableAppearance } from "./appearance";
 import type { Resources } from "./resources";
 import {

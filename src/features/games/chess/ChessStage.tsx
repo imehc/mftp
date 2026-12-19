@@ -2,12 +2,12 @@ import "./chess.css";
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Chess, type Square } from "chess.js";
+import { TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { LightNotice, type LightNoticeMessage } from "~/components/LightNotice";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import { Spinner } from "~/components/ui/spinner";
+import { StateView } from "~/components/workbench";
 import { describeError, frontendError } from "~/lib/errors";
 
 import { pieceNames } from "./labels";
@@ -95,36 +95,35 @@ export function ChessStage(props: Props) {
     <div className="chess-stage relative min-h-0 flex-1">
       <div ref={host} className="absolute inset-0 overflow-hidden" />
       {!ready && !failed && (
-        <div
-          className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 text-sm"
-          role="status"
-        >
-          <Spinner />
-          <Trans>正在准备棋盘…</Trans>
-        </div>
+        <StateView
+          kind="loading"
+          className="pointer-events-none absolute inset-0"
+          title={<Trans>正在准备棋盘…</Trans>}
+        />
       )}
       {failed && (
-        <div className="absolute inset-0 flex items-center justify-center p-4">
-          <Alert className="max-w-sm" variant="destructive">
-            <AlertDescription>
-              {describeError(
-                frontendError("chess:render", "Chess renderer unavailable"),
-                t,
-              )}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setFailed(false);
-                  setReady(false);
-                  setRetry((value) => value + 1);
-                }}
-              >
-                <Trans>重新加载棋盘</Trans>
-              </Button>
-            </AlertDescription>
-          </Alert>
-        </div>
+        <StateView
+          kind="error"
+          className="absolute inset-0"
+          icon={<TriangleAlert className="size-4" />}
+          title={describeError(
+            frontendError("chess:render", "Chess renderer unavailable"),
+            t,
+          )}
+          action={
+            <Button
+              variant="soft"
+              size="sm"
+              onClick={() => {
+                setFailed(false);
+                setReady(false);
+                setRetry((value) => value + 1);
+              }}
+            >
+              <Trans>重新加载棋盘</Trans>
+            </Button>
+          }
+        />
       )}
       <div
         role="group"

@@ -1,10 +1,10 @@
 import { Trans } from "@lingui/react/macro";
 
-import { historyResult as result } from "../engine/black-white-labels";
+import { historyResult as result } from "../engine/ui/black-white-labels";
 import type { ReversiHistoryPayload } from "./types";
 
-export { historyModeLabel } from "../engine/history-labels";
-export { seatName, matchResultLabel } from "../engine/black-white-labels";
+export { historyModeLabel } from "../engine/storage/history-labels";
+export { seatName, matchResultLabel } from "../engine/ui/black-white-labels";
 
 export function historyResult(payload: ReversiHistoryPayload) {
   const { black, white } = payload;

@@ -1,14 +1,18 @@
 import { type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
+import { m } from "motion/react";
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 import * as React from "react";
 
 import { toggleVariants } from "~/components/ui/toggle";
+import { INDICATOR_SPRING } from "~/lib/motion";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
     spacing?: number;
     orientation?: "horizontal" | "vertical";
+    singleValue?: string;
+    indicatorId?: string;
   }
 >({
   size: "default",
@@ -30,6 +34,29 @@ function ToggleGroup({
     spacing?: number;
     orientation?: "horizontal" | "vertical";
   }) {
+  const isSingle = props.type === "single";
+  const singlePropValue = isSingle ? props.value : undefined;
+  const singleDefaultValue = isSingle ? props.defaultValue : undefined;
+  const [uncontrolledSingle, setUncontrolledSingle] = React.useState<
+    string | undefined
+  >(singleDefaultValue);
+  const singleValue = isSingle
+    ? (singlePropValue ?? uncontrolledSingle)
+    : undefined;
+  const indicatorId = React.useId();
+
+  const forwardedProps = isSingle
+    ? {
+        ...props,
+        onValueChange: (nextValue: string) => {
+          if (singlePropValue === undefined) {
+            setUncontrolledSingle(nextValue);
+          }
+          props.onValueChange?.(nextValue);
+        },
+      }
+    : props;
+
   return (
     <ToggleGroupPrimitive.Root
       data-slot="toggle-group"
@@ -43,10 +70,18 @@ function ToggleGroup({
         variant === "segmented" && "relative isolate px-1",
         className,
       )}
-      {...props}
+      {...forwardedProps}
     >
       <ToggleGroupContext.Provider
-        value={{ variant, size, spacing, orientation }}
+        value={{
+          variant,
+          size,
+          spacing,
+          orientation,
+          singleValue: variant === "segmented" ? singleValue : undefined,
+          indicatorId:
+            variant === "segmented" && isSingle ? indicatorId : undefined,
+        }}
       >
         {children}
       </ToggleGroupContext.Provider>
@@ -59,29 +94,46 @@ function ToggleGroupItem({
   children,
   variant = "default",
   size = "default",
+  value,
   ...props
 }: React.ComponentProps<typeof ToggleGroupPrimitive.Item> &
   VariantProps<typeof toggleVariants>) {
   const context = React.useContext(ToggleGroupContext);
+  const resolvedVariant = context.variant || variant;
+  const hasIndicator =
+    resolvedVariant === "segmented" &&
+    Boolean(context.indicatorId) &&
+    context.singleValue !== undefined;
+  const isActive = hasIndicator && context.singleValue === value;
 
   return (
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
-      data-variant={context.variant || variant}
+      data-variant={resolvedVariant}
       data-size={context.size || size}
       data-spacing={context.spacing}
+      data-has-indicator={hasIndicator || undefined}
+      value={value}
       className={cn(
         "shrink-0 group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 focus:z-10 focus-visible:z-10 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pr-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:pl-1.5 group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-l-lg group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-lg group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-r-lg group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-lg group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t",
         toggleVariants({
-          variant: context.variant || variant,
+          variant: resolvedVariant,
           size: context.size || size,
         }),
-        (context.variant || variant) === "segmented" &&
-          "relative isolate h-10 bg-transparent shadow-none hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:shadow-none",
+        resolvedVariant === "segmented" &&
+          "ui-touch:data-[state=on]:not-data-[has-indicator=true]:bg-background ui-touch:data-[state=on]:not-data-[has-indicator=true]:shadow-sm relative isolate h-10 bg-transparent shadow-none hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:shadow-none",
         className,
       )}
       {...props}
     >
+      {isActive && context.indicatorId ? (
+        <m.span
+          layoutId={context.indicatorId}
+          transition={INDICATOR_SPRING}
+          aria-hidden
+          className="bg-background ui-touch:inset-0 ui-touch:top-0 ui-touch:h-auto ui-touch:translate-y-0 pointer-events-none absolute inset-x-0 top-1/2 -z-10 h-8 -translate-y-1/2 rounded-[inherit] shadow-sm"
+        />
+      ) : null}
       {children}
     </ToggleGroupPrimitive.Item>
   );

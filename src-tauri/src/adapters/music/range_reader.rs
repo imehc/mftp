@@ -30,6 +30,22 @@ pub(super) struct RangeReader {
     activity: Arc<dyn ActivitySink>,
 }
 
+fn shared_range_client() -> AppResult<Client> {
+    static CLIENT: std::sync::OnceLock<Option<Client>> = std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            Client::builder()
+                .user_agent(USER_AGENT)
+                .connect_timeout(Duration::from_secs(5))
+                .timeout(Duration::from_secs(12))
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .ok()
+        })
+        .clone()
+        .ok_or_else(|| AppError::external("music:network", "Failed to initialize audio client"))
+}
+
 impl RangeReader {
     pub(super) fn new(
         urls: Vec<String>,
@@ -38,13 +54,7 @@ impl RangeReader {
         diagnostics: Arc<Diagnostics>,
         activity: Arc<dyn ActivitySink>,
     ) -> AppResult<Self> {
-        let client = Client::builder()
-            .user_agent(USER_AGENT)
-            .connect_timeout(Duration::from_secs(5))
-            .timeout(Duration::from_secs(12))
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
-            .map_err(network)?;
+        let client = shared_range_client()?;
         let mut reader = Self {
             client,
             urls,

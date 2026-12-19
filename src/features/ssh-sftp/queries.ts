@@ -2,7 +2,11 @@ import { sftpInfo, sftpList } from "~/lib/ipc";
 import { ipcQuery, queryClient } from "~/lib/query-client";
 import { refreshQueries } from "~/lib/query-invalidation";
 
-import { normalizeRemotePath } from "./components/sftp/SftpPanel.utils";
+function normalizeRemotePath(path: string): string {
+  if (!path) return "/";
+  const normalized = path.replace(/\/+/g, "/").replace(/\/+$/, "");
+  return normalized || "/";
+}
 
 export const sshQueryKey = (sessionId: string) => ["ssh", sessionId] as const;
 

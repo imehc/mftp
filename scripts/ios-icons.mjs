@@ -31,7 +31,7 @@ function refreshOriginalArtwork() {
         [
           cli,
           "icon",
-          join(root, `public/app-${theme}-icon.png`),
+          join(root, `src-tauri/icons/source/app-${theme}-icon.png`),
           "--output",
           output,
         ],

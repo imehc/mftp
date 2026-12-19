@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
+import { copyPlainText } from "~/lib/clipboard";
 
 type CopyButtonProps = Omit<
   ComponentProps<typeof Button>,
@@ -11,24 +12,20 @@ type CopyButtonProps = Omit<
 > & {
   value: string;
   label?: string;
-  copiedLabel?: string;
   writeText?: (value: string) => Promise<void>;
   showLabel?: boolean;
   onError?: (error: unknown) => void;
 };
 
-export function CopyButton({
-  value,
-  label,
-  copiedLabel,
+export function useCopyFeedback({
   writeText,
-  showLabel = false,
   onError,
-  title,
-  className,
-  ...props
-}: CopyButtonProps) {
-  const { t } = useLingui();
+  timeoutMs = 1600,
+}: {
+  writeText?: (value: string) => Promise<void>;
+  onError?: (error: unknown) => void;
+  timeoutMs?: number;
+} = {}) {
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -38,23 +35,39 @@ export function CopyButton({
     };
   }, []);
 
-  async function handleCopy() {
+  async function copy(value: string) {
     if (!value) return;
     try {
       if (writeText) await writeText(value);
-      else await navigator.clipboard.writeText(value);
+      else await copyPlainText(value);
       setCopied(true);
       if (resetTimer.current) clearTimeout(resetTimer.current);
-      resetTimer.current = setTimeout(() => setCopied(false), 1600);
+      resetTimer.current = setTimeout(() => setCopied(false), timeoutMs);
     } catch (error) {
       onError?.(error);
     }
   }
 
+  return { copied, copy };
+}
+
+export function CopyButton({
+  value,
+  label,
+  writeText,
+  showLabel = false,
+  onError,
+  title,
+  className,
+  ...props
+}: CopyButtonProps) {
+  const { t } = useLingui();
+  const { copied, copy } = useCopyFeedback({ writeText, onError });
+
   const defaultLabel = t`复制`;
   const defaultCopiedLabel = t`已复制`;
   const currentTitle = copied
-    ? (copiedLabel ?? defaultCopiedLabel)
+    ? defaultCopiedLabel
     : (label ?? title ?? defaultLabel);
 
   return (
@@ -63,13 +76,34 @@ export function CopyButton({
       className={cn(className, copied && "text-success")}
       title={currentTitle}
       aria-label={currentTitle}
-      onClick={() => void handleCopy()}
+      onClick={() => void copy(value)}
     >
-      {copied ? (
-        <Check data-icon="inline-start" />
-      ) : (
-        <Copy data-icon="inline-start" />
-      )}
+      <span
+        data-icon="inline-start"
+        className={cn(
+          "relative inline-flex shrink-0 items-center justify-center",
+          props.size === "xs" || props.size === "icon-xs"
+            ? "size-(--ui-icon-size-xs)"
+            : props.size === "sm"
+              ? "size-(--ui-icon-size-sm)"
+              : "size-(--ui-icon-size)",
+        )}
+      >
+        <Copy
+          aria-hidden
+          className={cn(
+            "absolute transition-[opacity,transform] duration-150 ease-(--ease-ui-out) motion-reduce:transform-none motion-reduce:transition-none",
+            copied ? "scale-75 opacity-0" : "scale-100 opacity-100",
+          )}
+        />
+        <Check
+          aria-hidden
+          className={cn(
+            "absolute transition-[opacity,transform] duration-150 ease-(--ease-ui-out) motion-reduce:transform-none motion-reduce:transition-none",
+            copied ? "scale-100 opacity-100" : "scale-75 opacity-0",
+          )}
+        />
+      </span>
       {showLabel ? currentTitle : null}
     </Button>
   );

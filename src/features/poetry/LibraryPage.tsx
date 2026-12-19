@@ -1,43 +1,33 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
+import { cn } from "cn";
 import {
   ArrowLeft,
   BookMarked,
-  Filter,
-  LoaderCircle,
+  BookOpen,
   Shuffle,
   SlidersHorizontal,
+  UserRound,
+  X,
 } from "lucide-react";
-import { Group, Panel, Separator } from "react-resizable-panels";
+import { useEffect, useState } from "react";
+import { Group, Panel, Separator, usePanelRef } from "react-resizable-panels";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { StateView } from "~/components/workbench";
 import { BackLink } from "~/features/navigation/BackLink";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
-import type { PoemSummary } from "~/types";
+import type { AuthorSummary, PoemSummary } from "~/types";
 
+import AuthorDirectory from "./components/AuthorDirectory";
 import DailyPoemLink from "./components/DailyPoemLink";
+import LibraryWelcomePane from "./components/LibraryWelcomePane";
 import PoemCard from "./components/PoemCard";
 import PoemDetailPane from "./components/PoemDetail";
 import PoemList from "./components/PoemList";
 import PoetryReadError from "./components/PoetryReadError";
-import ReadingSettingsPopover from "./components/ReadingSettingsPopover";
 import SearchBar from "./components/SearchBar";
 import { usePoetryLibrary } from "./hooks/use-poetry-library";
 import type { PoetryReadingView } from "./reading-view";
@@ -54,6 +44,8 @@ interface LibraryPageProps {
   onOpenPoem: (uid: string) => void;
 }
 
+type BrowseTab = "poems" | "authors";
+
 /** 有界搜索结果列表——单页最多约 60 条命中，不做虚拟化。 */
 function SearchResultList({
   items,
@@ -67,10 +59,7 @@ function SearchResultList({
   onSelect: (uid: string) => void;
 }) {
   return (
-    <div
-      className="app-scroll-safe-end h-full overflow-y-auto px-2"
-      role="list"
-    >
+    <div className="app-scroll-safe-end h-full overflow-y-auto" role="list">
       {items.map((poem) => (
         <div key={poem.uid} role="listitem">
           <PoemCard
@@ -92,9 +81,30 @@ export default function LibraryPage({
   onOpenPoem,
 }: LibraryPageProps) {
   const { t } = useLingui();
-  // 共用 controller 保留搜索草稿；列表重新挂载时恢复已保存的滚动位置。
   const narrow = !useDesktopLayout();
+  const [browseTab, setBrowseTab] = useState<BrowseTab>("poems");
+  const [authorKeyword, setAuthorKeyword] = useState("");
+  const [selectedAuthor, setSelectedAuthor] = useState<{
+    name: string;
+    dynasty?: string;
+    desc?: string;
+  } | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const sidebarPanelRef = usePanelRef();
+  const [browseItems, setBrowseItems] = useState<PoemSummary[]>([]);
+
+  // 桌面端切换侧栏折叠态或退回欢迎页时同步驱动 Panel 展开/收起，保留阅读区滚动位置。
+  const effectiveCollapsed = sidebarCollapsed && Boolean(search.poem);
+  useEffect(() => {
+    if (narrow) return;
+    if (effectiveCollapsed) sidebarPanelRef.current?.collapse();
+    else sidebarPanelRef.current?.expand();
+  }, [effectiveCollapsed, narrow, sidebarPanelRef]);
+
   const toggleCollection = usePoetryStore((s) => s.toggleCollection);
+  const setActiveCollectionIds = usePoetryStore(
+    (s) => s.setActiveCollectionIds,
+  );
   const clearCollectionFilter = usePoetryStore((s) => s.clearCollectionFilter);
   const setScope = usePoetryStore((s) => s.setSearchScope);
   const history = usePoetryStore((s) => s.searchHistory);
@@ -104,7 +114,7 @@ export default function LibraryPage({
   const lineHeight = usePoetryStore((s) => s.lineHeight);
   const setFontSize = usePoetryStore((s) => s.setFontSize);
   const setLineHeight = usePoetryStore((s) => s.setLineHeight);
-  // 搜索 / 详情 / 合集行为与移动页共用一个 controller，避免两端漂移。
+
   const {
     collections,
     activeCollectionIds,
@@ -131,6 +141,43 @@ export default function LibraryPage({
     handleSubmit,
     handleRandom,
   } = usePoetryLibrary({ search, onSearchChange, onOpenPoem });
+
+  const installedCollections = collections.filter(
+    (collection) => collection.installed,
+  );
+  const navItems = isSearching ? (results ?? []) : browseItems;
+  const currentIndex = search.poem
+    ? navItems.findIndex((item) => item.uid === search.poem)
+    : -1;
+  const prevUid = currentIndex > 0 ? navItems[currentIndex - 1]?.uid : null;
+  const nextUid =
+    currentIndex >= 0 && currentIndex < navItems.length - 1
+      ? navItems[currentIndex + 1]?.uid
+      : null;
+
+  function openAuthorWorks(author: AuthorSummary | string) {
+    if (typeof author === "string") {
+      setSelectedAuthor({ name: author });
+    } else {
+      setSelectedAuthor({
+        name: author.name,
+        dynasty: author.dynasty,
+        desc: author.desc,
+      });
+    }
+    setInput("");
+    setBrowseTab("poems");
+    setSidebarCollapsed(false);
+  }
+
+  function focusCollection(id: string) {
+    setActiveCollectionIds([id]);
+    setSelectedAuthor(null);
+    setInput("");
+    setBrowseTab("poems");
+    setSidebarCollapsed(false);
+  }
+
   const manageLink = (
     <Button variant="ghost" size="icon-sm" asChild>
       <Link
@@ -143,161 +190,273 @@ export default function LibraryPage({
       </Link>
     </Button>
   );
+
   if (loadedOnce && installedCount === 0) {
     return (
-      <main className="bg-background text-foreground flex h-full flex-col">
+      <main
+        data-bottom-inset="scroll"
+        className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
+      >
         <ToolPageHeader
           showHome={false}
           title={<Trans>古诗词</Trans>}
           trailing={manageLink}
         />
-        <Empty className="flex-1">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <BookMarked />
-            </EmptyMedia>
-            <EmptyTitle>
-              <Trans comment="诗词库在未下载任何语料合集时的空状态">
-                暂无已下载语料
-              </Trans>
-            </EmptyTitle>
-            <EmptyDescription>
-              <Trans comment="指向标题栏的数据管理入口">
-                在数据管理页下载合集。
-              </Trans>
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <StateView
+          kind="empty"
+          className="flex-1"
+          icon={<BookMarked className="size-4" />}
+          title={
+            <Trans comment="诗词库在未下载任何语料合集时的空状态">
+              暂无已下载语料
+            </Trans>
+          }
+          description={
+            <Trans comment="指向标题栏的数据管理入口">
+              在数据管理页下载合集。
+            </Trans>
+          }
+          action={
+            <Button variant="soft" size="sm" asChild>
+              <Link to="/library/manage">
+                <Trans>前往下载合集</Trans>
+              </Link>
+            </Button>
+          }
+        />
       </main>
     );
   }
-  const searchToolbar = (
-    <SearchBar
-      input={input}
-      scope={scope}
-      history={history}
-      filterSlot={
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t`按合集筛选`}
-              title={t`按合集筛选`}
+
+  const collectionShelf =
+    installedCollections.length > 1 ? (
+      <div className="border-border/75 flex shrink-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto border-b px-3 py-1.5">
+        <button
+          type="button"
+          onClick={() => clearCollectionFilter()}
+          className={cn(
+            "min-h-9 shrink-0 cursor-pointer rounded-md px-3 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
+            activeCollectionIds.length === 0
+              ? "bg-primary/12 text-primary font-medium"
+              : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+          )}
+        >
+          <Trans>全部</Trans>
+        </button>
+        {installedCollections.map((collection) => {
+          const active = activeCollectionIds.includes(collection.id);
+          return (
+            <button
+              key={collection.id}
+              type="button"
+              onClick={() => toggleCollection(collection.id)}
+              title={collection.name}
+              className={cn(
+                "min-h-9 max-w-36 shrink-0 cursor-pointer truncate rounded-md px-3 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:max-w-32 md:px-2 md:py-0.5",
+                active
+                  ? "bg-primary/12 text-primary font-medium"
+                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+              )}
             >
-              <Filter />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            // 触发器贴在面板最左边，右对齐会把更宽的菜单推出视口，
-            // 再被碰撞检测推回来，结果和按钮完全脱钩。
-            align="start"
-            className="max-h-72 overflow-y-auto"
-          >
-            <DropdownMenuItem
-              disabled={activeCollectionIds.length === 0}
-              onSelect={() => clearCollectionFilter()}
-            >
-              <Trans>全部</Trans>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            {collections
-              .filter((collection) => collection.installed)
-              .map((collection) => (
-                <DropdownMenuCheckboxItem
-                  key={collection.id}
-                  checked={activeCollectionIds.includes(collection.id)}
-                  onCheckedChange={() => toggleCollection(collection.id)}
-                  onSelect={(event) => event.preventDefault()}
-                >
-                  {collection.name}
-                </DropdownMenuCheckboxItem>
-              ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      }
-      onInputChange={setInput}
-      onScopeChange={setScope}
-      onSubmit={handleSubmit}
-      onRemoveHistory={removeHistory}
-      onClearHistory={clearHistory}
-    />
-  );
+              {collection.name}
+            </button>
+          );
+        })}
+      </div>
+    ) : null;
+
   const listPane = (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="bg-canvas/50 flex h-full min-h-0 flex-col">
+      {/* 与右侧阅读顶栏严格同高（h-11）的目录导航头 */}
+      <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3">
+        <Tabs
+          value={browseTab}
+          onValueChange={(value) => setBrowseTab(value as BrowseTab)}
+          className="gap-0"
+        >
+          <TabsList variant="line" className="h-11">
+            <TabsTrigger value="poems" className="px-2.5 text-xs">
+              <Trans>作品</Trans>
+            </TabsTrigger>
+            <TabsTrigger value="authors" className="px-2.5 text-xs">
+              <Trans>作者</Trans>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        {activeCollectionIds.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => clearCollectionFilter()}
+            className="text-muted-foreground hover:text-foreground min-h-9 cursor-pointer rounded px-2 text-xs transition-colors md:min-h-0 md:px-0 md:text-[11px]"
+          >
+            <Trans>清除筛选</Trans>
+          </button>
+        ) : null}
+      </div>
+
+      {collectionShelf}
+
       {collectionsError ? (
         <PoetryReadError error={collectionsError} onRetry={retryCollections} />
       ) : null}
-      {searchError && isSearching ? (
-        <PoetryReadError error={searchError} onRetry={retrySearch} />
-      ) : null}
-      {(collectionsError && !loadedOnce) ||
-      (searchError &&
-        isSearching &&
-        results === null) ? null : collectionsLoading ||
-        (isSearching && searching && results === null) ? (
-        <div className="text-muted-foreground flex items-center justify-center gap-2 py-8 text-xs">
-          <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
-          <Trans>正在检索…</Trans>
-        </div>
-      ) : isSearching ? (
-        <>
-          <div className="min-h-0 flex-1">
-            {results !== null && results.length > 0 ? (
-              <SearchResultList
-                items={results}
-                query={query}
-                selectedUid={search.poem}
-                onSelect={handleSelect}
-              />
-            ) : results !== null ? (
-              <p className="text-muted-foreground py-10 text-center text-sm">
-                <Trans>没有找到作品</Trans>
-              </p>
-            ) : null}
-          </div>
-        </>
+
+      {browseTab === "authors" ? (
+        <AuthorDirectory
+          collectionIds={activeCollectionIds}
+          keyword={authorKeyword}
+          selectedAuthor={selectedAuthor?.name ?? null}
+          onKeywordChange={setAuthorKeyword}
+          onSelectAuthor={(author) => openAuthorWorks(author)}
+        />
       ) : (
         <>
-          {!activeCollectionIds.length && daily ? (
-            <DailyPoemLink poem={daily} onSelect={handleSelect} />
+          <SearchBar
+            input={input}
+            scope={scope}
+            history={history}
+            onInputChange={setInput}
+            onScopeChange={setScope}
+            onSubmit={handleSubmit}
+            onRemoveHistory={removeHistory}
+            onClearHistory={clearHistory}
+          />
+
+          {selectedAuthor && !isSearching ? (
+            <div className="border-border/75 bg-primary/5 flex shrink-0 items-start justify-between gap-2 border-b px-3 py-2">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <UserRound
+                    className="text-primary size-3.5 shrink-0"
+                    aria-hidden
+                  />
+                  {selectedAuthor.dynasty ? (
+                    <span className="border-primary/25 bg-primary/8 text-primary/90 rounded border px-1 text-[10px] leading-4 font-medium">
+                      {selectedAuthor.dynasty}
+                    </span>
+                  ) : null}
+                  <span className="truncate text-xs font-medium">
+                    {selectedAuthor.name}
+                  </span>
+                </div>
+                {selectedAuthor.desc ? (
+                  <p className="text-muted-foreground mt-0.5 line-clamp-1 text-[11px]">
+                    {selectedAuthor.desc}
+                  </p>
+                ) : null}
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={t`清除筛选`}
+                title={t`清除筛选`}
+                onClick={() => setSelectedAuthor(null)}
+              >
+                <X />
+              </Button>
+            </div>
           ) : null}
-          <div className="min-h-0 flex-1">
-            <PoemList
-              resetKey={`browse:${activeCollectionIds.join(",")}`}
-              collectionIds={activeCollectionIds}
-              selectedUid={search.poem}
-              onSelect={handleSelect}
-              scrollStorageKey="mftp-poetry-mobile-scroll"
+
+          {searchError && isSearching ? (
+            <PoetryReadError error={searchError} onRetry={retrySearch} />
+          ) : null}
+
+          {(collectionsError && !loadedOnce) ||
+          (searchError &&
+            isSearching &&
+            results === null) ? null : collectionsLoading ||
+            (isSearching && searching && results === null) ? (
+            <StateView
+              kind="loading"
+              className="flex-1"
+              title={<Trans>正在检索…</Trans>}
             />
-          </div>
+          ) : isSearching ? (
+            <div className="min-h-0 flex-1">
+              {results !== null && results.length > 0 ? (
+                <SearchResultList
+                  items={results}
+                  query={query}
+                  selectedUid={search.poem}
+                  onSelect={handleSelect}
+                />
+              ) : results !== null ? (
+                <StateView
+                  kind="empty"
+                  className="h-full"
+                  icon={<BookOpen className="size-4" />}
+                  title={<Trans>没有找到作品</Trans>}
+                />
+              ) : null}
+            </div>
+          ) : (
+            <>
+              {!activeCollectionIds.length && !selectedAuthor && daily ? (
+                <DailyPoemLink
+                  poem={daily}
+                  active={daily.uid === search.poem}
+                  onSelect={handleSelect}
+                />
+              ) : null}
+              <div className="min-h-0 flex-1">
+                <PoemList
+                  resetKey={`browse:${activeCollectionIds.join(",")}:${selectedAuthor?.name ?? ""}`}
+                  collectionIds={activeCollectionIds}
+                  author={selectedAuthor?.name ?? null}
+                  selectedUid={search.poem}
+                  onSelect={handleSelect}
+                  onItemsChange={setBrowseItems}
+                  scrollStorageKey="mftp-poetry-mobile-scroll"
+                />
+              </div>
+            </>
+          )}
         </>
       )}
     </div>
   );
+
   const detailPane = (
     <div
-      key={detail?.uid ?? "empty"}
-      className="animate-in fade-in h-full duration-200"
+      key={detail?.uid ?? (search.poem ? "loading" : "welcome")}
+      className="bg-background motion-safe:animate-in fade-in h-full duration-150 motion-reduce:animate-none"
     >
       {detailError ? (
         <PoetryReadError error={detailError} onRetry={retryDetail} />
       ) : null}
-      {detailError && !detail ? null : search.poem &&
-        !detailLoading &&
-        !detail ? (
-        <p className="text-muted-foreground p-4 text-center text-sm">
-          <Trans>没有找到作品</Trans>
-        </p>
+      {detailError && !detail ? null : !search.poem && !narrow ? (
+        <LibraryWelcomePane
+          daily={daily}
+          collections={collections}
+          onSelectPoem={handleSelect}
+          onSelectCollection={focusCollection}
+          onRandom={() => void handleRandom(handleSelect)}
+        />
+      ) : search.poem && !detailLoading && !detail ? (
+        <StateView
+          kind="empty"
+          className="h-full"
+          icon={<BookOpen className="size-4" />}
+          title={<Trans>没有找到作品</Trans>}
+        />
       ) : (
         <PoemDetailPane
-          settingsInHeader={!narrow}
+          settingsInHeader={false}
           detail={detail}
           loading={detailLoading}
           fontSize={fontSize}
           lineHeight={lineHeight}
           onFontSizeChange={setFontSize}
           onLineHeightChange={setLineHeight}
+          onRandom={() => void handleRandom(handleSelect)}
+          onPrev={prevUid ? () => handleSelect(prevUid) : null}
+          onNext={nextUid ? () => handleSelect(nextUid) : null}
+          onBrowseAuthor={(name) => openAuthorWorks(name)}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={
+            !narrow ? () => setSidebarCollapsed((value) => !value) : undefined
+          }
           returnQuery={search.q}
           returnPage="library"
           view={search.view}
@@ -306,57 +465,51 @@ export default function LibraryPage({
       )}
     </div>
   );
+
   return (
     <main
       data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col"
+      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
       <ToolPageHeader
         showHome={false}
         title={<Trans>古诗词</Trans>}
+        leading={
+          narrow && search.poem ? (
+            <Button variant="ghost" size="icon-sm" asChild>
+              <BackLink
+                to="/library"
+                search={{ q: search.q, view: search.view }}
+                aria-label={t`返回列表`}
+                title={t`返回列表`}
+              >
+                <ArrowLeft />
+              </BackLink>
+            </Button>
+          ) : undefined
+        }
         trailing={
           <>
-            {!narrow && detail && !detailLoading && !detailError ? (
-              <ReadingSettingsPopover
-                fontSize={fontSize}
-                lineHeight={lineHeight}
-                onFontSizeChange={setFontSize}
-                onLineHeightChange={setLineHeight}
-              />
+            {!(narrow && search.poem) ? (
+              <Button
+                variant="ghost"
+                size={narrow ? "icon-sm" : "sm"}
+                onClick={() => void handleRandom(handleSelect)}
+                aria-label={t`随机`}
+                title={t`随机`}
+              >
+                <Shuffle data-icon={narrow ? undefined : "inline-start"} />
+                {!narrow ? <Trans>随机</Trans> : null}
+              </Button>
             ) : null}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => void handleRandom(handleSelect)}
-              aria-label={t`随机`}
-            >
-              <Shuffle data-icon="inline-start" />
-            </Button>
             {manageLink}
           </>
         }
       />
-      {searchToolbar}
       {narrow ? (
         <div className="min-h-0 flex-1 overflow-hidden">
           {search.poem ? (
             <div className="flex h-full min-h-0 flex-col">
-              <div className="flex shrink-0 items-center border-b px-2 py-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={TOUCH_TARGET_CLASS}
-                  asChild
-                >
-                  <BackLink
-                    to="/library"
-                    search={{ q: search.q, view: search.view }}
-                  >
-                    <ArrowLeft data-icon="inline-start" />
-                    <Trans>返回列表</Trans>
-                  </BackLink>
-                </Button>
-              </div>
               <div className="min-h-0 flex-1">{detailPane}</div>
             </div>
           ) : (
@@ -366,16 +519,50 @@ export default function LibraryPage({
       ) : (
         <Group
           orientation="horizontal"
-          className="min-h-0 flex-1 overflow-hidden"
+          className="panel-group min-h-0 flex-1 overflow-hidden"
         >
-          <Panel id="library-list" defaultSize="30" minSize="20">
-            {listPane}
+          <Panel
+            panelRef={sidebarPanelRef}
+            id="library-list"
+            defaultSize="28"
+            minSize="22"
+            maxSize="44"
+            collapsedSize="0px"
+            collapsible
+            onResize={(size, _id, previousSize) => {
+              if (!previousSize || !search.poem) return;
+              const collapsed =
+                sidebarPanelRef.current?.isCollapsed() ?? size.inPixels <= 1;
+              if (collapsed !== sidebarCollapsed) {
+                setSidebarCollapsed(collapsed);
+              }
+            }}
+            className="h-full overflow-hidden"
+          >
+            <div
+              inert={effectiveCollapsed || undefined}
+              aria-hidden={effectiveCollapsed || undefined}
+              className="h-full min-w-56 transition-opacity duration-200 motion-reduce:transition-none"
+              style={{ opacity: effectiveCollapsed ? 0 : 1 }}
+            >
+              {listPane}
+            </div>
           </Panel>
           <Separator
-            className="bg-border w-px shrink-0"
+            className={cn(
+              "group/sep relative shrink-0 transition-[background-color,opacity] duration-200 focus-visible:outline-none",
+              effectiveCollapsed
+                ? "pointer-events-none w-0 opacity-0"
+                : "bg-border/80 hover:bg-primary/50 focus-visible:bg-primary/60 data-[separator=active]:bg-primary/60 w-px",
+            )}
             aria-label={t`调整双栏宽度`}
-          />
-          <Panel id="library-detail" defaultSize="70" minSize="40">
+          >
+            <span
+              aria-hidden
+              className="absolute -inset-x-1.5 inset-y-0 cursor-col-resize"
+            />
+          </Separator>
+          <Panel id="library-detail" defaultSize="72" minSize="45">
             {detailPane}
           </Panel>
         </Group>

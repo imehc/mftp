@@ -2,7 +2,8 @@ import { useLingui } from "@lingui/react/macro";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { isTauri } from "@tauri-apps/api/core";
-import { MousePointer2 } from "lucide-react";
+import { MousePointer2, Pin } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -12,12 +13,18 @@ import SettingChoice from "~/features/settings/SettingChoice";
 import SettingsControl from "~/features/settings/SettingsControl";
 import { describeError } from "~/lib/errors";
 import {
+  createSubscription,
+  disposeSubscriptions,
+} from "~/lib/event-subscription";
+import {
+  emitSelectionAppearance,
   listenTranslationEvent,
   SELECTION_CHANGED,
   SELECTION_MODEL,
   SELECTION_STATUS,
   SELECTION_TOOL,
 } from "~/lib/events";
+import { resolveAppearanceMode } from "~/lib/initial-appearance";
 import { selectionAction, selectionCurrent, selectionStatus } from "~/lib/ipc";
 import {
   isMacosPlatform,
@@ -38,8 +45,23 @@ export function SelectionRuntime() {
   const { t } = useLingui();
   const navigate = useNavigate();
   const client = useQueryClient();
+  const { theme } = useTheme();
   const positionMode = useSettingsStore((state) => state.selectionPositionMode);
+  const colorTheme = useSettingsStore((state) => state.colorTheme);
+  const cjkFont = useSettingsStore((state) => state.cjkFont);
+  const displaySize = useSettingsStore((state) => state.displaySize);
+  const locale = useSettingsStore((state) => state.locale);
   const { data } = useQuery({ ...statusQuery, enabled: supported() });
+  useEffect(() => {
+    if (!supported()) return;
+    void emitSelectionAppearance({
+      mode: resolveAppearanceMode(theme),
+      colorTheme,
+      cjkFont,
+      displaySize,
+      locale,
+    }).catch(() => {});
+  }, [cjkFont, colorTheme, displaySize, locale, theme]);
   useEffect(() => {
     if (!supported()) return;
     void selectionAction({
@@ -62,23 +84,33 @@ export function SelectionRuntime() {
   }, [positionMode]);
   useEffect(() => {
     if (!supported()) return;
-    const status = listenTranslationEvent(
-      SELECTION_STATUS,
-      () => void client.invalidateQueries({ queryKey: statusQuery.queryKey }),
-    );
-    const model = listenTranslationEvent(
-      SELECTION_MODEL,
-      () =>
-        void navigate({ to: "/tools/translation", search: { models: true } }),
-    );
-    const tool = listenTranslationEvent(
-      SELECTION_TOOL,
-      () => void navigate({ to: "/tools/translation", search: {} }),
-    );
+    const subscriptions = [
+      createSubscription(() =>
+        listenTranslationEvent(
+          SELECTION_STATUS,
+          () =>
+            void client.invalidateQueries({ queryKey: statusQuery.queryKey }),
+        ),
+      ),
+      createSubscription(() =>
+        listenTranslationEvent(
+          SELECTION_MODEL,
+          () =>
+            void navigate({
+              to: "/tools/translation",
+              search: { models: true },
+            }),
+        ),
+      ),
+      createSubscription(() =>
+        listenTranslationEvent(
+          SELECTION_TOOL,
+          () => void navigate({ to: "/tools/translation", search: {} }),
+        ),
+      ),
+    ];
     return () => {
-      void Promise.all([status, model, tool])
-        .then((fns) => fns.forEach((fn) => fn()))
-        .catch(() => {});
+      disposeSubscriptions(subscriptions);
     };
   }, [client, navigate]);
   useEffect(() => {
@@ -136,6 +168,7 @@ export function SelectionSetting() {
       icon={MousePointer2}
       title={t`划词翻译`}
       description={query.error ? describeError(query.error, t) : undefined}
+      compact
       error={!!query.error}
     >
       <Switch
@@ -179,7 +212,7 @@ export function SelectionPositionSetting() {
   return (
     <SettingChoice
       id="selection-position-mode"
-      icon={MousePointer2}
+      icon={Pin}
       title={t({
         message: "译文浮窗位置",
         comment:

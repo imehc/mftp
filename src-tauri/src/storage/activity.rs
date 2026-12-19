@@ -78,13 +78,22 @@ impl Storage {
             })
             .collect();
         // Read-only compatibility for a downgrade or an interrupted migration.
-        // New production writes never target this table.
-        let known: std::collections::HashSet<_> = logs.iter().map(|row| row.id.clone()).collect();
-        logs.extend(
-            self.legacy_activity_logs(limit, source, result)?
-                .into_iter()
-                .filter(|row| !known.contains(&row.id)),
-        );
+        // Once migrated in production, skip reopening SQLite on every listing.
+        #[cfg(not(test))]
+        let check_legacy = !self
+            .activity_migrated
+            .load(std::sync::atomic::Ordering::Acquire);
+        #[cfg(test)]
+        let check_legacy = true;
+        if check_legacy {
+            let known: std::collections::HashSet<_> =
+                logs.iter().map(|row| row.id.clone()).collect();
+            logs.extend(
+                self.legacy_activity_logs(limit, source, result)?
+                    .into_iter()
+                    .filter(|row| !known.contains(&row.id)),
+            );
+        }
         logs.sort_by(|left, right| {
             right
                 .created_at
@@ -178,6 +187,26 @@ impl Storage {
     }
 
     pub(crate) fn migrate_activity_files(&self) -> AppResult<()> {
+        let conn = self.conn()?;
+        let already_migrated: Option<String> = conn
+            .query_row(
+                "SELECT value FROM app_meta WHERE key = 'activity_file_schema_version'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if already_migrated.as_deref() == Some("1") {
+            let remaining: i64 =
+                conn.query_row("SELECT EXISTS(SELECT 1 FROM activity_logs)", [], |row| {
+                    row.get(0)
+                })?;
+            if remaining == 0 {
+                self.activity_migrated
+                    .store(true, std::sync::atomic::Ordering::Release);
+                return Ok(());
+            }
+        }
+        drop(conn);
         loop {
             let records = self.legacy_activity_logs(500, None, None)?;
             if records.is_empty() {
@@ -192,6 +221,8 @@ impl Storage {
             tx.commit()?;
         }
         self.conn()?.execute("INSERT INTO app_meta(key,value) VALUES('activity_file_schema_version','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value", [])?;
+        self.activity_migrated
+            .store(true, std::sync::atomic::Ordering::Release);
         Ok(())
     }
 }

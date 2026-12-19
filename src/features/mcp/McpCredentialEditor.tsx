@@ -94,8 +94,9 @@ export default function McpCredentialEditor({
         placement="responsive-page"
         className="md:max-w-lg"
         aria-describedby={undefined}
+        showCloseButton={false}
       >
-        <DialogLayoutHeader>
+        <DialogLayoutHeader showCloseButton>
           <DialogTitle>{credential ? t`编辑授权` : t`添加授权`}</DialogTitle>
         </DialogLayoutHeader>
         <form

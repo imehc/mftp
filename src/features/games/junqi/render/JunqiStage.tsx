@@ -1,17 +1,17 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { TriangleAlert } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 import { LightNotice, type LightNoticeMessage } from "~/components/LightNotice";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import { Spinner } from "~/components/ui/spinner";
+import { StateView } from "~/components/workbench";
 import { describeError, frontendError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
 
-import { useBoardAccentColor } from "../../engine/use-board-accent";
-import { colOf, isCamp, isHeadquarters, rowOf } from "../board";
+import { useBoardAccentColor } from "../../engine/render/use-board-accent";
 import { PIECE_FACE_LABELS, PIECE_LABELS } from "../labels";
+import { colOf, isCamp, isHeadquarters, rowOf } from "../rules/board";
 import type { PieceKind } from "../types";
 import type { ViewBoard } from "../view-types";
 import { cellPosition, viewSize } from "./geometry";
@@ -209,11 +209,14 @@ export function JunqiStage({
     <div className="junqi-board-viewport app-scroll-safe-end relative min-h-0 min-w-0 flex-1 overflow-auto">
       <LightNotice notice={notice} />
       {error ? (
-        <Alert variant="destructive" className="mx-auto w-fit">
-          <AlertDescription>
-            {describeError(error, t)}
+        <StateView
+          kind="error"
+          className="absolute inset-0 z-10"
+          icon={<TriangleAlert className="size-4" />}
+          title={describeError(error, t)}
+          action={
             <Button
-              variant="outline"
+              variant="soft"
               size="sm"
               onClick={() => {
                 setError(null);
@@ -223,8 +226,8 @@ export function JunqiStage({
             >
               <Trans>重试</Trans>
             </Button>
-          </AlertDescription>
-        </Alert>
+          }
+        />
       ) : null}
       <div
         className="junqi-board relative"
@@ -245,13 +248,11 @@ export function JunqiStage({
           aria-hidden="true"
         />
         {!ready && !error ? (
-          <div
-            role="status"
-            className="absolute inset-0 flex items-center justify-center gap-2 text-sm"
-          >
-            <Spinner />
-            <Trans>正在准备棋盘…</Trans>
-          </div>
+          <StateView
+            kind="loading"
+            className="absolute inset-0"
+            title={<Trans>正在准备棋盘…</Trans>}
+          />
         ) : null}
         {ready ? (
           <div

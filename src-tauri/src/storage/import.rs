@@ -1,5 +1,7 @@
 use crate::error::{AppError, AppResult, CustomErrorCode};
-use crate::models::{ImportMode, ImportReport, ImportSectionReport};
+use crate::models::{
+    BackupOperation, BackupProgress, BackupStage, ImportMode, ImportReport, ImportSectionReport,
+};
 use crate::modules::hosts::model::Host;
 use crate::modules::lan_transfer::LanExportData;
 use crate::modules::poetry::model::PoetryTranslation;
@@ -10,6 +12,7 @@ use serde_json::Value;
 use std::collections::HashSet;
 
 use super::export::{decrypt_envelope, parse_document, section_from_key, validate_format};
+use super::secrets::{host_password_aad, vault_password_aad, SecretCipher};
 use super::{now_ms, Storage};
 use crate::modules::poetry::translation_store::{mode_to_db, source_to_db, validate_translation};
 
@@ -24,7 +27,12 @@ struct Counts {
     updated: u32,
 }
 
-fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult<Counts> {
+fn import_vault(
+    conn: &Connection,
+    secrets: &SecretCipher,
+    value: &Value,
+    mode: ImportMode,
+) -> AppResult<Counts> {
     let entries: Vec<VaultEntry> =
         serde_json::from_value(value.clone()).map_err(|_| invalid_section("vault"))?;
     let mut counts = Counts {
@@ -43,6 +51,8 @@ fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
         if mode == ImportMode::Append {
             entry.id = uuid::Uuid::new_v4().to_string();
         }
+        let stored_password =
+            secrets.encrypt_opt(&vault_password_aad(&entry.id), entry.password.as_deref())?;
         if mode == ImportMode::Merge {
             let updated = conn.execute(
                 r#"
@@ -56,7 +66,7 @@ fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
                     entry.title,
                     entry.url,
                     entry.username,
-                    entry.password,
+                    stored_password,
                     entry.category,
                     entry.notes,
                     now_ms(),
@@ -79,7 +89,7 @@ fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
                 entry.title,
                 entry.url,
                 entry.username,
-                entry.password,
+                stored_password,
                 entry.category,
                 entry.notes,
                 next_order,
@@ -93,7 +103,12 @@ fn import_vault(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
     Ok(counts)
 }
 
-fn import_hosts(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult<Counts> {
+fn import_hosts(
+    conn: &Connection,
+    secrets: &SecretCipher,
+    value: &Value,
+    mode: ImportMode,
+) -> AppResult<Counts> {
     let hosts: Vec<Host> =
         serde_json::from_value(value.clone()).map_err(|_| invalid_section("hosts"))?;
     let mut counts = Counts {
@@ -122,6 +137,8 @@ fn import_hosts(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
         if mode == ImportMode::Append {
             host.id = uuid::Uuid::new_v4().to_string();
         }
+        let stored_password =
+            secrets.encrypt_opt(&host_password_aad(&host.id), host.password.as_deref())?;
         let auth_type = match host.auth_type {
             crate::modules::hosts::model::AuthType::Password => "password",
             crate::modules::hosts::model::AuthType::Key => "key",
@@ -141,7 +158,7 @@ fn import_hosts(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
                     host.port,
                     host.username,
                     auth_type,
-                    host.password,
+                    stored_password,
                     host.key_id,
                     host.default_path,
                     now_ms(),
@@ -166,7 +183,7 @@ fn import_hosts(conn: &Connection, value: &Value, mode: ImportMode) -> AppResult
                 host.port,
                 host.username,
                 auth_type,
-                host.password,
+                stored_password,
                 host.key_id,
                 host.default_path,
                 next_order,
@@ -333,17 +350,42 @@ fn import_ai_translations(conn: &Connection, value: &Value, mode: ImportMode) ->
 impl Storage {
     /// Apply an export file to the local database. Detects encryption from the
     /// envelope; `password` is required for encrypted files.
+    #[cfg(test)]
     pub fn import_document(
         &self,
         raw: &str,
         password: Option<&str>,
         mode: ImportMode,
     ) -> AppResult<ImportReport> {
+        self.import_document_with_progress(raw, password, mode, |_| {})
+    }
+
+    pub fn import_document_with_progress(
+        &self,
+        raw: &str,
+        password: Option<&str>,
+        mode: ImportMode,
+        mut on_progress: impl FnMut(BackupProgress),
+    ) -> AppResult<ImportReport> {
+        on_progress(BackupProgress {
+            operation: BackupOperation::Import,
+            stage: BackupStage::Parsing,
+            section: None,
+            completed_sections: None,
+            total_sections: None,
+        });
         let doc = parse_document(raw)?;
         let plain = if doc.get("encrypted").and_then(Value::as_bool) == Some(true) {
             let password = password
                 .filter(|p| !p.is_empty())
                 .ok_or_else(|| AppError::custom(CustomErrorCode::AppDataPasswordRequired))?;
+            on_progress(BackupProgress {
+                operation: BackupOperation::Import,
+                stage: BackupStage::Decrypting,
+                section: None,
+                completed_sections: None,
+                total_sections: None,
+            });
             decrypt_envelope(&doc, password)?
         } else {
             Value::Object(doc)
@@ -363,23 +405,37 @@ impl Storage {
             return Err(invalid_section("todo"));
         }
 
+        let known_sections: Vec<_> = sections
+            .iter()
+            .filter_map(|(key, value)| section_from_key(key).map(|section| (section, value)))
+            .collect();
+        let total = u32::try_from(known_sections.len()).unwrap_or(u32::MAX);
+
         let mut conn = self.conn()?;
         let tx = conn.transaction()?;
         let mut report = ImportReport {
             sections: Vec::new(),
         };
-        for (key, value) in sections {
-            let Some(section) = section_from_key(key) else {
-                continue; // Unknown sections from newer versions are skipped.
-            };
+        for (index, (section, value)) in known_sections.into_iter().enumerate() {
+            on_progress(BackupProgress {
+                operation: BackupOperation::Import,
+                stage: BackupStage::ImportingSection,
+                section: Some(section),
+                completed_sections: Some(u32::try_from(index + 1).unwrap_or(u32::MAX)),
+                total_sections: Some(total),
+            });
             let counts = match section {
                 crate::models::ExportSection::Music => {
                     let (inserted, updated) =
                         crate::modules::music::repository::import(&tx, value, mode)?;
                     Counts { inserted, updated }
                 }
-                crate::models::ExportSection::Vault => import_vault(&tx, value, mode)?,
-                crate::models::ExportSection::Hosts => import_hosts(&tx, value, mode)?,
+                crate::models::ExportSection::Vault => {
+                    import_vault(&tx, &self.secrets, value, mode)?
+                }
+                crate::models::ExportSection::Hosts => {
+                    import_hosts(&tx, &self.secrets, value, mode)?
+                }
                 crate::models::ExportSection::Todo => import_todo(&tx, value, mode)?,
                 crate::models::ExportSection::Lan => import_lan(&tx, value, mode)?,
                 crate::models::ExportSection::AiTranslations => {
@@ -394,6 +450,13 @@ impl Storage {
         }
         #[cfg(desktop)]
         tx.execute("DELETE FROM mcp_credentials", [])?;
+        on_progress(BackupProgress {
+            operation: BackupOperation::Import,
+            stage: BackupStage::Committing,
+            section: None,
+            completed_sections: None,
+            total_sections: None,
+        });
         tx.commit()?;
         Ok(report)
     }

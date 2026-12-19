@@ -12,6 +12,7 @@ fn options<'a>(local_rsync: &'a Path, direction: RsyncDirection) -> BridgeOption
             username: "tester".into(),
             method: AuthMethod::Password(Some("test-only".into())),
             identity_files: Vec::new(),
+            host_key_verifier: crate::modules::ssh::known_hosts::accept_any_for_tests(),
         }),
         direction,
         local_dir: "/data/src",

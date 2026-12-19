@@ -23,10 +23,7 @@ function DialogLayoutContent({
   return (
     <DialogContent
       adaptiveDensity={adaptiveDensity}
-      className={cn(
-        "grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden",
-        className,
-      )}
+      className={cn("flex flex-col overflow-hidden", className)}
       {...props}
     />
   );
@@ -41,7 +38,7 @@ function DialogLayoutHeader({
   return (
     <DialogHeader
       className={cn(
-        "border-border border-b pr-10 pb-3",
+        "border-border shrink-0 border-b pr-10 pb-3",
         showCloseButton && "flex-row items-center justify-between gap-2 pr-0",
         className,
       )}
@@ -78,7 +75,10 @@ function DialogLayoutBody({
   return (
     <div
       data-slot="dialog-layout-body"
-      className={cn("min-h-0 overflow-y-auto overscroll-contain", className)}
+      className={cn(
+        "min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]",
+        className,
+      )}
       {...props}
     />
   );
@@ -88,7 +88,7 @@ function DialogLayoutFooter({
   className,
   ...props
 }: React.ComponentProps<typeof DialogFooter>) {
-  return <DialogFooter className={className} {...props} />;
+  return <DialogFooter className={cn("shrink-0", className)} {...props} />;
 }
 
 /** 操作弹层把留白放在标题和行内，让相邻选项在窄屏连续铺开。 */
@@ -107,9 +107,12 @@ function ActionListSheetContent({
       {...props}
       placement="responsive-sheet"
       showCloseButton={false}
-      className="grid-rows-[auto_minmax(0,1fr)] max-md:gap-0 max-md:px-0 max-md:pt-3 max-md:pb-(--safe-bottom,0px)"
+      className="max-md:gap-0 max-md:px-0 max-md:pb-(--safe-bottom,0px)"
     >
-      <DialogLayoutHeader showCloseButton className="max-md:px-4 max-md:pb-2">
+      <DialogLayoutHeader
+        showCloseButton
+        className="max-md:px-4 max-md:pt-2 max-md:pb-2.5"
+      >
         {header}
       </DialogLayoutHeader>
       <DialogLayoutBody className="flex flex-col md:gap-1">

@@ -28,8 +28,14 @@ export function observeRootFontSize(changed: (pixels: number) => void) {
 
 /** 清除离屏行的旧尺寸缓存；可见行仍由虚拟列表自身重新测量。 */
 export function useVirtualizerFontSize(virtualizer: { measure: () => void }) {
-  useEffect(
-    () => observeRootFontSize(() => virtualizer.measure()),
-    [virtualizer],
-  );
+  useEffect(() => {
+    let initialized = false;
+    return observeRootFontSize(() => {
+      if (!initialized) {
+        initialized = true;
+        return;
+      }
+      virtualizer.measure();
+    });
+  }, [virtualizer]);
 }

@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { WebGLRenderer } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createInitialState } from "../rules";
+import { createInitialState } from "../rules/rules";
 import { BilliardsStage } from "./BilliardsStage";
 import { createScene } from "./three/scene";
 

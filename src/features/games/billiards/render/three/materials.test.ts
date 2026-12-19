@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EQUIPMENT } from "../../equipment";
+import { EQUIPMENT } from "../../physics/equipment";
 import { createTableMaterials } from "./materials";
 import { createResources } from "./resources";
 

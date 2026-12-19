@@ -3,7 +3,7 @@ use crate::adapters::{activity_log::StorageActivityLog, ai::AiKeychain};
 use crate::core::activity::OperationContext;
 use crate::core::{activity::ActivitySink, execution::Executor, operations::Operations};
 use crate::error::AppError;
-use crate::models::{ExportSection, ImportMode};
+use crate::models::{BackupOperation, BackupProgress, BackupStage, ExportSection, ImportMode};
 use crate::modules::ai::AiTaskManager;
 use crate::modules::game_room::GameRoomManager;
 use crate::modules::lan_transfer::{repository::LanRepository, LanTransferManager};
@@ -28,6 +28,7 @@ struct Fixture {
     app: tauri::App<MockRuntime>,
     storage: Storage,
     operations: Arc<Operations>,
+    backup_events: Arc<Mutex<Vec<(String, BackupProgress)>>>,
     root: PathBuf,
 }
 
@@ -73,8 +74,15 @@ impl Fixture {
             operations.clone(),
         );
         let diagnostics = Arc::new(crate::core::diagnostics::Diagnostics::default());
+        let backup_events = Arc::new(Mutex::new(Vec::new()));
+        let backup_capture = backup_events.clone();
         let state = AppServices {
             music: Arc::new(crate::modules::music::MusicService::default()),
+            backup_progress: Arc::new(move |event_name, progress| {
+                backup_capture
+                    .lock()
+                    .push((event_name.to_owned(), progress));
+            }),
             #[cfg(target_os = "macos")]
             agent_sessions: Arc::new(crate::modules::agent_sessions::AgentSessionService::new(
                 root.join("isolated-home"),
@@ -92,6 +100,7 @@ impl Fixture {
             lan_repository: LanRepository::new(storage.clone()),
             host_repository: crate::modules::hosts::HostRepository::new(storage.clone()),
             key_repository: crate::modules::keys::KeyRepository::new(storage.clone()),
+            known_hosts_repository: crate::modules::ssh::KnownHostsRepository::new(storage.clone()),
             vault_repository: crate::modules::vault::VaultRepository::new(storage.clone()),
             todo_repository,
             todo_notes,
@@ -140,6 +149,7 @@ impl Fixture {
             app,
             storage,
             operations,
+            backup_events,
             root,
         }
     }
@@ -279,15 +289,21 @@ async fn document_commands_reject_maintenance_and_shutdown_before_work_or_logs()
             assert!(fixture.state().lifecycle.begin_shutdown());
         }
         let errors = [
-            data_export(fixture.state(), vec![ExportSection::Todo], None)
+            data_export(fixture.state(), vec![ExportSection::Todo], None, None)
                 .await
                 .unwrap_err(),
             data_inspect(fixture.state(), "invalid".into())
                 .await
                 .unwrap_err(),
-            data_import(fixture.state(), document(), None, ImportMode::Overwrite)
-                .await
-                .unwrap_err(),
+            data_import(
+                fixture.state(),
+                document(),
+                None,
+                ImportMode::Overwrite,
+                None,
+            )
+            .await
+            .unwrap_err(),
         ];
         for error in errors {
             assert_eq!(error.kind, crate::error::AppErrorKind::Custom);
@@ -309,18 +325,38 @@ async fn document_commands_reject_maintenance_and_shutdown_before_work_or_logs()
 #[tokio::test]
 async fn encrypted_command_round_trip_preserves_modes_and_log_metadata() {
     let source = Fixture::new();
-    data_import(source.state(), document(), None, ImportMode::Merge)
+    data_import(source.state(), document(), None, ImportMode::Merge, None)
         .await
         .unwrap();
     let password = "private export password";
+    let export_id = uuid::Uuid::new_v4().to_string();
     let raw = data_export(
         source.state(),
         vec![ExportSection::Todo],
         Some(password.into()),
+        Some(export_id.clone()),
     )
     .await
     .unwrap();
     assert!(!raw.contains("private task"));
+    {
+        let events = source.backup_events.lock();
+        let expected_topic = format!("app-data://backup-progress/{export_id}");
+        assert!(events.iter().all(|(topic, _)| topic == &expected_topic));
+        let stages: Vec<_> = events.iter().map(|(_, p)| p.stage).collect();
+        assert_eq!(
+            stages,
+            vec![
+                BackupStage::ReadingSection,
+                BackupStage::Encrypting,
+                BackupStage::Serializing,
+            ]
+        );
+        assert_eq!(events[0].1.operation, BackupOperation::Export);
+        assert_eq!(events[0].1.section, Some(ExportSection::Todo));
+        assert_eq!(events[0].1.completed_sections, Some(1));
+        assert_eq!(events[0].1.total_sections, Some(1));
+    }
     let preview = data_inspect(source.state(), raw.clone()).await.unwrap();
     assert!(preview.encrypted);
     assert!(preview.sections.is_empty());
@@ -332,9 +368,34 @@ async fn encrypted_command_round_trip_preserves_modes_and_log_metadata() {
         (ImportMode::Append, 1, 0, 2),
         (ImportMode::Overwrite, 1, 0, 1),
     ] {
-        let report = data_import(target.state(), raw.clone(), Some(password.into()), mode)
-            .await
-            .unwrap();
+        target.backup_events.lock().clear();
+        let import_id = uuid::Uuid::new_v4().to_string();
+        let report = data_import(
+            target.state(),
+            raw.clone(),
+            Some(password.into()),
+            mode,
+            Some(import_id.clone()),
+        )
+        .await
+        .unwrap();
+        {
+            let events = target.backup_events.lock();
+            let expected_topic = format!("app-data://backup-progress/{import_id}");
+            assert!(events.iter().all(|(topic, _)| topic == &expected_topic));
+            let stages: Vec<_> = events.iter().map(|(_, p)| p.stage).collect();
+            assert_eq!(
+                stages,
+                vec![
+                    BackupStage::Parsing,
+                    BackupStage::Decrypting,
+                    BackupStage::ImportingSection,
+                    BackupStage::Committing,
+                ]
+            );
+            assert_eq!(events[2].1.operation, BackupOperation::Import);
+            assert_eq!(events[2].1.section, Some(ExportSection::Todo));
+        }
         assert_eq!(report.sections.len(), 1);
         assert_eq!(report.sections[0].section, ExportSection::Todo);
         assert_eq!(report.sections[0].inserted, inserted);
@@ -356,7 +417,8 @@ async fn encrypted_command_round_trip_preserves_modes_and_log_metadata() {
             target.state(),
             raw,
             Some("wrong".into()),
-            ImportMode::Overwrite
+            ImportMode::Overwrite,
+            None,
         )
         .await
         .unwrap_err(),
@@ -401,6 +463,7 @@ async fn canceled_import_waiter_keeps_admission_until_database_and_log_finish() 
         document(),
         None,
         ImportMode::Overwrite,
+        None,
     ));
     assert!(futures_util::poll!(&mut command).is_pending());
     drop(command);
@@ -458,6 +521,7 @@ async fn canceled_export_waiter_retains_final_log_during_shutdown() {
     let mut command = Box::pin(data_export(
         fixture.state(),
         vec![ExportSection::Todo],
+        None,
         None,
     ));
     assert!(futures_util::poll!(&mut command).is_pending());

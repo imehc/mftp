@@ -46,7 +46,7 @@ pub(super) fn restrict_file_permissions(_path: &Path) -> std::io::Result<()> {
 }
 
 /// Create the database privately before SQLite can create journals or write data.
-pub(super) fn prepare_database(path: &Path) -> AppResult<()> {
+pub(crate) fn prepare_database(path: &Path) -> AppResult<()> {
     let mut options = fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]

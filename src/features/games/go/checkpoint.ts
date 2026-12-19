@@ -5,7 +5,7 @@ import {
   countSchema,
   difficultySchema,
   seatSchema,
-} from "../engine/checkpoint-schema";
+} from "../engine/storage/checkpoint-schema";
 import type { GoState } from "./types";
 import { GO_GAME_ID } from "./types";
 

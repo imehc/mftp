@@ -27,10 +27,13 @@ impl Storage {
                 tx.execute("DELETE FROM music_data", [])?
                     + tx.execute("DELETE FROM music_downloads", [])?
                     + tx.execute("DELETE FROM music_cache", [])?
+                    + tx.execute("DELETE FROM music_lyrics", [])?
             }
             AppDataModule::Vault => tx.execute("DELETE FROM vault_entries", [])?,
             AppDataModule::Hosts => {
-                tx.execute("DELETE FROM hosts", [])? + tx.execute("DELETE FROM ssh_keys", [])?
+                tx.execute("DELETE FROM hosts", [])?
+                    + tx.execute("DELETE FROM ssh_keys", [])?
+                    + tx.execute("DELETE FROM ssh_known_hosts", [])?
             }
             AppDataModule::Todo => {
                 tx.execute("DELETE FROM todo_note_drafts", [])?;
@@ -113,6 +116,7 @@ impl Storage {
         let tables = [
             "hosts",
             "ssh_keys",
+            "ssh_known_hosts",
             "activity_logs",
             "vault_entries",
             "todo_items",
@@ -122,6 +126,7 @@ impl Storage {
         changed += tx.execute("DELETE FROM music_data", [])?;
         changed += tx.execute("DELETE FROM music_downloads", [])?;
         changed += tx.execute("DELETE FROM music_cache", [])?;
+        changed += tx.execute("DELETE FROM music_lyrics", [])?;
         tx.execute("UPDATE translation_preferences SET chinese='en',english='zh-CN',save=1,generation=generation+1 WHERE id=1", [])?;
         #[cfg(desktop)]
         {
@@ -137,6 +142,7 @@ impl Storage {
             changed += match table {
                 "hosts" => tx.execute("DELETE FROM hosts", [])?,
                 "ssh_keys" => tx.execute("DELETE FROM ssh_keys", [])?,
+                "ssh_known_hosts" => tx.execute("DELETE FROM ssh_known_hosts", [])?,
                 "activity_logs" => tx.execute("DELETE FROM activity_logs", [])?,
                 "vault_entries" => tx.execute("DELETE FROM vault_entries", [])?,
                 "todo_items" => {

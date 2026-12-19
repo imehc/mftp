@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { createNineBallState } from "../billiards/nine-ball";
-import { ensurePhysicsReady, simulateShot } from "../billiards/physics";
-import { equipmentForState } from "../billiards/placement";
-import { createBilliardsGame, createInitialState } from "../billiards/rules";
-import { createSnookerState } from "../billiards/snooker";
+import { ensurePhysicsReady, simulateShot } from "../billiards/physics/physics";
+import { equipmentForState } from "../billiards/physics/placement";
+import { createNineBallState } from "../billiards/rules/nine-ball";
+import {
+  createBilliardsGame,
+  createInitialState,
+} from "../billiards/rules/rules";
+import { createSnookerState } from "../billiards/rules/snooker";
 import type { BilliardsState } from "../billiards/types";
 import { chessGame, createChessState } from "../chess/rules";
 import type { GameDefinition } from "../engine/types";

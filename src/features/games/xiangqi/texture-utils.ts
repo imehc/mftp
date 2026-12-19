@@ -1,7 +1,7 @@
 /** Pixi 中国象棋舞台的缓存程序化材质。 */
 import { CanvasSource, Texture } from "pixi.js";
 
-import { fbm, hash2, valueNoise } from "../engine/noise";
+import { fbm, hash2, valueNoise } from "../engine/render/noise";
 
 export const BOARD_TEXTURE_WIDTH = 864;
 export const BOARD_TEXTURE_HEIGHT = 960;

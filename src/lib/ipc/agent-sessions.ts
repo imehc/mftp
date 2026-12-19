@@ -1,6 +1,12 @@
-import { type AgentSessionQuery, commands } from "~/bindings";
+import {
+  type AgentSessionAction,
+  type AgentSessionQuery,
+  commands,
+} from "~/bindings";
 import { unwrapCommand } from "~/lib/ipc-result";
 
+export const agentSessionsClearCache = () =>
+  unwrapCommand(commands.agentSessionsClearCache());
 export const agentSessionsSnapshot = (refresh: boolean, requestId: string) =>
   unwrapCommand(commands.agentSessionsSnapshot(refresh, requestId));
 export const agentSessionsQuery = (
@@ -21,6 +27,12 @@ export const agentSessionsStorage = (generation: string, requestId: string) =>
   unwrapCommand(commands.agentSessionsStorage(generation, requestId));
 export const agentSessionsCancel = (requestId: string) =>
   commands.agentSessionsCancel(requestId);
+
+export const agentSessionMutate = (
+  generation: string,
+  key: string,
+  action: AgentSessionAction,
+) => unwrapCommand(commands.agentSessionMutate(generation, key, action));
 
 export const agentSessionImage = (
   generation: string,

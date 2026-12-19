@@ -12,6 +12,7 @@ import { useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Slider } from "~/components/ui/slider";
+import { InlineErrorBanner } from "~/components/workbench";
 import { controlMusic } from "~/features/music/session";
 import { describeError } from "~/lib/errors";
 
@@ -113,7 +114,8 @@ export default function MediaPlayer({
           }}
           playsInline
           aria-label={name}
-          className="bg-muted/40 min-h-0 w-full flex-1 rounded-lg object-contain"
+          onClick={() => void togglePlay()}
+          className="bg-muted/40 min-h-0 w-full flex-1 cursor-pointer rounded-lg object-contain"
         />
       ) : (
         <div className="bg-muted/40 flex min-h-0 flex-1 flex-col items-center justify-center gap-4 rounded-lg p-4">
@@ -143,14 +145,13 @@ export default function MediaPlayer({
           <Button
             variant="ghost"
             size="icon-sm"
-            density="adaptive"
             title={playing ? t`暂停` : t`播放`}
             aria-label={playing ? t`暂停` : t`播放`}
             onClick={() => void togglePlay()}
           >
             {playing ? <Pause /> : <Play />}
           </Button>
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:gap-2">
             <span className="text-muted-foreground text-xs tabular-nums">
               {timestamp(scrubbing ?? position)} / {timestamp(duration)}
             </span>
@@ -172,7 +173,7 @@ export default function MediaPlayer({
           <Button
             variant="ghost"
             size="icon-sm"
-            density="adaptive"
+            className="hidden md:inline-flex"
             title={muted ? t`取消静音` : t`静音`}
             aria-label={muted ? t`取消静音` : t`静音`}
             aria-pressed={muted}
@@ -200,7 +201,6 @@ export default function MediaPlayer({
             <Button
               variant="ghost"
               size="icon-sm"
-              density="adaptive"
               title={t`全屏`}
               aria-label={t`全屏`}
               onClick={async () => {
@@ -218,7 +218,7 @@ export default function MediaPlayer({
                     native.webkitEnterFullscreen();
                   else setFullscreenError(t`当前设备不支持全屏播放`);
                 } catch (error) {
-                  setFullscreenError(describeError(error));
+                  setFullscreenError(describeError(error, t));
                 }
               }}
             >
@@ -227,14 +227,12 @@ export default function MediaPlayer({
           ) : null}
         </div>
         {fullscreenError ? (
-          <p role="status" className="text-destructive text-xs">
-            {fullscreenError}
-          </p>
+          <InlineErrorBanner>{fullscreenError}</InlineErrorBanner>
         ) : null}
         {playError ? (
-          <p className="text-destructive text-xs">
+          <InlineErrorBanner>
             <Trans>无法播放，请重试或使用系统应用打开</Trans>
-          </p>
+          </InlineErrorBanner>
         ) : null}
       </div>
     </div>

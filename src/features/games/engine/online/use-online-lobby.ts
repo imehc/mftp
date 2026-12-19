@@ -72,9 +72,16 @@ export function useOnlineLobby<M>(
   };
 
   const closeJoin = async () => {
-    // 先完成旧启动请求的条件清理，再允许界面发起新的连接。
+    // 先完成旧启动请求的条件清理，再允许界面发起新的连接，同时清理敏感房间码。
     await owner.cancel();
+    setJoinCode("");
     setJoinOpen(false);
+  };
+
+  const cancel = async () => {
+    await owner.cancel();
+    setRoomCode("");
+    setJoinCode("");
   };
 
   return {
@@ -97,6 +104,6 @@ export function useOnlineLobby<M>(
     openJoin,
     join,
     closeJoin,
-    cancel: () => owner.cancel(),
+    cancel,
   };
 }

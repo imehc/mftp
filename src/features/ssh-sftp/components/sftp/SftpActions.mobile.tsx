@@ -1,5 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
-import { MoreHorizontal } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
@@ -23,26 +23,34 @@ export default function SftpActionsMobile({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon-sm" aria-label={t`更多文件操作`}>
-          <MoreHorizontal />
+          <Ellipsis />
         </Button>
       </DialogTrigger>
       <ActionListSheetContent
         aria-describedby={undefined}
         header={<DialogTitle className="truncate">{name}</DialogTitle>}
       >
-        {actions.map(({ label, icon: Icon, run, destructive }) => (
-          <Button
+        {actions.map(({ label, icon: Icon, run, destructive }, index) => (
+          <div
             key={label}
-            variant={destructive ? "destructive" : "ghost"}
-            density="row"
-            onClick={() => {
-              onOpenChange(false);
-              run();
-            }}
+            className={
+              destructive && index > 0
+                ? "border-border/70 mt-1 border-t pt-1"
+                : undefined
+            }
           >
-            <Icon />
-            {label}
-          </Button>
+            <Button
+              variant={destructive ? "destructive" : "ghost"}
+              density="row"
+              onClick={() => {
+                onOpenChange(false);
+                run();
+              }}
+            >
+              <Icon />
+              {label}
+            </Button>
+          </div>
         ))}
       </ActionListSheetContent>
     </Dialog>

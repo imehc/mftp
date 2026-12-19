@@ -25,7 +25,7 @@ fn password_auth_keeps_password_and_ignores_key_fields() {
         Some("ignored-passphrase".into()),
     )
     .unwrap();
-    match method {
+    match &method {
         AuthMethod::Password(password) => assert_eq!(password.as_deref(), Some("secret")),
         AuthMethod::Key { .. } => panic!("expected password auth"),
     }
@@ -58,7 +58,7 @@ fn key_auth_resolves_the_selected_key_and_keeps_only_the_passphrase() {
         Some("phrase".into()),
     )
     .unwrap();
-    match method {
+    match &method {
         AuthMethod::Key {
             private_key,
             passphrase,
@@ -67,5 +67,27 @@ fn key_auth_resolves_the_selected_key_and_keeps_only_the_passphrase() {
             assert_eq!(passphrase.as_deref(), Some("phrase"));
         }
         AuthMethod::Password(_) => panic!("expected key auth"),
+    }
+}
+
+#[test]
+fn parse_ssh_config_line_handles_non_ascii_whitespace_without_panicking() {
+    let parsed = parse_ssh_config_line("IdentityFile\u{3000}~/.ssh/id_ed25519");
+    assert_eq!(
+        parsed,
+        Some(("IdentityFile".to_string(), "~/.ssh/id_ed25519".to_string()))
+    );
+    let parsed_nbsp = parse_ssh_config_line("Host\u{00A0}example.com");
+    assert_eq!(
+        parsed_nbsp,
+        Some(("Host".to_string(), "example.com".to_string()))
+    );
+}
+
+#[test]
+fn expand_identity_path_expands_windows_tilde_backslash() {
+    let path = expand_identity_path(r"~\.ssh\id_ed25519", "example.com", "alice");
+    if let Some(home) = dirs::home_dir() {
+        assert_eq!(path, home.join(r".ssh\id_ed25519"));
     }
 }

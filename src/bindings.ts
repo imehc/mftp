@@ -22,7 +22,7 @@ export const commands = {
 	speechStop: (sessionId: string) => typedError<SpeechSnapshot, AppError>(__TAURI_INVOKE("speech_stop", { sessionId })),
 	diagnosticsSnapshot: (after: number) => typedError<DiagnosticSnapshot, AppError>(__TAURI_INVOKE("diagnostics_snapshot", { after })),
 	diagnosticsClear: () => typedError<null, AppError>(__TAURI_INVOKE("diagnostics_clear")),
-	logsPage: (after: string | null, limit: number | null) => typedError<LogPage, AppError>(__TAURI_INVOKE("logs_page", { after, limit })),
+	logsPage: (after: string | null, limit: number | null, requestId: string | null) => typedError<LogPage, AppError>(__TAURI_INVOKE("logs_page", { after, limit, requestId })),
 	logsDirectory: () => typedError<string, AppError>(__TAURI_INVOKE("logs_directory")),
 	logsFiles: () => typedError<LogFile[], AppError>(__TAURI_INVOKE("logs_files")),
 	logsUsage: () => typedError<number, AppError>(__TAURI_INVOKE("logs_usage")),
@@ -84,6 +84,9 @@ export const commands = {
 	sshResize: (sessionId: string, cols: number, rows: number) => typedError<null, AppError>(__TAURI_INVOKE("ssh_resize", { sessionId, cols, rows })),
 	sshDisconnect: (sessionId: string) => typedError<null, AppError>(__TAURI_INVOKE("ssh_disconnect", { sessionId })),
 	sshSystemStats: (sessionId: string) => typedError<SystemStats, AppError>(__TAURI_INVOKE("ssh_system_stats", { sessionId })),
+	sshKnownHostsList: () => typedError<SshKnownHost[], AppError>(__TAURI_INVOKE("ssh_known_hosts_list")),
+	sshKnownHostTrust: (input: SshKnownHostInput) => typedError<SshKnownHost, AppError>(__TAURI_INVOKE("ssh_known_host_trust", { input })),
+	sshKnownHostDelete: (host: string, port: number) => typedError<null, AppError>(__TAURI_INVOKE("ssh_known_host_delete", { host, port })),
 	sftpHome: (sessionId: string) => typedError<string, AppError>(__TAURI_INVOKE("sftp_home", { sessionId })),
 	sftpStartDir: (sessionId: string, preferred: string | null) => typedError<string, AppError>(__TAURI_INVOKE("sftp_start_dir", { sessionId, preferred })),
 	sftpList: (sessionId: string, path: string) => typedError<SftpEntry[], AppError>(__TAURI_INVOKE("sftp_list", { sessionId, path })),
@@ -156,11 +159,11 @@ export const commands = {
 	 *  with a password (Argon2id + ChaCha20-Poly1305). The frontend handles the
 	 *  save dialog / file write so browser dev mode works too.
 	 */
-	dataExport: (sections: ExportSection[], password: string | null) => typedError<string, AppError>(__TAURI_INVOKE("data_export", { sections, password })),
+	dataExport: (sections: ExportSection[], password: string | null, requestId: string | null) => typedError<string, AppError>(__TAURI_INVOKE("data_export", { sections, password, requestId })),
 	// Detect whether a file is an mftp export and whether it is encrypted.
 	dataInspect: (raw: string) => typedError<ImportPreview, AppError>(__TAURI_INVOKE("data_inspect", { raw })),
-	dataImport: (raw: string, password: string | null, mode: ImportMode) => typedError<ImportReport, AppError>(__TAURI_INVOKE("data_import", { raw, password, mode })),
-	appDataUsage: () => typedError<AppDataUsage, AppError>(__TAURI_INVOKE("app_data_usage")),
+	dataImport: (raw: string, password: string | null, mode: ImportMode, requestId: string | null) => typedError<ImportReport, AppError>(__TAURI_INVOKE("data_import", { raw, password, mode, requestId })),
+	appDataUsage: (requestId: string | null) => typedError<AppDataUsage, AppError>(__TAURI_INVOKE("app_data_usage", { requestId })),
 	appDataClear: (module: AppDataModule) => typedError<AppDataClearResult, AppError>(__TAURI_INVOKE("app_data_clear", { module })),
 	appDataReset: () => typedError<AppDataResetResult, AppError>(__TAURI_INVOKE("app_data_reset")),
 	appDataResetStatus: () => typedError<{
@@ -179,8 +182,34 @@ export const commands = {
 	musicDownload: (track: MusicTrack) => typedError<MusicDownloadResult, AppError>(__TAURI_INVOKE("music_download", { track })),
 	musicDownloadCancel: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_cancel", { key })),
 	musicDownloadRename: (key: string, name: string) => typedError<MusicDownload, AppError>(__TAURI_INVOKE("music_download_rename", { key, name })),
+	musicDownloadUpdateMetadata: (input: MusicDownloadMetadataInput) => typedError<MusicDownload, AppError>(__TAURI_INVOKE("music_download_update_metadata", { input })),
+	musicDownloadArtwork: (key: string) => typedError<string | null, AppError>(__TAURI_INVOKE("music_download_artwork", { key })),
+	musicArtworkSearch: (title: string, artist: string) => typedError<MusicArtworkCandidate[], AppError>(__TAURI_INVOKE("music_artwork_search", { title, artist })),
 	musicDownloadDelete: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_download_delete", { key })),
 	musicDownloadDeleteMany: (keys: string[]) => typedError<null, AppError>(__TAURI_INVOKE("music_download_delete_many", { keys })),
+	musicLyricsGet: (key: string) => typedError<{
+	trackKey: string,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+	matchedTitle: string | null,
+	matchedArtist: string | null,
+	offsetMs: number,
+	updatedAt: number,
+} | null, AppError>(__TAURI_INVOKE("music_lyrics_get", { key })),
+	musicLyricsSearch: (title: string, artist: string, durationSeconds: number | null) => typedError<MusicLyricsCandidate[], AppError>(__TAURI_INVOKE("music_lyrics_search", { title, artist, durationSeconds })),
+	musicLyricsAutoMatch: (key: string, title: string, artist: string, durationSeconds: number | null) => typedError<{
+	trackKey: string,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+	matchedTitle: string | null,
+	matchedArtist: string | null,
+	offsetMs: number,
+	updatedAt: number,
+} | null, AppError>(__TAURI_INVOKE("music_lyrics_auto_match", { key, title, artist, durationSeconds })),
+	musicLyricsSave: (input: MusicLyricsSaveInput) => typedError<MusicLyrics, AppError>(__TAURI_INVOKE("music_lyrics_save", { input })),
+	musicLyricsDelete: (key: string) => typedError<null, AppError>(__TAURI_INVOKE("music_lyrics_delete", { key })),
 	musicSnapshot: () => __TAURI_INVOKE<MusicSnapshot>("music_snapshot"),
 	musicControl: (action: MusicAction) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_control", { action })),
 	musicEnqueue: (tracks: MusicTrack[], mode: MusicEnqueueMode) => typedError<MusicSnapshot, AppError>(__TAURI_INVOKE("music_enqueue", { tracks, mode })),
@@ -251,13 +280,8 @@ export const commands = {
 	cancelPoetryTranslation: (requestId: string) => typedError<null, AppError>(__TAURI_INVOKE("cancel_poetry_translation", { requestId })),
 	updatePoetryTranslation: (uid: string, mode: PoetryTranslationMode, content: string) => typedError<PoetryTranslation, AppError>(__TAURI_INVOKE("update_poetry_translation", { uid, mode, content })),
 	deletePoetryTranslation: (uid: string, mode: PoetryTranslationMode) => typedError<null, AppError>(__TAURI_INVOKE("delete_poetry_translation", { uid, mode })),
-	filesystemAllowPath: (path: string) => __TAURI_INVOKE<void>("filesystem_allow_path", { path }),
-	androidUpdateCheck: () => typedError<AndroidUpdateInfo, AppError>(__TAURI_INVOKE("android_update_check")),
-	androidUpdateDownload: (input: AndroidUpdateDownloadInput) => typedError<AndroidUpdateDownload, AppError>(__TAURI_INVOKE("android_update_download", { input })),
-	androidUpdateCancel: () => typedError<null, AppError>(__TAURI_INVOKE("android_update_cancel")),
-	androidUpdateDiscard: (path: string) => typedError<null, AppError>(__TAURI_INVOKE("android_update_discard", { path })),
-	androidUpdateInstall: (path: string, expectedVersionCode: number) => typedError<AndroidUpdateInstall, AppError>(__TAURI_INVOKE("android_update_install", { path, expectedVersionCode })),
-	androidUpdateOpenInstallSettings: () => typedError<null, AppError>(__TAURI_INVOKE("android_update_open_install_settings")),
+	filesystemPickFiles: (options: FilePickDialogOptions) => __TAURI_INVOKE<string[]>("filesystem_pick_files", { options }),
+	filesystemSaveFile: (title: string | null, defaultPath: string | null) => __TAURI_INVOKE<string | null>("filesystem_save_file", { title, defaultPath }),
 	rsyncLocalStatus: (refresh: boolean) => typedError<RsyncToolStatus, AppError>(__TAURI_INVOKE("rsync_local_status", { refresh })),
 	rsyncCapabilities: (sessionId: string, refresh: boolean) => typedError<RsyncCapabilities, AppError>(__TAURI_INVOKE("rsync_capabilities", { sessionId, refresh })),
 	rsyncPreview: (sessionId: string, direction: RsyncDirection, localDir: string, remoteDir: string, deleteExtraneous: boolean) => typedError<RsyncPreview, AppError>(__TAURI_INVOKE("rsync_preview", { sessionId, direction, localDir, remoteDir, deleteExtraneous })),
@@ -291,7 +315,14 @@ export const commands = {
 	lanTransferTrustedDevices: () => typedError<LanTrustedDevice[], AppError>(__TAURI_INVOKE("lan_transfer_trusted_devices")),
 	lanTransferAddTrustedDevice: (input: LanTrustedDeviceInput) => typedError<LanTrustedDevice, AppError>(__TAURI_INVOKE("lan_transfer_add_trusted_device", { input })),
 	lanTransferDeleteTrustedDevice: (id: string) => typedError<null, AppError>(__TAURI_INVOKE("lan_transfer_delete_trusted_device", { id })),
+	lanTransferSyncAppearance: (theme: string, mode: string) => typedError<null, AppError>(__TAURI_INVOKE("lan_transfer_sync_appearance", { theme, mode })),
 	mobileNavigationConfigure: (input: MobileNavigationConfig) => typedError<null, AppError>(__TAURI_INVOKE("mobile_navigation_configure", { input })),
+	androidUpdateCheck: () => typedError<AndroidUpdateInfo, AppError>(__TAURI_INVOKE("android_update_check")),
+	androidUpdateDownload: (input: AndroidUpdateDownloadInput) => typedError<AndroidUpdateDownload, AppError>(__TAURI_INVOKE("android_update_download", { input })),
+	androidUpdateCancel: () => typedError<null, AppError>(__TAURI_INVOKE("android_update_cancel")),
+	androidUpdateDiscard: (path: string) => typedError<null, AppError>(__TAURI_INVOKE("android_update_discard", { path })),
+	androidUpdateInstall: (path: string, expectedVersionCode: number) => typedError<AndroidUpdateInstall, AppError>(__TAURI_INVOKE("android_update_install", { path, expectedVersionCode })),
+	androidUpdateOpenInstallSettings: () => typedError<null, AppError>(__TAURI_INVOKE("android_update_open_install_settings")),
 	selectionAction: (action: SelectionAction) => typedError<null, AppError>(__TAURI_INVOKE("selection_action", { action })),
 	selectionStatus: () => typedError<SelectionStatus, AppError>(__TAURI_INVOKE("selection_status")),
 	selectionCurrent: () => typedError<{
@@ -304,11 +335,13 @@ export const commands = {
 	waitingForRequestId: string | null,
 } | null, AppError>(__TAURI_INVOKE("selection_current")),
 	agentSessionsSnapshot: (refresh: boolean, requestId: string) => typedError<AgentSessionsSnapshot, AppError>(__TAURI_INVOKE("agent_sessions_snapshot", { refresh, requestId })),
+	agentSessionsClearCache: () => typedError<null, AppError>(__TAURI_INVOKE("agent_sessions_clear_cache")),
 	agentSessionsQuery: (input: AgentSessionQuery, requestId: string) => typedError<AgentSessionPage, AppError>(__TAURI_INVOKE("agent_sessions_query", { input, requestId })),
 	agentSessionDetail: (generation: string, key: string, offset: number, limit: number, requestId: string) => typedError<AgentSessionDetail, AppError>(__TAURI_INVOKE("agent_session_detail", { generation, key, offset, limit, requestId })),
 	agentSessionsCancel: (requestId: string) => __TAURI_INVOKE<void>("agent_sessions_cancel", { requestId }),
 	agentSessionImage: (generation: string, key: string, messageIndex: number, imageIndex: number, requestId: string) => typedError<AgentSessionImagePayload, AppError>(__TAURI_INVOKE("agent_session_image", { generation, key, messageIndex, imageIndex, requestId })),
 	agentSessionsStorage: (generation: string, requestId: string) => typedError<AgentSessionStorage, AppError>(__TAURI_INVOKE("agent_sessions_storage", { generation, requestId })),
+	agentSessionMutate: (generation: string, key: string, action: AgentSessionAction) => typedError<AgentSessionActionResult, AppError>(__TAURI_INVOKE("agent_session_mutate", { generation, key, action })),
 };
 
 /* Types */
@@ -327,6 +360,19 @@ export type ActivityLog = {
 	 *  by the frontend through kind/code; `detail` keeps business metadata.
 	 */
 	error?: AppError | null,
+};
+
+export type AgentSessionAction = "archive" | "unarchive" | "delete";
+
+export type AgentSessionActionResult = {
+	snapshot: AgentSessionsSnapshot,
+	sessionKey: string | null,
+};
+
+export type AgentSessionActions = {
+	archive: boolean,
+	unarchive: boolean,
+	delete: boolean,
 };
 
 export type AgentSessionDetail = {
@@ -380,6 +426,18 @@ export type AgentSessionQuery = {
 	limit: number,
 };
 
+export type AgentSessionQueryProgress = {
+	scanned: number,
+	total: number,
+};
+
+export type AgentSessionScanProgress = {
+	agent: SessionAgent,
+	processed: number,
+	total: number | null,
+	preview: AgentSessionsSnapshot | null,
+};
+
 export type AgentSessionStorage = {
 	generation: string,
 	sources: AgentSessionStorageSource[],
@@ -416,6 +474,7 @@ export type AgentSessionSummary = {
 	model: string | null,
 	archived: boolean,
 	contentAvailability: SessionContentAvailability,
+	actions?: AgentSessionActions,
 };
 
 export type AgentSessionsSnapshot = {
@@ -763,8 +822,17 @@ export type AppDataUsage = {
 	keysBytes: number,
 	// Everything else under the data directory: temp files and caches.
 	cacheBytes: number,
+	// Encrypted local index cache for macOS agent sessions.
+	agentSessionCacheBytes: number,
 	totalBytes: number,
 };
+
+export type AppDataUsageProgress = {
+	stage: AppDataUsageStage,
+	scannedFiles: number,
+};
+
+export type AppDataUsageStage = "database" | "translationModels" | "music" | "keys" | "cache" | "logs";
 
 // Both kinds use the same wire shape, including an empty args object.
 export type AppError = {
@@ -791,7 +859,29 @@ export type AuthorSummary = {
 	poemCount: number,
 };
 
-export type CustomErrorCode = "agent_sessions:image" | "agent_sessions:input" | "agent_sessions:busy" | "agent_sessions:cancelled" | "agent_sessions:changed" | "agent_sessions:missing" | "agent_sessions:read" | "agent_sessions:limit" | "agent_sessions:partial" | "agent_sessions:identity" | "agent_sessions:format" | "mcp:registration_invalid" | "mcp:unauthorized" | "mcp:configuration_invalid" | "mcp:busy" | "mcp:transport" | "translation:model_unknown" | "translation:input_invalid" | "translation:resource_invalid" | "translation:checksum" | "translation:cancelled" | "translation:busy" | "translation:not_installed" | "translation:engine" | "translation:input_limit" | "translation:output_limit" | "translation:download_range" | "translation:download" | "translation:space" | "app:shutting_down" | "app:maintenance_in_progress" | "app:operations_busy" | "app:data_busy" | "app:reset_pending" | "app:reset_changed" | "app:reset_incomplete" | "app:reset_state_invalid" | "app:data_module_separate_store" | "appdata:not_json" | "appdata:not_mftp_file" | "appdata:format_invalid" | "appdata:kdf_unsupported" | "appdata:cipher_unsupported" | "appdata:decrypt_failed" | "appdata:password_required" | "appdata:no_sections" | "appdata:section_invalid" | "vault:entry_not_found" | "hosts:host_not_found" | "hosts:auth_type_invalid" | "keys:key_not_found" | "todo:title_required" | "todo:due_time_invalid" | "todo:due_date_invalid" | "todo:item_not_found" | "todo:note_invalid" | "todo:note_version" | "todo:note_conflict" | "todo:note_draft_closed" | "todo:note_draft_limit" | "todo:note_busy" | "todo:note_image_limit" | "todo:note_image_pixels" | "todo:note_image_dimensions" | "todo:note_image_unsupported" | "todo:note_image_invalid" | "todo:note_image_missing" | "todo:note_cancelled" | "appdata:too_large" | "room:address_invalid" | "room:handshake_invalid" | "room:code_invalid" | "room:full" | "room:game_mismatch" | "room:join_rejected" | "room:not_joined" | "room:peer_missing" | "room:frame_too_large" | "lan:transfer_cancelled" | "lan:transfer_incomplete" | "lan:transfer_limit_reached" | "lan:request_invalid" | "lan:request_headers_too_large" | "lan:upload_invalid" | "lan:upload_name_invalid" | "lan:upload_offset_mismatch" | "lan:upload_target_busy" | "lan:upload_target_invalid" | "lan:upload_space_insufficient" | "lan:share_unknown" | "lan:shared_path_invalid" | "lan:shared_dir_unavailable" | "lan:ip_invalid" | "lan:bind_ip_not_lan" | "lan:bind_port_unavailable" | "ssh:session_not_found" | "ssh:shell_not_open" | "ssh:shell_closed" | "ssh:key_not_selected" | "ssh:invalid_write_payload" | "ssh:no_auth_method" | "ssh:username_unavailable" | "sftp:transfer_not_found" | "sftp:transfer_not_pausable" | "sftp:cancel_timed_out" | "sftp:pause_timed_out" | "sftp:commit_unconfirmed" | "sftp:source_changed" | "sftp:transfer_cancelled" | "sftp:not_directory" | "sftp:unsupported_file" | "sftp:protected_path" | "sftp:size_mismatch" | "sftp:remote_file_missing" | "sftp:target_is_directory" | "sftp:symlink_unsupported" | "sftp:archive_unsupported" | "sftp:archive_unsafe_path" | "sftp:write_stalled" | "rsync:local_missing" | "rsync:local_unsupported" | "rsync:remote_missing" | "rsync:remote_unsupported" | "rsync:probe_failed" | "rsync:probe_timeout" | "rsync:remote_command_rejected" | "rsync:bridge_failed" | "rsync:bridge_timeout" | "rsync:local_exit" | "rsync:remote_exit" | "rsync:target_invalid" | "rsync:preview_expired" | "rsync:preview_mismatch" | "ssh:system_unknown" | "ssh:system_unsupported" | "ai:active_provider_changed" | "ai:revision_conflict" | "ai:provider_not_found" | "ai:key_not_found" | "ai:model_not_found" | "ai:provider_limit" | "ai:key_limit" | "ai:model_limit" | "ai:provider_duplicate" | "ai:key_duplicate" | "ai:model_duplicate" | "ai:provider_name_invalid" | "ai:key_label_invalid" | "ai:display_name_invalid" | "ai:last_key" | "ai:last_model" | "ai:replacement_required" | "ai:address_invalid" | "ai:model_invalid" | "ai:connection_not_configured" | "ai:api_key_missing" | "ai:api_key_invalid" | "ai:authentication_expired" | "ai:credential_rollback_failed" | "ai:stream_request_id_invalid" | "ai:task_already_running" | "ai:task_limit" | "ai:request_too_large" | "ai:response_too_large" | "ai:output_too_large" | "ai:schema_too_new" | "ai:translation_record_invalid" | "ai:translation_content_empty" | "ai:translation_content_too_long" | "ai:translation_not_found" | "ai:translation_persist_failed" | "speech:unavailable" | "speech:input_invalid" | "speech:voice_missing" | "speech:busy" | "speech:control_failed" | "speech:start_failed" | "poetry:sync_busy" | "poetry:sync_cancelled" | "poetry:poem_not_found" | "poetry:local_import_unsupported" | "poetry:pack_import_unsupported" | "poetry:annotations_desktop_only" | "poetry:catalog_invalid" | "poetry:parse_failed" | "poetry:source_unknown" | "poetry:source_missing" | "poetry:tree_truncated" | "poetry:no_matching_files" | "poetry:unsafe_tree_path" | "poetry:unsafe_archive_path" | "poetry:upstream_response_invalid" | "poetry:api_budget_too_small" | "poetry:pack_format_unsupported" | "poetry:pack_invalid" | "poetry:translation_source_empty" | "poetry:translation_input_too_large" | "poetry:translation_output_invalid";
+export type BackupOperation = "export" | "import";
+
+export type BackupProgress = BackupProgress_Serialize | BackupProgress_Deserialize;
+
+export type BackupProgress_Deserialize = {
+	operation: BackupOperation,
+	stage: BackupStage,
+	section?: ExportSection | null,
+	completedSections?: number | null,
+	totalSections?: number | null,
+};
+
+export type BackupProgress_Serialize = {
+	operation: BackupOperation,
+	stage: BackupStage,
+	section?: ExportSection | null,
+	completedSections?: number | null,
+	totalSections?: number | null,
+};
+
+export type BackupStage = "readingSection" | "encrypting" | "serializing" | "parsing" | "decrypting" | "importingSection" | "committing";
+
+export type CustomErrorCode = "agent_sessions:image" | "agent_sessions:input" | "agent_sessions:busy" | "agent_sessions:cancelled" | "agent_sessions:changed" | "agent_sessions:missing" | "agent_sessions:read" | "agent_sessions:limit" | "agent_sessions:partial" | "agent_sessions:identity" | "agent_sessions:format" | "agent_sessions:action_unsupported" | "agent_sessions:action_failed" | "agent_sessions:action_timeout" | "mcp:registration_invalid" | "mcp:unauthorized" | "mcp:configuration_invalid" | "mcp:busy" | "mcp:transport" | "translation:model_unknown" | "translation:input_invalid" | "translation:resource_invalid" | "translation:checksum" | "translation:cancelled" | "translation:busy" | "translation:not_installed" | "translation:engine" | "translation:input_limit" | "translation:output_limit" | "translation:download_range" | "translation:download" | "translation:model_restricted" | "translation:model_changed" | "translation:space" | "app:shutting_down" | "app:maintenance_in_progress" | "app:operations_busy" | "app:data_busy" | "app:reset_pending" | "app:reset_changed" | "app:reset_incomplete" | "app:reset_state_invalid" | "app:data_module_separate_store" | "appdata:not_json" | "appdata:not_mftp_file" | "appdata:format_invalid" | "appdata:kdf_unsupported" | "appdata:cipher_unsupported" | "appdata:decrypt_failed" | "appdata:password_required" | "appdata:no_sections" | "appdata:section_invalid" | "vault:entry_not_found" | "hosts:host_not_found" | "hosts:auth_type_invalid" | "keys:key_not_found" | "todo:title_required" | "todo:due_time_invalid" | "todo:due_date_invalid" | "todo:item_not_found" | "todo:note_invalid" | "todo:note_version" | "todo:note_conflict" | "todo:note_draft_closed" | "todo:note_draft_limit" | "todo:note_busy" | "todo:note_image_limit" | "todo:note_image_pixels" | "todo:note_image_dimensions" | "todo:note_image_unsupported" | "todo:note_image_invalid" | "todo:note_image_missing" | "todo:note_cancelled" | "appdata:too_large" | "room:address_invalid" | "room:handshake_invalid" | "room:code_invalid" | "room:full" | "room:game_mismatch" | "room:join_rejected" | "room:not_joined" | "room:peer_missing" | "room:frame_too_large" | "lan:transfer_cancelled" | "lan:transfer_incomplete" | "lan:transfer_limit_reached" | "lan:request_invalid" | "lan:request_headers_too_large" | "lan:upload_invalid" | "lan:upload_name_invalid" | "lan:upload_offset_mismatch" | "lan:upload_target_busy" | "lan:upload_target_invalid" | "lan:upload_space_insufficient" | "lan:share_unknown" | "lan:shared_path_invalid" | "lan:shared_dir_unavailable" | "lan:ip_invalid" | "lan:bind_ip_not_lan" | "lan:bind_port_unavailable" | "ssh:session_not_found" | "ssh:shell_not_open" | "ssh:shell_closed" | "ssh:key_not_selected" | "ssh:invalid_write_payload" | "ssh:no_auth_method" | "ssh:username_unavailable" | "ssh:host_key_unknown" | "ssh:host_key_changed" | "ssh:host_key_unavailable" | "ssh:known_host_invalid" | "sftp:transfer_not_found" | "sftp:transfer_not_pausable" | "sftp:cancel_timed_out" | "sftp:pause_timed_out" | "sftp:commit_unconfirmed" | "sftp:source_changed" | "sftp:transfer_cancelled" | "sftp:not_directory" | "sftp:unsupported_file" | "sftp:protected_path" | "sftp:size_mismatch" | "sftp:remote_file_missing" | "sftp:target_is_directory" | "sftp:symlink_unsupported" | "sftp:archive_unsupported" | "sftp:archive_unsafe_path" | "sftp:write_stalled" | "rsync:local_missing" | "rsync:local_unsupported" | "rsync:remote_missing" | "rsync:remote_unsupported" | "rsync:probe_failed" | "rsync:probe_timeout" | "rsync:remote_command_rejected" | "rsync:bridge_failed" | "rsync:bridge_timeout" | "rsync:local_exit" | "rsync:remote_exit" | "rsync:target_invalid" | "rsync:preview_expired" | "rsync:preview_mismatch" | "ssh:system_unknown" | "ssh:system_unsupported" | "ai:active_provider_changed" | "ai:revision_conflict" | "ai:provider_not_found" | "ai:key_not_found" | "ai:model_not_found" | "ai:provider_limit" | "ai:key_limit" | "ai:model_limit" | "ai:provider_duplicate" | "ai:key_duplicate" | "ai:model_duplicate" | "ai:provider_name_invalid" | "ai:key_label_invalid" | "ai:display_name_invalid" | "ai:last_key" | "ai:last_model" | "ai:replacement_required" | "ai:address_invalid" | "ai:model_invalid" | "ai:connection_not_configured" | "ai:api_key_missing" | "ai:api_key_invalid" | "ai:authentication_expired" | "ai:credential_rollback_failed" | "ai:stream_request_id_invalid" | "ai:task_already_running" | "ai:task_limit" | "ai:request_too_large" | "ai:response_too_large" | "ai:output_too_large" | "ai:schema_too_new" | "ai:translation_record_invalid" | "ai:translation_content_empty" | "ai:translation_content_too_long" | "ai:translation_not_found" | "ai:translation_persist_failed" | "speech:unavailable" | "speech:input_invalid" | "speech:voice_missing" | "speech:busy" | "speech:control_failed" | "speech:start_failed" | "poetry:sync_busy" | "poetry:sync_cancelled" | "poetry:poem_not_found" | "poetry:local_import_unsupported" | "poetry:pack_import_unsupported" | "poetry:annotations_desktop_only" | "poetry:catalog_invalid" | "poetry:parse_failed" | "poetry:source_unknown" | "poetry:source_missing" | "poetry:tree_truncated" | "poetry:no_matching_files" | "poetry:unsafe_tree_path" | "poetry:unsafe_archive_path" | "poetry:upstream_response_invalid" | "poetry:api_budget_too_small" | "poetry:pack_format_unsupported" | "poetry:pack_invalid" | "poetry:translation_source_empty" | "poetry:translation_input_too_large" | "poetry:translation_output_invalid";
 
 export type DiagnosticBodyEnd = "receiving" | "complete" | "protocolEnd" | "interrupted";
 
@@ -853,6 +943,13 @@ export type DirectoryTransferMode = "archive" | "direct";
 
 // A data section that can be exported; add a variant per exportable module.
 export type ExportSection = "music" | "vault" | "hosts" | "todo" | "lan" | "aiTranslations";
+
+export type FilePickDialogOptions = {
+	title?: string | null,
+	multiple?: boolean,
+	filterName?: string | null,
+	extensions?: string[],
+};
 
 export type GamePartyCreateInput = {
 	gameId: string,
@@ -1142,6 +1239,11 @@ export type LogPage = {
 	health: LogHealth,
 };
 
+export type LogReadProgress = {
+	processedFiles: number,
+	totalFiles: number,
+};
+
 export type McpCredential = {
 	id: string,
 	name: string,
@@ -1194,9 +1296,21 @@ export type ModuleGrant = {
 
 export type MusicAction = { type: "play" } | { type: "pause" } | { type: "stop" } | { type: "next" } | { type: "previous" } | { type: "seek"; value: number } | { type: "volume"; value: number } | { type: "mode"; value: MusicMode } | { type: "sleepTimer"; value: MusicSleepTimerOption } | { type: "jump"; value: string } | { type: "remove"; value: string } | { type: "removeMany"; value: string[] } | { type: "reorder"; value: string[] } | { type: "clear" };
 
+export type MusicArtworkCandidate = {
+	id: string,
+	title: string,
+	artist: string,
+	album: string | null,
+	artworkUrl: string,
+	previewUrl: string,
+};
+
 export type MusicDownload = {
 	track: MusicTrack,
 	displayName: string,
+	customCreator?: string | null,
+	hasCustomArtwork?: boolean,
+	isCustomRenamed?: boolean,
 	sizeBytes: number,
 	downloadedAt: number,
 	updatedAt: number,
@@ -1209,6 +1323,18 @@ export type MusicDownloadEvent = {
 	downloadedBytes: number,
 	totalBytes: number | null,
 	error: AppError | null,
+};
+
+export type MusicDownloadMetadataInput = {
+	key: string,
+	displayName: string | null,
+	// `Some("")` clears custom creator back to the original upstream creator.
+	creator: string | null,
+	// Base64-encoded image bytes (PNG/JPEG/WebP, optional `data:...;base64,` prefix).
+	artworkBase64: string | null,
+	// Verified remote artwork URL returned by `music_artwork_search` (fetched server-side).
+	artworkUrl?: string | null,
+	clearArtwork?: boolean,
 };
 
 export type MusicDownloadResult = {
@@ -1242,6 +1368,40 @@ export type MusicLibrary = {
 };
 
 export type MusicLibraryAction = { type: "favorite"; track: MusicTrack; favorite: boolean } | { type: "favoriteMany"; tracks: MusicTrack[]; favorite: boolean } | { type: "createPlaylist"; name: string } | { type: "renamePlaylist"; id: string; name: string } | { type: "deletePlaylist"; id: string } | { type: "addToPlaylist"; id: string; track: MusicTrack } | { type: "addManyToPlaylist"; id: string; tracks: MusicTrack[] } | { type: "removeFromPlaylist"; id: string; key: string } | { type: "removeManyFromPlaylist"; id: string; keys: string[] } | { type: "reorderPlaylist"; id: string; keys: string[] } | { type: "removeHistory"; key: string } | { type: "removeManyHistory"; keys: string[] } | { type: "clearHistory" };
+
+export type MusicLyrics = {
+	trackKey: string,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+	matchedTitle: string | null,
+	matchedArtist: string | null,
+	offsetMs: number,
+	updatedAt: number,
+};
+
+export type MusicLyricsCandidate = {
+	id: string,
+	title: string,
+	artist: string,
+	album: string | null,
+	durationSeconds: number | null,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+};
+
+export type MusicLyricsSaveInput = {
+	key: string,
+	syncedLyrics: string | null,
+	plainLyrics: string | null,
+	source: MusicLyricsSource,
+	matchedTitle: string | null,
+	matchedArtist: string | null,
+	offsetMs: number | null,
+};
+
+export type MusicLyricsSource = "lrclib" | "manual" | "none";
 
 export type MusicMode = "sequential" | "loop" | "repeatOne" | "shuffle";
 
@@ -1578,7 +1738,7 @@ export type SelectionStatus = {
 	permissionApp: string | null,
 };
 
-export type SessionAgent = "claude" | "codex" | "workbuddy" | "opencode" | "copilot" | "qoder" | "codebuddy";
+export type SessionAgent = "claude" | "codex" | "workbuddy" | "opencode" | "copilot" | "qoder" | "codebuddy" | "gemini" | "antigravity";
 
 export type SessionContentAvailability = "full" | "encrypted";
 
@@ -1682,6 +1842,25 @@ export type SshKey = {
 	filename: string,
 	hasPassphrase: boolean,
 	createdAt: number,
+};
+
+// Trusted SSH server host key record stored for TOFU verification.
+export type SshKnownHost = {
+	host: string,
+	port: number,
+	keyType: string,
+	fingerprint: string,
+	publicKey: string,
+	trustedAt: number,
+};
+
+// Payload submitted by the UI after the user explicitly trusts a host key.
+export type SshKnownHostInput = {
+	host: string,
+	port: number,
+	keyType: string,
+	fingerprint: string,
+	publicKey: string,
 };
 
 // CPU usage percentages computed over a ~1s measurement window.
@@ -1853,11 +2032,22 @@ export type TransferControlSnapshot = {
 	error: AppError | null,
 };
 
-export type TransferProgress = {
+export type TransferProgress = TransferProgress_Serialize | TransferProgress_Deserialize;
+
+export type TransferProgress_Deserialize = {
 	id: string,
 	phase: string,
 	transferred: number,
 	total: number | null,
+	scannedFiles?: number | null,
+};
+
+export type TransferProgress_Serialize = {
+	id: string,
+	phase: string,
+	transferred: number,
+	total: number | null,
+	scannedFiles?: number | null,
 };
 
 export type TranslationHistoryEntry = {
@@ -1868,6 +2058,7 @@ export type TranslationHistoryEntry = {
 	original: string,
 	translated: string,
 	fromSelection: boolean,
+	modelId: string | null,
 };
 
 export type TranslationModel = {
@@ -1876,11 +2067,13 @@ export type TranslationModel = {
 	family: string,
 	quantization: string,
 	bytes: number,
-	license: string,
+	license: string | null,
 	sourceUrl: string,
 	installed: boolean,
 	downloadedBytes: number,
-	recommended: boolean,
+	tier: TranslationTier,
+	restriction: TranslationRestriction | null,
+	recommendation: TranslationRecommendation | null,
 };
 
 export type TranslationOutput = {
@@ -1897,6 +2090,8 @@ export type TranslationPreferences = {
 	saveHistory: boolean,
 };
 
+export type TranslationRecommendation = "lowMemory" | "balanced";
+
 export type TranslationRequest = {
 	selectionId?: string | null,
 	requestId: string,
@@ -1905,6 +2100,8 @@ export type TranslationRequest = {
 	sourceLanguage: string,
 	targetLanguage: string,
 };
+
+export type TranslationRestriction = "licenseReview" | "pendingValidation" | "physicalMemory" | "memoryPressure" | "storage";
 
 export type TranslationSnapshot = {
 	models: TranslationModel[],
@@ -1919,6 +2116,8 @@ export type TranslationTask = {
 	completedBytes: number,
 	totalBytes: number,
 };
+
+export type TranslationTier = "light" | "balanced";
 
 export type VaultEntry = {
 	id: string,

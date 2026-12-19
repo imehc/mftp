@@ -73,7 +73,7 @@ describe("启动偏好迁移与持久化", () => {
     store.getState().setManualPage("xiangqi");
     store.getState().setLastPage("go");
     const saved = localStorage.getItem("mftp-settings")!;
-    expect(JSON.parse(saved).version).toBe(11);
+    expect(JSON.parse(saved).version).toBe(13);
     store.setState({ startupMode: "home", manualPage: null, lastPage: null });
     localStorage.setItem("mftp-settings", saved);
     await store.persist.rehydrate();
@@ -165,7 +165,7 @@ describe("rsync 目录同步偏好迁移与持久化", () => {
     expect(store.getState().rsyncDeleteExtraneous).toBe(true);
     store.getState().setDirectoryTransferMode("rsync");
     const saved = localStorage.getItem("mftp-settings")!;
-    expect(JSON.parse(saved).version).toBe(11);
+    expect(JSON.parse(saved).version).toBe(13);
     store.setState({
       directoryTransferMode: "archive",
       rsyncDeleteExtraneous: false,
@@ -194,5 +194,41 @@ describe("划词翻译浮窗位置偏好", () => {
     localStorage.setItem("mftp-settings", saved);
     await store.persist.rehydrate();
     expect(store.getState().selectionPositionMode).toBe("fixed");
+  });
+});
+
+describe("音乐迷你播放栏偏好迁移与持久化", () => {
+  it("旧版与非法值安全回退为播放后显示且不收起", async () => {
+    expect(
+      await migrate({
+        musicMiniPlayerMode: "invalid",
+        musicMiniPlayerMinimized: "yes",
+      }),
+    ).toMatchObject({
+      musicMiniPlayerMode: "active",
+      musicMiniPlayerMinimized: false,
+    });
+    expect(await migrate({})).toMatchObject({
+      musicMiniPlayerMode: "active",
+      musicMiniPlayerMinimized: false,
+    });
+  });
+
+  it("有效显示模式与侧栏收起偏好持久化后能重新读取", async () => {
+    store.getState().setMusicMiniPlayerMode("music-only");
+    store.getState().setMusicMiniPlayerMinimized(true);
+    const saved = localStorage.getItem("mftp-settings")!;
+    expect(JSON.parse(saved).version).toBe(13);
+
+    store.setState({
+      musicMiniPlayerMode: "active",
+      musicMiniPlayerMinimized: false,
+    });
+    localStorage.setItem("mftp-settings", saved);
+    await store.persist.rehydrate();
+    expect(store.getState()).toMatchObject({
+      musicMiniPlayerMode: "music-only",
+      musicMiniPlayerMinimized: true,
+    });
   });
 });

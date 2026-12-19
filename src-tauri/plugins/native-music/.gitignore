@@ -1,0 +1,13 @@
+.tauri/
+android/.tauri/
+android/build/
+android/.gradle/
+android/.cxx/
+android/.externalNativeBuild/
+android/local.properties
+ios/.build/
+ios/.swiftpm/
+ios/Package.resolved
+permissions/schemas/
+target/
+/Cargo.lock

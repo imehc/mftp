@@ -5,7 +5,7 @@ import {
   checkpointSchema,
   countSchema,
   seatSchema,
-} from "../engine/checkpoint-schema";
+} from "../engine/storage/checkpoint-schema";
 import { applyChessMove, chessGame, createChessState } from "./rules";
 import { CHESS_GAME_ID, type ChessMove, type ChessState } from "./types";
 

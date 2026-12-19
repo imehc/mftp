@@ -8,7 +8,7 @@ use super::model::{AgentSessionMessage, SessionAgent};
 use super::revision::{self, compatible_revision, revision_length};
 use super::sqlite_snapshot::{self, Snapshot};
 use super::transcript::Transcript;
-use super::{codebuddy, database, input, parser, vscode};
+use super::{antigravity, codebuddy, database, gemini, input, parser, vscode};
 use crate::error::{AppError, AppResult, CustomErrorCode};
 
 #[derive(Default)]
@@ -36,6 +36,10 @@ impl Reader {
     ) -> AppResult<Transcript> {
         check_revision(resource, revision, cancel)?;
         let result = match resource.agent {
+            SessionAgent::Gemini => {
+                gemini::visit(&resource.path, revision_length(revision)?, cancel, callback)
+            }
+            SessionAgent::Antigravity => antigravity::visit(resource, revision, cancel, callback),
             SessionAgent::Claude | SessionAgent::Codex | SessionAgent::Workbuddy => {
                 parser::visit_prefix(
                     &resource.path,
@@ -94,6 +98,8 @@ impl Reader {
 
 pub(super) fn fingerprint(resource: &Candidate, cancel: &AtomicBool) -> AppResult<(String, f64)> {
     match resource.agent {
+        SessionAgent::Gemini => gemini::fingerprint(&resource.path),
+        SessionAgent::Antigravity => antigravity::fingerprint(resource),
         SessionAgent::Opencode | SessionAgent::Qoder => {
             sqlite_snapshot::fingerprint(&resource.path)
         }
@@ -119,6 +125,14 @@ pub(super) fn fingerprint(resource: &Candidate, cancel: &AtomicBool) -> AppResul
 fn check_revision(resource: &Candidate, original: &str, cancel: &AtomicBool) -> AppResult<()> {
     let current = fingerprint(resource, cancel)?.0;
     let compatible = match resource.agent {
+        SessionAgent::Gemini if resource.path.extension().is_some_and(|ext| ext == "jsonl") => {
+            current
+                .split_once('/')
+                .zip(original.split_once('/'))
+                .is_some_and(|((now, meta), (before, old_meta))| {
+                    meta == old_meta && compatible_revision(now, before)
+                })
+        }
         SessionAgent::Codex if input::is_compressed(&resource.path) => current == original,
         SessionAgent::Claude | SessionAgent::Codex | SessionAgent::Workbuddy => {
             compatible_revision(&current, original)

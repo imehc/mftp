@@ -893,6 +893,7 @@ static BOOL layoutPanel(NSWindow *panel, BOOL expanded, unsigned height) {
   if (NSIsEmptyRect(frame))
     return NO;
   positionedOrigin = frame.origin;
+  [panel setHasShadow:expanded];
   [panel setFrame:frame display:YES];
   return YES;
 }

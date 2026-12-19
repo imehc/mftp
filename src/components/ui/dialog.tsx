@@ -1,21 +1,96 @@
 import { Trans } from "@lingui/react/macro";
 import { cn } from "cn";
 import { XIcon } from "lucide-react";
+import { AnimatePresence, m, useIsPresent } from "motion/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
 
 import { Button } from "~/components/ui/button";
+import {
+  computeDialogOriginOffset,
+  DIALOG_EXIT_TRANSITION,
+  DIALOG_FOCUS_ENTER_TRANSITION,
+  DIALOG_FOCUS_EXIT_TRANSITION,
+  DIALOG_SPRING,
+  DRAWER_ENTER_TRANSITION,
+  DRAWER_EXIT_TRANSITION,
+  OVERLAY_ENTER_TRANSITION,
+  OVERLAY_EXIT_TRANSITION,
+  type RectBox,
+} from "~/lib/motion";
+import {
+  consumeRecentTriggerOrigin,
+  recordTriggerElement,
+} from "~/lib/trigger-origin";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
+
+interface DialogMotionContextValue {
+  open: boolean;
+  close: () => void;
+  triggerRect: RectBox | null;
+  setTriggerRect: (rect: RectBox | null) => void;
+}
+
+const DialogMotionContext = React.createContext<DialogMotionContextValue>({
+  open: false,
+  close: () => {},
+  triggerRect: null,
+  setTriggerRect: () => {},
+});
 
 function Dialog({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const [triggerRect, setTriggerRect] = React.useState<RectBox | null>(null);
+  const open = openProp ?? uncontrolledOpen;
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (openProp === undefined) {
+      setUncontrolledOpen(nextOpen);
+    }
+    onOpenChange?.(nextOpen);
+  }
+
+  return (
+    <DialogMotionContext.Provider
+      value={{
+        open,
+        close: () => handleOpenChange(false),
+        triggerRect,
+        setTriggerRect,
+      }}
+    >
+      <DialogPrimitive.Root
+        data-slot="dialog"
+        open={open}
+        onOpenChange={handleOpenChange}
+        {...props}
+      />
+    </DialogMotionContext.Provider>
+  );
 }
 
 function DialogTrigger({
+  onPointerDown,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+  const { setTriggerRect } = React.useContext(DialogMotionContext);
+
+  return (
+    <DialogPrimitive.Trigger
+      data-slot="dialog-trigger"
+      onPointerDown={(event) => {
+        const rect = recordTriggerElement(event.currentTarget);
+        if (rect) setTriggerRect(rect);
+        onPointerDown?.(event);
+      }}
+      {...props}
+    />
+  );
 }
 
 function DialogPortal({
@@ -32,45 +107,194 @@ function DialogClose({
 
 function DialogOverlay({
   className,
+  style,
+  animate = true,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+}: React.ComponentProps<typeof DialogPrimitive.Overlay> & {
+  animate?: boolean;
+}) {
+  const isPresent = useIsPresent();
+
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
-      className={cn(
-        "motion-safe:data-open:animate-in data-open:fade-in-0 motion-safe:data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/10 data-closed:duration-150 data-closed:ease-in data-open:duration-200 data-open:ease-out supports-backdrop-filter:backdrop-blur-xs motion-reduce:animate-none",
-        className,
-      )}
+      asChild
+      style={{
+        ...(isPresent ? undefined : { pointerEvents: "none" }),
+        ...style,
+      }}
       {...props}
-    />
+    >
+      <m.div
+        initial={animate ? { opacity: 0 } : false}
+        animate={{ opacity: 1, transition: OVERLAY_ENTER_TRANSITION }}
+        exit={
+          animate
+            ? { opacity: 0, transition: OVERLAY_EXIT_TRANSITION }
+            : { opacity: 0, transition: { duration: 0 } }
+        }
+        className={cn("fixed inset-0 isolate z-50 bg-(--scrim)", className)}
+      />
+    </DialogPrimitive.Overlay>
   );
 }
 
-function DialogContent({
+function estimatedDialogPanelRect(
+  placement: "center" | "responsive-sheet" | "responsive-page",
+  desktop: boolean,
+): RectBox | null {
+  if (typeof window === "undefined") return null;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  if (vw <= 0 || vh <= 0) return null;
+  const width =
+    placement === "responsive-page" && !desktop ? vw : Math.min(vw - 32, 460);
+  const height =
+    placement === "responsive-page" && !desktop ? vh : Math.min(vh - 64, 340);
+  return {
+    left: (vw - width) / 2,
+    top: (vh - height) / 2,
+    width,
+    height,
+  };
+}
+
+const SHEET_SWIPE_CLOSE_DISTANCE = 72;
+const SHEET_SWIPE_CLOSE_VELOCITY = 0.45;
+
+interface DialogAnimatedSurfaceProps extends React.ComponentProps<
+  typeof DialogPrimitive.Content
+> {
+  showCloseButton: boolean;
+  showGrabber?: boolean;
+  placement: "center" | "responsive-sheet" | "responsive-page";
+  focusMode: boolean;
+  animate: boolean;
+  origin: "auto" | "center";
+  adaptiveDensity: boolean;
+  explicitTriggerRect: RectBox | null;
+}
+
+/** 仅在打开期间挂载：在挂载首帧锁定触发源点，使展开与收回始终对称沿同一源点运动。 */
+function DialogAnimatedSurface({
   className,
   children,
-  showCloseButton = true,
-  placement = "center",
-  focusMode = false,
-  animate = true,
-  adaptiveDensity = true,
+  showCloseButton,
+  showGrabber,
+  placement,
+  focusMode,
+  animate,
+  origin,
+  adaptiveDensity,
+  explicitTriggerRect,
+  style,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  showCloseButton?: boolean;
-  placement?: "center" | "responsive-sheet" | "responsive-page";
-  focusMode?: boolean;
-  animate?: boolean;
-  adaptiveDensity?: boolean;
-}) {
+}: DialogAnimatedSurfaceProps) {
+  const desktop = useDesktopLayout();
+  const { close } = React.useContext(DialogMotionContext);
+  const isPresent = useIsPresent();
+  const [capturedOrigin] = React.useState<RectBox | null>(() => {
+    if (origin !== "auto" || focusMode || !animate) return null;
+    return explicitTriggerRect ?? consumeRecentTriggerOrigin();
+  });
+
+  const isMobileDrawer = !desktop && placement === "responsive-sheet";
+  const isMobilePage = !desktop && placement === "responsive-page";
+  const renderGrabber = showGrabber ?? isMobileDrawer;
+
+  const dragStartRef = React.useRef<{ y: number; time: number } | null>(null);
+  const [dragY, setDragY] = React.useState(0);
+  const [dragging, setDragging] = React.useState(false);
+
+  function handleGrabberPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (!isMobileDrawer) return;
+    dragStartRef.current = { y: event.clientY, time: performance.now() };
+    setDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handleGrabberPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!dragStartRef.current) return;
+    setDragY(Math.max(0, event.clientY - dragStartRef.current.y));
+  }
+
+  function finishGrabberDrag(event: React.PointerEvent<HTMLDivElement>) {
+    const start = dragStartRef.current;
+    if (!start) return;
+    dragStartRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const delta = Math.max(0, event.clientY - start.y);
+    const elapsed = Math.max(1, performance.now() - start.time);
+    const velocity = delta / elapsed;
+    setDragging(false);
+    setDragY(0);
+    if (
+      delta >= SHEET_SWIPE_CLOSE_DISTANCE ||
+      (delta >= 24 && velocity >= SHEET_SWIPE_CLOSE_VELOCITY)
+    ) {
+      close();
+    }
+  }
+
+  const originMotion = computeDialogOriginOffset(
+    !isMobileDrawer && !isMobilePage ? capturedOrigin : null,
+    estimatedDialogPanelRect(placement, desktop),
+  );
+
+  const initialState = !animate
+    ? false
+    : isMobileDrawer
+      ? { opacity: 0.96, y: "100%", x: 0, scale: 1 }
+      : isMobilePage
+        ? { opacity: 0, y: 18, x: 0, scale: 0.985 }
+        : focusMode
+          ? { opacity: 0, y: 4, x: 0, scale: 0.97 }
+          : {
+              opacity: 0,
+              x: originMotion.offsetX,
+              y: originMotion.offsetY,
+              scale: originMotion.scale,
+            };
+
+  const enterTransition = !animate
+    ? { duration: 0 }
+    : isMobileDrawer
+      ? DRAWER_ENTER_TRANSITION
+      : focusMode
+        ? DIALOG_FOCUS_ENTER_TRANSITION
+        : DIALOG_SPRING;
+
+  const exitState = !animate
+    ? { opacity: 0, transition: { duration: 0 } }
+    : isMobileDrawer
+      ? { opacity: 0.96, y: "100%", transition: DRAWER_EXIT_TRANSITION }
+      : isMobilePage
+        ? {
+            opacity: 0,
+            y: 14,
+            scale: 0.985,
+            transition: DIALOG_EXIT_TRANSITION,
+          }
+        : focusMode
+          ? {
+              opacity: 0,
+              y: 4,
+              scale: 0.98,
+              transition: DIALOG_FOCUS_EXIT_TRANSITION,
+            }
+          : {
+              opacity: 0,
+              x: originMotion.offsetX,
+              y: originMotion.offsetY,
+              scale: originMotion.scale,
+              transition: DIALOG_EXIT_TRANSITION,
+            };
+
   return (
-    <DialogPortal>
-      <DialogOverlay
-        className={
-          focusMode
-            ? "bg-black/30 supports-backdrop-filter:backdrop-blur-sm"
-            : undefined
-        }
-      />
+    <DialogPortal forceMount>
+      <DialogOverlay animate={animate} />
       {/*
         Portal 挂在 body 下，拿不到 .app-shell 的安全区 padding，必须自己
         处理有效视口：外层只负责居中与安全区留白（pointer-events-none 让
@@ -80,46 +304,119 @@ function DialogContent({
         className={cn(
           "app-viewport pointer-events-none fixed inset-0 z-50 grid place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]",
           placement === "responsive-sheet" &&
-            "max-md:items-end max-md:px-0 max-md:pb-0",
-          placement === "responsive-page" &&
-            "max-md:pt-(--safe-top,0px) max-md:pr-(--safe-right,0px) max-md:pb-(--safe-bottom,0px) max-md:pl-(--safe-left,0px)",
+            "max-md:items-end max-md:px-0 max-md:pt-[max(3rem,calc(1.25rem+var(--safe-top,0px)))] max-md:pb-0",
+          placement === "responsive-page" && "max-md:p-0",
         )}
       >
         <DialogPrimitive.Content
           data-slot="dialog-content"
-          className={cn(
-            "bg-popover text-popover-foreground ring-foreground/10 motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-2 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:slide-out-to-bottom-2 pointer-events-auto relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-xl p-4 text-sm ring-1 outline-none data-closed:duration-150 data-closed:ease-in data-open:duration-250 data-open:ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:animate-none md:max-w-sm",
-            focusMode &&
-              "data-open:zoom-in-100 data-open:slide-in-from-bottom-0 data-closed:zoom-out-100 data-closed:slide-out-to-bottom-0 data-closed:duration-100 data-closed:ease-out data-open:duration-150",
-            !animate &&
-              "motion-safe:data-closed:animate-none motion-safe:data-open:animate-none",
-            placement === "responsive-sheet" &&
-              "max-md:rounded-b-none max-md:pb-[calc(1rem+var(--safe-bottom,0px))]",
-            placement === "responsive-page" &&
-              "max-md:h-full max-md:rounded-none",
-            adaptiveDensity && "ui-density-adaptive",
-            className,
-          )}
+          data-placement={placement}
+          asChild
           {...props}
         >
-          {children}
-          {showCloseButton && (
-            <DialogPrimitive.Close data-slot="dialog-close" asChild>
-              <Button
-                variant="ghost"
-                className="absolute top-2 right-2"
-                size="icon-sm"
+          <m.div
+            initial={initialState}
+            animate={{
+              opacity: 1,
+              x: 0,
+              y: dragY,
+              scale: 1,
+              transition: dragging ? { duration: 0 } : enterTransition,
+            }}
+            exit={exitState}
+            style={{
+              transformOrigin: isMobileDrawer
+                ? "50% 100%"
+                : isMobilePage || focusMode
+                  ? "50% 50%"
+                  : originMotion.transformOrigin,
+              ...style,
+            }}
+            className={cn(
+              "group/dialog-content bg-popover text-popover-foreground border-border/90 relative grid max-h-full w-full gap-4 overflow-y-auto overscroll-contain rounded-2xl border p-5 text-sm shadow-2xl will-change-[transform,opacity] outline-none md:max-w-sm",
+              isPresent ? "pointer-events-auto" : "pointer-events-none",
+              placement === "responsive-sheet" &&
+                "max-md:max-h-[86dvh] max-md:rounded-t-2xl max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pt-2 max-md:pb-[calc(1.25rem+var(--safe-bottom,0px))]",
+              placement === "responsive-page" &&
+                "max-md:h-full max-md:rounded-none max-md:border-0 max-md:pt-[calc(1rem+var(--safe-top,0px))] max-md:pr-[calc(1.25rem+var(--safe-right,0px))] max-md:pb-[calc(1.25rem+var(--safe-bottom,0px))] max-md:pl-[calc(1.25rem+var(--safe-left,0px))]",
+              adaptiveDensity && "ui-density-adaptive",
+              className,
+            )}
+          >
+            {renderGrabber ? (
+              <div
+                data-slot="dialog-grabber"
+                aria-hidden="true"
+                onPointerDown={handleGrabberPointerDown}
+                onPointerMove={handleGrabberPointerMove}
+                onPointerUp={finishGrabberDrag}
+                onPointerCancel={finishGrabberDrag}
+                className="-mb-2 flex shrink-0 touch-none items-center justify-center pt-0.5 pb-1 select-none md:hidden"
               >
-                <XIcon />
-                <span className="sr-only">
-                  <Trans>关闭</Trans>
-                </span>
-              </Button>
-            </DialogPrimitive.Close>
-          )}
+                <span className="bg-muted-foreground/25 h-1 w-9 rounded-full" />
+              </div>
+            ) : null}
+            {children}
+            {showCloseButton && (
+              <DialogPrimitive.Close data-slot="dialog-close" asChild>
+                <Button
+                  variant="ghost"
+                  className="absolute top-2 right-2"
+                  size="icon-sm"
+                >
+                  <XIcon />
+                  <span className="sr-only">
+                    <Trans>关闭</Trans>
+                  </span>
+                </Button>
+              </DialogPrimitive.Close>
+            )}
+          </m.div>
         </DialogPrimitive.Content>
       </div>
     </DialogPortal>
+  );
+}
+
+function DialogContent({
+  showCloseButton = true,
+  showGrabber,
+  placement = "center",
+  focusMode = false,
+  animate = true,
+  origin = "auto",
+  adaptiveDensity = true,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+  showCloseButton?: boolean;
+  /** 移动端底部抽屉顶部抓手条，默认在 responsive-sheet 模式下自动开启。 */
+  showGrabber?: boolean;
+  placement?: "center" | "responsive-sheet" | "responsive-page";
+  focusMode?: boolean;
+  animate?: boolean;
+  /** auto 自动沿最近触发按钮方向有界展开；center 强制居中轻缩放。 */
+  origin?: "auto" | "center";
+  adaptiveDensity?: boolean;
+}) {
+  const { open, triggerRect } = React.useContext(DialogMotionContext);
+
+  return (
+    <AnimatePresence>
+      {open ? (
+        <DialogAnimatedSurface
+          key="dialog-surface"
+          showCloseButton={showCloseButton}
+          showGrabber={showGrabber}
+          placement={placement}
+          focusMode={focusMode}
+          animate={animate}
+          origin={origin}
+          adaptiveDensity={adaptiveDensity}
+          explicitTriggerRect={triggerRect}
+          {...props}
+        />
+      ) : null}
+    </AnimatePresence>
   );
 }
 
@@ -147,9 +444,9 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-row gap-2 border-t md:justify-end max-md:[&>button]:min-w-0 max-md:[&>button]:flex-1",
+        "border-border/80 flex flex-row gap-2 border-t md:justify-end max-md:[&>button]:min-w-0 max-md:[&>button]:flex-1",
         surface === "muted"
-          ? "bg-muted/50 -mx-4 -mb-4 rounded-b-xl p-4"
+          ? "bg-canvas/75 -mx-5 -mb-5 rounded-b-2xl px-5 py-3.5 max-md:group-data-[placement=responsive-page]/dialog-content:-mb-[calc(1.25rem+var(--safe-bottom,0px))] max-md:group-data-[placement=responsive-page]/dialog-content:rounded-b-none max-md:group-data-[placement=responsive-page]/dialog-content:pb-[calc(0.875rem+var(--safe-bottom,0px))] max-md:group-data-[placement=responsive-sheet]/dialog-content:-mb-[calc(1.25rem+var(--safe-bottom,0px))] max-md:group-data-[placement=responsive-sheet]/dialog-content:rounded-b-none max-md:group-data-[placement=responsive-sheet]/dialog-content:pb-[calc(0.875rem+var(--safe-bottom,0px))]"
           : "pt-4",
         className,
       )}

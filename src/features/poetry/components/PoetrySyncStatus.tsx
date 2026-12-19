@@ -67,9 +67,10 @@ export default function PoetrySyncStatus({
       ? total.toLocaleString()
       : formatBytes(total)
     : null;
-  const name = collections.find(
-    (item) => item.id === progress.collectionId,
-  )?.name;
+  const name =
+    progress.collectionId === "annotations"
+      ? t`注释包`
+      : collections.find((item) => item.id === progress.collectionId)?.name;
   const errorText = progress.error ? describeError(progress.error, t) : null;
 
   const cancel = async () => {
@@ -85,7 +86,10 @@ export default function PoetrySyncStatus({
     <section
       role={failed ? "alert" : undefined}
       className={cn(
-        "bg-card flex flex-col gap-2 rounded-xl border p-3",
+        "flex flex-col gap-2 rounded-lg border px-3.5 py-2.5 backdrop-blur-xs",
+        failed
+          ? "border-destructive/30 bg-destructive/6"
+          : "border-border/80 bg-surface/95",
         className,
       )}
     >
@@ -156,7 +160,9 @@ export default function PoetrySyncStatus({
           <Progress
             value={percent}
             aria-label={t`诗词同步进度`}
-            className={percent === undefined ? "animate-pulse" : undefined}
+            className={
+              percent === undefined ? "motion-safe:animate-pulse" : undefined
+            }
           />
           <div className="text-muted-foreground flex justify-between gap-2 text-xs tabular-nums">
             <span className="min-w-0 truncate">

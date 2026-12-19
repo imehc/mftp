@@ -40,7 +40,7 @@ pub(super) fn size(path: &Path) -> AppResult<Option<u64>> {
     }
 }
 
-pub(super) fn selected(root: &Path) -> AppResult<String> {
+pub(super) fn preference(root: &Path) -> AppResult<Option<String>> {
     match fs::read(root.join("selection.json")) {
         Ok(bytes) => {
             let selection: Selection = serde_json::from_slice(&bytes)?;
@@ -49,16 +49,9 @@ pub(super) fn selected(root: &Path) -> AppResult<String> {
                     CustomErrorCode::TranslationResourceInvalid,
                 ));
             }
-            catalog::find_any(&selection.selected)?;
-            if catalog::find(&selection.selected).is_ok() {
-                Ok(selection.selected)
-            } else {
-                Ok(catalog::default_id().into())
-            }
+            Ok(Some(selection.selected))
         }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            Ok(catalog::default_id().into())
-        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(error.into()),
     }
 }
@@ -70,12 +63,20 @@ pub(super) fn select(root: &Path, id: &str) -> AppResult<()> {
         selected: id.into(),
     })?;
     let temp = root.join(format!("selection-{}.tmp", uuid::Uuid::new_v4()));
-    let mut file = File::options().write(true).create_new(true).open(&temp)?;
-    file.write_all(&bytes)?;
-    file.sync_all()?;
-    // The destination is our own small preference record, never a model or user file.
-    fs::rename(&temp, root.join("selection.json"))?;
-    Ok(())
+    let write_result = (|| -> AppResult<()> {
+        let mut file = File::options().write(true).create_new(true).open(&temp)?;
+        file.write_all(&bytes)?;
+        file.sync_all()?;
+        // Drop the handle before renaming so Windows allows replacing the destination.
+        drop(file);
+        // The destination is our own small preference record, never a model or user file.
+        fs::rename(&temp, root.join("selection.json"))?;
+        Ok(())
+    })();
+    if write_result.is_err() {
+        let _ = fs::remove_file(&temp);
+    }
+    write_result
 }
 
 pub(super) fn verify(path: &Path, spec: &ModelSpec, cancel: &AtomicBool) -> AppResult<()> {
@@ -95,11 +96,7 @@ pub(super) fn verify(path: &Path, spec: &ModelSpec, cancel: &AtomicBool) -> AppR
         }
         hash.update(&buffer[..length]);
     }
-    let digest = hash
-        .finalize()
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect::<String>();
+    let digest = crate::core::hex::encode_hex(&hash.finalize());
     if digest != spec.sha256 {
         return Err(AppError::custom(CustomErrorCode::TranslationChecksum));
     }

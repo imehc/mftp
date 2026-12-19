@@ -88,10 +88,11 @@
 }
 .billiards-actions {
   container-type: inline-size;
-  height: calc(3.5rem + var(--safe-bottom, 0px));
-  flex: 0 0 calc(3.5rem + var(--safe-bottom, 0px));
-  padding-bottom: var(--safe-bottom, 0px);
-  min-height: 44px;
+  min-height: calc(3.5rem + var(--safe-bottom, 0px));
+  flex: 0 0 auto;
+  padding-top: 0.375rem;
+  padding-bottom: max(0.375rem, var(--safe-bottom, 0px));
+  border-top: 1px solid var(--border);
 }
 .billiards-actions > .billiards-controls {
   height: 100%;
@@ -128,8 +129,8 @@
 
 .billiards-game[data-landscape="true"] {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr) 7rem;
-  /* 第一行留给存档/保存失败提示；无提示时高度为 0。 */
+  grid-template-columns: 8.5rem minmax(0, 1fr) 7.5rem;
+  /* 第一行留给存档/保存失败提示；无提示时高度为 0。左右安全区已由 .app-shell 承担。 */
   grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr);
   padding-bottom: var(--safe-bottom, 0px);
 }
@@ -192,6 +193,9 @@
   grid-row: 2 / -1;
   height: 100%;
   max-height: 100%;
+  padding-bottom: 0;
+  border-top: 0;
+  border-left: 1px solid var(--border);
 }
 .billiards-game[data-landscape="true"] .billiards-controls {
   padding: 0.5rem 0.25rem;
@@ -218,11 +222,12 @@
   width: 6rem;
 }
 .billiards-game[data-landscape="true"] .billiards-power {
-  height: 100%;
+  flex: 1 1 0%;
+  min-height: 0;
   flex-direction: column;
 }
 .billiards-game[data-landscape="true"] .billiards-power-slider {
-  min-height: 2rem;
+  min-height: 3.5rem;
 }
 
 .billiards-game[data-landscape="true"] .billiards-result {

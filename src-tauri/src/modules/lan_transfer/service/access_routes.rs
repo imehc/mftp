@@ -1,11 +1,11 @@
 use std::net::TcpStream;
+use std::sync::atomic::Ordering;
 
 use super::auth::{
     auth_decision_json, authorize, can_read, can_upload, client_name_from_request,
     create_or_touch_auth_request, current_permission, is_authorized, normalize_permission,
     touch_device, touch_device_from_request, AuthorizeOutcome,
 };
-use super::escape_json;
 use super::file_ops::request_query_param;
 use super::http_io::{write_response, write_response_with_headers};
 use super::logging::record_access;
@@ -44,15 +44,76 @@ pub(super) fn handle(
                 "status",
             );
         }
-        let body = format!(
-            r#"{{"deviceName":"{}","status":"running","authorized":{},"authMode":"{}","permission":"{}","canRead":{},"canUpload":{}}}"#,
-            escape_json(&context.device_name),
-            authorized,
-            escape_json(&context.security_mode),
-            escape_json(normalize_permission(&permission)),
-            can_read(&permission),
-            can_upload(&permission)
+        let shares_version = context.shares_version.load(Ordering::SeqCst);
+        let appearance = context.appearance.lock().clone();
+        let body = serde_json::json!({
+            "deviceName": context.device_name,
+            "status": "running",
+            "authorized": authorized,
+            "authMode": context.security_mode,
+            "permission": normalize_permission(&permission),
+            "canRead": can_read(&permission),
+            "canUpload": can_upload(&permission),
+            "sharesVersion": shares_version,
+            "theme": appearance.theme,
+            "colorMode": appearance.mode,
+            "appearanceVersion": appearance.version,
+        })
+        .to_string();
+        let _ = write_response(
+            stream,
+            "200 OK",
+            "application/json; charset=utf-8",
+            body.as_bytes(),
         );
+        return true;
+    }
+
+    if first_line.starts_with("GET /api/tasks ") {
+        let authorized = is_authorized(
+            request,
+            &context.security_mode,
+            &context.authorized_tokens,
+            &context.trusted_ips,
+            peer_ip,
+        );
+        if !authorized {
+            let _ = write_response(
+                stream,
+                "403 Forbidden",
+                "application/json; charset=utf-8",
+                br#"{"error":"unauthorized"}"#,
+            );
+            return true;
+        }
+        super::tasks::prune_tasks(&context.tasks);
+        // Only expose download tasks initiated by the requesting peer IP.
+        let mut items: Vec<_> = context
+            .tasks
+            .lock()
+            .rows
+            .values()
+            .filter(|task| task.ip == peer_ip && task.direction == "download")
+            .cloned()
+            .collect();
+        items.sort_by_key(|task| std::cmp::Reverse(task.started_at));
+        let payload: Vec<_> = items
+            .into_iter()
+            .take(50)
+            .map(|task| {
+                serde_json::json!({
+                    "id": task.id,
+                    "direction": task.direction,
+                    "fileName": task.file_name,
+                    "status": task.status,
+                    "transferred": task.transferred,
+                    "total": task.total,
+                    "startedAt": task.started_at,
+                    "updatedAt": task.updated_at,
+                })
+            })
+            .collect();
+        let body = serde_json::Value::Array(payload).to_string();
         let _ = write_response(
             stream,
             "200 OK",
@@ -81,7 +142,8 @@ pub(super) fn handle(
                     "authorized",
                 );
                 record_access(&context.db_path, peer_ip, "authorize", "success", None);
-                let header = format!("Set-Cookie: mftp_token={token}; Path=/; SameSite=Lax\r\n");
+                let header =
+                    format!("Set-Cookie: mftp_token={token}; Path=/; HttpOnly; SameSite=Lax\r\n");
                 let _ = write_response_with_headers(
                     stream,
                     "200 OK",
@@ -149,7 +211,7 @@ pub(super) fn handle(
             "pending",
             Some(&id),
         );
-        let body = format!(r#"{{"id":"{}","status":"pending"}}"#, escape_json(&id));
+        let body = serde_json::json!({ "id": id, "status": "pending" }).to_string();
         let _ = write_response(
             stream,
             "200 OK",
@@ -169,31 +231,41 @@ pub(super) fn handle(
             );
             return true;
         };
-        let (body, token) = auth_decision_json(&context.pending_auth, &id);
+        let (body, token) = auth_decision_json(&context.pending_auth, &id, peer_ip);
         if let Some((token, permission)) = token {
-            touch_device(
-                &context.devices,
-                token.clone(),
-                peer_ip,
-                &permission,
-                &client_name_from_request(request),
-                "authorized",
-            );
-            record_access(
-                &context.db_path,
-                peer_ip,
+            let recorder = super::diagnostics::begin_request(
+                &context.diagnostics,
                 "authorize",
-                "success",
-                Some("confirm"),
+                peer_ip,
+                request,
+                context.confirmation_code.as_deref(),
             );
-            let header = format!("Set-Cookie: mftp_token={token}; Path=/; SameSite=Lax\r\n");
-            let _ = write_response_with_headers(
-                stream,
-                "200 OK",
-                "application/json; charset=utf-8",
-                &[header],
-                body.as_bytes(),
-            );
+            super::diagnostics::run_with_recorder(recorder, || {
+                touch_device(
+                    &context.devices,
+                    token.clone(),
+                    peer_ip,
+                    &permission,
+                    &client_name_from_request(request),
+                    "authorized",
+                );
+                record_access(
+                    &context.db_path,
+                    peer_ip,
+                    "authorize",
+                    "success",
+                    Some("confirm"),
+                );
+                let header =
+                    format!("Set-Cookie: mftp_token={token}; Path=/; HttpOnly; SameSite=Lax\r\n");
+                let _ = write_response_with_headers(
+                    stream,
+                    "200 OK",
+                    "application/json; charset=utf-8",
+                    &[header],
+                    body.as_bytes(),
+                );
+            });
         } else {
             let _ = write_response(
                 stream,

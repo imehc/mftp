@@ -1,6 +1,6 @@
 import { ExtrudeGeometry, Path, Shape, Vector2 } from "three";
 
-import type { TableEquipment } from "../../equipment";
+import type { TableEquipment } from "../../physics/equipment";
 import type { BallState, BilliardsState } from "../../types";
 
 function hull(points: Vector2[]) {

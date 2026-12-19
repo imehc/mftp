@@ -1,6 +1,5 @@
 import { cn } from "cn";
-import type { LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import {
   Field,
@@ -10,7 +9,7 @@ import {
   FieldLabel,
 } from "~/components/ui/field";
 
-/** 配置行与导航行共用文字、图标和分隔尺寸；控件不嵌套进按钮。 */
+/** 统一设置配置行：轻盈线性图标 + 紧凑 48px 基准行高 + 右侧对齐控件。 */
 export default function SettingsControl({
   icon: Icon,
   title,
@@ -20,7 +19,7 @@ export default function SettingsControl({
   compact = false,
   error = false,
 }: {
-  icon: LucideIcon;
+  icon: ComponentType<{ className?: string }>;
   title: ReactNode;
   description?: ReactNode;
   id: string;
@@ -33,34 +32,65 @@ export default function SettingsControl({
       orientation="horizontal"
       data-invalid={error || undefined}
       className={cn(
-        "gap-3 border-b px-1 py-2 last:border-0 has-[>[data-slot=field-content]]:items-center",
-        compact ? "min-h-12" : "min-h-[max(44px,4rem)]",
+        "min-h-12 gap-3 px-3.5 py-2.5 has-[>[data-slot=field-content]]:items-center",
+        !compact &&
+          "max-md:flex-col max-md:items-stretch max-md:gap-2.5 max-md:py-3",
       )}
     >
-      <span className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-lg">
-        <Icon aria-hidden className="size-4" />
-      </span>
-      <FieldContent className="min-w-16">
-        <FieldLabel htmlFor={id} className="max-w-full wrap-break-word">
-          {title}
-        </FieldLabel>
-        {description ? (
-          error ? (
-            <FieldError id={`${id}-description`}>{description}</FieldError>
-          ) : (
-            <FieldDescription id={`${id}-description`}>
-              {description}
-            </FieldDescription>
-          )
-        ) : null}
-      </FieldContent>
-      <div
-        className={
-          compact ? "shrink-0" : "flex min-w-0 shrink basis-[60%] justify-end"
-        }
-      >
-        {children}
-      </div>
+      {compact ? (
+        <>
+          <Icon aria-hidden className="text-muted-foreground size-4 shrink-0" />
+          <FieldContent className="min-w-16">
+            <FieldLabel
+              htmlFor={id}
+              className="max-w-full text-sm font-medium wrap-break-word"
+            >
+              {title}
+            </FieldLabel>
+            {description ? (
+              error ? (
+                <FieldError id={`${id}-description`}>{description}</FieldError>
+              ) : (
+                <FieldDescription id={`${id}-description`}>
+                  {description}
+                </FieldDescription>
+              )
+            ) : null}
+          </FieldContent>
+          <div className="shrink-0">{children}</div>
+        </>
+      ) : (
+        <>
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <Icon
+              aria-hidden
+              className="text-muted-foreground size-4 shrink-0"
+            />
+            <FieldContent className="min-w-16">
+              <FieldLabel
+                htmlFor={id}
+                className="max-w-full text-sm font-medium wrap-break-word"
+              >
+                {title}
+              </FieldLabel>
+              {description ? (
+                error ? (
+                  <FieldError id={`${id}-description`}>
+                    {description}
+                  </FieldError>
+                ) : (
+                  <FieldDescription id={`${id}-description`}>
+                    {description}
+                  </FieldDescription>
+                )
+              ) : null}
+            </FieldContent>
+          </div>
+          <div className="flex min-w-0 shrink md:basis-[58%] md:justify-end">
+            {children}
+          </div>
+        </>
+      )}
     </Field>
   );
 }

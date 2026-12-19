@@ -14,6 +14,7 @@ export * from "~/lib/ipc/selection";
 import type {
   AppDataModule,
   McpCredentialInput,
+  SshKnownHostInput,
   TodoNoteSaveInput,
 } from "~/bindings";
 import {
@@ -111,9 +112,11 @@ export const aiProviderTestStreaming = (
   input: Parameters<typeof commands.aiProviderTestStreaming>[0],
 ) => unwrapCommand(commands.aiProviderTestStreaming(input));
 
-export const diagnosticsClear = () => commands.diagnosticsClear();
-export const logsPage = (after?: string, limit?: number) =>
-  unwrapCommand(commands.logsPage(after ?? null, limit ?? null));
+export const diagnosticsClear = () => voidCommand(commands.diagnosticsClear());
+export const logsPage = (after?: string, limit?: number, requestId?: string) =>
+  unwrapCommand(
+    commands.logsPage(after ?? null, limit ?? null, requestId ?? null),
+  );
 export const logsDirectory = () => unwrapCommand(commands.logsDirectory());
 export const logsFiles = () => unwrapCommand(commands.logsFiles());
 export const logsUsage = () => unwrapCommand(commands.logsUsage());
@@ -165,6 +168,12 @@ export const sshDisconnect = (sessionId: string) =>
   voidCommand(commands.sshDisconnect(sessionId));
 export const sshSystemStats = (sessionId: string) =>
   unwrapCommand(commands.sshSystemStats(sessionId));
+export const sshKnownHostsList = () =>
+  unwrapCommand(commands.sshKnownHostsList());
+export const sshKnownHostTrust = (input: SshKnownHostInput) =>
+  unwrapCommand(commands.sshKnownHostTrust(input));
+export const sshKnownHostDelete = (host: string, port: number) =>
+  voidCommand(commands.sshKnownHostDelete(host, port));
 
 // ---- SFTP 命令 ----
 export const sftpHome = (sessionId: string) =>
@@ -363,15 +372,18 @@ export const todoNoteSave = (input: TodoNoteSaveInput) =>
 export const dataExport = (
   sections: ExportSection[],
   password: string | null,
-) => unwrapCommand(commands.dataExport(sections, password));
+  requestId?: string,
+) => unwrapCommand(commands.dataExport(sections, password, requestId ?? null));
 export const dataInspect = (raw: string) =>
   unwrapCommand(commands.dataInspect(raw));
 export const dataImport = (
   raw: string,
   password: string | null,
   mode: ImportMode,
-) => unwrapCommand(commands.dataImport(raw, password, mode));
-export const appDataUsage = () => unwrapCommand(commands.appDataUsage());
+  requestId?: string,
+) => unwrapCommand(commands.dataImport(raw, password, mode, requestId ?? null));
+export const appDataUsage = (requestId?: string) =>
+  unwrapCommand(commands.appDataUsage(requestId ?? null));
 export const appDataClear = (module: AppDataModule) =>
   unwrapCommand(commands.appDataClear(module));
 export const appDataReset = () => unwrapCommand(commands.appDataReset());

@@ -1,6 +1,7 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import { Button } from "~/components/ui/button";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import type { AppError } from "~/types";
 
@@ -11,20 +12,23 @@ export default function PoetryReadError({
   error: AppError;
   onRetry: () => void;
 }) {
+  const { t } = useLingui();
   return (
-    <div
-      role="alert"
-      className="flex min-w-0 flex-col items-center gap-3 p-4 text-center text-sm"
-    >
-      <p>
-        <Trans>读取失败</Trans>
-      </p>
-      <p className="text-muted-foreground max-w-full text-xs wrap-break-word">
-        {describeError(error)}
-      </p>
-      <Button variant="outline" density="adaptive" onClick={onRetry}>
-        <Trans comment="重新读取失败的诗词内容">重试</Trans>
-      </Button>
+    <div className="p-3">
+      <InlineErrorBanner
+        action={
+          <Button variant="outline" size="xs" onClick={onRetry}>
+            <Trans comment="重新读取失败的诗词内容">重试</Trans>
+          </Button>
+        }
+      >
+        <span className="font-medium">
+          <Trans>读取失败</Trans>
+        </span>
+        <span className="text-muted-foreground mt-0.5 block">
+          {describeError(error, t)}
+        </span>
+      </InlineErrorBanner>
     </div>
   );
 }

@@ -19,8 +19,10 @@ import { useActivitySummary } from "./use-activity-summary";
 /** 桌面导航底部与移动标题栏共用同一份聚合状态，仅容器样式不同。 */
 export default function ActivityEntry({
   variant,
+  collapsed = false,
 }: {
-  variant: "rail" | "header";
+  variant: "rail" | "header" | "sidebar";
+  collapsed?: boolean;
 }) {
   const { t } = useLingui();
   const pathname = useRouterState({
@@ -67,6 +69,44 @@ export default function ActivityEntry({
         })
       : label;
   if (variant === "header" && active) return null;
+  if (variant === "sidebar") {
+    return (
+      <Link
+        to="/activity"
+        search={{ tab: summary.destination ?? tab }}
+        data-activity-entry="sidebar"
+        data-activity-kind={summary.kind}
+        aria-label={accessibleLabel}
+        title={accessibleLabel}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 w-full items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2 pointer-coarse:min-h-11",
+          active
+            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+            : "text-sidebar-foreground/75",
+          collapsed && "justify-center px-0",
+        )}
+      >
+        <span className="relative shrink-0">
+          <Icon aria-hidden className="size-4" />
+          <ActivityBadge summary={summary} />
+        </span>
+        {!collapsed ? (
+          <>
+            <span className="min-w-0 flex-1 truncate">
+              {running > 0 ? (
+                <Trans>{running} 项任务进行中</Trans>
+              ) : failed > 0 ? (
+                <Trans>{failed} 项失败</Trans>
+              ) : (
+                <Trans>活动与日志</Trans>
+              )}
+            </span>
+          </>
+        ) : null}
+      </Link>
+    );
+  }
   return (
     <Button
       asChild

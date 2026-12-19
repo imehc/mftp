@@ -1,21 +1,24 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { RotateCw, Undo2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
-import type { LightNoticeMessage } from "~/components/LightNotice";
 import { useSettingsStore } from "~/store/settings";
 
-import { BoardMatchLayout } from "../engine/BoardMatchLayout";
-import { GameResultBar } from "../engine/GameResultBar";
-import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
-import { GameMenuActionButton, GameToolbarAction } from "../engine/GameToolbar";
-import { useGamesHistoryStore } from "../engine/history";
-import { useMatchSnapshot } from "../engine/match";
-import type { SeatIndex } from "../engine/types";
+import { useOptionalMatchSnapshot } from "../engine/match";
+import type { OnlineViewProps as XiangqiOnlineViewProps } from "../engine/online/matchTypes";
+import { useGamesHistoryStore } from "../engine/storage/history";
+import { useGameSetup } from "../engine/storage/setup-preferences";
+import { BoardMatchLayout } from "../engine/ui/BoardMatchLayout";
+import { GameResultBar } from "../engine/ui/GameResultBar";
+import { GameThinkingIndicator } from "../engine/ui/GameThinkingIndicator";
+import {
+  GameMenuActionButton,
+  GameToolbarAction,
+} from "../engine/ui/GameToolbar";
 import { useLocalGameSession } from "../engine/use-game-session";
 import { playCheckSound, playFinishSound, playMoveSound } from "./audio";
 import { matchResultLabel, resultReasonLabel, sideName } from "./labels";
-import { legalMoves } from "./rules";
+import { createInitialXiangqiState, legalMoves } from "./rules";
 import { xiangqiSessions } from "./session";
 import {
   XIANGQI_GAME_ID,
@@ -25,18 +28,20 @@ import {
 } from "./types";
 import { XiangqiStage } from "./XiangqiStage";
 
+export type { XiangqiOnlineViewProps };
+
+const PREVIEW_STATE = createInitialXiangqiState();
+const PREVIEW_MODE: XiangqiMode = { kind: "hotseat" };
+
 export function XiangqiMatch({
   mode,
+  setupOverlay = null,
   onRematch,
   onExit,
   onFinishedChange,
 }: {
-  mode: Exclude<
-    XiangqiMode,
-    {
-      kind: "online";
-    }
-  >;
+  mode: Exclude<XiangqiMode, { kind: "online" }> | null;
+  setupOverlay?: ReactNode;
   onRematch: () => void;
   onExit: () => void;
   onFinishedChange: (finished: boolean) => void;
@@ -44,16 +49,19 @@ export function XiangqiMatch({
   const volume = useSettingsStore((state) => state.gamesVolume);
   const session = useLocalGameSession(xiangqiSessions, ({ resolution }) => {
     playMoveSound(volume, resolution.presentation.captured !== null);
-    if (resolution.state.resultReason === "checkmate")
+    if (resolution.state.resultReason === "checkmate") {
       playCheckSound(volume, true);
-    else if (resolution.state.inCheck) playCheckSound(volume);
-    else if (resolution.state.finished) playFinishSound(volume);
+    } else if (resolution.state.inCheck) {
+      playCheckSound(volume);
+    } else if (resolution.state.finished) {
+      playFinishSound(volume);
+    }
   });
-  if (!session) return <div className="flex-1" />;
   return (
     <XiangqiMatchView
       mode={mode}
       session={session}
+      setupOverlay={setupOverlay}
       onRematch={onRematch}
       onExit={onExit}
       onFinishedChange={onFinishedChange}
@@ -61,66 +69,79 @@ export function XiangqiMatch({
   );
 }
 
-export interface XiangqiOnlineViewProps {
-  notice?: LightNoticeMessage | null;
-  peerName: string;
-  localSeat: SeatIndex;
-  undoWaiting: boolean;
-  rematchWaiting: boolean;
-  onRequestUndo(plies: number): void;
-}
-
 export function XiangqiMatchView({
   mode,
   session,
+  setupOverlay = null,
   onRematch,
   onExit,
   online,
   onFinishedChange,
 }: {
-  mode: XiangqiMode;
-  session: XiangqiSession;
+  mode: XiangqiMode | null;
+  session: XiangqiSession | null;
+  setupOverlay?: ReactNode;
   onRematch: () => void;
   onExit: () => void;
   online?: XiangqiOnlineViewProps;
   onFinishedChange: (finished: boolean) => void;
 }) {
-  const { runner, local } = session;
-  const snapshot = useMatchSnapshot(runner);
-  const state = snapshot.state;
+  const { t } = useLingui();
+  const [setupPref] = useGameSetup(XIANGQI_GAME_ID);
+  const runner = session?.runner ?? null;
+  const local = session?.local ?? null;
+  const snapshot = useOptionalMatchSnapshot(runner);
+  const live = Boolean(mode && runner && snapshot);
+  const activeMode = mode ?? PREVIEW_MODE;
+  const state = snapshot?.state ?? PREVIEW_STATE;
   const [reversed, setReversed] = useState(false);
   const addRecord = useGamesHistoryStore((store) => store.addRecord);
-  const recordedRef = useRef(false);
+  const recordedIdRef = useRef<string | null>(null);
+
   const activeIsLocal =
-    snapshot.phase === "awaiting-move" &&
-    snapshot.activeSeat !== null &&
-    runner.controllers[snapshot.activeSeat]?.kind === "local";
+    live &&
+    snapshot!.phase === "awaiting-move" &&
+    snapshot!.activeSeat !== null &&
+    runner!.controllers[snapshot!.activeSeat]?.kind === "local";
   const computerThinking =
-    snapshot.phase === "awaiting-move" &&
-    snapshot.activeSeat !== null &&
-    runner.controllers[snapshot.activeSeat]?.kind === "computer";
+    live &&
+    snapshot!.phase === "awaiting-move" &&
+    snapshot!.activeSeat !== null &&
+    runner!.controllers[snapshot!.activeSeat]?.kind === "computer";
   const localSeat =
-    mode.kind === "online"
+    activeMode.kind === "online"
       ? (online?.localSeat ?? 0)
-      : mode.kind === "ai"
-        ? mode.localSeat
+      : activeMode.kind === "ai"
+        ? activeMode.localSeat
         : 0;
   const undoPlies =
-    (mode.kind === "ai" || mode.kind === "online") &&
-    snapshot.activeSeat === localSeat
+    (activeMode.kind === "ai" || activeMode.kind === "online") &&
+    snapshot?.activeSeat === localSeat
       ? 2
       : 1;
   const canUndo =
-    snapshot.phase === "awaiting-move" &&
+    live &&
+    snapshot!.phase === "awaiting-move" &&
     state.moveCount >= undoPlies &&
     !online?.undoWaiting;
   const currentLegalMoves = activeIsLocal ? legalMoves(state) : [];
+
   useEffect(() => {
-    onFinishedChange(state.finished);
-  }, [onFinishedChange, state.finished]);
+    onFinishedChange(live && state.finished);
+  }, [onFinishedChange, live, state.finished]);
+
   useEffect(() => {
-    if (!state.finished || !state.resultReason || recordedRef.current) return;
-    recordedRef.current = true;
+    if (
+      !live ||
+      !state.finished ||
+      !state.resultReason ||
+      !runner ||
+      !mode ||
+      !snapshot
+    )
+      return;
+    if (recordedIdRef.current === runner.id) return;
+    recordedIdRef.current = runner.id;
     addRecord({
       id: runner.id,
       gameId: XIANGQI_GAME_ID,
@@ -139,48 +160,56 @@ export function XiangqiMatchView({
               : undefined,
       } satisfies XiangqiHistoryPayload,
     });
-    // 本挂载对局只记录一次结果（由 recordedRef 守卫）；此 keyed 实例的
-    // 每个依赖都稳定。
   }, [
     addRecord,
-    runner.id,
+    live,
+    runner,
     mode,
     online,
-    snapshot.winnerSeat,
+    snapshot,
     state.finished,
     state.moveCount,
     state.resultReason,
   ]);
-  const { t } = useLingui();
-  const sideNameValue = sideName(mode, state.turnSeat, online);
+
+  const sideNameValue = sideName(activeMode, state.turnSeat, online);
+  const winnerSeat = snapshot?.winnerSeat ?? null;
+  const setupFlipped =
+    (setupPref.mode ?? "ai") === "ai" && setupPref.localSeat === 1;
+  const flipped = live
+    ? (activeMode.kind === "online"
+        ? online?.localSeat === 1
+        : activeMode.kind === "ai" && activeMode.localSeat === 1) !== reversed
+    : setupFlipped;
+
   return (
     <>
       <BoardMatchLayout
+        setupActive={!live}
+        setupOverlay={!live ? setupOverlay : null}
         notice={online?.notice}
         title={
           state.finished ? (
-            matchResultLabel(mode, snapshot.winnerSeat, online)
+            matchResultLabel(activeMode, winnerSeat, online)
           ) : (
             <Trans>轮到 {sideNameValue}</Trans>
           )
         }
-        mode={mode}
+        mode={activeMode}
         localSeat={localSeat}
-        activeSeat={snapshot.activeSeat}
+        activeSeat={snapshot?.activeSeat ?? null}
         red
         finished={state.finished}
         metrics={
-          <>
-            <span>
-              <Plural
-                value={{
-                  moveNumber: state.moveCount + (state.finished ? 0 : 1),
-                }}
-                one="第 # 手"
-                other="第 # 手"
-              />
-            </span>
-          </>
+          <span>
+            <Plural
+              value={{
+                moveNumber: state.moveCount + (state.finished ? 0 : 1),
+              }}
+              one="第 # 手"
+              other="第 # 手"
+            />
+          </span>
         }
         playerStats={
           state.inCheck
@@ -199,24 +228,20 @@ export function XiangqiMatchView({
               <Trans>等待对方同意悔棋…</Trans>
             ) : computerThinking ? (
               <GameThinkingIndicator />
-            ) : online && snapshot.activeSeat !== online.localSeat ? (
+            ) : online && snapshot?.activeSeat !== online.localSeat ? (
               <Trans>等待对方落子…</Trans>
             ) : null
           ) : null
         }
         controls={
-          <>
-            <GameToolbarAction
-              icon={Undo2}
-              label={t`悔棋`}
-              disabled={!canUndo}
-              onClick={() =>
-                online
-                  ? online.onRequestUndo(undoPlies)
-                  : runner.undo(undoPlies)
-              }
-            />
-          </>
+          <GameToolbarAction
+            icon={Undo2}
+            label={t`悔棋`}
+            disabled={!canUndo}
+            onClick={() =>
+              online ? online.onRequestUndo(undoPlies) : runner?.undo(undoPlies)
+            }
+          />
         }
         menuActions={
           <GameMenuActionButton
@@ -235,21 +260,28 @@ export function XiangqiMatchView({
           lastMove={state.lastMove}
           inCheck={state.inCheck}
           interactive={activeIsLocal && !state.finished}
-          flipped={
-            (mode.kind === "online"
-              ? online?.localSeat === 1
-              : mode.kind === "ai" && mode.localSeat === 1) !== reversed
-          }
-          onPlay={(move) => local.submit(move)}
+          flipped={flipped}
+          onPlay={(move) => {
+            if (live) local?.submit(move);
+          }}
         />
       </BoardMatchLayout>
-      {state.finished ? (
+      {live && state.finished && runner ? (
         <GameResultBar
-          title={matchResultLabel(mode, snapshot.winnerSeat, online)}
-          celebrate={
-            snapshot.winnerSeat !== null &&
-            (mode.kind === "hotseat" || snapshot.winnerSeat === localSeat)
+          title={matchResultLabel(activeMode, winnerSeat, online)}
+          tone={
+            winnerSeat === null
+              ? "draw"
+              : activeMode.kind === "hotseat" || winnerSeat === localSeat
+                ? "win"
+                : "loss"
           }
+          celebrate={
+            winnerSeat !== null &&
+            (activeMode.kind === "hotseat" || winnerSeat === localSeat)
+          }
+          replayRecordId={runner.id}
+          replayFrom="/games/xiangqi"
           details={
             <span>
               {resultReasonLabel(state.resultReason)} ·{" "}

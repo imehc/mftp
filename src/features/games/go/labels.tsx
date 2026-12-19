@@ -15,9 +15,12 @@ export function scoreLine(state: GoState) {
   );
 }
 
-export { historyModeLabel, formatHistoryTime } from "../engine/history-labels";
+export {
+  historyModeLabel,
+  formatHistoryTime,
+} from "../engine/storage/history-labels";
 export {
   seatName,
   matchResultLabel,
   historyResult,
-} from "../engine/black-white-labels";
+} from "../engine/ui/black-white-labels";

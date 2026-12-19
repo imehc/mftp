@@ -115,7 +115,7 @@ export default function ConflictDialog({
   }, [form, open, name, initialIncomingName, initialExistingName]);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent showCloseButton={false} className="max-w-md">
+      <DialogContent showCloseButton={false} className="md:max-w-md">
         <DialogLayoutHeader showCloseButton>
           <DialogTitle>
             <Trans>目标已存在同名项目</Trans>
@@ -205,7 +205,7 @@ export default function ConflictDialog({
             <DialogFooter>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={() => onOpenChange(false)}
               >
                 <Trans>取消</Trans>

@@ -4,10 +4,12 @@ import { cn } from "cn";
 
 import type { SessionAgent, SessionSource } from "~/bindings";
 
+import antigravityIcon from "./assets/antigravity-color.svg";
 import claudeIcon from "./assets/claudecode-color.svg";
 import codebuddyIcon from "./assets/codebuddy-color.svg";
 import codexIcon from "./assets/codex-color.svg";
 import copilotIcon from "./assets/copilot.svg";
+import geminiIcon from "./assets/gemini-color.svg";
 import opencodeIcon from "./assets/opencode.svg";
 import qoderIcon from "./assets/qoder-color.svg";
 import qoderDarkIcon from "./assets/qoder-dark.svg";
@@ -21,11 +23,20 @@ export const sessionAgents = [
   { id: "copilot", label: "VS Code Copilot", icon: copilotIcon },
   { id: "qoder", label: "Qoder", icon: qoderIcon, darkIcon: qoderDarkIcon },
   { id: "codebuddy", label: "CodeBuddy", icon: codebuddyIcon },
+  { id: "gemini", label: "Gemini CLI", icon: geminiIcon },
+  { id: "antigravity", label: "Antigravity CLI", icon: antigravityIcon },
 ] as const;
 
-export function availableSessionAgents(sources: SessionSource[]) {
+export function availableSessionAgents(
+  sources: SessionSource[],
+  updating = false,
+) {
   return sessionAgents.filter((agent) =>
-    sources.some((source) => source.agent === agent.id && source.count > 0),
+    sources.some(
+      (source) =>
+        source.agent === agent.id &&
+        (source.count > 0 || (updating && source.available)),
+    ),
   );
 }
 

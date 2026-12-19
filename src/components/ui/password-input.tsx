@@ -20,8 +20,7 @@ function PasswordInput({ className, ...props }: React.ComponentProps<"input">) {
         <Button
           type="button"
           variant="ghost"
-          size="icon-xs"
-          className="size-7"
+          size="icon-sm"
           aria-label={toggleLabel}
           title={toggleLabel}
           onClick={() => setVisible((v) => !v)}

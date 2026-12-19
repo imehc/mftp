@@ -7,22 +7,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import QueryProvider from "~/app/QueryProvider";
 import type {
+  AgentSessionScanProgress,
   AgentSessionsSnapshot,
   AgentSessionStorage,
   SessionAgent,
 } from "~/bindings";
 import { TooltipProvider } from "~/components/ui/tooltip";
+import { listenAgentSessionScan } from "~/lib/events";
 import * as ipc from "~/lib/ipc";
 import { createAppQueryClient } from "~/lib/query-client";
 
 import AgentSessionsTool from "./AgentSessionsTool";
 import { agentSourcesQuery, agentStorageQuery } from "./queries";
 
+vi.mock("~/lib/events", async (original) => ({
+  ...(await original<typeof import("~/lib/events")>()),
+  listenAgentSessionScan: vi.fn(),
+}));
+
 vi.mock("~/lib/ipc", () => ({
   agentSessionsSnapshot: vi.fn(),
   agentSessionsStorage: vi.fn(),
   agentSessionsQuery: vi.fn(),
   agentSessionsCancel: vi.fn(),
+  agentSessionMutate: vi.fn(),
 }));
 
 vi.mock("~/components/AppPageLayout", () => ({
@@ -51,11 +59,13 @@ const agents: SessionAgent[] = [
   "copilot",
   "qoder",
   "codebuddy",
+  "gemini",
+  "antigravity",
 ];
 const snapshot: AgentSessionsSnapshot = {
   generation: "fixture",
   scannedAt: 0,
-  total: 7,
+  total: agents.length,
   sources: agents.map((agent) => ({
     agent,
     root: `/fixture/${agent}`,
@@ -101,13 +111,111 @@ beforeEach(() => {
 
 afterEach(async () => {
   await act(async () => root.unmount());
+  vi.useRealTimers();
   client.clear();
   element.remove();
   vi.unstubAllGlobals();
 });
 
 describe("Agent 会话原页面布局", () => {
-  it("统计接入原三栏，十五rem来源列保留七种完整品牌名称", async () => {
+  it("首次进入先显示正在查找的来源，再显示实际已处理数，结束后释放监听", async () => {
+    vi.useFakeTimers();
+    client.removeQueries({ queryKey: agentSourcesQuery().queryKey });
+    let report!: (progress: AgentSessionScanProgress) => void;
+    let finish!: (value: AgentSessionsSnapshot) => void;
+    const unlisten = vi.fn();
+    vi.mocked(listenAgentSessionScan).mockImplementationOnce(
+      async (_, receive) => {
+        report = receive;
+        return unlisten;
+      },
+    );
+    vi.mocked(ipc.agentSessionsSnapshot).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await act(async () =>
+      root.render(
+        <QueryProvider client={client}>
+          <I18nProvider i18n={i18n}>
+            <TooltipProvider>
+              <AgentSessionsTool />
+            </TooltipProvider>
+          </I18nProvider>
+        </QueryProvider>,
+      ),
+    );
+    expect(vi.mocked(ipc.agentSessionsSnapshot).mock.lastCall).toEqual([
+      false,
+      vi.mocked(listenAgentSessionScan).mock.lastCall?.[0],
+    ]);
+    report({ agent: "gemini", preview: null, processed: 0, total: null });
+    await act(async () => vi.advanceTimersByTimeAsync(200));
+    expect(element.textContent).toContain("正在查找 Gemini CLI 会话");
+    expect(element.textContent).not.toContain("已处理");
+    report({ agent: "antigravity", preview: null, processed: 2, total: 18 });
+    report({ agent: "antigravity", preview: null, processed: 8, total: 18 });
+    await act(async () => vi.advanceTimersByTimeAsync(200));
+    expect(element.textContent).toContain(
+      "正在读取 Antigravity CLI · 已处理 8 / 18 条",
+    );
+    await act(async () => {
+      report({
+        agent: "codex",
+        processed: 12,
+        total: 18,
+        preview: { ...snapshot, generation: "partial", complete: false },
+      });
+    });
+    expect(element.textContent).toContain("正在更新");
+    expect(ipc.agentSessionsQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ generation: "partial" }),
+      expect.any(String),
+    );
+    expect(ipc.agentSessionsStorage).not.toHaveBeenCalledWith(
+      "partial",
+      expect.any(String),
+    );
+    await act(async () => {
+      finish(snapshot);
+      await vi.advanceTimersByTimeAsync(10);
+    });
+    expect(unlisten).toHaveBeenCalledTimes(1);
+    expect(element.textContent).not.toContain("正在扫描本机会话");
+  });
+
+  it("取消后释放迟到的订阅，不启动扫描或回写进度", async () => {
+    vi.useFakeTimers();
+    client.removeQueries({ queryKey: agentSourcesQuery().queryKey });
+    const unlisten = vi.fn();
+    const report = vi.fn();
+    let ready!: (unlisten: () => void) => void;
+    vi.mocked(listenAgentSessionScan).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          ready = resolve;
+        }),
+    );
+    const options = agentSourcesQuery(report);
+    const result = client.query(options).catch(() => null);
+    await client.cancelQueries({ queryKey: options.queryKey });
+    ready(unlisten);
+    await result;
+    vi.mocked(listenAgentSessionScan).mock.lastCall?.[1]({
+      agent: "codex",
+      preview: null,
+      processed: 1,
+      total: 2,
+    });
+    await vi.advanceTimersByTimeAsync(300);
+    expect(unlisten).toHaveBeenCalledTimes(1);
+    expect(ipc.agentSessionsSnapshot).not.toHaveBeenCalled();
+    expect(report.mock.calls).toEqual([[null]]);
+  });
+
+  it("统计接入原三栏，十五rem来源列保留九种完整品牌名称", async () => {
     await act(async () =>
       root.render(
         <QueryProvider client={client}>
@@ -136,6 +244,8 @@ describe("Agent 会话原页面布局", () => {
       "VS Code Copilot",
       "Qoder",
       "CodeBuddy",
+      "Gemini CLI",
+      "Antigravity CLI",
     ]);
     expect(names.every((name) => !name.className.includes("truncate"))).toBe(
       true,
@@ -144,5 +254,29 @@ describe("Agent 会话原页面布局", () => {
       element.querySelector('[aria-label="会话数量：1；会话存储占用：1.0 MB"]'),
     ).not.toBeNull();
     expect(element.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("切换两个新来源时用各自的标识查询并同步选中状态", async () => {
+    await act(async () =>
+      root.render(
+        <QueryProvider client={client}>
+          <I18nProvider i18n={i18n}>
+            <TooltipProvider>
+              <AgentSessionsTool />
+            </TooltipProvider>
+          </I18nProvider>
+        </QueryProvider>,
+      ),
+    );
+    for (const agent of ["gemini", "antigravity"]) {
+      const button = element.querySelector<HTMLButtonElement>(
+        `button.agent-${agent}`,
+      )!;
+      await act(async () => button.click());
+      expect(button.getAttribute("aria-pressed")).toBe("true");
+      expect(vi.mocked(ipc.agentSessionsQuery).mock.lastCall?.[0].agent).toBe(
+        agent,
+      );
+    }
   });
 });

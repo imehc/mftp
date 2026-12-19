@@ -53,7 +53,7 @@ export function TransferStatusIcon({ transfer }: { transfer: TransferState }) {
           failed
             ? "text-destructive"
             : succeeded
-              ? "text-primary"
+              ? "text-success"
               : "text-muted-foreground",
           motion === "bob" &&
             "motion-safe:animate-[transfer-icon-bob_1.2s_ease-in-out_infinite]",

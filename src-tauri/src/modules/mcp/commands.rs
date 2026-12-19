@@ -1,6 +1,7 @@
 use tauri::State;
 
 use super::model::{McpCredentialInput, McpIssuedCredential, McpModuleInfo, McpSnapshot};
+use crate::core::activity::OperationContext;
 use crate::core::execution::run_blocking;
 use crate::{app::services::AppServices, error::AppResult};
 
@@ -26,7 +27,10 @@ pub async fn mcp_configure(state: State<'_, AppServices>, port: u16) -> AppResul
     let server = state.mcp.server()?.clone();
     state
         .executor
-        .blocking_unlogged(move || server.configure(port))
+        .blocking(
+            OperationContext::new("mcp", "configure", port.to_string()),
+            move || server.configure(port),
+        )
         .await
 }
 
@@ -34,18 +38,34 @@ pub async fn mcp_configure(state: State<'_, AppServices>, port: u16) -> AppResul
 #[specta::specta]
 pub async fn mcp_start(state: State<'_, AppServices>) -> AppResult<()> {
     state.lifecycle.check_admission()?;
-    state.mcp.server()?.start().await
+    let result = state.mcp.server()?.start().await;
+    state
+        .executor
+        .record_outcome(
+            OperationContext::new("mcp", "start", "127.0.0.1"),
+            result.as_ref().err().cloned(),
+        )
+        .await;
+    result
 }
 
 #[tauri::command]
 #[specta::specta]
 pub async fn mcp_stop(state: State<'_, AppServices>) -> AppResult<()> {
     let server = state.mcp.server()?.clone();
-    run_blocking(move || {
+    let result = run_blocking(move || {
         server.stop_blocking();
         Ok(())
     })
-    .await
+    .await;
+    state
+        .executor
+        .record_outcome(
+            OperationContext::new("mcp", "stop", "127.0.0.1"),
+            result.as_ref().err().cloned(),
+        )
+        .await;
+    result
 }
 
 #[tauri::command]
@@ -55,9 +75,13 @@ pub async fn mcp_credential_create(
     input: McpCredentialInput,
 ) -> AppResult<McpIssuedCredential> {
     let server = state.mcp.server()?.clone();
+    let name = input.name.trim().to_owned();
     state
         .executor
-        .blocking_unlogged(move || server.issue(input))
+        .blocking(
+            OperationContext::new("mcp", "credential_create", name),
+            move || server.issue(input),
+        )
         .await
 }
 
@@ -71,7 +95,10 @@ pub async fn mcp_credential_update(
     let server = state.mcp.server()?.clone();
     state
         .executor
-        .blocking_unlogged(move || server.update(&id, input))
+        .blocking(
+            OperationContext::new("mcp", "credential_update", id.clone()),
+            move || server.update(&id, input),
+        )
         .await
 }
 
@@ -85,7 +112,10 @@ pub async fn mcp_credential_rotate(
     let server = state.mcp.server()?.clone();
     state
         .executor
-        .blocking_unlogged(move || server.rotate(&id, input))
+        .blocking(
+            OperationContext::new("mcp", "credential_rotate", id.clone()),
+            move || server.rotate(&id, input),
+        )
         .await
 }
 
@@ -95,6 +125,9 @@ pub async fn mcp_credential_revoke(state: State<'_, AppServices>, id: String) ->
     let server = state.mcp.server()?.clone();
     state
         .executor
-        .blocking_unlogged(move || server.revoke(&id))
+        .blocking(
+            OperationContext::new("mcp", "credential_revoke", id.clone()),
+            move || server.revoke(&id),
+        )
         .await
 }

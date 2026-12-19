@@ -22,6 +22,18 @@ macro_rules! mac_source {
 
 #[tauri::command]
 #[specta::specta]
+pub async fn agent_sessions_clear_cache(state: State<'_, AppServices>) -> AppResult<()> {
+    mac_source!((state), {
+        let service = state.agent_sessions.clone();
+        state
+            .executor
+            .blocking_unlogged(move || service.clear_cache())
+            .await
+    })
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn agent_sessions_storage(
     state: State<'_, AppServices>,
     generation: String,
@@ -43,18 +55,26 @@ pub async fn agent_sessions_storage(
 #[tauri::command]
 #[specta::specta]
 pub async fn agent_sessions_snapshot(
+    app: tauri::AppHandle,
     state: State<'_, AppServices>,
     refresh: bool,
     request_id: String,
 ) -> AppResult<AgentSessionsSnapshot> {
-    mac_source!((state, refresh, request_id), {
+    mac_source!((app, state, refresh, request_id), {
+        use tauri::Emitter;
         let service = state.agent_sessions.clone();
+        let event = (!refresh && uuid::Uuid::parse_str(&request_id).is_ok())
+            .then(|| format!("agent-sessions://scan/{request_id}"));
         let request = service.begin(request_id)?;
         state
             .executor
             .blocking_unlogged(move || {
                 let _request = request;
-                service.snapshot(refresh, &_request.cancel)
+                service.scan(refresh, &_request.cancel, |progress| {
+                    if let Some(name) = &event {
+                        let _ = app.emit(name, progress);
+                    }
+                })
             })
             .await
     })
@@ -63,12 +83,14 @@ pub async fn agent_sessions_snapshot(
 #[tauri::command]
 #[specta::specta]
 pub async fn agent_sessions_query(
+    app: tauri::AppHandle,
     state: State<'_, AppServices>,
     input: AgentSessionQuery,
     request_id: String,
 ) -> AppResult<AgentSessionPage> {
     mac_source!(
         (
+            app,
             state,
             request_id,
             input.generation,
@@ -83,13 +105,21 @@ pub async fn agent_sessions_query(
             input.limit
         ),
         {
+            use tauri::Emitter;
             let service = state.agent_sessions.clone();
+            let event = (!input.search.trim().is_empty()
+                && uuid::Uuid::parse_str(&request_id).is_ok())
+            .then(|| format!("agent-sessions://query/{request_id}"));
             let request = service.begin(request_id)?;
             state
                 .executor
                 .blocking_unlogged(move || {
                     let _request = request;
-                    service.query(input, &_request.cancel)
+                    service.query_with_progress(input, &_request.cancel, |progress| {
+                        if let Some(name) = &event {
+                            let _ = app.emit(name, progress);
+                        }
+                    })
                 })
                 .await
         }
@@ -126,6 +156,28 @@ pub fn agent_sessions_cancel(state: State<'_, AppServices>, request_id: String) 
     state.agent_sessions.cancel(&request_id);
     #[cfg(not(target_os = "macos"))]
     let _ = (state, request_id);
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn agent_session_mutate(
+    state: State<'_, AppServices>,
+    generation: String,
+    key: String,
+    action: AgentSessionAction,
+) -> AppResult<AgentSessionActionResult> {
+    mac_source!((state, generation, key, action), {
+        let service = state.agent_sessions.clone();
+        let diagnostics = state.diagnostics.clone();
+        let request = service.begin(format!("mutate:{}", uuid::Uuid::new_v4()))?;
+        state
+            .executor
+            .blocking_unlogged(move || {
+                let _request = request;
+                service.mutate(&generation, &key, action, Some(diagnostics.as_ref()))
+            })
+            .await
+    })
 }
 
 #[tauri::command]

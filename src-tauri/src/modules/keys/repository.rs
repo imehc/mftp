@@ -1,7 +1,10 @@
 use super::model::SshKey;
 use crate::error::{AppError, AppResult, CustomErrorCode};
+use crate::storage::secrets::{
+    migrate_plaintext_column, ssh_key_aad, SecretCipher, ENCRYPTED_PREFIX,
+};
 use crate::storage::{bool_to_int, now_ms, Storage};
-use rusqlite::{params, OptionalExtension, Row};
+use rusqlite::{params, Connection, OptionalExtension, Row};
 use std::fs;
 use std::path::Path;
 
@@ -16,6 +19,21 @@ fn ssh_key_from_row(row: &Row) -> rusqlite::Result<SshKey> {
     })
 }
 
+fn migrate_plaintext_keys(
+    conn: &mut Connection,
+    secrets: &SecretCipher,
+    pending: &[(String, String)],
+) {
+    migrate_plaintext_column(
+        conn,
+        secrets,
+        "ssh key",
+        "UPDATE ssh_keys SET private_key = ?2 WHERE id = ?1 AND private_key = ?3",
+        ssh_key_aad,
+        pending,
+    );
+}
+
 #[derive(Clone)]
 pub(crate) struct KeyRepository {
     storage: Storage,
@@ -27,29 +45,56 @@ impl KeyRepository {
     }
 
     pub(crate) fn list(&self) -> AppResult<Vec<SshKey>> {
-        let conn = self.storage.conn()?;
-        let mut stmt = conn.prepare(
-            r#"
-            SELECT id, label, filename, has_passphrase, created_at
-            FROM ssh_keys
-            ORDER BY created_at ASC
-            "#,
-        )?;
-        let keys = stmt
-            .query_map([], ssh_key_from_row)?
-            .collect::<Result<Vec<_>, _>>()?;
+        let mut conn = self.storage.conn()?;
+        let keys = {
+            let mut stmt = conn.prepare(
+                r#"
+                SELECT id, label, filename, has_passphrase, created_at
+                FROM ssh_keys
+                ORDER BY created_at ASC
+                "#,
+            )?;
+            let rows = stmt
+                .query_map([], ssh_key_from_row)?
+                .collect::<Result<Vec<_>, _>>()?;
+            rows
+        };
+        // Lazily upgrade any legacy plaintext private keys when the key manager
+        // is opened; already-encrypted rows skip the credential store completely.
+        let prefix_pattern = format!("{ENCRYPTED_PREFIX}%");
+        let plaintext_keys = {
+            let mut stmt = conn.prepare(
+                "SELECT id, private_key FROM ssh_keys WHERE private_key != '' AND private_key NOT LIKE ?1",
+            )?;
+            let rows = stmt
+                .query_map(params![prefix_pattern], |row| {
+                    Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            rows
+        };
+        if !plaintext_keys.is_empty() {
+            migrate_plaintext_keys(&mut conn, self.storage.secrets(), &plaintext_keys);
+        }
         Ok(keys)
     }
 
     pub(crate) fn private_key(&self, id: &str) -> AppResult<String> {
-        let conn = self.storage.conn()?;
-        conn.query_row(
-            "SELECT private_key FROM ssh_keys WHERE id = ?1",
-            params![id],
-            |row| row.get(0),
-        )
-        .optional()?
-        .ok_or_else(|| AppError::custom(CustomErrorCode::KeyNotFound).with_arg("id", id))
+        let mut conn = self.storage.conn()?;
+        let stored: String = conn
+            .query_row(
+                "SELECT private_key FROM ssh_keys WHERE id = ?1",
+                params![id],
+                |row| row.get(0),
+            )
+            .optional()?
+            .ok_or_else(|| AppError::custom(CustomErrorCode::KeyNotFound).with_arg("id", id))?;
+        let secrets = self.storage.secrets();
+        let (plain, needs_migration) = secrets.decrypt(&ssh_key_aad(id), &stored)?;
+        if needs_migration {
+            migrate_plaintext_keys(&mut conn, secrets, &[(id.to_string(), plain.clone())]);
+        }
+        Ok(plain)
     }
 
     pub(crate) fn import(
@@ -72,6 +117,10 @@ impl KeyRepository {
             has_passphrase,
             created_at: now_ms(),
         };
+        let stored_key = self
+            .storage
+            .secrets()
+            .encrypt(&ssh_key_aad(&key.id), &private_key)?;
         let conn = self.storage.conn()?;
         conn.execute(
             r#"
@@ -84,7 +133,7 @@ impl KeyRepository {
                 key.id,
                 key.label,
                 key.filename,
-                private_key,
+                stored_key,
                 bool_to_int(key.has_passphrase),
                 key.created_at,
             ],

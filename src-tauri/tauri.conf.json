@@ -13,18 +13,21 @@
     "windows": [
       {
         "title": "mftp",
-        "width": 880,
-        "height": 640
+        "width": 1120,
+        "height": 740,
+        "minWidth": 760,
+        "minHeight": 520
       }
     ],
     "security": {
-      "csp": null,
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost https://asset.localhost blob: data: https:; media-src 'self' asset: http://asset.localhost https://asset.localhost blob: data:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost https://ipc.localhost https: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      "devCsp": null,
       "assetProtocol": {
         "enable": true,
         "scope": [
-          "$APPDATA/**",
           "$DOWNLOAD/**",
-          "$HOME/**"
+          "$DESKTOP/**",
+          "$DOCUMENT/**"
         ]
       }
     }
@@ -37,7 +40,8 @@
       "minimumSystemVersion": "10.15"
     },
     "iOS": {
-      "developmentTeam": "Q4TGGJ5RKN"
+      "developmentTeam": "Q4TGGJ5RKN",
+      "minimumSystemVersion": "15.0"
     },
     "android": {
       "minSdkVersion": 28,

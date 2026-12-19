@@ -34,11 +34,13 @@ async function renderNotice({
   loading = false,
   error = null,
   onRefresh = vi.fn(),
+  onDismiss,
 }: {
   capabilities: RsyncCapabilities | null;
   loading?: boolean;
   error?: AppError | null;
   onRefresh?: () => void;
+  onDismiss?: () => void;
 }) {
   await act(async () => {
     root.render(
@@ -48,6 +50,7 @@ async function renderNotice({
           loading={loading}
           error={error}
           onRefresh={onRefresh}
+          onDismiss={onDismiss}
         />
       </I18nProvider>,
     );
@@ -102,5 +105,22 @@ describe("rsync 能力提示", () => {
       },
     });
     expect(text()).toContain("无法检测本机的 rsync：permission denied");
+  });
+
+  it("传入关闭回调时允许收起提示横幅", async () => {
+    const onDismiss = vi.fn();
+    await renderNotice({
+      capabilities: {
+        local: { status: "missing" },
+        remote: { status: "available", version: "3.2.7" },
+      },
+      onDismiss,
+    });
+    const closeBtn = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="关闭"]',
+    );
+    expect(closeBtn).not.toBeNull();
+    await act(async () => closeBtn?.click());
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 });

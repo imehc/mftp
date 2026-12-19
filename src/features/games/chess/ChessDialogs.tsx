@@ -1,5 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import {
@@ -11,6 +21,13 @@ import {
 
 import { pieceNames } from "./labels";
 import type { ChessTurn, Promotion } from "./types";
+
+const PROMOTION_SYMBOLS: Record<Promotion, string> = {
+  q: "♕",
+  r: "♖",
+  b: "♗",
+  n: "♘",
+};
 
 export function PromotionDialog({
   open,
@@ -29,8 +46,8 @@ export function PromotionDialog({
         if (!value) onClose();
       }}
     >
-      <DialogLayoutContent>
-        <DialogLayoutHeader>
+      <DialogLayoutContent className="md:max-w-sm" showCloseButton={false}>
+        <DialogLayoutHeader showCloseButton>
           <DialogTitle>
             <Trans comment="国际象棋兵到达最后一排后的选择">兵的升变</Trans>
           </DialogTitle>
@@ -39,18 +56,29 @@ export function PromotionDialog({
           </DialogDescription>
         </DialogLayoutHeader>
         <DialogLayoutBody>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {(["q", "r", "b", "n"] as const).map((piece) => (
-              <Button
+              <button
                 key={piece}
-                variant="outline"
+                type="button"
                 onClick={() => onChoose(piece)}
+                className="border-border/80 bg-card/70 hover:border-primary/40 hover:bg-accent-soft/60 focus-visible:ring-ring flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border p-3 transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none"
               >
-                {t(pieceNames[piece])}
-              </Button>
+                <span aria-hidden className="text-2xl leading-none">
+                  {PROMOTION_SYMBOLS[piece]}
+                </span>
+                <span className="text-sm font-medium">
+                  {t(pieceNames[piece])}
+                </span>
+              </button>
             ))}
           </div>
         </DialogLayoutBody>
+        <DialogLayoutFooter>
+          <Button variant="outline" onClick={onClose}>
+            <Trans>取消</Trans>
+          </Button>
+        </DialogLayoutFooter>
       </DialogLayoutContent>
     </Dialog>
   );
@@ -68,32 +96,32 @@ export function DrawClaimDialog({
   onClaim(): void;
 }) {
   return (
-    <Dialog
+    <AlertDialog
       open={!!move}
       onOpenChange={(value) => {
         if (!value) onClose();
       }}
     >
-      <DialogLayoutContent>
-        <DialogLayoutHeader>
-          <DialogTitle>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
             <Trans>可以申领和棋</Trans>
-          </DialogTitle>
-          <DialogDescription>
+          </AlertDialogTitle>
+          <AlertDialogDescription>
             <Trans>
               这一步将达到三次重复局面或五十步规则。你可以声明这一步并申领和棋，也可以继续走棋。
             </Trans>
-          </DialogDescription>
-        </DialogLayoutHeader>
-        <DialogLayoutFooter>
-          <Button variant="outline" onClick={onPlay}>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel onClick={onPlay}>
             <Trans>继续走棋</Trans>
-          </Button>
-          <Button onClick={onClaim}>
+          </AlertDialogCancel>
+          <AlertDialogAction onClick={onClaim}>
             <Trans>申领和棋</Trans>
-          </Button>
-        </DialogLayoutFooter>
-      </DialogLayoutContent>
-    </Dialog>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

@@ -5,9 +5,11 @@ pub(crate) mod mcp;
 
 #[cfg(desktop)]
 use crate::modules::lan_transfer;
+#[cfg(any(target_os = "android", test))]
+use crate::modules::updater;
 use crate::modules::{
     ai, diagnostics, filesystem, game_room, hosts, keys, maintenance, music, poetry, speech, ssh,
-    todo, translation, updater, vault,
+    todo, translation, vault,
 };
 use crate::{error, models};
 use tauri_specta::{collect_commands, Builder};
@@ -48,7 +50,7 @@ macro_rules! common_modules {
                 commands: [speech::commands::speech_catalog, speech::commands::speech_snapshot, speech::commands::speech_start, speech::commands::speech_control, speech::commands::speech_stop],
                 types: [speech::model::SpeechSnapshot],
             },
-            "diagnostics" => { commands: [diagnostics::diagnostics_snapshot, diagnostics::diagnostics_clear, diagnostics::logs_page, diagnostics::logs_directory, diagnostics::logs_files, diagnostics::logs_usage, diagnostics::logs_clear, diagnostics::logs_detail, diagnostics::logs_open_directory], types: [] },
+            "diagnostics" => { commands: [diagnostics::diagnostics_snapshot, diagnostics::diagnostics_clear, diagnostics::logs_page, diagnostics::logs_directory, diagnostics::logs_files, diagnostics::logs_usage, diagnostics::logs_clear, diagnostics::logs_detail, diagnostics::logs_open_directory], types: [crate::core::logging::LogReadProgress] },
             "ai" => {
                 commands: [
                     ai::configuration::commands::ai_configuration_get,
@@ -110,6 +112,9 @@ macro_rules! common_modules {
                     ssh::commands::ssh_resize,
                     ssh::commands::ssh_disconnect,
                     ssh::commands::ssh_system_stats,
+                    ssh::commands::ssh_known_hosts_list,
+                    ssh::commands::ssh_known_host_trust,
+                    ssh::commands::ssh_known_host_delete,
                 ],
                 types: [
                     ssh::RsyncStatus,
@@ -199,7 +204,7 @@ macro_rules! common_modules {
                     maintenance::export::data_inspect,
                     maintenance::export::data_import,
                 ],
-                types: [],
+                types: [models::BackupProgress],
             },
             "data" => {
                 commands: [
@@ -210,15 +215,24 @@ macro_rules! common_modules {
                     maintenance::reset::app_data_reset_resume,
                     maintenance::reset::app_data_reset_finish,
                 ],
-                types: [],
+                types: [models::AppDataUsageProgress],
             },
             "music" => {
                 commands: [music::commands::music_search, music::commands::music_recommendations,
                     music::commands::music_parts, music::commands::music_library,
                     music::commands::music_library_update, music::commands::music_downloads,
                     music::commands::music_download, music::commands::music_download_cancel,
-                    music::commands::music_download_rename, music::commands::music_download_delete,
+                    music::commands::music_download_rename,
+                    music::commands::music_download_update_metadata,
+                    music::commands::music_download_artwork,
+                    music::commands::music_artwork_search,
+                    music::commands::music_download_delete,
                     music::commands::music_download_delete_many,
+                    music::commands::music_lyrics_get,
+                    music::commands::music_lyrics_search,
+                    music::commands::music_lyrics_auto_match,
+                    music::commands::music_lyrics_save,
+                    music::commands::music_lyrics_delete,
                     music::commands::music_snapshot,
                     music::commands::music_control, music::commands::music_enqueue],
                 types: [music::model::MusicProgress, music::model::MusicDownloadEvent],
@@ -255,25 +269,11 @@ macro_rules! common_modules {
                 types: [poetry::model::PoetrySyncProgress, poetry::model::PoetryTranslationStreamEvent],
             },
             "filesystem" => {
-                commands: [filesystem::filesystem_allow_path],
-                types: [],
-            },
-            "updater" => {
                 commands: [
-                    updater::android_update_check,
-                    updater::android_update_download,
-                    updater::android_update_cancel,
-                    updater::android_update_discard,
-                    updater::android_update_install,
-                    updater::android_update_open_install_settings,
+                    filesystem::filesystem_pick_files,
+                    filesystem::filesystem_save_file,
                 ],
-                types: [
-                    updater::AndroidUpdateInfo,
-                    updater::AndroidUpdateDownload,
-                    updater::AndroidUpdateInstall,
-                    updater::AndroidUpdateProgress,
-                    updater::AndroidUpdateDownloadInput,
-                ],
+                types: [],
             },
             $($platform)*
         }
@@ -306,6 +306,7 @@ macro_rules! lan_module {
                     lan_transfer::commands::lan_transfer_trusted_devices,
                     lan_transfer::commands::lan_transfer_add_trusted_device,
                     lan_transfer::commands::lan_transfer_delete_trusted_device,
+                    lan_transfer::commands::lan_transfer_sync_appearance,
                 ],
                 types: [],
             },
@@ -371,7 +372,36 @@ macro_rules! add_mcp { ($($modules:tt)*) => { add_lan!($($modules)*); }; }
 macro_rules! add_lan { ($($modules:tt)*) => { lan_module!(add_mobile, $($modules)*); }; }
 #[cfg(mobile)]
 macro_rules! add_lan { ($($modules:tt)*) => { add_mobile!($($modules)*); }; }
-#[cfg(mobile)]
+#[cfg(any(target_os = "android", test))]
+macro_rules! android_updater_module {
+    ($next:ident, $($modules:tt)*) => {
+        $next! { $($modules)*
+            "updater" => {
+                commands: [
+                    updater::android_update_check,
+                    updater::android_update_download,
+                    updater::android_update_cancel,
+                    updater::android_update_discard,
+                    updater::android_update_install,
+                    updater::android_update_open_install_settings,
+                ],
+                types: [
+                    updater::AndroidUpdateInfo,
+                    updater::AndroidUpdateDownload,
+                    updater::AndroidUpdateInstall,
+                    updater::AndroidUpdateProgress,
+                    updater::AndroidUpdateDownloadInput,
+                ],
+            },
+        }
+    };
+}
+
+#[cfg(target_os = "android")]
+macro_rules! add_mobile { ($($modules:tt)*) => { mobile_export_module!(add_android_updater, $($modules)*); }; }
+#[cfg(target_os = "android")]
+macro_rules! add_android_updater { ($($modules:tt)*) => { android_updater_module!(define_registry, $($modules)*); }; }
+#[cfg(all(mobile, not(target_os = "android")))]
 macro_rules! add_mobile { ($($modules:tt)*) => { mobile_export_module!(define_registry, $($modules)*); }; }
 #[cfg(desktop)]
 macro_rules! add_mobile { ($($modules:tt)*) => { add_agent_sessions!($($modules)*); }; }
@@ -389,12 +419,17 @@ macro_rules! agent_sessions_module {
         $next! { $($modules)*
             "agent_sessions" => {
                 commands: [crate::modules::agent_sessions::commands::agent_sessions_snapshot,
+                    crate::modules::agent_sessions::commands::agent_sessions_clear_cache,
                     crate::modules::agent_sessions::commands::agent_sessions_query,
                     crate::modules::agent_sessions::commands::agent_session_detail,
                     crate::modules::agent_sessions::commands::agent_sessions_cancel,
                     crate::modules::agent_sessions::commands::agent_session_image,
-                    crate::modules::agent_sessions::commands::agent_sessions_storage],
-                types: [],
+                    crate::modules::agent_sessions::commands::agent_sessions_storage,
+                    crate::modules::agent_sessions::commands::agent_session_mutate],
+                types: [
+                    crate::modules::agent_sessions::model::AgentSessionScanProgress,
+                    crate::modules::agent_sessions::model::AgentSessionQueryProgress,
+                ],
             },
         }
     };

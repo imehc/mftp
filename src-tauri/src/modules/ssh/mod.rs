@@ -1,8 +1,10 @@
 pub(crate) mod commands;
+pub(crate) mod known_hosts;
 mod model;
 pub(crate) mod ports;
 mod service;
 
+pub(crate) use known_hosts::KnownHostsRepository;
 pub use model::*;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 pub(crate) use service::run_rsync_helper_if_requested;

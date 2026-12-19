@@ -123,7 +123,7 @@ export default function ExtractDialog({
                 <Trans>位置</Trans>
               </FieldLabel>
               <div className="flex min-w-0 items-center gap-2">
-                <div className="bg-muted min-w-0 flex-1 truncate rounded-md px-2 py-1.5 font-mono text-xs">
+                <div className="border-border/80 bg-muted/35 min-w-0 flex-1 truncate rounded-lg border px-2.5 py-1.5 font-mono text-xs">
                   {extractTarget.remoteParent}
                 </div>
                 <Button
@@ -138,7 +138,7 @@ export default function ExtractDialog({
           </FieldGroup>
         ) : null}
         <DialogFooter>
-          <Button variant="ghost" onClick={() => setExtractTarget(null)}>
+          <Button variant="outline" onClick={() => setExtractTarget(null)}>
             <Trans>取消</Trans>
           </Button>
           <Button onClick={() => void form.handleSubmit()}>

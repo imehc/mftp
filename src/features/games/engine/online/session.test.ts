@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 import { goMoveParser } from "~/features/games/go/onlineProtocol";
 import { parseGomokuMove } from "~/features/games/gomoku/onlineProtocol";
-import { parseJunqiFrame } from "~/features/games/junqi/online-protocol";
+import { parseJunqiFrame } from "~/features/games/junqi/online/online-protocol";
 import { parseXiangqiMove } from "~/features/games/xiangqi/onlineProtocol";
 import {
   GAME_ROOM_CLOSED,

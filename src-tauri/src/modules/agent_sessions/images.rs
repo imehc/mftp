@@ -13,17 +13,25 @@ const MAX_IMAGE_BYTES: usize = 12 * 1024 * 1024;
 pub(super) enum NativeImage<'a> {
     File { path: PathBuf, name: String },
     Inline { data: &'a str, name: String },
+    Bytes { bytes: &'a [u8] },
 }
 
 impl NativeImage<'_> {
     pub fn name(&self) -> &str {
         match self {
             Self::File { name, .. } | Self::Inline { name, .. } => name,
+            Self::Bytes { .. } => "image",
         }
     }
 
     pub fn read(&self, home: &Path) -> AppResult<AgentSessionImagePayload> {
         let bytes = match self {
+            Self::Bytes { bytes } => {
+                if bytes.len() > MAX_IMAGE_BYTES {
+                    return Err(AppError::custom(CustomErrorCode::AgentSessionImage));
+                }
+                bytes.to_vec()
+            }
             Self::File { path, .. } => {
                 let path = if let Ok(relative) = path.strip_prefix("~") {
                     home.join(relative)
@@ -174,7 +182,7 @@ pub(super) fn collect<'a>(value: &'a Value, out: &mut Vec<NativeImage<'a>>) {
     }
 }
 
-fn local(path: &str, name: Option<&str>) -> NativeImage<'static> {
+pub(super) fn local(path: &str, name: Option<&str>) -> NativeImage<'static> {
     let path = url::Url::parse(path)
         .ok()
         .and_then(|url| url.to_file_path().ok())

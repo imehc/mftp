@@ -15,7 +15,7 @@ import {
 
 import { frontendError } from "~/lib/errors";
 
-import { CHINESE_EIGHT, type TableEquipment } from "../equipment";
+import { CHINESE_EIGHT, type TableEquipment } from "../physics/equipment";
 import type { BilliardsPresentation, BilliardsState } from "../types";
 import { stopBilliardsAudio } from "./audio";
 import { BallSelectionOverlay } from "./BallSelectionOverlay";

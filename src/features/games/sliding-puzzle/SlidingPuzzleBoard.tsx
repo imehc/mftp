@@ -38,6 +38,7 @@ export function SlidingPuzzleBoard({
     if (!container) return;
 
     const measure = () => {
+      if (container.clientWidth <= 0) return;
       const parent = container.parentElement;
       const font = parseFloat(
         getComputedStyle(document.documentElement).fontSize,
@@ -158,7 +159,54 @@ export function SlidingPuzzleBoard({
               aria-disabled={!movable}
               tabIndex={focused === tile ? 0 : -1}
               onFocus={() => setFocused(tile)}
-              onClick={() => {
+              onPointerDown={(event) => {
+                if (!movable) return;
+                event.currentTarget.dataset.swipeX = String(event.clientX);
+                event.currentTarget.dataset.swipeY = String(event.clientY);
+                if (event.pointerType === "touch") {
+                  try {
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                  } catch {
+                    // 忽略已被释放的触控指针
+                  }
+                }
+              }}
+              onPointerCancel={(event) => {
+                delete event.currentTarget.dataset.swipeX;
+                delete event.currentTarget.dataset.swipeY;
+              }}
+              onPointerUp={(event) => {
+                if (!movable) return;
+                const sx = Number(event.currentTarget.dataset.swipeX);
+                const sy = Number(event.currentTarget.dataset.swipeY);
+                delete event.currentTarget.dataset.swipeX;
+                delete event.currentTarget.dataset.swipeY;
+                if (!Number.isFinite(sx) || !Number.isFinite(sy)) return;
+                const dx = event.clientX - sx;
+                const dy = event.clientY - sy;
+                if (Math.hypot(dx, dy) < 18) return;
+                const empty = board.tiles.indexOf(0);
+                const emptyRow = Math.floor(empty / board.size);
+                const emptyCol = empty % board.size;
+                const tileRow = Math.floor(index / board.size);
+                const tileCol = index % board.size;
+                const towardEmpty =
+                  (emptyRow === tileRow &&
+                    Math.abs(dx) > Math.abs(dy) &&
+                    Math.sign(dx) === Math.sign(emptyCol - tileCol)) ||
+                  (emptyCol === tileCol &&
+                    Math.abs(dy) > Math.abs(dx) &&
+                    Math.sign(dy) === Math.sign(emptyRow - tileRow));
+                if (towardEmpty) {
+                  event.currentTarget.dataset.swiped = "1";
+                  onMove(tile);
+                }
+              }}
+              onClick={(event) => {
+                if (event.currentTarget.dataset.swiped === "1") {
+                  delete event.currentTarget.dataset.swiped;
+                  return;
+                }
                 if (movable) onMove(tile);
               }}
               onKeyDown={(event) => {

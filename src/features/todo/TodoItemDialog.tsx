@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import type { TodoNoteDraft, TodoNoteSaveInput } from "~/bindings";
 import CandidateInput from "~/components/CandidateInput";
-import { Alert, AlertDescription } from "~/components/ui/alert";
+import { AnimatedHeight } from "~/components/motion";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -29,9 +29,12 @@ import {
 } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { Spinner } from "~/components/ui/spinner";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { firstFormError } from "~/lib/form-errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { TodoItem } from "~/types";
 
 import { useTodoEditor } from "./hooks/use-todo-editor";
@@ -54,50 +57,125 @@ interface TodoItemDialogProps {
 }
 
 export default function TodoItemDialog(props: TodoItemDialogProps) {
-  return props.open ? (
-    <TodoItemSession key={props.item?.id ?? "new"} {...props} />
-  ) : null;
+  const closeHandlerRef = useRef<(open: boolean) => void>(props.onOpenChange);
+  const [discard, setDiscard] = useState(false);
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
+      closeHandlerRef.current(false);
+      return;
+    }
+    props.onOpenChange(true);
+  }
+
+  return (
+    <>
+      <Dialog open={props.open} onOpenChange={handleOpenChange}>
+        <DialogLayoutContent
+          placement="responsive-sheet"
+          className="md:max-w-xl"
+          aria-describedby={undefined}
+          showCloseButton={false}
+        >
+          {props.open ? (
+            <TodoItemSession
+              key={props.item?.id ?? "new"}
+              {...props}
+              closeHandlerRef={closeHandlerRef}
+              onRequestDiscard={() => setDiscard(true)}
+            />
+          ) : null}
+        </DialogLayoutContent>
+      </Dialog>
+      <AlertDialog open={discard} onOpenChange={setDiscard}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              <Trans>放弃未保存的修改？</Trans>
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              <Trans>未保存的文字和图片将被丢弃，已保存的备注不受影响。</Trans>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Trans>继续编辑</Trans>
+            </AlertDialogCancel>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                setDiscard(false);
+                props.onOpenChange(false);
+              }}
+            >
+              <Trans>放弃修改</Trans>
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
 }
 
-function TodoItemSession(props: TodoItemDialogProps) {
+function TodoItemSession({
+  closeHandlerRef,
+  onRequestDiscard,
+  ...props
+}: TodoItemDialogProps & {
+  closeHandlerRef: React.RefObject<(open: boolean) => void>;
+  onRequestDiscard: () => void;
+}) {
   const { t } = useLingui();
   const { draft, error, retry } = useNoteDraft(props.item?.id ?? null);
-  if (draft) return <TodoItemForm {...props} draft={draft} />;
+  useEffect(() => {
+    if (!draft) {
+      closeHandlerRef.current = props.onOpenChange;
+    }
+  }, [draft, closeHandlerRef, props.onOpenChange]);
+  if (draft) {
+    return (
+      <TodoItemForm
+        {...props}
+        draft={draft}
+        closeHandlerRef={closeHandlerRef}
+        onRequestDiscard={onRequestDiscard}
+      />
+    );
+  }
   return (
-    <Dialog open onOpenChange={props.onOpenChange}>
-      <DialogLayoutContent
-        placement="responsive-page"
-        className="md:max-w-xl"
-        aria-describedby={undefined}
-        showCloseButton={false}
-      >
-        <DialogLayoutHeader showCloseButton>
-          <DialogTitle>
-            {props.item ? <Trans>编辑待办</Trans> : <Trans>新建待办</Trans>}
-          </DialogTitle>
-        </DialogLayoutHeader>
-        <DialogLayoutBody>
-          {error ? (
-            <Alert variant="destructive">
-              <AlertDescription>{describeError(error, t)}</AlertDescription>
-              <Button type="button" variant="outline" onClick={retry}>
+    <>
+      <DialogLayoutHeader showCloseButton>
+        <DialogTitle>
+          {props.item ? <Trans>编辑待办</Trans> : <Trans>新建待办</Trans>}
+        </DialogTitle>
+      </DialogLayoutHeader>
+      <DialogLayoutBody>
+        {error ? (
+          <InlineErrorBanner
+            action={
+              <Button type="button" variant="outline" size="xs" onClick={retry}>
                 <Trans>重试</Trans>
               </Button>
-            </Alert>
-          ) : (
-            <div className="flex items-center gap-2 py-6 text-sm" role="status">
-              <Spinner />
-              <Trans>正在读取备注</Trans>
-            </div>
-          )}
-        </DialogLayoutBody>
-        <DialogLayoutFooter>
-          <Button variant="outline" onClick={() => props.onOpenChange(false)}>
-            <Trans>取消</Trans>
-          </Button>
-        </DialogLayoutFooter>
-      </DialogLayoutContent>
-    </Dialog>
+            }
+          >
+            {describeError(error, t)}
+          </InlineErrorBanner>
+        ) : (
+          <div
+            className="text-muted-foreground flex items-center gap-2 py-6 text-xs"
+            role="status"
+          >
+            <Spinner className="size-3.5" />
+            <Trans>正在读取备注</Trans>
+          </div>
+        )}
+      </DialogLayoutBody>
+      <DialogLayoutFooter>
+        <Button variant="outline" onClick={() => props.onOpenChange(false)}>
+          <Trans>取消</Trans>
+        </Button>
+      </DialogLayoutFooter>
+    </>
   );
 }
 
@@ -108,14 +186,22 @@ function TodoItemForm({
   categories,
   onOpenChange,
   onSubmit,
-}: TodoItemDialogProps & { draft: TodoNoteDraft }) {
+  closeHandlerRef,
+  onRequestDiscard,
+}: TodoItemDialogProps & {
+  draft: TodoNoteDraft;
+  closeHandlerRef: React.RefObject<(open: boolean) => void>;
+  onRequestDiscard: () => void;
+}) {
+  const desktop = useDesktopLayout();
+  const [mobileTab, setMobileTab] = useState<"basic" | "notes">("basic");
   const editorRef = useRef<NoteEditorHandle | null>(null);
+  const hasNotes = draft.document.blocks.length > 0;
   const [status, setStatus] = useState<NoteEditorStatus>({
     draftId: draft.id,
     ready: false,
     blocked: true,
   });
-  const [discard, setDiscard] = useState(false);
   const form = useTodoEditor({
     draft,
     canSubmit: () => !busy && !!editorRef.current?.canSave(),
@@ -129,35 +215,71 @@ function TodoItemForm({
   function requestClose(open: boolean) {
     if (open || busy || form.state.isSubmitting) return;
     if (!form.state.isDefaultValue || editorRef.current?.isDirty())
-      setDiscard(true);
+      onRequestDiscard();
     else onOpenChange(false);
   }
 
+  useEffect(() => {
+    closeHandlerRef.current = requestClose;
+  });
+
   return (
     <>
-      <Dialog open onOpenChange={requestClose}>
-        <DialogLayoutContent
-          placement="responsive-page"
-          className="ui-density-adaptive md:max-w-xl"
-          aria-describedby={undefined}
-          showCloseButton={false}
+      <DialogLayoutHeader showCloseButton>
+        <DialogTitle>
+          {item ? <Trans>编辑待办</Trans> : <Trans>新建待办</Trans>}
+        </DialogTitle>
+      </DialogLayoutHeader>
+      <DialogLayoutBody>
+        {!desktop ? (
+          <Tabs
+            value={mobileTab}
+            onValueChange={(value) => {
+              if (value === "basic" || value === "notes") setMobileTab(value);
+            }}
+            className="mb-3 gap-0"
+          >
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="basic">
+                <Trans>任务</Trans>
+              </TabsTrigger>
+              <TabsTrigger value="notes" className="gap-1.5">
+                <Trans>备注</Trans>
+                {hasNotes ? (
+                  <span
+                    aria-hidden
+                    className="bg-primary size-1.5 rounded-full"
+                  />
+                ) : null}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        ) : null}
+        <form
+          id="todo-item-form"
+          className="p-1"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (
+              !desktop &&
+              mobileTab === "notes" &&
+              !form.state.values.title.trim()
+            ) {
+              setMobileTab("basic");
+            }
+            void form.handleSubmit();
+          }}
         >
-          <DialogLayoutHeader showCloseButton>
-            <DialogTitle>
-              {item ? <Trans>编辑待办</Trans> : <Trans>新建待办</Trans>}
-            </DialogTitle>
-          </DialogLayoutHeader>
-          <DialogLayoutBody>
-            <form
-              id="todo-item-form"
-              className="p-1"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void form.handleSubmit();
-              }}
+          <fieldset disabled={busy}>
+            <AnimatedHeight
+              transitionKey={desktop ? "desktop" : mobileTab}
+              innerClassName={!desktop ? "min-h-72" : undefined}
             >
-              <fieldset disabled={busy}>
-                <FieldGroup density="compact">
+              <FieldGroup density="compact">
+                <div
+                  hidden={!desktop && mobileTab !== "basic"}
+                  className="flex flex-col gap-3"
+                >
                   <form.Field name="title">
                     {(field) => {
                       const error = firstFormError(field.state.meta.errors);
@@ -177,7 +299,7 @@ function TodoItemForm({
                             aria-describedby={
                               error ? "todo-title-error" : undefined
                             }
-                            autoFocus
+                            autoFocus={desktop && !item}
                           />
                           {error ? (
                             <FieldError id="todo-title-error">
@@ -219,7 +341,7 @@ function TodoItemForm({
                             type="single"
                             id="todo-priority"
                             variant="outline"
-                            className="ui-density-adaptive w-fit max-w-full"
+                            className="w-fit max-w-full"
                             value={field.state.value}
                             onValueChange={(value) => {
                               if (
@@ -280,13 +402,17 @@ function TodoItemForm({
                       )}
                     </form.Field>
                   </FieldGroup>
+                </div>
 
+                <div hidden={!desktop && mobileTab !== "notes"}>
                   <form.Field name="document">
                     {(field) => (
                       <Field>
-                        <FieldLabel htmlFor="todo-notes">
-                          <Trans>备注</Trans>
-                        </FieldLabel>
+                        {desktop ? (
+                          <FieldLabel htmlFor="todo-notes">
+                            <Trans>备注</Trans>
+                          </FieldLabel>
+                        ) : null}
                         <Suspense
                           fallback={
                             <div
@@ -313,55 +439,33 @@ function TodoItemForm({
                       </Field>
                     )}
                   </form.Field>
-                </FieldGroup>
-              </fieldset>
-            </form>
-          </DialogLayoutBody>
-          <DialogLayoutFooter>
+                </div>
+              </FieldGroup>
+            </AnimatedHeight>
+          </fieldset>
+        </form>
+      </DialogLayoutBody>
+      <DialogLayoutFooter>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={() => requestClose(false)}
+        >
+          <Trans>取消</Trans>
+        </Button>
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
             <Button
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => requestClose(false)}
+              type="submit"
+              form="todo-item-form"
+              disabled={isSubmitting || busy || !status.ready || status.blocked}
             >
-              <Trans>取消</Trans>
+              <Trans>保存</Trans>
             </Button>
-            <form.Subscribe selector={(state) => state.isSubmitting}>
-              {(isSubmitting) => (
-                <Button
-                  type="submit"
-                  form="todo-item-form"
-                  disabled={
-                    isSubmitting || busy || !status.ready || status.blocked
-                  }
-                >
-                  <Trans>保存</Trans>
-                </Button>
-              )}
-            </form.Subscribe>
-          </DialogLayoutFooter>
-        </DialogLayoutContent>
-      </Dialog>
-      <AlertDialog open={discard} onOpenChange={setDiscard}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              <Trans>放弃未保存的修改？</Trans>
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              <Trans>未保存的文字和图片将被丢弃，已保存的备注不受影响。</Trans>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>
-              <Trans>继续编辑</Trans>
-            </AlertDialogCancel>
-            <Button variant="destructive" onClick={() => onOpenChange(false)}>
-              <Trans>放弃修改</Trans>
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+          )}
+        </form.Subscribe>
+      </DialogLayoutFooter>
     </>
   );
 }

@@ -149,11 +149,7 @@ pub fn annotation_key(title: &str, author: &str) -> String {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    let mut out = String::with_capacity(bytes.len() * 2);
-    for byte in bytes {
-        out.push_str(&format!("{byte:02x}"));
-    }
-    out
+    crate::core::hex::encode_hex(bytes)
 }
 
 /// Expand a query into script variants for LIKE fallback (D6): each char may

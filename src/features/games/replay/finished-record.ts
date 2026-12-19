@@ -4,7 +4,7 @@ import type {
   BilliardsState,
 } from "../billiards/types";
 import type { ChessState } from "../chess/types";
-import { useGamesHistoryStore } from "../engine/history";
+import { useGamesHistoryStore } from "../engine/storage/history";
 import type { GoState } from "../go/types";
 import type { JunqiView } from "../junqi/view-types";
 import type { ReversiState } from "../reversi/types";

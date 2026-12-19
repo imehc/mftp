@@ -118,7 +118,16 @@ fn blob_fetch_pulls_only_the_requested_files() {
             last_total.store(total, Ordering::SeqCst);
         }
     };
-    let fetched = fetch_needed_blobs(&progress, spec, &catalog, &ids, &root, &cancelled);
+    let diagnostics = Diagnostics::default();
+    let fetched = fetch_needed_blobs(
+        &diagnostics,
+        &progress,
+        spec,
+        &catalog,
+        &ids,
+        &root,
+        &cancelled,
+    );
     assert!(fetched.is_ok(), "file channel should fetch two files");
 
     let nantang = root.join("五代诗词/nantang/poetrys.json");
@@ -138,4 +147,95 @@ fn count_files(dir: &Path) -> usize {
         .map(|entry| entry.unwrap().path())
         .map(|path| if path.is_dir() { count_files(&path) } else { 1 })
         .sum()
+}
+
+fn serve_once(status: &str, content_type: &str, body: &'static [u8]) -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let addr = listener.local_addr().unwrap();
+    let status = status.to_string();
+    let content_type = content_type.to_string();
+    std::thread::spawn(move || {
+        if let Ok((mut stream, _)) = listener.accept() {
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf);
+            let _ = write!(
+                stream,
+                "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            );
+            let _ = stream.write_all(body);
+        }
+    });
+    format!("http://127.0.0.1:{}/test", addr.port())
+}
+
+#[test]
+fn github_commit_and_tree_record_execution_logs() {
+    use crate::core::diagnostics::{DiagnosticDetail, DiagnosticStatus};
+    let diagnostics = Diagnostics::default();
+    let commit_url = serve_once("200 OK", "application/json", br#"{"sha":"abc123"}"#);
+    let sha =
+        fetch_source_sha_url(&diagnostics, &commit_url, "chinese-poetry/chinese-poetry").unwrap();
+    assert_eq!(sha, "abc123");
+
+    let tree_url = serve_once(
+        "200 OK",
+        "application/json",
+        br#"{"truncated":false,"tree":[{"path":"poet.json","type":"blob","size":12}]}"#,
+    );
+    let tree =
+        fetch_source_tree_url(&diagnostics, &tree_url, "chinese-poetry/chinese-poetry").unwrap();
+    assert_eq!(tree.len(), 1);
+
+    let ops = diagnostics.snapshot(0).operations.unwrap();
+    assert_eq!(ops.len(), 2);
+    assert_eq!(ops[0].source, "poetry");
+    assert_eq!(ops[0].action, "github_commit");
+    assert_eq!(ops[0].status, DiagnosticStatus::Passed);
+    assert!(ops[0]
+        .details
+        .iter()
+        .any(|d| matches!(d, DiagnosticDetail::HttpResponse { status: 200, .. })));
+    assert_eq!(ops[1].source, "poetry");
+    assert_eq!(ops[1].action, "github_tree");
+    assert_eq!(ops[1].status, DiagnosticStatus::Passed);
+}
+
+#[cfg(desktop)]
+#[test]
+fn tarball_download_records_execution_log_without_archive_payload() {
+    use crate::core::diagnostics::DiagnosticStatus;
+    let diagnostics = Diagnostics::default();
+    let url = serve_once(
+        "200 OK",
+        "application/gzip",
+        b"RAW_ARCHIVE_BINARY_MARKER_XYZ",
+    );
+    let root = std::env::temp_dir().join(format!("mftp-tarball-diag-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&root).unwrap();
+    let dest = root.join("repo.tar.gz");
+    let cancelled = AtomicBool::new(false);
+    let progress = |_: PoetrySyncProgress| {};
+    super::super::net::download_tarball_url(
+        &diagnostics,
+        &url,
+        "chinese-poetry/chinese-poetry",
+        &progress,
+        &dest,
+        &cancelled,
+    )
+    .unwrap();
+    assert_eq!(fs::read(&dest).unwrap(), b"RAW_ARCHIVE_BINARY_MARKER_XYZ");
+
+    let ops = diagnostics.snapshot(0).operations.unwrap();
+    assert_eq!(ops.len(), 1);
+    assert_eq!(ops[0].source, "poetry");
+    assert_eq!(ops[0].action, "github_archive");
+    assert_eq!(ops[0].status, DiagnosticStatus::Passed);
+    let json = serde_json::to_string(&ops[0]).unwrap();
+    assert!(!json.contains("RAW_ARCHIVE_BINARY_MARKER_XYZ"));
+    assert!(json.contains("archive payload not captured"));
+
+    let _ = fs::remove_dir_all(&root);
 }

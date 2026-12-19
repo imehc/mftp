@@ -4,6 +4,7 @@ import {
   type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -15,114 +16,111 @@ import {
 } from "@dnd-kit/sortable";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { gsap } from "gsap";
-import {
-  KeyRound,
-  LoaderCircle,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plus,
-  Server,
-  X,
-} from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { ArrowUpDown, Check, KeyRound, Plus, Server, X } from "lucide-react";
+import { useState } from "react";
 
-import { Alert, AlertAction, AlertDescription } from "~/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty";
-import { Input } from "~/components/ui/input";
-import { Spinner } from "~/components/ui/spinner";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "~/components/ui/tooltip";
-import HostForm from "~/features/ssh-sftp/components/hosts/HostForm";
-import PassphrasePrompt from "~/features/ssh-sftp/components/hosts/PassphrasePrompt";
-import KeyManager from "~/features/ssh-sftp/components/keys/KeyManager";
+  InlineErrorBanner,
+  SearchInput,
+  StateView,
+} from "~/components/workbench";
 import { describeError } from "~/lib/errors";
-import { prefersReducedMotion } from "~/lib/motion";
 import { useHostsStore } from "~/store/hosts";
-import type { Host } from "~/types";
+import type { Host, Session } from "~/types";
 
 import HostRow from "./hosts/HostRow";
 import SortableHostRow from "./hosts/SortableHostRow";
-import { useHostActions } from "./hosts/use-host-actions";
 
 interface SidebarProps {
-  collapsed: boolean;
+  /** 移动端抽屉模式下显示顶部关闭与快捷创建栏；桌面端已由页头承载。 */
   overlay?: boolean;
-  singleSession?: boolean;
-  onToggleCollapsed: () => void;
+  activeId: string | null;
+  sessionByHost: Map<string, Session>;
+  disconnecting: Set<string>;
+  onCloseOverlay?: () => void;
+  onConnect: (host: Host, view?: Session["view"]) => void;
+  onDisconnect: (host: Host) => void;
+  onCopyAddress: (host: Host) => void;
+  onCreateHost: () => void;
+  onEditHost: (host: Host) => void;
+  onDeleteHost: (host: Host) => void;
+  onOpenKeys: () => void;
+  onReorder: (orderedIds: string[]) => Promise<void>;
 }
 
+/**
+ * SSH 主机主列表侧栏：
+ * 与密码本（VaultTool）及 SplitWorkbench 保持统一的 `bg-canvas/55` 表面、
+ * 顶部搜索与状态胶囊筛选、紧凑高亮行和空态直操作。
+ */
 export default function Sidebar({
-  collapsed,
   overlay = false,
-  singleSession = false,
-  onToggleCollapsed,
+  activeId,
+  sessionByHost,
+  disconnecting,
+  onCloseOverlay,
+  onConnect,
+  onDisconnect,
+  onCopyAddress,
+  onCreateHost,
+  onEditHost,
+  onDeleteHost,
+  onOpenKeys,
+  onReorder,
 }: SidebarProps) {
   const { t } = useLingui();
-  const {
-    activeId,
-    sessionByHost,
-    pendingHost,
-    setPendingHost,
-    deleteTarget,
-    setDeleteTarget,
-    disconnecting,
-    connect,
-    disconnect,
-    confirmDelete,
-    reorder,
-    submitPassphrase,
-  } = useHostActions(singleSession);
-  const sidebarRef = useRef<HTMLElement>(null);
   const hosts = useHostsStore((s) => s.hosts);
   const loadError = useHostsStore((s) => s.loadError);
   const loading = useHostsStore((s) => s.loading);
   const retryLoad = useHostsStore((s) => s.ensureLoaded);
   const [query, setQuery] = useState("");
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<Host | null>(null);
-  const [keysOpen, setKeysOpen] = useState(false);
+  const [scope, setScope] = useState<"all" | "connected">("all");
+  const [mobileSortMode, setMobileSortMode] = useState(false);
+
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
         distance: 6,
       },
     }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 180,
+        tolerance: 6,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
+
+  const connectedCount = hosts.filter(
+    (h) => sessionByHost.get(h.id)?.status === "connected",
+  ).length;
+  const effectiveScope = connectedCount === 0 ? "all" : scope;
+
   const filtered = (() => {
     const q = query.trim().toLowerCase();
-    if (!q) return hosts;
-    return hosts.filter(
-      (h) =>
+    return hosts.filter((h) => {
+      if (
+        effectiveScope === "connected" &&
+        sessionByHost.get(h.id)?.status !== "connected"
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
         h.label.toLowerCase().includes(q) ||
         h.host.toLowerCase().includes(q) ||
-        h.username.toLowerCase().includes(q),
-    );
+        h.username.toLowerCase().includes(q)
+      );
+    });
   })();
-  const canSortHosts = !collapsed && !query.trim() && filtered.length > 1;
+
+  const hasFilters = query.trim().length > 0 || effectiveScope !== "all";
+  const hasSortableList = !hasFilters && filtered.length > 1;
+  const canSortHosts = hasSortableList && (!overlay || mobileSortMode);
   const sortableHostIds = hosts.map((host) => host.id);
 
   async function onHostDragEnd(event: DragEndEvent) {
@@ -132,240 +130,169 @@ export default function Sidebar({
     const newIndex = sortableHostIds.indexOf(String(over.id));
     if (oldIndex < 0 || newIndex < 0) return;
     const orderedIds = arrayMove(sortableHostIds, oldIndex, newIndex);
-    await reorder(orderedIds);
+    await onReorder(orderedIds);
   }
-
-  function hostAddress(host: Host) {
-    const target = `${host.host}:${host.port}`;
-    return host.username ? `${host.username}@${target}` : target;
-  }
-
-  useLayoutEffect(() => {
-    const sidebar = sidebarRef.current;
-    if (!sidebar) return;
-    const reduceMotion = prefersReducedMotion();
-    if (reduceMotion) {
-      gsap.set(sidebar, {
-        clearProps: "opacity,transform",
-      });
-      return;
-    }
-    const context = gsap.context(() => {
-      gsap.fromTo(
-        sidebar,
-        {
-          opacity: 0.86,
-          x: collapsed ? -4 : 4,
-        },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.28,
-          ease: "power2.out",
-          clearProps: "opacity,transform",
-        },
-      );
-    }, sidebar);
-    return () => context.revert();
-  }, [collapsed]);
 
   function renderHostRow(host: Host) {
     const session = sessionByHost.get(host.id);
-    const isConnected = session?.status === "connected";
     const isConnecting = session?.status === "connecting";
     const isDisconnecting = disconnecting.has(host.id);
     const isActive = !!session && session.id === activeId;
-    if (collapsed) {
-      return (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              type="button"
-              aria-label={host.label}
-              className={cn(
-                "hover:bg-sidebar-accent relative flex h-9 w-full items-center justify-center rounded-lg",
-                isActive && "bg-sidebar-accent",
-              )}
-              onClick={() => void connect(host)}
-            >
-              {isConnecting || isDisconnecting ? (
-                <LoaderCircle className="text-muted-foreground size-4 animate-spin" />
-              ) : (
-                <Server className="size-4" />
-              )}
-              {isConnected && !isDisconnecting ? (
-                <span className="bg-success absolute top-2 right-2 size-1.5 rounded-full" />
-              ) : null}
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="right">
-            <div className="flex flex-col gap-0.5">
-              <span>{host.label}</span>
-              <span className="text-muted-foreground text-xs">
-                {hostAddress(host)}
-              </span>
-            </div>
-          </TooltipContent>
-        </Tooltip>
-      );
-    }
     return (
       <HostRow
         host={host}
         active={isActive}
-        connected={isConnected}
+        session={session}
         busy={isConnecting || isDisconnecting}
-        onConnect={() => void connect(host)}
-        onDisconnect={() => void disconnect(host)}
-        onEdit={() => {
-          setEditing(host);
-          setFormOpen(true);
-        }}
-        onDelete={() => setDeleteTarget(host)}
+        disableContextMenu={overlay}
+        onConnect={() => onConnect(host, "terminal")}
+        onOpenSftp={() => onConnect(host, "sftp")}
+        onDisconnect={() => onDisconnect(host)}
+        onCopyAddress={() => onCopyAddress(host)}
+        onEdit={() => onEditHost(host)}
+        onDelete={() => onDeleteHost(host)}
       />
     );
   }
 
-  const value = deleteTarget?.label;
   return (
-    <aside
-      ref={sidebarRef}
-      className={cn(
-        "ui-density-adaptive bg-background flex h-full min-h-0 min-w-0 flex-col overflow-hidden",
-        collapsed ? "items-stretch" : "",
-      )}
-    >
-      <div
-        className={cn(
-          "flex items-center px-3 py-2.5",
-          collapsed ? "flex-col gap-1.5 px-2" : "justify-between",
-        )}
-      >
-        <span
-          className={cn(
-            "flex items-center gap-1.5 text-sm font-semibold",
-            collapsed && "sr-only",
-          )}
-        >
-          <Server className="size-4" /> <Trans>主机</Trans>
-        </span>
-        <div className={cn("flex gap-0.5", collapsed && "flex-col")}>
-          <Tooltip>
-            <TooltipTrigger asChild>
+    <aside className="bg-canvas/55 flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
+      {overlay ? (
+        <div className="border-border/70 flex min-h-13 shrink-0 items-center justify-between gap-2 border-b px-3 py-1.5">
+          <span className="flex items-center gap-2 text-sm font-semibold">
+            <Server aria-hidden className="text-muted-foreground size-4" />
+            <Trans>主机列表</Trans>
+          </span>
+          <div className="flex items-center gap-1">
+            {hasSortableList ? (
               <Button
-                variant="ghost"
+                variant={mobileSortMode ? "soft" : "ghost"}
                 size="icon-sm"
-                aria-label={
-                  overlay ? t`关闭` : collapsed ? t`展开侧边栏` : t`折叠侧边栏`
-                }
-                onClick={onToggleCollapsed}
+                aria-label={mobileSortMode ? t`完成排序` : t`调整顺序`}
+                title={mobileSortMode ? t`完成排序` : t`调整顺序`}
+                aria-pressed={mobileSortMode}
+                onClick={() => setMobileSortMode((current) => !current)}
               >
-                {overlay ? (
-                  <X />
-                ) : collapsed ? (
-                  <PanelLeftOpen />
-                ) : (
-                  <PanelLeftClose />
-                )}
+                {mobileSortMode ? <Check /> : <ArrowUpDown />}
               </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              {overlay ? t`关闭` : collapsed ? t`展开侧边栏` : t`折叠侧边栏`}
-            </TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t`密钥管理`}
-                onClick={() => setKeysOpen(true)}
-              >
-                <KeyRound />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <Trans>密钥管理</Trans>
-            </TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t`新建主机`}
-                onClick={() => {
-                  setEditing(null);
-                  setFormOpen(true);
-                }}
-              >
-                <Plus />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <Trans>新建主机</Trans>
-            </TooltipContent>
-          </Tooltip>
+            ) : null}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t`密钥管理`}
+              onClick={onOpenKeys}
+            >
+              <KeyRound />
+            </Button>
+            <Button
+              variant="soft"
+              size="icon-sm"
+              aria-label={t`新建主机`}
+              onClick={onCreateHost}
+            >
+              <Plus />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t`关闭`}
+              onClick={onCloseOverlay}
+            >
+              <X />
+            </Button>
+          </div>
         </div>
-      </div>
+      ) : null}
 
-      <div className={cn("px-2 pb-2", collapsed && "hidden")}>
-        <Input
+      {/* 搜索 + 活跃状态筛选：与 VaultTool 侧栏保持同一紧凑轻描边样式。 */}
+      <div className="border-border/70 flex shrink-0 flex-col gap-2 border-b p-2.5">
+        <SearchInput
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onValueChange={setQuery}
           placeholder={t`搜索…`}
           aria-label={t`搜索主机`}
         />
+        {connectedCount > 0 ? (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setScope("all")}
+              className={cn(
+                "min-h-9 shrink-0 cursor-pointer rounded-md px-3 py-1 text-xs tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
+                effectiveScope === "all"
+                  ? "bg-accent-soft text-primary font-medium"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+            >
+              <Trans>全部</Trans>{" "}
+              <span className="opacity-70">{hosts.length}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setScope("connected")}
+              className={cn(
+                "inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
+                effectiveScope === "connected"
+                  ? "bg-accent-soft text-primary font-medium"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+            >
+              <span className="bg-success size-1.5 rounded-full" />
+              <Trans>已连接</Trans>{" "}
+              <span className="opacity-70">{connectedCount}</span>
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      <div
-        className={cn(
-          "app-scroll-safe-end min-h-0 flex-1 overflow-y-auto",
-          collapsed ? "px-1.5" : "px-2",
-        )}
-      >
+      <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-2 py-2">
         {loadError ? (
-          <Alert variant="destructive" className="m-2">
-            <AlertDescription>{describeError(loadError, t)}</AlertDescription>
-            <AlertAction>
+          <InlineErrorBanner
+            action={
               <Button
                 variant="outline"
-                size="sm"
-                density="adaptive"
+                size="xs"
                 onClick={() => void retryLoad().catch(() => undefined)}
               >
                 <Trans>重试</Trans>
               </Button>
-            </AlertAction>
-          </Alert>
-        ) : loading ? (
-          <div
-            role="status"
-            className="text-muted-foreground flex items-center justify-center gap-2 p-4 text-sm"
+            }
           >
-            <Spinner aria-label={t`正在加载`} />
-            <Trans>正在加载</Trans>
-          </div>
+            {describeError(loadError, t)}
+          </InlineErrorBanner>
+        ) : loading && hosts.length === 0 ? (
+          <StateView kind="loading" title={<Trans>加载中…</Trans>} />
         ) : filtered.length === 0 ? (
-          collapsed ? (
-            <div className="text-muted-foreground flex justify-center py-4">
-              <Server className="size-4" />
-            </div>
-          ) : (
-            <Empty className="py-10">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Server />
-                </EmptyMedia>
-                <EmptyTitle>
-                  {hosts.length === 0 ? t`暂无主机` : t`无匹配结果`}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {hosts.length === 0 ? t`点右上角 + 新建` : t`换个关键词试试`}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          )
+          <StateView
+            kind="empty"
+            className="py-8"
+            icon={<Server className="size-4" />}
+            title={hosts.length === 0 ? t`暂无主机` : t`无匹配结果`}
+            description={
+              hosts.length === 0
+                ? t`添加 SSH 主机以开始连接`
+                : t`换个关键词试试`
+            }
+            action={
+              hosts.length === 0 ? (
+                <Button variant="soft" size="sm" onClick={onCreateHost}>
+                  <Plus data-icon="inline-start" />
+                  <Trans>新建主机</Trans>
+                </Button>
+              ) : (
+                <Button
+                  variant="soft"
+                  size="xs"
+                  onClick={() => {
+                    setQuery("");
+                    setScope("all");
+                  }}
+                >
+                  <Trans>清除筛选</Trans>
+                </Button>
+              )
+            }
+          />
         ) : canSortHosts ? (
           <DndContext
             sensors={sensors}
@@ -386,7 +313,7 @@ export default function Sidebar({
             </SortableContext>
           </DndContext>
         ) : (
-          <ul className={cn("flex flex-col", collapsed ? "gap-1" : "gap-0.5")}>
+          <ul className="flex flex-col gap-0.5">
             {filtered.map((host) => (
               <li key={host.id} className="group">
                 {renderHostRow(host)}
@@ -395,38 +322,6 @@ export default function Sidebar({
           </ul>
         )}
       </div>
-
-      <HostForm open={formOpen} onOpenChange={setFormOpen} host={editing} />
-      <KeyManager open={keysOpen} onOpenChange={setKeysOpen} />
-      <PassphrasePrompt
-        host={pendingHost}
-        onClose={() => setPendingHost(null)}
-        onSubmit={submitPassphrase}
-      />
-
-      <AlertDialog
-        open={!!deleteTarget}
-        onOpenChange={(o) => !o && setDeleteTarget(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              <Trans>删除主机</Trans>
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              <Trans>确定删除主机 “{value}”？此操作不可撤销。</Trans>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>
-              <Trans>取消</Trans>
-            </AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete}>
-              <Trans>删除</Trans>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </aside>
   );
 }

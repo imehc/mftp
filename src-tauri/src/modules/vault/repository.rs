@@ -1,7 +1,8 @@
 use super::model::{VaultEntry, VaultEntryInput};
 use crate::error::{AppError, AppResult, CustomErrorCode};
+use crate::storage::secrets::{migrate_plaintext_column, vault_password_aad, SecretCipher};
 use crate::storage::{now_ms, Storage};
-use rusqlite::{params, OptionalExtension, Row};
+use rusqlite::{params, Connection, OptionalExtension, Row};
 
 const SELECT_COLUMNS: &str =
     "id, title, url, username, password, category, notes, created_at, updated_at";
@@ -20,6 +21,21 @@ fn row_to_entry(row: &Row) -> rusqlite::Result<VaultEntry> {
     })
 }
 
+fn migrate_plaintext_passwords(
+    conn: &mut Connection,
+    secrets: &SecretCipher,
+    pending: &[(String, String)],
+) {
+    migrate_plaintext_column(
+        conn,
+        secrets,
+        "vault password",
+        "UPDATE vault_entries SET password = ?2 WHERE id = ?1 AND password = ?3",
+        vault_password_aad,
+        pending,
+    );
+}
+
 #[derive(Clone)]
 pub(crate) struct VaultRepository {
     storage: Storage,
@@ -31,14 +47,34 @@ impl VaultRepository {
     }
 
     pub(crate) fn list(&self) -> AppResult<Vec<VaultEntry>> {
-        let conn = self.storage.conn()?;
-        let mut stmt = conn.prepare(&format!(
-            "SELECT {SELECT_COLUMNS} FROM vault_entries ORDER BY sort_order ASC, updated_at DESC"
-        ))?;
-        let rows = stmt
-            .query_map([], row_to_entry)?
-            .collect::<Result<Vec<_>, _>>()?;
-        Ok(rows)
+        let mut conn = self.storage.conn()?;
+        let raw_rows = {
+            let mut stmt = conn.prepare(&format!(
+                "SELECT {SELECT_COLUMNS} FROM vault_entries ORDER BY sort_order ASC, updated_at DESC"
+            ))?;
+            let rows = stmt
+                .query_map([], row_to_entry)?
+                .collect::<Result<Vec<_>, _>>()?;
+            rows
+        };
+        let secrets = self.storage.secrets();
+        let mut entries = Vec::with_capacity(raw_rows.len());
+        let mut pending_migration = Vec::new();
+        for mut entry in raw_rows {
+            let (password, needs_migration) =
+                secrets.decrypt_opt(&vault_password_aad(&entry.id), entry.password)?;
+            if needs_migration {
+                if let Some(plain) = &password {
+                    pending_migration.push((entry.id.clone(), plain.clone()));
+                }
+            }
+            entry.password = password;
+            entries.push(entry);
+        }
+        if !pending_migration.is_empty() {
+            migrate_plaintext_passwords(&mut conn, secrets, &pending_migration);
+        }
+        Ok(entries)
     }
 
     pub(crate) fn create(&self, input: VaultEntryInput) -> AppResult<VaultEntry> {
@@ -54,6 +90,10 @@ impl VaultRepository {
             created_at: now,
             updated_at: now,
         };
+        let stored_password = self
+            .storage
+            .secrets()
+            .encrypt_opt(&vault_password_aad(&entry.id), entry.password.as_deref())?;
         let conn = self.storage.conn()?;
         // New entries go to the top, matching the list UI which prepends them.
         let sort_order: i64 = conn.query_row(
@@ -73,7 +113,7 @@ impl VaultRepository {
                 entry.title,
                 entry.url,
                 entry.username,
-                entry.password,
+                stored_password,
                 entry.category,
                 entry.notes,
                 sort_order,
@@ -85,6 +125,10 @@ impl VaultRepository {
     }
 
     pub(crate) fn update(&self, id: &str, input: VaultEntryInput) -> AppResult<VaultEntry> {
+        let stored_password = self
+            .storage
+            .secrets()
+            .encrypt_opt(&vault_password_aad(id), input.password.as_deref())?;
         let conn = self.storage.conn()?;
         let updated = conn.execute(
             r#"
@@ -103,7 +147,7 @@ impl VaultRepository {
                 input.title,
                 input.url,
                 input.username,
-                input.password,
+                stored_password,
                 input.category,
                 input.notes,
                 now_ms(),
@@ -112,13 +156,20 @@ impl VaultRepository {
         if updated == 0 {
             return Err(AppError::custom(CustomErrorCode::VaultEntryNotFound));
         }
-        conn.query_row(
-            &format!("SELECT {SELECT_COLUMNS} FROM vault_entries WHERE id = ?1"),
-            params![id],
-            row_to_entry,
-        )
-        .optional()?
-        .ok_or_else(|| AppError::custom(CustomErrorCode::VaultEntryNotFound))
+        let mut entry = conn
+            .query_row(
+                &format!("SELECT {SELECT_COLUMNS} FROM vault_entries WHERE id = ?1"),
+                params![id],
+                row_to_entry,
+            )
+            .optional()?
+            .ok_or_else(|| AppError::custom(CustomErrorCode::VaultEntryNotFound))?;
+        let (password, _) = self
+            .storage
+            .secrets()
+            .decrypt_opt(&vault_password_aad(&entry.id), entry.password)?;
+        entry.password = password;
+        Ok(entry)
     }
 
     pub(crate) fn reorder(&self, ordered_ids: Vec<String>) -> AppResult<Vec<VaultEntry>> {

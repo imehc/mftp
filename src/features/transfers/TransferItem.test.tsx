@@ -48,4 +48,19 @@ describe("传输任务的暂停能力", () => {
     expect(rendered).toContain('aria-label="暂停"');
     expect(rendered).toContain('aria-label="取消"');
   });
+
+  it("扫描准备阶段展示累计文件数而不展示字节进度", () => {
+    const rendered = markup(
+      transfer({
+        phase: "扫描文件中",
+        transferred: 0,
+        total: null,
+        scannedFiles: 42,
+      }),
+    );
+    expect(rendered).toContain("扫描文件中");
+    expect(rendered).toContain("已扫描 42 个文件");
+    expect(rendered).not.toContain("B/s");
+    expect(rendered).not.toContain("KB");
+  });
 });

@@ -37,3 +37,38 @@ describe("传输任务的结束时刻", () => {
     );
   });
 });
+
+describe("传输准备阶段的扫描文件计数", () => {
+  it("扫描阶段记录累计文件数且不计算字节速率，进入传输阶段后自动清除", () => {
+    useTransfersStore.getState().start("t4", "上传目录", { kind: "upload" });
+    useTransfersStore.getState().updateProgressBatch([
+      {
+        id: "t4",
+        phase: "扫描中",
+        transferred: 0,
+        total: null,
+        scannedFiles: 18,
+      },
+    ]);
+    expect(useTransfersStore.getState().transfers[0]).toMatchObject({
+      phase: "扫描中",
+      scannedFiles: 18,
+      speed: null,
+    });
+
+    useTransfersStore.getState().updateProgressBatch([
+      {
+        id: "t4",
+        phase: "上传文件夹中",
+        transferred: 2048,
+        total: 4096,
+      },
+    ]);
+    expect(useTransfersStore.getState().transfers[0]).toMatchObject({
+      phase: "上传文件夹中",
+      scannedFiles: null,
+      transferred: 2048,
+      total: 4096,
+    });
+  });
+});

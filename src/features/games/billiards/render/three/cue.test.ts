@@ -1,7 +1,7 @@
 import { Box3, type Group, Line3, type Mesh, Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EQUIPMENT } from "../../equipment";
+import { EQUIPMENT } from "../../physics/equipment";
 import { createCue } from "./cue";
 import { CUE_APPEARANCE } from "./cue-appearance";
 import { createResources } from "./resources";

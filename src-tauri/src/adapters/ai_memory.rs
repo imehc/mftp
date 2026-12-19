@@ -14,10 +14,10 @@ struct State {
 }
 
 #[derive(Clone, Default)]
-pub(super) struct MemoryCredentialBuilder(Arc<Mutex<State>>);
+pub(in crate::adapters) struct MemoryCredentialBuilder(Arc<Mutex<State>>);
 
 impl MemoryCredentialBuilder {
-    pub(super) fn fail_service(&self, service: Option<&str>) {
+    pub(in crate::adapters) fn fail_service(&self, service: Option<&str>) {
         self.0.lock().fail_service = service.map(str::to_string);
     }
 

@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CHINESE_EIGHT } from "../../equipment";
+import { CHINESE_EIGHT } from "../../physics/equipment";
 import { createTableCamera } from "./camera";
 import { createTableInput } from "./input";
 

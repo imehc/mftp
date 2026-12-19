@@ -1,4 +1,4 @@
-use super::{Listener, NativeEvent};
+use super::{Listener, NativeEvent, QueueCapabilities};
 use crate::{
     core::{activity::ActivitySink, diagnostics::Diagnostics, operations::Operations},
     error::{AppError, AppResult},
@@ -32,6 +32,7 @@ impl Player {
         _: Arc<Operations>,
         _: Arc<Diagnostics>,
         _: Arc<dyn ActivitySink>,
+        _: std::path::PathBuf,
     ) -> AppResult<Self> {
         let events = Channel::new(move |body| {
             if let InvokeResponseBody::Json(json) = body {
@@ -81,6 +82,14 @@ impl Player {
         )
         .map_err(|_| bridge())?;
         Ok(())
+    }
+
+    pub(crate) fn set_capabilities(&mut self, caps: QueueCapabilities) {
+        let _ = tauri_plugin_native_music::call::<_, serde::de::IgnoredAny>(
+            &self.app,
+            "capabilities",
+            caps,
+        );
     }
 
     pub(crate) fn shutdown(&mut self) {

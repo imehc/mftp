@@ -49,9 +49,10 @@ const modules: PresentedModule[] = [
 ];
 
 describe("MCP 工具目录表", () => {
-  it("模块作为首列合并单元格，名称和调用名称排在后续列", () => {
+  it("采用扁平单行表头与模块分组标题行，不使用竖向网格线", () => {
     const rendered = markup(modules);
-    expect(rendered).toMatch(/scope="rowgroup" rowSpan="2"/);
+    expect(rendered).toContain('colSpan="3"');
+    expect(rendered).toContain('scope="colgroup"');
     expect(rendered.indexOf("第一模块")).toBeLessThan(
       rendered.indexOf("读取内容"),
     );
@@ -59,26 +60,11 @@ describe("MCP 工具目录表", () => {
       rendered.indexOf("first_read"),
     );
     expect(rendered).toContain("第二模块");
-    expect(rendered).not.toMatch(/colspan="4"[^>]*>第一模块/);
+    expect(rendered).not.toMatch(/\bborder-[lr]\b/);
   });
 
-  it("调用名复用共享复制按钮且多层表头有关联", () => {
+  it("调用名复用共享复制按钮", () => {
     const rendered = markup(modules);
     expect(rendered).toContain('aria-label="复制调用名 first_read"');
-    expect(rendered).toContain('headers="');
-    expect(rendered).toContain('scope="colgroup"');
-  });
-
-  it("合并模块表头与工具各列都有完整分隔线", () => {
-    const rendered = markup(modules);
-    const heads = [...rendered.matchAll(/<th\b([^>]*)>/g)];
-    expect(
-      heads.find(
-        (head) =>
-          head[1].includes('scope="col"') && head[1].includes('rowSpan="2"'),
-      )?.[1],
-    ).toContain("border-b");
-    const cells = [...rendered.matchAll(/<td\b([^>]*)>/g)];
-    expect(cells.every((cell) => /border-[lr]/.test(cell[1]))).toBe(true);
   });
 });

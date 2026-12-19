@@ -1,7 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { CSSProperties } from "react";
 
-import { GameHelpDialog } from "../engine/GameHelpDialog";
+import { isMobilePlatform } from "~/lib/platform";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
+
+import { PuzzleTimingUndoHelp } from "../engine/ui/game-help-shared";
+import { GameHelpDialog } from "../engine/ui/GameHelpDialog";
 import type { PuzzleSize } from "./types";
 
 export function SlidingPuzzleHelp({
@@ -14,6 +18,7 @@ export function SlidingPuzzleHelp({
   size: PuzzleSize;
 }) {
   const { t } = useLingui();
+  const desktopControls = useDesktopLayout() && !isMobilePlatform();
   return (
     <GameHelpDialog
       name={t`数字华容道`}
@@ -40,38 +45,22 @@ export function SlidingPuzzleHelp({
             </div>
           ),
           paragraphs: [
-            <Trans>
-              点击空位上下左右的数字块，将它滑入空位。每次只能移动相邻的一块，不能跨格或斜向移动。
-            </Trans>,
-          ],
-        },
-        {
-          title: <Trans>键盘操作</Trans>,
-          paragraphs: [
-            <Trans>
-              用 Tab 进入棋盘，方向键移动焦点，Enter
-              或空格移动当前数字块。方向键只改变焦点，不直接移动数字。
-            </Trans>,
+            desktopControls ? (
+              <Trans>
+                点击空位相邻数字块将其滑入空位；也可用方向键移动焦点、回车或空格滑动。
+              </Trans>
+            ) : (
+              <Trans>点击或滑动空位相邻数字块将其滑入空位。</Trans>
+            ),
           ],
         },
         {
           title: <Trans>计时与撤销</Trans>,
           paragraphs: [
             <Trans>
-              第一次有效移动开始计时，每滑动一块记一步。离开页面、进入后台或打开菜单与帮助时暂停，记录的是有效练习用时。
+              「重新开始本局」恢复最初排列并清零计时步数；「打乱」生成新棋盘。
             </Trans>,
-            <Trans>
-              撤销后进行新移动会清除重做分支。最多可以撤销最近 500
-              步，更早的步数仍计入总数；使用过撤销的成绩会单独标记。
-            </Trans>,
-          ],
-        },
-        {
-          title: <Trans>重新开始与恢复</Trans>,
-          paragraphs: [
-            <Trans>
-              「重新开始本局」恢复本局最初的打乱排列，并清零用时与步数；「打乱」生成新的有解棋盘。离开后会保留进度，下次可以继续。
-            </Trans>,
+            <PuzzleTimingUndoHelp />,
           ],
         },
       ]}

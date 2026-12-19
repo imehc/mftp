@@ -1,3 +1,4 @@
+use super::super::known_hosts;
 use super::diagnostics::{call, unit};
 use super::transport::{ManagedSession, Watchdog};
 use super::types::{AuthMaterial, AuthMethod};
@@ -59,6 +60,7 @@ fn connect_session(
     sess.set_tcp_stream(tcp);
     call("ssh.handshake", json!({}), || sess.handshake(), unit)?;
     transport.check()?;
+    verify_host_key(&sess, mat)?;
     match &mat.method {
         AuthMethod::Password(Some(pw)) => {
             call(
@@ -93,6 +95,28 @@ fn connect_session(
     }
     sess.set_keepalive(true, SFTP_KEEPALIVE_INTERVAL_SECS);
     Ok(sess)
+}
+
+fn verify_host_key(sess: &Session, mat: &AuthMaterial) -> AppResult<()> {
+    let (key_bytes, key_kind) = sess
+        .host_key()
+        .ok_or_else(|| AppError::custom(CustomErrorCode::SshHostKeyUnavailable))?;
+    let key_type = known_hosts::key_type_name(key_kind);
+    let fingerprint = known_hosts::compute_fingerprint(key_bytes);
+    call(
+        "ssh.verifyHostKey",
+        json!({
+            "host": mat.host,
+            "port": mat.port,
+            "keyType": key_type,
+            "fingerprint": fingerprint,
+        }),
+        || {
+            mat.host_key_verifier
+                .verify(&mat.host, mat.port, key_type, key_bytes)
+        },
+        unit,
+    )
 }
 
 fn authenticate_with_local_defaults(
@@ -223,12 +247,15 @@ fn parse_ssh_config_line(line: &str) -> Option<(String, String)> {
         return None;
     }
 
-    let first_ws = line.find(char::is_whitespace);
+    let first_ws = line
+        .char_indices()
+        .find(|(_, ch)| ch.is_whitespace())
+        .map(|(idx, ch)| (idx, idx + ch.len_utf8()));
     let first_eq = line.find('=');
     let (key, value) = match (first_eq, first_ws) {
-        (Some(eq), Some(ws)) if eq < ws => (&line[..eq], &line[eq + 1..]),
+        (Some(eq), Some((ws, _))) if eq < ws => (&line[..eq], &line[eq + 1..]),
         (Some(eq), None) => (&line[..eq], &line[eq + 1..]),
-        (_, Some(ws)) => (&line[..ws], &line[ws + 1..]),
+        (_, Some((ws, ws_end))) => (&line[..ws], &line[ws_end..]),
         _ => return None,
     };
 
@@ -302,7 +329,10 @@ fn expand_identity_path(value: &str, host: &str, user: &str) -> PathBuf {
         if expanded == "~" {
             return home;
         }
-        if let Some(rest) = expanded.strip_prefix("~/") {
+        if let Some(rest) = expanded
+            .strip_prefix("~/")
+            .or_else(|| expanded.strip_prefix("~\\"))
+        {
             return home.join(rest);
         }
     }

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { EQUIPMENT } from "../../equipment";
+import { EQUIPMENT } from "../../physics/equipment";
 import {
   getPocketGeometries,
   pocketLocal,
   pocketShelfHeight,
   pocketWorld,
-} from "../../pocket-geometry";
+} from "../../physics/pocket-geometry";
 import { pocketDropPosition, type PocketEvent } from "./pocket-drop";
 
 describe("后移袋孔的台呢入口与下沉衔接", () => {

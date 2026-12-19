@@ -1,52 +1,61 @@
 /**
  * 本地对局装配（人机 / 同屏）以及本地与联机共用的对局视图：状态栏、
- * 棋盘舞台与结果条。
+ * 持久化棋盘舞台与结果条。桌面端开局配置浮窗直接叠在同一棋盘实例上，零闪烁衔接。
  */
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { Flag, Undo2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { SkipForward, Undo2 } from "lucide-react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 import type { LightNoticeMessage } from "~/components/LightNotice";
 import { useSettingsStore } from "~/store/settings";
 
-import { BoardMatchLayout } from "../engine/BoardMatchLayout";
-import { GameAnimatedNumber } from "../engine/GameAnimatedNumber";
-import { GameResultBar } from "../engine/GameResultBar";
-import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
-import { GameToolbarAction } from "../engine/GameToolbar";
-import { useGamesHistoryStore } from "../engine/history";
-import { useMatchSnapshot } from "../engine/match";
-import type { SeatIndex } from "../engine/types";
+import { useOptionalMatchSnapshot } from "../engine/match";
+import type { OnlineViewProps } from "../engine/online/matchTypes";
+import { useGamesHistoryStore } from "../engine/storage/history";
+import { useGameSetup } from "../engine/storage/setup-preferences";
+import { BoardMatchLayout } from "../engine/ui/BoardMatchLayout";
+import { GameAnimatedNumber } from "../engine/ui/GameAnimatedNumber";
+import { GameResultBar } from "../engine/ui/GameResultBar";
+import { GameThinkingIndicator } from "../engine/ui/GameThinkingIndicator";
+import { GameToolbarAction } from "../engine/ui/GameToolbar";
 import { useLocalGameSession } from "../engine/use-game-session";
 import { playCaptureSound, playFinishSound, playStoneSound } from "./audio";
 import { GoStage } from "./GoStage";
 import { matchResultLabel, scoreLine, seatName } from "./labels";
-import { cellIndex, legalPlays } from "./rules";
+import { cellIndex, createInitialGoState, legalPlays } from "./rules";
 import { goSessions } from "./session";
 import {
+  type BoardSize,
+  DEFAULT_BOARD_SIZE,
   GO_GAME_ID,
   type GoHistoryPayload,
   type GoMode,
   type GoSession,
+  type GoState,
 } from "./types";
 
-/** 对局走局域网房间通道时额外的视图状态。 */
-export interface OnlineViewProps {
-  notice?: LightNoticeMessage | null;
-  peerName: string;
-  localSeat: SeatIndex;
-  undoWaiting: boolean;
-  rematchWaiting: boolean;
-  onRequestUndo(plies: number): void;
+export type { OnlineViewProps };
+
+const PREVIEW_STATES = new Map<BoardSize, GoState>();
+
+function previewStateFor(boardSize: BoardSize): GoState {
+  let cached = PREVIEW_STATES.get(boardSize);
+  if (!cached) {
+    cached = createInitialGoState(boardSize);
+    PREVIEW_STATES.set(boardSize, cached);
+  }
+  return cached;
 }
 
 export function GoMatch({
   mode,
+  setupOverlay = null,
   onRematch,
   onExit,
   onFinishedChange,
 }: {
-  mode: GoMode;
+  mode: Exclude<GoMode, { kind: "online" }> | null;
+  setupOverlay?: ReactNode;
   onRematch: () => void;
   onExit: () => void;
   onFinishedChange: (finished: boolean) => void;
@@ -57,11 +66,11 @@ export function GoMatch({
     else playStoneSound(volume);
     if (resolution.state.finished) playFinishSound(volume);
   });
-  if (!session) return <div className="flex-1" />;
   return (
     <GoMatchView
       mode={mode}
       session={session}
+      setupOverlay={setupOverlay}
       onRematch={onRematch}
       onExit={onExit}
       onFinishedChange={onFinishedChange}
@@ -72,45 +81,59 @@ export function GoMatch({
 export function GoMatchView({
   mode,
   session,
+  setupOverlay = null,
   onRematch,
   onExit,
   online,
   onFinishedChange,
 }: {
-  mode: GoMode;
-  session: GoSession;
+  mode: GoMode | null;
+  session: GoSession | null;
+  setupOverlay?: ReactNode;
   onRematch: () => void;
   onExit: () => void;
   online?: OnlineViewProps;
   onFinishedChange: (finished: boolean) => void;
 }) {
-  const { runner, local } = session;
   const { t } = useLingui();
-  const snapshot = useMatchSnapshot(runner);
-  const state = snapshot.state;
+  const [setupPref] = useGameSetup(GO_GAME_ID);
+  const previewBoardSize = setupPref.boardSize ?? DEFAULT_BOARD_SIZE;
+  const runner = session?.runner ?? null;
+  const local = session?.local ?? null;
+  const snapshot = useOptionalMatchSnapshot(runner);
+  const live = Boolean(mode && runner && snapshot);
+  const activeMode: GoMode = mode ?? {
+    kind: "hotseat",
+    boardSize: previewBoardSize,
+  };
+  const state = snapshot?.state ?? previewStateFor(previewBoardSize);
   const addRecord = useGamesHistoryStore((s) => s.addRecord);
-  const recordedRef = useRef(false);
+  const recordedIdRef = useRef<string | null>(null);
+
   const activeIsLocal =
-    snapshot.phase === "awaiting-move" &&
-    snapshot.activeSeat !== null &&
-    runner.controllers[snapshot.activeSeat]?.kind === "local";
+    live &&
+    snapshot!.phase === "awaiting-move" &&
+    snapshot!.activeSeat !== null &&
+    runner!.controllers[snapshot!.activeSeat]?.kind === "local";
   const computerThinking =
-    snapshot.phase === "awaiting-move" &&
-    snapshot.activeSeat !== null &&
-    runner.controllers[snapshot.activeSeat]?.kind === "computer";
+    live &&
+    snapshot!.phase === "awaiting-move" &&
+    snapshot!.activeSeat !== null &&
+    runner!.controllers[snapshot!.activeSeat]?.kind === "computer";
   const localSeat =
-    mode.kind === "online"
+    activeMode.kind === "online"
       ? (online?.localSeat ?? 0)
-      : mode.kind === "ai"
-        ? mode.localSeat
+      : activeMode.kind === "ai"
+        ? activeMode.localSeat
         : 0;
   const undoPlies =
-    (mode.kind === "ai" || mode.kind === "online") &&
-    snapshot.activeSeat === localSeat
+    (activeMode.kind === "ai" || activeMode.kind === "online") &&
+    snapshot?.activeSeat === localSeat
       ? 2
       : 1;
   const canUndo =
-    snapshot.phase === "awaiting-move" &&
+    live &&
+    snapshot!.phase === "awaiting-move" &&
     state.moveCount >= undoPlies &&
     !online?.undoWaiting;
   const legalPoints = (() => {
@@ -123,12 +146,15 @@ export function GoMatchView({
     }
     return points;
   })();
+
   useEffect(() => {
-    onFinishedChange(state.finished);
-  }, [onFinishedChange, state.finished]);
+    onFinishedChange(live && state.finished);
+  }, [onFinishedChange, live, state.finished]);
+
   useEffect(() => {
-    if (!state.finished || recordedRef.current) return;
-    recordedRef.current = true;
+    if (!live || !state.finished || !runner || !mode || !snapshot) return;
+    if (recordedIdRef.current === runner.id) return;
+    recordedIdRef.current = runner.id;
     addRecord({
       id: runner.id,
       gameId: GO_GAME_ID,
@@ -148,54 +174,62 @@ export function GoMatchView({
               : undefined,
       } satisfies GoHistoryPayload,
     });
-
-    // 上面的 recordedRef 保证只记录一条；这里的每个依赖项在本 keyed
-    // 对局实例的整个生命周期内都是稳定的。
   }, [
     addRecord,
-    runner.id,
+    live,
+    runner,
     mode,
     online,
-    snapshot.winnerSeat,
+    snapshot,
     state.finished,
     state.boardSize,
     state.finalScore,
     state.moveCount,
   ]);
-  const submitPass = () =>
-    local.submit({
-      kind: "pass",
-    });
-  const seatNameValue = seatName(mode, state.turnSeat, online);
+
+  const submitPass = () => {
+    if (live) local?.submit({ kind: "pass" });
+  };
+
+  const seatNameValue = seatName(activeMode, state.turnSeat, online);
   const localCaptures = state.captures[localSeat];
   const opponentCaptures = state.captures[localSeat === 0 ? 1 : 0];
+  const winnerSeat = snapshot?.winnerSeat ?? null;
+  const passNotice: LightNoticeMessage | null =
+    live && state.consecutivePasses === 1 && !state.finished
+      ? {
+          id: `go-pass-${state.moveCount}`,
+          message: t`上一手已停手：再停一手即终局，落子则重新计数`,
+        }
+      : null;
+
   return (
     <>
       <BoardMatchLayout
-        notice={online?.notice}
+        setupActive={!live}
+        setupOverlay={!live ? setupOverlay : null}
+        notice={online?.notice ?? passNotice}
         title={
           state.finished ? (
-            matchResultLabel(mode, snapshot.winnerSeat, online)
+            matchResultLabel(activeMode, winnerSeat, online)
           ) : (
             <Trans>轮到 {seatNameValue}</Trans>
           )
         }
-        mode={mode}
+        mode={activeMode}
         localSeat={localSeat}
-        activeSeat={snapshot.activeSeat}
+        activeSeat={snapshot?.activeSeat ?? null}
         finished={state.finished}
         metrics={
-          <>
-            <span>
-              <Plural
-                value={{
-                  moveNumber: state.moveCount + (state.finished ? 0 : 1),
-                }}
-                one="第 # 手"
-                other="第 # 手"
-              />
-            </span>
-          </>
+          <span>
+            <Plural
+              value={{
+                moveNumber: state.moveCount + (state.finished ? 0 : 1),
+              }}
+              one="第 # 手"
+              other="第 # 手"
+            />
+          </span>
         }
         playerStats={{
           local: (
@@ -227,7 +261,7 @@ export function GoMatchView({
               <Trans>等待对方同意悔棋…</Trans>
             ) : computerThinking ? (
               <GameThinkingIndicator />
-            ) : online && snapshot.activeSeat !== online.localSeat ? (
+            ) : online && snapshot?.activeSeat !== online.localSeat ? (
               <Trans>等待对方落子…</Trans>
             ) : null
           ) : null
@@ -246,11 +280,11 @@ export function GoMatchView({
               onClick={() =>
                 online
                   ? online.onRequestUndo(undoPlies)
-                  : runner.undo(undoPlies)
+                  : runner?.undo(undoPlies)
               }
             />
             <GameToolbarAction
-              icon={Flag}
+              icon={SkipForward}
               secondary
               label={t`停一手`}
               disabled={!activeIsLocal || state.finished}
@@ -260,6 +294,7 @@ export function GoMatchView({
         }
       >
         <GoStage
+          key={state.boardSize}
           boardSize={state.boardSize}
           board={state.board}
           lastMove={state.lastMove}
@@ -268,19 +303,28 @@ export function GoMatchView({
           interactive={activeIsLocal && !state.finished}
           legalPoints={legalPoints}
           onPlay={(move) => {
-            if (move.kind !== "play") return;
+            if (!live || move.kind !== "play") return;
             const index = cellIndex(state.boardSize, move.row, move.col);
-            if (legalPoints[index]) local.submit(move);
+            if (legalPoints[index]) local?.submit(move);
           }}
         />
       </BoardMatchLayout>
-      {state.finished ? (
+      {live && state.finished && runner ? (
         <GameResultBar
-          title={matchResultLabel(mode, snapshot.winnerSeat, online)}
-          celebrate={
-            snapshot.winnerSeat !== null &&
-            (mode.kind === "hotseat" || snapshot.winnerSeat === localSeat)
+          title={matchResultLabel(activeMode, winnerSeat, online)}
+          tone={
+            winnerSeat === null
+              ? "draw"
+              : activeMode.kind === "hotseat" || winnerSeat === localSeat
+                ? "win"
+                : "loss"
           }
+          celebrate={
+            winnerSeat !== null &&
+            (activeMode.kind === "hotseat" || winnerSeat === localSeat)
+          }
+          replayRecordId={runner.id}
+          replayFrom="/games/go"
           details={
             <span className="flex flex-wrap justify-center gap-x-2 md:justify-start">
               {state.finalScore ? <span>{scoreLine(state)}</span> : null}

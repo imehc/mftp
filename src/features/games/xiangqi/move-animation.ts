@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import type { Container } from "pixi.js";
 
-import type { createSceneMotion } from "../engine/scene-motion";
+import type { createSceneMotion } from "../engine/render/scene-motion";
 import type { XiangqiMove, XiangqiPiece } from "./types";
 
 interface PieceView {

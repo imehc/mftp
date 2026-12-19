@@ -12,8 +12,10 @@ import {
   Vector3,
 } from "three";
 
-import { ballDefinition } from "../../ball-definitions";
-import type { TableEquipment } from "../../equipment";
+import { prefersReducedMotion } from "~/lib/motion";
+
+import { ballDefinition } from "../../physics/ball-definitions";
+import type { TableEquipment } from "../../physics/equipment";
 import type { BilliardsState } from "../../types";
 import type {
   BallSelectionRequest,
@@ -50,10 +52,7 @@ export function createBallSelection({
   getAngle(): number;
   setAngle(angle: number): void;
 }) {
-  const motionReduced = () =>
-    reduced ||
-    (typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const motionReduced = () => reduced || prefersReducedMotion();
   const layer = new Group();
   const ray = new Raycaster();
   const plane = new Plane(new Vector3(0, 1, 0), -equipment.ballRadius);

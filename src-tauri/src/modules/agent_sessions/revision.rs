@@ -5,7 +5,7 @@ use std::time::UNIX_EPOCH;
 use crate::error::{AppError, AppResult, CustomErrorCode};
 
 pub(super) fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    crate::core::hex::encode_hex(bytes)
 }
 
 pub(super) fn fingerprint(path: &Path) -> AppResult<(String, f64)> {

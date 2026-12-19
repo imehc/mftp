@@ -11,8 +11,10 @@ use super::model::{
 };
 use crate::app::services::AppServices;
 use crate::core::activity::OperationContext;
+use crate::core::diagnostics::{DiagnosticBodyEnd, DiagnosticRecorder, Diagnostics};
 use crate::error::{AppError, AppResult};
 use reqwest::blocking::Client;
+use reqwest::header::{HeaderMap, LOCATION};
 use sha2::{Digest, Sha256};
 use std::fs::{self, File};
 use std::io::{Read, Write};
@@ -37,9 +39,16 @@ fn client() -> AppResult<Client> {
     Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(30 * 60))
+        .redirect(reqwest::redirect::Policy::none())
         .user_agent("mftp-android-updater")
         .build()
-        .map_err(|error| AppError::external("updater:check_failed", error.to_string()))
+        .map_err(|error| {
+            AppError::external("updater:check_failed", error.without_url().to_string())
+        })
+}
+
+fn response_headers(values: &HeaderMap) -> Vec<(String, Vec<u8>)> {
+    crate::core::diagnostics::headers_to_pairs(values)
 }
 
 fn cache_dir<R: tauri::Runtime>(app: &AppHandle<R>) -> AppResult<PathBuf> {
@@ -53,7 +62,7 @@ fn cache_dir<R: tauri::Runtime>(app: &AppHandle<R>) -> AppResult<PathBuf> {
 }
 
 fn digest_hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    crate::core::hex::encode_hex(bytes)
 }
 
 pub(super) async fn check(app: &AppHandle, state: &AppServices) -> AppResult<AndroidUpdateInfo> {
@@ -95,6 +104,7 @@ pub(super) async fn download(
         || input.size > MAX_APK_BYTES
         || input.version_code == 0
         || input.sha256.len() != 64
+        || !input.sha256.chars().all(|ch| ch.is_ascii_hexdigit())
     {
         return Err(AppError::external(
             "updater:download_failed",
@@ -116,16 +126,20 @@ pub(super) async fn download(
     }
     // The slot is cleared even when the worker fails, so a retry is never
     // blocked by a stale cancel token.
+    let diagnostics = state.diagnostics.clone();
+    let log = diagnostics.begin("updater", "android_download", &input.url);
+    let mut context = OperationContext::new(
+        "updater",
+        "android_download",
+        input.version_code.to_string(),
+    );
+    context.operation_id = log.as_ref().map(|entry| entry.id().to_owned());
+    let correlation = context.operation_id.clone();
     let result = state
         .executor
-        .blocking(
-            OperationContext::new(
-                "updater",
-                "android_download",
-                input.version_code.to_string(),
-            ),
-            move || download_apk(&app, input, cancel),
-        )
+        .blocking_diagnostic(context, log, move || {
+            download_apk(&app, &diagnostics, correlation.as_deref(), input, cancel)
+        })
         .await;
     if let Ok(mut slot) = cancel_slot().lock() {
         *slot = None;
@@ -133,8 +147,126 @@ pub(super) async fn download(
     result
 }
 
+fn open_apk_response(
+    client: &Client,
+    address: &str,
+    diagnostics: &Diagnostics,
+    correlation: Option<&str>,
+) -> AppResult<(reqwest::blocking::Response, Option<DiagnosticRecorder>)> {
+    let mut url = reqwest::Url::parse(address).map_err(|error| {
+        AppError::external(
+            "updater:download_failed",
+            format!("Invalid APK URL: {error}"),
+        )
+    })?;
+    for hop in 0..6 {
+        let mut child = if hop > 0 {
+            let mut recorder = diagnostics.begin("updater", "android_download", url.as_str());
+            if let (Some(recorder), Some(id)) = (recorder.as_mut(), correlation) {
+                recorder.correlation(id);
+            }
+            recorder
+        } else {
+            None
+        };
+        let req_headers = vec![("User-Agent".into(), b"mftp-android-updater".to_vec())];
+        if let Some(recorder) = child.as_mut() {
+            recorder.http_request("GET", url.as_str(), req_headers, &[]);
+        } else {
+            crate::core::diagnostics::context::record(|recorder| {
+                recorder.http_request("GET", url.as_str(), req_headers, &[]);
+            });
+        }
+        let response = match client.get(url.clone()).send() {
+            Ok(response) => response,
+            Err(error) => {
+                if let Some(recorder) = child.as_mut() {
+                    recorder.transport_error(&error);
+                } else {
+                    crate::core::diagnostics::context::record(|recorder| {
+                        recorder.transport_error(&error);
+                    });
+                }
+                let app_error =
+                    AppError::external("updater:download_failed", error.without_url().to_string());
+                if let Some(recorder) = child.as_mut() {
+                    recorder.finish(Some(&app_error));
+                }
+                return Err(app_error);
+            }
+        };
+        let status = response.status();
+        let headers = response_headers(response.headers());
+        if let Some(recorder) = child.as_mut() {
+            recorder.http_response(status.as_u16(), headers);
+        } else {
+            crate::core::diagnostics::context::record(|recorder| {
+                recorder.http_response(status.as_u16(), headers);
+            });
+        }
+        if status.is_redirection() {
+            let note = serde_json::json!({
+                "stage": "redirect",
+                "hop": hop + 1,
+                "bodyCaptured": false,
+                "reason": "redirect body not read",
+            });
+            if let Some(recorder) = child.as_mut() {
+                recorder.protocol_event(&note);
+                recorder.response_end(DiagnosticBodyEnd::Complete);
+            } else {
+                crate::core::diagnostics::context::record(|recorder| {
+                    recorder.protocol_event(&note);
+                    recorder.response_end(DiagnosticBodyEnd::Complete);
+                });
+            }
+            let next_result = (|| -> AppResult<reqwest::Url> {
+                let location = response
+                    .headers()
+                    .get(LOCATION)
+                    .and_then(|value| value.to_str().ok())
+                    .ok_or_else(|| {
+                        AppError::external(
+                            "updater:download_failed",
+                            "APK redirect has no valid Location",
+                        )
+                    })?;
+                let next = url.join(location).map_err(|error| {
+                    AppError::external(
+                        "updater:download_failed",
+                        format!("Invalid APK redirect: {error}"),
+                    )
+                })?;
+                if next.scheme() != "https"
+                    || !next.username().is_empty()
+                    || next.password().is_some()
+                    || hop == 5
+                {
+                    return Err(AppError::external(
+                        "updater:download_failed",
+                        "APK redirect is not allowed",
+                    ));
+                }
+                Ok(next)
+            })();
+            if let Some(recorder) = child.as_mut() {
+                recorder.finish(next_result.as_ref().err());
+            }
+            url = next_result?;
+            continue;
+        }
+        return Ok((response, child));
+    }
+    Err(AppError::external(
+        "updater:download_failed",
+        "APK redirect limit exceeded",
+    ))
+}
+
 fn download_apk<R: tauri::Runtime>(
     app: &AppHandle<R>,
+    diagnostics: &Diagnostics,
+    correlation: Option<&str>,
     input: AndroidUpdateDownloadInput,
     cancel: Arc<AtomicBool>,
 ) -> AppResult<AndroidUpdateDownload> {
@@ -171,6 +303,11 @@ fn download_apk<R: tauri::Runtime>(
                 hasher.update(&buffer[..read]);
             }
             if digest_hex(hasher.finalize().as_ref()).eq_ignore_ascii_case(&input.sha256) {
+                crate::core::diagnostics::context::event(&serde_json::json!({
+                    "stage": "cache_hit",
+                    "size": input.size,
+                    "versionCode": input.version_code,
+                }));
                 let _ = app.emit(
                     PROGRESS_EVENT,
                     AndroidUpdateProgress {
@@ -189,12 +326,18 @@ fn download_apk<R: tauri::Runtime>(
         }
         cleanup();
     }
+    let http = client()?;
+    let (mut response, mut child_log) =
+        open_apk_response(&http, &input.url, diagnostics, correlation)?;
     let result = (|| {
-        let mut response = client()?
-            .get(&input.url)
-            .send()
-            .map_err(|error| AppError::external("updater:download_failed", error.to_string()))?;
         if !response.status().is_success() {
+            if let Some(recorder) = child_log.as_mut() {
+                recorder.response_end(DiagnosticBodyEnd::Complete);
+            } else {
+                crate::core::diagnostics::context::record(|recorder| {
+                    recorder.response_end(DiagnosticBodyEnd::Complete);
+                });
+            }
             return Err(AppError::external(
                 "updater:download_failed",
                 format!("APK download returned HTTP {}", response.status()),
@@ -229,6 +372,15 @@ fn download_apk<R: tauri::Runtime>(
                 ));
             }
             let read = response.read(&mut buffer).map_err(|error| {
+                if let Some(recorder) = child_log.as_mut() {
+                    recorder.transport_error(&error);
+                    recorder.response_end(DiagnosticBodyEnd::Interrupted);
+                } else {
+                    crate::core::diagnostics::context::record(|recorder| {
+                        recorder.transport_error(&error);
+                        recorder.response_end(DiagnosticBodyEnd::Interrupted);
+                    });
+                }
                 AppError::external("updater:download_failed", error.to_string())
             })?;
             if read == 0 {
@@ -243,6 +395,15 @@ fn download_apk<R: tauri::Runtime>(
             }
             file.write_all(&buffer[..read]).map_err(AppError::from)?;
             hasher.update(&buffer[..read]);
+            if let Some(recorder) = child_log.as_mut() {
+                recorder.response_omitted_bytes(read);
+                recorder.progress("download", downloaded, Some(input.size));
+            } else {
+                crate::core::diagnostics::context::record(|recorder| {
+                    recorder.response_omitted_bytes(read);
+                    recorder.progress("download", downloaded, Some(input.size));
+                });
+            }
             let _ = app.emit(
                 PROGRESS_EVENT,
                 AndroidUpdateProgress {
@@ -266,6 +427,22 @@ fn download_apk<R: tauri::Runtime>(
                 "APK SHA-256 does not match manifest",
             ));
         }
+        let summary = serde_json::json!({
+            "bodyCaptured": false,
+            "reason": "binary APK payload not captured",
+            "downloaded": downloaded,
+            "expectedSize": input.size,
+            "sha256Verified": true,
+        });
+        if let Some(recorder) = child_log.as_mut() {
+            recorder.response_end(DiagnosticBodyEnd::Complete);
+            recorder.protocol_event(&summary);
+        } else {
+            crate::core::diagnostics::context::record(|recorder| {
+                recorder.response_end(DiagnosticBodyEnd::Complete);
+                recorder.protocol_event(&summary);
+            });
+        }
         let _ = app.emit(
             PROGRESS_EVENT,
             AndroidUpdateProgress {
@@ -281,6 +458,9 @@ fn download_apk<R: tauri::Runtime>(
             version_code: input.version_code,
         })
     })();
+    if let Some(recorder) = child_log.as_mut() {
+        recorder.finish(result.as_ref().err());
+    }
     if result.is_err() {
         cleanup();
     }

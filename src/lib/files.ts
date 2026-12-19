@@ -26,18 +26,6 @@ export function stripExtension(fileName: string): string {
   return idx > 0 ? fileName.slice(0, idx) : fileName;
 }
 
-/**
- * 让 fs 插件在本次会话内放行刚选中的路径。
- *
- * 静态 `fs:scope` 只覆盖主目录下的四个常用位置；外接盘、网络卷、临时目录
- * 同样是用户显式选择的，但需要运行时授权，否则写入会以 forbidden path 拒绝。
- * 授权只针对这一个路径，且不落盘、随进程结束失效。
- */
-async function allowPickedPath(path: string): Promise<void> {
-  const { filesystemAllowPath } = await import("~/lib/ipc");
-  await filesystemAllowPath(path);
-}
-
 /** 浏览器兜底：用 <a download>（普通浏览器可用，WebView 里未必）。 */
 function downloadBlobInBrowser(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -67,22 +55,17 @@ export async function downloadBlob(
     return blob.size;
   }
 
-  const { save } = await import("@tauri-apps/plugin-dialog");
+  const { filesystemSaveFile } = await import("~/lib/ipc");
   const { writeFile, stat } = await import("@tauri-apps/plugin-fs");
 
   if (signal?.aborted) return false;
-  const target = await save({
-    defaultPath: fileName,
-    title: fileName,
-  });
+  const target = await filesystemSaveFile(fileName, fileName);
   if (signal?.aborted || typeof target !== "string" || !target) {
     return false;
   }
 
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  // 对话框、字节转换或授权期间离开页面时不再写入；已开始的写入必须等待完成。
-  if (signal?.aborted) return false;
-  await allowPickedPath(target);
+  // 对话框或字节转换期间离开页面时不再写入；已开始的写入必须等待完成。
   if (signal?.aborted) return false;
   await writeFile(target, bytes);
 
@@ -115,36 +98,21 @@ export interface NativeFilePickOptions {
   extensions: string[];
 }
 
-function nativeFileFilters(options: NativeFilePickOptions) {
-  // macOS 会把星号当作实际后缀；选择所有文件时必须省略原生类型过滤。
-  return options.extensions.includes("*")
-    ? undefined
-    : [{ name: options.filterName, extensions: options.extensions }];
-}
-
-/**
- * 用原生对话框选择单个文件，并强制后缀过滤。桌面端 WebView
- *（尤其是 WKWebView）会忽略 HTML 的 accept 属性，导致隐藏的
- * <input type="file"> 能选任意文件。原生选择器不可用时（浏览器 / 移动端，
- * 其系统选择器会遵守 accept）返回 null —— 调用方应回退到 input 元素；
- * 用户取消对话框时返回 false。
- */
 export async function pickFilePathNative(
   options: NativeFilePickOptions,
 ): Promise<string | null | false> {
   if (!isTauriRuntime() || (isMobilePlatform() && !options.allowMobile))
     return null;
 
-  const { open } = await import("@tauri-apps/plugin-dialog");
-  const selected = await open({
+  const { filesystemPickFiles } = await import("~/lib/ipc");
+  const paths = await filesystemPickFiles({
+    title: options.title ?? null,
     multiple: false,
-    directory: false,
-    title: options.title,
-    filters: nativeFileFilters(options),
+    filterName: options.filterName,
+    extensions: options.extensions,
   });
+  const selected = paths[0];
   if (typeof selected !== "string" || !selected) return false;
-
-  await allowPickedPath(selected);
   return selected;
 }
 
@@ -154,20 +122,13 @@ export async function pickFilePathsNative(
 ): Promise<string[] | null> {
   if (!isTauriRuntime() || (isMobilePlatform() && !options.allowMobile))
     return null;
-  const { open } = await import("@tauri-apps/plugin-dialog");
-  const selected = await open({
+  const { filesystemPickFiles } = await import("~/lib/ipc");
+  return filesystemPickFiles({
+    title: options.title ?? null,
     multiple: true,
-    directory: false,
-    title: options.title,
-    filters: nativeFileFilters(options),
+    filterName: options.filterName,
+    extensions: options.extensions,
   });
-  const paths = Array.isArray(selected)
-    ? selected
-    : typeof selected === "string"
-      ? [selected]
-      : [];
-  await Promise.all(paths.map((path) => allowPickedPath(path)));
-  return paths;
 }
 
 /** 读取小文件为浏览器 File；大文件交给后端时使用路径入口，避免整包载入前端内存。 */

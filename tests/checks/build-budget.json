@@ -17,6 +17,9 @@
     "vendor-chess",
     "vendor-calendar",
     "vendor-qrcode",
-    "vendor-panels"
+    "vendor-panels",
+    "vendor-schema",
+    "vendor-table",
+    "vendor-form"
   ]
 }

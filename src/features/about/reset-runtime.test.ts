@@ -85,7 +85,9 @@ it("重复点击共用同一请求，立即退出业务页面", async () => {
   const second = startReset();
   expect(first).toBe(second);
   expect(useResetStore.getState().phase).toBe("running");
-  expect(resetApplicationData).toHaveBeenCalledTimes(1);
+  await vi.waitFor(() => {
+    expect(resetApplicationData).toHaveBeenCalledTimes(1);
+  });
   reject(failure);
   await first;
   expect(useResetStore.getState().canReturn).toBe(true);

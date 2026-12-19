@@ -11,8 +11,12 @@ const nextTabId = () => `tab-${++counter}`;
 interface SessionsState {
   sessions: Session[];
   activeId: string | null;
-  /** 为某个主机打开一个新的终端标签页。返回标签页 id（前端 id）。 */
-  openSession: (host: Host, passphrase?: string) => Promise<string>;
+  /** 为某个主机打开一个新的会话标签页，可选指定连接成功后进入的视图。 */
+  openSession: (
+    host: Host,
+    passphrase?: string,
+    initialView?: Session["view"],
+  ) => Promise<string>;
   closeSession: (tabId: string) => Promise<void>;
   setActive: (tabId: string) => void;
   setView: (tabId: string, view: Session["view"]) => void;
@@ -23,7 +27,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
   sessions: [],
   activeId: null,
 
-  async openSession(host, passphrase) {
+  async openSession(host, passphrase, initialView) {
     const existing = get().sessions.find(
       (s) =>
         s.hostId === host.id &&
@@ -31,12 +35,14 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
     );
     if (existing) {
       set({ activeId: existing.id });
+      if (initialView && existing.status === "connected") {
+        get().patch(existing.id, { view: initialView });
+      }
       return existing.id;
     }
 
     const tabId = nextTabId();
-    // 乐观地先添加一个连接中（connecting）状态的标签页。默认进入文件视图，
-    // 因为它是最常用的流程；终端只需点一下就能切过去。
+    // 乐观地先添加一个连接中（connecting）状态的标签页。
     const draft: Session = {
       id: tabId,
       hostId: host.id,
@@ -67,7 +73,11 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
         });
         return duplicate.id;
       }
-      get().patch(tabId, { id: sessionId, status: "connecting" });
+      get().patch(tabId, {
+        id: sessionId,
+        status: "connecting",
+        ...(initialView ? { view: initialView } : {}),
+      });
       // 若 activeId 仍指向草稿，则重新指向真实会话 id。
       if (get().activeId === tabId) set({ activeId: sessionId });
       return sessionId;

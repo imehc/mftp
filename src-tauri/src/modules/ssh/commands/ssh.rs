@@ -4,9 +4,12 @@ use crate::core::execution::run_blocking;
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use crate::modules::hosts::model::{AuthType, Host, HostInput};
 use crate::modules::keys::KeyRepository;
-use crate::modules::ssh::{auth_method, test_connection, SshConnectionTest, SystemStats};
-use crate::modules::ssh::{resolve_auth_material, AuthMaterial};
+use crate::modules::ssh::{
+    auth_method, resolve_auth_material, test_connection, AuthMaterial, KnownHostsRepository,
+    SshConnectionTest, SshKnownHost, SshKnownHostInput, SystemStats,
+};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
+use std::sync::Arc;
 use tauri::{AppHandle, State};
 
 /// 连接目标与认证来源。已存主机连接与未保存主机测试共用，
@@ -59,6 +62,7 @@ impl ConnectionRequest {
 
 fn build_auth(
     key_repository: &KeyRepository,
+    known_hosts_repository: KnownHostsRepository,
     request: &ConnectionRequest,
 ) -> AppResult<AuthMaterial> {
     let method = auth_method(
@@ -74,6 +78,7 @@ fn build_auth(
         username: request.username.clone(),
         method,
         identity_files: Vec::new(),
+        host_key_verifier: Arc::new(known_hosts_repository),
     })
 }
 
@@ -93,10 +98,11 @@ pub async fn ssh_connect(
     let context =
         OperationContext::new("ssh", "connect", host.host.clone()).with_detail(host.label.clone());
     let key_repository = state.key_repository.clone();
+    let known_hosts_repository = state.known_hosts_repository.clone();
     let manager = state.manager.clone();
     super::blocking(&state, context, None, move || {
         let request = ConnectionRequest::from(&host).with_passphrase(passphrase);
-        let mat = build_auth(&key_repository, &request)?;
+        let mat = build_auth(&key_repository, known_hosts_repository, &request)?;
         let session_id = uuid::Uuid::new_v4().to_string();
         manager.register(&session_id, mat);
         Ok(session_id)
@@ -121,9 +127,10 @@ pub async fn ssh_test_connection(
     )
     .with_detail(input.label.trim().to_string());
     let key_repository = state.key_repository.clone();
+    let known_hosts_repository = state.known_hosts_repository.clone();
     super::blocking(&state, context, None, move || {
         let request = ConnectionRequest::from(&input).with_passphrase(passphrase);
-        let mat = build_auth(&key_repository, &request)?;
+        let mat = build_auth(&key_repository, known_hosts_repository, &request)?;
         test_connection(&mat)
     })
     .await
@@ -194,4 +201,45 @@ pub async fn ssh_system_stats(
         manager.system_stats(&session_id)
     })
     .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn ssh_known_hosts_list(state: State<'_, AppServices>) -> AppResult<Vec<SshKnownHost>> {
+    let repository = state.known_hosts_repository.clone();
+    state
+        .executor
+        .blocking_unlogged(move || repository.list())
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn ssh_known_host_trust(
+    state: State<'_, AppServices>,
+    input: SshKnownHostInput,
+) -> AppResult<SshKnownHost> {
+    let repository = state.known_hosts_repository.clone();
+    let target = format!("{}:{}", input.host.trim(), input.port);
+    let context = OperationContext::new("ssh", "trust_host_key", target);
+    state
+        .executor
+        .blocking(context, move || repository.trust(input))
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn ssh_known_host_delete(
+    state: State<'_, AppServices>,
+    host: String,
+    port: u16,
+) -> AppResult<()> {
+    let repository = state.known_hosts_repository.clone();
+    let target = format!("{}:{}", host.trim(), port);
+    let context = OperationContext::new("ssh", "delete_known_host", target);
+    state
+        .executor
+        .blocking(context, move || repository.delete(&host, port))
+        .await
 }

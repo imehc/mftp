@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { McpSettingsEntry } from "~/features/mcp/integration";
+import { MusicMiniPlayerSetting } from "~/features/music/MusicMiniPlayerSetting";
 import {
   DesktopAutostartSettings,
   DesktopStartupSettings,
@@ -18,7 +19,6 @@ import { UpdateSettingsEntry } from "~/features/updater/integration";
 import { isDesktopPlatform } from "~/lib/platform";
 
 import AppearanceSettings from "./AppearanceSettings";
-import MusicCacheSetting from "./MusicCacheSetting";
 import { SettingsEntry, SettingsGroup } from "./SettingsEntry";
 import TransferSetting from "./TransferSetting";
 
@@ -50,6 +50,7 @@ export default function SettingsOverview({ onAi }: { onAi: () => void }) {
             void navigate({ to: "/settings", search: { panel: "translation" } })
           }
         />
+        <MusicMiniPlayerSetting />
         <DesktopStartupSettings />
         <McpSettingsEntry />
       </SettingsGroup>
@@ -62,7 +63,6 @@ export default function SettingsOverview({ onAi }: { onAi: () => void }) {
           }
         />
         <TransferSetting />
-        <MusicCacheSetting />
         <DesktopAutostartSettings />
       </SettingsGroup>
       <SettingsGroup title={t`应用`}>

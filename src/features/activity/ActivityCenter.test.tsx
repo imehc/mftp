@@ -6,10 +6,10 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createHistoryController } from "~/features/logs/__fixtures__/history";
 import { useTransfersStore } from "~/store/transfers";
 
 import { useActivityViewStore } from "./activity-view-store";
+import { createHistoryController } from "./logs/__fixtures__/history";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, ...props }: { children: React.ReactNode }) => (
@@ -28,7 +28,7 @@ vi.mock("./ActivityProvider", () => ({
 vi.mock("~/features/updater/integration", () => ({
   UpdaterActivity: () => null,
 }));
-vi.mock("./PoetrySyncActivity", () => ({ default: () => null }));
+vi.mock("./transfers/PoetrySyncActivity", () => ({ default: () => null }));
 vi.mock("~/features/transfers/runtime/transferRuntime", () => ({
   retryTransferRuntime: vi.fn(),
 }));
@@ -136,7 +136,7 @@ describe("活动页单行工具栏", () => {
     useActivityViewStore.setState({ filter: "failed" });
     await render("logs");
     const button = container.querySelector<HTMLButtonElement>(
-      "[role=tabpanel] [data-slot=empty] button",
+      "[role=tabpanel] [data-slot=state-view] button",
     );
     expect(button?.textContent).toBe("显示全部");
     await act(async () => button?.click());

@@ -8,13 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import QueryProvider from "~/app/QueryProvider";
 import type { ActivityLog, AppError, DiagnosticOperation } from "~/bindings";
-import {
-  createHistoryController,
-  summary,
-} from "~/features/logs/__fixtures__/history";
 import { createAppQueryClient } from "~/lib/query-client";
 import { messages as enMessages } from "~/locales/en/messages";
 import { messages as zhMessages } from "~/locales/zh-CN/messages";
+
+import { createHistoryController, summary } from "./logs/__fixtures__/history";
 
 const state = vi.hoisted(() => ({
   search: { tab: "logs", operation: undefined } as {
@@ -56,7 +54,7 @@ vi.mock("./ActivityProvider", () => ({
     error: state.error,
   }),
 }));
-vi.mock("~/features/logs/use-activity-logs", () => ({
+vi.mock("./logs/use-activity-logs", () => ({
   useActivityLogs: () =>
     createHistoryController({
       logs: state.summaries,

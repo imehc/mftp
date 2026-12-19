@@ -5,7 +5,7 @@ import { createAimPreview } from "./aim-preview";
 import type { AimGuide } from "./guides";
 
 const client = vi.hoisted(() => ({ preview: vi.fn(), dispose: vi.fn() }));
-vi.mock("../simulation-client", () => ({
+vi.mock("../physics/simulation-client", () => ({
   createSimulationClient: () => client,
 }));
 

@@ -1,11 +1,17 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ShieldAlert } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 
-import AppPageLayout from "~/components/AppPageLayout";
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import {
+  InlineErrorBanner,
+  SplitWorkbench,
+  StateView,
+} from "~/components/workbench";
 import { describeError } from "~/lib/errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import LanConfirmDialog from "./LanConfirmDialog";
 import LanConnectedDevices from "./LanConnectedDevices";
@@ -19,107 +25,258 @@ import LanTransferActivity from "./LanTransferActivity";
 import LanTransferSettingsDialog from "./LanTransferSettingsDialog";
 import { useLanTransfer } from "./use-lan-transfer";
 
+/**
+ * 局域网传输（一体化控制台布局）：
+ * 顶部单行实时状态横幅 + 下方主从工作区（左：待授权与设备雷达，右：共享目录 / 传输活动）。
+ */
 export default function LanTransferTool() {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const lan = useLanTransfer();
   const [stopOpen, setStopOpen] = useState(false);
+  const [rightTab, setRightTab] = useState<"shares" | "activity">("shares");
+  const [mobileTab, setMobileTab] = useState<"devices" | "shares" | "activity">(
+    "devices",
+  );
   const bindHost = lan.settings.bindHost;
+  const pageError = lan.coreError ?? lan.secondaryError ?? lan.runtimeError;
+  const hasPendingAuth = lan.authRequests.length > 0;
+
   return (
-    <AppPageLayout
-      adaptiveDensity
-      bottomInset="scroll"
-      title={<Trans>局域网传输</Trans>}
-      actions={
-        <LanHeaderActions controller={lan} onStop={() => setStopOpen(true)} />
-      }
-      contentDensity="compact"
+    <main
+      data-bottom-inset="scroll"
+      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
-      {lan.coreError || lan.secondaryError || lan.runtimeError ? (
-        <Alert variant="destructive">
-          <AlertTitle>
-            <Trans>读取失败</Trans>
-          </AlertTitle>
-          <AlertDescription>
-            {describeError(
-              lan.coreError ?? lan.secondaryError ?? lan.runtimeError,
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={lan.refresh}
-              disabled={lan.busy || lan.loading}
-            >
-              <Trans>重试</Trans>
-            </Button>
-          </AlertDescription>
-        </Alert>
+      <ToolPageHeader
+        title={<Trans>局域网传输</Trans>}
+        trailing={
+          <LanHeaderActions controller={lan} onStop={() => setStopOpen(true)} />
+        }
+      />
+
+      {pageError ? (
+        <div className="border-border/70 shrink-0 border-b px-3 py-2 md:px-4">
+          <InlineErrorBanner
+            action={
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={lan.refresh}
+                disabled={lan.busy || lan.loading}
+              >
+                <Trans>重试</Trans>
+              </Button>
+            }
+          >
+            {describeError(pageError, t)}
+          </InlineErrorBanner>
+        </div>
       ) : null}
+
       {lan.status ? (
         <>
           <LanServiceCard settings={lan.settings} status={lan.status} />
+
           {lan.bindHostUnavailable ? (
-            <Alert variant="destructive">
-              <ShieldAlert />
-              <AlertTitle>
-                <Trans>绑定 IP 不可用</Trans>
-              </AlertTitle>
-              <AlertDescription>
+            <div className="border-border/70 shrink-0 border-b px-3 py-2 md:px-4">
+              <InlineErrorBanner
+                action={
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={lan.switchBindAuto}
+                    disabled={lan.busy || lan.loading || !!lan.coreError}
+                  >
+                    <Trans>改为自动选择</Trans>
+                  </Button>
+                }
+              >
                 <Trans>
                   当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。
                 </Trans>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={lan.switchBindAuto}
-                  disabled={lan.busy || lan.loading || !!lan.coreError}
-                >
-                  <Trans>改为自动选择</Trans>
-                </Button>
-              </AlertDescription>
-            </Alert>
+              </InlineErrorBanner>
+            </div>
           ) : null}
-          <div className="grid items-start gap-3 md:grid-cols-2">
-            <div className="flex min-w-0 flex-col gap-3">
-              <LanSharedDirsSection
-                shares={lan.shares}
-                running={lan.running}
-                openShare={() => lan.setShareOpen(true)}
-                deleteShare={lan.deleteShare}
-              />
-              <LanConnectedDevices
-                devices={lan.devices}
-                disconnectDevice={lan.disconnectDevice}
-              />
+
+          {desktop ? (
+            <SplitWorkbench
+              masterWidth="lg"
+              masterClassName="md:w-[44%] lg:w-[42%]"
+              master={
+                <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 md:p-4">
+                  {hasPendingAuth ? (
+                    <LanPendingAuthRequestsPanel
+                      requests={lan.authRequests}
+                      refreshing={lan.busy}
+                      refresh={lan.refreshAuthRequests}
+                      approve={lan.approveAuthRequest}
+                      reject={lan.rejectAuthRequest}
+                    />
+                  ) : null}
+                  <LanConnectedDevices
+                    devices={lan.devices}
+                    disconnectDevice={lan.disconnectDevice}
+                  />
+                  <LanDiscoveredDevicesPanel
+                    error={lan.discoveryError}
+                    devices={lan.discoveredDevices}
+                    discovering={lan.discovering}
+                    refresh={lan.refreshDiscovery}
+                    openDevice={lan.openDiscoveredDevice}
+                  />
+                </div>
+              }
+              detail={
+                <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                  <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
+                    <Tabs
+                      value={rightTab}
+                      onValueChange={(value) =>
+                        setRightTab(value as "shares" | "activity")
+                      }
+                      className="gap-0"
+                    >
+                      <TabsList variant="line" className="h-11">
+                        <TabsTrigger value="shares" className="gap-1.5 text-xs">
+                          <Trans>共享目录</Trans>
+                          <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                            {lan.shares.length}
+                          </span>
+                        </TabsTrigger>
+                        <TabsTrigger
+                          value="activity"
+                          className="gap-1.5 text-xs"
+                        >
+                          <Trans>传输活动</Trans>
+                          <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                            {lan.tasks.length}
+                          </span>
+                        </TabsTrigger>
+                      </TabsList>
+                    </Tabs>
+                    {rightTab === "shares" ? (
+                      <Button
+                        variant="soft"
+                        size="xs"
+                        onClick={() => lan.setShareOpen(true)}
+                      >
+                        <Plus data-icon="inline-start" />
+                        <Trans>添加</Trans>
+                      </Button>
+                    ) : null}
+                  </div>
+                  <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
+                    {rightTab === "shares" ? (
+                      <LanSharedDirsSection
+                        shares={lan.shares}
+                        running={lan.running}
+                        openShare={() => lan.setShareOpen(true)}
+                        deleteShare={lan.deleteShare}
+                      />
+                    ) : (
+                      <LanTransferActivity
+                        tasks={lan.tasks}
+                        cancelTask={lan.cancelTask}
+                      />
+                    )}
+                  </div>
+                </div>
+              }
+            />
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div className="border-border/80 flex shrink-0 items-center justify-between gap-2 border-b px-3">
+                <Tabs
+                  value={mobileTab}
+                  onValueChange={(value) =>
+                    setMobileTab(value as "devices" | "shares" | "activity")
+                  }
+                  className="min-w-0 flex-1 gap-0"
+                >
+                  <TabsList variant="line" className="h-10 w-full">
+                    <TabsTrigger value="devices" className="gap-1 text-xs">
+                      {hasPendingAuth ? (
+                        <span className="bg-warning size-1.5 rounded-full" />
+                      ) : null}
+                      <Trans>设备</Trans>
+                      <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                        {lan.devices.length + lan.discoveredDevices.length}
+                      </span>
+                    </TabsTrigger>
+                    <TabsTrigger value="shares" className="gap-1 text-xs">
+                      <Trans>共享目录</Trans>
+                      <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                        {lan.shares.length}
+                      </span>
+                    </TabsTrigger>
+                    <TabsTrigger value="activity" className="gap-1 text-xs">
+                      <Trans>传输活动</Trans>
+                      <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+                        {lan.tasks.length}
+                      </span>
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
+                {mobileTab === "shares" ? (
+                  <Button
+                    variant="soft"
+                    size="xs"
+                    onClick={() => lan.setShareOpen(true)}
+                  >
+                    <Plus data-icon="inline-start" />
+                    <Trans>添加</Trans>
+                  </Button>
+                ) : null}
+              </div>
+              <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+                {mobileTab === "devices" ? (
+                  <>
+                    {hasPendingAuth ? (
+                      <LanPendingAuthRequestsPanel
+                        requests={lan.authRequests}
+                        refreshing={lan.busy}
+                        refresh={lan.refreshAuthRequests}
+                        approve={lan.approveAuthRequest}
+                        reject={lan.rejectAuthRequest}
+                      />
+                    ) : null}
+                    <LanConnectedDevices
+                      devices={lan.devices}
+                      disconnectDevice={lan.disconnectDevice}
+                    />
+                    <LanDiscoveredDevicesPanel
+                      error={lan.discoveryError}
+                      devices={lan.discoveredDevices}
+                      discovering={lan.discovering}
+                      refresh={lan.refreshDiscovery}
+                      openDevice={lan.openDiscoveredDevice}
+                    />
+                  </>
+                ) : mobileTab === "shares" ? (
+                  <LanSharedDirsSection
+                    shares={lan.shares}
+                    running={lan.running}
+                    openShare={() => lan.setShareOpen(true)}
+                    deleteShare={lan.deleteShare}
+                  />
+                ) : (
+                  <LanTransferActivity
+                    tasks={lan.tasks}
+                    cancelTask={lan.cancelTask}
+                  />
+                )}
+              </div>
             </div>
-            <div className="flex min-w-0 flex-col gap-3">
-              <LanDiscoveredDevicesPanel
-                error={lan.discoveryError}
-                devices={lan.discoveredDevices}
-                discovering={lan.discovering}
-                refresh={lan.refreshDiscovery}
-                openDevice={lan.openDiscoveredDevice}
-              />
-              {lan.authRequests.length > 0 ? (
-                <LanPendingAuthRequestsPanel
-                  requests={lan.authRequests}
-                  refreshing={lan.busy}
-                  refresh={lan.refreshAuthRequests}
-                  approve={lan.approveAuthRequest}
-                  reject={lan.rejectAuthRequest}
-                />
-              ) : null}
-            </div>
-          </div>
-          <LanTransferActivity tasks={lan.tasks} cancelTask={lan.cancelTask} />
+          )}
         </>
       ) : lan.loading ? (
-        <p
-          role="status"
-          className="text-muted-foreground py-6 text-center text-sm"
-        >
-          <Trans>加载中</Trans>
-        </p>
+        <StateView
+          kind="loading"
+          className="flex-1"
+          title={<Trans>加载中</Trans>}
+        />
       ) : null}
+
       <LanTransferSettingsDialog
         open={lan.settingsOpen}
         onOpenChange={lan.setSettingsOpen}
@@ -135,8 +292,8 @@ export default function LanTransferTool() {
       />
       <LanShareDialog
         open={lan.shareOpen}
-        busy={lan.busy}
         onOpenChange={lan.setShareOpen}
+        busy={lan.busy}
         onAdd={lan.addShare}
       />
       <LanConfirmDialog
@@ -149,6 +306,6 @@ export default function LanTransferTool() {
         confirmLabel={t`停止服务`}
         onConfirm={() => void lan.stop()}
       />
-    </AppPageLayout>
+    </main>
   );
 }

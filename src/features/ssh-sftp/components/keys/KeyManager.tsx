@@ -1,6 +1,6 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
-import { KeyRound, Trash2, Upload } from "lucide-react";
+import { KeyRound, Lock, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -16,18 +16,6 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
-import { Dialog, DialogTitle } from "~/components/ui/dialog";
-import {
-  DialogLayoutBody,
-  DialogLayoutContent,
-  DialogLayoutHeader,
-} from "~/components/ui/dialog-layout";
-import {
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty";
 import {
   Field as UiField,
   FieldError,
@@ -36,9 +24,18 @@ import {
 } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "~/components/ui/sheet";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { HairlineList, StateView, SurfacePanel } from "~/components/workbench";
+import {
   createKeyImportSchema,
   emptyKeyImportFormValues,
 } from "~/features/ssh-sftp/components/keys/KeyManager.schema";
+import KnownHostsList from "~/features/ssh-sftp/components/keys/KnownHostsList";
 import { describeError } from "~/lib/errors";
 import { baseName, pickFilePathNative } from "~/lib/files";
 import { firstFormError } from "~/lib/form-errors";
@@ -50,6 +47,10 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
+/**
+ * 密钥管理抽屉：
+ * 采用右侧滑出 Sheet + 扁平 HairlineList，消除原先多层边框嵌套（卡片套卡片）。
+ */
 export default function KeyManager({ open, onOpenChange }: Props) {
   const { t } = useLingui();
   const keys = useHostsStore((s) => s.keys);
@@ -58,6 +59,7 @@ export default function KeyManager({ open, onOpenChange }: Props) {
   const [busy, setBusy] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<SshKey | null>(null);
   const pendingLabel = pendingDelete?.label ?? "";
+
   const form = useForm({
     defaultValues: emptyKeyImportFormValues,
     validators: {
@@ -75,7 +77,7 @@ export default function KeyManager({ open, onOpenChange }: Props) {
         toast.success(t`已导入密钥 ${trimValue}`);
         form.reset(emptyKeyImportFormValues);
       } catch (e) {
-        toast.error(describeError(e));
+        toast.error(describeError(e, t));
       } finally {
         setBusy(false);
       }
@@ -96,7 +98,7 @@ export default function KeyManager({ open, onOpenChange }: Props) {
           form.setFieldValue("label", baseName(selected));
       }
     } catch (error) {
-      toast.error(describeError(error));
+      toast.error(describeError(error, t));
     }
   }
 
@@ -105,164 +107,227 @@ export default function KeyManager({ open, onOpenChange }: Props) {
       await deleteKey(id);
       toast.success(t`已删除 ${name}`);
     } catch (e) {
-      toast.error(describeError(e));
+      toast.error(describeError(e, t));
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogLayoutContent
-        placement="responsive-page"
-        className="md:max-w-lg"
-        showCloseButton={false}
-        aria-describedby={undefined}
-      >
-        <DialogLayoutHeader showCloseButton>
-          <DialogTitle>
-            <Trans>密钥管理</Trans>
-          </DialogTitle>
-        </DialogLayoutHeader>
-        <DialogLayoutBody className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1 rounded-lg border p-3">
-            {keys.length ? (
-              <p className="text-muted-foreground text-xs font-medium">
-                <Plural
-                  value={{
-                    importedKeyCount: keys.length,
-                  }}
-                  one="已导入 # 个密钥"
-                  other="已导入 # 个密钥"
-                />
-              </p>
-            ) : null}
-            {keys.length === 0 ? (
-              <Empty className="py-6">
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <KeyRound />
-                  </EmptyMedia>
-                  <EmptyTitle>
-                    <Trans>暂无密钥</Trans>
-                  </EmptyTitle>
-                </EmptyHeader>
-              </Empty>
-            ) : (
-              <ul className="flex flex-col gap-1">
-                {keys.map((k) => (
-                  <li
-                    key={k.id}
-                    className="border-border flex items-center gap-2 rounded-lg border px-2.5 py-1.5"
-                  >
-                    <KeyRound className="text-muted-foreground size-4" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm">{k.label}</p>
-                      <p className="text-muted-foreground truncate text-xs">
-                        {k.hasPassphrase ? t`口令保护` : t`无口令`}
-                      </p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={t`删除`}
-                      onClick={() => setPendingDelete(k)}
-                    >
-                      <Trash2 className="text-destructive" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+    <>
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent
+          side="right"
+          showCloseButton={false}
+          aria-describedby={undefined}
+          className="flex w-full max-w-full flex-col gap-0 max-md:h-[78dvh] md:max-w-md"
+        >
+          <SheetHeader showCloseButton className="border-border/80 border-b">
+            <SheetTitle>
+              <Trans>密钥管理</Trans>
+            </SheetTitle>
+          </SheetHeader>
 
-          <div className="border-border rounded-lg border p-3">
-            <FieldGroup>
-              <form.Field name="label">
-                {(field) => {
-                  const error = firstFormError(field.state.meta.errors);
-                  return (
-                    <UiField data-invalid={!!error}>
-                      <FieldLabel htmlFor="key-label">
-                        <Trans>名称</Trans>
-                      </FieldLabel>
-                      <Input
-                        id="key-label"
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        placeholder="id_ed25519"
-                        aria-invalid={!!error}
-                        aria-describedby={error ? "key-label-error" : undefined}
-                      />
-                      {error ? (
-                        <FieldError id="key-label-error">{error}</FieldError>
-                      ) : null}
-                    </UiField>
-                  );
-                }}
-              </form.Field>
-              <form.Field name="sourcePath">
-                {(field) => {
-                  const error = firstFormError(field.state.meta.errors);
-                  return (
-                    <UiField data-invalid={!!error}>
-                      <FieldLabel htmlFor="key-source-path">
-                        <Trans>私钥文件</Trans>
-                      </FieldLabel>
-                      <div className="flex gap-2">
-                        <Input
-                          id="key-source-path"
-                          readOnly
-                          value={field.state.value}
-                          placeholder={t`未选择`}
-                          className="flex-1"
-                          aria-invalid={!!error}
-                          aria-describedby={
-                            error ? "key-source-path-error" : undefined
-                          }
-                        />
-                        <Button variant="outline" onClick={pickFile}>
-                          <Upload data-icon="inline-start" />{" "}
-                          <Trans>选择</Trans>
+          <Tabs
+            defaultValue="keys"
+            className="flex min-h-0 flex-1 flex-col gap-0"
+          >
+            <div className="border-border/80 shrink-0 border-b px-4">
+              <TabsList variant="line" className="h-9">
+                <TabsTrigger value="keys" className="text-xs">
+                  <Trans>私钥</Trans>
+                </TabsTrigger>
+                <TabsTrigger value="known-hosts" className="text-xs">
+                  <Trans>已知主机</Trans>
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            <TabsContent
+              value="keys"
+              className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-4 py-4"
+            >
+              <SurfacePanel
+                variant="inset"
+                title={
+                  keys.length > 0 ? (
+                    <Plural
+                      value={{ importedKeyCount: keys.length }}
+                      one="已导入 # 个密钥"
+                      other="已导入 # 个密钥"
+                    />
+                  ) : (
+                    <Trans>已导入密钥</Trans>
+                  )
+                }
+              >
+                {keys.length === 0 ? (
+                  <StateView
+                    kind="empty"
+                    className="py-6"
+                    icon={<KeyRound className="size-4" />}
+                    title={<Trans>暂无密钥</Trans>}
+                    description={<Trans>在下方选择本机私钥文件导入</Trans>}
+                  />
+                ) : (
+                  <HairlineList>
+                    {keys.map((k) => (
+                      <div
+                        key={k.id}
+                        className="group/key flex items-center gap-2.5 py-2 first:pt-0.5 last:pb-0.5"
+                      >
+                        <span className="bg-muted/70 text-muted-foreground flex size-7 shrink-0 items-center justify-center rounded-md">
+                          <KeyRound aria-hidden className="size-3.5" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[13px] font-medium">
+                            {k.label}
+                          </p>
+                          <p className="text-muted-foreground mt-0.5 flex items-center gap-1 text-[11px]">
+                            {k.hasPassphrase ? (
+                              <>
+                                <Lock aria-hidden className="size-3 shrink-0" />
+                                <Trans>口令保护</Trans>
+                              </>
+                            ) : (
+                              <Trans>无口令</Trans>
+                            )}
+                          </p>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          aria-label={t`删除`}
+                          className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/key:opacity-100 md:group-hover/key:opacity-100 pointer-coarse:opacity-100"
+                          onClick={() => setPendingDelete(k)}
+                        >
+                          <Trash2 />
                         </Button>
                       </div>
-                      {error ? (
-                        <FieldError id="key-source-path-error">
-                          {error}
-                        </FieldError>
-                      ) : null}
-                    </UiField>
-                  );
-                }}
-              </form.Field>
-              <form.Field name="hasPassphrase">
-                {(field) => (
-                  <UiField orientation="horizontal">
-                    <Checkbox
-                      id="key-has-passphrase"
-                      checked={field.state.value}
-                      onCheckedChange={(checked) =>
-                        field.handleChange(checked === true)
-                      }
-                    />
-                    <FieldLabel htmlFor="key-has-passphrase">
-                      <Trans comment="导入密钥表单：勾选表示该私钥需要口令">
-                        该私钥有口令
-                      </Trans>
-                    </FieldLabel>
-                  </UiField>
+                    ))}
+                  </HairlineList>
                 )}
-              </form.Field>
-              <Button
-                fullWidth
-                onClick={() => void form.handleSubmit()}
-                disabled={busy}
-              >
-                {busy ? t`导入中…` : t`导入密钥`}
-              </Button>
-            </FieldGroup>
-          </div>
-        </DialogLayoutBody>
-      </DialogLayoutContent>
+              </SurfacePanel>
+
+              <SurfacePanel title={<Trans>导入密钥</Trans>}>
+                <form
+                  autoComplete="off"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void form.handleSubmit();
+                  }}
+                >
+                  <FieldGroup>
+                    <form.Field name="sourcePath">
+                      {(field) => {
+                        const error = firstFormError(field.state.meta.errors);
+                        return (
+                          <UiField data-invalid={!!error}>
+                            <FieldLabel htmlFor="key-source-path">
+                              <Trans>私钥文件</Trans>
+                            </FieldLabel>
+                            <div className="flex gap-2">
+                              <Input
+                                id="key-source-path"
+                                readOnly
+                                value={field.state.value}
+                                placeholder={t`未选择`}
+                                className="min-w-0 flex-1 font-mono text-base md:text-xs"
+                                aria-invalid={!!error}
+                                aria-describedby={
+                                  error ? "key-source-path-error" : undefined
+                                }
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={pickFile}
+                              >
+                                <Upload data-icon="inline-start" />
+                                <Trans>选择</Trans>
+                              </Button>
+                            </div>
+                            {error ? (
+                              <FieldError id="key-source-path-error">
+                                {error}
+                              </FieldError>
+                            ) : null}
+                          </UiField>
+                        );
+                      }}
+                    </form.Field>
+
+                    <form.Field name="label">
+                      {(field) => {
+                        const error = firstFormError(field.state.meta.errors);
+                        return (
+                          <UiField data-invalid={!!error}>
+                            <FieldLabel htmlFor="key-label">
+                              <Trans>名称</Trans>
+                            </FieldLabel>
+                            <Input
+                              id="key-label"
+                              value={field.state.value}
+                              onBlur={field.handleBlur}
+                              onChange={(e) =>
+                                field.handleChange(e.target.value)
+                              }
+                              placeholder="id_ed25519"
+                              aria-invalid={!!error}
+                              aria-describedby={
+                                error ? "key-label-error" : undefined
+                              }
+                            />
+                            {error ? (
+                              <FieldError id="key-label-error">
+                                {error}
+                              </FieldError>
+                            ) : null}
+                          </UiField>
+                        );
+                      }}
+                    </form.Field>
+
+                    <form.Field name="hasPassphrase">
+                      {(field) => (
+                        <UiField orientation="horizontal">
+                          <Checkbox
+                            id="key-has-passphrase"
+                            checked={field.state.value}
+                            onCheckedChange={(checked) =>
+                              field.handleChange(checked === true)
+                            }
+                          />
+                          <FieldLabel htmlFor="key-has-passphrase">
+                            <Trans comment="导入密钥表单：勾选表示该私钥需要口令">
+                              该私钥有口令
+                            </Trans>
+                          </FieldLabel>
+                        </UiField>
+                      )}
+                    </form.Field>
+
+                    <Button
+                      type="submit"
+                      variant="soft"
+                      fullWidth
+                      disabled={busy}
+                    >
+                      {busy ? t`导入中…` : t`导入密钥`}
+                    </Button>
+                  </FieldGroup>
+                </form>
+              </SurfacePanel>
+            </TabsContent>
+
+            <TabsContent
+              value="known-hosts"
+              className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4"
+            >
+              <KnownHostsList enabled={open} />
+            </TabsContent>
+          </Tabs>
+        </SheetContent>
+      </Sheet>
+
       <AlertDialog
         open={pendingDelete !== null}
         onOpenChange={(nextOpen) => !nextOpen && setPendingDelete(null)}
@@ -293,6 +358,6 @@ export default function KeyManager({ open, onOpenChange }: Props) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Dialog>
+    </>
   );
 }

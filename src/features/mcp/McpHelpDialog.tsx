@@ -17,8 +17,12 @@ export default function McpHelpDialog({ onClose }: { onClose: () => void }) {
         if (!open) onClose();
       }}
     >
-      <DialogLayoutContent placement="responsive-page" className="md:max-w-lg">
-        <DialogLayoutHeader>
+      <DialogLayoutContent
+        placement="responsive-page"
+        className="md:max-w-lg"
+        showCloseButton={false}
+      >
+        <DialogLayoutHeader showCloseButton>
           <DialogTitle>
             <Trans>MCP 服务帮助</Trans>
           </DialogTitle>

@@ -2,14 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cn } from "cn";
-import {
-  ArrowUp,
-  Folder,
-  FolderOpen,
-  Home,
-  LoaderCircle,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowUp, Folder, FolderOpen, Home, RefreshCw } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -22,14 +15,9 @@ import {
   DialogLayoutFooter,
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
-import {
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "~/components/ui/empty";
 import { FieldError } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { StateView } from "~/components/workbench";
 import {
   isSameOrChildPath,
   nameCollator,
@@ -138,7 +126,7 @@ export default function RemoteDirectoryPicker({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogLayoutContent
-        placement="responsive-page"
+        placement="responsive-sheet"
         className="md:max-w-xl"
         showCloseButton={false}
         aria-describedby={undefined}
@@ -148,37 +136,44 @@ export default function RemoteDirectoryPicker({
         </DialogLayoutHeader>
 
         <DialogLayoutBody className="flex flex-col gap-3 overflow-hidden">
-          <div className="flex shrink-0 items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              title={t`主目录`}
-              onClick={goHome}
-              disabled={loading}
-            >
-              <Home />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              title={t`上级目录`}
-              onClick={() => void loadPath(parentPath(path))}
-              disabled={loading || path === "/"}
-            >
-              <ArrowUp />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              title={t`刷新`}
-              onClick={() => void loadPath(path)}
-              disabled={loading}
-            >
-              <RefreshCw className={cn(loading && "animate-spin")} />
-            </Button>
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-1">
+            <div className="flex shrink-0 items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`主目录`}
+                title={t`主目录`}
+                onClick={goHome}
+                disabled={loading}
+              >
+                <Home />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`上级目录`}
+                title={t`上级目录`}
+                onClick={() => void loadPath(parentPath(path))}
+                disabled={loading || path === "/"}
+              >
+                <ArrowUp />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`刷新`}
+                title={t`刷新`}
+                onClick={() => void loadPath(path)}
+                disabled={loading}
+              >
+                <RefreshCw
+                  className={cn(loading && "motion-safe:animate-spin")}
+                />
+              </Button>
+            </div>
             <form
               autoComplete="off"
-              className="flex min-w-0 flex-1 items-center gap-1"
+              className="flex min-w-0 flex-1 items-center gap-1.5"
               onSubmit={(event) => {
                 event.preventDefault();
                 void pathForm.handleSubmit();
@@ -191,7 +186,7 @@ export default function RemoteDirectoryPicker({
                     <div className="min-w-0 flex-1">
                       <Input
                         id="remote-dir-path"
-                        className="font-mono text-xs"
+                        className="font-mono text-base md:text-xs"
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(event) =>
@@ -216,24 +211,21 @@ export default function RemoteDirectoryPicker({
               </Button>
             </form>
           </div>
-          <div className="border-border min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-md border">
+          <div className="border-border/80 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-xl border">
             <div className="min-h-64">
               {loading && directories.length === 0 ? (
-                <div className="text-muted-foreground flex h-64 items-center justify-center gap-2 text-sm">
-                  <LoaderCircle className="size-4 animate-spin" />
-                  <Trans>加载中…</Trans>
-                </div>
+                <StateView
+                  kind="loading"
+                  className="h-64"
+                  title={<Trans>加载中…</Trans>}
+                />
               ) : directories.length === 0 ? (
-                <Empty className="h-64">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <FolderOpen />
-                    </EmptyMedia>
-                    <EmptyTitle>
-                      <Trans>没有子文件夹</Trans>
-                    </EmptyTitle>
-                  </EmptyHeader>
-                </Empty>
+                <StateView
+                  kind="empty"
+                  className="h-64"
+                  icon={<FolderOpen className="size-4" />}
+                  title={<Trans>没有子文件夹</Trans>}
+                />
               ) : (
                 directories.map((entry) => {
                   const disabled =
@@ -243,7 +235,7 @@ export default function RemoteDirectoryPicker({
                     <button
                       key={entry.path}
                       type="button"
-                      className="border-border/40 hover:bg-muted/50 flex w-full items-center gap-2 border-b px-3 py-2 text-left text-sm last:border-b-0 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="border-border/45 hover:bg-muted/50 flex min-h-11 w-full cursor-pointer items-center gap-2.5 border-b px-3 py-2 text-left text-sm transition-colors last:border-b-0 disabled:cursor-not-allowed disabled:opacity-50 md:min-h-0 md:text-[13px]"
                       disabled={loading || disabled}
                       onClick={() => void loadPath(entry.path)}
                     >
@@ -258,7 +250,7 @@ export default function RemoteDirectoryPicker({
         </DialogLayoutBody>
 
         <DialogLayoutFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
             <Trans>取消</Trans>
           </Button>
           <Button disabled={cannotSelect} onClick={() => onSelect(path)}>

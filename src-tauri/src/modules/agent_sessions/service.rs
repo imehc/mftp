@@ -4,23 +4,25 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,
 };
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 
-use super::discovery::{self, issue, Candidate};
+use super::cache::Cache;
+use super::cli::{CliCapabilities, CliProbeMode};
+use super::discovery::{issue, Candidate};
 use super::model::*;
-use super::reader::{self, Reader};
+use super::reader::Reader;
 use super::text;
 use crate::error::{AppError, AppResult, CustomErrorCode};
 
-const MAX_JOB_TIME: Duration = Duration::from_secs(45);
+pub(super) const MAX_JOB_TIME: Duration = Duration::from_secs(45);
 
 #[derive(Clone)]
 pub(super) struct Entry {
     pub(super) summary: AgentSessionSummary,
     pub(super) complete: bool,
-    has_records: bool,
+    pub(super) has_records: bool,
     pub(super) resource: Candidate,
 }
 
@@ -29,12 +31,19 @@ pub(super) struct Index {
     pub(super) entries: Vec<Entry>,
     pub(super) hidden_entries: Vec<Entry>,
     pub(super) snapshot: Option<AgentSessionsSnapshot>,
+    pub(super) storage: Mutex<Option<Arc<AgentSessionStorage>>>,
 }
 
 pub(crate) struct AgentSessionService {
     pub(super) home: PathBuf,
-    pub(super) index: Mutex<Index>,
-    scan_gate: Mutex<()>,
+    pub(super) index: Mutex<Arc<Index>>,
+    pub(super) cache: Option<Cache>,
+    pub(super) cli: Mutex<Option<CliCapabilities>>,
+    pub(super) cli_mode: CliProbeMode,
+    pub(super) workers: usize,
+    #[cfg(test)]
+    pub(super) parsed: std::sync::atomic::AtomicUsize,
+    pub(super) scan_gate: Mutex<()>,
     requests: Mutex<HashMap<String, Arc<AtomicBool>>>,
 }
 
@@ -50,7 +59,7 @@ impl Drop for RequestGuard {
     }
 }
 
-fn error(code: CustomErrorCode) -> AppError {
+pub(super) fn error(code: CustomErrorCode) -> AppError {
     AppError::custom(code)
 }
 
@@ -58,10 +67,56 @@ impl AgentSessionService {
     pub(crate) fn new(home: PathBuf) -> Self {
         Self {
             home,
-            index: Mutex::new(Index::default()),
+            index: Default::default(),
+            cli: Mutex::new(None),
+            cli_mode: CliProbeMode::default(),
+            workers: std::thread::available_parallelism().map_or(1, |n| n.get().min(4)),
+            cache: None,
+            #[cfg(test)]
+            parsed: Default::default(),
             scan_gate: Mutex::new(()),
             requests: Mutex::new(HashMap::new()),
         }
+    }
+
+    #[cfg(test)]
+    pub(super) fn with_cli_search_dirs(
+        mut self,
+        dirs: Vec<PathBuf>,
+        action_timeout: Duration,
+    ) -> Self {
+        self.cli_mode = CliProbeMode::SearchDirs {
+            dirs,
+            action_timeout,
+        };
+        *self.cli.lock() = None;
+        self
+    }
+
+    pub(crate) fn with_cache(mut self, root: Option<PathBuf>) -> Self {
+        self.cache = root.map(Cache::new);
+        self
+    }
+
+    pub(crate) fn cache_bytes(&self) -> AppResult<u64> {
+        self.cache.as_ref().map_or(Ok(0), Cache::bytes)
+    }
+
+    pub(crate) fn clear_cache(&self) -> AppResult<()> {
+        let _scan = self
+            .scan_gate
+            .try_lock()
+            .ok_or_else(|| error(CustomErrorCode::AgentSessionBusy))?;
+        let requests = self.requests.lock();
+        if !requests.is_empty() {
+            return Err(error(CustomErrorCode::AgentSessionBusy));
+        }
+        if let Some(cache) = &self.cache {
+            cache.clear()?;
+        }
+        *self.index.lock() = Default::default();
+        *self.cli.lock() = None;
+        Ok(())
     }
 
     pub(super) fn begin(self: &Arc<Self>, id: String) -> AppResult<RequestGuard> {
@@ -97,158 +152,52 @@ impl AgentSessionService {
         Ok(!self.requests.lock().is_empty())
     }
 
+    #[cfg(test)]
     pub(super) fn snapshot(
         &self,
         refresh: bool,
         cancel: &AtomicBool,
     ) -> AppResult<AgentSessionsSnapshot> {
+        self.scan(refresh, cancel, |_| {})
+    }
+
+    pub(super) fn scan(
+        &self,
+        refresh: bool,
+        cancel: &AtomicBool,
+        send: impl FnMut(AgentSessionScanProgress),
+    ) -> AppResult<AgentSessionsSnapshot> {
         let _scan = self
             .scan_gate
             .try_lock()
             .ok_or_else(|| error(CustomErrorCode::AgentSessionBusy))?;
-        let old = self.index.lock();
+        let old = self.index.lock().clone();
         if !refresh {
             if let Some(snapshot) = &old.snapshot {
                 return Ok(snapshot.clone());
             }
         }
-        let old_entries: HashMap<_, _> = old
-            .entries
-            .iter()
-            .map(|entry| (entry.summary.key.clone(), entry.clone()))
-            .collect();
-        drop(old);
-        let started = Instant::now();
-        let mut reader = Reader::default();
-        let found = discovery::discover(&self.home, &mut reader, cancel)?;
-        let mut entries = Vec::new();
-        let mut hidden_entries = Vec::new();
-        let mut sources = found.sources;
-        let mut issues = found.issues;
-        let mut complete = issues.is_empty();
-        for resource in found.candidates {
-            if cancel.load(Ordering::Acquire) {
-                return Err(error(CustomErrorCode::AgentSessionCancelled));
-            }
-            if started.elapsed() > MAX_JOB_TIME {
-                complete = false;
-                issue(
-                    &mut issues,
-                    resource.agent,
-                    &resource.path,
-                    error(CustomErrorCode::AgentSessionLimit),
-                );
-                break;
-            }
-            let key = resource.key();
-            let result = reader::fingerprint(&resource, cancel).and_then(|(revision, updated)| {
-                if let Some(old) = old_entries
-                    .get(&key)
-                    .filter(|old| old.summary.revision == revision && old.complete)
-                {
-                    return Ok(old.clone());
-                }
-                let transcript = reader.visit(&resource, &revision, cancel, |_, _| Ok(()))?;
-                Ok(Entry {
-                    complete: transcript.complete,
-                    has_records: transcript.count > 0 || transcript.total > 0,
-                    resource: resource.clone(),
-                    summary: AgentSessionSummary {
-                        key,
-                        agent: resource.agent,
-                        session_id: transcript.id,
-                        title: transcript.title,
-                        preview: transcript.preview,
-                        cwd: text::safe_preview(&transcript.cwd),
-                        path: resource.path.to_string_lossy().into_owned(),
-                        updated_at: if matches!(
-                            resource.agent,
-                            SessionAgent::Opencode
-                                | SessionAgent::Qoder
-                                | SessionAgent::Codebuddy
-                                | SessionAgent::Copilot
-                        ) {
-                            transcript.updated.unwrap_or(updated)
-                        } else {
-                            updated
-                        },
-                        created_at: transcript.created,
-                        message_count: transcript.count,
-                        revision,
-                        match_index: None,
-                        model: transcript.model,
-                        archived: resource.archived || transcript.archived,
-                        content_availability: transcript.content_availability,
-                    },
-                })
-            });
-            match result {
-                Ok(entry) => {
-                    if !entry.complete {
-                        complete = false;
-                        issue(
-                            &mut issues,
-                            resource.agent,
-                            &resource.path,
-                            error(CustomErrorCode::AgentSessionPartial),
-                        );
-                    }
-                    if entry.has_records {
-                        if let Some(source) = sources
-                            .iter_mut()
-                            .find(|source| source.agent == resource.agent)
-                        {
-                            source.count += 1;
-                        }
-                        entries.push(entry);
-                    } else {
-                        // Metadata-only files still contribute to source usage
-                        // even though the reading list omits them.
-                        hidden_entries.push(entry);
-                    }
-                }
-                Err(err) if err.code == CustomErrorCode::AgentSessionCancelled.as_str() => {
-                    return Err(err)
-                }
-                Err(err) => {
-                    complete = false;
-                    issue(&mut issues, resource.agent, &resource.path, err);
-                }
-            }
+        let result = self.build_index(&old, cancel, refresh, send);
+        if result.is_err() {
+            *self.index.lock() = old;
         }
-        if cancel.load(Ordering::Acquire) {
-            return Err(error(CustomErrorCode::AgentSessionCancelled));
-        }
-        entries.sort_by(|a, b| {
-            b.summary
-                .updated_at
-                .total_cmp(&a.summary.updated_at)
-                .then(a.summary.key.cmp(&b.summary.key))
-        });
-        let snapshot = AgentSessionsSnapshot {
-            generation: uuid::Uuid::new_v4().to_string(),
-            scanned_at: SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_secs_f64()
-                * 1000.0,
-            sources,
-            total: entries.len() as u32,
-            issues,
-            complete,
-        };
-        *self.index.lock() = Index {
-            entries,
-            hidden_entries,
-            snapshot: Some(snapshot.clone()),
-        };
-        Ok(snapshot)
+        result
     }
 
+    #[cfg(test)]
     pub(super) fn query(
         &self,
         input: AgentSessionQuery,
         cancel: &AtomicBool,
+    ) -> AppResult<AgentSessionPage> {
+        self.query_with_progress(input, cancel, |_| {})
+    }
+
+    pub(super) fn query_with_progress(
+        &self,
+        input: AgentSessionQuery,
+        cancel: &AtomicBool,
+        mut send: impl FnMut(AgentSessionQueryProgress),
     ) -> AppResult<AgentSessionPage> {
         if input.search.chars().count() > 256
             || input.from.is_some_and(|n| !n.is_finite())
@@ -258,25 +207,22 @@ impl AgentSessionService {
         {
             return Err(error(CustomErrorCode::AgentSessionInput));
         }
-        let index = self.index.lock();
+        let index = self.index.lock().clone();
         let snapshot = index
             .snapshot
             .as_ref()
             .filter(|snapshot| snapshot.generation == input.generation)
             .ok_or_else(|| error(CustomErrorCode::AgentSessionChanged))?
             .clone();
-        let entries = index.entries.clone();
-        drop(index);
+        let entries = &index.entries;
         let mut complete = snapshot.complete;
         let sizes = if input.sort == SessionSort::Size || input.min_bytes.is_some() {
-            let resources = super::storage_service::resources(&entries);
-            let storage =
-                super::storage::snapshot(&input.generation, &snapshot.sources, &resources, cancel)?;
+            let storage = self.measured(&input.generation, cancel)?;
             complete &= storage.complete;
             storage
                 .items
-                .into_iter()
-                .map(|item| (item.key, item.bytes))
+                .iter()
+                .map(|item| (item.key.clone(), item.bytes))
                 .collect::<HashMap<_, _>>()
         } else {
             HashMap::new()
@@ -286,7 +232,46 @@ impl AgentSessionService {
         let mut matches = Vec::new();
         let mut reader = Reader::default();
         let mut issues = Vec::new();
-        for entry in entries {
+        let mut candidates: Vec<_> = entries
+            .iter()
+            .filter(|entry| {
+                let summary = &entry.summary;
+                !(input.agent.is_some_and(|agent| agent != summary.agent)
+                    || input
+                        .archived
+                        .is_some_and(|archived| archived != summary.archived)
+                    || input.from.is_some_and(|from| summary.updated_at < from)
+                    || input.to.is_some_and(|to| summary.updated_at > to)
+                    || input.min_bytes.is_some_and(|minimum| {
+                        sizes
+                            .get(&summary.key)
+                            .copied()
+                            .flatten()
+                            .is_none_or(|bytes| bytes < minimum)
+                    }))
+            })
+            .collect();
+        if input.sort == SessionSort::Size {
+            candidates.sort_by(|a, b| {
+                let (a, b) = (&a.summary, &b.summary);
+                let a_size = sizes.get(&a.key).copied().flatten();
+                let b_size = sizes.get(&b.key).copied().flatten();
+                match (a_size, b_size) {
+                    (Some(a), Some(b)) => b.total_cmp(&a),
+                    (Some(_), None) => std::cmp::Ordering::Less,
+                    (None, Some(_)) => std::cmp::Ordering::Greater,
+                    (None, None) => std::cmp::Ordering::Equal,
+                }
+                .then(b.updated_at.total_cmp(&a.updated_at))
+                .then(a.key.cmp(&b.key))
+            });
+        }
+
+        let limit = input.limit.clamp(1, 200) as usize;
+        let mut cursor = input.offset as usize;
+        let count = candidates.len();
+        let mut last_progress: Option<Instant> = None;
+        for entry in candidates.into_iter().skip(cursor) {
             if cancel.load(Ordering::Acquire) {
                 return Err(error(CustomErrorCode::AgentSessionCancelled));
             }
@@ -300,24 +285,18 @@ impl AgentSessionService {
                 );
                 break;
             }
-            let mut summary = entry.summary;
-            if input.agent.is_some_and(|agent| agent != summary.agent)
-                || input
-                    .archived
-                    .is_some_and(|archived| archived != summary.archived)
-                || input.from.is_some_and(|from| summary.updated_at < from)
-                || input.to.is_some_and(|to| summary.updated_at > to)
-                || input.min_bytes.is_some_and(|minimum| {
-                    sizes
-                        .get(&summary.key)
-                        .copied()
-                        .flatten()
-                        .is_none_or(|bytes| bytes < minimum)
-                })
-            {
-                continue;
-            }
+            cursor += 1;
+            let mut summary = entry.summary.clone();
             if !needle.is_empty() {
+                if last_progress
+                    .is_none_or(|instant| instant.elapsed() >= Duration::from_millis(120))
+                {
+                    send(AgentSessionQueryProgress {
+                        scanned: u32::try_from(cursor).unwrap_or(u32::MAX),
+                        total: u32::try_from(count).unwrap_or(u32::MAX),
+                    });
+                    last_progress = Some(Instant::now());
+                }
                 let metadata = format!(
                     "{} {} {}",
                     summary.title,
@@ -382,35 +361,24 @@ impl AgentSessionService {
                 }
             }
             matches.push(summary);
+            if matches.len() == limit {
+                break;
+            }
         }
         self.check_generation(&input.generation)?;
-        if input.sort == SessionSort::Size {
-            matches.sort_by(|a, b| {
-                let a_size = sizes.get(&a.key).copied().flatten();
-                let b_size = sizes.get(&b.key).copied().flatten();
-                match (a_size, b_size) {
-                    (Some(a), Some(b)) => b.total_cmp(&a),
-                    (Some(_), None) => std::cmp::Ordering::Less,
-                    (None, Some(_)) => std::cmp::Ordering::Greater,
-                    (None, None) => std::cmp::Ordering::Equal,
-                }
-                .then(b.updated_at.total_cmp(&a.updated_at))
-                .then(a.key.cmp(&b.key))
-            });
-        }
-        let total = matches.len() as u32;
-        let limit = input.limit.clamp(1, 200);
-        let items: Vec<_> = matches
-            .into_iter()
-            .skip(input.offset as usize)
-            .take(limit as usize)
-            .collect();
-        let end = input.offset.saturating_add(items.len() as u32);
+        // A text page only knows how many matches it returned. The cursor
+        // counts examined candidates, including misses, in this sorted view.
+        let total = if needle.is_empty() {
+            count as u32
+        } else {
+            matches.len() as u32
+        };
+        let next_offset = (cursor < count && matches.len() == limit).then_some(cursor as u32);
         Ok(AgentSessionPage {
             generation: input.generation,
-            items,
+            items: matches,
             total,
-            next_offset: (end < total).then_some(end),
+            next_offset,
             complete,
             issues,
         })

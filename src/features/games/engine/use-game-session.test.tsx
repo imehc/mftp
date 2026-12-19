@@ -5,15 +5,15 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { TaskInterruption } from "~/lib/task-interruption";
+import { TaskInterruption } from "~/features/games/engine/task-interruption";
 
 import { createInitialGomokuState, gomokuGame } from "../gomoku/rules";
 import type { GomokuMove, GomokuState } from "../gomoku/types";
-import { checkpointSchema } from "./checkpoint-schema";
 import { ComputerController, LocalController } from "./controllers";
 import { GameSessionStore } from "./game-session-store";
 import { MatchRunner, useMatchSnapshot } from "./match";
 import { setGamesForeground } from "./session-registry";
+import { checkpointSchema } from "./storage/checkpoint-schema";
 import { useLocalGameSession } from "./use-game-session";
 
 function fixture() {

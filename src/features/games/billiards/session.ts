@@ -4,11 +4,11 @@ import { createParticipantSession } from "../engine/participant-session";
 import type { ParticipantConfiguration } from "../engine/participants";
 import { createBilliardsAiStrategy } from "./ai";
 import { billiardsCheckpointSchema } from "./checkpoint";
-import { createNineBallState } from "./nine-ball";
-import { equipmentForState } from "./placement";
-import { createBilliardsGame, createInitialState } from "./rules";
-import { createSimulationClient } from "./simulation-client";
-import { createSnookerState } from "./snooker";
+import { equipmentForState } from "./physics/placement";
+import { createSimulationClient } from "./physics/simulation-client";
+import { createNineBallState } from "./rules/nine-ball";
+import { createBilliardsGame, createInitialState } from "./rules/rules";
+import { createSnookerState } from "./rules/snooker";
 import type {
   BilliardsMode,
   BilliardsMove,

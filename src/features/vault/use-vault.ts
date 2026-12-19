@@ -15,6 +15,18 @@ import type { AppError, VaultEntry, VaultEntryInput } from "~/types";
 
 import { ALL_CATEGORIES, filterVaultEntries } from "./vault-utils";
 
+/** 合并并发在途的列表读取（防止 StrictMode 双挂载重复触发系统钥匙串），绝不缓存返回结果。 */
+let inflightVaultList: Promise<VaultEntry[]> | null = null;
+
+function fetchVaultEntriesOnce(): Promise<VaultEntry[]> {
+  if (!inflightVaultList) {
+    inflightVaultList = vaultEntriesList().finally(() => {
+      inflightVaultList = null;
+    });
+  }
+  return inflightVaultList;
+}
+
 export function useVault() {
   const { t } = useLingui();
   const [entries, setEntries] = useState<VaultEntry[]>([]);
@@ -33,7 +45,7 @@ export function useVault() {
 
   async function read(run: number) {
     try {
-      const next = await vaultEntriesList();
+      const next = await fetchVaultEntriesOnce();
       if (mounted.current && generation.current === run) setEntries(next);
     } catch (cause) {
       if (mounted.current && generation.current === run)
@@ -73,18 +85,20 @@ export function useVault() {
     try {
       await action();
     } catch (cause) {
-      if (mounted.current) toast.error(describeError(cause));
+      if (mounted.current) toast.error(describeError(cause, t));
     } finally {
       writing.current = false;
       if (mounted.current) setBusy(false);
     }
   }
 
-  async function submit(input: VaultEntryInput) {
+  async function submit(input: VaultEntryInput): Promise<VaultEntry | null> {
+    let savedEntry: VaultEntry | null = null;
     await mutate(async () => {
       const entry = editing
         ? await vaultEntryUpdate(editing.id, input)
         : await vaultEntryCreate(input);
+      savedEntry = entry;
       if (!mounted.current) return;
       setEntries((previous) =>
         editing
@@ -95,6 +109,7 @@ export function useVault() {
       setEditing(null);
       toast.success(t`已保存`);
     });
+    return savedEntry;
   }
 
   async function remove() {

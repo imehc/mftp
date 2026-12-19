@@ -8,7 +8,6 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   OrthographicCamera,
   PCFShadowMap,
   PerspectiveCamera,
@@ -18,6 +17,7 @@ import {
   Raycaster,
   RingGeometry,
   Scene,
+  ShadowMaterial,
   SRGBColorSpace,
   Vector2,
   Vector3,
@@ -107,7 +107,7 @@ export async function createChessScene(
   scene.add(sun, sun.target, new AmbientLight(0xe4edf7, 0.16));
   world.add(assets.createBoard());
   const floorGeo = new PlaneGeometry(200, 200),
-    floorMat = new MeshStandardMaterial({ color: 0xece7df, roughness: 0.95 });
+    floorMat = new ShadowMaterial({ opacity: 0.16 });
   const floor = new Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.34;
@@ -422,7 +422,7 @@ export async function createChessScene(
 
   function theme() {
     const dark = document.documentElement.classList.contains("dark");
-    floorMat.color.set(dark ? 0x242321 : 0xece7df);
+    floorMat.opacity = dark ? 0.34 : 0.16;
     scene.environmentIntensity = dark ? 0.38 : 0.4;
     invalidate();
   }

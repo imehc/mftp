@@ -1,13 +1,14 @@
+import { useLingui } from "@lingui/react/macro";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { scheduleIdleTask } from "~/features/lan-transfer/lanTransferData";
+import { useQueryState } from "~/features/lan-transfer/use-query-state";
 import { describeError, toIpcError } from "~/lib/errors";
 import * as ipc from "~/lib/ipc";
 import { createPoller } from "~/lib/polling";
 import { createQueryResource, type QueryResource } from "~/lib/query-resource";
-import { useQueryState } from "~/lib/use-query-state";
 import type { AppError, LanDiscoveredDevice } from "~/types";
 
 const OFFLINE_AFTER_MS = 30_000;
@@ -45,7 +46,24 @@ const discovery: QueryResource<LanDiscoveredDevice[]> = createQueryResource(
     mergeDevices(discovery.get() ?? [], await ipc.lanTransferDiscoverDevices()),
 );
 
+function isSafeLanDeviceUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== "http:") return false;
+    // 仅允许合法 IPv4 局域网地址，防止外部伪造域名或非 HTTP 协议。
+    return (
+      /^(\d{1,3}\.){3}\d{1,3}$/.test(parsed.hostname) &&
+      parsed.hostname
+        .split(".")
+        .every((part) => Number(part) >= 0 && Number(part) <= 255)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function useLanDiscovery(active: boolean) {
+  const { t } = useLingui();
   const [devices] = useQueryState(discovery, []);
   const request = useRef({ generation: 0, pending: false });
   const [discoveryError, setDiscoveryError] = useState<AppError | null>(null);
@@ -95,10 +113,11 @@ export function useLanDiscovery(active: boolean) {
   }, [active]);
 
   const openDiscoveredDevice = async (device: LanDiscoveredDevice) => {
+    if (!isSafeLanDeviceUrl(device.url)) return;
     try {
       await openUrl(device.url);
     } catch (error) {
-      toast.error(describeError(error));
+      toast.error(describeError(error, t));
     }
   };
 

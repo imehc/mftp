@@ -1,17 +1,17 @@
 import type { z } from "zod";
 
+import type { TaskInterruptionSource } from "~/features/games/engine/task-interruption";
 import { frontendError, toIpcError } from "~/lib/errors";
-import type { TaskInterruptionSource } from "~/lib/task-interruption";
 import type { AppError } from "~/types";
 
-import {
-  type CheckpointStorage,
-  checkpointStorage,
-} from "./checkpoint-storage";
 import type { MatchHooks, MatchRunner, MoveResolvedInfo } from "./match";
 import { createMatchHandle, type MatchHandle } from "./match-handle";
 import type { ParticipantConfiguration } from "./participants";
 import { registerGameResource } from "./session-registry";
+import {
+  type CheckpointStorage,
+  checkpointStorage,
+} from "./storage/checkpoint-storage";
 
 export interface GameCheckpoint<Mode, State> {
   version: number;

@@ -5,7 +5,7 @@ import {
   checkpointSchema,
   countSchema,
   seatSchema,
-} from "../engine/checkpoint-schema";
+} from "../engine/storage/checkpoint-schema";
 import { applyReversiMove, createInitialReversiState } from "./rules";
 import { REVERSI_GAME_ID, type ReversiState } from "./types";
 

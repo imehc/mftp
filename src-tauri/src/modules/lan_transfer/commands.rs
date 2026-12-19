@@ -227,11 +227,19 @@ pub async fn lan_transfer_add_shared_dir(
     input: LanSharedDirInput,
 ) -> AppResult<LanSharedDir> {
     let repository = state.lan_repository.clone();
+    let manager = state.lan_transfer.clone();
     state
         .executor
         .blocking(
             OperationContext::new("lan", "add_shared_dir", ""),
-            move || repository.add_shared_dir(input),
+            move || {
+                let added = repository.add_shared_dir(input)?;
+                // Hot-reload shared directories into the running server without restarting.
+                if let Ok(shares) = repository.shared_dirs() {
+                    manager.update_shares(shares);
+                }
+                Ok(added)
+            },
         )
         .await
 }
@@ -243,11 +251,18 @@ pub async fn lan_transfer_delete_shared_dir(
     id: String,
 ) -> AppResult<()> {
     let repository = state.lan_repository.clone();
+    let manager = state.lan_transfer.clone();
     state
         .executor
         .blocking(
             OperationContext::new("lan", "delete_shared_dir", id.clone()),
-            move || repository.delete_shared_dir(&id),
+            move || {
+                repository.delete_shared_dir(&id)?;
+                if let Ok(shares) = repository.shared_dirs() {
+                    manager.update_shares(shares);
+                }
+                Ok(())
+            },
         )
         .await
 }
@@ -299,5 +314,22 @@ pub async fn lan_transfer_delete_trusted_device(
             OperationContext::new("lan", "delete_trusted_device", id.clone()),
             move || repository.delete_trusted_device(&id),
         )
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn lan_transfer_sync_appearance(
+    state: State<'_, AppServices>,
+    theme: String,
+    mode: String,
+) -> AppResult<()> {
+    let manager = state.lan_transfer.clone();
+    state
+        .executor
+        .blocking_unlogged(move || {
+            manager.sync_appearance(&theme, &mode);
+            Ok(())
+        })
         .await
 }

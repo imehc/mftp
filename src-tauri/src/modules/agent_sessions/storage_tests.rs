@@ -35,6 +35,7 @@ impl Fixture {
                 model: None,
                 archived: false,
                 content_availability: SessionContentAvailability::Full,
+                actions: AgentSessionActions::default(),
             },
             resource: Candidate {
                 agent,
@@ -42,6 +43,7 @@ impl Fixture {
                 id: Some(key.into()),
                 archived: false,
                 codebuddy: None,
+                antigravity: None,
             },
             complete: true,
         }
@@ -90,6 +92,24 @@ fn sqlite_sessions_have_unknown_sizes_and_source_files_are_counted_once() {
         ),
         (80.0, vec![None, None])
     );
+}
+
+#[test]
+fn antigravity_session_owns_its_database_and_wal() {
+    let fixture = Fixture::new();
+    fs::write(fixture.0.join("main.sqlite"), [0_u8; 64]).unwrap();
+    fs::write(fixture.0.join("main.sqlite-wal"), [0_u8; 16]).unwrap();
+    fs::write(fixture.0.join("main.sqlite-shm"), [0_u8; 8]).unwrap();
+    let agent = SessionAgent::Antigravity;
+    let result = snapshot(
+        "generation",
+        &fixture.source(agent),
+        &[fixture.resource(agent, "main", "main.sqlite")],
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(result.items[0].bytes, Some(80.0));
+    assert_eq!(result.sources[0].bytes, 80.0);
 }
 
 #[test]

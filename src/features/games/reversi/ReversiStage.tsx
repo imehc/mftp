@@ -8,6 +8,7 @@ import {
   LightNoticeStack,
 } from "~/components/LightNotice";
 import { Button } from "~/components/ui/button";
+import { InlineErrorBanner } from "~/components/workbench";
 
 import { cellIndex, legalMoves } from "./rules";
 import type { ReversiMove, ReversiState } from "./types";
@@ -33,7 +34,7 @@ export function ReversiStage({
   const { canvas, status, generation, retry } = useReversiScene(state, animate);
   const viewport = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const [size, setSize] = useState(520);
+  const [size, setSize] = useState<number | null>(null);
   const [focused, setFocused] = useState(19);
   const legal = new Set(
     legalMoves(state).map((move) => cellIndex(move.row, move.col)),
@@ -44,34 +45,37 @@ export function ReversiStage({
   useEffect(() => {
     const host = viewport.current;
     if (!host) return;
-    const observer = new ResizeObserver(() =>
-      setSize(
-        Math.max(
-          240,
-          Math.min(host.clientWidth - 24, host.clientHeight - 24, 720),
-        ),
-      ),
-    );
+
+    const measure = () => {
+      const available = Math.min(host.clientWidth - 24, host.clientHeight - 24);
+      if (available <= 0) return;
+      setSize(Math.max(220, Math.min(available, 720)));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(host);
     return () => observer.disconnect();
   }, []);
   return (
     <div ref={viewport} className="reversi-viewport">
       {status === "failed" && (
-        <div
-          role="status"
-          className="text-muted-foreground mb-2 flex flex-wrap items-center justify-center gap-2 text-xs"
-        >
-          <Trans>棋盘渲染暂不可用，已切换为基础棋盘。</Trans>
-          <Button variant="outline" size="sm" onClick={retry}>
-            <Trans>重试</Trans>
-          </Button>
+        <div className="mx-auto mb-2 w-full max-w-md shrink-0">
+          <InlineErrorBanner
+            action={
+              <Button variant="outline" size="xs" onClick={retry}>
+                <Trans>重试</Trans>
+              </Button>
+            }
+          >
+            <Trans>棋盘渲染暂不可用，已切换为基础棋盘。</Trans>
+          </InlineErrorBanner>
         </div>
       )}
       <div
         className="reversi-board"
         data-webgl={status === "ready"}
-        style={{ width: size }}
+        style={{ width: size ?? "min(100%, 520px)" }}
       >
         <canvas
           key={generation}

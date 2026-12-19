@@ -1,5 +1,8 @@
+import { useLingui } from "@lingui/react/macro";
+import { TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Button } from "~/components/ui/button";
 import type {
   RsyncIntegration,
   RsyncSyncRequest,
@@ -18,7 +21,9 @@ import {
   loadRsyncCapabilities,
   useRsyncCapability,
 } from "./capability-store";
-import RsyncCapabilityNotice from "./RsyncCapabilityNotice";
+import RsyncCapabilityNotice, {
+  isRsyncUnavailable,
+} from "./RsyncCapabilityNotice";
 import RsyncSyncDialog, { type RsyncPreviewState } from "./RsyncSyncDialog";
 
 interface PreviewRequest extends RsyncSyncRequest {
@@ -39,6 +44,7 @@ export function useRsyncIntegration({
   sessionId,
   onUploaded,
 }: UseRsyncIntegrationOptions): RsyncIntegration {
+  const { t } = useLingui();
   const active = useSettingsStore(
     (state) => state.directoryTransferMode === "rsync",
   );
@@ -48,6 +54,7 @@ export function useRsyncIntegration({
   const [previewState, setPreviewState] = useState<RsyncPreviewState | null>(
     null,
   );
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
   // 递增后，晚到的预览结果不再写回已关闭或已被取代的弹窗。
   const generation = useRef(0);
 
@@ -74,11 +81,15 @@ export function useRsyncIntegration({
       deleteExtraneous: request.deleteExtraneous,
       preview: null,
       loading: true,
+      stage: "probing",
       error: null,
     });
     // 预览依赖后端缓存的能力结果；先刷新，安装 rsync 后无需重连。
     await loadRsyncCapabilities(sessionId, true);
     if (generation.current !== current) return;
+    setPreviewState((state) =>
+      state?.requestId === requestId ? { ...state, stage: "diffing" } : state,
+    );
     try {
       const preview = await ipc.rsyncPreview(
         sessionId,
@@ -90,7 +101,7 @@ export function useRsyncIntegration({
       if (generation.current !== current) return;
       setPreviewState((state) =>
         state?.requestId === requestId
-          ? { ...state, preview, loading: false, error: null }
+          ? { ...state, preview, loading: false, stage: null, error: null }
           : state,
       );
     } catch (error) {
@@ -98,7 +109,7 @@ export function useRsyncIntegration({
       const payload = toIpcError(error).payload;
       setPreviewState((state) =>
         state?.requestId === requestId
-          ? { ...state, loading: false, error: payload }
+          ? { ...state, loading: false, stage: null, error: payload }
           : state,
       );
       if (CAPABILITY_CODES.has(payload.code))
@@ -167,14 +178,34 @@ export function useRsyncIntegration({
     if (state.direction === "upload") await onUploaded();
   }
 
-  const notice = active ? (
-    <RsyncCapabilityNotice
-      capabilities={capability.capabilities}
-      loading={capability.loading}
-      error={capability.error}
-      onRefresh={() => void loadRsyncCapabilities(sessionId, true)}
-    />
-  ) : null;
+  const unavailable =
+    active && isRsyncUnavailable(capability.capabilities, capability.error);
+
+  const notice =
+    unavailable && !noticeDismissed ? (
+      <RsyncCapabilityNotice
+        capabilities={capability.capabilities}
+        loading={capability.loading}
+        error={capability.error}
+        defaultExpandedCommands={false}
+        onDismiss={() => setNoticeDismissed(true)}
+        onRefresh={() => void loadRsyncCapabilities(sessionId, true)}
+      />
+    ) : null;
+
+  const warningTrigger =
+    unavailable && noticeDismissed ? (
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={t`rsync 暂不可用`}
+        title={t`rsync 暂不可用`}
+        className="text-warning hover:text-warning shrink-0"
+        onClick={() => setNoticeDismissed(false)}
+      >
+        <TriangleAlert />
+      </Button>
+    ) : null;
 
   const dialog = (
     <RsyncSyncDialog
@@ -192,6 +223,7 @@ export function useRsyncIntegration({
     active,
     startPreview,
     notice,
+    warningTrigger,
     dialog,
   };
 }

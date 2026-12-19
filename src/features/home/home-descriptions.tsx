@@ -1,13 +1,25 @@
 import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 
+import { GAME_CATALOG } from "~/features/games/engine/game-catalog";
 import type { ModuleId } from "~/lib/module-metadata";
 
-/** 展示说明留在首页，不让领域元数据依赖 React 或文案。只补充标题没表达的能力，同义改写不占行。 */
+const gameDescriptions = Object.fromEntries(
+  GAME_CATALOG.map((game) => [game.id, game.tagline]),
+) as Partial<Record<ModuleId, ReactNode>>;
+
+/** 首页与工作台模块说明：补全全部模块的清晰用途，小游戏复用 game-catalog 单一真相源。 */
 export const homeDescriptions: Partial<Record<ModuleId, ReactNode>> = {
-  "ssh-sftp": <Trans>终端与远端文件</Trans>,
-  "lan-transfer": <Trans>局域网共享文件</Trans>,
+  "ssh-sftp": <Trans>多标签终端、远端文件与系统监控</Trans>,
+  "lan-transfer": <Trans>局域网互传、二维码与共享目录</Trans>,
+  "agent-sessions": <Trans>浏览本机编程 Agent 会话记录</Trans>,
+  crypto: <Trans>编码转换、摘要计算与 JWT 解析</Trans>,
   "media-compress": <Trans>压缩图片、视频与调整尺寸</Trans>,
-  formatter: <Trans>整理与校验文本</Trans>,
-  library: <Trans>阅读、收藏与翻译</Trans>,
+  formatter: <Trans>格式化、校验与整理文本</Trans>,
+  translation: <Trans>离线模型与多语言翻译</Trans>,
+  vault: <Trans>整理本地账号与凭据</Trans>,
+  todo: <Trans>按分类与优先级管理待办</Trans>,
+  library: <Trans>离线阅读、收藏与 AI 译文</Trans>,
+  music: <Trans>在线发现、离线缓存与歌单播放</Trans>,
+  ...gameDescriptions,
 };

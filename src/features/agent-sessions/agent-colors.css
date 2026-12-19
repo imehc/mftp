@@ -59,6 +59,14 @@
   --agent-color: #6c4dff;
   --agent-ink: #5a39db;
 }
+.agent-gemini {
+  --agent-color: #4285f4;
+  --agent-ink: #1954af;
+}
+.agent-antigravity {
+  --agent-color: #18a477;
+  --agent-ink: #086547;
+}
 .dark .agent-claude {
   --agent-color: #f0a083;
   --agent-ink: #f0a083;
@@ -84,14 +92,33 @@
   --agent-color: #a896ff;
   --agent-ink: #b4a5ff;
 }
+.dark .agent-gemini {
+  --agent-color: #8ab4f8;
+  --agent-ink: #a6c8ff;
+}
+.dark .agent-antigravity {
+  --agent-color: #55d5a1;
+  --agent-ink: #80e9be;
+}
 
 .agent-choice[data-selected="true"],
 .agent-session-row[data-selected="true"] {
-  background: color-mix(in srgb, var(--agent-color) 10%, var(--card));
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--agent-color) 45%, var(--border));
+  background: color-mix(in srgb, var(--agent-color) 10%, var(--background));
+  box-shadow: inset 2px 0 0 0 var(--agent-color);
 }
 
 .agent-choice[data-selected="true"] {
   color: var(--agent-ink);
+  font-weight: 500;
+}
+
+/* 高对比度预设（浅/深）下使用语义高亮，避免各品牌色在纯黑/纯白背景下对比度不足。 */
+html[data-theme="contrast"] .agent-choice[data-selected="true"],
+html[data-theme="contrast"] .agent-session-row[data-selected="true"] {
+  background: var(--accent);
+  box-shadow: inset 2px 0 0 0 var(--primary);
+}
+
+html[data-theme="contrast"] .agent-choice[data-selected="true"] {
+  color: var(--foreground);
 }

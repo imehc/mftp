@@ -4,7 +4,6 @@ import { CalendarDays } from "lucide-react";
 import { useRef, useState } from "react";
 
 import type { TodoNoteSummary } from "~/bindings";
-import { Badge } from "~/components/ui/badge";
 import { useVirtualizerFontSize } from "~/lib/root-font-size";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { TodoItem } from "~/types";
@@ -18,6 +17,8 @@ interface TodoListProps {
   view: TodoView;
   summaries: TodoNoteSummary[];
   pendingIds: Set<string>;
+  selectedId?: string | null;
+  onSelect?: (item: TodoItem) => void;
   onToggle: (item: TodoItem) => void;
   onToggleAbandon: (item: TodoItem) => void;
   onEdit: (item: TodoItem) => void;
@@ -29,6 +30,8 @@ export default function TodoList({
   view,
   summaries,
   pendingIds,
+  selectedId = null,
+  onSelect,
   onToggle,
   onToggleAbandon,
   onEdit,
@@ -47,7 +50,8 @@ export default function TodoList({
     count: rows.length,
     getScrollElement: () => parentRef.current,
     getItemKey: (index) => rows[index]?.key ?? index,
-    estimateSize: (index) => (rows[index]?.kind === "header" ? 32 : 70),
+    estimateSize: (index) =>
+      rows[index]?.kind === "header" ? 30 : desktopActions ? 40 : 64,
     overscan: 8,
   });
   useVirtualizerFontSize(virtualizer);
@@ -77,8 +81,8 @@ export default function TodoList({
                 style={{ transform: `translateY(${virtualRow.start}px)` }}
               >
                 {row.kind === "header" ? (
-                  <div className="text-muted-foreground flex h-8 items-center gap-2 px-1.5 text-xs font-medium">
-                    <CalendarDays className="size-3.5" />
+                  <div className="border-border/60 bg-canvas/55 text-muted-foreground flex h-7.5 items-center gap-1.5 border-b px-3 text-[11px] font-medium md:px-4">
+                    <CalendarDays className="size-3 opacity-75" />
                     <span>
                       {row.date ? (
                         formatTodoDate(row.date, i18n.locale)
@@ -94,19 +98,26 @@ export default function TodoList({
                         <Trans>未安排</Trans>
                       )}
                     </span>
-                    <Badge variant="secondary">{row.count}</Badge>
+                    <span className="text-muted-foreground/70 tabular-nums">
+                      · {row.count}
+                    </span>
                   </div>
                 ) : (
                   <TodoRow
                     item={row.item}
+                    view={view}
                     summary={summaryById.get(row.item.id)}
+                    selected={row.item.id === selectedId}
                     compactActions={!desktopActions}
                     pending={pendingIds.has(row.item.id)}
                     onToggle={onToggle}
                     onToggleAbandon={onToggleAbandon}
                     onEdit={onEdit}
                     onDelete={onDelete}
-                    onViewDetails={(item) => setDetailsId(item.id)}
+                    onViewDetails={(item) => {
+                      if (onSelect) onSelect(item);
+                      else setDetailsId(item.id);
+                    }}
                   />
                 )}
               </div>
@@ -115,10 +126,22 @@ export default function TodoList({
         </div>
       </div>
 
-      <TodoDetailsDialog
-        item={detailsItem}
-        onClose={() => setDetailsId(null)}
-      />
+      {!onSelect ? (
+        <TodoDetailsDialog
+          item={detailsItem}
+          pending={!!detailsItem && pendingIds.has(detailsItem.id)}
+          onClose={() => setDetailsId(null)}
+          onToggle={onToggle}
+          onEdit={(target) => {
+            setDetailsId(null);
+            onEdit(target);
+          }}
+          onDelete={(target) => {
+            setDetailsId(null);
+            onDelete(target);
+          }}
+        />
+      ) : null}
     </>
   );
 }

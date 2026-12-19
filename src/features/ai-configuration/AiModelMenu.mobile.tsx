@@ -7,6 +7,7 @@ import { Button } from "~/components/ui/button";
 import { Dialog, DialogTitle } from "~/components/ui/dialog";
 import { ActionListSheetContent } from "~/components/ui/dialog-layout";
 import { DropdownMenuItem } from "~/components/ui/dropdown-menu";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 
 import { useAiConfiguration } from "./store";
@@ -43,22 +44,25 @@ export default function AiModelMenuMobile() {
               role="status"
               className="text-muted-foreground px-4 py-2 text-sm"
             >
-              <Trans>正在加载</Trans>
+              <Trans>加载中…</Trans>
             </p>
           ) : null}
           {error ? (
-            <div className="flex flex-col gap-2 px-4 py-2">
-              <p role="alert" className="text-destructive text-sm">
-                {describeError(error, t)}
-              </p>
-              <Button
-                variant="outline"
-                fullWidth
-                disabled={loading || busy}
-                onClick={() => void refresh()}
+            <div className="px-4 py-2">
+              <InlineErrorBanner
+                action={
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    disabled={loading || busy}
+                    onClick={() => void refresh()}
+                  >
+                    <Trans>重试</Trans>
+                  </Button>
+                }
               >
-                <Trans>重新加载</Trans>
-              </Button>
+                {describeError(error, t)}
+              </InlineErrorBanner>
             </div>
           ) : null}
           {view && !view.activeProviderId ? (

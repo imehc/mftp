@@ -1,11 +1,15 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
 import { ExternalLink, MonitorSmartphone, RefreshCw } from "lucide-react";
 
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Empty, EmptyHeader, EmptyTitle } from "~/components/ui/empty";
+import {
+  HairlineList,
+  InlineErrorBanner,
+  SurfacePanel,
+} from "~/components/workbench";
+import { formatRelativeTime } from "~/features/lan-transfer/relative-time";
 import { describeError } from "~/lib/errors";
-import { formatRelativeTime } from "~/lib/relative-time";
 import type { AppError, LanDiscoveredDevice } from "~/types";
 
 interface Props {
@@ -24,89 +28,101 @@ export default function LanDiscoveredDevicesPanel({
   openDevice,
 }: Props) {
   const { t } = useLingui();
+
   return (
-    <section className="border-border bg-card flex flex-col rounded-xl border">
-      <div className="border-border flex shrink-0 items-center justify-between gap-2 border-b px-2.5 py-2">
-        <div className="min-w-0">
-          <h2 className="truncate text-sm font-semibold">
-            <Trans>附近设备</Trans>
-          </h2>
-          <p className="app-description truncate">
-            <Trans comment="附近设备面板副标题，仅同网段的 MFTP 客户端会被发现">
-              同网段设备
-            </Trans>
-          </p>
-        </div>
+    <SurfacePanel
+      variant="inset"
+      title={<Trans>附近设备</Trans>}
+      action={
         <Button
           variant="ghost"
-          size="icon-sm"
-          density="adaptive"
+          size="icon-xs"
           title={t`刷新`}
           aria-label={t`刷新`}
           onClick={refresh}
           disabled={discovering}
         >
           <RefreshCw
-            className={discovering ? "animate-spin" : undefined}
+            className={discovering ? "motion-safe:animate-spin" : undefined}
             aria-hidden
           />
         </Button>
-      </div>
-      <div className="p-2">
-        {error ? (
-          <p
-            role="alert"
-            className="text-destructive px-2 py-3 text-xs wrap-anywhere"
-          >
-            {describeError(error, t)}
-          </p>
-        ) : null}
-        {devices.length === 0 && !error ? (
-          <Empty className="min-h-16 gap-0 border border-dashed p-3">
-            <EmptyHeader>
-              <EmptyTitle className="text-muted-foreground text-xs font-normal">
-                <Trans>暂无发现设备</Trans>
-              </EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        ) : (
-          <div className="grid gap-1.5">
-            {devices.map((device) => (
-              <button
-                key={device.id}
-                type="button"
-                className="border-border hover:bg-muted/60 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border px-2.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={!device.online}
-                onClick={() => openDevice(device)}
+      }
+    >
+      {error ? (
+        <InlineErrorBanner className="mb-2">
+          {describeError(error, t)}
+        </InlineErrorBanner>
+      ) : null}
+
+      {devices.length === 0 && !error ? (
+        <p className="text-muted-foreground py-4 text-center text-xs">
+          <Trans>暂无发现设备</Trans>
+        </p>
+      ) : (
+        <HairlineList>
+          {devices.map((device) => (
+            <button
+              key={device.id}
+              type="button"
+              disabled={!device.online}
+              onClick={() => openDevice(device)}
+              className={cn(
+                "group/discovered -mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-2 text-left transition-colors outline-none first:mt-0.5",
+                device.online
+                  ? "hover:bg-accent/60 cursor-pointer"
+                  : "cursor-not-allowed opacity-55",
+              )}
+            >
+              <span
+                className={cn(
+                  "relative flex size-7 shrink-0 items-center justify-center rounded-md",
+                  device.online
+                    ? "bg-primary/10 text-primary"
+                    : "bg-muted text-muted-foreground",
+                )}
               >
-                <div className="min-w-0">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <MonitorSmartphone className="text-muted-foreground size-3.5 shrink-0" />
-                    <span className="truncate text-sm font-medium">
-                      {device.deviceName}
-                    </span>
-                    <Badge variant={device.online ? "secondary" : "outline"}>
-                      {device.online ? t`在线` : t`离线`}
-                    </Badge>
-                  </div>
-                  <div className="text-muted-foreground mt-0.5 truncate text-xs">
-                    {device.ip}:{device.port} ·{" "}
-                    {formatRelativeTime(device.lastSeen, {
-                      justNowThresholdMs: 10_000,
-                    })}
-                  </div>
-                  {!device.online ? (
-                    <div className="app-description mt-0.5">
-                      <Trans>离线，无法打开</Trans>
-                    </div>
-                  ) : null}
+                <MonitorSmartphone aria-hidden className="size-3.5" />
+                {device.online ? (
+                  <span className="bg-success ring-card absolute -right-0.5 -bottom-0.5 size-2 rounded-full ring-2" />
+                ) : null}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate text-[13px] font-medium">
+                    {device.deviceName}
+                  </span>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded px-1.5 py-0.25 text-[10.5px]",
+                      device.online
+                        ? "bg-success/12 text-success"
+                        : "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {device.online ? t`在线` : t`离线`}
+                  </span>
                 </div>
-                <ExternalLink className="text-muted-foreground size-3.5" />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
+                <div className="text-muted-foreground mt-0.5 truncate text-[11px]">
+                  <span className="font-mono">
+                    {device.ip}:{device.port}
+                  </span>
+                  {" · "}
+                  {formatRelativeTime(device.lastSeen, {
+                    justNowThresholdMs: 10_000,
+                  })}
+                </div>
+              </div>
+              {device.online ? (
+                <ExternalLink
+                  aria-hidden
+                  className="text-muted-foreground group-hover/discovered:text-foreground size-3.5 shrink-0 transition-colors"
+                />
+              ) : null}
+            </button>
+          ))}
+        </HairlineList>
+      )}
+    </SurfacePanel>
   );
 }

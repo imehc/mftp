@@ -45,3 +45,5 @@ export const lanTransferAddTrustedDevice = (input: LanTrustedDeviceInput) =>
   unwrapCommand(commands.lanTransferAddTrustedDevice(input));
 export const lanTransferDeleteTrustedDevice = (id: string) =>
   voidCommand(commands.lanTransferDeleteTrustedDevice(id));
+export const lanTransferSyncAppearance = (theme: string, mode: string) =>
+  voidCommand(commands.lanTransferSyncAppearance(theme, mode));

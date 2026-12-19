@@ -19,13 +19,20 @@ pub(crate) fn invalid() -> AppError {
 }
 
 pub(crate) fn digest(token: &str) -> String {
-    Sha256::digest(token.as_bytes())
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
+    crate::core::hex::encode_hex(&Sha256::digest(token.as_bytes()))
 }
 
 pub(crate) fn init(connection: &mut rusqlite::Connection) -> AppResult<()> {
+    let existing_version: Option<String> = connection
+        .query_row(
+            "SELECT value FROM app_meta WHERE key='mcp_schema_version'",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if existing_version.as_deref() == Some("2") {
+        return Ok(());
+    }
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let version: Option<String> = transaction
         .query_row(
@@ -34,6 +41,9 @@ pub(crate) fn init(connection: &mut rusqlite::Connection) -> AppResult<()> {
             |row| row.get(0),
         )
         .optional()?;
+    if version.as_deref() == Some("2") {
+        return Ok(());
+    }
     if version
         .as_deref()
         .is_some_and(|version| version != "1" && version != "2")

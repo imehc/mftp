@@ -1,4 +1,4 @@
-import type { EquipmentId, TableEquipment } from "../../equipment";
+import type { EquipmentId, TableEquipment } from "../../physics/equipment";
 
 export interface CueBand {
   end: number;

@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { createBoardSession } from "../engine/board-session";
-import type { CheckpointStorage } from "../engine/checkpoint-storage";
 import { GameSessionStore } from "../engine/game-session-store";
-import { junqiAi } from "./ai";
+import type { CheckpointStorage } from "../engine/storage/checkpoint-storage";
+import { junqiAi } from "./ai/ai";
 import { junqiCheckpointSchema } from "./checkpoint";
-import { createInitialState, junqiGame } from "./rules";
+import { createInitialState, junqiGame } from "./rules/rules";
+import { viewActions } from "./rules/visibility";
 import type {
   JunqiMode,
   JunqiMove,
@@ -13,7 +14,6 @@ import type {
   JunqiState,
 } from "./types";
 import type { JunqiObservation } from "./view-types";
-import { viewActions } from "./visibility";
 
 async function tick() {
   for (let n = 0; n < 30; n++) await Promise.resolve();

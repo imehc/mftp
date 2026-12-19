@@ -87,6 +87,10 @@ fn history_v2_distinguishes_selection_and_preserves_unlabeled_records() {
     for (search, from_selection) in [("legacy", false), ("app", false), ("selection", true)] {
         let rows = preferences::page(&conn, search, 0).unwrap();
         assert_eq!(rows.len(), 1);
+        assert_eq!(
+            rows[0].model_id.as_deref(),
+            (search != "legacy").then_some("test")
+        );
         assert_eq!(rows[0].from_selection, from_selection, "{search}");
     }
 }

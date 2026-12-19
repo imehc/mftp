@@ -3,11 +3,10 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 280px;
+  min-height: 0;
   min-width: 0;
-  overflow: auto;
+  overflow: hidden;
   padding: 12px;
-  scrollbar-color: var(--muted-foreground) transparent;
 }
 
 /* 黑白棋内容材质：模压深色框、绿色盘面与黑白双面棋子。 */
@@ -118,8 +117,14 @@
   cursor: pointer;
 }
 .reversi-square:focus-visible {
-  outline: 2px solid #ffe6a3;
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
   z-index: 2;
+}
+@media (forced-colors: active) {
+  .reversi-square:focus-visible {
+    outline: 2px solid Highlight;
+  }
 }
 @media (hover: hover) {
   .reversi-square[data-legal="true"]:hover {

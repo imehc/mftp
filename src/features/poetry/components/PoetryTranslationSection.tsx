@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import {
+  Info,
   LoaderCircle,
   Pencil,
   RefreshCw,
@@ -9,7 +10,6 @@ import {
 } from "lucide-react";
 import { useEffect } from "react";
 
-import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,7 +20,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogFooter, DialogTitle } from "~/components/ui/dialog";
 import {
@@ -104,18 +103,16 @@ export default function PoetryTranslationSection({
           ) : null}
           {showCurrent && current ? (
             <>
-              <Badge
-                variant={current.source === "user" ? "secondary" : "outline"}
-              >
+              <span className="bg-muted/80 text-muted-foreground rounded-md px-2 py-0.5 text-xs font-medium">
                 {current.source === "user" ? t`人工修订` : t`AI 生成`}
-              </Badge>
+              </span>
               <span
-                className="text-muted-foreground min-w-0 flex-1 basis-16 truncate text-xs"
+                className="text-muted-foreground min-w-0 flex-1 basis-16 truncate font-mono text-xs"
                 title={current.model}
               >
                 {current.model}
               </span>
-              <div className="ml-auto flex shrink-0 items-center gap-1">
+              <div className="ml-auto flex shrink-0 items-center gap-0.5">
                 <Button
                   type="button"
                   variant="ghost"
@@ -145,6 +142,7 @@ export default function PoetryTranslationSection({
                   disabled={deleting}
                   aria-label={t`删除译文`}
                   title={t`删除译文`}
+                  className="text-muted-foreground hover:text-destructive"
                   onClick={() => setDeleteOpen(true)}
                 >
                   <Trash2 aria-hidden />
@@ -160,27 +158,38 @@ export default function PoetryTranslationSection({
       ) : null}
 
       {configurationMissing ? (
-        <Alert>
-          <AlertTitle>{t`尚未配置 AI 服务`}</AlertTitle>
-          <AlertDescription className="flex flex-wrap items-center gap-2">
-            <Trans comment="未配置 AI 服务时无法生成译文">
-              请先配置 AI 服务。
-            </Trans>
-            <Button variant="outline" size="sm" asChild>
-              <Link
-                to="/settings"
-                search={{
-                  returnUid: uid,
-                  returnQ: returnQuery,
-                  returnView: "translation",
-                  returnPage,
-                }}
-              >
-                <Trans>去设置</Trans>
-              </Link>
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <div
+          role="status"
+          className="border-border/80 bg-muted/35 flex flex-wrap items-center justify-between gap-2.5 rounded-lg border px-3 py-2.5 text-xs"
+        >
+          <div className="flex min-w-0 items-start gap-2">
+            <Info
+              aria-hidden
+              className="text-muted-foreground mt-0.5 size-3.5 shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="font-medium">{t`尚未配置 AI 服务`}</p>
+              <p className="text-muted-foreground mt-0.5">
+                <Trans comment="未配置 AI 服务时无法生成译文">
+                  请先配置 AI 服务。
+                </Trans>
+              </p>
+            </div>
+          </div>
+          <Button variant="soft" size="xs" asChild>
+            <Link
+              to="/settings"
+              search={{
+                returnUid: uid,
+                returnQ: returnQuery,
+                returnView: "translation",
+                returnPage,
+              }}
+            >
+              <Trans>去设置</Trans>
+            </Link>
+          </Button>
+        </div>
       ) : null}
 
       {loading ? (
@@ -189,7 +198,10 @@ export default function PoetryTranslationSection({
           aria-label={t`加载中…`}
           className="text-muted-foreground flex items-center"
         >
-          <LoaderCircle className="size-4 animate-spin" aria-hidden />
+          <LoaderCircle
+            className="size-4 motion-safe:animate-spin"
+            aria-hidden
+          />
         </div>
       ) : generating ? (
         // 首字出现后只保留加载图标，并把它内联在正文末尾跟随光标位置：
@@ -209,7 +221,10 @@ export default function PoetryTranslationSection({
               title={t`正在生成，点击取消`}
               onClick={cancelGeneration}
             >
-              <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
+              <LoaderCircle
+                className="size-3.5 motion-safe:animate-spin"
+                aria-hidden
+              />
             </Button>
           </p>
         ) : (
@@ -225,15 +240,15 @@ export default function PoetryTranslationSection({
             >
               <LoaderCircle
                 data-icon="inline-start"
-                className="size-3.5 animate-spin"
+                className="size-3.5 motion-safe:animate-spin"
                 aria-hidden
               />
-              {/* 两个文案叠在同一格：宽度取较长的一个，hover 时只换字不跳宽。 */}
+              {/* 两个文案叠在同一格：宽度取较长的一个，hover 时只换字不跳宽；触控端直接提示可取消。 */}
               <span className="grid">
-                <span className="col-start-1 row-start-1 group-hover:invisible group-focus-visible:invisible">
+                <span className="col-start-1 row-start-1 group-hover:invisible group-focus-visible:invisible pointer-coarse:invisible">
                   <Trans>正在生成</Trans>
                 </span>
-                <span className="invisible col-start-1 row-start-1 group-hover:visible group-focus-visible:visible">
+                <span className="invisible col-start-1 row-start-1 group-hover:visible group-focus-visible:visible pointer-coarse:visible">
                   <Trans>取消生成</Trans>
                 </span>
               </span>
@@ -261,7 +276,7 @@ export default function PoetryTranslationSection({
           ) : null}
           <Button
             type="button"
-            variant={hasFallback ? "outline" : "default"}
+            variant={hasFallback ? "outline" : "soft"}
             size="sm"
             disabled={deleting || savingEdit || !!readError}
             onClick={requestGeneration}
@@ -273,10 +288,10 @@ export default function PoetryTranslationSection({
       )}
 
       {currentPackTranslations.length > 0 ? (
-        <div className="border-border flex flex-col gap-3 border-t pt-3">
-          <Badge variant="outline">
+        <div className="border-border/75 flex flex-col gap-3 border-t pt-4">
+          <h4 className="text-muted-foreground text-xs font-medium">
             <Trans>开放译文</Trans>
-          </Badge>
+          </h4>
           {currentPackTranslations.map((item) => (
             <div
               key={`${item.packId}-${item.language}-${item.mode}`}
@@ -304,10 +319,10 @@ export default function PoetryTranslationSection({
       ) : null}
 
       {referenceTranslation?.trim() ? (
-        <div className="flex flex-col gap-2">
-          <Badge variant="outline">
+        <div className="border-border/75 flex flex-col gap-2 border-t pt-4">
+          <h4 className="text-muted-foreground text-xs font-medium">
             <Trans>注释包译文</Trans>
-          </Badge>
+          </h4>
           <p
             className="font-poetry wrap-break-word whitespace-pre-line"
             style={{ fontSize: `${fontSize / 16}rem`, lineHeight }}
@@ -322,7 +337,8 @@ export default function PoetryTranslationSection({
         onOpenChange={(open) => !open && !savingEdit && setEditing(null)}
       >
         <DialogLayoutContent
-          className="ui-density-adaptive md:max-w-lg"
+          placement="responsive-sheet"
+          className="md:max-w-lg"
           showCloseButton={false}
         >
           <DialogLayoutHeader showCloseButton>
@@ -332,7 +348,7 @@ export default function PoetryTranslationSection({
             <Textarea
               value={editContent}
               disabled={savingEdit}
-              className="min-h-52 resize-y"
+              className="min-h-52 resize-none md:resize-y"
               aria-label={t`译文内容`}
               onChange={(event) => setEditContent(event.target.value)}
             />
@@ -354,7 +370,7 @@ export default function PoetryTranslationSection({
               {savingEdit ? (
                 <LoaderCircle
                   data-icon="inline-start"
-                  className="animate-spin"
+                  className="motion-safe:animate-spin"
                 />
               ) : null}
               <Trans>保存</Trans>
@@ -376,6 +392,7 @@ export default function PoetryTranslationSection({
           <AlertDialogFooter>
             <AlertDialogCancel>{t`取消`}</AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               disabled={deleting}
               onClick={() => void remove()}
             >
@@ -407,7 +424,10 @@ export default function PoetryTranslationSection({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t`取消`}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void generate()}>
+            <AlertDialogAction
+              variant={replacesManualTranslation ? "destructive" : "default"}
+              onClick={() => void generate()}
+            >
               <Trans>重新生成</Trans>
             </AlertDialogAction>
           </AlertDialogFooter>

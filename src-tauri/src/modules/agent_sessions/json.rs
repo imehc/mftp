@@ -6,8 +6,26 @@ use crate::error::{AppError, AppResult, CustomErrorCode};
 
 const MAX_BYTES: usize = 32 * 1024 * 1024;
 const MAX_WEIGHT: usize = 64 * 1024 * 1024;
+const TOKEN_WEIGHT: usize = 128;
 
 pub(super) fn parse(bytes: &[u8], cancel: &AtomicBool) -> AppResult<Value> {
+    // A byte starts at most one token. Standalone records below this bound
+    // cannot exhaust the budget; a replay sharing a budget still needs exact weights.
+    if bytes.len() <= MAX_BYTES.min(MAX_WEIGHT / (1 + TOKEN_WEIGHT)) {
+        if cancel.load(Ordering::Acquire) {
+            return Err(AppError::custom(CustomErrorCode::AgentSessionCancelled));
+        }
+        return decode(bytes);
+    }
+    let mut budget = MAX_WEIGHT;
+    parse_budgeted(bytes, cancel, &mut budget)
+}
+
+pub(super) fn parse_budgeted(
+    bytes: &[u8],
+    cancel: &AtomicBool,
+    budget: &mut usize,
+) -> AppResult<Value> {
     if bytes.len() > MAX_BYTES {
         return Err(AppError::custom(CustomErrorCode::AgentSessionLimit));
     }
@@ -32,19 +50,24 @@ pub(super) fn parse(bytes: &[u8], cancel: &AtomicBool) -> AppResult<Value> {
         } else if byte == b'"' {
             quoted = true;
             token = false;
-            weight = weight.saturating_add(128);
+            weight = weight.saturating_add(TOKEN_WEIGHT);
         } else if matches!(byte, b'[' | b'{') {
             token = false;
-            weight = weight.saturating_add(128);
+            weight = weight.saturating_add(TOKEN_WEIGHT);
         } else if byte.is_ascii_whitespace() || matches!(byte, b',' | b':' | b']' | b'}') {
             token = false;
         } else if !token {
             token = true;
-            weight = weight.saturating_add(128);
+            weight = weight.saturating_add(TOKEN_WEIGHT);
         }
-        if weight > MAX_WEIGHT {
+        if weight > MAX_WEIGHT || weight > *budget {
             return Err(AppError::custom(CustomErrorCode::AgentSessionLimit));
         }
     }
+    *budget -= weight;
+    decode(bytes)
+}
+
+fn decode(bytes: &[u8]) -> AppResult<Value> {
     serde_json::from_slice(bytes).map_err(|_| AppError::custom(CustomErrorCode::AgentSessionFormat))
 }

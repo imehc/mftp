@@ -30,5 +30,6 @@ pub(super) fn material() -> AuthMaterial {
         username: "test".into(),
         method: AuthMethod::Password(None),
         identity_files: Vec::new(),
+        host_key_verifier: super::super::known_hosts::accept_any_for_tests(),
     }
 }

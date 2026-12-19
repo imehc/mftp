@@ -5,7 +5,7 @@
   flex-direction: column;
   padding: 0.5rem;
   padding-bottom: max(0.5rem, var(--safe-bottom, 0px));
-  background: var(--muted);
+  background: var(--background);
 }
 
 .junqi-board {
@@ -27,7 +27,7 @@
     /* 只在触控密度下保留非重叠棋位下限，空间不足时由棋盘区滚动。 */
     width: max(
       min(100cqw, calc(100cqh * var(--board-ratio))),
-      calc(max(44px, 2.75rem) * var(--board-columns))
+      calc(2.75rem * var(--board-columns))
     );
   }
 }

@@ -7,12 +7,12 @@ import {
   Vector3,
 } from "three";
 
-import { ballDefinition } from "../../ball-definitions";
-import type { TableEquipment } from "../../equipment";
+import { ballDefinition } from "../../physics/ball-definitions";
+import type { TableEquipment } from "../../physics/equipment";
 import {
   getPocketGeometries,
   type PocketGeometry,
-} from "../../pocket-geometry";
+} from "../../physics/pocket-geometry";
 import type { BallState } from "../../types";
 import type { PlaybackBallView } from "../playback";
 import { buildBallPolishTexture } from "./ball-surface";

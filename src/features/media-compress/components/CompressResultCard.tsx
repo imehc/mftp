@@ -1,9 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Download } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download } from "lucide-react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { sizeDeltaPercent } from "~/features/media-compress/format";
 import { describeError } from "~/lib/errors";
@@ -19,8 +18,8 @@ interface CompressResultCardProps {
   onSizeChange?: (actualSize: number) => void;
   /** 卡片标题；默认使用本地化的“压缩结果”标签。 */
   title?: ReactNode;
-  /** 在体积徽标前渲染的额外徽标。 */
-  extraBadges?: ReactNode;
+  /** 在体积对比前展示的额外元数据（如输出尺寸）。 */
+  extraMeta?: ReactNode;
 }
 
 export function CompressResultCard({
@@ -31,7 +30,7 @@ export function CompressResultCard({
   preview,
   onSizeChange,
   title,
-  extraBadges,
+  extraMeta,
 }: CompressResultCardProps) {
   const { t } = useLingui();
   const delta = sizeDeltaPercent(originalSize, size);
@@ -44,42 +43,48 @@ export function CompressResultCard({
         if (saved !== size) onSizeChange?.(saved);
       }
     } catch (error) {
-      toast.error(describeError(error));
+      toast.error(describeError(error, t));
     }
   }
 
   return (
-    <section className="border-border bg-card flex flex-col gap-3 rounded-xl border p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-muted-foreground min-w-0 text-xs font-medium">
-          <h2 className="truncate">{title ?? <Trans>压缩结果</Trans>}</h2>
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          {extraBadges}
-          <Badge variant="outline" className="shrink-0">
-            {formatBytes(size)}
-          </Badge>
-          {delta != null && delta >= 0 ? (
-            <Badge variant="secondary" className="shrink-0">
+    <section className="border-border bg-card overflow-hidden rounded-xl border">
+      <div className="border-border/70 flex flex-wrap items-center justify-between gap-3 border-b px-3.5 py-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className="text-success inline-flex items-center gap-1.5 text-xs font-semibold">
+            <CheckCircle2 aria-hidden className="size-3.5 shrink-0" />
+            <h2>{title ?? <Trans>压缩结果</Trans>}</h2>
+          </span>
+          <span className="text-muted-foreground inline-flex items-center gap-1.5 font-mono text-xs tabular-nums">
+            <span>{formatBytes(originalSize)}</span>
+            <ArrowRight aria-hidden className="size-3 shrink-0 opacity-60" />
+            <span className="text-foreground font-medium">
+              {formatBytes(size)}
+            </span>
+          </span>
+          {delta != null && delta > 0 ? (
+            <span className="bg-success/12 text-success rounded px-1.5 py-0.25 font-mono text-[11px] font-medium tabular-nums">
               {t`减小 ${delta}%`}
-            </Badge>
+            </span>
           ) : null}
+          {extraMeta}
         </div>
-      </div>
-      <p className="text-muted-foreground text-xs break-all">{fileName}</p>
-      {preview ? <div>{preview}</div> : null}
-      <div className="flex justify-end">
-        {" "}
         <Button
+          variant="soft"
           size="sm"
           title={fileName}
-          density="adaptive"
           className="max-md:w-full"
           onClick={() => void onDownload()}
         >
           <Download data-icon="inline-start" />
           <Trans>下载</Trans>
         </Button>
+      </div>
+
+      {preview ? <div className="bg-canvas/55 p-3">{preview}</div> : null}
+
+      <div className="border-border/70 text-muted-foreground border-t px-3.5 py-2 font-mono text-xs break-all">
+        {fileName}
       </div>
     </section>
   );

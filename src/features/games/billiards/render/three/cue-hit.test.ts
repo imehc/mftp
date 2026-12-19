@@ -1,7 +1,7 @@
 import { Vector3 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EQUIPMENT } from "../../equipment";
+import { EQUIPMENT } from "../../physics/equipment";
 import { createTableCamera } from "./camera";
 import { createCue } from "./cue";
 import { createResources } from "./resources";

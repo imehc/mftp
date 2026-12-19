@@ -144,7 +144,7 @@ export default function TodoNoteImage({
                   alt={t`备注图片`}
                   width={value.image.width}
                   height={value.image.height}
-                  className="mx-auto max-w-full object-contain"
+                  className="mx-auto max-h-[70dvh] max-w-full object-contain"
                 />
                 {actions}
               </div>

@@ -4,6 +4,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
+import { MotionProvider } from "~/components/motion";
+
 import { Tabs, TabsList, TabsTrigger } from "./tabs";
 
 it("指针点击不常驻焦点环，键盘操作恢复焦点提示并保留调用方事件", async () => {
@@ -16,14 +18,16 @@ it("指针点击不常驻焦点环，键盘操作恢复焦点提示并保留调�
   try {
     await act(async () =>
       root.render(
-        <Tabs defaultValue="one">
-          <TabsList>
-            <TabsTrigger value="one" onPointerDown={pointer} onKeyDown={key}>
-              一
-            </TabsTrigger>
-            <TabsTrigger value="two">二</TabsTrigger>
-          </TabsList>
-        </Tabs>,
+        <MotionProvider>
+          <Tabs defaultValue="one">
+            <TabsList>
+              <TabsTrigger value="one" onPointerDown={pointer} onKeyDown={key}>
+                一
+              </TabsTrigger>
+              <TabsTrigger value="two">二</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </MotionProvider>,
       ),
     );
     const trigger = container.querySelector<HTMLButtonElement>('[role="tab"]')!;

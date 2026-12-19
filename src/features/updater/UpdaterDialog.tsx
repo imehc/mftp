@@ -3,7 +3,6 @@ import { cn } from "cn";
 import { CircleCheck, Download } from "lucide-react";
 import { useRef } from "react";
 
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle } from "~/components/ui/dialog";
 import {
@@ -12,6 +11,7 @@ import {
   DialogLayoutFooter,
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
+import { InlineErrorBanner } from "~/components/workbench";
 import {
   checkForUpdateManually,
   closeUpdaterDialog,
@@ -102,11 +102,9 @@ export default function UpdaterDialog() {
             </p>
           ) : null}
           {error ? (
-            <Alert variant="destructive">
-              <AlertDescription className="wrap-anywhere">
-                {describeError(error, t)}
-              </AlertDescription>
-            </Alert>
+            <InlineErrorBanner className="wrap-anywhere">
+              {describeError(error, t)}
+            </InlineErrorBanner>
           ) : null}
           {version || status === "error" ? (
             <UpdaterReleaseNotes body={notes} truncated={truncated} />
@@ -115,11 +113,7 @@ export default function UpdaterDialog() {
         <DialogLayoutFooter className="relative items-center">
           {version ? <UpdaterProgress /> : null}
           <div className="flex flex-row gap-2 max-md:flex-1 md:justify-end max-md:[&>button]:min-w-0 max-md:[&>button]:flex-1 max-md:[&>button]:whitespace-normal">
-            <Button
-              density="adaptive"
-              variant="outline"
-              onClick={closeUpdaterDialog}
-            >
+            <Button variant="outline" onClick={closeUpdaterDialog}>
               {status === "current"
                 ? t`完成`
                 : status === "ready"
@@ -134,18 +128,12 @@ export default function UpdaterDialog() {
                     : t`稍后`}
             </Button>
             {status === "available" ? (
-              <Button
-                density="adaptive"
-                onClick={() => void startUpdateDownload()}
-              >
+              <Button onClick={() => void startUpdateDownload()}>
                 <Trans>下载更新</Trans>
               </Button>
             ) : null}
             {status === "ready" ? (
-              <Button
-                density="adaptive"
-                onClick={() => void restartToApplyUpdate()}
-              >
+              <Button onClick={() => void restartToApplyUpdate()}>
                 {error
                   ? installed && !androidInstall
                     ? t`重试重启`
@@ -156,10 +144,7 @@ export default function UpdaterDialog() {
               </Button>
             ) : null}
             {status === "error" ? (
-              <Button
-                density="adaptive"
-                onClick={() => void checkForUpdateManually()}
-              >
+              <Button onClick={() => void checkForUpdateManually()}>
                 <Trans>重新检查</Trans>
               </Button>
             ) : null}

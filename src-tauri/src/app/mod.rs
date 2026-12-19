@@ -20,7 +20,10 @@ pub(crate) fn run() -> AppResult<()> {
     let mut context = tauri::generate_context!();
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     runtime_config::prepare(context.config_mut());
-    cleanup::cleanup_stale_local_transfer_files(&context.config().identifier);
+    let identifier = context.config().identifier.clone();
+    let _ = std::thread::Builder::new()
+        .name("mftp-tmp-cleanup".into())
+        .spawn(move || cleanup::cleanup_stale_local_transfer_files(&identifier));
     let registry = registry::specta_builder();
     // Full developer bindings are exported by the host test catalog.
 
@@ -30,13 +33,14 @@ pub(crate) fn run() -> AppResult<()> {
     #[cfg(desktop)]
     let app = app.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
         if let Some(window) = app.get_webview_window("main") {
+            let _ = window.unminimize();
             let _ = window.show();
             let _ = window.set_focus();
         }
     }));
     let app = app
         .plugin(tauri_plugin_opener::init())
-        .plugin(crate::file_opener::init())
+        .plugin(crate::adapters::file_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
@@ -146,7 +150,15 @@ fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
         return;
     };
     #[cfg(target_os = "android")]
-    state.ai_credentials.on_run_event(&event);
+    {
+        state.ai_credentials.on_run_event(&event);
+        if matches!(
+            event,
+            tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit
+        ) {
+            state.storage.clear_secret_cache();
+        }
+    }
     match event {
         #[cfg(any(target_os = "macos", windows))]
         tauri::RunEvent::WindowEvent {
@@ -165,6 +177,18 @@ fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
             let _ = crate::modules::translation::selection::native::show_main(app);
         }
 
+        #[cfg(desktop)]
+        tauri::RunEvent::WindowEvent {
+            label,
+            event: tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }),
+            ..
+        } if label == "main" => {
+            for path in &paths {
+                if let Some(raw) = path.to_str() {
+                    crate::modules::filesystem::allow_path(app, raw);
+                }
+            }
+        }
         tauri::RunEvent::WindowEvent {
             label,
             event: tauri::WindowEvent::Focused(false),
@@ -183,9 +207,14 @@ fn on_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
             if label == "main" {
                 #[cfg(any(target_os = "macos", windows))]
                 if !crate::modules::translation::selection::native::enabled()
-                    && app
+                    && (app
                         .get_webview_window(crate::modules::translation::selection::native::LABEL)
                         .is_some()
+                        || app
+                            .get_webview_window(
+                                crate::modules::translation::selection::native::PENDING_LABEL,
+                            )
+                            .is_some())
                 {
                     app.exit(0);
                 }

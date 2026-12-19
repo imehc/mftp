@@ -40,8 +40,13 @@ impl PoetryDb {
 
     pub fn open(&self) -> AppResult<Connection> {
         let conn = Connection::open(&self.path)?;
-        conn.pragma_update(None, "journal_mode", "WAL")?;
-        conn.pragma_update(None, "synchronous", "NORMAL")?;
+        conn.busy_timeout(std::time::Duration::from_secs(5))?;
+        conn.execute_batch(
+            "PRAGMA journal_mode = WAL;
+             PRAGMA synchronous = NORMAL;
+             PRAGMA temp_store = MEMORY;
+             PRAGMA cache_size = -16384;",
+        )?;
         // Reads sit on the poem-detail path, so re-running the schema batch on
         // every open is pure latency. The marker lives in the database file
         // itself, so a deleted, replaced or downloaded database still rebuilds.
@@ -227,7 +232,7 @@ impl PoetryWriter {
             .map_err(|error| AppError::from(error).context("serialize notes failed"))?;
         let strains_json = serde_json::to_string(&poem.strains)
             .map_err(|error| AppError::from(error).context("serialize strains failed"))?;
-        self.conn.execute(
+        let mut insert_poem = self.conn.prepare_cached(
             r#"
             INSERT INTO poems(
                 uid, collection_id, title, author, dynasty, rhythmic, chapter,
@@ -236,19 +241,19 @@ impl PoetryWriter {
             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
             ON CONFLICT(uid) DO NOTHING
             "#,
-            params![
-                uid,
-                collection_id,
-                poem.title.trim(),
-                poem.author.trim(),
-                dynasty,
-                poem.rhythmic.trim(),
-                poem.chapter.trim(),
-                body_json,
-                notes_json,
-                strains_json,
-            ],
         )?;
+        insert_poem.execute(params![
+            uid,
+            collection_id,
+            poem.title.trim(),
+            poem.author.trim(),
+            dynasty,
+            poem.rhythmic.trim(),
+            poem.chapter.trim(),
+            body_json,
+            notes_json,
+            strains_json,
+        ])?;
         let inserted = self.conn.changes();
         if inserted == 0 {
             return Ok(());
@@ -256,16 +261,16 @@ impl PoetryWriter {
         let rowid = self.conn.last_insert_rowid();
         let title_tokens = text::char_tokens(&poem.title);
         let author_tokens = text::char_tokens(&poem.author);
-        self.conn.execute(
+        let mut insert_fts = self.conn.prepare_cached(
             "INSERT INTO poems_fts(rowid, title, author, uid) VALUES(?1, ?2, ?3, ?4)",
-            params![rowid, title_tokens, author_tokens, uid],
         )?;
+        insert_fts.execute(params![rowid, title_tokens, author_tokens, uid])?;
         if with_body_index && !body_norm.is_empty() {
             let tokens = text::bigram_tokens(&poem.paragraphs.join("\n"));
-            self.conn.execute(
-                "INSERT INTO poems_body_fts(rowid, tokens) VALUES(?1, ?2)",
-                params![rowid, tokens],
-            )?;
+            let mut insert_body = self
+                .conn
+                .prepare_cached("INSERT INTO poems_body_fts(rowid, tokens) VALUES(?1, ?2)")?;
+            insert_body.execute(params![rowid, tokens])?;
         }
         Ok(())
     }
@@ -279,12 +284,12 @@ impl PoetryWriter {
             "DELETE FROM authors WHERE collection_id = ?1",
             params![collection_id],
         )?;
+        let mut stmt = self.conn.prepare_cached(
+            "INSERT OR IGNORE INTO authors(collection_id, name, dynasty, desc)
+             VALUES(?1, ?2, ?3, ?4)",
+        )?;
         for (name, dynasty, desc) in bios {
-            self.conn.execute(
-                "INSERT OR IGNORE INTO authors(collection_id, name, dynasty, desc)
-                 VALUES(?1, ?2, ?3, ?4)",
-                params![collection_id, name, dynasty, desc],
-            )?;
+            stmt.execute(params![collection_id, name, dynasty, desc])?;
         }
         Ok(())
     }
@@ -318,7 +323,7 @@ pub(crate) fn tier_to_db(tier: PoetryTier) -> &'static str {
 
 /// Bump whenever SCHEMA_SQL changes so existing databases re-run the batch.
 /// Every statement below is `IF NOT EXISTS`, so re-running stays idempotent.
-const SCHEMA_VERSION: i64 = 1;
+const SCHEMA_VERSION: i64 = 2;
 
 const SCHEMA_SQL: &str = r#"
 CREATE TABLE IF NOT EXISTS meta (
@@ -360,6 +365,7 @@ CREATE TABLE IF NOT EXISTS authors (
     desc TEXT NOT NULL DEFAULT '',
     PRIMARY KEY (collection_id, name)
 );
+CREATE INDEX IF NOT EXISTS idx_authors_name ON authors(name);
 
 -- External annotation pack keyed by normalized (title, author); entries that
 -- match no local poem are kept for future matching improvements (D7).

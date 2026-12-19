@@ -1,5 +1,5 @@
-import { SNOOKER } from "../equipment";
-import { guideClearance } from "../geometry";
+import { SNOOKER } from "../physics/equipment";
+import { guideClearance } from "../physics/geometry";
 import type { BallState, BilliardsState } from "../types";
 
 export function aimedSnookerBall(

@@ -14,15 +14,19 @@
  */
 import gsap from "gsap";
 import {
-  Application,
+  type Application,
   Container,
   type FederatedPointerEvent,
   Graphics,
   Sprite,
 } from "pixi.js";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { createSceneMotion } from "../engine/scene-motion";
+import {
+  mountOnDemandPixiApp,
+  PixiStageError,
+} from "../engine/render/pixi-stage";
+import { createSceneMotion } from "../engine/render/scene-motion";
 import type { SeatIndex } from "../engine/types";
 import {
   BOARD_TEXTURE_SCALE,
@@ -87,6 +91,7 @@ interface Scene {
 
 function createScene(
   app: Application,
+  invalidate: () => void,
   callbacks: { onPlay(move: GomokuMove): void },
 ): Scene {
   const { boardTexture, stoneTextures: stoneTexture } = getGomokuTextures();
@@ -137,7 +142,7 @@ function createScene(
   root.addChild(stoneLayer, markerLayer, winLayer, ghost);
 
   const stones = new Map<number, Sprite>();
-  const motion = createSceneMotion();
+  const motion = createSceneMotion(invalidate);
   let state: SceneState = {
     board: [],
     lastMove: null,
@@ -232,6 +237,7 @@ function createScene(
       ghost.position.set(lineAt(index % N), lineAt(Math.floor(index / N)));
     }
     app.canvas.style.cursor = show ? "pointer" : "default";
+    invalidate();
   }
 
   // --- 布局 -------------------------------------------------------
@@ -240,6 +246,7 @@ function createScene(
     const h = app.screen.height;
     root.position.set(w / 2, h / 2);
     root.scale.set(Math.min(w, h) / FIT_EXTENT);
+    invalidate();
   }
 
   relayout();
@@ -321,6 +328,8 @@ export function GomokuStage(props: GomokuStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<Scene | null>(null);
   const propsRef = useRef(props);
+  const [renderError, setRenderError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   // 最新值 ref 在 effect 中同步，而非渲染期间。
   useEffect(() => {
     propsRef.current = props;
@@ -329,47 +338,29 @@ export function GomokuStage(props: GomokuStageProps) {
   useEffect(() => {
     const host = containerRef.current;
     if (!host) return;
-    let disposed = false;
-    let app: Application | null = null;
-
-    void (async () => {
-      const nextApp = new Application();
-      await nextApp.init({
-        antialias: true,
-        backgroundAlpha: 0,
-        resolution: Math.min(window.devicePixelRatio || 1, 3),
-        autoDensity: true,
-        resizeTo: host,
-      });
-      if (disposed) {
-        nextApp.destroy(true);
-        return;
-      }
-      app = nextApp;
-      host.appendChild(nextApp.canvas);
-      const scene = createScene(nextApp, {
-        onPlay: (move) => propsRef.current.onPlay(move),
-      });
-      sceneRef.current = scene;
-      const current = propsRef.current;
-      scene.setState({
-        animate: current.animate,
-        board: current.board,
-        lastMove: current.lastMove,
-        winningLine: current.winningLine,
-        ghostSeat: current.ghostSeat,
-        interactive: current.interactive,
-      });
-    })();
-
-    return () => {
-      disposed = true;
-      sceneRef.current?.destroy();
-      sceneRef.current = null;
-      // texture: false —— 棋盘/棋子纹理为模块级缓存，会在下次挂载时复用。
-      app?.destroy(true, { children: true });
-    };
-  }, []);
+    return mountOnDemandPixiApp(host, {
+      onCreate: (app, invalidate) =>
+        createScene(app, invalidate, {
+          onPlay: (move) => propsRef.current.onPlay(move),
+        }),
+      onReady: (scene) => {
+        sceneRef.current = scene;
+        const current = propsRef.current;
+        scene.setState({
+          animate: current.animate,
+          board: current.board,
+          lastMove: current.lastMove,
+          winningLine: current.winningLine,
+          ghostSeat: current.ghostSeat,
+          interactive: current.interactive,
+        });
+      },
+      onError: () => {
+        sceneRef.current = null;
+        setRenderError(true);
+      },
+    });
+  }, [retryCount]);
 
   useEffect(() => {
     sceneRef.current?.setState({
@@ -388,6 +379,17 @@ export function GomokuStage(props: GomokuStageProps) {
     props.ghostSeat,
     props.interactive,
   ]);
+
+  if (renderError) {
+    return (
+      <PixiStageError
+        onRetry={() => {
+          setRenderError(false);
+          setRetryCount((count) => count + 1);
+        }}
+      />
+    );
+  }
 
   return <div ref={containerRef} className="h-full w-full touch-none" />;
 }

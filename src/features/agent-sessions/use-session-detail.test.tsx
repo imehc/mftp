@@ -29,6 +29,7 @@ const session: AgentSessionSummary = {
   model: null,
   archived: false,
   contentAvailability: "full",
+  actions: { archive: false, unarchive: false, delete: false },
 };
 let root: Root;
 let element: HTMLDivElement;

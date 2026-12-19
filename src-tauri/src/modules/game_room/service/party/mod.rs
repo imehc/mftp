@@ -87,15 +87,16 @@ impl PartyManager {
                 .members
                 .values()
                 .filter_map(|m| m.peer.clone())
-                .chain(shared.host_peer.clone())
                 .collect::<Vec<_>>()
         };
         let mut handle = runtime.handle.take();
         // Keep the runtime visible until every tracked worker exits.
         drop(guard);
         if let Some(handle) = handle.as_mut() {
-            handle.stop.stop();
+            handle.stop.begin_leave();
         }
+        // Graceful Leave must be sent before stopping workers: stopping lets
+        // reader cleanup shut the socket and race the frame away.
         for peer in peers {
             peer.leave();
         }

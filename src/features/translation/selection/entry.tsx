@@ -1,36 +1,107 @@
 import "~/App.css";
 
-import { ThemeProvider } from "next-themes";
+import { isTauri } from "@tauri-apps/api/core";
+import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 
 import QueryProvider from "~/app/QueryProvider";
-import { AppI18nProvider } from "~/i18n/I18nProvider";
-import { restoreStoredAppearance } from "~/lib/initial-appearance";
-import { useSettingsStore } from "~/store/settings";
+import { activateAppLocale, AppI18nProvider } from "~/i18n/I18nProvider";
+import { listenSelectionAppearance } from "~/lib/events";
+import {
+  type AppearanceMode,
+  applyAppearanceMode,
+  applyAppearanceSnapshot,
+  readStoredAppearanceMode,
+  resolveAppearanceMode,
+  restoreStoredAppearance,
+} from "~/lib/initial-appearance";
+import { type AppLocale, useSettingsStore } from "~/store/settings";
 
 import { SelectionPanel } from "./SelectionPanel";
 
 restoreStoredAppearance();
-// 两个 WebView 各有自己的内存状态，主窗口修改偏好后同步浮窗。
-window.addEventListener("storage", (event) => {
-  if (event.key === "mftp-settings" || event.key === null) {
-    void useSettingsStore.persist.rehydrate();
-    restoreStoredAppearance();
-  }
-});
+
+/**
+ * 同步主窗口外观偏好（主题、明暗、字体、字号与语言）到独立划词浮窗。
+ * 隐藏或置顶的独立 WebView 在 macOS/Windows 下不一定能收到 DOM storage 事件，
+ * 因此同时监听 Tauri 跨窗口事件、系统深浅色变化与 storage 事件。
+ */
+function SelectionAppearanceSync() {
+  const modeRef = useRef<AppearanceMode>(readStoredAppearanceMode());
+
+  useEffect(() => {
+    const syncFromStorage = () => {
+      modeRef.current = readStoredAppearanceMode();
+      void useSettingsStore.persist.rehydrate();
+      restoreStoredAppearance();
+    };
+
+    const onStorage = (event: StorageEvent) => {
+      if (
+        event.key === "theme" ||
+        event.key === "mftp-settings" ||
+        event.key === null
+      ) {
+        syncFromStorage();
+      }
+    };
+
+    window.addEventListener("storage", onStorage);
+
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const onSchemeChange = () => {
+      if (modeRef.current === "system") {
+        applyAppearanceMode("system");
+      }
+    };
+
+    media.addEventListener("change", onSchemeChange);
+
+    let disposeEvent: (() => void) | null = null;
+    let active = true;
+    if (isTauri()) {
+      void listenSelectionAppearance((payload) => {
+        if (!active) return;
+        modeRef.current = resolveAppearanceMode(payload.mode);
+        applyAppearanceSnapshot(payload);
+        if (
+          payload.locale === "system" ||
+          payload.locale === "zh-CN" ||
+          payload.locale === "en"
+        ) {
+          // 仅在辅助窗口内存激活语言，避免经 Zustand persist 反向写回 localStorage 引发跨窗循环。
+          void activateAppLocale(payload.locale as AppLocale);
+        }
+      })
+        .then((unlisten) => {
+          if (active) disposeEvent = unlisten;
+          else unlisten();
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      active = false;
+      window.removeEventListener("storage", onStorage);
+      media.removeEventListener("change", onSchemeChange);
+      disposeEvent?.();
+    };
+  }, []);
+
+  return null;
+}
+
 const root = document.getElementById("root");
-if (root)
-  createRoot(root).render(
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      scriptProps={{ type: "application/x-next-themes" }}
-    >
+if (root) {
+  void activateAppLocale(useSettingsStore.getState().locale).finally(() => {
+    createRoot(root).render(
       <AppI18nProvider>
         <QueryProvider>
+          <SelectionAppearanceSync />
           <SelectionPanel />
         </QueryProvider>
-      </AppI18nProvider>
-    </ThemeProvider>,
-  );
+      </AppI18nProvider>,
+    );
+  });
+}

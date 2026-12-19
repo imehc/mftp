@@ -10,7 +10,7 @@ import { useSyncExternalStore } from "react";
 import {
   TaskInterruption,
   type TaskInterruptionSource,
-} from "~/lib/task-interruption";
+} from "~/features/games/engine/task-interruption";
 
 import { recordFinishedMatch } from "../replay/finished-record";
 import { ReplayRecorder } from "../replay/recorder";
@@ -467,4 +467,17 @@ export function useMatchSnapshot<O>(
   runner: Pick<MatchHandle<O, unknown>, "subscribe" | "getSnapshot">,
 ): MatchSnapshot<O> {
   return useSyncExternalStore(runner.subscribe, runner.getSnapshot);
+}
+
+const noopSubscribe = () => () => {};
+const nullSnapshot = () => null;
+
+/** 允许对局尚未启动时安全订阅快照，使棋盘画布在开局与对局间保持同一挂载实例不闪烁。 */
+export function useOptionalMatchSnapshot<O>(
+  runner: Pick<MatchHandle<O, unknown>, "subscribe" | "getSnapshot"> | null,
+): MatchSnapshot<O> | null {
+  return useSyncExternalStore(
+    runner ? runner.subscribe : noopSubscribe,
+    runner ? runner.getSnapshot : nullSnapshot,
+  );
 }

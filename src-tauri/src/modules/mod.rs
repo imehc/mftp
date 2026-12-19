@@ -23,4 +23,5 @@ pub(crate) mod todo;
 pub(crate) mod vault;
 
 pub(crate) mod translation;
+#[cfg(any(target_os = "android", test))]
 pub(crate) mod updater;

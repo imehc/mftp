@@ -4,11 +4,15 @@ import {
   type PoetryReadingView,
   resolvePoetryReadingView,
 } from "~/features/poetry/reading-view";
+import {
+  isSettingsPanelId,
+  type SettingsPanelId,
+} from "~/features/settings/panels";
 import SettingsPage from "~/features/settings/SettingsPage";
 import { desktopOnlyGuard } from "~/lib/platform";
 
 interface SettingsSearch {
-  panel?: "ai" | "data" | "features" | "mcp" | "translation";
+  panel?: SettingsPanelId;
   returnUid?: string;
   returnQ?: string;
   returnView?: PoetryReadingView;
@@ -21,14 +25,7 @@ function SettingsRoute() {
 
 export const Route = createFileRoute("/settings")({
   validateSearch: (search: Record<string, unknown>): SettingsSearch => ({
-    panel:
-      search.panel === "ai" ||
-      search.panel === "translation" ||
-      search.panel === "data" ||
-      search.panel === "mcp" ||
-      search.panel === "features"
-        ? search.panel
-        : undefined,
+    panel: isSettingsPanelId(search.panel) ? search.panel : undefined,
     returnUid:
       typeof search.returnUid === "string" ? search.returnUid : undefined,
     returnQ: typeof search.returnQ === "string" ? search.returnQ : undefined,

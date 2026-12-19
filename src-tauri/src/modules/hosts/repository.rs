@@ -1,12 +1,28 @@
 use super::model::{auth_type_to_db, host_from_row, Host, HostInput};
 use crate::error::{AppError, AppResult, CustomErrorCode};
+use crate::storage::secrets::{host_password_aad, migrate_plaintext_column, SecretCipher};
 use crate::storage::{now_ms, Storage};
-use rusqlite::{params, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension};
 
 const SELECT_COLUMNS: &str = r#"
             SELECT id, label, host, port, username, auth_type, password, key_id,
                    default_path, created_at, updated_at
             FROM hosts"#;
+
+fn migrate_plaintext_passwords(
+    conn: &mut Connection,
+    secrets: &SecretCipher,
+    pending: &[(String, String)],
+) {
+    migrate_plaintext_column(
+        conn,
+        secrets,
+        "host password",
+        "UPDATE hosts SET password = ?2 WHERE id = ?1 AND password = ?3",
+        host_password_aad,
+        pending,
+    );
+}
 
 #[derive(Clone)]
 pub(crate) struct HostRepository {
@@ -19,25 +35,60 @@ impl HostRepository {
     }
 
     pub(crate) fn list(&self) -> AppResult<Vec<Host>> {
-        let conn = self.storage.conn()?;
-        let mut stmt = conn.prepare(&format!(
-            "{SELECT_COLUMNS} ORDER BY sort_order ASC, created_at ASC"
-        ))?;
-        let hosts = stmt
-            .query_map([], host_from_row)?
-            .collect::<Result<Vec<_>, _>>()?;
+        let mut conn = self.storage.conn()?;
+        let raw_hosts = {
+            let mut stmt = conn.prepare(&format!(
+                "{SELECT_COLUMNS} ORDER BY sort_order ASC, created_at ASC"
+            ))?;
+            let rows = stmt
+                .query_map([], host_from_row)?
+                .collect::<Result<Vec<_>, _>>()?;
+            rows
+        };
+        let secrets = self.storage.secrets();
+        let mut hosts = Vec::with_capacity(raw_hosts.len());
+        let mut pending_migration = Vec::new();
+        for mut host in raw_hosts {
+            let (password, needs_migration) =
+                secrets.decrypt_opt(&host_password_aad(&host.id), host.password)?;
+            if needs_migration {
+                if let Some(plain) = &password {
+                    pending_migration.push((host.id.clone(), plain.clone()));
+                }
+            }
+            host.password = password;
+            hosts.push(host);
+        }
+        if !pending_migration.is_empty() {
+            migrate_plaintext_passwords(&mut conn, secrets, &pending_migration);
+        }
         Ok(hosts)
     }
 
     pub(crate) fn get(&self, id: &str) -> AppResult<Host> {
-        let conn = self.storage.conn()?;
-        conn.query_row(
-            &format!("{SELECT_COLUMNS} WHERE id = ?1"),
-            params![id],
-            host_from_row,
-        )
-        .optional()?
-        .ok_or_else(|| AppError::custom(CustomErrorCode::HostNotFound).with_arg("id", id))
+        let mut conn = self.storage.conn()?;
+        let mut host = conn
+            .query_row(
+                &format!("{SELECT_COLUMNS} WHERE id = ?1"),
+                params![id],
+                host_from_row,
+            )
+            .optional()?
+            .ok_or_else(|| AppError::custom(CustomErrorCode::HostNotFound).with_arg("id", id))?;
+        let secrets = self.storage.secrets();
+        let (password, needs_migration) =
+            secrets.decrypt_opt(&host_password_aad(&host.id), host.password)?;
+        if needs_migration {
+            if let Some(plain) = &password {
+                migrate_plaintext_passwords(
+                    &mut conn,
+                    secrets,
+                    &[(host.id.clone(), plain.clone())],
+                );
+            }
+        }
+        host.password = password;
+        Ok(host)
     }
 
     pub(crate) fn create(&self, input: HostInput) -> AppResult<Host> {
@@ -62,6 +113,10 @@ impl HostRepository {
             created_at: ts,
             updated_at: ts,
         };
+        let stored_password = self
+            .storage
+            .secrets()
+            .encrypt_opt(&host_password_aad(&host.id), host.password.as_deref())?;
         conn.execute(
             r#"
             INSERT INTO hosts(
@@ -77,7 +132,7 @@ impl HostRepository {
                 host.port,
                 host.username,
                 auth_type_to_db(host.auth_type.clone()),
-                host.password,
+                stored_password,
                 host.key_id,
                 host.default_path,
                 sort_order,
@@ -89,6 +144,10 @@ impl HostRepository {
     }
 
     pub(crate) fn update(&self, id: &str, input: HostInput) -> AppResult<Host> {
+        let stored_password = self
+            .storage
+            .secrets()
+            .encrypt_opt(&host_password_aad(id), input.password.as_deref())?;
         let conn = self.storage.conn()?;
         let ts = now_ms();
         let changed = conn.execute(
@@ -112,7 +171,7 @@ impl HostRepository {
                 input.port,
                 input.username,
                 auth_type_to_db(input.auth_type),
-                input.password,
+                stored_password,
                 input.key_id,
                 input.default_path,
                 ts,

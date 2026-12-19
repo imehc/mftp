@@ -119,6 +119,11 @@ impl AiKeychain {
     }
 }
 
+#[cfg(target_os = "android")]
+pub(super) fn register_secret_cache(cipher: &crate::storage::secrets::SecretCipher) {
+    lifecycle::register_secret_cache(cipher);
+}
+
 fn validate_api_key(api_key: String) -> AppResult<String> {
     let api_key = api_key.trim().to_string();
     if api_key.is_empty() || api_key.len() > API_KEY_LIMIT {
@@ -274,7 +279,7 @@ mod tests;
 
 #[cfg(all(test, not(target_os = "android")))]
 #[path = "ai_memory.rs"]
-mod memory;
+pub(super) mod memory;
 
 #[cfg(all(test, desktop))]
 #[path = "ai_isolation_tests.rs"]

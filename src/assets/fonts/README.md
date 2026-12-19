@@ -22,7 +22,7 @@
 `--font-latin-token` / `--font-cjk-token`）。因此这里只需覆盖汉字与标点。
 超出覆盖集的生僻字按 `--font-cjk-token` 的回退链落到系统字体，不会显示成方框。
 
-诗词正文固定使用文楷（`--font-poetry`），不随字体设置变化。
+诗词正文随 `--font-poetry-token` 联动当前中文字体预设（默认回退到楷体/衬线栈，见 `src/themes/presets.css`）。
 
 ## 重新生成文楷子集
 

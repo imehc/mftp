@@ -1,10 +1,12 @@
-import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { Check, Copy, Folder, Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
-import { Empty, EmptyHeader, EmptyTitle } from "~/components/ui/empty";
-import { TOUCH_TARGET_CLASS } from "~/lib/touch";
+import { HairlineList, StateView, SurfacePanel } from "~/components/workbench";
+import { copyPlainText } from "~/lib/clipboard";
+import { describeError } from "~/lib/errors";
 import type { LanSharedDir } from "~/types";
 
 import LanConfirmDialog from "./LanConfirmDialog";
@@ -24,82 +26,97 @@ export default function LanSharedDirsSection({
 }: Props) {
   const { t } = useLingui();
   const [pending, setPending] = useState<LanSharedDir | null>(null);
-  const sharesCount = shares.length;
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const timerRef = useRef<number | null>(null);
   const pendingName = pending?.name ?? "";
   const pendingPath = pending?.path ?? "";
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function copyPath(share: LanSharedDir) {
+    try {
+      await copyPlainText(share.path);
+      setCopiedId(share.id);
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopiedId(null), 1500);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    }
+  }
+
   return (
     <>
-      <section className="border-border bg-card flex flex-col rounded-xl border">
-        <div className="border-border flex shrink-0 items-center justify-between gap-2 border-b px-2.5 py-2">
-          <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold">
-              <Trans>共享目录</Trans>
-            </h2>
-            <p className="text-muted-foreground truncate text-xs">
-              {running ? (
-                <Plural
-                  value={{
-                    sharesCount,
-                  }}
-                  one="# 个目录，需重启服务生效"
-                  other="# 个目录，需重启服务生效"
-                />
-              ) : (
-                <Plural
-                  value={{
-                    sharesCount,
-                  }}
-                  one="# 个目录"
-                  other="# 个目录"
-                />
-              )}
-            </p>
-          </div>
-          <Button size="sm" onClick={openShare}>
-            <Plus data-icon="inline-start" />
-            <Trans>添加</Trans>
-          </Button>
-        </div>
-        <div className="p-2">
-          {shares.length === 0 ? (
-            <Empty className="min-h-36 gap-0 border border-dashed p-3">
-              <EmptyHeader>
-                <EmptyTitle className="text-muted-foreground text-xs font-normal">
-                  <Trans>暂无共享目录</Trans>
-                </EmptyTitle>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <div className="grid gap-1.5">
-              {shares.map((share) => (
-                <div
-                  key={share.id}
-                  className="border-border grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border px-2.5 py-2"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium">
-                      {share.name}
-                    </div>
-                    <div className="text-muted-foreground truncate text-xs">
-                      {share.path}
-                    </div>
+      {shares.length === 0 ? (
+        <StateView
+          kind="empty"
+          className="py-14"
+          icon={<Folder className="size-4" />}
+          title={<Trans>暂无共享目录</Trans>}
+          description={
+            <Trans>添加本机文件夹后，同局域网设备即可按权限浏览或传输</Trans>
+          }
+          action={
+            <Button variant="soft" size="sm" onClick={openShare}>
+              <Plus data-icon="inline-start" />
+              <Trans>添加共享目录</Trans>
+            </Button>
+          }
+        />
+      ) : (
+        <SurfacePanel variant="inset">
+          <HairlineList>
+            {shares.map((share) => (
+              <div
+                key={share.id}
+                className="group/share flex items-center gap-2.5 py-2.5 first:pt-0.5 last:pb-0.5"
+              >
+                <span className="bg-primary/10 text-primary flex size-7 shrink-0 items-center justify-center rounded-md">
+                  <Folder aria-hidden className="size-3.5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[13px] font-medium">
+                    {share.name}
                   </div>
+                  <div className="text-muted-foreground mt-0.5 truncate font-mono text-[11px]">
+                    {share.path}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-0.5">
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    title={t`复制路径`}
+                    aria-label={t`复制路径`}
+                    className="text-muted-foreground hover:text-foreground shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/share:opacity-100 md:group-hover/share:opacity-100 pointer-coarse:opacity-100"
+                    onClick={() => void copyPath(share)}
+                  >
+                    {copiedId === share.id ? (
+                      <Check className="text-success" />
+                    ) : (
+                      <Copy />
+                    )}
+                  </Button>
                   <Button
                     variant="ghost"
                     size="icon-xs"
                     title={t`删除共享目录`}
                     aria-label={t`删除共享目录`}
-                    className={TOUCH_TARGET_CLASS}
+                    className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/share:opacity-100 md:group-hover/share:opacity-100 pointer-coarse:opacity-100"
                     onClick={() => setPending(share)}
                   >
-                    <Trash2 className="text-destructive" />
+                    <Trash2 />
                   </Button>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+              </div>
+            ))}
+          </HairlineList>
+        </SurfacePanel>
+      )}
+
       <LanConfirmDialog
         open={pending !== null}
         onOpenChange={(open) => !open && setPending(null)}
@@ -112,9 +129,7 @@ export default function LanSharedDirsSection({
             </span>
             {running ? (
               <span className="mt-2 block">
-                <Trans comment="服务运行时删除共享目录的生效条件">
-                  需重启服务生效。
-                </Trans>
+                <Trans>正在下载此目录文件的传输会被中断。</Trans>
               </span>
             ) : null}
           </>

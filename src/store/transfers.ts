@@ -28,6 +28,7 @@ export interface TransferState {
   finishedAt?: number;
   transferred: number;
   total?: number | null;
+  scannedFiles?: number | null;
   speed?: number | null;
   updatedAt: number;
   status: "running" | "success" | "error" | "cancelled";
@@ -119,17 +120,21 @@ export const useTransfersStore = create<TransfersState>((set) => ({
             ...item,
             transferred: progress.transferred,
             total: progress.total ?? null,
+            scannedFiles: progress.scannedFiles ?? null,
             speed: null,
           };
         }
         const phase = progress.phase;
         const phaseChanged = phase !== item.phase;
+        const scanning = progress.scannedFiles != null;
         return {
           ...item,
           phase,
           transferred: progress.transferred,
           total: progress.total ?? null,
+          scannedFiles: progress.scannedFiles ?? null,
           speed:
+            !scanning &&
             !phaseChanged &&
             now > item.updatedAt &&
             progress.transferred >= item.transferred
@@ -176,6 +181,7 @@ export const useTransfersStore = create<TransfersState>((set) => ({
                 status === "success" && item.total != null
                   ? item.total
                   : item.transferred,
+              scannedFiles: null,
               error: payload,
               speed: null,
               cancelling: false,
@@ -323,6 +329,7 @@ function createTransfer(
     finishedAt: undefined,
     transferred: 0,
     total: null,
+    scannedFiles: null,
     speed: null,
     updatedAt: performance.now(),
     status: "running",

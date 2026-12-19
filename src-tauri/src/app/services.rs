@@ -16,9 +16,12 @@ use crate::modules::vault::VaultRepository;
 use crate::modules::{
     ai::{AiConfigurationService, AiRepository, AiTaskManager},
     poetry::sync::PoetryLibrary,
-    ssh::Manager,
+    ssh::{KnownHostsRepository, Manager},
 };
 use crate::storage::Storage;
+
+pub(crate) type BackupProgressEmitter =
+    Arc<dyn Fn(&str, crate::models::BackupProgress) + Send + Sync>;
 
 /// The single shared service state injected via Tauri `State`.
 #[derive(Clone)]
@@ -38,6 +41,7 @@ pub struct AppServices {
     pub(crate) lan_repository: LanRepository,
     pub(crate) host_repository: HostRepository,
     pub(crate) key_repository: KeyRepository,
+    pub(crate) known_hosts_repository: KnownHostsRepository,
     pub(crate) vault_repository: VaultRepository,
     pub(crate) todo_repository: TodoRepository,
     pub(crate) todo_notes: Arc<crate::modules::todo::note_service::TodoNoteService>,
@@ -48,6 +52,7 @@ pub struct AppServices {
     pub(crate) translation: Arc<crate::modules::translation::TranslationService>,
     pub(crate) speech: Arc<crate::modules::speech::SpeechService>,
     pub(crate) music: Arc<crate::modules::music::MusicService>,
+    pub(crate) backup_progress: BackupProgressEmitter,
     pub(crate) executor: Executor,
     pub(crate) lifecycle: Arc<Lifecycle>,
 }
@@ -56,7 +61,8 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
     let data_dir = app.path().app_data_dir()?;
     let logs = crate::core::logging::LogService::open(app.path().app_log_dir()?);
     crate::core::logging::install_runtime(&logs);
-    let storage = Storage::with_logs(data_dir.clone(), logs.clone())?;
+    let secrets = crate::adapters::secrets::install(app);
+    let storage = Storage::with_logs(data_dir.clone(), logs.clone(), secrets)?;
     let operations = Arc::new(Operations::with_reset_gate(storage.reset_gate()));
     // One process-wide activity panel backs every external-service protocol.
     // Each revision is announced so the UI can update without polling; the
@@ -80,9 +86,10 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
     #[cfg(target_os = "macos")]
     let agent_sessions = lifecycle.install(
         "agent_sessions",
-        Arc::new(crate::modules::agent_sessions::AgentSessionService::new(
-            app.path().home_dir()?,
-        )),
+        Arc::new(
+            crate::modules::agent_sessions::AgentSessionService::new(app.path().home_dir()?)
+                .with_cache(app.path().app_cache_dir().ok()),
+        ),
         crate::modules::agent_sessions::AgentSessionService::shutdown,
         crate::modules::agent_sessions::AgentSessionService::is_busy,
     );
@@ -101,7 +108,10 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
     #[cfg(desktop)]
     let lan_transfer = lifecycle.install(
         participants::LAN_TRANSFER,
-        Arc::new(LanTransferManager::new(operations.clone())),
+        Arc::new(LanTransferManager::with_diagnostics(
+            operations.clone(),
+            diagnostics.clone(),
+        )),
         LanTransferManager::shutdown,
         |service: &LanTransferManager| Ok(service.status().running),
     );
@@ -121,7 +131,11 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
     // cooperative cancel. AI generations lease through the AiTaskGuard.
     let poetry = lifecycle.install(
         participants::POETRY,
-        Arc::new(PoetryLibrary::new(data_dir, operations.clone())),
+        Arc::new(PoetryLibrary::with_diagnostics(
+            data_dir,
+            operations.clone(),
+            diagnostics.clone(),
+        )),
         PoetryLibrary::cancel_sync,
         |library: &PoetryLibrary| Ok(library.is_active()),
     );
@@ -205,8 +219,15 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
         crate::modules::music::MusicService::shutdown,
         crate::modules::music::MusicService::is_busy,
     );
+    let backup_progress: BackupProgressEmitter = {
+        let app = app.clone();
+        Arc::new(move |event_name, progress| {
+            let _ = app.emit(event_name, progress);
+        })
+    };
     let services = AppServices {
         music,
+        backup_progress,
         #[cfg(target_os = "macos")]
         agent_sessions,
         translation,
@@ -219,6 +240,7 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
         lan_repository: LanRepository::new(storage.clone()),
         host_repository: HostRepository::new(storage.clone()),
         key_repository: KeyRepository::new(storage.clone()),
+        known_hosts_repository: KnownHostsRepository::new(storage.clone()),
         vault_repository: VaultRepository::new(storage.clone()),
         todo_repository,
         todo_notes,

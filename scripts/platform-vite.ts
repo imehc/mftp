@@ -22,9 +22,12 @@ export function platformAliases(target: string | null) {
     replacements["~/features/translation/selection/integration"] =
       "src/app/platform/without-selection.tsx";
   }
-  if (!supports(target, "agentSessions"))
+  if (!supports(target, "agentSessions")) {
     replacements["~/lib/ipc/agent-sessions"] =
       "src/app/platform/without-agent-sessions.ts";
+    replacements["~/features/agent-sessions/AgentCacheSetting"] =
+      "src/app/platform/without-agent-cache.ts";
+  }
   if (target !== "ios" && target !== "android")
     replacements["~/features/navigation/MobileBackNavigation"] =
       "src/app/platform/without-mobile-navigation.tsx";
@@ -43,9 +46,12 @@ export function platformAliases(target: string | null) {
   if (!supports(target, "rsync"))
     replacements["~/features/ssh-sftp/rsync/integration"] =
       "src/app/platform/without-rsync.tsx";
-  if (!supports(target, "poetryLocal"))
+  if (!supports(target, "poetryLocal")) {
     replacements["~/features/poetry/components/PoetryLocalManagement"] =
       "src/app/platform/without-poetry-local.tsx";
+    replacements["~/features/poetry/hooks/use-poetry-local-data"] =
+      "src/app/platform/without-poetry-local-data.ts";
+  }
   return Object.fromEntries(
     Object.entries(replacements).map(([key, file]) => [
       key,
@@ -99,6 +105,15 @@ export function platformBuildPlugin(target: string | null): Plugin {
     },
     generateBundle(_options, bundle) {
       if (!target) return;
+      // 通用依赖会在模块顶层调用 React，反向导入会导致 WebView 启动时读取未初始化的导出。
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== "chunk" || chunk.name !== "vendor-react") continue;
+        for (const file of chunk.imports) {
+          const dependency = bundle[file];
+          if (dependency?.type === "chunk" && dependency.name === "vendor")
+            this.error("vendor-react must not import the shared vendor chunk");
+        }
+      }
       const modules = [
         ...new Set(
           Object.values(bundle).flatMap((item) =>

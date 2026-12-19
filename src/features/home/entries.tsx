@@ -7,23 +7,26 @@ import {
   ChessKnight,
   Circle,
   CircleDot,
+  Contrast,
   Crown,
   Cuboid,
   Flag,
+  Grid2x2,
   Grid3x3,
   KeyRound,
   Languages,
   ListTodo,
   LockKeyhole,
   MessagesSquare,
+  MonitorSmartphone,
   Music2,
   TerminalSquare,
-  Wifi,
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 
 import {
   moduleAvailableOn,
+  type ModuleDomain,
   moduleForTool,
   type ModuleId,
   moduleMetadata,
@@ -39,6 +42,13 @@ import {
 import type { HomeCategoryId, HomeEntryVisibility } from "~/store/settings";
 
 export type HomeCategory = "tools" | "library" | "music" | "games";
+
+export const moduleDomainLabels: Record<ModuleDomain, ReactNode> = {
+  connect: <Trans>连接与传输</Trans>,
+  dev: <Trans>开发与工具</Trans>,
+  personal: <Trans>个人空间</Trans>,
+  leisure: <Trans>内容与休闲</Trans>,
+};
 
 export const homeCategoryLabels: Record<HomeCategory, ReactNode> = {
   tools: <Trans>工具</Trans>,
@@ -86,7 +96,7 @@ export const homeEntries: HomeEntry[] = [
       to: "/tools/lan-transfer",
       preload: "intent",
     }),
-    icon: Wifi,
+    icon: MonitorSmartphone,
     title: <Trans>局域网传输</Trans>,
   },
   {
@@ -187,7 +197,7 @@ export const homeEntries: HomeEntry[] = [
       to: "/games/gomoku",
       preload: "intent",
     }),
-    icon: Circle,
+    icon: Grid2x2,
     title: <Trans>五子棋</Trans>,
   },
   {
@@ -197,14 +207,14 @@ export const homeEntries: HomeEntry[] = [
       to: "/games/go",
       preload: "intent",
     }),
-    icon: Grid3x3,
+    icon: Circle,
     title: <Trans>围棋</Trans>,
   },
   {
     id: "reversi",
     category: "games",
     link: linkOptions({ to: "/games/reversi", preload: "intent" }),
-    icon: CircleDot,
+    icon: Contrast,
     title: <Trans comment="小游戏名称，标准八乘八翻转棋">黑白棋</Trans>,
   },
   {
@@ -304,6 +314,26 @@ export function homeCategoryHasVisibleEntries(
   visibility: HomeEntryVisibility = {},
 ): boolean {
   return visibleHomeEntries(category, visibility).length > 0;
+}
+
+export function isHomeEntryVisible(
+  entry: Pick<HomeEntry, "id" | "category">,
+  options: {
+    showGames: boolean;
+    hiddenCategories: readonly string[];
+    visibility: HomeEntryVisibility;
+  },
+): boolean {
+  if (entry.category === "games" && !options.showGames) return false;
+  if (options.hiddenCategories.includes(entry.category)) return false;
+  return options.visibility[entry.id] !== false;
+}
+
+export function isMusicEntryHidden(
+  hiddenCategories: readonly string[],
+  visibility: HomeEntryVisibility,
+): boolean {
+  return hiddenCategories.includes("music") || visibility.music === false;
 }
 
 /** 由「上次使用的工具」找到对应入口；未在当前平台提供时返回 undefined。 */

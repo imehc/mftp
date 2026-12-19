@@ -7,15 +7,21 @@ import ReactDOM from "react-dom/client";
 
 import { AppRuntime } from "~/app/AppRuntime";
 import QueryProvider from "~/app/QueryProvider";
+import { AppErrorBoundary } from "~/components/AppErrorBoundary";
+import { MotionProvider } from "~/components/motion";
 import { Toaster } from "~/components/ui/sonner";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import ResetBoundary from "~/features/about/ResetBoundary";
-import { useDockOffsetStore } from "~/features/transfers/dock-offset";
-import TransferDock from "~/features/transfers/TransferDock";
 import { UpdaterDialog } from "~/features/updater/integration";
-import { AppI18nProvider } from "~/i18n/I18nProvider";
+import { activateAppLocale, AppI18nProvider } from "~/i18n/I18nProvider";
 import { restoreStoredAppearance } from "~/lib/initial-appearance";
-import { useMediaQuery } from "~/lib/use-media-query";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import {
+  FLOATING_DOCK_EDGE_PX,
+  FLOATING_DOCK_WIDTH,
+  useDockOffsetStore,
+} from "~/store/dock-offset";
+import { useSettingsStore } from "~/store/settings";
 
 import { router } from "./router";
 
@@ -33,31 +39,38 @@ if (import.meta.env.PROD) {
   });
 }
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <React.StrictMode>
-    {/* 纯客户端首屏已在 render 前恢复主题；禁用库为 SSR 输出的内联脚本。 */}
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      scriptProps={{ type: "application/x-next-themes" }}
-    >
-      <AppI18nProvider>
-        <TooltipProvider>
-          <ResetBoundary>
-            <QueryProvider>
-              <AppRuntime />
-              <RouterProvider router={router} />
-              <UpdaterDialog />
-              <TransferDock />
-            </QueryProvider>
-          </ResetBoundary>
-        </TooltipProvider>
-        <AppToaster />
-      </AppI18nProvider>
-    </ThemeProvider>
-  </React.StrictMode>,
-);
+function mountApp() {
+  ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+    <React.StrictMode>
+      {/* 纯客户端首屏已在 render 前恢复主题；禁用库为 SSR 输出的内联脚本。 */}
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        scriptProps={{ type: "application/x-next-themes" }}
+      >
+        <AppI18nProvider>
+          <MotionProvider>
+            <TooltipProvider>
+              <AppErrorBoundary>
+                <ResetBoundary>
+                  <QueryProvider>
+                    <AppRuntime />
+                    <RouterProvider router={router} />
+                    <UpdaterDialog />
+                  </QueryProvider>
+                </ResetBoundary>
+              </AppErrorBoundary>
+            </TooltipProvider>
+            <AppToaster />
+          </MotionProvider>
+        </AppI18nProvider>
+      </ThemeProvider>
+    </React.StrictMode>,
+  );
+}
+
+void activateAppLocale(useSettingsStore.getState().locale).finally(mountApp);
 
 /**
  * 右下角浮层只有一个栈：传输坞占最底层，toast 按坞上报的高度往上让位，
@@ -65,18 +78,31 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
  */
 function AppToaster() {
   const offset = useDockOffsetStore((state) => state.offset);
-  const wide = useMediaQuery("(min-width: 48rem)");
-  const bottom = offset > 0 ? offset : 16;
+  const miniPlayerHeight = useDockOffsetStore(
+    (state) => state.miniPlayerHeight,
+  );
+  const bottomNavHeight = useDockOffsetStore((state) => state.bottomNavHeight);
+  const wide = useDesktopLayout();
+  const bottomChrome = bottomNavHeight + miniPlayerHeight;
+  const desktopBottom =
+    offset > 0 ? offset : miniPlayerHeight + FLOATING_DOCK_EDGE_PX;
+  // 移动端底栏（BottomNavigationMobile / MiniPlayer）已自带 --safe-bottom，无底栏时补齐安全区。
+  const mobileBottom =
+    offset > 0
+      ? offset
+      : bottomChrome > 0
+        ? bottomChrome + 12
+        : "calc(max(12px, var(--safe-bottom, 0px)))";
   return (
     <Toaster
       position="bottom-right"
-      offset={{ right: 16, bottom }}
-      mobileOffset={{ left: 12, right: 12, bottom }}
+      offset={{ right: FLOATING_DOCK_EDGE_PX, bottom: desktopBottom }}
+      mobileOffset={{ left: 12, right: 12, bottom: mobileBottom }}
       style={
         {
           "--border-radius": "0.75rem",
-          // 与传输坞同宽；移动端交给 sonner 自适应，坞本身是满宽。
-          ...(wide ? { "--width": "20rem" } : {}),
+          // 与传输坞（md:w-88 = 22rem）严格同宽；移动端交给 sonner 自适应，坞本身也是满宽。
+          ...(wide ? { "--width": FLOATING_DOCK_WIDTH } : {}),
         } as React.CSSProperties
       }
     />

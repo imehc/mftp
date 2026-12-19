@@ -182,7 +182,7 @@ impl GameRoomManager {
                 if let Some(peer) = link.lock().take() {
                     peer.shutdown();
                 }
-                if !stop.is_stopped() {
+                if !stop.is_leaving() {
                     events(RoomEvent::Closed { reason });
                 }
             })?;

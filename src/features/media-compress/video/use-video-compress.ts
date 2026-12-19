@@ -104,9 +104,9 @@ export function useVideoCompress() {
       setPhase("idle");
     } catch (err) {
       if (probeRunRef.current !== runId) return;
-      setError(describeError(err));
+      setError(describeError(err, t));
       setPhase("error");
-      toast.error(describeError(err));
+      toast.error(describeError(err, t));
     }
   }
 
@@ -169,7 +169,7 @@ export function useVideoCompress() {
         toast.message(t`已取消压缩`);
         return;
       }
-      const message = describeError(err);
+      const message = describeError(err, t);
       if (abortRef.current !== controller) return;
       setError(message);
       setPhase("error");

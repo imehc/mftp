@@ -61,7 +61,7 @@ export function MediaProcessingGuard({ children }: { children: ReactNode }) {
           if (!open) blocker.reset?.();
         }}
       >
-        <AlertDialogContent className="ui-density-adaptive">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               <Trans>停止处理并离开？</Trans>
@@ -74,7 +74,10 @@ export function MediaProcessingGuard({ children }: { children: ReactNode }) {
             <AlertDialogCancel>
               <Trans>继续处理</Trans>
             </AlertDialogCancel>
-            <AlertDialogAction onClick={() => blocker.proceed?.()}>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => blocker.proceed?.()}
+            >
               <Trans>停止并离开</Trans>
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -88,11 +91,11 @@ export function MediaCancelButton({ onConfirm }: { onConfirm: () => void }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" size="sm" density="adaptive">
+        <Button variant="outline" size="sm">
           <Trans>取消处理</Trans>
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="ui-density-adaptive">
+      <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
             <Trans>停止当前处理？</Trans>
@@ -105,7 +108,7 @@ export function MediaCancelButton({ onConfirm }: { onConfirm: () => void }) {
           <AlertDialogCancel>
             <Trans>继续处理</Trans>
           </AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>
+          <AlertDialogAction variant="destructive" onClick={onConfirm}>
             <Trans>停止处理</Trans>
           </AlertDialogAction>
         </AlertDialogFooter>

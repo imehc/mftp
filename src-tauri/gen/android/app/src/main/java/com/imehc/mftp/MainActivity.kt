@@ -50,7 +50,7 @@ class MainActivity : TauriActivity() {
   override fun onResume() {
     super.onResume()
     AiCredentialLifecycle.onResume(this)
-    webViewInsets?.apply()
+    webViewInsets?.refresh()
   }
 
   override fun onPause() {
@@ -62,7 +62,10 @@ class MainActivity : TauriActivity() {
   override fun onWindowFocusChanged(hasFocus: Boolean) {
     super.onWindowFocusChanged(hasFocus)
     // Losing focus to a biometric dialog must not cancel its authentication.
-    if (hasFocus) AiCredentialLifecycle.onFocusGained(this)
+    if (hasFocus) {
+      AiCredentialLifecycle.onFocusGained(this)
+      webViewInsets?.refresh()
+    }
   }
 
 }

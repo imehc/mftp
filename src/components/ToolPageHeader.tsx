@@ -35,15 +35,24 @@ export function ToolPageHeader({
   return (
     <header
       data-slot="tool-page-header"
+      data-tauri-drag-region
       className={cn(
-        "border-border flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b px-3 max-md:min-h-[max(48px,3rem)] sm:gap-x-3 md:px-4 pointer-coarse:min-h-[max(48px,3rem)]",
+        "border-border flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b px-3 max-md:min-h-13 sm:gap-x-3 md:px-4 pointer-coarse:min-h-13",
         TOUCH_TARGET_CHILDREN_CLASS,
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
+      <div
+        data-tauri-drag-region
+        className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2"
+      >
         {leading}
         {showHome ? (
-          <Button variant="ghost" size="icon-sm" className="shrink-0" asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="shrink-0 md:hidden"
+            asChild
+          >
             <BackLink to="/" aria-label={t`返回首页`} title={t`返回首页`}>
               <ArrowLeft />
               <span className="sr-only">

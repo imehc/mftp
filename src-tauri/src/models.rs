@@ -8,6 +8,9 @@ pub struct TransferProgress {
     pub phase: String,
     pub transferred: u64,
     pub total: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub scanned_files: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -55,6 +58,41 @@ pub enum ExportSection {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
+pub enum BackupOperation {
+    Export,
+    Import,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum BackupStage {
+    ReadingSection,
+    Encrypting,
+    Serializing,
+    Parsing,
+    Decrypting,
+    ImportingSection,
+    Committing,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct BackupProgress {
+    pub operation: BackupOperation,
+    pub stage: BackupStage,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub section: Option<ExportSection>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub completed_sections: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub total_sections: Option<u32>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub enum AppDataModule {
     Music,
     MusicCache,
@@ -65,6 +103,24 @@ pub enum AppDataModule {
     ActivityLogs,
     TranslationModels,
     Cache,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum AppDataUsageStage {
+    Database,
+    TranslationModels,
+    Music,
+    Keys,
+    Cache,
+    Logs,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AppDataUsageProgress {
+    pub stage: AppDataUsageStage,
+    pub scanned_files: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -87,6 +143,8 @@ pub struct AppDataUsage {
     pub keys_bytes: u64,
     /// Everything else under the data directory: temp files and caches.
     pub cache_bytes: u64,
+    /// Encrypted local index cache for macOS agent sessions.
+    pub agent_session_cache_bytes: u64,
     pub total_bytes: u64,
 }
 

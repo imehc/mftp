@@ -10,6 +10,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .flag("-fobjc-arc")
             .compile("translation_selection");
         println!("cargo:rustc-link-lib=framework=ApplicationServices");
+
+        let music_source = "src/adapters/music/MusicNowPlaying.m";
+        println!("cargo:rerun-if-changed={music_source}");
+        cc::Build::new()
+            .file(music_source)
+            .flag("-fobjc-arc")
+            .compile("music_now_playing");
+        println!("cargo:rustc-link-lib=framework=MediaPlayer");
+        println!("cargo:rustc-link-lib=framework=AppKit");
     }
     align_android_native_library();
     tauri_build::build();

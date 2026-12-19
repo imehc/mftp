@@ -39,7 +39,7 @@ function runIconGenerator(source, output) {
 function generateTheme(theme, sourceName, background) {
   const themeWork = join(work, theme);
   mkdirSync(themeWork, { recursive: true });
-  const source = join(root, "public", sourceName);
+  const source = join(root, "src-tauri/icons/source", sourceName);
   const manifest = join(work, `${theme}.json`);
   writeFileSync(
     manifest,

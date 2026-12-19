@@ -1,7 +1,15 @@
 import { Channel } from "@tauri-apps/api/core";
 import type { PhysicalPosition } from "@tauri-apps/api/dpi";
 
-import type { GamePartyEvent, TranslationOutput } from "~/bindings";
+import type {
+  AgentSessionQueryProgress,
+  AgentSessionScanProgress,
+  AppDataUsageProgress,
+  BackupProgress,
+  GamePartyEvent,
+  LogReadProgress,
+  TranslationOutput,
+} from "~/bindings";
 
 /** Android 原生宿主发送标准返回按键；preventDefault 表示本次已消费。 */
 export function listenMobileBack(onBack: () => boolean) {
@@ -34,6 +42,60 @@ export function listenMobileBack(onBack: () => boolean) {
  */
 export const TRANSFER_PROGRESS = "sftp-transfer-progress";
 export const TRANSFER_CONTROL = "sftp://transfer-control";
+
+export async function listenAgentSessionScan(
+  requestId: string,
+  receive: (progress: AgentSessionScanProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<AgentSessionScanProgress>(
+    `agent-sessions://scan/${requestId}`,
+    (event) => receive(event.payload),
+  );
+}
+
+export async function listenAgentSessionQuery(
+  requestId: string,
+  receive: (progress: AgentSessionQueryProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<AgentSessionQueryProgress>(
+    `agent-sessions://query/${requestId}`,
+    (event) => receive(event.payload),
+  );
+}
+
+export async function listenLogReadProgress(
+  requestId: string,
+  receive: (progress: LogReadProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<LogReadProgress>(`logs://read-progress/${requestId}`, (event) =>
+    receive(event.payload),
+  );
+}
+
+export async function listenAppDataUsage(
+  requestId: string,
+  receive: (progress: AppDataUsageProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<AppDataUsageProgress>(
+    `app-data://usage/${requestId}`,
+    (event) => receive(event.payload),
+  );
+}
+
+export async function listenBackupProgress(
+  requestId: string,
+  receive: (progress: BackupProgress) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<BackupProgress>(
+    `app-data://backup-progress/${requestId}`,
+    (event) => receive(event.payload),
+  );
+}
 
 /** 由 `src-tauri/src/adapters/room_events.rs` 发出，对应游戏房间的生命周期。 */
 export const GAME_ROOM_PEER = "game-room://peer";
@@ -100,11 +162,40 @@ export async function listenNativeFileDrop(
 }
 
 /** 翻译通知只携带失效信号，正文由当前窗口向后端读取。 */
+export const TRANSLATION_MODELS_CHANGED = "translation://models";
 export const TRANSLATION_HISTORY_CHANGED = "translation://history";
 export const SELECTION_CHANGED = "selection://changed";
 export const SELECTION_STATUS = "selection://status";
 export const SELECTION_MODEL = "selection://model";
 export const SELECTION_TOOL = "selection://tool";
+export const SELECTION_APPEARANCE = "selection://appearance";
+
+export interface SelectionAppearancePayload {
+  mode: "system" | "light" | "dark";
+  colorTheme: string;
+  cjkFont: string;
+  displaySize: { mode: "system" | "manual"; scale: number };
+  locale: string;
+}
+
+export async function emitSelectionAppearance(
+  payload: SelectionAppearancePayload,
+) {
+  const { emitTo } = await import("@tauri-apps/api/event");
+  await Promise.allSettled([
+    emitTo("translation-selection", SELECTION_APPEARANCE, payload),
+    emitTo("translation-selection-pending", SELECTION_APPEARANCE, payload),
+  ]);
+}
+
+export async function listenSelectionAppearance(
+  receive: (payload: SelectionAppearancePayload) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<SelectionAppearancePayload>(SELECTION_APPEARANCE, (event) =>
+    receive(event.payload),
+  );
+}
 
 export async function listenTranslationEvent(
   name: string,

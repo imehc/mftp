@@ -11,12 +11,13 @@ use parking_lot::Mutex;
 use std::collections::{HashMap, HashSet};
 use std::net::Ipv4Addr;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 
 pub(super) struct LanServerHandle {
     stop: Arc<AtomicBool>,
+    wake_addr: Option<std::net::SocketAddr>,
     join: Option<JoinHandle<()>>,
     discovery_join: Option<JoinHandle<()>>,
     // Released only after Drop has joined all runtime workers and their logs.
@@ -26,10 +27,22 @@ pub(super) struct LanServerHandle {
 impl Drop for LanServerHandle {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
-        if let Some(join) = self.discovery_join.take() {
-            let _ = join.join();
+        // Wake the blocking `TcpListener::accept()` loop immediately on shutdown.
+        if let Some(addr) = self.wake_addr {
+            let connect_addr = if addr.ip().is_unspecified() {
+                std::net::SocketAddr::from((Ipv4Addr::LOCALHOST, addr.port()))
+            } else {
+                addr
+            };
+            let _ = std::net::TcpStream::connect_timeout(
+                &connect_addr,
+                std::time::Duration::from_millis(100),
+            );
         }
         if let Some(join) = self.join.take() {
+            let _ = join.join();
+        }
+        if let Some(join) = self.discovery_join.take() {
             let _ = join.join();
         }
     }
@@ -69,19 +82,25 @@ impl LanTransferManager {
             .or_else(lan_ip)
             .unwrap_or_else(|| Ipv4Addr::LOCALHOST.to_string());
         let listener = bind_with_port_fallback(settings.port, selected_host)?;
-        let port = listener.local_addr()?.port();
-        listener.set_nonblocking(true)?;
+        let local_addr = listener.local_addr()?;
+        let port = local_addr.port();
 
         let stop = Arc::new(AtomicBool::new(false));
         // Own the lease and every started thread before any later fallible step.
         // Drop rolls a partial installation back in reverse order.
         let mut handle = LanServerHandle {
             stop: stop.clone(),
+            wake_addr: Some(local_addr),
             join: None,
             discovery_join: None,
             _lease: lease,
         };
         let thread_stop = stop.clone();
+        let shared_dirs = Arc::new(Mutex::new(shares));
+        let thread_shares = shared_dirs.clone();
+        let shares_version = Arc::new(AtomicU64::new(0));
+        let thread_shares_version = shares_version.clone();
+        let thread_appearance = self.appearance.clone();
         let authorized_tokens = Arc::new(Mutex::new(HashMap::<String, AuthorizedSession>::new()));
         let thread_tokens = authorized_tokens.clone();
         let blocked_sessions = Arc::new(Mutex::new(HashSet::<String>::new()));
@@ -105,6 +124,7 @@ impl LanTransferManager {
         let max_concurrent_transfers = settings.max_concurrent_transfers.max(1) as usize;
         let active_transfers = Arc::new(Mutex::new(0_usize));
         let thread_active_transfers = active_transfers.clone();
+        let thread_diagnostics = self.diagnostics.clone();
         handle.join = Some(
             thread::Builder::new()
                 .name("lan-http".into())
@@ -115,7 +135,9 @@ impl LanTransferManager {
                         server::ServerContext {
                             device_name,
                             download_dir,
-                            shares,
+                            shares: thread_shares,
+                            shares_version: thread_shares_version,
+                            appearance: thread_appearance,
                             security_mode,
                             default_permission,
                             max_concurrent_transfers,
@@ -129,6 +151,7 @@ impl LanTransferManager {
                             active_transfers: thread_active_transfers,
                             auth_attempts: thread_attempts,
                             db_path: db_path.clone(),
+                            diagnostics: thread_diagnostics,
                         },
                     )
                 })?,
@@ -154,6 +177,8 @@ impl LanTransferManager {
             bind_host: settings.bind_host,
             security_mode: runtime_security_mode,
             confirmation_code,
+            shares: shared_dirs,
+            shares_version,
             authorized_tokens,
             blocked_sessions,
             pending_auth,

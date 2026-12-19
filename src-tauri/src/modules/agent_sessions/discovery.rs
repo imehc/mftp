@@ -1,11 +1,13 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use sha2::{Digest, Sha256};
 use walkdir::WalkDir;
 
+use super::antigravity::Catalog;
 use super::codebuddy::{self, Metadata};
 use super::database;
 use super::input;
@@ -23,6 +25,7 @@ pub(super) struct Candidate {
     pub id: Option<String>,
     pub archived: bool,
     pub codebuddy: Option<Metadata>,
+    pub antigravity: Option<Arc<Catalog>>,
 }
 
 impl Candidate {
@@ -63,10 +66,21 @@ pub(super) fn issue(
     }
 }
 
-fn roots(home: &Path) -> Vec<(SessionAgent, PathBuf, bool)> {
+fn roots(home: &Path, profiles: Vec<PathBuf>) -> Vec<(SessionAgent, PathBuf, bool)> {
     let support = home.join("Library/Application Support");
-    vec![
+    let mut locations = vec![(
+        SessionAgent::Antigravity,
+        home.join(".gemini/antigravity-cli/conversations"),
+        false,
+    )];
+    locations.extend(
+        profiles
+            .into_iter()
+            .map(|path| (SessionAgent::Antigravity, path, false)),
+    );
+    locations.extend([
         (SessionAgent::Claude, home.join(".claude/projects"), false),
+        (SessionAgent::Gemini, home.join(".gemini/tmp"), false),
         (SessionAgent::Codex, home.join(".codex/sessions"), false),
         (
             SessionAgent::Codex,
@@ -108,28 +122,86 @@ fn roots(home: &Path) -> Vec<(SessionAgent, PathBuf, bool)> {
             support.join("CodeBuddy CN/codebuddy-sessions.vscdb"),
             false,
         ),
-    ]
+    ]);
+    locations
+}
+
+// CC Switch gives each provider its own agy home. Only inspect the fixed
+// conversations suffix; never descend into provider settings or follow links.
+pub(super) fn cc_switch_roots(
+    home: &Path,
+    cancel: &AtomicBool,
+    started: &Instant,
+    issues: &mut Vec<SessionIssue>,
+) -> AppResult<Vec<PathBuf>> {
+    let base = home.join(".cc-switch/agy");
+    if !base.try_exists()? {
+        return Ok(Vec::new());
+    }
+    let base = home.canonicalize()?.join(".cc-switch/agy");
+    if base.canonicalize()? != base {
+        return Ok(Vec::new());
+    }
+    let mut paths = Vec::new();
+    for (idx, entry) in std::fs::read_dir(&base)?.enumerate() {
+        check_budget(cancel, started, idx)?;
+        let entry = entry?;
+        if !entry.file_type()?.is_dir() {
+            continue;
+        }
+        let path = entry.path().join("antigravity-cli/conversations");
+        match path.canonicalize() {
+            Ok(root) if root == path && root.is_dir() => paths.push(root),
+            Ok(_) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => issue(issues, SessionAgent::Antigravity, &path, err.into()),
+        }
+    }
+    paths.sort();
+    Ok(paths)
 }
 
 pub(super) fn discover(
     home: &Path,
     reader: &mut Reader,
+    cache: &mut super::cache::ScanCache,
     cancel: &AtomicBool,
+    scan: &mut super::scan::Scan<'_>,
 ) -> AppResult<Discovery> {
     let mut result = Discovery::default();
     let started = Instant::now();
     let mut seen = HashSet::new();
-    for (agent, root, archived) in roots(home) {
+    scan.report(SessionAgent::Antigravity, 0, None);
+    let profiles = match cc_switch_roots(home, cancel, &started, &mut result.issues) {
+        Ok(paths) => paths,
+        Err(err) if err.code == CustomErrorCode::AgentSessionCancelled.as_str() => return Err(err),
+        Err(err) => {
+            issue(
+                &mut result.issues,
+                SessionAgent::Antigravity,
+                &home.join(".cc-switch/agy"),
+                err,
+            );
+            Vec::new()
+        }
+    };
+    for (agent, root, archived) in roots(home, profiles) {
+        check_budget(cancel, &started, 0)?;
+        scan.report(agent, 0, None);
         let available = root.try_exists()?;
         if let Some(source) = result
             .sources
             .iter_mut()
             .find(|source| source.agent == agent)
         {
-            source.available |= available;
             if available {
-                source.root.push('\n');
+                if source.available {
+                    source.root.push('\n');
+                } else {
+                    source.root.clear();
+                }
                 source.root.push_str(&root.to_string_lossy());
+                source.available = true;
             }
         } else {
             result.sources.push(SessionSource {
@@ -148,6 +220,7 @@ pub(super) fn discover(
             &root,
             archived,
             reader,
+            cache,
             cancel,
             &mut result,
             &started,
@@ -170,6 +243,7 @@ fn discover_root(
     root: &Path,
     archived: bool,
     reader: &mut Reader,
+    cache: &mut super::cache::ScanCache,
     cancel: &AtomicBool,
     result: &mut Discovery,
     started: &Instant,
@@ -177,8 +251,18 @@ fn discover_root(
 ) -> AppResult<()> {
     let canonical_root = root.canonicalize()?;
     if matches!(agent, SessionAgent::Opencode | SessionAgent::Qoder) {
-        let snapshot = reader.snapshot(&canonical_root, cancel)?;
-        for id in database::sessions(snapshot.connection(), agent, cancel)? {
+        let digest = Sha256::digest(canonical_root.as_os_str().as_encoded_bytes());
+        let key = format!("catalog:{}:{}", agent.slug(), super::revision::hex(&digest));
+        let revision = super::sqlite_snapshot::fingerprint(&canonical_root)?.0;
+        let ids = if let Some(ids) = cache.sessions(&key, &revision) {
+            ids
+        } else {
+            let snapshot = reader.snapshot(&canonical_root, cancel)?;
+            let ids = database::sessions(snapshot.connection(), agent, cancel)?;
+            cache.save_sessions(&key, snapshot.revision(), &ids);
+            ids
+        };
+        for id in ids {
             check_budget(cancel, started, result.candidates.len())?;
             result.candidates.push(Candidate {
                 agent,
@@ -186,6 +270,7 @@ fn discover_root(
                 id: Some(id),
                 archived,
                 codebuddy: None,
+                antigravity: None,
             });
         }
         return Ok(());
@@ -205,9 +290,29 @@ fn discover_root(
         (root.to_path_buf(), None)
     };
     let boundary = walk_root.canonicalize()?;
+    let catalog = if agent == SessionAgent::Antigravity {
+        match Catalog::load(&boundary, cancel) {
+            Ok(value) => value.map(Arc::new),
+            Err(err) if err.code == CustomErrorCode::AgentSessionCancelled.as_str() => {
+                return Err(err)
+            }
+            Err(err) => {
+                issue(
+                    &mut result.issues,
+                    agent,
+                    &boundary.with_file_name("conversation_summaries.db"),
+                    err,
+                );
+                None
+            }
+        }
+    } else {
+        None
+    };
     let depth = match agent {
+        SessionAgent::Antigravity => 1,
         SessionAgent::Codex => 4,
-        SessionAgent::Copilot => 3,
+        SessionAgent::Copilot | SessionAgent::Gemini => 3,
         SessionAgent::Codebuddy => 10,
         _ => 2,
     };
@@ -276,6 +381,28 @@ fn discover_root(
             }
             matched.insert(id.to_owned());
             Some(meta.clone())
+        } else if agent == SessionAgent::Antigravity {
+            if !matches!(
+                path.extension().and_then(|ext| ext.to_str()),
+                Some("pb" | "db" | "sqlite")
+            ) {
+                continue;
+            }
+            None
+        } else if agent == SessionAgent::Gemini {
+            if file.depth() != 3
+                || path
+                    .parent()
+                    .and_then(Path::file_name)
+                    .is_none_or(|name| name != "chats")
+                || !file.file_name().to_str().is_some_and(|name| {
+                    name.starts_with("session-")
+                        && (name.ends_with(".jsonl") || name.ends_with(".json"))
+                })
+            {
+                continue;
+            }
+            None
         } else {
             if path.extension().is_none_or(|ext| ext != "jsonl")
                 && !(agent == SessionAgent::Codex && input::is_compressed(path))
@@ -305,6 +432,7 @@ fn discover_root(
             id: meta.as_ref().map(|meta| meta.id.clone()),
             archived,
             codebuddy: meta,
+            antigravity: catalog.clone(),
         };
         if seen.insert(candidate.key()) {
             result.candidates.push(candidate);

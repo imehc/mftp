@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { createRng } from "../engine/ai";
-import { junqiAi } from "./ai";
+import { junqiAi } from "./ai/ai";
 import { junqiCheckpointSchema } from "./checkpoint";
-import { legalMoves } from "./movement";
-import { junqiGame } from "./rules";
-import { applyAction, createInitialState } from "./rules";
+import { legalMoves } from "./rules/movement";
+import { junqiGame } from "./rules/rules";
+import { applyAction, createInitialState } from "./rules/rules";
 
 describe("军棋存档与电脑", () => {
   it("布阵和中盘历史可恢复，拒绝合法形状的篡改数据", () => {

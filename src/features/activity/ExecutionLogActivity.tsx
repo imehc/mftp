@@ -1,7 +1,6 @@
-import ExecutionLogList from "~/features/connection-diagnostics/ExecutionLogList";
-import type { ActivityLogsController } from "~/features/logs/use-activity-logs";
-
 import { useActivityExecutionLogs } from "./ActivityProvider";
+import ExecutionLogList from "./logs/ExecutionLogList";
+import type { ActivityLogsController } from "./logs/use-activity-logs";
 
 /** 活动中心的实时执行日志页签；视图开关不影响应用级日志会话。 */
 export default function ExecutionLogActivity({

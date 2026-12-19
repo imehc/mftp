@@ -33,6 +33,7 @@ fn real_upload_and_download_use_the_formal_bridge() {
         username: USER.into(),
         method: AuthMethod::Password(Some(password)),
         identity_files: Vec::new(),
+        host_key_verifier: crate::modules::ssh::known_hosts::accept_any_for_tests(),
     };
     let root = std::env::temp_dir().join(format!("mftp-stage1-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
@@ -162,6 +163,7 @@ fn real_key_auth_uploads_through_the_formal_bridge() {
             passphrase: None,
         },
         identity_files: Vec::new(),
+        host_key_verifier: crate::modules::ssh::known_hosts::accept_any_for_tests(),
     };
     let remote_root = "/home/tester/mftp-formal-stage1-key";
     let root = std::env::temp_dir().join(format!("mftp-stage1-key-{}", std::process::id()));
@@ -231,6 +233,7 @@ fn real_capability_probe_reports_the_prepared_state() {
         username: USER.into(),
         method: AuthMethod::Password(Some(password)),
         identity_files: Vec::new(),
+        host_key_verifier: crate::modules::ssh::known_hosts::accept_any_for_tests(),
     };
     let root = std::env::temp_dir().join(format!("mftp-stage1-state-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);

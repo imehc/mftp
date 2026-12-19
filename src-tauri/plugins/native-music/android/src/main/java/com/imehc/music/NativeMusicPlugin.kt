@@ -17,6 +17,7 @@ import app.tauri.plugin.Plugin
 class MusicTrack {
     var title = ""
     var creator = ""
+    var artworkUrl = ""
     var durationSeconds = 0.0
 }
 
@@ -46,6 +47,14 @@ class MusicAction {
 
 @InvokeArg
 class ControlArgs { var action = MusicAction() }
+
+@InvokeArg
+class CapabilitiesArgs {
+    var canPrevious = true
+    var canNext = true
+    var queueIndex = 0
+    var queueCount = 0
+}
 
 @TauriPlugin
 class NativeMusicPlugin(private val activity: Activity) : Plugin(activity) {
@@ -90,6 +99,15 @@ class NativeMusicPlugin(private val activity: Activity) : Plugin(activity) {
         activity.runOnUiThread {
             try { service?.control(args.action); invoke.resolve() }
             catch (_: Exception) { invoke.reject("Music control failed") }
+        }
+    }
+
+    @Command
+    fun capabilities(invoke: Invoke) {
+        val args = invoke.parseArgs(CapabilitiesArgs::class.java)
+        activity.runOnUiThread {
+            service?.setCapabilities(args)
+            invoke.resolve()
         }
     }
 

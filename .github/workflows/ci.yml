@@ -62,8 +62,14 @@ jobs:
       - name: Lint frontend
         run: pnpm run lint
 
+      - name: Check frontend formatting
+        run: pnpm run format:check
+
       - name: Check deprecated API guard
         run: pnpm run check:deprecated
+
+      - name: Check dev isolation and repository boundaries
+        run: node --test tests/checks/dev-isolation.test.mjs tests/checks/activity-log-lifecycle.test.mjs tests/checks/mcp-boundary.test.mjs tests/checks/android-network-security.test.mjs
 
       - name: Check platform packaging rules
         run: pnpm run check:platform
@@ -147,7 +153,7 @@ jobs:
         run: pnpm translation:prepare
 
       - name: Check Rust formatting
-        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
 
       # Tauri embeds the frontend at compile time, so dist must exist first.
       - name: Build frontend
@@ -178,6 +184,13 @@ jobs:
         with:
           workspaces: ./src-tauri -> target
       - run: pnpm install --frozen-lockfile
+      - name: Cache translation engine source
+        uses: actions/cache@v6
+        with:
+          path: src-tauri/target/translation-source
+          key: translation-source-${{ runner.os }}-${{ hashFiles('src-tauri/native/translation/engine.json', 'src-tauri/native/translation/legacy-stq.patch') }}
+      - name: Prepare pinned translation engine source
+        run: pnpm translation:prepare
       - run: pnpm run check:tauri
       - run: cargo test --manifest-path src-tauri/native/windows-selection/Cargo.toml --locked
       - name: Build isolated Windows QA application
@@ -219,6 +232,7 @@ jobs:
       - name: Setup Rust and iOS simulator target
         uses: dtolnay/rust-toolchain@stable
         with:
+          components: clippy
           targets: aarch64-apple-ios-sim
 
       - name: Cache Rust
@@ -243,8 +257,10 @@ jobs:
       - name: Build frontend resources
         run: pnpm run build
 
-      - name: Check macOS library
-        run: cargo check --manifest-path src-tauri/Cargo.toml --locked --lib
+      - name: Lint and test macOS library
+        run: |
+          cargo clippy --manifest-path src-tauri/Cargo.toml --locked --lib -- -D warnings
+          cargo test --manifest-path src-tauri/Cargo.toml --locked --lib
 
       # These build Rust/Swift adapters only; they do not launch a simulator
       # or validate the complete iOS application or native system behavior.

@@ -132,6 +132,22 @@ fn resource_paths(
     cancel: &AtomicBool,
 ) -> AppResult<(Vec<PathBuf>, Vec<PathBuf>)> {
     match entry.summary.agent {
+        SessionAgent::Antigravity => {
+            let path = &entry.resource.path;
+            let owned = if super::antigravity::is_pb(path) {
+                vec![path.clone()]
+            } else {
+                database_paths(path)?
+            };
+            let shared = entry
+                .resource
+                .antigravity
+                .as_ref()
+                .map(|catalog| database_paths(&catalog.database))
+                .transpose()?
+                .unwrap_or_default();
+            Ok((owned, shared))
+        }
         SessionAgent::Opencode | SessionAgent::Qoder => {
             Ok((Vec::new(), database_paths(&entry.resource.path)?))
         }

@@ -2,23 +2,21 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { downloadBlob } from "./files";
 
-const { save, writeFile, stat } = vi.hoisted(() => ({
-  save: vi.fn(),
+const { writeFile, stat } = vi.hoisted(() => ({
   writeFile: vi.fn(),
   stat: vi.fn(),
 }));
-const { filesystemAllowPath } = vi.hoisted(() => ({
-  filesystemAllowPath: vi.fn(),
+const { filesystemSaveFile } = vi.hoisted(() => ({
+  filesystemSaveFile: vi.fn(),
 }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ save }));
 vi.mock("@tauri-apps/plugin-fs", () => ({ writeFile, stat }));
 vi.mock("~/lib/platform", () => ({ isMobilePlatform: () => false }));
-vi.mock("~/lib/ipc", () => ({ filesystemAllowPath }));
+vi.mock("~/lib/ipc", () => ({ filesystemSaveFile }));
 
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubGlobal("window", { __TAURI_INTERNALS__: {} });
-  save.mockResolvedValue("/isolated/screenshot.png");
+  filesystemSaveFile.mockResolvedValue("/isolated/screenshot.png");
   stat.mockResolvedValue({ size: 3 });
 });
 
@@ -30,15 +28,15 @@ it("预先取消不打开对话框，系统取消不写文件", async () => {
   const task = new AbortController();
   task.abort();
   expect(await downloadBlob(blob, "test.png", task.signal)).toBe(false);
-  expect(save).not.toHaveBeenCalled();
-  save.mockResolvedValue(null);
+  expect(filesystemSaveFile).not.toHaveBeenCalled();
+  filesystemSaveFile.mockResolvedValue(null);
   expect(await downloadBlob(blob, "test.png")).toBe(false);
   expect(writeFile).not.toHaveBeenCalled();
 });
 
 it("原生对话框期间切页不写入随后返回的路径", async () => {
   const task = new AbortController();
-  save.mockImplementation(async () => {
+  filesystemSaveFile.mockImplementation(async () => {
     task.abort();
     return "/isolated/screenshot.png";
   });
@@ -58,8 +56,8 @@ it("读取字节期间取消不会写入", async () => {
 
 it("只写入用户选择的目标，写入失败直接向上抛出且不重试", async () => {
   expect(await downloadBlob(blob, "test.png")).toBe(3);
-  expect(filesystemAllowPath).toHaveBeenCalledWith("/isolated/screenshot.png");
-  expect(filesystemAllowPath.mock.invocationCallOrder[0]).toBeLessThan(
+  expect(filesystemSaveFile).toHaveBeenCalledWith("test.png", "test.png");
+  expect(filesystemSaveFile.mock.invocationCallOrder[0]).toBeLessThan(
     writeFile.mock.invocationCallOrder[0],
   );
   expect(writeFile).toHaveBeenCalledWith(

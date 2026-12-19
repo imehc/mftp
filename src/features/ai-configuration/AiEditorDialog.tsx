@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useState } from "react";
 
 import CandidateInput from "~/components/CandidateInput";
+import { AnimatedHeight } from "~/components/motion";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,7 +31,9 @@ import {
 } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 import { PasswordInput } from "~/components/ui/password-input";
+import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { describeError } from "~/lib/errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { AiProtocolField } from "./AiProtocolField";
 import { useAiEditor } from "./hooks/use-ai-editor";
@@ -49,12 +52,17 @@ export default function AiEditorDialog({
   onLocate: (target: AiEditorTarget) => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const view = useAiConfiguration((state) => state.view)!;
   const busy = useAiConfiguration((state) => state.busy);
   const { bindSecret, ...form } = useAiEditor(target, onSaved);
   const [discard, setDiscard] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"endpoint" | "credentials">(
+    "endpoint",
+  );
   const creating = target.kind === "provider" && !target.provider;
+  const useMobileTabs = !desktop && creating;
   const title =
     target.kind === "provider"
       ? creating
@@ -85,8 +93,8 @@ export default function AiEditorDialog({
         }}
       >
         <DialogLayoutContent
-          placement="responsive-page"
-          className="ui-density-adaptive md:max-w-lg"
+          placement="responsive-sheet"
+          className="md:max-w-lg"
           showCloseButton={false}
           aria-describedby={undefined}
         >
@@ -94,193 +102,300 @@ export default function AiEditorDialog({
             <DialogTitle>{title}</DialogTitle>
           </DialogLayoutHeader>
           <DialogLayoutBody>
+            {useMobileTabs ? (
+              <Tabs
+                value={mobileTab}
+                onValueChange={(value) => {
+                  if (value === "endpoint" || value === "credentials")
+                    setMobileTab(value);
+                }}
+                className="mb-3 gap-0"
+              >
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="endpoint">
+                    <Trans>服务地址</Trans>
+                  </TabsTrigger>
+                  <TabsTrigger value="credentials">
+                    <Trans>密钥</Trans>
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            ) : null}
             <form
               id="ai-editor"
+              noValidate={useMobileTabs}
               onSubmit={(event) => {
                 event.preventDefault();
+                if (useMobileTabs) {
+                  if (!form.name.trim() || !form.baseUrl.trim()) {
+                    setMobileTab("endpoint");
+                  } else {
+                    const secretEl =
+                      event.currentTarget.querySelector<HTMLInputElement>(
+                        "#ai-key-secret",
+                      );
+                    if (
+                      !form.label.trim() ||
+                      !form.model.trim() ||
+                      !secretEl?.value.trim()
+                    ) {
+                      setMobileTab("credentials");
+                    }
+                  }
+                }
                 void form.save();
               }}
               className="p-1"
             >
               <fieldset disabled={busy} className="min-w-0">
-                <FieldGroup density="compact">
-                  {target.kind === "provider" ? (
-                    <>
-                      <Field>
-                        <FieldLabel htmlFor="ai-name">
-                          <Trans>名称</Trans>
-                        </FieldLabel>
-                        <Input
-                          id="ai-name"
-                          value={form.name}
-                          onChange={(e) => form.setName(e.target.value)}
-                          required
-                          maxLength={80}
-                          autoFocus
-                        />
-                      </Field>
-                      <AiProtocolField
-                        value={form.protocol}
-                        onChange={form.setProtocol}
-                        disabled={busy}
-                      />
-                      <Field>
-                        <FieldLabel htmlFor="ai-url">
-                          <Trans>服务地址</Trans>
-                        </FieldLabel>
-                        <Input
-                          id="ai-url"
-                          type="url"
-                          value={form.baseUrl}
-                          onChange={(e) => {
-                            form.setBaseUrl(e.target.value);
-                            form.setAddressConfirmed(false);
-                          }}
-                          required
-                          autoCapitalize="none"
-                          spellCheck={false}
-                        />
-                      </Field>
-                      {form.addressChanged ? (
-                        <Field orientation="horizontal">
-                          <Checkbox
-                            id="ai-address-confirm"
-                            checked={form.addressConfirmed}
-                            onCheckedChange={(value) =>
-                              form.setAddressConfirmed(value === true)
-                            }
-                          />
-                          <FieldLabel htmlFor="ai-address-confirm">
-                            <Trans>
-                              我确认将密钥和生成请求发送到新的服务地址。
-                            </Trans>
+                <AnimatedHeight
+                  transitionKey={useMobileTabs ? mobileTab : target.kind}
+                  innerClassName={useMobileTabs ? "min-h-64" : undefined}
+                >
+                  <FieldGroup density="compact">
+                    {target.kind === "provider" ? (
+                      <div
+                        data-ai-tab="endpoint"
+                        hidden={useMobileTabs && mobileTab !== "endpoint"}
+                        className="flex flex-col gap-3"
+                      >
+                        {creating ? (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-muted-foreground text-xs">
+                              <Trans>快速预设</Trans>
+                            </span>
+                            {(
+                              [
+                                {
+                                  name: "Anthropic",
+                                  protocol: "anthropicMessages",
+                                  url: "https://api.anthropic.com",
+                                },
+                                {
+                                  name: "OpenAI",
+                                  protocol: "responses",
+                                  url: "https://api.openai.com/v1",
+                                },
+                                {
+                                  name: "DeepSeek",
+                                  protocol: "chatCompletions",
+                                  url: "https://api.deepseek.com/v1",
+                                },
+                                {
+                                  name: "Ollama",
+                                  protocol: "chatCompletions",
+                                  url: "http://127.0.0.1:11434/v1",
+                                },
+                              ] as const
+                            ).map((preset) => (
+                              <Button
+                                key={preset.name}
+                                type="button"
+                                variant="outline"
+                                size="xs"
+                                onClick={() => {
+                                  form.setName(preset.name);
+                                  form.setProtocol(preset.protocol);
+                                  form.setBaseUrl(preset.url);
+                                  form.setAddressConfirmed(false);
+                                }}
+                              >
+                                {preset.name}
+                              </Button>
+                            ))}
+                          </div>
+                        ) : null}
+                        <Field>
+                          <FieldLabel htmlFor="ai-name">
+                            <Trans>名称</Trans>
                           </FieldLabel>
+                          <Input
+                            id="ai-name"
+                            value={form.name}
+                            onChange={(e) => form.setName(e.target.value)}
+                            required
+                            maxLength={80}
+                            autoFocus={desktop}
+                          />
                         </Field>
-                      ) : null}
-                    </>
-                  ) : null}
-                  {creating || target.kind === "key" ? (
-                    <>
-                      <Field>
-                        <FieldLabel htmlFor="ai-key-label">
-                          <Trans comment="AI 密钥的可复用名称，不是密钥值">
-                            标签
-                          </Trans>
-                        </FieldLabel>
-                        <CandidateInput
-                          id="ai-key-label"
-                          candidates={view.labelCandidates}
-                          value={form.label}
-                          onChange={form.setLabel}
+                        <AiProtocolField
+                          value={form.protocol}
+                          onChange={form.setProtocol}
                           disabled={busy}
-                          maxLength={80}
                         />
-                      </Field>
+                        <Field>
+                          <FieldLabel htmlFor="ai-url">
+                            <Trans>服务地址</Trans>
+                          </FieldLabel>
+                          <Input
+                            id="ai-url"
+                            type="url"
+                            value={form.baseUrl}
+                            onChange={(e) => {
+                              form.setBaseUrl(e.target.value);
+                              form.setAddressConfirmed(false);
+                            }}
+                            required
+                            autoCapitalize="none"
+                            spellCheck={false}
+                          />
+                        </Field>
+                        {form.addressChanged ? (
+                          <Field orientation="horizontal">
+                            <Checkbox
+                              id="ai-address-confirm"
+                              checked={form.addressConfirmed}
+                              onCheckedChange={(value) =>
+                                form.setAddressConfirmed(value === true)
+                              }
+                            />
+                            <FieldLabel htmlFor="ai-address-confirm">
+                              <Trans>
+                                我确认将密钥和生成请求发送到新的服务地址。
+                              </Trans>
+                            </FieldLabel>
+                          </Field>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {creating ||
+                    target.kind === "key" ||
+                    target.kind === "model" ? (
+                      <div
+                        data-ai-tab="credentials"
+                        hidden={useMobileTabs && mobileTab !== "credentials"}
+                        className="flex flex-col gap-3"
+                      >
+                        {creating || target.kind === "key" ? (
+                          <>
+                            <Field>
+                              <FieldLabel htmlFor="ai-key-label">
+                                <Trans comment="AI 密钥的可复用名称，不是密钥值">
+                                  标签
+                                </Trans>
+                              </FieldLabel>
+                              <CandidateInput
+                                id="ai-key-label"
+                                candidates={view.labelCandidates}
+                                value={form.label}
+                                onChange={form.setLabel}
+                                disabled={busy}
+                                maxLength={80}
+                              />
+                            </Field>
+                            <Field>
+                              <FieldLabel htmlFor="ai-key-secret">
+                                <Trans>密钥值</Trans>
+                              </FieldLabel>
+                              <PasswordInput
+                                ref={bindSecret}
+                                id="ai-key-secret"
+                                autoComplete="new-password"
+                                autoCapitalize="none"
+                                spellCheck={false}
+                                onChange={(e) =>
+                                  form.setKeyDirty(!!e.target.value)
+                                }
+                                required={
+                                  creating ||
+                                  (target.kind === "key" && !target.item)
+                                }
+                                placeholder={
+                                  target.kind === "key" && target.item
+                                    ? t`留空则保留现有密钥`
+                                    : t`输入 API Key`
+                                }
+                              />
+                              <FieldDescription>
+                                <Trans>
+                                  已保存的密钥不会回显，只能输入新值覆盖。
+                                </Trans>
+                              </FieldDescription>
+                            </Field>
+                          </>
+                        ) : null}
+                        {creating || target.kind === "model" ? (
+                          <Field>
+                            <FieldLabel htmlFor="ai-model-id">
+                              <Trans>模型</Trans>
+                            </FieldLabel>
+                            <CandidateInput
+                              id="ai-model-id"
+                              candidates={view.modelCandidates}
+                              value={form.model}
+                              onChange={form.setModel}
+                              disabled={busy}
+                              maxLength={256}
+                            />
+                          </Field>
+                        ) : null}
+                        {target.kind === "model" ? (
+                          <Field>
+                            <FieldLabel htmlFor="ai-display-name">
+                              <Trans>显示名称（可选）</Trans>
+                            </FieldLabel>
+                            <Input
+                              id="ai-display-name"
+                              value={form.displayName}
+                              onChange={(e) =>
+                                form.setDisplayName(e.target.value)
+                              }
+                              maxLength={80}
+                            />
+                          </Field>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {form.existing ? (
                       <Field>
-                        <FieldLabel htmlFor="ai-key-secret">
-                          <Trans>密钥值</Trans>
-                        </FieldLabel>
-                        <PasswordInput
-                          ref={bindSecret}
-                          id="ai-key-secret"
-                          autoComplete="new-password"
-                          autoCapitalize="none"
-                          spellCheck={false}
-                          onChange={(e) => form.setKeyDirty(!!e.target.value)}
-                          required={
-                            creating || (target.kind === "key" && !target.item)
-                          }
-                          placeholder={
-                            target.kind === "key" && target.item
-                              ? t`留空则保留现有密钥`
-                              : t`输入 API Key`
-                          }
-                        />
-                        <FieldDescription>
-                          <Trans>
-                            已保存的密钥不会回显，只能输入新值覆盖。
+                        <FieldDescription role="status">
+                          <Trans comment="AI 服务地址下已有同名标签或模型">
+                            已存在相同的标签或模型。
                           </Trans>
                         </FieldDescription>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          fullWidth
+                          onClick={() => {
+                            if (form.dirty) {
+                              setLocating(true);
+                              setDiscard(true);
+                            } else if (form.existing) onLocate(form.existing);
+                          }}
+                        >
+                          <Trans comment="打开当前 AI 服务地址中已存在的密钥或模型编辑表单，不启用该项">
+                            打开已有项
+                          </Trans>
+                        </Button>
                       </Field>
-                    </>
-                  ) : null}
-                  {creating || target.kind === "model" ? (
-                    <Field>
-                      <FieldLabel htmlFor="ai-model-id">
-                        <Trans>模型</Trans>
-                      </FieldLabel>
-                      <CandidateInput
-                        id="ai-model-id"
-                        candidates={view.modelCandidates}
-                        value={form.model}
-                        onChange={form.setModel}
-                        disabled={busy}
-                        maxLength={256}
-                      />
-                    </Field>
-                  ) : null}
-                  {target.kind === "model" ? (
-                    <Field>
-                      <FieldLabel htmlFor="ai-display-name">
-                        <Trans>显示名称（可选）</Trans>
-                      </FieldLabel>
-                      <Input
-                        id="ai-display-name"
-                        value={form.displayName}
-                        onChange={(e) => form.setDisplayName(e.target.value)}
-                        maxLength={80}
-                      />
-                    </Field>
-                  ) : null}
-                  {form.existing ? (
-                    <Field>
-                      <FieldDescription role="status">
-                        <Trans comment="AI 服务地址下已有同名标签或模型">
-                          已存在相同的标签或模型。
-                        </Trans>
-                      </FieldDescription>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        fullWidth
-                        onClick={() => {
-                          if (form.dirty) {
-                            setLocating(true);
-                            setDiscard(true);
-                          } else if (form.existing) onLocate(form.existing);
-                        }}
-                      >
-                        <Trans comment="打开当前 AI 服务地址中已存在的密钥或模型编辑表单，不启用该项">
-                          打开已有项
-                        </Trans>
-                      </Button>
-                    </Field>
-                  ) : null}
-                  {form.error ? (
-                    <FieldError role="alert">
-                      {typeof form.error === "string"
-                        ? form.error
-                        : describeError(form.error)}
-                    </FieldError>
-                  ) : null}
-                  {form.stale ? (
-                    <Field>
-                      <FieldDescription>
-                        <Trans>
-                          配置已更新，草稿已保留。请核对最新配置后再保存。
-                        </Trans>
-                      </FieldDescription>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        fullWidth
-                        onClick={form.rebase}
-                      >
-                        <Trans>使用最新版本继续编辑</Trans>
-                      </Button>
-                    </Field>
-                  ) : null}
-                </FieldGroup>
+                    ) : null}
+                    {form.error ? (
+                      <FieldError role="alert">
+                        {typeof form.error === "string"
+                          ? form.error
+                          : describeError(form.error, t)}
+                      </FieldError>
+                    ) : null}
+                    {form.stale ? (
+                      <Field>
+                        <FieldDescription>
+                          <Trans>
+                            配置已更新，草稿已保留。请核对最新配置后再保存。
+                          </Trans>
+                        </FieldDescription>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          fullWidth
+                          onClick={form.rebase}
+                        >
+                          <Trans>使用最新版本继续编辑</Trans>
+                        </Button>
+                      </Field>
+                    ) : null}
+                  </FieldGroup>
+                </AnimatedHeight>
               </fieldset>
             </form>
           </DialogLayoutBody>
@@ -299,7 +414,7 @@ export default function AiEditorDialog({
         </DialogLayoutContent>
       </Dialog>
       <AlertDialog open={discard} onOpenChange={setDiscard}>
-        <AlertDialogContent className="ui-density-adaptive">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               <Trans>放弃未保存的修改？</Trans>
@@ -313,6 +428,7 @@ export default function AiEditorDialog({
               <Trans>继续编辑</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               onClick={() => {
                 if (locating) {
                   if (form.existing) onLocate(form.existing);

@@ -1,14 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 
 import AppPageLayout from "~/components/AppPageLayout";
-import { Alert, AlertDescription } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
-import { Spinner } from "~/components/ui/spinner";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 
+import { agentName } from "./agents";
 import { SessionDetail, SessionDetailEmpty } from "./SessionDetail";
 import { SessionFilters } from "./SessionFilters";
 import { SessionResults } from "./SessionResults";
@@ -25,7 +25,12 @@ export default function AgentSessionsTool() {
     c.storage.data?.items.map((item) => [item.key, item.bytes]) ?? [],
   );
   const failure = c.refreshError ?? c.sources.error ?? c.error;
-  const issues = [...(c.sources.data?.issues ?? []), ...(c.page?.issues ?? [])];
+  const issues = [...(c.snapshot?.issues ?? []), ...(c.page?.issues ?? [])];
+  const progress = c.progress;
+  const source = progress ? agentName(progress.agent) : "";
+  const processed = progress?.processed;
+  const total = progress?.total;
+
   return (
     <AppPageLayout
       title={<Trans>Agent 会话</Trans>}
@@ -34,7 +39,30 @@ export default function AgentSessionsTool() {
       contentDensity="compact"
       contentClassName="@container/session"
       actions={
-        <>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t({
+              message: "刷新记录",
+              comment: "搜索工具栏刷新按钮，重新读取本机 agent 会话目录",
+            })}
+            title={t({
+              message: "刷新记录",
+              comment: "搜索工具栏刷新按钮，重新读取本机 agent 会话目录",
+            })}
+            disabled={
+              c.refreshing || c.sources.isFetching || c.mutatingKey !== null
+            }
+            onClick={() => void c.refresh()}
+          >
+            <RefreshCw
+              className={cn(
+                (c.refreshing || c.sources.isFetching) &&
+                  "motion-safe:animate-spin",
+              )}
+            />
+          </Button>
           <SessionViewControls
             onlyChat={onlyChat}
             expanded={expanded}
@@ -47,41 +75,19 @@ export default function AgentSessionsTool() {
               if (value) setOnlyChat(false);
             }}
           />
-        </>
+        </div>
       }
     >
       <div className="flex min-w-0 shrink-0 items-center gap-2">
         <SessionFilters controller={c} />
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t({
-            message: "刷新记录",
-            comment: "搜索工具栏刷新按钮，重新读取本机 agent 会话目录",
-          })}
-          title={t({
-            message: "刷新记录",
-            comment: "搜索工具栏刷新按钮，重新读取本机 agent 会话目录",
-          })}
-          disabled={c.refreshing || c.sources.isFetching}
-          onClick={() => void c.refresh()}
-        >
-          <RefreshCw
-            data-icon="inline-start"
-            className={cn(
-              (c.refreshing || c.sources.isFetching) &&
-                "motion-safe:animate-spin",
-            )}
-          />
-        </Button>
       </div>
-      {failure && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {describeError(failure, t)}
+
+      {failure ? (
+        <InlineErrorBanner
+          action={
             <Button
               variant="outline"
-              size="sm"
+              size="xs"
               onClick={() =>
                 c.sources.error
                   ? void c.sources.refetch()
@@ -92,63 +98,101 @@ export default function AgentSessionsTool() {
             >
               <Trans>重试</Trans>
             </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-      {issues.length > 0 && (
-        <Alert>
-          <AlertDescription>
-            <Trans>部分来源无法读取</Trans>
-            <details>
-              <summary className="cursor-pointer">
-                <Trans comment="查看会话扫描失败或超限的来源文件">
-                  查看原因
-                </Trans>
-              </summary>
-              {issues.map((issue, index) => (
-                <p key={index} className="mt-2 [overflow-wrap:anywhere]">
-                  {issue.path} · {describeError(issue.error, t)}
-                </p>
-              ))}
-            </details>
-          </AlertDescription>
-        </Alert>
-      )}
-      {c.storage.error && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            <Trans>存储占用统计失败</Trans> ·{" "}
-            {describeError(c.storage.error, t)}{" "}
+          }
+        >
+          {describeError(failure, t)}
+        </InlineErrorBanner>
+      ) : null}
+
+      {c.storage.error ? (
+        <InlineErrorBanner
+          action={
             <Button
               variant="outline"
-              size="sm"
+              size="xs"
               onClick={() => void c.storage.refetch()}
             >
               <Trans>重试</Trans>
             </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-      {c.storage.data?.complete === false && (
-        <Alert>
-          <AlertDescription>
-            <Trans>部分会话占用未能计量，已显示可确认的记录大小。</Trans>
-          </AlertDescription>
-        </Alert>
-      )}
-      {c.sources.isPending ? (
+          }
+        >
+          <Trans>存储占用统计失败</Trans> · {describeError(c.storage.error, t)}
+        </InlineErrorBanner>
+      ) : null}
+
+      {issues.length > 0 ? (
         <div
           role="status"
-          className="text-muted-foreground flex min-h-64 flex-1 items-center justify-center gap-2 text-sm"
+          className="border-warning/35 bg-warning/8 text-foreground flex items-start gap-2 rounded-lg border px-3 py-2 text-xs leading-5"
         >
-          <Spinner />
-          <Trans>正在扫描本机会话</Trans>
+          <TriangleAlert
+            aria-hidden
+            className="text-warning my-[3px] size-3.5 shrink-0"
+          />
+          <div className="min-w-0 flex-1">
+            <span className="font-medium">
+              <Trans>部分来源无法读取</Trans>
+            </span>
+            <details className="mt-1">
+              <summary className="text-muted-foreground hover:text-foreground cursor-pointer select-none">
+                <Trans comment="查看会话扫描失败或超限的来源文件">
+                  查看原因
+                </Trans>
+              </summary>
+              <div className="mt-1.5 flex flex-col gap-1 font-mono text-[11px]">
+                {issues.map((issue, index) => (
+                  <p
+                    key={index}
+                    className="text-muted-foreground [overflow-wrap:anywhere]"
+                  >
+                    {issue.path} · {describeError(issue.error, t)}
+                  </p>
+                ))}
+              </div>
+            </details>
+          </div>
         </div>
+      ) : null}
+
+      {c.storage.data?.complete === false ? (
+        <div
+          role="status"
+          className="border-warning/30 bg-warning/8 text-foreground flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs"
+        >
+          <TriangleAlert
+            aria-hidden
+            className="text-warning size-3.5 shrink-0"
+          />
+          <span className="text-muted-foreground">
+            <Trans>部分会话占用未能计量，已显示可确认的记录大小。</Trans>
+          </span>
+        </div>
+      ) : null}
+
+      {c.sources.isPending && !c.snapshot ? (
+        <StateView
+          kind="loading"
+          className="min-h-64 flex-1"
+          title={<Trans>正在扫描本机会话</Trans>}
+          description={
+            progress ? (
+              <span className="tabular-nums">
+                {total === null ? (
+                  <Trans>正在查找 {source} 会话…</Trans>
+                ) : (
+                  <Trans>
+                    正在读取 {source} · 已处理 {processed} / {total} 条
+                  </Trans>
+                )}
+              </span>
+            ) : undefined
+          }
+        />
       ) : (
-        c.sources.data && (
-          <div className="border-border bg-card grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-xl border @[44rem]/session:grid-cols-[20rem_minmax(0,1fr)] @[56rem]/session:grid-cols-[15rem_20rem_minmax(0,1fr)]">
+        c.snapshot && (
+          <div className="border-border bg-background grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-xl border @[44rem]/session:grid-cols-[20rem_minmax(0,1fr)] @[56rem]/session:grid-cols-[15rem_20rem_minmax(0,1fr)]">
             <SessionSources
-              snapshot={c.sources.data}
+              snapshot={c.snapshot}
               selected={c.agent}
               onSelect={c.setAgent}
               storage={c.storage.data?.sources}
@@ -161,10 +205,12 @@ export default function AgentSessionsTool() {
                 )}
               >
                 <SessionResults
-                  key={c.filterIdentity}
+                  key={c.criteria}
+                  updating={c.updating}
                   page={c.page}
                   selected={c.selected?.key ?? null}
                   busy={c.busy}
+                  searchProgress={c.searchProgress}
                   filtered={c.filtered}
                   loadError={!!c.error}
                   onSelect={c.setSelected}
@@ -175,15 +221,17 @@ export default function AgentSessionsTool() {
               </div>
               {c.selected ? (
                 <SessionDetail
-                  key={`${c.sources.data.generation}:${c.selected.key}`}
+                  key={`${c.snapshot.generation}:${c.selected.key}`}
                   session={c.selected}
-                  generation={c.sources.data.generation}
+                  generation={c.snapshot.generation}
                   search={c.search}
                   onlyChat={onlyChat}
                   expanded={expanded}
                   partialNotified={issues.some(
                     (issue) => issue.path === c.selected?.path,
                   )}
+                  mutating={c.mutatingKey === c.selected.key}
+                  onMutate={c.mutateSession}
                   onOnlyChatChange={setOnlyChat}
                   onClose={() => c.setSelected(null)}
                 />

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { messages as englishMessages } from "~/locales/en/messages";
 
 import { type BilliardsNotice, billiardsNotices } from "./notices";
-import { createSnookerState } from "./snooker";
+import { createSnookerState } from "./rules/snooker";
 import type { BilliardsMode, SnookerState } from "./types";
 
 const ai: BilliardsMode = {

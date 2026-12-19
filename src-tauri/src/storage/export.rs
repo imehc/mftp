@@ -1,5 +1,5 @@
 use crate::error::{AppError, AppResult, CustomErrorCode};
-use crate::models::{ExportSection, ImportPreview};
+use crate::models::{BackupOperation, BackupProgress, BackupStage, ExportSection, ImportPreview};
 use argon2::{Algorithm, Argon2, Params, Version};
 use base64::engine::general_purpose::STANDARD as B64;
 use base64::Engine;
@@ -15,17 +15,30 @@ use super::{now_ms, Storage};
 const KDF_M_COST: u32 = 19456;
 const KDF_T_COST: u32 = 2;
 const KDF_P_COST: u32 = 1;
+// Upper bounds prevent a crafted backup file from triggering memory/CPU DoS
+// during key derivation while allowing generous headroom for future upgrades.
+const MAX_KDF_M_COST: u32 = 262_144;
+const MAX_KDF_T_COST: u32 = 16;
+const MAX_KDF_P_COST: u32 = 16;
+const MIN_KDF_SALT_BYTES: usize = 8;
+const MAX_KDF_SALT_BYTES: usize = 64;
 const MAX_BACKUP_JSON_BYTES: usize = 96_000_000;
 const MAX_BACKUP_PLAIN_BYTES: usize = 48_000_000;
 
-fn derive_key(password: &str, salt: &[u8], m: u32, t: u32, p: u32) -> AppResult<[u8; 32]> {
+fn derive_key(
+    password: &str,
+    salt: &[u8],
+    m: u32,
+    t: u32,
+    p: u32,
+) -> AppResult<zeroize::Zeroizing<[u8; 32]>> {
     let params = Params::new(m, t, p, Some(32)).map_err(|_| {
         AppError::external("crypto:kdf_params", "Invalid key derivation parameters")
     })?;
     let argon = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
-    let mut key = [0u8; 32];
+    let mut key = zeroize::Zeroizing::new([0u8; 32]);
     argon
-        .hash_password_into(password.as_bytes(), salt, &mut key)
+        .hash_password_into(password.as_bytes(), salt, &mut *key)
         .map_err(|_| AppError::external("crypto:kdf_derive", "Key derivation failed"))?;
     Ok(key)
 }
@@ -39,10 +52,10 @@ fn encrypt_envelope(plain: &Value, password: &str) -> AppResult<Value> {
     let mut salt = [0u8; 16];
     salt[..12].copy_from_slice(nonce.as_slice());
     salt[12..].copy_from_slice(&salt_tail.as_slice()[..4]);
-    let key = derive_key(password, &salt, KDF_M_COST, KDF_T_COST, KDF_P_COST)?;
-    let key = Key::from(key);
+    let key_bytes = derive_key(password, &salt, KDF_M_COST, KDF_T_COST, KDF_P_COST)?;
+    let key = Key::from(*key_bytes);
     let cipher = ChaCha20Poly1305::new(&key);
-    let plaintext = serde_json::to_vec(plain).map_err(AppError::from)?;
+    let plaintext = zeroize::Zeroizing::new(serde_json::to_vec(plain).map_err(AppError::from)?);
     let ciphertext = cipher
         .encrypt(&nonce, plaintext.as_slice())
         .map_err(|_| AppError::external("crypto:encrypt", "Encryption failed"))?;
@@ -80,33 +93,40 @@ pub(super) fn decrypt_envelope(doc: &Map<String, Value>, password: &str) -> AppR
         return Err(AppError::custom(CustomErrorCode::AppDataKdfUnsupported));
     }
     let salt = b64_field(kdf, "salt")?;
-    let read_u32 = |key: &str| -> AppResult<u32> {
-        kdf.get(key)
+    if !(MIN_KDF_SALT_BYTES..=MAX_KDF_SALT_BYTES).contains(&salt.len()) {
+        return Err(
+            AppError::custom(CustomErrorCode::AppDataFormatInvalid).with_arg("field", "salt")
+        );
+    }
+    let read_bounded = |key: &str, max: u32| -> AppResult<u32> {
+        let value = kdf
+            .get(key)
             .and_then(Value::as_u64)
             .and_then(|v| u32::try_from(v).ok())
+            .filter(|&v| v >= 1 && v <= max)
             .ok_or_else(|| {
                 AppError::custom(CustomErrorCode::AppDataFormatInvalid).with_arg("field", key)
-            })
+            })?;
+        Ok(value)
     };
-    let key = derive_key(
-        password,
-        &salt,
-        read_u32("mCost")?,
-        read_u32("tCost")?,
-        read_u32("pCost")?,
-    )?;
+    let m_cost = read_bounded("mCost", MAX_KDF_M_COST)?;
+    let t_cost = read_bounded("tCost", MAX_KDF_T_COST)?;
+    let p_cost = read_bounded("pCost", MAX_KDF_P_COST)?;
+    let key_bytes = derive_key(password, &salt, m_cost, t_cost, p_cost)?;
     if doc.get("cipher").and_then(Value::as_str) != Some("chacha20poly1305") {
         return Err(AppError::custom(CustomErrorCode::AppDataCipherUnsupported));
     }
     let nonce = b64_field(doc, "nonce")?;
     let data = b64_field(doc, "data")?;
-    let key = Key::from(key);
+    let key = Key::from(*key_bytes);
     let cipher = ChaCha20Poly1305::new(&key);
     let nonce = Nonce::try_from(nonce.as_slice())
         .map_err(|_| AppError::custom(CustomErrorCode::AppDataDecryptFailed))?;
-    let plaintext = cipher
-        .decrypt(&nonce, data.as_slice())
-        .map_err(|_| AppError::custom(CustomErrorCode::AppDataDecryptFailed))?;
+    let plaintext = zeroize::Zeroizing::new(
+        cipher
+            .decrypt(&nonce, data.as_slice())
+            .map_err(|_| AppError::custom(CustomErrorCode::AppDataDecryptFailed))?,
+    );
     if plaintext.len() > MAX_BACKUP_PLAIN_BYTES {
         return Err(AppError::custom(CustomErrorCode::AppDataTooLarge));
     }
@@ -179,9 +199,21 @@ impl Storage {
     /// Build the versioned export envelope for the requested sections.
     /// Adding a new exportable module only requires a new `ExportSection`
     /// variant plus match arms here and in `section_key`/`section_from_key`.
-    pub fn export_sections(&self, sections: &[ExportSection]) -> AppResult<Value> {
+    pub fn export_sections_with_progress(
+        &self,
+        sections: &[ExportSection],
+        mut on_progress: impl FnMut(BackupProgress),
+    ) -> AppResult<Value> {
         let mut data = Map::new();
-        for section in sections {
+        let total = u32::try_from(sections.len()).unwrap_or(u32::MAX);
+        for (index, section) in sections.iter().enumerate() {
+            on_progress(BackupProgress {
+                operation: BackupOperation::Export,
+                stage: BackupStage::ReadingSection,
+                section: Some(*section),
+                completed_sections: Some(u32::try_from(index + 1).unwrap_or(u32::MAX)),
+                total_sections: Some(total),
+            });
             let value = match section {
                 ExportSection::Music => json!(crate::modules::music::repository::MusicRepository(
                     self.clone()
@@ -222,16 +254,42 @@ impl Storage {
     }
 
     /// Serialize the export, optionally encrypting it with a password.
+    #[cfg(test)]
     pub fn export_document(
         &self,
         sections: &[ExportSection],
         password: Option<&str>,
     ) -> AppResult<String> {
-        let plain = self.export_sections(sections)?;
+        self.export_document_with_progress(sections, password, |_| {})
+    }
+
+    pub fn export_document_with_progress(
+        &self,
+        sections: &[ExportSection],
+        password: Option<&str>,
+        mut on_progress: impl FnMut(BackupProgress),
+    ) -> AppResult<String> {
+        let plain = self.export_sections_with_progress(sections, &mut on_progress)?;
         let doc = match password {
-            Some(password) if !password.is_empty() => encrypt_envelope(&plain, password)?,
+            Some(password) if !password.is_empty() => {
+                on_progress(BackupProgress {
+                    operation: BackupOperation::Export,
+                    stage: BackupStage::Encrypting,
+                    section: None,
+                    completed_sections: None,
+                    total_sections: None,
+                });
+                encrypt_envelope(&plain, password)?
+            }
             _ => plain,
         };
+        on_progress(BackupProgress {
+            operation: BackupOperation::Export,
+            stage: BackupStage::Serializing,
+            section: None,
+            completed_sections: None,
+            total_sections: None,
+        });
         let raw = serde_json::to_string_pretty(&doc).map_err(AppError::from)?;
         if raw.len() > MAX_BACKUP_JSON_BYTES {
             return Err(AppError::custom(CustomErrorCode::AppDataTooLarge));

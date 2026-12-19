@@ -18,15 +18,15 @@ import {
   CHINESE_EIGHT,
   createPocketSpecs,
   type TableEquipment,
-} from "./equipment";
-import { reduceNineBallShot } from "./nine-ball";
-import { legalCuePlacement } from "./placement";
+} from "./physics/equipment";
+import { legalCuePlacement } from "./physics/placement";
+import type { ShotSimulator } from "./physics/simulation-client";
 import { defaultAim } from "./render/default-aim";
-import type { ShotSimulator } from "./simulation-client";
-import { reduceSnookerShot } from "./snooker";
-import { COLOR_IDS, isRed } from "./snooker-equipment";
-import { findDPlacement } from "./snooker-visibility";
-import { targetBallIds } from "./targets";
+import { reduceNineBallShot } from "./rules/nine-ball";
+import { reduceSnookerShot } from "./rules/snooker";
+import { COLOR_IDS, isRed } from "./rules/snooker-equipment";
+import { findDPlacement } from "./rules/snooker-visibility";
+import { targetBallIds } from "./rules/targets";
 import {
   type BallState,
   type BilliardsMove,

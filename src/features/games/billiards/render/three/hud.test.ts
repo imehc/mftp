@@ -2,7 +2,7 @@ import { Vector3 } from "three";
 import type { Line2 } from "three/addons/lines/Line2.js";
 import { describe, expect, it } from "vitest";
 
-import { EQUIPMENT } from "../../equipment";
+import { EQUIPMENT } from "../../physics/equipment";
 import { createTableCamera } from "./camera";
 import { createHud } from "./hud";
 import { createResources } from "./resources";

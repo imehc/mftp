@@ -7,8 +7,12 @@ import { ToolPageHeader } from "~/components/ToolPageHeader";
 interface Props {
   title: ReactNode;
   description?: ReactNode;
+  leading?: ReactNode;
+  showHome?: boolean;
+  showActivity?: boolean;
   actions?: ReactNode;
   headerActionsClassName?: string;
+  subHeader?: ReactNode;
   children: ReactNode;
   width?: "standard" | "full";
   scroll?: "page" | "content";
@@ -23,8 +27,12 @@ interface Props {
 export default function AppPageLayout({
   title,
   description,
+  leading,
+  showHome,
+  showActivity,
   actions,
   headerActionsClassName,
+  subHeader,
   children,
   width = "standard",
   scroll = "page",
@@ -45,9 +53,13 @@ export default function AppPageLayout({
       <ToolPageHeader
         title={title}
         description={description}
+        leading={leading}
+        showHome={showHome}
+        showActivity={showActivity}
         trailing={actions}
         trailingClassName={headerActionsClassName}
       />
+      {subHeader}
       <AppPageContent
         width={width}
         scroll={scroll}

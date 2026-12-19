@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { formatDuration } from "./format";
 
-describe("formatDuration", () => {
+describe("时长格式化", () => {
   beforeEach(() => {
     i18n.loadAndActivate({ locale: "zh-CN", messages: {} });
   });

@@ -10,10 +10,24 @@ import {
   resolvePoetryReferenceView,
 } from "../reading-view";
 
+export type PoetryReadingLayout = "split" | "stacked";
+
+export const DEFAULT_POETRY_FONT_SIZE = 17;
+export const DEFAULT_POETRY_LINE_HEIGHT = 1.9;
+export const POETRY_FONT_SIZE_MIN = 14;
+export const POETRY_FONT_SIZE_MAX = 26;
+export const POETRY_LINE_HEIGHT_MIN = 1.5;
+export const POETRY_LINE_HEIGHT_MAX = 2.6;
+
+function resolveReadingLayout(value: unknown): PoetryReadingLayout {
+  return value === "stacked" ? "stacked" : "split";
+}
+
 interface PoetryState {
   /** 列表 / 详情视图所筛选到的合集 id；为空表示全部。 */
   activeCollectionIds: string[];
   toggleCollection: (id: string) => void;
+  setActiveCollectionIds: (ids: string[]) => void;
   clearCollectionFilter: () => void;
 
   /** 搜索范围 + 本地持久化的历史（最新在前）。 */
@@ -27,7 +41,9 @@ interface PoetryState {
   /** 详情面板的阅读偏好。 */
   readingView: PoetryReadingView;
   referenceView: PoetryReferenceView;
+  readingLayout: PoetryReadingLayout;
   setReadingView: (view: PoetryReadingView) => void;
+  setReadingLayout: (layout: PoetryReadingLayout) => void;
   fontSize: number;
   lineHeight: number;
   speechVoiceId: string | null;
@@ -50,6 +66,8 @@ export const usePoetryStore = create<PoetryState>()(
             ? state.activeCollectionIds.filter((active) => active !== id)
             : [...state.activeCollectionIds, id],
         })),
+      setActiveCollectionIds: (activeCollectionIds) =>
+        set({ activeCollectionIds }),
       clearCollectionFilter: () => set({ activeCollectionIds: [] }),
 
       searchScope: "all",
@@ -74,14 +92,16 @@ export const usePoetryStore = create<PoetryState>()(
 
       readingView: "original",
       referenceView: "translation",
+      readingLayout: "split",
       setReadingView: (readingView) =>
         set((state) => ({
           readingView,
           referenceView:
             readingView === "original" ? state.referenceView : readingView,
         })),
-      fontSize: 17,
-      lineHeight: 1.9,
+      setReadingLayout: (readingLayout) => set({ readingLayout }),
+      fontSize: DEFAULT_POETRY_FONT_SIZE,
+      lineHeight: DEFAULT_POETRY_LINE_HEIGHT,
       speechVoiceId: null,
       speechRate: 0.9,
       setSpeechVoiceId: (speechVoiceId) => set({ speechVoiceId }),
@@ -103,6 +123,7 @@ export const usePoetryStore = create<PoetryState>()(
           referenceView:
             resolvePoetryReferenceView(saved?.referenceView) ??
             current.referenceView,
+          readingLayout: resolveReadingLayout(saved?.readingLayout),
         };
       },
       partialize: (state) => ({
@@ -116,6 +137,7 @@ export const usePoetryStore = create<PoetryState>()(
         speechRate: state.speechRate,
         readingView: state.readingView,
         referenceView: state.referenceView,
+        readingLayout: state.readingLayout,
       }),
     },
   ),

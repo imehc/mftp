@@ -1,4 +1,4 @@
-import { fbm, hash2, valueNoise } from "../../../engine/noise";
+import { fbm, hash2, valueNoise } from "~/features/games/engine/render/noise";
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 

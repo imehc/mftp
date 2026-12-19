@@ -3,35 +3,32 @@ use crate::modules::lan_transfer::LanSharedDir;
 use std::path::PathBuf;
 
 pub(super) fn shares_json(shares: &[LanSharedDir]) -> String {
-    let items = shares
+    let items: Vec<_> = shares
         .iter()
-        .map(|share| {
-            format!(
-                r#"{{"id":"{}","name":"{}"}}"#,
-                super::escape_json(&share.id),
-                super::escape_json(&share.name)
-            )
-        })
-        .collect::<Vec<_>>()
-        .join(",");
-    format!("[{items}]")
+        .map(|share| serde_json::json!({ "id": share.id, "name": share.name }))
+        .collect();
+    serde_json::Value::Array(items).to_string()
 }
 
 pub(super) fn browse_json(first_line: &str, shares: &[LanSharedDir]) -> AppResult<String> {
     let path = resolve_request_path(first_line, shares)?;
     let mut entries = Vec::new();
     for entry in std::fs::read_dir(path)? {
-        let entry = entry?;
+        let Ok(entry) = entry else {
+            continue;
+        };
         let name = entry.file_name().to_string_lossy().to_string();
-        let meta = entry.metadata()?;
-        entries.push(format!(
-            r#"{{"name":"{}","isDir":{},"size":{}}}"#,
-            super::escape_json(&name),
-            meta.is_dir(),
-            meta.len()
-        ));
+        // Skip broken symlinks or unreadable entries rather than aborting the whole listing.
+        let Ok(meta) = std::fs::metadata(entry.path()) else {
+            continue;
+        };
+        entries.push(serde_json::json!({
+            "name": name,
+            "isDir": meta.is_dir(),
+            "size": meta.len(),
+        }));
     }
-    Ok(format!(r#"{{"entries":[{}]}}"#, entries.join(",")))
+    Ok(serde_json::json!({ "entries": entries }).to_string())
 }
 
 pub(super) fn resolve_request_path(

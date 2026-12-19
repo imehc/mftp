@@ -57,9 +57,18 @@ export default function McpSettings() {
 
   useEffect(() => {
     void controller.start();
-    const timer = window.setInterval(() => void controller.refresh(), 5000);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void controller.refresh();
+    }, 5000);
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void controller.refresh();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
       controller.close();
       toast.dismiss(toastId);
     };
@@ -96,37 +105,39 @@ export default function McpSettings() {
   }
 
   return (
-    <AppPageContent bottomInset="scroll" density="compact">
-      <McpServiceBar
-        snapshot={snapshot}
-        busy={busy}
-        pending={pending}
-        loading={loading}
-        readFailed={readFailed}
-        onConfigure={controller.configure}
-        onStart={() => void controller.startServer()}
-        onStop={() => setStopping(true)}
-        onRefresh={() => void controller.refresh()}
-        config={connectionConfig(endpoint)}
-        onCopyError={controller.reportError}
-        onHelp={() => setHelp(true)}
-      />
-      <McpCredentialsTable
-        credentials={snapshot?.credentials ?? []}
-        disabled={disabled}
-        available={!!snapshot && !readFailed}
-        onAdd={() => {
-          controller.dismissIssued();
-          setEditor({ credential: null });
-        }}
-        onEdit={(credential) => setEditor({ credential })}
-        onAction={setAction}
-      />
-      <McpToolsTable
-        modules={presented}
-        available={!!snapshot && !readFailed}
-        onCopyError={controller.reportError}
-      />
+    <AppPageContent bottomInset="scroll">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+        <McpServiceBar
+          snapshot={snapshot}
+          busy={busy}
+          pending={pending}
+          loading={loading}
+          readFailed={readFailed}
+          onConfigure={controller.configure}
+          onStart={() => void controller.startServer()}
+          onStop={() => setStopping(true)}
+          onRefresh={() => void controller.refresh()}
+          config={connectionConfig(endpoint)}
+          onCopyError={controller.reportError}
+          onHelp={() => setHelp(true)}
+        />
+        <McpCredentialsTable
+          credentials={snapshot?.credentials ?? []}
+          disabled={disabled}
+          available={!!snapshot && !readFailed}
+          onAdd={() => {
+            controller.dismissIssued();
+            setEditor({ credential: null });
+          }}
+          onEdit={(credential) => setEditor({ credential })}
+          onAction={setAction}
+        />
+        <McpToolsTable
+          modules={presented}
+          available={!!snapshot && !readFailed}
+          onCopyError={controller.reportError}
+        />
+      </div>
       {editor ? (
         <McpCredentialEditor
           key={editor.credential?.id ?? "new"}

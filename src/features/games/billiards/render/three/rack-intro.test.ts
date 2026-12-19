@@ -1,11 +1,11 @@
 import { Mesh, MeshPhysicalMaterial, Texture } from "three";
 import { describe, expect, it, vi } from "vitest";
 
-import { EQUIPMENT } from "../../equipment";
-import { createNineBallState } from "../../nine-ball";
-import { equipmentForState } from "../../placement";
-import { createInitialState } from "../../rules";
-import { createSnookerState } from "../../snooker";
+import { EQUIPMENT } from "../../physics/equipment";
+import { equipmentForState } from "../../physics/placement";
+import { createNineBallState } from "../../rules/nine-ball";
+import { createInitialState } from "../../rules/rules";
+import { createSnookerState } from "../../rules/snooker";
 import { createBallLayer } from "./balls";
 import { createTableCamera } from "./camera";
 import { createRackIntro } from "./rack-intro";

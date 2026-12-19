@@ -5,8 +5,8 @@ import {
   checkpointSchema,
   countSchema,
   seatSchema,
-} from "../engine/checkpoint-schema";
-import { applyAction, createInitialState } from "./rules";
+} from "../engine/storage/checkpoint-schema";
+import { applyAction, createInitialState } from "./rules/rules";
 import { JUNQI_GAME_ID, type JunqiState } from "./types";
 
 const cell = countSchema.max(59);

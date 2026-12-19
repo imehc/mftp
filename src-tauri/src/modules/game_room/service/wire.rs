@@ -6,7 +6,7 @@
 //! frames and a ping loop keeps liveness observable on both ends.
 
 use parking_lot::Mutex;
-use std::io::BufReader;
+use std::io::{BufReader, Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -52,8 +52,10 @@ impl PeerLink {
     }
 
     pub(super) fn leave(&self) {
-        // A graceful notice is best effort; never queue behind a blocked sender.
-        if let Some(mut stream) = self.stream.try_lock() {
+        // A graceful notice is best effort; wait briefly for any in-flight ping/frame,
+        // send FIN and drain unread bytes so Linux does not RST our leave frame in flight.
+        let mut sent = false;
+        if let Some(mut stream) = self.stream.try_lock_for(Duration::from_millis(100)) {
             let bytes = b"{\"type\":\"leave\"}\n";
             let mut written = 0;
             let result = write_frame_counted(
@@ -63,8 +65,26 @@ impl PeerLink {
                 &mut written,
             )
             .map_err(crate::error::AppError::from);
+            if result.is_ok() {
+                let _ = stream.flush();
+                sent = true;
+            }
             drop(stream);
             self.record_write(bytes, written, result.as_ref().err());
+        }
+        if sent {
+            let _ = self.socket.shutdown(Shutdown::Write);
+            if let Ok(mut drain) = self.socket.try_clone() {
+                let _ = drain.set_read_timeout(Some(Duration::from_millis(250)));
+                let mut buf = [0_u8; 1024];
+                let mut drained = 0_usize;
+                while drained < 64 * 1024 {
+                    match drain.read(&mut buf) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => drained += n,
+                    }
+                }
+            }
         }
         self.shutdown();
     }
@@ -211,7 +231,10 @@ fn handle_incoming(stream: TcpStream, ctx: &HostCtx) {
         reject("game-mismatch");
         return;
     }
-    if normalize_code(code) != ctx.code {
+    if !crate::core::security::constant_time_opt_eq(
+        normalize_code(code).as_deref(),
+        ctx.code.as_deref(),
+    ) {
         reject("bad-code");
         return;
     }
@@ -222,7 +245,7 @@ fn handle_incoming(stream: TcpStream, ctx: &HostCtx) {
         peer: candidate.clone(),
     };
     let membership = ctx.membership.lock();
-    if ctx.stop.is_stopped() {
+    if ctx.stop.is_leaving() {
         return;
     }
     if ctx.link.lock().is_some() {
@@ -243,7 +266,7 @@ fn handle_incoming(stream: TcpStream, ctx: &HostCtx) {
     if stream.set_read_timeout(Some(IDLE_TIMEOUT)).is_err() {
         return;
     }
-    if ctx.stop.is_stopped() {
+    if ctx.stop.is_leaving() {
         return;
     }
     *ctx.link.lock() = Some(candidate.clone());
@@ -274,7 +297,7 @@ impl Drop for PeerSession<'_> {
         link.take();
         *self.ctx.peer_name.lock() = None;
         drop(link);
-        if !self.ctx.stop.is_stopped() {
+        if !self.ctx.stop.is_leaving() {
             (self.ctx.events)(RoomEvent::PeerLeft);
         }
     }

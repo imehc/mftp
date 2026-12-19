@@ -10,10 +10,10 @@ use super::{
 };
 #[cfg(desktop)]
 use serde_json::Value;
-#[cfg(desktop)]
+#[cfg(any(desktop, test))]
 use std::{
     fs,
-    path::{Path, PathBuf},
+    path::{Component, Path, PathBuf},
     sync::atomic::Ordering,
 };
 
@@ -41,6 +41,7 @@ pub(super) fn run_annotations_install(
                 return Err(AppError::custom(CustomErrorCode::PoetrySourceMissing));
             };
             download_tarball(
+                library.diagnostics(),
                 progress,
                 spec.repo.clone(),
                 spec.branch.clone(),
@@ -62,7 +63,7 @@ pub(super) fn run_annotations_install(
     }
 }
 
-#[cfg(desktop)]
+#[cfg(any(desktop, test))]
 fn extract_all(archive_path: &Path, extract_root: &Path, cancelled: &AtomicBool) -> AppResult<()> {
     let file = fs::File::open(archive_path)
         .map_err(|error| AppError::from(error).context("open archive"))?;
@@ -76,11 +77,24 @@ fn extract_all(archive_path: &Path, extract_root: &Path, cancelled: &AtomicBool)
             return Err(AppError::custom(CustomErrorCode::PoetrySyncCancelled));
         }
         let mut entry = entry.map_err(AppError::from)?;
+        if !entry.header().entry_type().is_file() {
+            continue;
+        }
         let path = entry
             .path()
             .map_err(|error| AppError::from(error).context("archive entry path"))?
             .into_owned();
-        let rel: PathBuf = path.components().skip(1).collect();
+        // Strip the leading `repo-branch/` component and reject traversal or absolute paths.
+        let mut rel = PathBuf::new();
+        for component in path.components().skip(1) {
+            match component {
+                Component::Normal(value) => rel.push(value),
+                Component::CurDir => {}
+                Component::Prefix(_) | Component::RootDir | Component::ParentDir => {
+                    return Err(AppError::custom(CustomErrorCode::PoetryUnsafeArchivePath));
+                }
+            }
+        }
         if rel.as_os_str().is_empty() {
             continue;
         }
@@ -109,13 +123,26 @@ fn import_annotation_jsonl(
     collect_matching_suffix(dir, ".json", &mut json_files)?;
     json_files.sort();
 
-    // Pre-count lines so the progress toast can show X / Y.
+    // Pre-count non-empty lines via streaming reader (avoiding loading whole files twice).
     let mut total: u32 = 0;
+    let mut line_buf = String::new();
     for file in &json_files {
-        let raw = fs::read_to_string(file)
+        let handle = fs::File::open(file)
             .map_err(|error| AppError::from(error).context(format!("read {}", file.display())))?;
-        let lines = raw.lines().filter(|line| !line.trim().is_empty()).count() as u32;
-        total += lines;
+        let mut reader = std::io::BufReader::new(handle);
+        loop {
+            line_buf.clear();
+            let read =
+                std::io::BufRead::read_line(&mut reader, &mut line_buf).map_err(|error| {
+                    AppError::from(error).context(format!("read {}", file.display()))
+                })?;
+            if read == 0 {
+                break;
+            }
+            if !line_buf.trim().is_empty() {
+                total = total.saturating_add(1);
+            }
+        }
     }
 
     let conn = library.db().open()?;
@@ -135,13 +162,22 @@ fn import_annotation_jsonl(
     )?;
     let mut imported: u32 = 0;
     for file in &json_files {
-        let raw = fs::read_to_string(file)
+        let handle = fs::File::open(file)
             .map_err(|error| AppError::from(error).context(format!("read {}", file.display())))?;
-        for line in raw.lines() {
+        let mut reader = std::io::BufReader::new(handle);
+        loop {
+            line_buf.clear();
+            let read =
+                std::io::BufRead::read_line(&mut reader, &mut line_buf).map_err(|error| {
+                    AppError::from(error).context(format!("read {}", file.display()))
+                })?;
+            if read == 0 {
+                break;
+            }
             if cancelled.load(Ordering::SeqCst) {
                 return Err(AppError::custom(CustomErrorCode::PoetrySyncCancelled));
             }
-            let line = line.trim();
+            let line = line_buf.trim();
             if line.is_empty() {
                 continue;
             }
@@ -211,3 +247,7 @@ fn collect_matching_suffix(dir: &Path, suffix: &str, out: &mut Vec<PathBuf>) -> 
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "annotations_tests.rs"]
+mod tests;

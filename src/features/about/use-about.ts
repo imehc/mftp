@@ -1,11 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import type { AppDataUsageProgress, AppDataUsageStage } from "~/bindings";
+import { buildInfo } from "~/features/about/build-info";
 import { translationSnapshotQuery } from "~/features/translation/queries";
-import { buildInfo } from "~/lib/build-info";
+import { copyPlainText } from "~/lib/clipboard";
 import { describeError, toIpcError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import * as ipc from "~/lib/ipc";
@@ -33,7 +34,9 @@ export interface EnvironmentFieldEntry {
 
 export function useAbout() {
   const { t } = useLingui();
-  const usageRead = useQuery(usageQuery());
+  const [usageProgress, setUsageProgress] =
+    useState<AppDataUsageProgress | null>(null);
+  const usageRead = useQuery(usageQuery(setUsageProgress));
   const versionRead = useQuery(versionQuery());
   const environmentRead = useQuery(environmentQuery());
   const translationRead = useQuery({
@@ -50,6 +53,8 @@ export function useAbout() {
   const [lanError, setLanError] = useState<AppError | null>(null);
   const [lanLoading, setLanLoading] = useState(isDesktopPlatform);
   const loading = usageRead.isLoading || lanLoading;
+  const usageLoading = usageRead.isLoading;
+  const usageFetching = usageRead.isFetching;
   const [modulesOpen, setModulesOpen] = useState(false);
   const [target, setTarget] = useState<AppDataModule | "all" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -63,7 +68,7 @@ export function useAbout() {
       comment: "音乐本地收藏、歌单和历史数据模块",
     }),
     musicCache: t({
-      message: "音乐播放缓存",
+      message: "音乐缓存",
       comment: "最近播放缓存的音乐音频文件模块",
     }),
     vault: t`密码本`,
@@ -72,7 +77,7 @@ export function useAbout() {
     poetry: t`诗词库`,
     activityLogs: t`活动日志`,
     translationModels: t`翻译模型`,
-    cache: t`缓存与临时`,
+    cache: t`临时文件`,
   };
   const moduleBytes: Record<AppDataModule, number> | null = usage
     ? {
@@ -113,7 +118,7 @@ export function useAbout() {
         {
           key: "musicCache",
           label: t({
-            message: "音乐播放缓存",
+            message: "音乐缓存",
             comment: "最近播放缓存的音乐音频文件模块",
           }),
           bytes: usage.musicCacheBytes,
@@ -122,7 +127,7 @@ export function useAbout() {
         { key: "keys", label: t`密钥文件`, bytes: usage.keysBytes },
         {
           key: "cache",
-          label: t`缓存与临时`,
+          label: t`临时文件`,
           bytes: usage.cacheBytes,
           module: "cache",
         },
@@ -241,15 +246,34 @@ export function useAbout() {
       (field) => `${field.label}: ${field.value}`,
     );
     try {
-      await writeText(lines.join("\n"));
-      toast.success(t`环境信息已复制`);
+      await copyPlainText(lines.join("\n"));
+      toast.success(t`已复制`);
     } catch (cause) {
       toast.error(describeError(cause, t));
     }
   }
 
+  const usageStageLabels: Record<AppDataUsageStage, string> = {
+    database: t`数据库`,
+    translationModels: t`翻译模型`,
+    music: t({
+      message: "音乐资料",
+      comment: "音乐本地收藏、歌单和历史数据模块",
+    }),
+    keys: t`密钥文件`,
+    cache: t`临时文件`,
+    logs: t`活动日志`,
+  };
+  const usageStageLabel = usageProgress
+    ? usageStageLabels[usageProgress.stage]
+    : null;
+
   return {
     usage,
+    usageLoading,
+    usageFetching,
+    usageProgress: usageFetching ? usageProgress : null,
+    usageStageLabel: usageFetching ? usageStageLabel : null,
     lan,
     error,
     lanError,

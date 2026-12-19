@@ -5,7 +5,11 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AgentSessionDetail, AgentSessionSummary } from "~/bindings";
+import type {
+  AgentSessionAction,
+  AgentSessionDetail,
+  AgentSessionSummary,
+} from "~/bindings";
 
 import { SessionDetail } from "./SessionDetail";
 import { useSessionDetail } from "./use-session-detail";
@@ -31,6 +35,7 @@ const session: AgentSessionSummary = {
   model: null,
   archived: false,
   contentAvailability: "encrypted",
+  actions: { archive: false, unarchive: false, delete: false },
 };
 const detail: AgentSessionDetail = {
   session,
@@ -84,11 +89,18 @@ async function renderDetail({
   selected = session,
   search = "",
   onlyChat = true,
+  mutating = false,
+  onMutate,
   onOnlyChatChange = vi.fn(),
 }: {
   selected?: AgentSessionSummary;
   search?: string;
   onlyChat?: boolean;
+  mutating?: boolean;
+  onMutate?: (
+    session: AgentSessionSummary,
+    action: AgentSessionAction,
+  ) => Promise<void>;
   onOnlyChatChange?: (value: boolean) => void;
 } = {}) {
   await act(async () => {
@@ -100,6 +112,8 @@ async function renderDetail({
           search={search}
           onlyChat={onlyChat}
           expanded={false}
+          mutating={mutating}
+          onMutate={onMutate}
           onOnlyChatChange={onOnlyChatChange}
           onClose={vi.fn()}
         />
@@ -137,10 +151,29 @@ describe("会话正文可读范围", () => {
     vi.mocked(useSessionDetail).mockReturnValue(
       controller({ ...detail, messages: [], total: 0 }),
     );
-    await renderDetail({ onlyChat: false });
+    await renderDetail({
+      selected: { ...session, contentAvailability: "full" },
+      onlyChat: false,
+    });
     expect(container.textContent).toContain("暂无可读记录");
     expect(container.textContent).toContain("0–0 / 0");
     expect(container.textContent).not.toContain("1–0");
+  });
+
+  it("只有摘要的加密轨迹在两种阅读模式下均不提供查看工具的入口", async () => {
+    const selected = {
+      ...session,
+      agent: "antigravity" as const,
+      messageCount: 0,
+    };
+    vi.mocked(useSessionDetail).mockReturnValue(
+      controller({ ...detail, session: selected, messages: [], total: 0 }),
+    );
+    for (const onlyChat of [true, false]) {
+      await renderDetail({ selected, onlyChat });
+      expect(container.textContent).toContain("对话正文已加密");
+      expect(container.textContent).not.toContain("查看可读记录");
+    }
   });
 
   it("不完整的会话保留可读正文，并在当前面板显示说明", async () => {
@@ -152,5 +185,72 @@ describe("会话正文可读范围", () => {
       "部分记录损坏、不完整或超过读取上限",
     );
     expect(container.textContent).toContain("可读的工具结果");
+  });
+});
+
+describe("官方 CLI 会话操作按钮", () => {
+  it("本机不支持任何操作时不渲染归档与删除按钮", async () => {
+    await renderDetail({
+      onMutate: vi.fn().mockResolvedValue(undefined),
+    });
+    expect(container.querySelector('button[aria-label="归档会话"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="取消归档"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="删除会话"]')).toBeNull();
+  });
+
+  it("支持归档与删除时按能力展示按钮，归档直接触发、删除需二次确认", async () => {
+    const onMutate = vi.fn().mockResolvedValue(undefined);
+    const mutable: AgentSessionSummary = {
+      ...session,
+      agent: "codex",
+      contentAvailability: "full",
+      actions: { archive: true, unarchive: false, delete: true },
+    };
+    await renderDetail({ selected: mutable, onMutate });
+
+    const archiveButton = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="归档会话"]',
+    );
+    const deleteButton = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="删除会话"]',
+    );
+    expect(archiveButton).not.toBeNull();
+    expect(deleteButton).not.toBeNull();
+    expect(container.querySelector('button[aria-label="取消归档"]')).toBeNull();
+
+    await act(async () => archiveButton?.click());
+    expect(onMutate).toHaveBeenCalledWith(mutable, "archive");
+
+    await act(async () => deleteButton?.click());
+    const confirmButton = Array.from(
+      document.body.querySelectorAll<HTMLButtonElement>("button"),
+    ).find((button) => button.textContent?.trim() === "删除");
+    expect(confirmButton).toBeDefined();
+    expect(document.body.textContent).toContain("Codex");
+
+    await act(async () => confirmButton?.click());
+    expect(onMutate).toHaveBeenCalledWith(mutable, "delete");
+  });
+
+  it("已归档且支持取消归档时展示取消归档按钮", async () => {
+    const onMutate = vi.fn().mockResolvedValue(undefined);
+    const archivedSession: AgentSessionSummary = {
+      ...session,
+      agent: "codex",
+      archived: true,
+      contentAvailability: "full",
+      actions: { archive: false, unarchive: true, delete: false },
+    };
+    await renderDetail({ selected: archivedSession, onMutate });
+
+    const unarchiveButton = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="取消归档"]',
+    );
+    expect(unarchiveButton).not.toBeNull();
+    expect(container.querySelector('button[aria-label="归档会话"]')).toBeNull();
+    expect(container.querySelector('button[aria-label="删除会话"]')).toBeNull();
+
+    await act(async () => unarchiveButton?.click());
+    expect(onMutate).toHaveBeenCalledWith(archivedSession, "unarchive");
   });
 });

@@ -1,18 +1,15 @@
 use super::{
-    assets_repo::MusicAssetRepository, bilibili::Bilibili, invalid, model::*,
-    repository::MusicRepository, service::LIBRARY_EVENT,
+    assets_repo::MusicAssetRepository, bilibili::Bilibili, invalid,
+    lyrics_repo::MusicLyricsRepository, model::*, repository::MusicRepository,
+    service::LIBRARY_EVENT,
 };
-use crate::{
-    adapters::activity_log::StorageActivityLog, app::services::AppServices, error::AppResult,
-};
+use crate::{app::services::AppServices, error::AppResult};
+use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use std::{collections::HashSet, sync::Arc};
 use tauri::{Emitter, State};
 
-fn source(state: &AppServices) -> AppResult<Bilibili> {
-    Bilibili::new(
-        state.diagnostics.clone(),
-        Arc::new(StorageActivityLog(state.storage.clone())),
-    )
+fn source(state: &AppServices) -> AppResult<Arc<Bilibili>> {
+    state.music.bilibili(&state.diagnostics, &state.storage)
 }
 
 #[tauri::command]
@@ -22,18 +19,17 @@ pub async fn music_search(
     keyword: String,
     page: u32,
 ) -> AppResult<MusicPage> {
-    let diagnostics = state.diagnostics.clone();
-    let storage = state.storage.clone();
+    let state_copy = state.inner().clone();
     state
         .executor
         .blocking_unlogged(move || {
             if keyword.trim().is_empty() || keyword.len() > 300 || !(1..=1000).contains(&page) {
                 return Err(invalid());
             }
-            let local = MusicAssetRepository(storage.clone()).search_downloads(&keyword)?;
+            let local =
+                MusicAssetRepository(state_copy.storage.clone()).search_downloads(&keyword)?;
             let local_keys: HashSet<String> = local.iter().map(MusicTrack::key).collect();
-            let remote = Bilibili::new(diagnostics, Arc::new(StorageActivityLog(storage)))
-                .and_then(|client| client.search(&keyword, page));
+            let remote = source(&state_copy).and_then(|client| client.search(&keyword, page));
             if page == 1 {
                 match remote {
                     Ok(remote_page) => {
@@ -169,9 +165,186 @@ pub async fn music_download_rename(
     name: String,
 ) -> AppResult<MusicDownload> {
     let assets = state.music.assets()?;
+    let storage = state.storage.clone();
     state
         .executor
-        .blocking_unlogged(move || assets.rename_download(&key, &name))
+        .blocking_unlogged(move || {
+            let updated = assets.rename_download(&key, &name)?;
+            let _ = MusicLyricsRepository(storage).clear_negative_cache(&key);
+            Ok(updated)
+        })
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn music_download_update_metadata(
+    state: State<'_, AppServices>,
+    mut input: MusicDownloadMetadataInput,
+) -> AppResult<MusicDownload> {
+    let assets = state.music.assets()?;
+    let state_copy = state.inner().clone();
+    state
+        .executor
+        .blocking_unlogged(move || {
+            if input.artwork_base64.is_none() && !input.clear_artwork {
+                if let Some(remote_url) = input.artwork_url.take() {
+                    let trimmed = remote_url.trim();
+                    if !trimmed.is_empty() {
+                        let client = state_copy
+                            .music
+                            .artwork_client(&state_copy.diagnostics, &state_copy.storage)?;
+                        let bytes = client.fetch_image_bytes(trimmed)?;
+                        input.artwork_base64 = Some(BASE64.encode(bytes));
+                    }
+                }
+            }
+            let reset_miss = input.display_name.is_some() || input.creator.is_some();
+            let key = input.key.clone();
+            let updated = assets.update_download_metadata(input)?;
+            if reset_miss {
+                let _ = MusicLyricsRepository(state_copy.storage).clear_negative_cache(&key);
+            }
+            Ok(updated)
+        })
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn music_artwork_search(
+    state: State<'_, AppServices>,
+    title: String,
+    artist: String,
+) -> AppResult<Vec<MusicArtworkCandidate>> {
+    let state_copy = state.inner().clone();
+    state
+        .executor
+        .blocking_unlogged(move || {
+            let client = state_copy
+                .music
+                .artwork_client(&state_copy.diagnostics, &state_copy.storage)?;
+            client.search(&title, &artist)
+        })
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn music_download_artwork(
+    state: State<'_, AppServices>,
+    key: String,
+) -> AppResult<Option<String>> {
+    let repo = MusicAssetRepository(state.storage.clone());
+    state
+        .executor
+        .blocking_unlogged(move || repo.custom_artwork_data_url(&key))
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn music_lyrics_get(
+    state: State<'_, AppServices>,
+    key: String,
+) -> AppResult<Option<MusicLyrics>> {
+    let repo = MusicLyricsRepository(state.storage.clone());
+    state
+        .executor
+        .blocking_unlogged(move || repo.get(&key))
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn music_lyrics_search(
+    state: State<'_, AppServices>,
+    title: String,
+    artist: String,
+    duration_seconds: Option<f64>,
+) -> AppResult<Vec<MusicLyricsCandidate>> {
+    let state_copy = state.inner().clone();
+    state
+        .executor
+        .blocking_unlogged(move || {
+            let client = state_copy
+                .music
+                .lyrics_client(&state_copy.diagnostics, &state_copy.storage)?;
+            client.search(&title, &artist, duration_seconds)
+        })
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn music_lyrics_auto_match(
+    state: State<'_, AppServices>,
+    key: String,
+    title: String,
+    artist: String,
+    duration_seconds: Option<f64>,
+) -> AppResult<Option<MusicLyrics>> {
+    let state_copy = state.inner().clone();
+    state
+        .executor
+        .blocking_unlogged(move || {
+            let repo = MusicLyricsRepository(state_copy.storage.clone());
+            if let Some(existing) = repo.get(&key)? {
+                return Ok(Some(existing));
+            }
+            let client = state_copy
+                .music
+                .lyrics_client(&state_copy.diagnostics, &state_copy.storage)?;
+            match client.auto_match(&title, &artist, duration_seconds)? {
+                Some(best) => {
+                    let saved = repo.save(MusicLyricsSaveInput {
+                        key,
+                        synced_lyrics: best.synced_lyrics,
+                        plain_lyrics: best.plain_lyrics,
+                        source: best.source,
+                        matched_title: Some(best.title),
+                        matched_artist: Some(best.artist),
+                        offset_ms: Some(0),
+                    })?;
+                    Ok(Some(saved))
+                }
+                None => {
+                    let saved = repo.save(MusicLyricsSaveInput {
+                        key,
+                        synced_lyrics: None,
+                        plain_lyrics: None,
+                        source: MusicLyricsSource::None,
+                        matched_title: Some(title),
+                        matched_artist: Some(artist),
+                        offset_ms: Some(0),
+                    })?;
+                    Ok(Some(saved))
+                }
+            }
+        })
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn music_lyrics_save(
+    state: State<'_, AppServices>,
+    input: MusicLyricsSaveInput,
+) -> AppResult<MusicLyrics> {
+    let repo = MusicLyricsRepository(state.storage.clone());
+    state
+        .executor
+        .blocking_unlogged(move || repo.save(input))
+        .await
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn music_lyrics_delete(state: State<'_, AppServices>, key: String) -> AppResult<()> {
+    let repo = MusicLyricsRepository(state.storage.clone());
+    state
+        .executor
+        .blocking_unlogged(move || repo.delete(&key))
         .await
 }
 

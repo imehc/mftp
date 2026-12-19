@@ -4,7 +4,8 @@ import { LoaderCircle, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "~/components/ui/button";
-import type { PreviewKind } from "~/lib/preview-kind";
+import { StateView } from "~/components/workbench";
+import type { PreviewKind } from "~/features/preview/preview-kind";
 
 import ImagePreview from "./ImagePreview";
 import MediaPlayer from "./MediaPlayer";
@@ -94,7 +95,7 @@ function PreviewContent({
       {kind === "text" ? (
         <div
           className={cn(
-            "min-h-0 flex-1 overflow-auto",
+            "min-h-0 flex-1 overflow-auto overscroll-contain",
             bottomInset && "app-scroll-safe-end",
           )}
           tabIndex={0}
@@ -112,19 +113,23 @@ function PreviewContent({
               className="mt-2"
               variant="outline"
               size="sm"
-              density="adaptive"
               onClick={retry}
             >
               <RotateCcw data-icon="inline-start" />
-              <Trans>重新读取</Trans>
+              <Trans>重试</Trans>
             </Button>
           ) : null}
         </div>
       ) : null}
       {kind === "other" ? (
-        <p className="text-muted-foreground m-auto p-6 text-center text-sm">
-          <Trans>该格式不支持预览</Trans>
-        </p>
+        <StateView
+          kind="empty"
+          className={cn(
+            "m-auto",
+            bottomInset && "pb-[max(0.75rem,var(--safe-bottom,0px))]",
+          )}
+          title={<Trans>该格式不支持预览</Trans>}
+        />
       ) : null}
       {loading && !failed && kind !== "other" ? (
         <div
@@ -132,7 +137,7 @@ function PreviewContent({
           role="status"
         >
           <div className="bg-background/80 flex items-center gap-2 rounded-full px-3 py-2 text-xs shadow-sm">
-            <LoaderCircle className="size-4 animate-spin" />
+            <LoaderCircle className="size-4 motion-safe:animate-spin" />
             {kind === "video" || kind === "audio" ? (
               <Trans>缓冲中…</Trans>
             ) : (
@@ -142,20 +147,19 @@ function PreviewContent({
         </div>
       ) : null}
       {failed ? (
-        <div className="bg-background/95 text-muted-foreground absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center text-sm">
-          <p role="status">
+        <StateView
+          kind="error"
+          className="bg-background/95 absolute inset-0"
+          title={
             <Trans>暂时无法预览，文件可能尚未下载完整或编码不受支持</Trans>
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            density="adaptive"
-            onClick={retry}
-          >
-            <RotateCcw data-icon="inline-start" />
-            <Trans>重试</Trans>
-          </Button>
-        </div>
+          }
+          action={
+            <Button variant="soft" size="sm" onClick={retry}>
+              <RotateCcw data-icon="inline-start" />
+              <Trans>重试</Trans>
+            </Button>
+          }
+        />
       ) : null}
     </div>
   );

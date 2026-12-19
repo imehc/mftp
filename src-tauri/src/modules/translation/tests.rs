@@ -11,6 +11,9 @@ use std::{
     },
 };
 
+const MT2_Q4: &str = "hy-mt2-1.8b-q4-k-m";
+const MT3_Q4: &str = "hy-mt3-1.8b-q4-k-m";
+
 struct Fixture(std::path::PathBuf);
 impl Fixture {
     fn new() -> Self {
@@ -34,9 +37,7 @@ fn cancellation_retains_admission_until_actual_worker_exit() {
         operations.clone(),
     ));
     let id = uuid::Uuid::new_v4().to_string();
-    let worker = service
-        .begin("main".into(), id.clone(), catalog::CATALOG[0].id)
-        .unwrap();
+    let worker = service.begin("main".into(), id.clone(), MT2_Q4).unwrap();
     service.cancel("other", &id);
     assert!(!worker.cancel.load(Ordering::Acquire));
     service.cancel("main", &id);
@@ -44,11 +45,7 @@ fn cancellation_retains_admission_until_actual_worker_exit() {
     assert!(service.is_busy());
     assert!(service.clear().is_err());
     assert!(service
-        .begin(
-            "main".into(),
-            uuid::Uuid::new_v4().to_string(),
-            catalog::CATALOG[1].id
-        )
+        .begin("main".into(), uuid::Uuid::new_v4().to_string(), MT3_Q4)
         .is_err());
     assert!(!operations.wait_idle(std::time::Duration::from_millis(1)));
     drop(worker);
@@ -59,16 +56,19 @@ fn cancellation_retains_admission_until_actual_worker_exit() {
 #[test]
 fn selection_is_versioned_and_unknown_models_do_not_replace_it() {
     let fixture = Fixture::new();
-    files::select(&fixture.0, catalog::CATALOG[0].id).unwrap();
-    files::select(&fixture.0, catalog::CATALOG[1].id).unwrap();
+    files::select(&fixture.0, MT2_Q4).unwrap();
+    files::select(&fixture.0, MT3_Q4).unwrap();
     assert!(files::select(&fixture.0, "../../unknown").is_err());
-    assert_eq!(files::selected(&fixture.0).unwrap(), catalog::CATALOG[1].id);
+    assert_eq!(
+        files::preference(&fixture.0).unwrap().as_deref(),
+        Some(MT3_Q4)
+    );
     fs::write(
         fixture.0.join("selection.json"),
         r#"{"version":2,"selected":"future"}"#,
     )
     .unwrap();
-    assert!(files::selected(&fixture.0).is_err());
+    assert!(files::preference(&fixture.0).is_err());
 }
 
 #[test]
@@ -121,18 +121,14 @@ fn http_download_failure_uses_translation_error() {
         bytes: 3,
         sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
         url: Box::leak(url.into_boxed_str()),
-        legacy_stq: false,
+        ..*catalog::find(MT2_Q4).unwrap()
     };
     let service = Arc::new(TranslationService::new(
         fixture.0.clone(),
         Arc::new(Operations::default()),
     ));
     let worker = service
-        .begin(
-            "main".into(),
-            uuid::Uuid::new_v4().to_string(),
-            catalog::CATALOG[0].id,
-        )
+        .begin("main".into(), uuid::Uuid::new_v4().to_string(), MT2_Q4)
         .unwrap();
     let error =
         download::install(&fixture.0, &model, &worker, &Diagnostics::default()).unwrap_err();
@@ -173,7 +169,7 @@ fn resumed_download_is_verified_and_binary_is_not_recorded() {
         bytes: 3,
         sha256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
         url: Box::leak(url.into_boxed_str()),
-        legacy_stq: false,
+        ..*catalog::find(MT2_Q4).unwrap()
     };
     fs::write(files::partial_path(&fixture.0, &model), b"a").unwrap();
     fs::write(
@@ -186,11 +182,7 @@ fn resumed_download_is_verified_and_binary_is_not_recorded() {
         Arc::new(Operations::default()),
     ));
     let worker = service
-        .begin(
-            "main".into(),
-            uuid::Uuid::new_v4().to_string(),
-            catalog::CATALOG[0].id,
-        )
+        .begin("main".into(), uuid::Uuid::new_v4().to_string(), MT2_Q4)
         .unwrap();
     let diagnostics = Diagnostics::default();
     download::install(&fixture.0, &model, &worker, &diagnostics).unwrap();
@@ -244,14 +236,18 @@ fn installed_models_switch_and_translate_without_network() {
         fixture.0.clone(),
         Arc::new(Operations::default()),
     ));
-    let sources = ["MFTP_TEST_STQ_FILE", "MFTP_TEST_Q4_FILE"];
-    for (spec, source) in catalog::CATALOG.iter().zip(sources) {
+    for (id, source) in [
+        (MT2_Q4, "MFTP_TEST_Q4_FILE"),
+        (MT3_Q4, "MFTP_TEST_MT3_Q4_FILE"),
+    ] {
+        let spec = catalog::find(id).unwrap();
         let original = std::env::var(source).expect("isolated official model path");
         fs::hard_link(original, files::model_path(&fixture.0, spec)).unwrap();
-        files::select(&fixture.0, spec.id).unwrap();
+
         let worker = service
             .begin("main".into(), uuid::Uuid::new_v4().to_string(), spec.id)
             .unwrap();
+        service.select(&worker, spec.id).unwrap();
         let result = service
             .generate(
                 &worker,
@@ -305,4 +301,230 @@ fn publish_reports_an_existing_artifact_without_replacing_it() {
     assert!(!files::publish(&partial, &destination).unwrap());
     assert_eq!(fs::read(&destination).unwrap(), b"installed");
     assert!(!partial.exists());
+}
+
+use super::{
+    device::{Device, STORAGE_MARGIN},
+    model::{TranslationRequest, TranslationRestriction as Limit},
+};
+const GIB: u64 = 1024 * 1024 * 1024;
+const MT2_STQ: &str = "hy-mt2-1.8b-stq-1.25";
+const MT3_STQ: &str = "hy-mt3-1.8b-stq-1.25";
+
+fn mobile_device() -> Device {
+    Device {
+        mobile: true,
+        physical: Some(8 * GIB),
+        available: Some(3 * GIB),
+        free_disk: Some(4 * GIB),
+        q4_validated: true,
+        mt3_validated: true,
+        prefer_mt3: true,
+    }
+}
+fn spec(id: &str) -> &'static catalog::ModelSpec {
+    catalog::CATALOG
+        .iter()
+        .find(|model| model.id == id)
+        .unwrap()
+}
+
+#[test]
+fn catalog_and_release_gates_are_independent() {
+    assert_eq!(
+        catalog::available().count(),
+        if cfg!(mobile) { 4 } else { 2 }
+    );
+    let mut device = mobile_device();
+    assert_eq!(
+        device.restriction(spec(MT3_STQ)),
+        Some(Limit::LicenseReview)
+    );
+    device.mt3_validated = false;
+    assert_eq!(
+        device.restriction(spec(MT3_Q4)),
+        Some(Limit::PendingValidation)
+    );
+    assert!(device.require(spec(MT3_Q4)).is_err());
+    device.q4_validated = false;
+    assert_eq!(
+        device.restriction(spec(MT2_Q4)),
+        Some(Limit::PendingValidation)
+    );
+    assert!(device.require(spec(MT2_STQ)).is_ok());
+    for model in catalog::CATALOG {
+        assert_eq!(model.sha256.len(), 64);
+        assert_eq!(
+            model
+                .url
+                .split("/resolve/")
+                .nth(1)
+                .unwrap()
+                .split('/')
+                .next()
+                .unwrap()
+                .len(),
+            40
+        );
+        assert_eq!(model.profile.parameters(model.format).format, model.format);
+        assert!(model.profile.prompt("auto", "en", "你好").is_ok());
+        assert!(model.profile.prompt("auto", "unknown", "你好").is_err());
+    }
+}
+
+#[test]
+fn memory_tiers_pressure_and_explicit_preference_are_distinct() {
+    let mut device = mobile_device();
+    for physical in [
+        None,
+        Some(4 * GIB),
+        Some(4 * GIB + 1),
+        Some(8 * GIB - 1),
+        Some(8 * GIB),
+    ] {
+        device.physical = physical;
+        let mut views = catalog::CATALOG
+            .iter()
+            .map(|m| device.view(m, true, 0))
+            .collect::<Vec<_>>();
+        let eligible = physical.is_some_and(|n| n > 4 * GIB);
+        assert_eq!(device.require(spec(MT2_Q4)).is_ok(), eligible);
+        assert_eq!(
+            device.choose(&mut views, None),
+            if physical == Some(8 * GIB) {
+                MT3_Q4
+            } else {
+                MT2_STQ
+            }
+        );
+        assert_eq!(
+            device.choose(&mut views, Some(MT2_Q4)),
+            if eligible { MT2_Q4 } else { MT2_STQ }
+        );
+        assert_eq!(
+            views.iter().filter(|m| m.recommendation.is_some()).count(),
+            1
+        );
+    }
+    for available in [None, Some(GIB)] {
+        device.available = available;
+        assert_eq!(
+            device.restriction(spec(MT2_Q4)),
+            Some(Limit::MemoryPressure)
+        );
+        assert!(device.require(spec(MT2_STQ)).is_ok());
+    }
+}
+
+#[test]
+fn storage_checks_remaining_bytes_and_never_blocks_an_installation_in_use() {
+    let mut device = mobile_device();
+    device.free_disk = Some(100 + STORAGE_MARGIN);
+    let model = spec(MT2_STQ);
+    assert_eq!(
+        device.view(model, false, model.bytes - 101).restriction,
+        Some(Limit::Storage)
+    );
+    assert_eq!(
+        device.view(model, false, model.bytes - 100).restriction,
+        None
+    );
+    assert_eq!(device.view(model, true, 0).restriction, None);
+}
+
+#[test]
+fn additional_install_preserves_choice_and_removal_falls_back() {
+    let fixture = Fixture::new();
+    let service = Arc::new(TranslationService::new(fixture.0.clone(), Arc::default()));
+    let device = Device {
+        mobile: false,
+        ..mobile_device()
+    };
+    let current = || service.snapshot_for(device).unwrap().selected_id;
+    assert!(current().is_empty());
+    let record = fixture.0.join("selection.json");
+    fs::write(&record, r#"{"version":1,"selected":"obsolete"}"#).unwrap();
+    for id in [MT2_Q4, MT3_Q4] {
+        let model = spec(id);
+        service.pin_selection(device).unwrap();
+        fs::File::create(files::model_path(&fixture.0, model))
+            .unwrap()
+            .set_len(model.bytes)
+            .unwrap();
+        assert_eq!(current(), MT2_Q4);
+    }
+    assert_eq!(
+        files::preference(&fixture.0).unwrap().as_deref(),
+        Some(MT2_Q4)
+    );
+    for (id, next) in [(MT2_Q4, MT3_Q4), (MT3_Q4, "")] {
+        let worker = service
+            .begin("main".into(), uuid::Uuid::new_v4().to_string(), id)
+            .unwrap();
+        service.remove(&worker, id, device).unwrap();
+        assert_eq!(current(), next);
+    }
+    fs::write(&record, b"{").unwrap();
+    assert!(service.snapshot_for(device).is_err());
+    fs::remove_file(&record).unwrap();
+    fs::create_dir(&record).unwrap();
+    assert!(service.snapshot_for(device).is_err());
+}
+
+#[test]
+#[cfg(desktop)]
+fn uninstalled_and_stale_requests_do_not_reach_the_engine() {
+    let fixture = Fixture::new();
+    let service = Arc::new(TranslationService::new(fixture.0.clone(), Arc::default()));
+    let worker = service
+        .begin("main".into(), uuid::Uuid::new_v4().to_string(), MT2_Q4)
+        .unwrap();
+    assert_eq!(
+        service.select(&worker, MT2_Q4).unwrap_err().code,
+        "translation:not_installed"
+    );
+    // A stale request must fail before touching the invalid contents of a model file.
+    let model = spec(MT2_Q4);
+    fs::write(files::model_path(&fixture.0, model), b"short").unwrap();
+    let request = TranslationRequest {
+        selection_id: None,
+        request_id: worker.id.clone(),
+        model_id: MT2_Q4.into(),
+        text: "hello".into(),
+        source_language: "auto".into(),
+        target_language: "zh-CN".into(),
+    };
+    assert_eq!(
+        service
+            .generate(&worker, &request, tauri::ipc::Channel::new(|_| Ok(())))
+            .unwrap_err()
+            .code,
+        "translation:model_changed"
+    );
+}
+
+#[test]
+fn failed_checksum_leaves_other_models_intact_and_allows_retry() {
+    let fixture = Fixture::new();
+    let service = Arc::new(TranslationService::new(fixture.0.clone(), Arc::default()));
+    let worker = service
+        .begin("main".into(), uuid::Uuid::new_v4().to_string(), MT2_Q4)
+        .unwrap();
+    let model = catalog::ModelSpec {
+        bytes: 3,
+        ..*spec(MT2_Q4)
+    };
+    let partial = files::partial_path(&fixture.0, &model);
+    let existing = files::model_path(&fixture.0, spec(MT3_Q4));
+    fs::write(&existing, b"keep").unwrap();
+    fs::write(&partial, b"bad").unwrap();
+    fs::write(partial.with_extension("etag"), b"bad-tag").unwrap();
+    assert_eq!(
+        download::install(&fixture.0, &model, &worker, &Diagnostics::default())
+            .unwrap_err()
+            .code,
+        "translation:checksum"
+    );
+    assert!(!partial.exists() && !partial.with_extension("etag").exists());
+    assert_eq!(fs::read(existing).unwrap(), b"keep");
 }

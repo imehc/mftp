@@ -7,6 +7,14 @@ pub(crate) use model::*;
 pub(crate) use recorder::DiagnosticRecorder;
 pub(crate) use redaction::{sensitive, Redactor};
 
+/// Convert reqwest HTTP headers to the byte-pair format accepted by diagnostic recorders.
+pub(crate) fn headers_to_pairs(headers: &reqwest::header::HeaderMap) -> Vec<(String, Vec<u8>)> {
+    headers
+        .iter()
+        .map(|(name, value)| (name.as_str().to_owned(), value.as_bytes().to_vec()))
+        .collect()
+}
+
 use parking_lot::Mutex;
 use std::{
     collections::VecDeque,

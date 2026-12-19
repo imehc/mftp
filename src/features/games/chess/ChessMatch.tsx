@@ -1,32 +1,37 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Chess, type Square } from "chess.js";
 import { Handshake, RotateCw, Undo2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
-import type { LightNoticeMessage } from "~/components/LightNotice";
-import { Label } from "~/components/ui/label";
 import { Switch } from "~/components/ui/switch";
+import { PropertyRow } from "~/components/workbench";
 import { useSettingsStore } from "~/store/settings";
 
-import { boardPlayers } from "../engine/board-players";
-import { GameSelect } from "../engine/BoardModeMenu";
-import { GameResultBar } from "../engine/GameResultBar";
-import { GameThinkingIndicator } from "../engine/GameThinkingIndicator";
+import { useOptionalMatchSnapshot } from "../engine/match";
+import type { OnlineViewProps } from "../engine/online/matchTypes";
+import { useBoardAccentColor } from "../engine/render/use-board-accent";
+import { useGamesHistoryStore } from "../engine/storage/history";
+import { useGameSetup } from "../engine/storage/setup-preferences";
+import { BoardMatchLayout } from "../engine/ui/BoardMatchLayout";
+import { GameSelect } from "../engine/ui/BoardModeMenu";
+import { GameResultBar } from "../engine/ui/GameResultBar";
+import { GameThinkingIndicator } from "../engine/ui/GameThinkingIndicator";
 import {
   GameMenuActionButton,
-  GameToolbar,
   GameToolbarAction,
-} from "../engine/GameToolbar";
-import { useGamesHistoryStore } from "../engine/history";
-import { historyModeLabel } from "../engine/history-labels";
-import { useMatchSnapshot } from "../engine/match";
-import { useBoardAccentColor } from "../engine/use-board-accent";
+} from "../engine/ui/GameToolbar";
 import { useLocalGameSession } from "../engine/use-game-session";
 import { playChessMove } from "./audio";
 import { DrawClaimDialog, PromotionDialog } from "./ChessDialogs";
 import { ChessStage } from "./ChessStage";
 import { chessResultLabel, pieceNames, resultNames, sideName } from "./labels";
-import { applyChessMove, claimReason, legalTurns, seatFor } from "./rules";
+import {
+  applyChessMove,
+  claimReason,
+  createChessState,
+  legalTurns,
+  seatFor,
+} from "./rules";
 import { chessSessions } from "./session";
 import {
   CHESS_GAME_ID,
@@ -40,20 +45,58 @@ import {
 } from "./types";
 import { chessUndoPlies } from "./undo";
 
-interface OnlineViewProps {
-  notice?: LightNoticeMessage | null;
-  peerName: string;
-  localSeat: number;
-  undoWaiting: boolean;
-  rematchWaiting: boolean;
-  onRequestUndo(plies: number): void;
-}
+const PREVIEW_STATE = createChessState();
+const PREVIEW_MODE: ChessMode = { kind: "hotseat" };
 
 interface MatchProps {
-  mode: ChessMode;
+  mode: ChessMode | null;
+  setupOverlay?: ReactNode;
   onRematch(): void;
   onExit(): void;
   onFinishedChange(finished: boolean): void;
+}
+
+/** 使用独立 useId 避免桌面信息弹层与移动端菜单同时挂载时重复表单控件 ID。 */
+function ChessParameters({
+  showNames,
+  onShowNames,
+  view,
+  onView,
+}: {
+  showNames: boolean;
+  onShowNames(value: boolean): void;
+  view: ChessView;
+  onView(value: ChessView): void;
+}) {
+  const { t } = useLingui();
+  const namesId = useId();
+  return (
+    <div className="flex flex-col gap-2">
+      <PropertyRow
+        label={
+          <label htmlFor={namesId} className="cursor-pointer text-xs">
+            <Trans>显示棋子名称</Trans>
+          </label>
+        }
+        className="min-h-8 py-0.5"
+      >
+        <Switch
+          id={namesId}
+          checked={showNames}
+          onCheckedChange={onShowNames}
+        />
+      </PropertyRow>
+      <GameSelect
+        label={<Trans>棋盘视角</Trans>}
+        value={view}
+        onChange={(value) => onView(value as ChessView)}
+        options={[
+          { value: "table", label: t`立体视角` },
+          { value: "top", label: t`正上方俯视` },
+        ]}
+      />
+    </div>
+  );
 }
 
 export function ChessMatch(props: MatchProps) {
@@ -61,27 +104,31 @@ export function ChessMatch(props: MatchProps) {
   const session = useLocalGameSession(chessSessions, ({ resolution }) =>
     playChessMove(volume, !!resolution.state.result),
   );
-  if (!session) return <div className="flex-1" />;
   return <ChessMatchView {...props} session={session} />;
 }
 
 export function ChessMatchView({
   mode,
   session,
+  setupOverlay = null,
   onRematch,
   onExit,
   onFinishedChange,
   online,
-}: MatchProps & { session: ChessSession; online?: OnlineViewProps }) {
+}: MatchProps & { session: ChessSession | null; online?: OnlineViewProps }) {
   const { t } = useLingui();
-  const { runner, local } = session,
-    snapshot = useMatchSnapshot(runner),
-    state = snapshot.state;
-  const chess = new Chess(state.fen),
-    seat = seatFor(chess.turn()),
-    finished = state.result !== null;
+  const [setupPref] = useGameSetup(CHESS_GAME_ID);
+  const runner = session?.runner ?? null;
+  const local = session?.local ?? null;
+  const snapshot = useOptionalMatchSnapshot(runner);
+  const live = Boolean(mode && runner && snapshot);
+  const activeMode = mode ?? PREVIEW_MODE;
+  const state = snapshot?.state ?? PREVIEW_STATE;
+  const chess = new Chess(state.fen);
+  const seat = seatFor(chess.turn());
+  const finished = state.result !== null;
   const localSeat =
-    mode.kind === "ai" ? mode.localSeat : (online?.localSeat ?? 0);
+    activeMode.kind === "ai" ? activeMode.localSeat : (online?.localSeat ?? 0);
   const [selection, setSelection] = useState<{
     fen: string;
     square: Square;
@@ -95,10 +142,10 @@ export function ChessMatchView({
   const [draw, setDraw] = useState<{ fen: string; move: ChessTurn } | null>(
     null,
   );
-  const [busy, setBusy] = useState(false),
-    [optionsOpen, setOptionsOpen] = useState(false);
-  const [view, setView] = useState<ChessView>("top"),
-    [reversed, setReversed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [view, setView] = useState<ChessView>("top");
+  const [reversed, setReversed] = useState(false);
   const accent = useBoardAccentColor();
   const [showNames, setShowNames] = useState(true);
   const names = {
@@ -110,11 +157,12 @@ export function ChessMatchView({
     p: t(pieceNames.p),
   };
   const kind =
-    snapshot.activeSeat === null
-      ? null
-      : runner.controllers[snapshot.activeSeat]?.kind;
+    live && snapshot!.activeSeat !== null
+      ? runner!.controllers[snapshot!.activeSeat]?.kind
+      : null;
   const active =
-    snapshot.phase === "awaiting-move" &&
+    live &&
+    snapshot!.phase === "awaiting-move" &&
     kind === "local" &&
     !online?.undoWaiting;
   const interactive =
@@ -123,17 +171,26 @@ export function ChessMatchView({
     pending?.fen !== state.fen &&
     draw?.fen !== state.fen &&
     !optionsOpen;
-  const undoPlies = chessUndoPlies(
-    runner,
-    snapshot,
-    mode.kind === "hotseat" ? undefined : localSeat,
+  const undoPlies =
+    live && runner && snapshot
+      ? chessUndoPlies(
+          runner,
+          snapshot,
+          activeMode.kind === "hotseat" ? undefined : localSeat,
+        )
+      : 0;
+  const addRecord = useGamesHistoryStore((store) => store.addRecord);
+  const recordedIdRef = useRef<string | null>(null);
+
+  useEffect(
+    () => onFinishedChange(live && finished),
+    [onFinishedChange, live, finished],
   );
-  const addRecord = useGamesHistoryStore((store) => store.addRecord),
-    recorded = useRef(false);
-  useEffect(() => onFinishedChange(finished), [onFinishedChange, finished]);
+
   useEffect(() => {
-    if (!state.result || recorded.current) return;
-    recorded.current = true;
+    if (!live || !state.result || !runner || !mode) return;
+    if (recordedIdRef.current === runner.id) return;
+    recordedIdRef.current = runner.id;
     addRecord({
       id: runner.id,
       gameId: CHESS_GAME_ID,
@@ -149,31 +206,40 @@ export function ChessMatchView({
     });
   }, [
     addRecord,
-    runner.id,
+    live,
+    runner,
     mode,
     state.result,
     state.winnerSeat,
     state.ply,
     localSeat,
   ]);
-  const legal = legalTurns(state, selected ?? undefined);
+
+  const legal = active ? legalTurns(state, selected ?? undefined) : [];
   const targets = selected
     ? Array.from(new Set(legal.map((move) => move.to)))
     : [];
-  const result = chessResultLabel(mode, state.winnerSeat, localSeat);
+  const result = chessResultLabel(activeMode, state.winnerSeat, localSeat);
   const player =
-    mode.kind === "hotseat" ? (
+    activeMode.kind === "hotseat" ? (
       sideName(seat)
     ) : seat === localSeat ? (
       <Trans>你</Trans>
-    ) : mode.kind === "ai" ? (
+    ) : activeMode.kind === "ai" ? (
       <Trans>电脑</Trans>
     ) : (
       online?.peerName || <Trans>对方</Trans>
     );
 
   function submit(move: ChessMove) {
-    if (runner.getSnapshot() !== snapshot || !active || !local.awaitingInput)
+    if (
+      !live ||
+      !runner ||
+      !local ||
+      runner.getSnapshot() !== snapshot ||
+      !active ||
+      !local.awaitingInput
+    )
       return;
     local.submit(move);
     setSelection(null);
@@ -213,150 +279,133 @@ export function ChessMatchView({
     );
   }
 
+  const checkBadge =
+    !finished && chess.isCheck() ? (
+      <span className="text-destructive">
+        <Trans>将军</Trans>
+      </span>
+    ) : undefined;
+  const checkSeatIsLocal = seat === localSeat;
+  const celebrate =
+    state.winnerSeat !== null &&
+    (activeMode.kind === "hotseat" || state.winnerSeat === localSeat);
+  const tone = state.winnerSeat === null ? "draw" : celebrate ? "win" : "loss";
+  const setupFlipped =
+    (setupPref.mode ?? "ai") === "ai" && setupPref.localSeat === 1;
+  const flipped = live
+    ? (activeMode.kind !== "hotseat" && localSeat === 1) !== reversed
+    : setupFlipped;
+
   return (
     <>
-      <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-auto">
-        <GameToolbar
-          players={boardPlayers({
-            kind: mode.kind,
-            localSeat: localSeat === 0 ? 0 : 1,
-            activeSeat: finished ? null : seat,
-            firstColor: "white",
-            activity: !finished ? (
-              online?.undoWaiting ? (
-                <Trans>等待协商结果…</Trans>
-              ) : kind === "computer" ? (
-                <GameThinkingIndicator />
-              ) : chess.isCheck() ? (
-                <span className="text-destructive">
-                  <Trans>将军</Trans>
-                </span>
-              ) : null
-            ) : null,
-          })}
-          context={
-            <>
-              <span>
-                {historyModeLabel({
-                  mode: mode.kind,
-                  difficulty: mode.kind === "ai" ? mode.difficulty : undefined,
-                })}
-              </span>
-              {mode.kind !== "hotseat" && (
-                <span>
-                  {localSeat === 0 ? (
-                    <Trans>你执白</Trans>
-                  ) : (
-                    <Trans>你执黑</Trans>
-                  )}
-                </span>
-              )}
-            </>
-          }
-          actions={
-            !finished ? (
-              <>
-                <GameToolbarAction
-                  icon={Undo2}
-                  label={t`悔棋`}
-                  disabled={busy || undoPlies === 0 || !!online?.undoWaiting}
-                  onClick={() => {
-                    setSelection(null);
-                    setPending(null);
-                    setDraw(null);
-                    if (online) online.onRequestUndo(undoPlies);
-                    else runner.undo(undoPlies);
-                  }}
-                />
-                {claimReason(state) && (
-                  <GameToolbarAction
-                    secondary
-                    icon={Handshake}
-                    label={t`申领和棋`}
-                    disabled={!active || busy}
-                    onClick={() => submit({ type: "claim" })}
-                  />
-                )}
-              </>
-            ) : null
-          }
-          status={
-            finished ? (
-              result
-            ) : online?.undoWaiting ? (
-              <Trans>等待协商结果…</Trans>
+      <BoardMatchLayout
+        setupActive={!live}
+        setupOverlay={!live ? setupOverlay : null}
+        title={
+          finished ? (
+            result
+          ) : chess.isCheck() ? (
+            <Trans>将军 · 轮到 {player}</Trans>
+          ) : (
+            <Trans>轮到 {player}</Trans>
+          )
+        }
+        mode={activeMode}
+        localSeat={localSeat === 0 ? 0 : 1}
+        activeSeat={finished ? null : seat}
+        firstColor="white"
+        finished={finished}
+        stageClassName="flex flex-col px-0 pt-0"
+        playerStats={
+          checkBadge
+            ? checkSeatIsLocal
+              ? { local: checkBadge }
+              : { opponent: checkBadge }
+            : undefined
+        }
+        activity={
+          !finished ? (
+            online?.undoWaiting ? (
+              <Trans>等待对方同意悔棋…</Trans>
             ) : kind === "computer" ? (
               <GameThinkingIndicator />
-            ) : (
-              <>
-                {chess.isCheck() ? (
-                  <Trans>将军 · 轮到 {player}</Trans>
-                ) : (
-                  <Trans>轮到 {player}</Trans>
-                )}
-              </>
-            )
-          }
-          metrics={
-            <span>
-              <Plural value={{ ply: state.ply }} one="# 手" other="# 手" />
-            </span>
-          }
-          details={
-            state.result ? (
-              <span>{t(resultNames[state.result])}</span>
-            ) : undefined
-          }
-          parameters={
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-3">
-                <Label htmlFor="chess-piece-names">
-                  <Trans>显示棋子名称</Trans>
-                </Label>
-                <Switch
-                  id="chess-piece-names"
-                  checked={showNames}
-                  onCheckedChange={setShowNames}
-                />
-              </div>
-              <GameSelect
-                label={<Trans>棋盘视角</Trans>}
-                value={view}
-                onChange={(value) => setView(value as ChessView)}
-                options={[
-                  { value: "table", label: t`立体视角` },
-                  { value: "top", label: t`正上方俯视` },
-                ]}
+            ) : online && kind === "remote" ? (
+              <Trans>等待对方落子…</Trans>
+            ) : null
+          ) : null
+        }
+        metrics={
+          <span>
+            <Plural
+              value={{ moveNumber: state.ply + (finished ? 0 : 1) }}
+              one="第 # 手"
+              other="第 # 手"
+            />
+          </span>
+        }
+        details={
+          state.result ? <span>{t(resultNames[state.result])}</span> : undefined
+        }
+        parameters={
+          <ChessParameters
+            showNames={showNames}
+            onShowNames={setShowNames}
+            view={view}
+            onView={setView}
+          />
+        }
+        controls={
+          <>
+            <GameToolbarAction
+              icon={Undo2}
+              label={t`悔棋`}
+              disabled={busy || undoPlies === 0 || !!online?.undoWaiting}
+              onClick={() => {
+                setSelection(null);
+                setPending(null);
+                setDraw(null);
+                if (online) online.onRequestUndo(undoPlies);
+                else runner?.undo(undoPlies);
+              }}
+            />
+            {claimReason(state) && (
+              <GameToolbarAction
+                secondary
+                icon={Handshake}
+                label={t`申领和棋`}
+                disabled={!active || busy}
+                onClick={() => submit({ type: "claim" })}
               />
-            </div>
-          }
-          menuActions={
-            <GameMenuActionButton
-              icon={RotateCw}
-              aria-pressed={reversed}
-              onClick={() => setReversed((value) => !value)}
-            >
-              <Trans>翻转棋盘</Trans>
-            </GameMenuActionButton>
-          }
-          onInfoOpenChange={setOptionsOpen}
-        />
+            )}
+          </>
+        }
+        menuActions={
+          <GameMenuActionButton
+            icon={RotateCw}
+            aria-pressed={reversed}
+            onClick={() => setReversed((value) => !value)}
+          >
+            <Trans>翻转棋盘</Trans>
+          </GameMenuActionButton>
+        }
+        onInfoOpenChange={setOptionsOpen}
+      >
         <ChessStage
           state={state}
           selected={selected}
           targets={targets}
           focus={null}
           view={view}
-          flipped={(mode.kind !== "hotseat" && localSeat === 1) !== reversed}
+          flipped={flipped}
           accent={accent}
-          labels={showNames ? names : null}
+          labels={live && showNames ? names : null}
           interactive={interactive}
           onSquare={select}
           onDrop={attempt}
           onBusy={setBusy}
           notice={online?.notice}
         />
-      </div>
+      </BoardMatchLayout>
       <PromotionDialog
         open={pending?.fen === state.fen && active}
         onClose={() => setPending(null)}
@@ -376,14 +425,23 @@ export function ChessMatchView({
             submit({ type: "claim", intended: draw.move });
         }}
       />
-      {finished && (
+      {live && finished && runner && (
         <GameResultBar
           title={result}
-          details={state.result ? t(resultNames[state.result]) : undefined}
-          celebrate={
-            state.winnerSeat !== null &&
-            (mode.kind === "hotseat" || state.winnerSeat === localSeat)
+          tone={tone}
+          details={
+            <>
+              {state.result ? <>{t(resultNames[state.result])} · </> : null}
+              <Plural
+                value={{ moveCount: state.ply }}
+                one="共 # 手"
+                other="共 # 手"
+              />
+            </>
           }
+          celebrate={celebrate}
+          replayRecordId={runner.id}
+          replayFrom="/games/chess"
           rematchWaiting={online?.rematchWaiting}
           onRematch={onRematch}
           onExit={onExit}

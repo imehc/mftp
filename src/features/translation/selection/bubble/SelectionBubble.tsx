@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import type { SelectionSource } from "~/bindings";
+import { InlineErrorBanner } from "~/components/workbench";
 import { describeError, toIpcError } from "~/lib/errors";
 import { selectionAction } from "~/lib/ipc";
 import { prefersReducedMotion } from "~/lib/motion";
@@ -186,8 +187,13 @@ export function SelectionBubble({
     });
   }
 
-  if (error != null && !exiting)
-    return <p role="alert">{describeError(error, t)}</p>;
+  if (error != null && !exiting) {
+    return (
+      <InlineErrorBanner className="bg-surface px-2 py-1 shadow-md">
+        {describeError(error, t)}
+      </InlineErrorBanner>
+    );
+  }
   const label = t`翻译选中文字`;
   return (
     <button

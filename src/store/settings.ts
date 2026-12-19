@@ -42,6 +42,12 @@ export type StartupMode = "home" | "manual" | "last";
 
 export type SelectionPositionMode = "follow" | "fixed";
 
+export type MusicMiniPlayerMode = "active" | "always" | "music-only";
+
+function resolveMusicMiniPlayerMode(value: unknown): MusicMiniPlayerMode {
+  return value === "always" || value === "music-only" ? value : "active";
+}
+
 function resolveHomeEntryOrder(value: unknown): HomeEntryOrder {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const source = value as Record<string, unknown>;
@@ -61,6 +67,10 @@ interface SettingsState {
   locale: AppLocale;
   sidebarSize: number;
   sidebarCollapsed: boolean;
+  /** 桌面端主导航侧栏是否收起为图标条。 */
+  navCollapsed: boolean;
+  /** 桌面端侧栏各心智域分组的折叠状态。 */
+  collapsedDomains: Record<string, boolean>;
   lastTool: ToolRoute | null;
   lastPage: ModuleId | null;
   startupMode: StartupMode;
@@ -74,6 +84,8 @@ interface SettingsState {
   /** 游戏音效主音量，取值范围 0..1。 */
   gamesVolume: number;
   selectionPositionMode: SelectionPositionMode;
+  musicMiniPlayerMode: MusicMiniPlayerMode;
+  musicMiniPlayerMinimized: boolean;
   homeEntryOrder: HomeEntryOrder;
   homeEntryVisibility: HomeEntryVisibility;
   hiddenHomeCategories: HomeCategoryId[];
@@ -82,6 +94,8 @@ interface SettingsState {
   setLocale: (locale: AppLocale) => void;
   setSidebarSize: (size: number) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  setNavCollapsed: (collapsed: boolean) => void;
+  toggleDomainCollapsed: (domain: string) => void;
   setLastTool: (tool: ToolRoute | null) => void;
   setLastPage: (page: ModuleId | null) => void;
   setStartupMode: (mode: StartupMode) => void;
@@ -93,6 +107,8 @@ interface SettingsState {
   setShowGames: (show: boolean) => void;
   setGamesVolume: (volume: number) => void;
   setSelectionPositionMode: (mode: SelectionPositionMode) => void;
+  setMusicMiniPlayerMode: (mode: MusicMiniPlayerMode) => void;
+  setMusicMiniPlayerMinimized: (minimized: boolean) => void;
   setHomeEntryOrder: (category: HomeCategoryId, order: string[]) => void;
   setHomeEntryVisible: (id: string, visible: boolean) => void;
   setHomeCategoryVisible: (category: HomeCategoryId, visible: boolean) => void;
@@ -106,6 +122,8 @@ export const useSettingsStore = create<SettingsState>()(
       locale: "system",
       sidebarSize: 20,
       sidebarCollapsed: false,
+      navCollapsed: false,
+      collapsedDomains: {},
       lastTool: null,
       lastPage: null,
       startupMode: "last",
@@ -117,6 +135,8 @@ export const useSettingsStore = create<SettingsState>()(
       showGames: false,
       gamesVolume: 0.7,
       selectionPositionMode: "follow",
+      musicMiniPlayerMode: "active",
+      musicMiniPlayerMinimized: false,
       homeEntryOrder: {},
       homeEntryVisibility: {},
       hiddenHomeCategories: ["games"],
@@ -126,6 +146,14 @@ export const useSettingsStore = create<SettingsState>()(
       setLocale: (locale) => set({ locale }),
       setSidebarSize: (size) => set({ sidebarSize: size }),
       setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
+      setNavCollapsed: (navCollapsed) => set({ navCollapsed }),
+      toggleDomainCollapsed: (domain) =>
+        set((state) => ({
+          collapsedDomains: {
+            ...state.collapsedDomains,
+            [domain]: !state.collapsedDomains[domain],
+          },
+        })),
       setLastTool: (tool) =>
         set({
           lastTool: tool,
@@ -154,6 +182,10 @@ export const useSettingsStore = create<SettingsState>()(
       setGamesVolume: (gamesVolume) => set({ gamesVolume }),
       setSelectionPositionMode: (selectionPositionMode) =>
         set({ selectionPositionMode }),
+      setMusicMiniPlayerMode: (musicMiniPlayerMode) =>
+        set({ musicMiniPlayerMode }),
+      setMusicMiniPlayerMinimized: (musicMiniPlayerMinimized) =>
+        set({ musicMiniPlayerMinimized }),
       setHomeEntryOrder: (category, order) =>
         set((state) => ({
           homeEntryOrder: { ...state.homeEntryOrder, [category]: order },
@@ -172,8 +204,8 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "mftp-settings",
-      // v11：增加划词翻译浮窗位置模式。
-      version: 11,
+      // v13：增加音乐迷你播放栏显示策略与桌面收起偏好。
+      version: 13,
       migrate: (persisted) => {
         const state = (persisted ?? {}) as Record<string, unknown>;
         delete state.webBrowserDefaultUrl;
@@ -203,6 +235,13 @@ export const useSettingsStore = create<SettingsState>()(
               : false,
           selectionPositionMode:
             state.selectionPositionMode === "fixed" ? "fixed" : "follow",
+          musicMiniPlayerMode: resolveMusicMiniPlayerMode(
+            state.musicMiniPlayerMode,
+          ),
+          musicMiniPlayerMinimized:
+            typeof state.musicMiniPlayerMinimized === "boolean"
+              ? state.musicMiniPlayerMinimized
+              : false,
           lastTool,
           lastPage:
             "lastPage" in state
@@ -228,6 +267,16 @@ export const useSettingsStore = create<SettingsState>()(
           colorTheme: resolveColorTheme(state.colorTheme),
           cjkFont: resolveCjkFont(state.cjkFont),
           displaySize: resolveDisplaySize(state.displaySize),
+          navCollapsed:
+            typeof state.navCollapsed === "boolean"
+              ? state.navCollapsed
+              : false,
+          collapsedDomains:
+            state.collapsedDomains &&
+            typeof state.collapsedDomains === "object" &&
+            !Array.isArray(state.collapsedDomains)
+              ? (state.collapsedDomains as Record<string, boolean>)
+              : {},
           homeEntryOrder: resolveHomeEntryOrder(state.homeEntryOrder),
           homeEntryVisibility:
             state.homeEntryVisibility &&

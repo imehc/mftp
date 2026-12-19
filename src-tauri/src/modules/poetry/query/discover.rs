@@ -38,9 +38,8 @@ impl PoetryDb {
                 |row| row.get(0),
             )
             .optional()?;
-        drop(conn);
         match uid {
-            Some(uid) => Ok(Some(self.poem_detail(&uid)?)),
+            Some(uid) => Ok(Some(self.poem_detail_on(&conn, &uid)?)),
             None => Ok(None),
         }
     }
