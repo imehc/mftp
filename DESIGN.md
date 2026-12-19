@@ -57,7 +57,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 - **移动端控件精简策略（桌面端保持现状）**：窄屏（`< md`）工具栏、底栏与操作条不混排「纯图标」与「图标 + 文字」——图标与动作强绑定的场景优先纯图标（配完整 `aria-label` / `sr-only`），抽象语义、多态分段器与确认类按钮用纯文字，仅纵向抽屉行（`density="row"`）、空态/表单整宽主 CTA、选择器与动态状态胶囊保留图文；移动端媒体与游戏音量交由系统实体按键控制，不单独显示应用内音量滑块或按钮。
 - 软键盘（`data-ime-visible="true"`）可见时同步隐藏底部导航与 `MiniPlayer`；编辑态弹窗与终端挂载禁止无条件 `autoFocus` 强弹软键盘；关键移动端状态确认可复用 `src/lib/haptics.ts`（桌面端恒为空操作并尊重 `prefers-reduced-motion`）。
 - 悬停显现操作同步提供 `group-focus-within` 与 `pointer-coarse` 兜底；纯触控设备（`(hover: none)`）由 `Tooltip` 自动静默；桌面窄浮窗（如 360px 划词窗）须重置 `--ui-icon-size*` 避免误命中移动端放大规则。
-- 动效服务于状态与空间变化（150–250ms），统一遵循 `src/App.css` 曲线 Token 与 `src/lib/motion.ts` / `src/components/motion/` 原语：正面弹窗默认经触发源追踪（`src/lib/trigger-origin.ts`）克制自然地从点击按钮方向展开/收回，高频键盘入口（如 `⌘K` 命令面板）保持居中极速；移动端底部弹层走抽屉滑轨；悬停微位移限定 `@media (hover: hover) and (pointer: fine)`；所有旋转、脉冲和过渡动画必须处理 `prefers-reduced-motion`（`motion-safe:` / `motion-reduce:`、`MotionProvider`、`prefersReducedMotion()`）。折叠箭头统一“收起朝右、展开朝下”并配对 `aria-expanded`；虚拟列表响应 `useVirtualizerFontSize`。
+- 动效服务于状态与空间变化（150–250ms），统一遵循 `src/App.css` 曲线 Token 与 `src/lib/motion.ts` / `src/components/motion/` 原语：移动端及窄屏二次确认框（`AlertDialog`）固定居中淡入淡出，不随点击位置移动。其他正面弹窗默认经触发源追踪（`src/lib/trigger-origin.ts`）克制自然地从点击按钮方向展开/收回，高频键盘入口（如 `⌘K` 命令面板）保持居中极速；移动端底部弹层走抽屉滑轨；悬停微位移限定 `@media (hover: hover) and (pointer: fine)`；所有旋转、脉冲和过渡动画必须处理 `prefers-reduced-motion`（`motion-safe:` / `motion-reduce:`、`MotionProvider`、`prefersReducedMotion()`）。折叠箭头统一“收起朝右、展开朝下”并配对 `aria-expanded`；虚拟列表响应 `useVirtualizerFontSize`。
 
 ## 交付前自检
 

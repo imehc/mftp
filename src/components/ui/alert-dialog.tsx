@@ -9,15 +9,19 @@ import { Button } from "~/components/ui/button";
 import {
   computeDialogOriginOffset,
   DIALOG_EXIT_TRANSITION,
+  DIALOG_FOCUS_ENTER_TRANSITION,
+  DIALOG_FOCUS_EXIT_TRANSITION,
   DIALOG_SPRING,
   OVERLAY_ENTER_TRANSITION,
   OVERLAY_EXIT_TRANSITION,
   type RectBox,
 } from "~/lib/motion";
+import { isMobilePlatform } from "~/lib/platform";
 import {
   consumeRecentTriggerOrigin,
   recordTriggerElement,
 } from "~/lib/trigger-origin";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 interface AlertDialogMotionContextValue {
   open: boolean;
@@ -141,7 +145,7 @@ interface AlertDialogAnimatedSurfaceProps extends React.ComponentProps<
   explicitTriggerRect: RectBox | null;
 }
 
-/** 仅在打开期间挂载：在挂载首帧锁定触发源点，使展开与收回对称平滑。 */
+/** 移动端（含横屏）和窄窗口原地淡入淡出，桌面端保留触发源点。 */
 function AlertDialogAnimatedSurface({
   className,
   size,
@@ -153,15 +157,23 @@ function AlertDialogAnimatedSurface({
   ...props
 }: AlertDialogAnimatedSurfaceProps) {
   const isPresent = useIsPresent();
+  const desktop = useDesktopLayout();
+  const centered = !desktop || isMobilePlatform();
   const [capturedOrigin] = React.useState<RectBox | null>(() => {
-    if (origin !== "auto") return null;
-    return explicitTriggerRect ?? consumeRecentTriggerOrigin();
+    const recent = consumeRecentTriggerOrigin();
+    if (centered || origin !== "auto") return null;
+    return explicitTriggerRect ?? recent;
   });
 
-  const originMotion = computeDialogOriginOffset(
-    capturedOrigin,
-    estimatedAlertPanelRect(),
-  );
+  const offset = centered
+    ? null
+    : computeDialogOriginOffset(capturedOrigin, estimatedAlertPanelRect());
+  const hidden = {
+    opacity: 0,
+    x: offset?.offsetX ?? 0,
+    y: offset?.offsetY ?? 0,
+    scale: offset?.scale ?? 1,
+  };
 
   return (
     <AlertDialogPortal forceMount>
@@ -174,28 +186,24 @@ function AlertDialogAnimatedSurface({
           {...props}
         >
           <m.div
-            initial={{
-              opacity: 0,
-              x: originMotion.offsetX,
-              y: originMotion.offsetY,
-              scale: originMotion.scale,
-            }}
+            initial={hidden}
             animate={{
               opacity: 1,
               x: 0,
               y: 0,
               scale: 1,
-              transition: DIALOG_SPRING,
+              transition: centered
+                ? DIALOG_FOCUS_ENTER_TRANSITION
+                : DIALOG_SPRING,
             }}
             exit={{
-              opacity: 0,
-              x: originMotion.offsetX,
-              y: originMotion.offsetY,
-              scale: originMotion.scale,
-              transition: DIALOG_EXIT_TRANSITION,
+              ...hidden,
+              transition: centered
+                ? DIALOG_FOCUS_EXIT_TRANSITION
+                : DIALOG_EXIT_TRANSITION,
             }}
             style={{
-              transformOrigin: originMotion.transformOrigin,
+              transformOrigin: offset?.transformOrigin ?? "50% 50%",
               ...style,
             }}
             className={cn(
