@@ -8,12 +8,9 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
-  Raycaster,
   Scene,
   SpotLight,
   SRGBColorSpace,
-  Vector2,
-  Vector3,
   VSMShadowMap,
   WebGLRenderer,
 } from "three";
@@ -21,7 +18,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 import { prefersReducedMotion } from "~/lib/motion";
 
-import { type CubeMove, type CubeState, NORMALS } from "../types";
+import type { CubeMove, CubeState } from "../types";
+import { pickCube } from "./drag";
 import { createCubeGeometry } from "./geometry";
 
 export function createCubeScene(
@@ -130,6 +128,7 @@ export function createCubeScene(
     let preview: { move: CubeMove; angle: number } | null = null;
     let selected: CubeMove | null = null;
     let frame = 0;
+    let dirty = false;
     let active = true;
     let playing = false;
     let finish: (() => void) | null = null;
@@ -152,6 +151,10 @@ export function createCubeScene(
         frame = 0;
         if (released || !active) return;
         try {
+          if (dirty) {
+            geometry.update(state, preview, selected);
+            dirty = false;
+          }
           renderer.render(world, camera);
         } catch {
           onError();
@@ -183,21 +186,39 @@ export function createCubeScene(
     }
 
     function redraw(): void {
-      geometry.update(state, preview);
+      dirty = true;
       invalidate();
     }
 
-    function cancel(): void {
-      tween?.kill();
+    function settle(): void {
       tween = null;
       playing = false;
       preview = null;
       state = latest;
-      geometry.select(selected);
       redraw();
       const resolve = finish;
       finish = null;
       resolve?.();
+    }
+
+    function cancel(animate = false): void {
+      tween?.kill();
+      if (
+        animate &&
+        preview &&
+        !playing &&
+        active &&
+        !released &&
+        !prefersReducedMotion()
+      ) {
+        tween = gsap.to(preview, {
+          angle: 0,
+          duration: 0.12,
+          ease: "power2.out",
+          onUpdate: redraw,
+          onComplete: settle,
+        });
+      } else settle();
     }
 
     const observer = new ResizeObserver(resize);
@@ -213,18 +234,13 @@ export function createCubeScene(
     canvas.addEventListener("webglcontextlost", lost);
     cleanups.push(() => canvas.removeEventListener("webglcontextlost", lost));
     resize();
-    const raycaster = new Raycaster();
-    const pointer = new Vector2();
 
     return {
       canvas,
       sync(next: CubeState) {
+        if (next === latest) return;
         latest = next;
-        if (!playing) {
-          state = next;
-          preview = null;
-          redraw();
-        }
+        cancel();
       },
       setActive(value: boolean) {
         active = value;
@@ -236,9 +252,10 @@ export function createCubeScene(
         invalidate();
       },
       select(move: CubeMove | null) {
+        if (selected?.axis === move?.axis && selected?.layer === move?.layer)
+          return;
         selected = move;
-        if (!preview) geometry.select(move);
-        invalidate();
+        redraw();
       },
       orbit(dx: number, dy: number) {
         yaw -= dx * 0.007;
@@ -256,63 +273,52 @@ export function createCubeScene(
         updateCamera();
       },
       pick(x: number, y: number) {
-        const rect = canvas.getBoundingClientRect();
-        pointer.set(
-          ((x - rect.left) / rect.width) * 2 - 1,
-          (-(y - rect.top) / rect.height) * 2 + 1,
-        );
-        raycaster.setFromCamera(pointer, camera);
-        geometry.group.updateMatrixWorld(true);
-        const hit = raycaster.intersectObject(geometry.stickers)[0];
-        if (!hit || hit.instanceId === undefined) return null;
-        const item = geometry.hits[hit.instanceId];
-        return {
-          point: hit.point,
-          normal: NORMALS[item.face],
-          position: state.cubies[item.cubie].position,
-        };
-      },
-      project(vector: Vector3): Vector2 {
-        const p = vector.clone().project(camera);
-        return new Vector2(
-          (p.x * canvas.clientWidth) / 2,
-          (-p.y * canvas.clientHeight) / 2,
+        return pickCube(
+          camera,
+          canvas.getBoundingClientRect(),
+          state.order,
+          x,
+          y,
         );
       },
       preview(move: CubeMove, angle: number) {
         if (playing) return;
+        if (tween) cancel();
         preview = { move, angle };
-        geometry.select(move);
         redraw();
       },
       cancel,
-      play(move: CubeMove): Promise<void> {
-        if (!active || released) return Promise.resolve();
-        playing = true;
+      play(move: CubeMove, target: CubeState): Promise<void> {
+        if (tween) cancel();
+        // 新局面随动作一起到达。下一次拾取前完成交接，不依赖 React 同步与动画结束的顺序。
+        latest = target;
+        // 只在动作提交后更新常驻选框，回拖取消仍可恢复先前选层。
+        if (selected) selected = move;
         const angle =
           preview?.move.axis === move.axis && preview.move.layer === move.layer
             ? preview.angle
             : 0;
+        const end =
+          move.turns === 2 && angle < 0 ? -Math.PI : (move.turns * Math.PI) / 2;
+        if (
+          !active ||
+          released ||
+          prefersReducedMotion() ||
+          Math.abs(end - angle) < 0.001
+        ) {
+          settle();
+          return Promise.resolve();
+        }
+        playing = true;
         preview = { move, angle };
-        geometry.select(null);
         return new Promise((resolve) => {
           finish = resolve;
           tween = gsap.to(preview, {
-            angle:
-              move.turns === 2 && angle < 0
-                ? -Math.PI
-                : (move.turns * Math.PI) / 2,
-            duration: prefersReducedMotion() ? 0 : 0.19,
+            angle: end,
+            duration: Math.min(0.19, 0.08 + Math.abs(end - angle) * 0.08),
             ease: "power2.out",
             onUpdate: redraw,
-            onComplete: () => {
-              // 保持转完的画面，等规则局面同步后再清理预览，避免回弹一帧。
-              playing = false;
-              tween = null;
-              const resolve = finish;
-              finish = null;
-              resolve?.();
-            },
+            onComplete: settle,
           });
         });
       },

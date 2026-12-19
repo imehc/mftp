@@ -11,6 +11,7 @@ const preferenceSchema = z.object({
   reds: z.union([z.literal(6), z.literal(10), z.literal(15)]).optional(),
   playerBreaks: z.boolean().optional(),
   variant: z.enum(["open", "hidden", "flip"]).optional(),
+  showOutline: z.boolean().optional(),
 });
 
 export type GameSetupPreference = z.infer<typeof preferenceSchema>;
@@ -24,6 +25,7 @@ const GAME_IDS = [
   "xiangqi",
   "junqi",
   "billiards",
+  "magic-cube",
 ];
 
 export function parseSetupPreferences(value: unknown) {
@@ -43,7 +45,7 @@ interface SetupState {
   update(gameId: string, patch: GameSetupPreference): void;
 }
 
-/** 只存开局偏好；选择模式不创建会话，也不恢复连接。 */
+/** 只存游戏的开局和显示偏好，不创建会话或恢复连接。 */
 export const useGameSetupStore = create<SetupState>()(
   persist(
     (set) => ({

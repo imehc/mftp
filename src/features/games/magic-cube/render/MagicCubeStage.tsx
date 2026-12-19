@@ -6,7 +6,7 @@ import { installCubeInput } from "./input";
 import { createCubeScene, type CubeScene } from "./scene";
 
 export interface CubeStageHandle {
-  play(move: CubeMove): Promise<void>;
+  play(move: CubeMove, target: CubeState): Promise<void>;
   resetCamera(): void;
 }
 
@@ -37,7 +37,8 @@ export const MagicCubeStage = forwardRef<CubeStageHandle, Props>(
     useImperativeHandle(
       ref,
       () => ({
-        play: (move) => scene.current?.play(move) ?? Promise.resolve(),
+        play: (move, target) =>
+          scene.current?.play(move, target) ?? Promise.resolve(),
         resetCamera: () => scene.current?.resetCamera(),
       }),
       [],
@@ -99,16 +100,9 @@ export const MagicCubeStage = forwardRef<CubeStageHandle, Props>(
         return;
       }
       view.cancel();
-      let canceled = false;
-      if (props.replayMove)
-        void view.play(props.replayMove).then(() => {
-          if (!canceled) view.sync(props.cube);
-        });
+      if (props.replayMove) void view.play(props.replayMove, props.cube);
       else view.sync(props.cube);
-      return () => {
-        canceled = true;
-        view.cancel();
-      };
+      return () => view.cancel();
     }, [props.cube, props.replayMove]);
     useEffect(() => {
       if (!props.enabled) input.current?.cancel();

@@ -137,7 +137,6 @@ export function createCubeGeometry(initial: CubeState) {
   }
   group.add(labels);
   labels.visible = false;
-  const hits: { cubie: number; face: number }[] = [];
   const matrix = new Matrix4();
   const rotation = new Matrix4();
   const position = new Vector3();
@@ -146,17 +145,24 @@ export function createCubeGeometry(initial: CubeState) {
   const scale = new Vector3();
   const front = new Vector3(0, 0, 1);
   const color = new Color();
+  let lastState: CubeState | null = null;
 
   function update(
     state: CubeState,
     preview: { move: CubeMove; angle: number } | null,
+    selection: CubeMove | null,
   ): void {
+    const colorsChanged = lastState !== state;
+    lastState = state;
     const unit = 3 / state.order;
     const center = (state.order - 1) / 2;
     const axis = new Vector3();
+    // 隐藏选框时，拖动预览和松手吸附也不单独显示描边。
+    select(selection && (preview?.move ?? selection));
     if (preview) {
       axis.setComponent(preview.move.axis, 1);
       rotation.makeRotationAxis(axis, preview.angle);
+      outline.quaternion.setFromAxisAngle(axis, preview.angle);
     }
     let sticker = 0;
     state.cubies.forEach((cubie, bodyIndex) => {
@@ -183,19 +189,22 @@ export function createCubeGeometry(initial: CubeState) {
         matrix.compose(position, quaternion, scale);
         if (rotating) matrix.premultiply(rotation);
         stickers.setMatrixAt(sticker, matrix);
-        stickers.setColorAt(
-          sticker,
-          color.setHex(FACE_COLORS[FACES.indexOf(face)]),
-        );
-        hits[sticker++] = { cubie: bodyIndex, face: faceIndex };
+        if (colorsChanged)
+          stickers.setColorAt(
+            sticker,
+            color.setHex(FACE_COLORS[FACES.indexOf(face)]),
+          );
+        sticker++;
       });
     });
     bodies.instanceMatrix.needsUpdate =
       stickers.instanceMatrix.needsUpdate = true;
-    if (stickers.instanceColor) stickers.instanceColor.needsUpdate = true;
+    if (colorsChanged && stickers.instanceColor)
+      stickers.instanceColor.needsUpdate = true;
   }
 
   function select(move: CubeMove | null): void {
+    outline.quaternion.identity();
     outline.visible = move !== null;
     if (!move) return;
     outline.position
@@ -209,14 +218,12 @@ export function createCubeGeometry(initial: CubeState) {
       .setComponent(move.axis, (3 / initial.order) * 0.99);
   }
 
-  update(initial, null);
+  update(initial, null, null);
   return {
     group,
-    stickers,
-    hits,
     labels,
+    outline,
     update,
-    select,
     dispose() {
       bodies.dispose();
       stickers.dispose();

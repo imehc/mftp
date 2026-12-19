@@ -7,11 +7,25 @@ import {
   inverseMove,
   isSolved,
   scrambleMoves,
+  selectionForMove,
 } from "./engine";
 import { type Axis, type CubeMove, ORDERS } from "./types";
 
 describe("多阶魔方整数规则", () => {
   for (const order of ORDERS) {
+    it(`${order} 阶的每次转层都能映射回精确转动面板的同一层`, () => {
+      for (const axis of [0, 1, 2] as const) {
+        for (let layer = 0; layer < order; layer++) {
+          const move: CubeMove = { axis, layer, turns: -1 };
+          const { face, depth } = selectionForMove(move, order);
+          expect(faceMove(face, depth, true, order)).toMatchObject({
+            axis,
+            layer,
+          });
+        }
+      }
+    });
+
     it(`${order} 阶每一层四次转动及正反转均复原`, () => {
       const initial = createCube(order);
       expect(isSolved(initial)).toBe(true);
@@ -51,6 +65,18 @@ describe("多阶魔方整数规则", () => {
       expect(initial).toEqual(createCube(order));
     });
   }
+
+  it("连续拖动切换选框，精确转动同一层时保留指定的参照面", () => {
+    const right = { face: "R", depth: 1 } as const;
+    const middle = selectionForMove(faceMove("U", 2, true, 3), 3, right);
+    expect(middle).toEqual({ face: "U", depth: 2 });
+    expect(selectionForMove(faceMove("F", 3, false, 3), 3, middle)).toEqual({
+      face: "B",
+      depth: 1,
+    });
+    const manual = { face: "F", depth: 3 } as const;
+    expect(selectionForMove(faceMove("B", 1, true, 3), 3, manual)).toBe(manual);
+  });
 
   it("右面顺时针将右上前角转到右上后角", () => {
     const initial = createCube(3);

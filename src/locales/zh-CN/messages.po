@@ -297,12 +297,12 @@ msgstr "{onlineConnections} 个在线连接"
 #. 魔方阶数，每条边的小块数量
 #: src/features/games/engine/ui/CheckpointDetailLine.tsx:21
 #: src/features/games/history/history-summary.tsx:148
-#: src/features/games/magic-cube/MagicCubeGame.tsx:492
+#: src/features/games/magic-cube/MagicCubeGame.tsx:506
 msgid "{order} 阶"
 msgstr "{order} 阶"
 
 #. 魔方阶数，order 是每条边的小块数量
-#: src/features/games/magic-cube/MagicCubeGame.tsx:293
+#: src/features/games/magic-cube/MagicCubeGame.tsx:302
 msgid "{order} 阶魔方"
 msgstr "{order} 阶魔方"
 
@@ -547,8 +547,8 @@ msgstr "{totalMatches, plural, other {# 局}}"
 msgid "{totalMatches} 局 · 胜率 {winRate}%"
 msgstr "{totalMatches} 局 · 胜率 {winRate}%"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:360
-#: src/features/games/magic-cube/MagicCubeGame.tsx:493
+#: src/features/games/magic-cube/MagicCubeGame.tsx:369
+#: src/features/games/magic-cube/MagicCubeGame.tsx:507
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:291
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:369
 msgid "{totalMoves, plural, other {# 步}}"
@@ -563,7 +563,7 @@ msgid "{value} 的私钥口令"
 msgstr "{value} 的私钥口令"
 
 #. 魔方阶数，value 为每边小块数量
-#: src/features/games/magic-cube/MagicCubeGame.tsx:221
+#: src/features/games/magic-cube/MagicCubeGame.tsx:226
 msgid "{value} 阶"
 msgstr "{value} 阶"
 
@@ -1389,7 +1389,7 @@ msgstr "与对方的连接已断开。"
 #: src/features/games/engine/ui/GameRestoreDialog.tsx:117
 #: src/features/games/engine/ui/GameSessionNotice.tsx:113
 #: src/features/games/engine/ui/GameSessionNotice.tsx:159
-#: src/features/games/magic-cube/MagicCubeGame.tsx:404
+#: src/features/games/magic-cube/MagicCubeGame.tsx:418
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:333
 msgid "丢弃存档"
 msgstr "丢弃存档"
@@ -1403,7 +1403,7 @@ msgstr "丢弃对局存档？"
 msgid "丢弃数字华容道存档？"
 msgstr "丢弃数字华容道存档？"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:547
+#: src/features/games/magic-cube/MagicCubeGame.tsx:561
 msgid "丢弃魔方存档？"
 msgstr "丢弃魔方存档？"
 
@@ -1941,8 +1941,8 @@ msgstr "使用密码加密备份文件，请妥善保管密码，导入时需要
 
 #: src/features/games/history/history-summary.tsx:158
 #: src/features/games/history/history-summary.tsx:169
-#: src/features/games/magic-cube/MagicCubeGame.tsx:364
-#: src/features/games/magic-cube/MagicCubeGame.tsx:497
+#: src/features/games/magic-cube/MagicCubeGame.tsx:373
+#: src/features/games/magic-cube/MagicCubeGame.tsx:511
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:295
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:373
 msgid "使用过撤销"
@@ -2590,7 +2590,7 @@ msgstr "内容模块"
 
 #: src/features/games/billiards/ui/BilliardsActionsBar.tsx:87
 #: src/features/games/engine/ui/GameResultBar.tsx:126
-#: src/features/games/magic-cube/MagicCubeGame.tsx:328
+#: src/features/games/magic-cube/MagicCubeGame.tsx:337
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:263
 msgid "再来一局"
 msgstr "再来一局"
@@ -2819,7 +2819,7 @@ msgstr "切换编码与解码"
 msgid "切换翻译模型"
 msgstr "切换翻译模型"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:549
+#: src/features/games/magic-cube/MagicCubeGame.tsx:563
 msgid "切换魔方阶数？"
 msgstr "切换魔方阶数？"
 
@@ -3631,7 +3631,7 @@ msgstr "发现上次的对局存档，是否继续？"
 msgid "发现上次的数字华容道进度，是否继续？"
 msgstr "发现上次的数字华容道进度，是否继续？"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:369
+#: src/features/games/magic-cube/MagicCubeGame.tsx:378
 msgid "发现上次的魔方进度，是否继续？"
 msgstr "发现上次的魔方进度，是否继续？"
 
@@ -3704,7 +3704,7 @@ msgstr "发送请求"
 #: src/features/games/junqi/ui/JunqiMatchView.tsx:337
 #: src/features/games/junqi/ui/JunqiMatchView.tsx:372
 #: src/features/games/junqi/ui/JunqiUndoDialog.tsx:58
-#: src/features/games/magic-cube/MagicCubeGame.tsx:566
+#: src/features/games/magic-cube/MagicCubeGame.tsx:580
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:425
 #: src/features/lan-transfer/LanConfirmDialog.tsx:45
 #: src/features/lan-transfer/LanShareDialog.tsx:165
@@ -5600,8 +5600,8 @@ msgstr "局面已更新，请重新选择走法。"
 
 #. 从所选魔方面向内数的层号
 #. 从所选魔方面向内数的层号
-#: src/features/games/magic-cube/MagicCubeControls.tsx:84
-#: src/features/games/magic-cube/MagicCubeControls.tsx:88
+#: src/features/games/magic-cube/MagicCubeControls.tsx:106
+#: src/features/games/magic-cube/MagicCubeControls.tsx:110
 msgid "层"
 msgstr "层"
 
@@ -5902,7 +5902,7 @@ msgstr "已安装 {toLocaleStringValue3} 条，约 14MB"
 msgid "已完成"
 msgstr "已完成"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:528
+#: src/features/games/magic-cube/MagicCubeGame.tsx:542
 msgid "已完成挑战的阶数、有效用时和步数。"
 msgstr "已完成挑战的阶数、有效用时和步数。"
 
@@ -6152,8 +6152,8 @@ msgstr "已读取 {processedFiles} / {totalFiles} 个文件"
 msgid "已过期"
 msgstr "已过期"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:342
-#: src/features/games/magic-cube/MagicCubeGame.tsx:487
+#: src/features/games/magic-cube/MagicCubeGame.tsx:351
+#: src/features/games/magic-cube/MagicCubeGame.tsx:501
 msgid "已还原"
 msgstr "已还原"
 
@@ -6626,7 +6626,7 @@ msgstr "当前路径"
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 msgstr "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:560
+#: src/features/games/magic-cube/MagicCubeGame.tsx:574
 msgid "当前魔方进度和撤销记录将被替换，无法恢复。"
 msgstr "当前魔方进度和撤销记录将被替换，无法恢复。"
 
@@ -6919,12 +6919,12 @@ msgstr "手中球：在 D 区拖动母球放置"
 
 #. 生成新的有解数字华容道棋盘
 #. 用合法转动打乱魔方并开始新挑战
-#: src/features/games/magic-cube/MagicCubeGame.tsx:329
+#: src/features/games/magic-cube/MagicCubeGame.tsx:338
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:264
 msgid "打乱"
 msgstr "打乱"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:531
+#: src/features/games/magic-cube/MagicCubeGame.tsx:545
 msgid "打乱魔方并完成还原后，成绩会显示在这里。"
 msgstr "打乱魔方并完成还原后，成绩会显示在这里。"
 
@@ -7160,12 +7160,12 @@ msgid "按空格开始排序，用方向键移动，再按空格确认，按 Esc
 msgstr "按空格开始排序，用方向键移动，再按空格确认，按 Escape 取消。"
 
 #. 数字华容道正在进行的挑战
-#: src/features/games/magic-cube/MagicCubeGame.tsx:346
+#: src/features/games/magic-cube/MagicCubeGame.tsx:355
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:280
 msgid "挑战中"
 msgstr "挑战中"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:274
+#: src/features/games/magic-cube/MagicCubeGame.tsx:283
 msgid "挑战记录"
 msgstr "挑战记录"
 
@@ -7480,7 +7480,7 @@ msgstr "撤销授权？"
 msgid "撤销移动"
 msgstr "撤销移动"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:302
+#: src/features/games/magic-cube/MagicCubeGame.tsx:311
 msgid "撤销转动"
 msgstr "撤销转动"
 
@@ -7613,7 +7613,7 @@ msgstr "操作标识"
 msgid "操作系统"
 msgstr "操作系统"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:431
+#: src/features/games/magic-cube/MagicCubeGame.tsx:445
 msgid "操作魔方"
 msgstr "操作魔方"
 
@@ -7950,7 +7950,7 @@ msgstr "新建歌单"
 msgid "新建账号"
 msgstr "新建账号"
 
-#: src/features/games/magic-cube/MagicCubeControls.tsx:170
+#: src/features/games/magic-cube/MagicCubeControls.tsx:192
 msgid "方向以正对所选面为准，层号从该面向内数。"
 msgstr "方向以正对所选面为准，层号从该面向内数。"
 
@@ -8274,7 +8274,12 @@ msgstr "显示棋子名称"
 msgid "显示此功能"
 msgstr "显示此功能"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:257
+#. 魔方更多菜单开关，控制所选转层的金色轮廓
+#: src/features/games/magic-cube/MagicCubeControls.tsx:27
+msgid "显示选框"
+msgstr "显示选框"
+
+#: src/features/games/magic-cube/MagicCubeGame.tsx:262
 msgid "显示面标识"
 msgstr "显示面标识"
 
@@ -8387,7 +8392,7 @@ msgstr "暂无待办"
 msgid "暂无成绩记录"
 msgstr "暂无成绩记录"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:529
+#: src/features/games/magic-cube/MagicCubeGame.tsx:543
 msgid "暂无挑战记录"
 msgstr "暂无挑战记录"
 
@@ -8619,7 +8624,7 @@ msgstr "月份"
 msgid "有效期内"
 msgstr "有效期内"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:356
+#: src/features/games/magic-cube/MagicCubeGame.tsx:365
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:287
 msgid "有效用时"
 msgstr "有效用时"
@@ -9572,7 +9577,7 @@ msgstr "正在准备棋盘…"
 msgid "正在准备翻译…"
 msgstr "正在准备翻译…"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:454
+#: src/features/games/magic-cube/MagicCubeGame.tsx:468
 msgid "正在准备魔方…"
 msgstr "正在准备魔方…"
 
@@ -9931,7 +9936,7 @@ msgstr "此操作仅保留摘要。"
 
 #: src/features/games/engine/ui/GameRestoreDialog.tsx:84
 #: src/features/games/engine/ui/GameSessionNotice.tsx:146
-#: src/features/games/magic-cube/MagicCubeGame.tsx:558
+#: src/features/games/magic-cube/MagicCubeGame.tsx:572
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:413
 msgid "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgstr "此操作会删除该游戏的存档，无法继续上次的对局。"
@@ -11084,7 +11089,7 @@ msgid "确定删除共享目录“{pendingName}”？"
 msgstr "确定删除共享目录“{pendingName}”？"
 
 #: src/features/games/engine/ui/GameRestoreDialog.tsx:125
-#: src/features/games/magic-cube/MagicCubeGame.tsx:576
+#: src/features/games/magic-cube/MagicCubeGame.tsx:590
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:435
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:232
 msgid "确认"
@@ -11432,7 +11437,7 @@ msgid "第 {index} 步"
 msgstr "第 {index} 步"
 
 #. 魔方从所选面向内数的层号，1 是最外层
-#: src/features/games/magic-cube/MagicCubeControls.tsx:96
+#: src/features/games/magic-cube/MagicCubeControls.tsx:118
 msgid "第 {layer} 层"
 msgstr "第 {layer} 层"
 
@@ -11649,9 +11654,9 @@ msgstr "粘贴 JWT 令牌（支持含 Bearer 前缀）"
 msgid "粘贴或输入 {languageLabel} 内容"
 msgstr "粘贴或输入 {languageLabel} 内容"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:248
-#: src/features/games/magic-cube/MagicCubeGame.tsx:479
-#: src/features/games/magic-cube/MagicCubeGame.tsx:515
+#: src/features/games/magic-cube/MagicCubeGame.tsx:253
+#: src/features/games/magic-cube/MagicCubeGame.tsx:493
+#: src/features/games/magic-cube/MagicCubeGame.tsx:529
 msgid "精确转动"
 msgstr "精确转动"
 
@@ -12254,7 +12259,7 @@ msgid "自由球：拖动母球放置"
 msgstr "自由球：拖动母球放置"
 
 #. 魔方未开始计时挑战，可自由操作
-#: src/features/games/magic-cube/MagicCubeGame.tsx:351
+#: src/features/games/magic-cube/MagicCubeGame.tsx:360
 msgid "自由练习"
 msgstr "自由练习"
 
@@ -12354,7 +12359,7 @@ msgstr "覆盖"
 msgid "覆盖已有数据？"
 msgstr "覆盖已有数据？"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:239
+#: src/features/games/magic-cube/MagicCubeGame.tsx:244
 msgid "观察模式"
 msgstr "观察模式"
 
@@ -13145,11 +13150,11 @@ msgstr "车"
 msgid "车直行，马走日（蹩腿不可走），象走田不过河（塞眼不可走），士九宫斜行，将帅九宫直行一格，炮隔子吃子，兵过河可横走。将帅不可同列直接照面。"
 msgstr "车直行，马走日（蹩腿不可走），象走田不过河（塞眼不可走），士九宫斜行，将帅九宫直行一格，炮隔子吃子，兵过河可横走。将帅不可同列直接照面。"
 
-#: src/features/games/magic-cube/MagicCubeControls.tsx:161
+#: src/features/games/magic-cube/MagicCubeControls.tsx:183
 msgid "转动 180 度"
 msgstr "转动 180 度"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:348
+#: src/features/games/magic-cube/MagicCubeGame.tsx:357
 msgid "转动开始计时"
 msgstr "转动开始计时"
 
@@ -13621,7 +13626,7 @@ msgstr "退出对局"
 msgid "退出当前对局？"
 msgstr "退出当前对局？"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:429
+#: src/features/games/magic-cube/MagicCubeGame.tsx:443
 msgid "退出画布操作"
 msgstr "退出画布操作"
 
@@ -13635,7 +13640,7 @@ msgid "适应窗口"
 msgstr "适应窗口"
 
 #. 正对所选魔方面，将选中层逆时针转 90 度
-#: src/features/games/magic-cube/MagicCubeControls.tsx:135
+#: src/features/games/magic-cube/MagicCubeControls.tsx:157
 msgid "逆时针转动"
 msgstr "逆时针转动"
 
@@ -13826,7 +13831,7 @@ msgstr "选择输出分辨率"
 msgid "选择输出格式"
 msgstr "选择输出格式"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:518
+#: src/features/games/magic-cube/MagicCubeGame.tsx:532
 msgid "选择面和层，再转动选中层。"
 msgstr "选择面和层，再转动选中层。"
 
@@ -13908,7 +13913,7 @@ msgstr "重做"
 msgid "重做移动"
 msgstr "重做移动"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:314
+#: src/features/games/magic-cube/MagicCubeGame.tsx:323
 msgid "重做转动"
 msgstr "重做转动"
 
@@ -13967,7 +13972,7 @@ msgstr "重新加载应用"
 msgid "重新加载棋盘"
 msgstr "重新加载棋盘"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:471
+#: src/features/games/magic-cube/MagicCubeGame.tsx:485
 msgid "重新加载画布"
 msgstr "重新加载画布"
 
@@ -13984,7 +13989,7 @@ msgstr "重新开始本局"
 msgid "重新开始本局？"
 msgstr "重新开始本局？"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:551
+#: src/features/games/magic-cube/MagicCubeGame.tsx:565
 msgid "重新打乱魔方？"
 msgstr "重新打乱魔方？"
 
@@ -14069,15 +14074,15 @@ msgstr "重置文件传输连接"
 msgid "重置状态已改变，请重新检查状态"
 msgstr "重置状态已改变，请重新检查状态"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:265
+#: src/features/games/magic-cube/MagicCubeGame.tsx:274
 msgid "重置视角"
 msgstr "重置视角"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:285
+#: src/features/games/magic-cube/MagicCubeGame.tsx:294
 msgid "重置魔方"
 msgstr "重置魔方"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:553
+#: src/features/games/magic-cube/MagicCubeGame.tsx:567
 msgid "重置魔方？"
 msgstr "重置魔方？"
 
@@ -14106,7 +14111,7 @@ msgstr "重置魔方？"
 #: src/features/games/engine/ui/GameSessionNotice.tsx:105
 #: src/features/games/engine/ui/GameSessionNotice.tsx:130
 #: src/features/games/junqi/render/JunqiStage.tsx:227
-#: src/features/games/magic-cube/MagicCubeGame.tsx:395
+#: src/features/games/magic-cube/MagicCubeGame.tsx:409
 #: src/features/games/replay/ReplayPage.tsx:108
 #: src/features/games/replay/ui/BilliardsReplayStage.tsx:108
 #: src/features/games/replay/ui/PuzzleReplayStage.tsx:56
@@ -14206,8 +14211,8 @@ msgstr "防守方获胜"
 
 #. 魔方每条边的小块数量，例如二阶、三阶
 #. 魔方每条边的小块数量，例如二阶、三阶
-#: src/features/games/magic-cube/MagicCubeGame.tsx:186
-#: src/features/games/magic-cube/MagicCubeGame.tsx:192
+#: src/features/games/magic-cube/MagicCubeGame.tsx:191
+#: src/features/games/magic-cube/MagicCubeGame.tsx:197
 msgid "阶数"
 msgstr "阶数"
 
@@ -14258,7 +14263,7 @@ msgstr "隐藏小游戏区"
 msgid "隐藏身份"
 msgstr "隐藏身份"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:257
+#: src/features/games/magic-cube/MagicCubeGame.tsx:262
 msgid "隐藏面标识"
 msgstr "隐藏面标识"
 
@@ -14343,8 +14348,8 @@ msgstr "非当前地址"
 
 #. 精确转动魔方时选择固定坐标的面
 #. 精确转动魔方时选择固定坐标的面
-#: src/features/games/magic-cube/MagicCubeControls.tsx:41
-#: src/features/games/magic-cube/MagicCubeControls.tsx:45
+#: src/features/games/magic-cube/MagicCubeControls.tsx:63
+#: src/features/games/magic-cube/MagicCubeControls.tsx:67
 msgid "面"
 msgstr "面"
 
@@ -14455,7 +14460,7 @@ msgid "顺序播放"
 msgstr "顺序播放"
 
 #. 正对所选魔方面，将选中层顺时针转 90 度
-#: src/features/games/magic-cube/MagicCubeControls.tsx:148
+#: src/features/games/magic-cube/MagicCubeControls.tsx:170
 msgid "顺时针转动"
 msgstr "顺时针转动"
 
@@ -14544,7 +14549,7 @@ msgstr "高质量"
 #. 小游戏名称，指可转动的多阶立方体谜题
 #. 小游戏名称，指可转动的多阶立方体谜题
 #: src/features/games/engine/game-catalog.tsx:119
-#: src/features/games/magic-cube/MagicCubeGame.tsx:172
+#: src/features/games/magic-cube/MagicCubeGame.tsx:177
 #: src/features/games/magic-cube/MagicCubeHelp.tsx:20
 #: src/features/home/entries.tsx:249
 msgid "魔方"
@@ -14554,7 +14559,7 @@ msgstr "魔方"
 msgid "魔方已还原，但挑战记录尚未保存，请重试。"
 msgstr "魔方已还原，但挑战记录尚未保存，请重试。"
 
-#: src/features/games/magic-cube/MagicCubeGame.tsx:527
+#: src/features/games/magic-cube/MagicCubeGame.tsx:541
 msgid "魔方挑战记录"
 msgstr "魔方挑战记录"
 

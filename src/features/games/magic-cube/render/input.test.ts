@@ -25,8 +25,8 @@ function setup() {
       point: new Vector3(1, 1, 1.5),
       normal: [0, 0, 1],
       position: [2, 2, 2],
+      project: (v: Vector3) => new Vector2(v.x * 75, -v.y * 75),
     })),
-    project: (v: Vector3) => new Vector2(v.x, -v.y),
   };
   const turn = vi.fn();
   const enabled = vi.fn(() => true);
@@ -67,6 +67,22 @@ describe("魔方指针与键盘操作", () => {
     });
     pointer("pointerup", 180, 100);
     expect(turn).toHaveBeenCalledTimes(1);
+  });
+
+  it("以松手坐标为准，拖回不计步，反向长拖只转同一层一次", () => {
+    const { pointer, turn } = setup();
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 245, 100);
+    pointer("pointerup", 101, 102);
+    expect(turn).not.toHaveBeenCalled();
+    pointer("pointerdown", 100, 100);
+    pointer("pointermove", 180, 100);
+    pointer("pointerup", -240, 140);
+    expect(turn).toHaveBeenCalledExactlyOnceWith({
+      axis: 1,
+      layer: 2,
+      turns: -1,
+    });
   });
 
   it("微小拖动与取消不会产生转层", () => {

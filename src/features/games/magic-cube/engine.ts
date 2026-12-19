@@ -96,6 +96,30 @@ export function faceMove(
   };
 }
 
+export interface CubeSelection {
+  face: Face;
+  depth: number;
+}
+
+/** 从离转层较近的一面计数。面板已经选中同一层时，保留用户指定的参照面。 */
+export function selectionForMove(
+  move: CubeMove,
+  order: CubeOrder,
+  current?: CubeSelection,
+): CubeSelection {
+  if (current) {
+    const selected = faceMove(current.face, current.depth, true, order);
+    if (selected.axis === move.axis && selected.layer === move.layer)
+      return current;
+  }
+  const positive = order - move.layer;
+  const negative = move.layer + 1;
+  return {
+    face: FACES[move.axis * 2 + (negative < positive ? 1 : 0)],
+    depth: Math.min(positive, negative),
+  };
+}
+
 export function isSolved(state: CubeState): boolean {
   return FACES.every((_, index) => {
     const colors = state.cubies
