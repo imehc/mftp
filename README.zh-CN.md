@@ -68,6 +68,7 @@ Tauri 包装命令在开发和构建前会准备固定版本的原生翻译引�
 - [`src/routes/`](src/routes/) 定义路由与守卫，[`src/features/`](src/features/) 按功能组织代码。公共组件和工具位于 [`src/components/`](src/components/) 和 [`src/lib/`](src/lib/)。
 - [`src-tauri/src/`](src-tauri/src/) 包含命令注册、原生模块、平台适配和数据库迁移。Specta 从 Rust IPC 契约生成 [`src/bindings.ts`](src/bindings.ts)。
 - [`scripts/`](scripts/) 存放构建和维护命令，[`docs/`](docs/) 存放平台指南。
+- 设计规范见 [DESIGN.md](DESIGN.md)，页面设计稿见 [Figma](https://www.figma.com/design/X942gubNPyiCdORV2roVR4?node-id=3-2)。
 
 ## 许可证
 

@@ -2,6 +2,8 @@
 
 本文件是 MFTP 页面、布局和交互的长期约定；架构、平台边界与代码规则见 [AGENTS.md](AGENTS.md)。规则条目用 `不要：` 标注禁止做法。
 
+> **Figma 设计稿**：[MFTP · 新版页面设计](https://www.figma.com/design/X942gubNPyiCdORV2roVR4?node-id=3-2)
+
 ## 视觉方向与核心原则
 
 MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**与**弱化按钮与传统表单**的交互理念：工具退居内容之后，通过清晰的信息层级、克制的表面对比和低摩擦的直操作承载高频任务。

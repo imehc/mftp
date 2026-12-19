@@ -68,6 +68,7 @@ mftp uses Tauri v2, Rust, ssh2/libssh2, and SQLite for its native backend. The f
 - [`src/routes/`](src/routes/) defines routes and guards. [`src/features/`](src/features/) contains feature code. Shared UI and utilities live in [`src/components/`](src/components/) and [`src/lib/`](src/lib/).
 - [`src-tauri/src/`](src-tauri/src/) contains command registration, native modules, platform adapters, and database migrations. Specta generates [`src/bindings.ts`](src/bindings.ts) from the Rust IPC contract.
 - [`scripts/`](scripts/) contains build and maintenance commands. [`docs/`](docs/) contains platform setup guides.
+- UI conventions live in [DESIGN.md](DESIGN.md), and page designs are in [Figma](https://www.figma.com/design/X942gubNPyiCdORV2roVR4?node-id=3-2).
 
 ## License
 
