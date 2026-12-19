@@ -94,8 +94,12 @@ export function bindChessInput(scene: ChessScene, current: () => InputState) {
       props.state.fen !== first.fen
     )
       return;
+    const slop = event.pointerType === "mouse" ? 6 : 16;
     if (first.dragged && end !== first.square) props.onDrop(first.square, end);
-    else if (Math.hypot(event.clientX - first.x, event.clientY - first.y) <= 6)
+    else if (
+      end === first.square ||
+      Math.hypot(event.clientX - first.x, event.clientY - first.y) <= slop
+    )
       props.onSquare(end);
   }
 

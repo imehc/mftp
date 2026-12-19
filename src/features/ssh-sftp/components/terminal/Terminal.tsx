@@ -14,6 +14,7 @@ import { InlineErrorBanner, StateView } from "~/components/workbench";
 import PassphrasePrompt from "~/features/ssh-sftp/components/hosts/PassphrasePrompt";
 import { acquireTerminal } from "~/features/ssh-sftp/runtime/terminalRuntime";
 import { describeError } from "~/lib/errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useHostsStore } from "~/store/hosts";
 import { useSessionsStore } from "~/store/sessions";
 import type { Session } from "~/types";
@@ -32,6 +33,7 @@ interface Props {
  */
 export default function Terminal({ session }: Props) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const containerRef = useRef<HTMLDivElement>(null);
   const [shellOpening, setShellOpening] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
@@ -157,18 +159,20 @@ export default function Terminal({ session }: Props) {
                     disabled={reconnecting}
                     onClick={handleReconnect}
                   >
-                    <RefreshCw
-                      data-icon="inline-start"
-                      className={
-                        reconnecting ? "motion-safe:animate-spin" : undefined
-                      }
-                    />
+                    {desktop || reconnecting ? (
+                      <RefreshCw
+                        data-icon="inline-start"
+                        className={
+                          reconnecting ? "motion-safe:animate-spin" : undefined
+                        }
+                      />
+                    ) : null}
                     <Trans>重新连接</Trans>
                   </Button>
                 ) : null}
                 <Button variant="ghost" size="xs" asChild>
                   <Link to="/activity" search={{ tab: "logs" }}>
-                    <ScrollText data-icon="inline-start" />
+                    {desktop ? <ScrollText data-icon="inline-start" /> : null}
                     <Trans>查看诊断日志</Trans>
                   </Link>
                 </Button>

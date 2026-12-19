@@ -49,6 +49,7 @@ import {
 } from "~/lib/events";
 import { translationHistoryClear, translationHistoryDelete } from "~/lib/ipc";
 import { useVirtualizerFontSize } from "~/lib/root-font-size";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { languages } from "./languages";
 import { useTranslationHistory } from "./use-translation-history";
@@ -94,6 +95,7 @@ function HistoryContents({
   onUseEntry?: (entry: TranslationHistoryEntry) => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const [search, setSearch] = useState("");
   const [revision, setRevision] = useState(0);
   const history = useTranslationHistory(search, revision);
@@ -165,13 +167,34 @@ function HistoryContents({
         actions={
           <Button
             variant="ghost"
-            size="xs"
+            size={desktop ? "xs" : "icon-sm"}
+            aria-label={
+              desktop
+                ? undefined
+                : t({
+                    comment: "打开全部翻译历史的清空确认",
+                    message: "清空历史",
+                  })
+            }
+            title={
+              desktop
+                ? undefined
+                : t({
+                    comment: "打开全部翻译历史的清空确认",
+                    message: "清空历史",
+                  })
+            }
             className="text-muted-foreground hover:text-destructive shrink-0"
             disabled={!rows || (!rows.length && !search)}
             onClick={() => setRemove("all")}
           >
-            <Trash2 data-icon="inline-start" aria-hidden="true" />
-            <Trans comment="打开全部翻译历史的清空确认">清空历史</Trans>
+            <Trash2
+              data-icon={desktop ? "inline-start" : undefined}
+              aria-hidden="true"
+            />
+            {desktop ? (
+              <Trans comment="打开全部翻译历史的清空确认">清空历史</Trans>
+            ) : null}
           </Button>
         }
       >
@@ -260,7 +283,9 @@ function HistoryContents({
             className="mt-2"
             action={
               <Button variant="outline" size="xs" onClick={history.retry}>
-                <RotateCcw data-icon="inline-start" aria-hidden="true" />
+                {desktop ? (
+                  <RotateCcw data-icon="inline-start" aria-hidden="true" />
+                ) : null}
                 <Trans comment="翻译历史读取失败时重新加载列表">重试</Trans>
               </Button>
             }
@@ -376,6 +401,7 @@ function HistoryRow({
   onUse?: () => void;
 }) {
   const { t, i18n } = useLingui();
+  const desktop = useDesktopLayout();
   const detailId = useId();
   const [open, setOpen] = useState(false);
   const dateFormat = new Intl.DateTimeFormat(i18n.locales ?? i18n.locale, {
@@ -485,15 +511,17 @@ function HistoryRow({
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {onUse ? (
               <Button variant="ghost" size="xs" onClick={onUse}>
-                <CornerUpLeft data-icon="inline-start" aria-hidden="true" />
+                {desktop ? (
+                  <CornerUpLeft data-icon="inline-start" aria-hidden="true" />
+                ) : null}
                 <Trans>填入翻译</Trans>
               </Button>
             ) : null}
             <CopyButton
               variant="soft"
-              size="xs"
+              size={desktop ? "xs" : "icon-xs"}
               value={row.translated}
-              showLabel
+              showLabel={desktop}
               label={t({
                 comment: "复制当前历史记录的译文",
                 message: "复制译文",
@@ -502,12 +530,33 @@ function HistoryRow({
             />
             <Button
               variant="ghost"
-              size="xs"
+              size={desktop ? "xs" : "icon-xs"}
+              aria-label={
+                desktop
+                  ? undefined
+                  : t({
+                      comment: "打开单条翻译历史的删除确认",
+                      message: "删除",
+                    })
+              }
+              title={
+                desktop
+                  ? undefined
+                  : t({
+                      comment: "打开单条翻译历史的删除确认",
+                      message: "删除",
+                    })
+              }
               className="text-muted-foreground hover:text-destructive"
               onClick={onDelete}
             >
-              <Trash2 data-icon="inline-start" aria-hidden="true" />
-              <Trans comment="打开单条翻译历史的删除确认">删除</Trans>
+              <Trash2
+                data-icon={desktop ? "inline-start" : undefined}
+                aria-hidden="true"
+              />
+              {desktop ? (
+                <Trans comment="打开单条翻译历史的删除确认">删除</Trans>
+              ) : null}
             </Button>
           </div>
         </div>

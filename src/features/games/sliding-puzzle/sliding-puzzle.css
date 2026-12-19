@@ -36,6 +36,12 @@
   touch-action: manipulation;
 }
 
+@media (pointer: coarse) {
+  .sliding-puzzle-board {
+    touch-action: none;
+  }
+}
+
 .sliding-puzzle-board::before {
   content: "";
   position: absolute;

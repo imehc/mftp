@@ -472,10 +472,9 @@ export default function CryptoTool() {
                 ) : null}
                 <CopyButton
                   variant="soft"
-                  size="xs"
+                  size="icon-xs"
                   value={crypto.output}
                   disabled={!crypto.output || !!crypto.error}
-                  showLabel
                   label={
                     crypto.algorithm === "sha" ? t`复制 SHA-256` : t`复制结果`
                   }

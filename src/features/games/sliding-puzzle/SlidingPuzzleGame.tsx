@@ -156,7 +156,7 @@ function SlidingPuzzleGameContent() {
                         }
                       }}
                       className={cn(
-                        "focus-visible:ring-ring flex min-h-8 cursor-pointer items-center justify-center rounded-md border px-2 text-xs tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                        "focus-visible:ring-ring flex min-h-10 cursor-pointer items-center justify-center rounded-md border px-2 text-xs tabular-nums transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none md:min-h-8",
                         active
                           ? "border-primary/35 bg-accent-soft text-primary font-medium"
                           : "border-border/75 bg-muted/35 text-muted-foreground hover:text-foreground",

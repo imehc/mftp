@@ -42,7 +42,6 @@ export default function QueueSheet({
       <SheetContent
         side={side}
         showCloseButton={false}
-        showGrabber={false}
         aria-describedby={undefined}
         className={
           desktop

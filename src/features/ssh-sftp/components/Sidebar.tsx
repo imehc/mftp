@@ -4,6 +4,7 @@ import {
   type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -15,7 +16,7 @@ import {
 } from "@dnd-kit/sortable";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { KeyRound, Plus, Server, X } from "lucide-react";
+import { ArrowUpDown, Check, KeyRound, Plus, Server, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -75,11 +76,18 @@ export default function Sidebar({
   const retryLoad = useHostsStore((s) => s.ensureLoaded);
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<"all" | "connected">("all");
+  const [mobileSortMode, setMobileSortMode] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
         distance: 6,
+      },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 180,
+        tolerance: 6,
       },
     }),
     useSensor(KeyboardSensor, {
@@ -111,7 +119,8 @@ export default function Sidebar({
   })();
 
   const hasFilters = query.trim().length > 0 || effectiveScope !== "all";
-  const canSortHosts = !hasFilters && filtered.length > 1;
+  const hasSortableList = !hasFilters && filtered.length > 1;
+  const canSortHosts = hasSortableList && (!overlay || mobileSortMode);
   const sortableHostIds = hosts.map((host) => host.id);
 
   async function onHostDragEnd(event: DragEndEvent) {
@@ -135,6 +144,7 @@ export default function Sidebar({
         active={isActive}
         session={session}
         busy={isConnecting || isDisconnecting}
+        disableContextMenu={overlay}
         onConnect={() => onConnect(host, "terminal")}
         onOpenSftp={() => onConnect(host, "sftp")}
         onDisconnect={() => onDisconnect(host)}
@@ -154,6 +164,18 @@ export default function Sidebar({
             <Trans>主机列表</Trans>
           </span>
           <div className="flex items-center gap-1">
+            {hasSortableList ? (
+              <Button
+                variant={mobileSortMode ? "soft" : "ghost"}
+                size="icon-sm"
+                aria-label={mobileSortMode ? t`完成排序` : t`调整顺序`}
+                title={mobileSortMode ? t`完成排序` : t`调整顺序`}
+                aria-pressed={mobileSortMode}
+                onClick={() => setMobileSortMode((current) => !current)}
+              >
+                {mobileSortMode ? <Check /> : <ArrowUpDown />}
+              </Button>
+            ) : null}
             <Button
               variant="ghost"
               size="icon-sm"

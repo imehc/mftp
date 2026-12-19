@@ -1,10 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
+import { isMobilePlatform } from "~/lib/platform";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
+
 import { BoardFlipHelp, BoardUndoHelp } from "../engine/ui/game-help-shared";
 import { GameHelpDialog } from "../engine/ui/GameHelpDialog";
 
 export function ChessHelp() {
   const { t } = useLingui();
+  const desktopControls = useDesktopLayout() && !isMobilePlatform();
   return (
     <GameHelpDialog
       name={t`国际象棋`}
@@ -29,9 +33,15 @@ export function ChessHelp() {
         {
           title: <Trans>操作与悔棋</Trans>,
           paragraphs: [
-            <Trans>
-              点击或拖动棋子走棋，支持方向键与回车/空格。游戏信息里可切换立体视角与俯视。
-            </Trans>,
+            desktopControls ? (
+              <Trans>
+                点击或拖动棋子走棋，支持方向键与回车/空格。游戏信息里可切换立体视角与俯视。
+              </Trans>
+            ) : (
+              <Trans>
+                点击棋子与目标格走棋，更多菜单中可切换立体视角与俯视。
+              </Trans>
+            ),
             <BoardFlipHelp />,
             <BoardUndoHelp />,
           ],

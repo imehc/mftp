@@ -1,17 +1,26 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
+import { isMobilePlatform } from "~/lib/platform";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
+
 import { GameHelpDialog } from "../../engine/ui/GameHelpDialog";
 import type { BilliardsDiscipline } from "../types";
 
 /** 击球操作的说明，各玩法共用，避免在游戏信息里重复一份。 */
-function shotSection() {
+function shotSection(desktopControls: boolean) {
   return {
     title: <Trans>操作</Trans>,
     paragraphs: [
-      <Trans>
-        在母球后方拖动可瞄准并蓄力，松手击球。在更多菜单开启「仅瞄准」后，球桌拖动只瞄准，松手不击球。也可保持当前方向，拖动力度条后松手击球；拖回零力度或按
-        Esc 取消。键盘方向键调整力度，回车或空格击球。
-      </Trans>,
+      desktopControls ? (
+        <Trans>
+          在母球后方拖动可瞄准并蓄力，松手击球。在更多菜单开启「仅瞄准」后，球桌拖动只瞄准，松手不击球。也可保持当前方向，拖动力度条后松手击球；拖回零力度或按
+          Esc 取消。键盘方向键调整力度，回车或空格击球。
+        </Trans>
+      ) : (
+        <Trans>
+          在母球后方拖动可瞄准并蓄力，松手击球。在更多菜单开启「仅瞄准」后，球桌拖动只瞄准，松手不击球。也可拖动力度条后松手击球，拖回零力度取消。
+        </Trans>
+      ),
     ],
   };
 }
@@ -22,6 +31,7 @@ export function BilliardsHelp({
   discipline: BilliardsDiscipline;
 }) {
   const { t } = useLingui();
+  const desktopControls = useDesktopLayout() && !isMobilePlatform();
   const name =
     discipline === "nine-ball"
       ? t`美式九球`
@@ -75,7 +85,7 @@ export function BilliardsHelp({
                   </Trans>,
                 ],
               },
-              shotSection(),
+              shotSection(desktopControls),
             ]
           : discipline === "snooker"
             ? [
@@ -106,7 +116,7 @@ export function BilliardsHelp({
                     <Trans>练习为自由清台，不计算正式比赛的单杆得分。</Trans>,
                   ],
                 },
-                shotSection(),
+                shotSection(desktopControls),
               ]
             : [
                 {
@@ -156,7 +166,7 @@ export function BilliardsHelp({
                     </Trans>,
                   ],
                 },
-                shotSection(),
+                shotSection(desktopControls),
               ]
       }
     />

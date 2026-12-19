@@ -9,6 +9,7 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { Separator } from "~/components/ui/separator";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { GameMenuActionsSlot } from "./GameHeaderActions";
 import {
@@ -34,6 +35,7 @@ export function GameActionsMenu({
   showMatchActions?: boolean;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const [open, setOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const [confirmAction, setConfirmAction] = useState<"restart" | "exit" | null>(
@@ -78,8 +80,12 @@ export function GameActionsMenu({
             }
           }}
         >
-          <GameVolumeControl presentation="menu" />
-          <Separator className="my-1" />
+          {desktop ? (
+            <>
+              <GameVolumeControl presentation="menu" />
+              <Separator className="my-1" />
+            </>
+          ) : null}
           <GameMenuActionsSlot closeThen={closeThen} />
           {extra ? (
             <div className="flex flex-col gap-0 md:gap-0.5">{extra}</div>

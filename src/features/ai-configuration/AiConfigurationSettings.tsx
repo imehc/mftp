@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import {
   Check,
+  Ellipsis,
   Pencil,
   PlugZap,
   Plus,
@@ -13,6 +14,13 @@ import { m } from "motion/react";
 
 import AppPageContent from "~/components/AppPageContent";
 import { Button } from "~/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
@@ -249,51 +257,102 @@ export default function AiConfigurationSettings() {
                               activate(item.id);
                             }}
                           >
-                            <Check data-icon="inline-start" />
+                            {wide ? <Check data-icon="inline-start" /> : null}
                             <Trans>启用</Trans>
                           </Button>
                         ) : null}
-                        {selected ? (
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            disabled={!canTest || testing}
-                            aria-label={t`测试服务`}
-                            title={t`测试服务`}
-                            onClick={() => void test()}
-                          >
-                            {testing ? (
-                              <Spinner className="size-3.5" />
-                            ) : (
-                              <PlugZap />
-                            )}
-                          </Button>
-                        ) : null}
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          disabled={busy}
-                          aria-label={t`编辑地址`}
-                          title={t`编辑地址`}
-                          onClick={() =>
-                            edit({ kind: "provider", provider: item })
-                          }
-                        >
-                          <Pencil />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          disabled={busy}
-                          aria-label={t`删除服务地址`}
-                          title={t`删除服务地址`}
-                          className="hover:text-destructive"
-                          onClick={() =>
-                            remove({ kind: "provider", provider: item })
-                          }
-                        >
-                          <Trash2 />
-                        </Button>
+                        {wide ? (
+                          <>
+                            {selected ? (
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                disabled={!canTest || testing}
+                                aria-label={t`测试服务`}
+                                title={t`测试服务`}
+                                onClick={() => void test()}
+                              >
+                                {testing ? (
+                                  <Spinner className="size-3.5" />
+                                ) : (
+                                  <PlugZap />
+                                )}
+                              </Button>
+                            ) : null}
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              disabled={busy}
+                              aria-label={t`编辑地址`}
+                              title={t`编辑地址`}
+                              onClick={() =>
+                                edit({ kind: "provider", provider: item })
+                              }
+                            >
+                              <Pencil />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              disabled={busy}
+                              aria-label={t`删除服务地址`}
+                              title={t`删除服务地址`}
+                              className="hover:text-destructive"
+                              onClick={() =>
+                                remove({ kind: "provider", provider: item })
+                              }
+                            >
+                              <Trash2 />
+                            </Button>
+                          </>
+                        ) : (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                disabled={busy}
+                                aria-label={t`更多操作`}
+                                title={t`更多操作`}
+                              >
+                                <Ellipsis />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {selected ? (
+                                <DropdownMenuItem
+                                  disabled={!canTest || testing}
+                                  onSelect={() => void test()}
+                                >
+                                  {testing ? (
+                                    <Spinner className="size-3.5" />
+                                  ) : (
+                                    <PlugZap />
+                                  )}
+                                  <Trans>测试服务</Trans>
+                                </DropdownMenuItem>
+                              ) : null}
+                              <DropdownMenuItem
+                                onSelect={() =>
+                                  edit({ kind: "provider", provider: item })
+                                }
+                              >
+                                <Pencil />
+                                <Trans>编辑地址</Trans>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onSelect={() =>
+                                  remove({ kind: "provider", provider: item })
+                                }
+                              >
+                                <Trash2 />
+                                <Trans>删除服务地址</Trans>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </div>
                     </div>
                   );

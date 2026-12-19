@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { useGamesHistoryStore } from "../../engine/storage/history";
 import type {
@@ -55,6 +56,7 @@ export function BilliardsActionsBar({
 }) {
   const { state, snapshot, panel, activeIsLocal, onPanel, onMove } = match;
   const { runner } = session;
+  const desktop = useDesktopLayout();
   const replayReady = useGamesHistoryStore((store) =>
     state.finished
       ? store.records.some(
@@ -76,7 +78,7 @@ export function BilliardsActionsBar({
                 params={{ recordId: runner.id }}
                 search={{ from: "/games/billiards" }}
               >
-                <Play data-icon="inline-start" />
+                {desktop ? <Play data-icon="inline-start" /> : null}
                 <Trans comment="终局结果条一键查看本局回放">查看回放</Trans>
               </Link>
             </Button>

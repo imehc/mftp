@@ -38,6 +38,7 @@ import {
 } from "~/features/music/session";
 import { describeError } from "~/lib/errors";
 import { prefersReducedMotion } from "~/lib/motion";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
 
 import SettingsControl from "./SettingsControl";
@@ -175,6 +176,7 @@ function SortableCategoryList({
  */
 export default function FeatureEntrySettings() {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const hiddenCategories = useSettingsStore(
     (state) => state.hiddenHomeCategories,
   );
@@ -236,7 +238,11 @@ export default function FeatureEntrySettings() {
     <div className="flex flex-col gap-5">
       <SettingsGroup
         title={t`工具模块`}
-        description={t`拖动左侧手柄可调整顺序，关闭后将从侧栏与首页隐藏`}
+        description={
+          desktop
+            ? t`拖动左侧手柄可调整顺序，关闭后将从侧栏与首页隐藏`
+            : t`拖动左侧手柄可调整顺序，关闭后将从首页隐藏`
+        }
         action={
           hasToolsOrder ? (
             <Button
@@ -245,7 +251,7 @@ export default function FeatureEntrySettings() {
               size="xs"
               onClick={() => setOrder("tools", [])}
             >
-              <RotateCcw data-icon="inline-start" />
+              {desktop ? <RotateCcw data-icon="inline-start" /> : null}
               <Trans>恢复默认顺序</Trans>
             </Button>
           ) : undefined
@@ -291,7 +297,7 @@ export default function FeatureEntrySettings() {
                 size="xs"
                 onClick={() => setOrder("games", [])}
               >
-                <RotateCcw data-icon="inline-start" />
+                {desktop ? <RotateCcw data-icon="inline-start" /> : null}
                 <Trans>恢复默认顺序</Trans>
               </Button>
             ) : undefined
@@ -301,7 +307,11 @@ export default function FeatureEntrySettings() {
             id="settings-feature-games"
             icon={Gamepad2}
             title={t`显示小游戏区`}
-            description={t`开启后在侧栏与首页显示小游戏，并可单独控制每款游戏`}
+            description={
+              desktop
+                ? t`开启后在侧栏与首页显示小游戏，并可单独控制每款游戏`
+                : t`开启后在首页显示小游戏，并可单独控制每款游戏`
+            }
             compact
           >
             <Switch

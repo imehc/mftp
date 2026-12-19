@@ -50,11 +50,11 @@ export default function NavigationLinks({
             .catch(console.error);
         }}
         aria-current={isActive ? "page" : undefined}
-        className="group/tab focus-visible:ring-ring/60 relative flex min-h-12 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 transition-colors duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset motion-reduce:transition-none"
+        className="group/tab focus-visible:ring-ring/60 relative flex min-h-12 min-w-11 flex-1 items-center justify-center rounded-lg px-0.5 py-1.5 transition-colors duration-150 outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-inset motion-reduce:transition-none"
       >
         <span
           className={cn(
-            "relative isolate flex h-7 w-11 items-center justify-center rounded-full transition-[color,transform] duration-150 group-active/tab:scale-[0.94] motion-reduce:transform-none motion-reduce:transition-none",
+            "relative isolate flex h-8 w-12 items-center justify-center rounded-full transition-[color,transform] duration-150 group-active/tab:scale-[0.94] motion-reduce:transform-none motion-reduce:transition-none",
             isActive
               ? "text-primary"
               : "text-muted-foreground [@media(hover:hover)]:group-hover/tab:text-foreground",
@@ -70,20 +70,11 @@ export default function NavigationLinks({
           ) : null}
           <Icon
             aria-hidden
-            className="size-[1.125rem] shrink-0"
+            className="size-5 shrink-0"
             strokeWidth={isActive ? 2.15 : 1.75}
           />
         </span>
-        <span
-          className={cn(
-            "max-w-full truncate text-[0.6875rem] leading-tight transition-colors duration-150 motion-reduce:transition-none",
-            isActive
-              ? "text-foreground font-medium"
-              : "text-muted-foreground [@media(hover:hover)]:group-hover/tab:text-foreground font-normal",
-          )}
-        >
-          {item.title}
-        </span>
+        <span className="sr-only">{item.title}</span>
       </Link>
     );
   });

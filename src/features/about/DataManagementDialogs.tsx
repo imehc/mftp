@@ -14,6 +14,7 @@ import {
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
+import { isDesktopPlatform } from "~/lib/platform";
 import type { AppDataModule } from "~/types";
 
 import type { AboutController } from "./use-about";
@@ -23,17 +24,26 @@ function targetDescription(
   target: AppDataModule | "all",
   fileDescriptions: Partial<Record<AppDataModule, string>>,
 ) {
+  const desktop = isDesktopPlatform();
   if (target === "all")
-    return (
+    return desktop ? (
       <Trans>
         将删除所有应用内数据、缓存、日志和设置，并恢复首次打开状态。下载目录和共享目录中的文件会保留。
+      </Trans>
+    ) : (
+      <Trans>
+        将删除所有应用内数据、缓存、日志和设置，并恢复首次打开状态。下载目录中的文件会保留。
       </Trans>
     );
   const file = fileDescriptions[target];
   if (file) return file;
-  return (
+  return desktop ? (
     <Trans>
       将删除此设备上该模块的全部记录，此操作无法撤销。其他模块数据、下载文件和共享目录中的文件会保留。
+    </Trans>
+  ) : (
+    <Trans>
+      将删除此设备上该模块的全部记录，此操作无法撤销。其他模块数据和下载文件会保留。
     </Trans>
   );
 }

@@ -120,7 +120,7 @@ function menuItem(label: string) {
 }
 
 describe("SSH 会话导航", () => {
-  it("移动端只显示当前连接并保留关闭入口", async () => {
+  it("移动端只显示当前连接并在关闭活跃连接前弹出二次确认", async () => {
     await renderTabBar();
 
     expect(document.querySelector("[aria-label='选择连接']")).toBeNull();
@@ -131,6 +131,15 @@ describe("SSH 会话导航", () => {
     expect(closeButton.className).toContain("ui-touch:size-9");
 
     await click(closeButton);
+    expect(closeSession).not.toHaveBeenCalled();
+
+    const dialog = document.querySelector("[role='alertdialog']");
+    expect(dialog).not.toBeNull();
+    const confirmButton = Array.from(dialog!.querySelectorAll("button")).find(
+      (button) => button.getAttribute("data-variant") === "destructive",
+    );
+    expect(confirmButton).not.toBeUndefined();
+    await click(confirmButton!);
 
     expect(closeSession).toHaveBeenCalledWith("session-1");
   });

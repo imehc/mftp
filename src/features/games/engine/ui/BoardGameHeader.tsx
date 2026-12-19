@@ -5,6 +5,7 @@ import { type ComponentProps, type ReactNode, useState } from "react";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { BackLink } from "~/features/navigation/BackLink";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { GameActionsMenu } from "./GameActionsMenu";
 import { GameHeaderActionsSlot } from "./GameHeaderActions";
@@ -43,6 +44,7 @@ export function BoardGameHeader({
   onMenuOpenChange?(open: boolean): void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const [confirm, setConfirm] = useState(false);
   const puzzle = variant === "puzzle";
   const replay = variant === "replay";
@@ -58,9 +60,9 @@ export function BoardGameHeader({
         showMatchActions={!puzzle && !replay}
         onOpenChange={onMenuOpenChange}
       />
-    ) : (
+    ) : desktop ? (
       <GameVolumeControl />
-    );
+    ) : null;
   const back = replay ? (
     <Button
       variant="ghost"

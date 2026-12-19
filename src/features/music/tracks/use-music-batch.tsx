@@ -426,25 +426,23 @@ export function useMusicBatch({
           message: "批量操作",
           comment: "歌曲多选模式下的移动端底部操作条",
         })}
-        className="border-border/80 bg-background/95 flex shrink-0 items-center justify-between gap-1 border-t px-2 py-2 backdrop-blur-xs"
+        className="border-border/80 bg-background/95 flex shrink-0 items-center justify-around gap-2 border-t px-2 py-2 backdrop-blur-xs"
       >
-        <div className="flex min-w-0 flex-1 items-center gap-1">
-          {primaryMobileItems.map(
-            ({ key, label, icon: Icon, destructive, disabled, run }) => (
-              <Button
-                key={key}
-                variant={destructive ? "destructive" : "ghost"}
-                size="sm"
-                className="min-w-0 flex-1"
-                disabled={disabled}
-                onClick={run}
-              >
-                <Icon data-icon="inline-start" />
-                <span className="truncate">{label}</span>
-              </Button>
-            ),
-          )}
-        </div>
+        {primaryMobileItems.map(
+          ({ key, label, icon: Icon, destructive, disabled, run }) => (
+            <Button
+              key={key}
+              variant={destructive ? "destructive" : "ghost"}
+              size="icon-sm"
+              aria-label={label}
+              title={label}
+              disabled={disabled}
+              onClick={run}
+            >
+              <Icon aria-hidden />
+            </Button>
+          ),
+        )}
         {overflowMobileItems.length ? (
           <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
             <DialogTrigger asChild>

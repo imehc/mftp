@@ -287,7 +287,11 @@ export default function AboutPanel({
               id="about-reset-all"
               icon={Trash2}
               title={<Trans>清空所有数据</Trans>}
-              description={t`恢复首次打开状态，下载目录与共享目录中的文件会保留。`}
+              description={
+                isDesktopPlatform()
+                  ? t`恢复首次打开状态，下载目录与共享目录中的文件会保留。`
+                  : t`恢复首次打开状态，下载目录中的文件会保留。`
+              }
               compact
             >
               <Button

@@ -42,6 +42,7 @@ import {
   queryClient,
   queryScopeGuard,
 } from "~/lib/query-client";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { invalidateLyrics } from "../queries";
 import { timestamp } from "../session";
@@ -111,6 +112,7 @@ function LyricsMatchDialogContent({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const initial = suggestLyricsQuery(
     displayTitle,
@@ -517,7 +519,7 @@ function LyricsMatchDialogContent({
             className="text-muted-foreground hover:text-destructive md:mr-auto"
             onClick={() => setConfirmClear(true)}
           >
-            <Trash2 data-icon="inline-start" aria-hidden />
+            {desktop ? <Trash2 data-icon="inline-start" aria-hidden /> : null}
             <Trans>清除歌词</Trans>
           </Button>
         ) : null}

@@ -12,7 +12,8 @@ import {
 import { Button } from "~/components/ui/button";
 import { HairlineList, StateView, SurfacePanel } from "~/components/workbench";
 import { formatHostTarget } from "~/features/ssh-sftp/components/hosts/use-host-actions";
-import { isMacosPlatform } from "~/lib/platform";
+import { isMacosPlatform, isMobilePlatform } from "~/lib/platform";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useHostsStore } from "~/store/hosts";
 import type { Host, Session } from "~/types";
 
@@ -36,6 +37,7 @@ export default function EmptyWorkspace({
   onOpenKeys: () => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const hosts = useHostsStore((s) => s.hosts);
   const loading = useHostsStore((s) => s.loading);
   const macos = isMacosPlatform();
@@ -109,7 +111,7 @@ export default function EmptyWorkspace({
           action={
             showOpenHostsAction ? (
               <Button variant="ghost" size="xs" onClick={onHosts}>
-                <PanelLeft data-icon="inline-start" />
+                {desktop ? <PanelLeft data-icon="inline-start" /> : null}
                 <Trans>全部主机</Trans>
               </Button>
             ) : null
@@ -139,32 +141,29 @@ export default function EmptyWorkspace({
                   </span>
                 </button>
                 <div className="flex shrink-0 items-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    className="max-sm:px-2"
-                    onClick={() => onConnect(host, "terminal")}
-                    aria-label={t`打开终端`}
-                  >
-                    <TerminalIcon
-                      data-icon="inline-start"
-                      className="max-sm:m-0"
-                    />
-                    <span className="hidden sm:inline">
+                  {desktop ? (
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => onConnect(host, "terminal")}
+                      aria-label={t`打开终端`}
+                    >
+                      <TerminalIcon data-icon="inline-start" aria-hidden />
                       <Trans>终端</Trans>
-                    </span>
-                  </Button>
+                    </Button>
+                  ) : null}
                   <Button
                     variant="ghost"
-                    size="xs"
-                    className="max-sm:px-2"
+                    size={desktop ? "xs" : "icon-xs"}
                     onClick={() => onConnect(host, "sftp")}
                     aria-label={t`打开文件`}
+                    title={desktop ? undefined : t`打开文件`}
                   >
-                    <Folder data-icon="inline-start" className="max-sm:m-0" />
-                    <span className="hidden sm:inline">
-                      <Trans>文件</Trans>
-                    </span>
+                    <Folder
+                      data-icon={desktop ? "inline-start" : undefined}
+                      aria-hidden
+                    />
+                    {desktop ? <Trans>文件</Trans> : null}
                   </Button>
                 </div>
               </div>
@@ -172,15 +171,17 @@ export default function EmptyWorkspace({
           </HairlineList>
         </SurfacePanel>
 
-        <p className="text-muted-foreground/75 hidden text-center text-[11px] md:block">
-          <Trans>
-            按{" "}
-            <kbd className="border-border bg-muted/60 rounded border px-1 py-0.5 font-mono text-[10.5px]">
-              {shortcut}
-            </kbd>{" "}
-            可在任意页面直连已保存主机
-          </Trans>
-        </p>
+        {!isMobilePlatform() ? (
+          <p className="text-muted-foreground/75 hidden text-center text-[11px] md:block">
+            <Trans>
+              按{" "}
+              <kbd className="border-border bg-muted/60 rounded border px-1 py-0.5 font-mono text-[10.5px]">
+                {shortcut}
+              </kbd>{" "}
+              可在任意页面直连已保存主机
+            </Trans>
+          </p>
+        ) : null}
       </div>
     </div>
   );

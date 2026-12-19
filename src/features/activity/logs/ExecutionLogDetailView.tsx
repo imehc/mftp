@@ -10,6 +10,7 @@ import { Button } from "~/components/ui/button";
 import { InlineErrorBanner } from "~/components/workbench";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError, toIpcError } from "~/lib/errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { ActivityLog } from "~/types";
 
 import {
@@ -37,6 +38,7 @@ export default function ExecutionLogDetailView({
   historyError?: AppError | null;
 }) {
   const { t, i18n } = useLingui();
+  const desktop = useDesktopLayout();
   const locales = i18n.locales ?? i18n.locale;
   const numberFormat = new Intl.NumberFormat(locales);
   const dateFormat = new Intl.DateTimeFormat(locales, {
@@ -131,12 +133,30 @@ export default function ExecutionLogDetailView({
       contextAction={
         <Button
           variant="soft"
-          size="xs"
+          size={desktop ? "xs" : "icon-xs"}
+          aria-label={
+            desktop
+              ? undefined
+              : t({
+                  comment: "复制已脱敏的当前操作与实际日志内容",
+                  message: "复制日志",
+                })
+          }
+          title={
+            desktop
+              ? undefined
+              : t({
+                  comment: "复制已脱敏的当前操作与实际日志内容",
+                  message: "复制日志",
+                })
+          }
           disabled={copying}
           onClick={() => void copy()}
         >
-          <Copy data-icon="inline-start" />
-          <Trans comment="复制已脱敏的当前操作与实际日志内容">复制日志</Trans>
+          <Copy data-icon={desktop ? "inline-start" : undefined} aria-hidden />
+          {desktop ? (
+            <Trans comment="复制已脱敏的当前操作与实际日志内容">复制日志</Trans>
+          ) : null}
         </Button>
       }
     >

@@ -490,16 +490,18 @@ export default function LibraryPage({
         }
         trailing={
           <>
-            <Button
-              variant="ghost"
-              size={narrow ? "icon-sm" : "sm"}
-              onClick={() => void handleRandom(handleSelect)}
-              aria-label={t`随机`}
-              title={t`随机`}
-            >
-              <Shuffle data-icon={narrow ? undefined : "inline-start"} />
-              {!narrow ? <Trans>随机</Trans> : null}
-            </Button>
+            {!(narrow && search.poem) ? (
+              <Button
+                variant="ghost"
+                size={narrow ? "icon-sm" : "sm"}
+                onClick={() => void handleRandom(handleSelect)}
+                aria-label={t`随机`}
+                title={t`随机`}
+              >
+                <Shuffle data-icon={narrow ? undefined : "inline-start"} />
+                {!narrow ? <Trans>随机</Trans> : null}
+              </Button>
+            ) : null}
             {manageLink}
           </>
         }

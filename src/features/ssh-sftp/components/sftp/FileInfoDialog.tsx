@@ -213,7 +213,7 @@ function InfoItem({
             variant="ghost"
             size="icon-xs"
             value={value}
-            className="size-5 shrink-0 [&_svg]:size-3"
+            className="shrink-0 md:size-5 md:[&_svg]:size-3"
             onError={(error) => toast.error(describeError(error, t))}
           />
         ) : null}

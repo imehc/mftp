@@ -35,7 +35,7 @@ import {
 import { useTranslationSelection } from "~/features/translation/selection/integration";
 import { describeError, toIpcError } from "~/lib/errors";
 import { triggerHaptic } from "~/lib/haptics";
-import { isMacosPlatform } from "~/lib/platform";
+import { isMacosPlatform, isMobilePlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { type Language, languages } from "./languages";
@@ -194,7 +194,7 @@ export default function TranslationTool({
           <button
             type="button"
             onClick={() => setModelManagerOpen(true)}
-            className="bg-warning/12 text-warning hover:bg-warning/20 ml-1 inline-flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors"
+            className="bg-warning/12 text-warning hover:bg-warning/20 ml-1 hidden h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors md:inline-flex"
           >
             <TriangleAlert aria-hidden className="size-3 shrink-0" />
             <Trans>未配置模型</Trans>
@@ -291,15 +291,17 @@ export default function TranslationTool({
             />
 
             <div className="border-border/60 flex h-11 shrink-0 items-center justify-between gap-2 border-t px-4">
-              <span className="text-muted-foreground text-[11px]">
-                <Trans>
-                  按{" "}
-                  <kbd className="border-border bg-muted/60 rounded border px-1 py-0.25 font-mono text-[10.5px]">
-                    {shortcut}
-                  </kbd>{" "}
-                  立即翻译
-                </Trans>
-              </span>
+              {!isMobilePlatform() ? (
+                <span className="text-muted-foreground text-[11px]">
+                  <Trans>
+                    按{" "}
+                    <kbd className="border-border bg-muted/60 rounded border px-1 py-0.25 font-mono text-[10.5px]">
+                      {shortcut}
+                    </kbd>{" "}
+                    立即翻译
+                  </Trans>
+                </span>
+              ) : null}
               <div className="ml-auto flex items-center gap-1.5">
                 {running ? (
                   <Button

@@ -123,17 +123,26 @@ export default function AiEditorDialog({
             ) : null}
             <form
               id="ai-editor"
-              onInvalid={(event) => {
-                if (!useMobileTabs) return;
-                const el = event.target as HTMLElement | null;
-                if (el?.closest('[data-ai-tab="endpoint"]')) {
-                  setMobileTab("endpoint");
-                } else if (el?.closest('[data-ai-tab="credentials"]')) {
-                  setMobileTab("credentials");
-                }
-              }}
+              noValidate={useMobileTabs}
               onSubmit={(event) => {
                 event.preventDefault();
+                if (useMobileTabs) {
+                  if (!form.name.trim() || !form.baseUrl.trim()) {
+                    setMobileTab("endpoint");
+                  } else {
+                    const secretEl =
+                      event.currentTarget.querySelector<HTMLInputElement>(
+                        "#ai-key-secret",
+                      );
+                    if (
+                      !form.label.trim() ||
+                      !form.model.trim() ||
+                      !secretEl?.value.trim()
+                    ) {
+                      setMobileTab("credentials");
+                    }
+                  }
+                }
                 void form.save();
               }}
               className="p-1"

@@ -5,6 +5,7 @@ import {
   Activity,
   ArrowDown,
   ArrowUp,
+  ChevronDown,
   Cpu,
   MemoryStick,
   Network,
@@ -14,6 +15,13 @@ import {
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
 import { TimeSeriesCard } from "~/features/ssh-sftp/components/monitor/MonitorCharts";
@@ -27,6 +35,7 @@ import {
 } from "~/features/ssh-sftp/components/monitor/useSystemMonitor";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { Session, SystemStats } from "~/types";
 
 interface Props {
@@ -103,6 +112,7 @@ export default function SystemMonitorPanel({ session }: Props) {
     lastUpdated,
   } = useSystemMonitor(session);
   const ready = !!data;
+  const desktop = useDesktopLayout();
   const stats = data ?? PLACEHOLDER;
   const memPct =
     stats.memory.total > 0 ? (stats.memory.used / stats.memory.total) * 100 : 0;
@@ -126,7 +136,7 @@ export default function SystemMonitorPanel({ session }: Props) {
   return (
     <div className="bg-background flex h-full flex-col [--viz-1:var(--chart-1)] [--viz-2:var(--chart-2)] [--viz-3:var(--chart-3)]">
       {/* 一体化单行顶栏：固定高度防换行抖动，刷新态由状态灯与旋转图标传达，时间戳保持等宽占位。 */}
-      <div className="border-border/80 flex min-h-11 shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b px-3 py-1.5 md:h-11 md:flex-nowrap md:py-0">
+      <div className="border-border/80 flex min-h-11 shrink-0 items-center gap-x-2 border-b px-3 py-1 md:h-11 md:gap-x-3 md:py-0">
         <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-xs">
           <span className="text-foreground inline-flex min-w-0 items-center gap-1.5 font-medium">
             <span
@@ -186,33 +196,79 @@ export default function SystemMonitorPanel({ session }: Props) {
           >
             {lastUpdated ? updatedLabel : "—"}
           </span>
-          <Tabs
-            value={String(intervalMs)}
-            onValueChange={(value) => {
-              if (!value) return;
-              setIntervalMs(Number(value) as RefreshIntervalMs);
-            }}
-            className="gap-0"
-          >
-            <TabsList aria-label={t`刷新间隔`} className="h-7.5 p-0.5">
-              {INTERVAL_OPTIONS.map((ms) => (
-                <TabsTrigger
-                  key={ms}
-                  value={String(ms)}
-                  className="px-2 text-xs whitespace-nowrap tabular-nums"
+          {desktop ? (
+            <Tabs
+              value={String(intervalMs)}
+              onValueChange={(value) => {
+                if (!value) return;
+                setIntervalMs(Number(value) as RefreshIntervalMs);
+              }}
+              className="gap-0"
+            >
+              <TabsList aria-label={t`刷新间隔`} className="h-7.5 p-0.5">
+                {INTERVAL_OPTIONS.map((ms) => (
+                  <TabsTrigger
+                    key={ms}
+                    value={String(ms)}
+                    className="px-2 text-xs whitespace-nowrap tabular-nums"
+                  >
+                    {ms === 0
+                      ? t({
+                          context: "state",
+                          comment:
+                            "Option that turns automatic monitor refresh off",
+                          message: "关闭",
+                        })
+                      : formatSeconds(ms / 1000)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  aria-label={t`刷新间隔`}
+                  className="text-muted-foreground gap-1 px-2 font-mono text-xs tabular-nums"
                 >
-                  {ms === 0
-                    ? t({
-                        context: "state",
-                        comment:
-                          "Option that turns automatic monitor refresh off",
-                        message: "关闭",
-                      })
-                    : formatSeconds(ms / 1000)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+                  <span>
+                    {intervalMs === 0
+                      ? t({
+                          context: "state",
+                          comment:
+                            "Option that turns automatic monitor refresh off",
+                          message: "关闭",
+                        })
+                      : formatSeconds(intervalMs / 1000)}
+                  </span>
+                  <ChevronDown aria-hidden className="size-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuRadioGroup
+                  value={String(intervalMs)}
+                  onValueChange={(value) =>
+                    setIntervalMs(Number(value) as RefreshIntervalMs)
+                  }
+                >
+                  {INTERVAL_OPTIONS.map((ms) => (
+                    <DropdownMenuRadioItem key={ms} value={String(ms)}>
+                      {ms === 0
+                        ? t({
+                            context: "state",
+                            comment:
+                              "Option that turns automatic monitor refresh off",
+                            message: "关闭",
+                          })
+                        : formatSeconds(ms / 1000)}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           <Button
             variant="ghost"
             size="icon-sm"
@@ -228,6 +284,38 @@ export default function SystemMonitorPanel({ session }: Props) {
         </div>
       </div>
 
+      {!desktop &&
+      ready &&
+      (stats.os ||
+        stats.cpuCores != null ||
+        stats.uptimeSecs != null ||
+        stats.load) ? (
+        <div className="border-border/60 bg-canvas/35 text-muted-foreground flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 border-b px-3 py-1.5 text-[11px] tabular-nums">
+          {stats.os ? <span className="truncate">{stats.os}</span> : null}
+          {stats.cpuCores != null ? (
+            <span className="shrink-0 whitespace-nowrap">
+              <Plural
+                value={{ cpuCoreCount: stats.cpuCores }}
+                one="# 核"
+                other="# 核"
+              />
+            </span>
+          ) : null}
+          {stats.uptimeSecs != null ? (
+            <span className="shrink-0 whitespace-nowrap">
+              <Trans>运行 {formatUptimeValue}</Trans>
+            </span>
+          ) : null}
+          {stats.load ? (
+            <span className="shrink-0 font-mono whitespace-nowrap">
+              <Trans>
+                负载 {load1} / {load5} / {load15}
+              </Trans>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+
       {error ? (
         <div className="border-border/70 shrink-0 border-b px-3 py-2">
           <InlineErrorBanner
@@ -238,7 +326,7 @@ export default function SystemMonitorPanel({ session }: Props) {
                 onClick={retry}
                 disabled={loading}
               >
-                <RefreshCw data-icon="inline-start" />
+                {desktop ? <RefreshCw data-icon="inline-start" /> : null}
                 <Trans>重试</Trans>
               </Button>
             }
@@ -263,10 +351,10 @@ export default function SystemMonitorPanel({ session }: Props) {
           {/* 单一外框内的 4 格核心 KPI 速览条：0.5 秒掌握整机 CPU / 内存 / 网络 / 磁盘吞吐。 */}
           <section
             aria-label={t`核心指标`}
-            className="border-border bg-card divide-border/70 grid grid-cols-1 divide-y overflow-hidden rounded-xl border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+            className="border-border bg-card divide-border/70 grid grid-cols-2 overflow-hidden rounded-xl border lg:grid-cols-4 lg:divide-x"
           >
             {/* CPU */}
-            <div className="border-border/70 flex flex-col justify-between gap-2 p-3.5 sm:border-r sm:border-b lg:border-r-0 lg:border-b-0">
+            <div className="border-border/70 flex flex-col justify-between gap-2 border-r border-b p-3 sm:p-3.5 lg:border-r-0 lg:border-b-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
                   <Cpu aria-hidden className="size-3.5" />
@@ -305,7 +393,7 @@ export default function SystemMonitorPanel({ session }: Props) {
             </div>
 
             {/* 内存 */}
-            <div className="border-border/70 flex flex-col justify-between gap-2 p-3.5 sm:border-b lg:border-b-0">
+            <div className="border-border/70 flex flex-col justify-between gap-2 border-b p-3 sm:p-3.5 lg:border-b-0">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
                   <MemoryStick aria-hidden className="size-3.5" />
@@ -347,7 +435,7 @@ export default function SystemMonitorPanel({ session }: Props) {
             </div>
 
             {/* 网络速率 */}
-            <div className="border-border/70 flex flex-col justify-between gap-2 p-3.5 sm:border-r lg:border-r-0">
+            <div className="border-border/70 flex flex-col justify-between gap-2 border-r p-3 sm:p-3.5 lg:border-r-0">
               <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
                 <Network aria-hidden className="size-3.5" />
                 <Trans>网络</Trans>

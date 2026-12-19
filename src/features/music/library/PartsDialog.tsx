@@ -84,7 +84,7 @@ export default function PartsDialog({
                 variant="ghost"
                 disabled={actions.busy}
                 className={cn(
-                  "relative h-10 w-full justify-between gap-3 rounded-none px-3",
+                  "relative w-full justify-between gap-3 rounded-none px-3 md:h-10",
                   current && "bg-accent/70 text-primary hover:bg-accent/70",
                 )}
                 onClick={() => void selectPart(part)}

@@ -173,6 +173,7 @@ export default function MediaPlayer({
           <Button
             variant="ghost"
             size="icon-sm"
+            className="hidden md:inline-flex"
             title={muted ? t`取消静音` : t`静音`}
             aria-label={muted ? t`取消静音` : t`静音`}
             aria-pressed={muted}

@@ -246,10 +246,9 @@ export function TranslationCanvasMobile({
             </div>
             <CopyButton
               variant="soft"
-              size="xs"
+              size="icon-xs"
               value={output}
               disabled={!output}
-              showLabel
               label={t`复制结果`}
               onError={(error) => toast.error(describeError(error, t))}
             />

@@ -16,7 +16,7 @@ import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { FormatterActions } from "./FormatterActions";
 import { formatterLanguages } from "./languages";
-import { type IndentId, useFormatter } from "./use-formatter";
+import { INDENT_OPTIONS, useFormatter } from "./use-formatter";
 
 // 编辑器文字随根级显示比例变化；内容保留自身滚动与光标定位，不做 transform 缩放。
 const editorLayout = EditorView.theme({
@@ -79,12 +79,6 @@ const editorLayout = EditorView.theme({
 // 显式保留搜索扩展，避免受控内容变化触发重新配置时移除动态添加的搜索面板。
 const editorSearch = search();
 
-const INDENT_OPTIONS: ReadonlyArray<{ id: IndentId; spaces?: number }> = [
-  { id: "2", spaces: 2 },
-  { id: "4", spaces: 4 },
-  { id: "tab" },
-];
-
 /**
  * 格式化（全画布 IDE 编辑器布局）：
  * 唯一融合顶栏承载高频直操作，取消第二层工具横带，将缩进切换融入底部状态栏，
@@ -119,7 +113,7 @@ export default function FormatterTool() {
             action={
               c.errorLocation ? (
                 <Button variant="outline" size="xs" onClick={c.jumpToError}>
-                  <Crosshair data-icon="inline-start" />
+                  {desktop ? <Crosshair data-icon="inline-start" /> : null}
                   <Trans>定位错误</Trans>
                 </Button>
               ) : undefined
@@ -158,7 +152,7 @@ export default function FormatterTool() {
         <div
           className={cn(
             "flex min-w-0 items-center gap-1.5",
-            c.errorMessage && "hidden md:flex",
+            (c.errorMessage || !c.status) && "hidden md:flex",
           )}
         >
           {c.status ? (
@@ -199,7 +193,7 @@ export default function FormatterTool() {
           <div
             role="group"
             aria-label={t`选择缩进`}
-            className="border-border/70 flex items-center gap-0.5 border-l pl-2.5"
+            className="border-border/70 hidden items-center gap-0.5 border-l pl-2.5 md:flex"
           >
             {INDENT_OPTIONS.map((option) => {
               const active = c.indent === option.id;

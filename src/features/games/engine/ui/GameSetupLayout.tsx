@@ -151,7 +151,7 @@ export function GameModeSelect({
                 />
               ) : null}
               {option.icon ? (
-                <span className="max-[360px]:hidden">{option.icon}</span>
+                <span className="max-md:hidden">{option.icon}</span>
               ) : null}
               <span>{option.label}</span>
             </button>

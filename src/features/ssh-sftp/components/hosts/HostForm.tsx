@@ -356,7 +356,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                                 return (
                                   <>
                                     <UiField data-invalid={!!error}>
-                                      <div className="flex h-5 items-center justify-between gap-2">
+                                      <div className="flex min-h-5 items-center justify-between gap-2 md:h-5">
                                         <FieldLabel htmlFor="host-key">
                                           <Trans>密钥</Trans>
                                         </FieldLabel>
@@ -364,7 +364,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                                           type="button"
                                           variant="ghost"
                                           size="xs"
-                                          className="-my-2 -mr-2"
+                                          className="md:-my-2 md:-mr-2"
                                           onClick={() =>
                                             setKeyManagerOpen(true)
                                           }

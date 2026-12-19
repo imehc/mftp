@@ -119,9 +119,9 @@ export default function ReadingSettingsPopover({
                 variant="ghost"
                 size="xs"
                 onClick={handleReset}
-                className="text-muted-foreground hover:text-foreground h-6 px-1.5 text-[11px]"
+                className="text-muted-foreground hover:text-foreground px-1.5 text-[11px] md:h-6"
               >
-                <RotateCcw className="size-3" aria-hidden />
+                {desktop ? <RotateCcw className="size-3" aria-hidden /> : null}
                 <Trans>重置</Trans>
               </Button>
             ) : null}

@@ -289,7 +289,6 @@ export default function SleepTimerButton({
               disabled={actions.busy}
               onClick={() => void select({ type: "off" })}
             >
-              <X data-icon="inline-start" aria-hidden />
               <Trans>关闭定时</Trans>
             </Button>
           </DialogLayoutFooter>

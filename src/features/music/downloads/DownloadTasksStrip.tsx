@@ -6,6 +6,7 @@ import { Button } from "~/components/ui/button";
 import { Progress } from "~/components/ui/progress";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import MusicArtwork from "../tracks/MusicArtwork";
 import {
@@ -33,6 +34,7 @@ export default function DownloadTasksStrip({
   onDismissFailed: (key: string) => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   if (!activeTasks.length && !failedTasks.length) return null;
 
   return (
@@ -129,12 +131,17 @@ export default function DownloadTasksStrip({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size={desktop ? "sm" : "icon-sm"}
+                aria-label={desktop ? undefined : t`重试`}
+                title={desktop ? undefined : t`重试`}
                 disabled={busy}
                 onClick={() => onRetry(task)}
               >
-                <RotateCcw data-icon="inline-start" aria-hidden />
-                <Trans>重试</Trans>
+                <RotateCcw
+                  data-icon={desktop ? "inline-start" : undefined}
+                  aria-hidden
+                />
+                {desktop ? <Trans>重试</Trans> : null}
               </Button>
               <Button
                 type="button"

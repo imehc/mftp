@@ -16,6 +16,7 @@ import {
   type HomeEntry,
   orderedHomeEntries,
 } from "~/features/home/entries";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
 
 import { formatGameTime } from "../engine/format-game-time";
@@ -35,6 +36,7 @@ import { useGameCheckpoints } from "./use-game-checkpoints";
 /** 小游戏工作台大厅：聚合进行中存档、分类游戏库与最近对局回放闭环。 */
 export default function GamesHubPage() {
   const { t, i18n } = useLingui();
+  const desktop = useDesktopLayout();
   const homeEntryVisibility = useSettingsStore((s) => s.homeEntryVisibility);
   const hiddenHomeCategories = useSettingsStore((s) => s.hiddenHomeCategories);
   const homeEntryOrder = useSettingsStore((s) => s.homeEntryOrder);
@@ -83,11 +85,20 @@ export default function GamesHubPage() {
       title={<Trans>小游戏</Trans>}
       bottomInset="scroll"
       actions={
-        <Button variant="ghost" size="sm" asChild>
-          <Link to="/games/history">
-            <History data-icon="inline-start" />
-            <Trans>游戏历史</Trans>
-            {records.length > 0 ? (
+        <Button variant="ghost" size={desktop ? "sm" : "icon-sm"} asChild>
+          <Link
+            to="/games/history"
+            aria-label={desktop ? undefined : t`游戏历史`}
+            title={desktop ? undefined : t`游戏历史`}
+          >
+            <History
+              data-icon={desktop ? "inline-start" : undefined}
+              aria-hidden
+            />
+            <span className={desktop ? undefined : "sr-only"}>
+              <Trans>游戏历史</Trans>
+            </span>
+            {desktop && records.length > 0 ? (
               <span className="text-muted-foreground text-xs tabular-nums">
                 {records.length}
               </span>

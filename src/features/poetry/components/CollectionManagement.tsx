@@ -80,15 +80,21 @@ function CollectionRow({
           aria-hidden
           className="bg-primary/70 size-1.5 shrink-0 rounded-full"
         />
-        <div className="flex min-w-0 flex-1 items-baseline gap-2">
-          <span className="min-w-0 truncate text-sm font-medium">{name}</span>
-          {item.dynasty ? (
-            <span className="text-muted-foreground shrink-0 text-xs">
-              {item.dynasty}
-            </span>
-          ) : null}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5 md:flex-row md:items-baseline md:gap-2">
+          <div className="flex min-w-0 items-baseline gap-2">
+            <span className="min-w-0 truncate text-sm font-medium">{name}</span>
+            {item.dynasty ? (
+              <span className="text-muted-foreground shrink-0 text-xs">
+                {item.dynasty}
+              </span>
+            ) : null}
+          </div>
+          <span className="text-muted-foreground font-mono text-xs tabular-nums md:hidden">
+            <Plural value={count} one="# 篇" other="# 篇" />
+            {` · ${formatBytes(Math.max(0, item.bytesUsed))}`}
+          </span>
         </div>
-        <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+        <span className="text-muted-foreground hidden shrink-0 font-mono text-xs tabular-nums md:inline">
           <Plural value={count} one="# 篇" other="# 篇" />
           {` · ${formatBytes(Math.max(0, item.bytesUsed))}`}
         </span>
@@ -221,7 +227,7 @@ export function CollectionCatalog({
         </Tabs>
 
         <div className="min-w-0 md:w-56 md:py-1.5">
-          <InputGroup className="border-border/80 bg-muted/35 h-8">
+          <InputGroup className="border-border/80 bg-muted/35 h-10 md:h-8">
             <InputGroupAddon>
               <Search aria-hidden />
             </InputGroupAddon>
@@ -453,6 +459,7 @@ export function CollectionDownloadButton({
     <Button
       variant={desktop ? "soft" : "ghost"}
       size={desktop ? "sm" : "icon-sm"}
+      className={desktop ? undefined : "relative"}
       disabled={disabled}
       aria-label={t`下载所选`}
       title={t`下载所选`}

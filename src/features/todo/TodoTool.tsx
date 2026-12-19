@@ -196,7 +196,7 @@ function TodoWorkspace() {
       {/* 主从工作区：桌面端有数据时展示右侧常驻检视面板；空态单栏居中避免双重空面板。 */}
       <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {!loading && !loadError ? (
+          {desktop && !loading && !loadError ? (
             <div className="border-border/60 shrink-0 border-b px-3 py-2 md:px-4">
               <CaptureLine
                 value={quickTitle}

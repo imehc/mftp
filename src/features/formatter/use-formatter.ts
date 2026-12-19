@@ -11,6 +11,9 @@ import { type FormatterLanguageId, getFormatterLanguage } from "./languages";
 
 export type IndentId = "2" | "4" | "tab";
 
+export const INDENT_OPTIONS: ReadonlyArray<{ id: IndentId; spaces?: number }> =
+  [{ id: "2", spaces: 2 }, { id: "4", spaces: 4 }, { id: "tab" }];
+
 const indentValues: Record<IndentId, string> = {
   "2": "  ",
   "4": "    ",

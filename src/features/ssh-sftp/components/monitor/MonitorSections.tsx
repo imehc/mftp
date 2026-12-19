@@ -371,7 +371,7 @@ export function ProcessesSection({
       icon={<LayoutList className="text-muted-foreground size-4" />}
       action={
         processes.length > 0 ? (
-          <div className="w-40 sm:w-44">
+          <div className="hidden w-44 md:block">
             <SearchInput
               value={query}
               onValueChange={setQuery}
@@ -383,6 +383,16 @@ export function ProcessesSection({
         ) : null
       }
     >
+      {processes.length > 0 ? (
+        <div className="mb-2.5 md:hidden">
+          <SearchInput
+            value={query}
+            onValueChange={setQuery}
+            placeholder={t`筛选进程…`}
+            aria-label={t`筛选进程`}
+          />
+        </div>
+      ) : null}
       {processes.length === 0 ? (
         <EmptyHint />
       ) : sorted.length === 0 ? (

@@ -98,7 +98,10 @@ export default function GameHistoryPage({
                 muted={count === 0 && gameId !== game.id}
                 onClick={() => onFilter(game.id)}
               >
-                <Icon aria-hidden className="size-3.5 shrink-0" />
+                <Icon
+                  aria-hidden
+                  className="hidden size-3.5 shrink-0 md:inline"
+                />
                 <span>{game.title}</span>
               </FilterChip>
             );

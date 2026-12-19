@@ -474,35 +474,66 @@ export default function PoemDetail({
                     <Button
                       type="button"
                       variant="ghost"
-                      size="xs"
+                      size={narrow ? "icon-sm" : "xs"}
+                      aria-label={
+                        narrow
+                          ? t({ message: "上一首", context: "poetry" })
+                          : undefined
+                      }
+                      title={
+                        narrow
+                          ? t({ message: "上一首", context: "poetry" })
+                          : undefined
+                      }
                       disabled={!onPrev}
                       onClick={() => onPrev?.()}
                     >
-                      <ChevronLeft data-icon="inline-start" />
-                      <Trans context="poetry">上一首</Trans>
+                      <ChevronLeft
+                        data-icon={narrow ? undefined : "inline-start"}
+                        aria-hidden
+                      />
+                      {narrow ? null : <Trans context="poetry">上一首</Trans>}
                     </Button>
                   ) : null}
                   {onRandom ? (
                     <Button
                       type="button"
                       variant="soft"
-                      size="xs"
+                      size={narrow ? "icon-sm" : "xs"}
+                      aria-label={narrow ? t`随机` : undefined}
+                      title={narrow ? t`随机` : undefined}
                       onClick={onRandom}
                     >
-                      <Shuffle data-icon="inline-start" />
-                      <Trans>随机</Trans>
+                      <Shuffle
+                        data-icon={narrow ? undefined : "inline-start"}
+                        aria-hidden
+                      />
+                      {narrow ? null : <Trans>随机</Trans>}
                     </Button>
                   ) : null}
                   {onNext !== undefined ? (
                     <Button
                       type="button"
                       variant="ghost"
-                      size="xs"
+                      size={narrow ? "icon-sm" : "xs"}
+                      aria-label={
+                        narrow
+                          ? t({ message: "下一首", context: "poetry" })
+                          : undefined
+                      }
+                      title={
+                        narrow
+                          ? t({ message: "下一首", context: "poetry" })
+                          : undefined
+                      }
                       disabled={!onNext}
                       onClick={() => onNext?.()}
                     >
-                      <Trans context="poetry">下一首</Trans>
-                      <ChevronRight data-icon="inline-end" />
+                      {narrow ? null : <Trans context="poetry">下一首</Trans>}
+                      <ChevronRight
+                        data-icon={narrow ? undefined : "inline-end"}
+                        aria-hidden
+                      />
                     </Button>
                   ) : null}
                 </footer>

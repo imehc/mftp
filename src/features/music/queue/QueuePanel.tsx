@@ -87,12 +87,6 @@ export default function QueuePanel({
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-      {inSheet && sheetSide === "bottom" ? (
-        <div className="flex shrink-0 justify-center pt-2 pb-1">
-          <span aria-hidden className="bg-border h-1 w-9 rounded-full" />
-        </div>
-      ) : null}
-
       <div className="border-border/80 flex min-h-11 shrink-0 items-center justify-between gap-1.5 border-b px-3.5 py-1 md:py-0">
         <div className="flex min-w-0 items-baseline gap-2">
           <Title className="truncate text-xs font-semibold">

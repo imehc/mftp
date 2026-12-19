@@ -90,7 +90,7 @@ afterEach(async () => {
 });
 
 describe("移动端底部导航栏", () => {
-  it("渲染激活态图标胶囊与语义当前页标记，且所有图标对读屏隐藏", async () => {
+  it("仅展示图标与激活态胶囊，文字以 sr-only 供读屏识别且图标对读屏隐藏", async () => {
     await act(async () => {
       root.render(
         <I18nProvider i18n={i18n}>
@@ -113,6 +113,12 @@ describe("移动端底部导航栏", () => {
     expect(
       activeLink?.querySelector(".bg-accent-soft.text-primary"),
     ).not.toBeNull();
+
+    for (const link of links) {
+      const srLabel = link.querySelector("span.sr-only");
+      expect(srLabel).not.toBeNull();
+      expect(srLabel?.textContent).toBe(link.textContent);
+    }
 
     for (const svg of nav!.querySelectorAll("svg")) {
       expect(svg.getAttribute("aria-hidden")).toBe("true");

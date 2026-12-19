@@ -98,64 +98,68 @@ export default function MobileTerminalKeyBar({
     <div
       role="toolbar"
       aria-label={t`终端快捷按键`}
-      className="border-border/80 bg-canvas/95 hidden shrink-0 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto border-t px-2 pt-1.5 pb-[max(0.5rem,var(--safe-bottom,0px))] select-none max-md:flex pointer-coarse:flex"
+      className="border-border/80 bg-canvas/95 hidden shrink-0 items-center border-t pt-1.5 pb-[max(0.5rem,var(--safe-bottom,0px))] select-none max-md:flex pointer-coarse:flex"
     >
-      <button
-        type="button"
-        aria-pressed={ctrlActive}
-        aria-label={t`切换 Ctrl 修饰键`}
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => {
-          triggerHaptic("selection");
-          const next = !ctrlActive;
-          setCtrlActive(next);
-          if (next) focusTerminal(sessionId);
-        }}
-        className={cn(
-          keyClass,
-          ctrlActive &&
-            "border-primary/50 bg-accent-soft text-primary font-semibold",
-        )}
-      >
-        Ctrl
-      </button>
-      {keys.map((key) => (
+      <div className="flex min-w-0 flex-1 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto px-2">
         <button
-          key={key.id}
           type="button"
-          aria-label={key.ariaLabel}
+          aria-pressed={ctrlActive}
+          aria-label={t`切换 Ctrl 修饰键`}
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             triggerHaptic("selection");
-            if (ctrlActive) {
-              setCtrlActive(false);
-              if (key.data.length === 1) {
-                const code = key.data.toUpperCase().charCodeAt(0);
-                if (code >= 64 && code <= 95) {
-                  sendTerminalInput(
-                    sessionId,
-                    String.fromCharCode(code & 0x1f),
-                  );
-                  return;
+            const next = !ctrlActive;
+            setCtrlActive(next);
+            if (next) focusTerminal(sessionId);
+          }}
+          className={cn(
+            keyClass,
+            ctrlActive &&
+              "border-primary/50 bg-accent-soft text-primary font-semibold",
+          )}
+        >
+          Ctrl
+        </button>
+        {keys.map((key) => (
+          <button
+            key={key.id}
+            type="button"
+            aria-label={key.ariaLabel}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              triggerHaptic("selection");
+              if (ctrlActive) {
+                setCtrlActive(false);
+                if (key.data.length === 1) {
+                  const code = key.data.toUpperCase().charCodeAt(0);
+                  if (code >= 64 && code <= 95) {
+                    sendTerminalInput(
+                      sessionId,
+                      String.fromCharCode(code & 0x1f),
+                    );
+                    return;
+                  }
                 }
               }
-            }
-            sendTerminalInput(sessionId, key.data);
-          }}
-          className={keyClass}
+              sendTerminalInput(sessionId, key.data);
+            }}
+            className={keyClass}
+          >
+            {key.label}
+          </button>
+        ))}
+      </div>
+      <div className="border-border/70 shrink-0 border-l px-2">
+        <button
+          type="button"
+          aria-label={t`关闭`}
+          title={t`关闭`}
+          onClick={dismissKeyboard}
+          className={cn(keyClass, "text-muted-foreground")}
         >
-          {key.label}
+          <KeyboardOff aria-hidden className="size-4" />
         </button>
-      ))}
-      <button
-        type="button"
-        aria-label={t`关闭`}
-        title={t`关闭`}
-        onClick={dismissKeyboard}
-        className={cn(keyClass, "text-muted-foreground")}
-      >
-        <KeyboardOff aria-hidden className="size-4" />
-      </button>
+      </div>
     </div>
   );
 }

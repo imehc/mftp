@@ -8,6 +8,7 @@ import { CollapsibleMotion } from "~/components/motion";
 import { Spinner } from "~/components/ui/spinner";
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { ActivityLog } from "~/types";
 
 import { logAction, logObject } from "./log-labels";
@@ -30,6 +31,7 @@ export default function HistoryLogDetailView({
   onBack: (event?: { detail: number }) => void;
 }) {
   const { t, i18n } = useLingui();
+  const desktop = useDesktopLayout();
   const dateFormat = new Intl.DateTimeFormat(i18n.locales ?? i18n.locale, {
     dateStyle: "short",
     timeStyle: "medium",
@@ -68,9 +70,9 @@ export default function HistoryLogDetailView({
         detail ? (
           <CopyButton
             variant="soft"
-            size="xs"
+            size={desktop ? "xs" : "icon-xs"}
             value={detail}
-            showLabel
+            showLabel={desktop}
             label={t`复制摘要`}
             onError={(error) => toast.error(describeError(error, t))}
           />

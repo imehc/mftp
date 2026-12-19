@@ -163,6 +163,17 @@ export function SlidingPuzzleBoard({
                 if (!movable) return;
                 event.currentTarget.dataset.swipeX = String(event.clientX);
                 event.currentTarget.dataset.swipeY = String(event.clientY);
+                if (event.pointerType === "touch") {
+                  try {
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                  } catch {
+                    // 忽略已被释放的触控指针
+                  }
+                }
+              }}
+              onPointerCancel={(event) => {
+                delete event.currentTarget.dataset.swipeX;
+                delete event.currentTarget.dataset.swipeY;
               }}
               onPointerUp={(event) => {
                 if (!movable) return;

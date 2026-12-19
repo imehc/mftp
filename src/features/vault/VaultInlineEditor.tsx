@@ -217,7 +217,7 @@ export default function VaultInlineEditor({
                           aria-describedby={
                             error ? "vault-title-error" : undefined
                           }
-                          autoFocus={!entry}
+                          autoFocus={!showBack && !entry}
                         />
                         {error ? (
                           <FieldError id="vault-title-error">
@@ -298,7 +298,7 @@ export default function VaultInlineEditor({
                   const strength = passwordStrength(field.state.value);
                   return (
                     <div className="flex flex-col gap-1.5">
-                      <div className="flex h-5 items-center justify-between gap-2">
+                      <div className="flex min-h-5 items-center justify-between gap-2 md:h-5">
                         <Label htmlFor="vault-password" className="text-xs">
                           <Trans>密码</Trans>
                         </Label>
@@ -306,7 +306,7 @@ export default function VaultInlineEditor({
                           type="button"
                           variant="ghost"
                           size="xs"
-                          className="-my-2 -mr-2"
+                          className="md:-my-2 md:-mr-2"
                           onClick={() =>
                             field.handleChange(generateStrongPassword())
                           }

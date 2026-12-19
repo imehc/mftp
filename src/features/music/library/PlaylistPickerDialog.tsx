@@ -154,7 +154,7 @@ export default function PlaylistPickerDialog({
                 density={desktop ? "auto" : "row"}
                 variant="ghost"
                 disabled={actions.busy || allAdded}
-                className="h-10 w-full justify-between gap-3 rounded-none px-3"
+                className="w-full justify-between gap-3 rounded-none px-3 md:h-10"
                 onClick={() => void addToPlaylist(playlist.id)}
               >
                 <span className="flex min-w-0 items-center gap-2">

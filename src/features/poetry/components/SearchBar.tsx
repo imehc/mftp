@@ -147,17 +147,17 @@ export default function SearchBar({
         {historyOpen && history.length > 0 ? (
           <div
             onMouseDown={(event) => event.preventDefault()}
-            className="border-border bg-popover absolute inset-x-0 top-full z-20 mt-1 rounded-lg border p-1 shadow-md"
+            className="border-border bg-popover absolute inset-x-0 top-full z-20 mt-1 overscroll-contain rounded-lg border p-1 shadow-md max-md:max-h-56 max-md:overflow-y-auto"
           >
             <div className="text-muted-foreground flex items-center justify-between px-2 py-1 text-[11px]">
               <span className="flex items-center gap-1">
                 <History className="size-3" aria-hidden />
                 <Trans>搜索历史</Trans>
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-2 max-md:gap-1">
                 <button
                   type="button"
-                  className="hover:text-foreground cursor-pointer"
+                  className="hover:text-foreground cursor-pointer max-md:min-h-9 max-md:px-2"
                   onClick={() => {
                     onClearHistory?.();
                     setHistoryOpen(false);
@@ -167,7 +167,7 @@ export default function SearchBar({
                 </button>
                 <button
                   type="button"
-                  className="hover:text-foreground cursor-pointer"
+                  className="hover:text-foreground cursor-pointer max-md:min-h-9 max-md:px-2"
                   onClick={() => setHistoryOpen(false)}
                 >
                   <Trans context="action">关闭</Trans>
@@ -178,7 +178,7 @@ export default function SearchBar({
               <div key={name} className="flex items-center gap-0.5">
                 <button
                   type="button"
-                  className="hover:bg-accent min-w-0 flex-1 cursor-pointer truncate rounded-sm px-2 py-1.5 text-left text-xs"
+                  className="hover:bg-accent min-w-0 flex-1 cursor-pointer truncate rounded-sm px-2 py-1.5 text-left text-xs max-md:min-h-11 max-md:px-3 max-md:text-sm"
                   onClick={() => {
                     onInputChange(name);
                     onSubmit?.(name);
@@ -191,10 +191,10 @@ export default function SearchBar({
                   type="button"
                   // 变量名用 name，以复用目录里已有的 `删除 {name}` 而非新增近似条目。
                   aria-label={t`删除 ${name}`}
-                  className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded-sm p-1"
+                  className="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded-sm p-1 max-md:flex max-md:size-10 max-md:items-center max-md:justify-center"
                   onClick={() => onRemoveHistory?.(name)}
                 >
-                  <X className="size-3" />
+                  <X className="size-3 max-md:size-4" />
                 </button>
               </div>
             ))}

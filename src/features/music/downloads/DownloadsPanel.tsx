@@ -33,6 +33,7 @@ import {
   queryClient,
   queryScopeGuard,
 } from "~/lib/query-client";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import LocalTrackFilter from "../library/LocalTrackFilter";
 import { controlMusic, enqueueMusic, trackKey } from "../session";
@@ -61,6 +62,7 @@ export default function DownloadsPanel({
   onDiscover?: () => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const actions = useMusicActions();
   const activeMap = useMusicDownloads((state) => state.active);
   const failedMap = useMusicDownloads((state) => state.failed);
@@ -189,14 +191,19 @@ export default function DownloadsPanel({
                 <Button
                   type="button"
                   variant="soft"
-                  size="sm"
+                  size={desktop ? "sm" : "icon-sm"}
+                  aria-label={desktop ? undefined : t`播放全部`}
+                  title={desktop ? undefined : t`播放全部`}
                   disabled={actions.busy}
                   onClick={() =>
                     void actions.run(() => enqueueMusic(tracks, "replace"))
                   }
                 >
-                  <Play data-icon="inline-start" aria-hidden />
-                  <Trans>播放全部</Trans>
+                  <Play
+                    data-icon={desktop ? "inline-start" : undefined}
+                    aria-hidden
+                  />
+                  {desktop ? <Trans>播放全部</Trans> : null}
                 </Button>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -321,7 +328,9 @@ export default function DownloadsPanel({
                         })
                       }
                     >
-                      <RotateCcw data-icon="inline-start" aria-hidden />
+                      {desktop ? (
+                        <RotateCcw data-icon="inline-start" aria-hidden />
+                      ) : null}
                       <Trans>重试</Trans>
                     </Button>
                     <Button

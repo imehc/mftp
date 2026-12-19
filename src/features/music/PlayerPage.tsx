@@ -3,10 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  Captions,
   Check,
   Compass,
   Download,
-  FileText,
   ListPlus,
   Music2,
   X,
@@ -225,9 +225,6 @@ export default function PlayerPage() {
             </BackLink>
           </Button>
         }
-        trailing={
-          !desktop && track && !showLyrics ? <SleepTimerButton /> : undefined
-        }
       />
 
       {error || state.error ? (
@@ -360,24 +357,26 @@ export default function PlayerPage() {
                     </>
                   ) : (
                     <>
-                      <VolumeControl presentation="popover" />
+                      <SleepTimerButton />
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
+                        size="icon-sm"
+                        aria-label={t`歌词`}
+                        title={t`歌词`}
                         onClick={() => setShowLyrics(true)}
                       >
-                        <FileText data-icon="inline-start" aria-hidden />
-                        <Trans>歌词</Trans>
+                        <Captions aria-hidden />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
+                        size="icon-sm"
+                        aria-label={t({ message: "添加到歌单" })}
+                        title={t({ message: "添加到歌单" })}
                         onClick={() => setPlaylistOpen(true)}
                       >
-                        <ListPlus data-icon="inline-start" aria-hidden />
-                        <Trans>添加到歌单</Trans>
+                        <ListPlus aria-hidden />
                       </Button>
                     </>
                   )}

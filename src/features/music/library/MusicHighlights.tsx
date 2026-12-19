@@ -5,6 +5,7 @@ import { Check, Play, RefreshCw } from "lucide-react";
 
 import type { MusicTrack } from "~/bindings";
 import { Button } from "~/components/ui/button";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { resolveTrackMeta } from "../downloads/download-store";
 import { downloadsQuery } from "../queries";
@@ -33,6 +34,7 @@ export default function MusicHighlights({
   hasMoreTracks?: boolean;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const actions = useMusicActions();
   const downloads = useQuery(downloadsQuery());
 
@@ -140,22 +142,40 @@ export default function MusicHighlights({
               <Button
                 type="button"
                 variant="ghost"
-                size="xs"
+                size={desktop ? "xs" : "icon-xs"}
+                aria-label={
+                  desktop
+                    ? undefined
+                    : t({
+                        message: "按当前播放更新",
+                        comment: "按当前正在播放的歌曲手动更新相似推荐列表",
+                      })
+                }
+                title={
+                  desktop
+                    ? undefined
+                    : t({
+                        message: "按当前播放更新",
+                        comment: "按当前正在播放的歌曲手动更新相似推荐列表",
+                      })
+                }
                 disabled={relatedFetching}
                 onClick={onRefreshRelated}
                 className="text-muted-foreground hover:text-foreground shrink-0"
               >
                 <RefreshCw
-                  data-icon="inline-start"
+                  data-icon={desktop ? "inline-start" : undefined}
                   aria-hidden
                   className={cn(
-                    "size-3",
+                    desktop && "size-3",
                     relatedFetching && "motion-safe:animate-spin",
                   )}
                 />
-                <Trans comment="按当前正在播放的歌曲手动更新相似推荐列表">
-                  按当前播放更新
-                </Trans>
+                {desktop ? (
+                  <Trans comment="按当前正在播放的歌曲手动更新相似推荐列表">
+                    按当前播放更新
+                  </Trans>
+                ) : null}
               </Button>
             ) : null}
           </div>

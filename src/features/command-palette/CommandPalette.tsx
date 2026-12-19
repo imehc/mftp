@@ -45,6 +45,10 @@ import {
   type ModuleId,
   moduleMetadata,
 } from "~/lib/module-metadata";
+import {
+  isMobilePlatform,
+  selectionTranslationSupportedPlatform,
+} from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useHostsStore } from "~/store/hosts";
 import { useSessionsStore } from "~/store/sessions";
@@ -236,7 +240,11 @@ export default function CommandPalette() {
     },
     {
       id: "nav:settings-translation",
-      label: <Trans>翻译与划词设置</Trans>,
+      label: selectionTranslationSupportedPlatform() ? (
+        <Trans>翻译与划词设置</Trans>
+      ) : (
+        <Trans>翻译设置</Trans>
+      ),
       keywords: "translation selection 翻译 划词",
       group: t`设置`,
       icon: <Languages className="size-4" />,
@@ -446,18 +454,21 @@ export default function CommandPalette() {
               <X aria-hidden />
             </Button>
           ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground shrink-0 md:hidden"
-            onClick={() => setOpen(false)}
-          >
-            <Trans>取消</Trans>
-          </Button>
-          <kbd className="text-muted-foreground/75 hidden font-mono text-[11px] md:inline">
-            ESC
-          </kbd>
+          {!desktop || isMobilePlatform() ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground shrink-0"
+              onClick={() => setOpen(false)}
+            >
+              <Trans>取消</Trans>
+            </Button>
+          ) : (
+            <kbd className="text-muted-foreground/75 font-mono text-[11px]">
+              ESC
+            </kbd>
+          )}
         </div>
         <div
           id="command-palette-listbox"

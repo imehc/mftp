@@ -274,7 +274,9 @@ export function ModelManager({
                     disabled={busy}
                     onClick={() => void controller.refresh(true)}
                   >
-                    <RefreshCw data-icon="inline-start" />
+                    {desktopActions ? (
+                      <RefreshCw data-icon="inline-start" />
+                    ) : null}
                     <Trans>重试</Trans>
                   </Button>
                 }

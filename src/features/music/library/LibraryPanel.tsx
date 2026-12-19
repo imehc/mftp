@@ -30,6 +30,7 @@ import {
   TooltipTrigger,
 } from "~/components/ui/tooltip";
 import { StateView } from "~/components/workbench";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { resolveTrackMeta } from "../downloads/download-store";
 import { downloadsQuery } from "../queries";
@@ -119,6 +120,7 @@ export default function LibraryPanel({
   onDiscover?: () => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const [renaming, setRenaming] = useState(false);
   const [filter, setFilter] = useState("");
   const [confirm, setConfirm] = useState<{
@@ -241,23 +243,30 @@ export default function LibraryPanel({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 max-md:w-full">
               {allTracks.length ? (
-                <LocalTrackFilter value={filter} onChange={setFilter} />
+                <div className="w-full md:w-auto">
+                  <LocalTrackFilter value={filter} onChange={setFilter} />
+                </div>
               ) : null}
               {tracks.length ? (
                 <>
                   <Button
                     type="button"
                     variant="soft"
-                    size="sm"
+                    size={desktop ? "sm" : "icon-sm"}
+                    aria-label={desktop ? undefined : t`播放列表`}
+                    title={desktop ? undefined : t`播放列表`}
                     disabled={actions.busy}
                     onClick={() =>
                       void actions.run(() => enqueueMusic(tracks, "replace"))
                     }
                   >
-                    <Play data-icon="inline-start" aria-hidden />
-                    <Trans>播放列表</Trans>
+                    <Play
+                      data-icon={desktop ? "inline-start" : undefined}
+                      aria-hidden
+                    />
+                    {desktop ? <Trans>播放列表</Trans> : null}
                   </Button>
                   <Tooltip>
                     <TooltipTrigger asChild>

@@ -1,6 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { CSSProperties } from "react";
 
+import { isMobilePlatform } from "~/lib/platform";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
+
 import { PuzzleTimingUndoHelp } from "../engine/ui/game-help-shared";
 import { GameHelpDialog } from "../engine/ui/GameHelpDialog";
 import type { PuzzleSize } from "./types";
@@ -15,6 +18,7 @@ export function SlidingPuzzleHelp({
   size: PuzzleSize;
 }) {
   const { t } = useLingui();
+  const desktopControls = useDesktopLayout() && !isMobilePlatform();
   return (
     <GameHelpDialog
       name={t`数字华容道`}
@@ -41,9 +45,13 @@ export function SlidingPuzzleHelp({
             </div>
           ),
           paragraphs: [
-            <Trans>
-              点击空位相邻数字块将其滑入空位；也可用方向键移动焦点、回车或空格滑动。
-            </Trans>,
+            desktopControls ? (
+              <Trans>
+                点击空位相邻数字块将其滑入空位；也可用方向键移动焦点、回车或空格滑动。
+              </Trans>
+            ) : (
+              <Trans>点击或滑动空位相邻数字块将其滑入空位。</Trans>
+            ),
           ],
         },
         {

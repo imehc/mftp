@@ -33,7 +33,10 @@ import {
 import TranslationSettings from "~/features/translation/TranslationSettings";
 import { UpdateSettingsEntry } from "~/features/updater/integration";
 import { INDICATOR_SPRING } from "~/lib/motion";
-import { isDesktopPlatform } from "~/lib/platform";
+import {
+  isDesktopPlatform,
+  selectionTranslationSupportedPlatform,
+} from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import AppearanceSettings from "./AppearanceSettings";
@@ -80,10 +83,11 @@ export default function SettingsPage({
   // 移动端数据备份保持完整独立页体验；桌面端直接嵌入右侧保留设置二级侧栏。
   if (!desktop && activeSection === "data") return <BackupPage />;
 
+  const showSelection = selectionTranslationSupportedPlatform();
   const sectionTitles: Record<SettingsSectionId, string> = {
     general: desktop ? t`通用与外观` : t`设置`,
     ai: t`AI 服务`,
-    translation: t`翻译与划词`,
+    translation: showSelection ? t`翻译与划词` : t`翻译`,
     mcp: t`本机 MCP 服务`,
     features: t`功能入口`,
     data: t`导入与导出`,
@@ -131,7 +135,11 @@ export default function SettingsPage({
         },
         {
           id: "translation",
-          label: <Trans>翻译与划词</Trans>,
+          label: showSelection ? (
+            <Trans>翻译与划词</Trans>
+          ) : (
+            <Trans>翻译</Trans>
+          ),
           icon: <Languages className="size-4 shrink-0" />,
         },
         ...(showMcp

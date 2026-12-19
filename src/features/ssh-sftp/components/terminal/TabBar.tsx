@@ -11,6 +11,16 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import {
   ContextMenu,
@@ -103,38 +113,71 @@ function MobileSessionLabel({
   onClose: () => void;
 }) {
   const { t } = useLingui();
+  const [confirmClose, setConfirmClose] = useState(false);
+  const needsConfirm =
+    active.status === "connected" || active.status === "connecting";
+
   return (
-    <div
-      className="flex min-w-0 flex-1 items-center gap-1"
-      title={`${active.title} · ${statusLabels[active.status]}`}
-    >
-      <button
-        type="button"
-        onClick={onHosts}
-        aria-label={t`打开主机列表`}
-        className="hover:bg-accent/60 active:bg-accent focus-visible:ring-ring flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-left transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2"
+    <>
+      <div
+        className="flex min-w-0 flex-1 items-center gap-1"
+        title={`${active.title} · ${statusLabels[active.status]}`}
       >
-        <SessionStatus session={active} />
-        <span className="min-w-0 truncate text-xs font-medium">
-          {active.title}
-        </span>
-        {sessionCount > 1 ? (
-          <span className="bg-muted text-muted-foreground shrink-0 rounded px-1 font-mono text-[10px] tabular-nums">
-            {sessionCount}
+        <button
+          type="button"
+          onClick={onHosts}
+          aria-label={t`打开主机列表`}
+          className="hover:bg-accent/60 active:bg-accent focus-visible:ring-ring flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 text-left transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2"
+        >
+          <SessionStatus session={active} />
+          <span className="min-w-0 truncate text-xs font-medium">
+            {active.title}
           </span>
-        ) : null}
-        <span className="sr-only">{statusLabels[active.status]}</span>
-      </button>
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        aria-label={t`关闭连接`}
-        disabled={closing}
-        onClick={onClose}
-      >
-        <X />
-      </Button>
-    </div>
+          {sessionCount > 1 ? (
+            <span className="bg-muted text-muted-foreground shrink-0 rounded px-1 font-mono text-[10px] tabular-nums">
+              {sessionCount}
+            </span>
+          ) : null}
+          <span className="sr-only">{statusLabels[active.status]}</span>
+        </button>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t`关闭连接`}
+          disabled={closing}
+          onClick={() => {
+            if (needsConfirm) setConfirmClose(true);
+            else onClose();
+          }}
+        >
+          <X />
+        </Button>
+      </div>
+      <AlertDialog open={confirmClose} onOpenChange={setConfirmClose}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              <Trans>关闭连接</Trans>
+            </AlertDialogTitle>
+            <AlertDialogDescription>{active.title}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              <Trans>取消</Trans>
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                setConfirmClose(false);
+                onClose();
+              }}
+            >
+              <Trans>关闭连接</Trans>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 

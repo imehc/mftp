@@ -1,5 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
+import { isMobilePlatform } from "~/lib/platform";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
+
 import { BoardFlipHelp } from "../../engine/ui/game-help-shared";
 import { GameHelpDialog } from "../../engine/ui/GameHelpDialog";
 import { VariantLabel } from "../labels";
@@ -14,6 +17,7 @@ export function JunqiHelp({
   online?: boolean;
 }) {
   const { t } = useLingui();
+  const desktopControls = useDesktopLayout() && !isMobilePlatform();
   const summary =
     variant === "open" ? (
       <Trans>陆战棋又称军棋，双方棋子身份公开，夺取对方军旗即获胜。</Trans>
@@ -139,10 +143,14 @@ export function JunqiHelp({
         {
           title: <Trans>操作与悔棋</Trans>,
           paragraphs: [
-            <Trans>
-              点击己方棋子，再点击标记位置移动；支持方向键、Enter/空格与 Esc
-              操作。
-            </Trans>,
+            desktopControls ? (
+              <Trans>
+                点击己方棋子，再点击标记位置移动；支持方向键、Enter/空格与 Esc
+                操作。
+              </Trans>
+            ) : (
+              <Trans>点击己方棋子，再点击标记位置移动。</Trans>
+            ),
             <BoardFlipHelp />,
             variant === "flip" ? (
               <Trans>

@@ -24,6 +24,7 @@ import {
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { INDICATOR_SPRING } from "~/lib/motion";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 const SPEECH_RATE_PRESETS = [0.7, 0.9, 1.0, 1.2] as const;
 
@@ -272,6 +273,7 @@ export function SpeechPreviewFooter({
   disabled: boolean;
   onTogglePreview: () => void;
 }) {
+  const desktop = useDesktopLayout();
   return (
     <>
       <div className="text-muted-foreground flex min-w-0 flex-1 items-center gap-1.5 text-xs">
@@ -310,11 +312,13 @@ export function SpeechPreviewFooter({
         onClick={onTogglePreview}
         className="shrink-0"
       >
-        {previewActive ? (
-          <Square data-icon="inline-start" aria-hidden />
-        ) : (
-          <Headphones data-icon="inline-start" aria-hidden />
-        )}
+        {desktop ? (
+          previewActive ? (
+            <Square data-icon="inline-start" aria-hidden />
+          ) : (
+            <Headphones data-icon="inline-start" aria-hidden />
+          )
+        ) : null}
         {previewActive ? (
           <Trans comment="停止当前设置弹窗中的音色样本播放">停止试听</Trans>
         ) : (

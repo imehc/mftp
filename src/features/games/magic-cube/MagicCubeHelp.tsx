@@ -1,5 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
+import { isMobilePlatform } from "~/lib/platform";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
+
 import { PuzzleTimingUndoHelp } from "../engine/ui/game-help-shared";
 import { GameHelpDialog } from "../engine/ui/GameHelpDialog";
 
@@ -11,6 +14,7 @@ export function MagicCubeHelp({
   onOpenChange(open: boolean): void;
 }) {
   const { t } = useLingui();
+  const desktopControls = useDesktopLayout() && !isMobilePlatform();
   return (
     <GameHelpDialog
       name={t`魔方`}
@@ -20,16 +24,22 @@ export function MagicCubeHelp({
       sections={[
         {
           title: <Trans>操作</Trans>,
-          paragraphs: [
-            <Trans>
-              拖拽面片转层，拖拽空白旋转视角，滚轮或双指缩放；「观察模式」下拖拽魔方同样只旋转视角。
-            </Trans>,
-            <Trans>
-              聚焦画布后可用 R、L、U、D、F、B 顺时针转面（按住 Shift
-              反向），方向键转视角，Esc
-              取消拖动。也可在「精确转动」中按面和层操作。
-            </Trans>,
-          ],
+          paragraphs: desktopControls
+            ? [
+                <Trans>
+                  拖拽面片转层，拖拽空白旋转视角，滚轮或双指缩放；「观察模式」下拖拽魔方同样只旋转视角。
+                </Trans>,
+                <Trans>
+                  聚焦画布后可用 R、L、U、D、F、B 顺时针转面（按住 Shift
+                  反向），方向键转视角，Esc
+                  取消拖动。也可在「精确转动」中按面和层操作。
+                </Trans>,
+              ]
+            : [
+                <Trans>
+                  拖拽面片转层，拖拽空白旋转视角，双指缩放；「观察模式」下拖拽魔方同样只旋转视角。也可在「精确转动」中按面和层操作。
+                </Trans>,
+              ],
         },
         {
           title: <Trans>计时与撤销</Trans>,

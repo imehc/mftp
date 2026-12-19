@@ -348,7 +348,7 @@ export default function PoetryTranslationSection({
             <Textarea
               value={editContent}
               disabled={savingEdit}
-              className="min-h-52 resize-y"
+              className="min-h-52 resize-none md:resize-y"
               aria-label={t`译文内容`}
               onChange={(event) => setEditContent(event.target.value)}
             />

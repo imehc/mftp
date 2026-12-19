@@ -14,6 +14,7 @@ import {
   ListMusic,
   Play,
   RefreshCw,
+  Search,
   Shuffle,
 } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
@@ -230,6 +231,19 @@ export default function MusicPage() {
               </TooltipContent>
             </Tooltip>
 
+            {!desktop && section !== "discover" && !keyword ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`搜索`}
+                title={t`搜索`}
+                onClick={() => setSection("discover")}
+              >
+                <Search aria-hidden />
+              </Button>
+            ) : null}
+
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon-sm" asChild>
@@ -249,7 +263,7 @@ export default function MusicPage() {
         }
       />
 
-      {!desktop ? (
+      {!desktop && (section === "discover" || Boolean(keyword)) ? (
         <div className="border-border/80 shrink-0 border-b px-3 py-2">
           <MusicSearch
             value={searchInput}
@@ -322,7 +336,9 @@ export default function MusicPage() {
                         <Button
                           type="button"
                           variant="soft"
-                          size="sm"
+                          size={desktop ? "sm" : "icon-sm"}
+                          aria-label={desktop ? undefined : t`播放全部`}
+                          title={desktop ? undefined : t`播放全部`}
                           disabled={actions.busy}
                           onClick={() =>
                             void actions.run(() =>
@@ -330,8 +346,11 @@ export default function MusicPage() {
                             )
                           }
                         >
-                          <Play data-icon="inline-start" aria-hidden />
-                          <Trans>播放全部</Trans>
+                          <Play
+                            data-icon={desktop ? "inline-start" : undefined}
+                            aria-hidden
+                          />
+                          {desktop ? <Trans>播放全部</Trans> : null}
                         </Button>
                         <Tooltip>
                           <TooltipTrigger asChild>

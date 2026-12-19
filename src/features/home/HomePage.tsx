@@ -17,7 +17,7 @@ import { StateView } from "~/components/workbench";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
 import GamesHubPage from "~/features/games/hub/GamesHubPage";
 import { type ModuleDomain, moduleMetadata } from "~/lib/module-metadata";
-import { isMacosPlatform } from "~/lib/platform";
+import { isMacosPlatform, isMobilePlatform } from "~/lib/platform";
 import { useSessionsStore } from "~/store/sessions";
 import { useSettingsStore } from "~/store/settings";
 import { useTransfersStore } from "~/store/transfers";
@@ -151,9 +151,11 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
                     <Trans>搜索模块、SSH 主机、设置或快捷操作…</Trans>
                   </span>
                 </span>
-                <kbd className="text-muted-foreground/75 hidden shrink-0 font-mono text-[11px] sm:inline">
-                  {macos ? "⌘K" : "Ctrl K"}
-                </kbd>
+                {!isMobilePlatform() ? (
+                  <kbd className="text-muted-foreground/75 hidden shrink-0 font-mono text-[11px] md:inline">
+                    {macos ? "⌘K" : "Ctrl K"}
+                  </kbd>
+                ) : null}
               </button>
               {lastEntry ? (
                 <Button

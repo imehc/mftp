@@ -39,6 +39,7 @@ import {
   SurfacePanel,
 } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { gameMetadata } from "../game-catalog";
 import type { MoveParser } from "./protocol";
@@ -57,6 +58,7 @@ export function OnlineLobby<M>({
   onExit: () => void;
 }) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
   const c = useOnlineLobby(gameId, parseMove, owner);
   const [notice, setNotice] = useState<LightNoticeMessage | null>(null);
   const [mobileTab, setMobileTab] = useState<"join" | "create">("join");
@@ -105,6 +107,7 @@ export function OnlineLobby<M>({
             <Button
               variant="ghost"
               size="sm"
+              className="hidden md:inline-flex"
               disabled={c.busy}
               onClick={() => void c.cancel()}
             >
@@ -249,13 +252,12 @@ export function OnlineLobby<M>({
                   aria-selected={mobileTab === "join"}
                   onClick={() => setMobileTab("join")}
                   className={cn(
-                    "focus-visible:ring-ring flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                    "focus-visible:ring-ring flex min-h-9 cursor-pointer items-center justify-center rounded-md px-3 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
                     mobileTab === "join"
                       ? "bg-background text-foreground ring-border/70 font-medium shadow-2xs ring-1"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <Users aria-hidden className="size-3.5" />
                   <Trans>加入房间</Trans>
                 </button>
                 <button
@@ -264,13 +266,12 @@ export function OnlineLobby<M>({
                   aria-selected={mobileTab === "create"}
                   onClick={() => setMobileTab("create")}
                   className={cn(
-                    "focus-visible:ring-ring flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                    "focus-visible:ring-ring flex min-h-9 cursor-pointer items-center justify-center rounded-md px-3 text-xs transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
                     mobileTab === "create"
                       ? "bg-background text-foreground ring-border/70 font-medium shadow-2xs ring-1"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <Plus aria-hidden className="size-3.5" />
                   <Trans>创建房间</Trans>
                 </button>
               </div>
@@ -301,7 +302,7 @@ export function OnlineLobby<M>({
                       disabled={c.busy}
                       onClick={() => c.openJoin()}
                     >
-                      <Link2 data-icon="inline-start" />
+                      {desktop ? <Link2 data-icon="inline-start" /> : null}
                       <Trans>输入地址</Trans>
                     </Button>
                   }

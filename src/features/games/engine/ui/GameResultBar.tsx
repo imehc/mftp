@@ -13,6 +13,7 @@ import {
 import type { ReactNode } from "react";
 
 import { Button } from "~/components/ui/button";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { useGamesHistoryStore } from "../storage/history";
 import { VictoryConfetti } from "./VictoryConfetti";
@@ -45,6 +46,7 @@ export function GameResultBar({
   onRematch: () => void;
   onExit?: () => void;
 }) {
+  const desktop = useDesktopLayout();
   const replayReady = useGamesHistoryStore((state) =>
     replayRecordId
       ? state.records.some(
@@ -105,7 +107,7 @@ export function GameResultBar({
                   params={{ recordId: replayRecordId }}
                   search={{ from: replayFrom ?? "/games/history" }}
                 >
-                  <Play data-icon="inline-start" />
+                  {desktop ? <Play data-icon="inline-start" /> : null}
                   <Trans comment="终局结果条一键查看本局回放">查看回放</Trans>
                 </Link>
               </Button>
@@ -117,7 +119,7 @@ export function GameResultBar({
               disabled={rematchWaiting}
               onClick={onRematch}
             >
-              <RefreshCw data-icon="inline-start" />
+              {desktop ? <RefreshCw data-icon="inline-start" /> : null}
               {rematchWaiting ? (
                 <Trans>等待对方…</Trans>
               ) : (
@@ -131,7 +133,7 @@ export function GameResultBar({
                 className="flex-1 md:min-w-28 md:flex-initial"
                 onClick={onExit}
               >
-                <ArrowLeft data-icon="inline-start" />
+                {desktop ? <ArrowLeft data-icon="inline-start" /> : null}
                 {exitLabel ?? <Trans>退出</Trans>}
               </Button>
             ) : null}

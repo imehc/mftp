@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import {
   ArrowDownAZ,
   ArrowUpZA,
@@ -20,13 +20,16 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
-import type { FormatterController } from "./use-formatter";
+import { type FormatterController, INDENT_OPTIONS } from "./use-formatter";
 
 export function FormatterActions({
   controller: c,
@@ -154,6 +157,32 @@ export function FormatterActions({
               <Trans>移除转义</Trans>
             </DropdownMenuItem>
           </DropdownMenuGroup>
+          <DropdownMenuSeparator className="md:hidden" />
+          <DropdownMenuLabel className="md:hidden">
+            <Trans>选择缩进</Trans>
+          </DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={c.indent}
+            onValueChange={(value) => {
+              const next = INDENT_OPTIONS.find((item) => item.id === value);
+              if (next) c.setIndent(next.id);
+            }}
+            className="md:hidden"
+          >
+            {INDENT_OPTIONS.map((option) => (
+              <DropdownMenuRadioItem key={option.id} value={option.id}>
+                {option.spaces ? (
+                  <Plural
+                    value={{ spaces: option.spaces }}
+                    one="# 空格"
+                    other="# 空格"
+                  />
+                ) : (
+                  "Tab"
+                )}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem

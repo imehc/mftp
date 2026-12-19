@@ -70,10 +70,11 @@ describe("棋类共享页面扩展", () => {
     expect(markup).toContain("data-actions");
   });
 
-  it("未进入对局时返回按钮指向小游戏列表", () => {
+  it("未进入对局时返回按钮指向小游戏列表，且移动端不显示独立音量控件", () => {
     const markup = render(<BoardGameHeader {...base} active={false} />);
     expect(markup).toContain("返回小游戏列表");
     expect(markup).not.toContain("退出对局");
+    expect(markup).not.toContain("游戏音量");
   });
 
   it("横屏对局只保留操作区，不渲染标题与返回", () => {
