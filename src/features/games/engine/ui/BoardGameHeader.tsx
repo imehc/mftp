@@ -14,13 +14,14 @@ import { GameVolumeControl } from "./GameVolumeControl";
 
 /**
  * 小游戏共用的标题栏。
- * `match` 是棋类与台球的对局页，离开对局需确认；`puzzle` 是单人或单人谜题页，
+ * `match` 是棋类与台球的对局页，进行中的联机和已有操作的本地对局退出需确认；`puzzle` 是单人或单人谜题页，
  * 返回始终回到小游戏列表，不渲染对局动作与退出确认。
  */
 export function BoardGameHeader({
   title,
   active,
   finished,
+  canExitWithoutConfirmation,
   canRestart,
   onRestart,
   onExit,
@@ -33,6 +34,7 @@ export function BoardGameHeader({
   title: ReactNode;
   active: boolean;
   finished: boolean;
+  canExitWithoutConfirmation?(): boolean;
   canRestart: boolean;
   onRestart: () => void;
   onExit: () => void;
@@ -48,14 +50,20 @@ export function BoardGameHeader({
   const [confirm, setConfirm] = useState(false);
   const puzzle = variant === "puzzle";
   const replay = variant === "replay";
-  const confirmBack = active && !puzzle && !replay;
+  const inMatch = active && !puzzle && !replay;
+
+  function requestExit() {
+    if (finished || canExitWithoutConfirmation?.()) onExit();
+    else setConfirm(true);
+  }
+
   const menu =
     active || puzzle ? (
       <GameActionsMenu
         matchFinished={finished}
         canRestart={canRestart}
         onRestart={onRestart}
-        onExit={onExit}
+        onExit={requestExit}
         extraActions={extraActions}
         showMatchActions={!puzzle && !replay}
         onOpenChange={onMenuOpenChange}
@@ -72,12 +80,12 @@ export function BoardGameHeader({
     >
       <ArrowLeft />
     </Button>
-  ) : confirmBack ? (
+  ) : inMatch ? (
     <Button
       variant="ghost"
       size="icon-sm"
       aria-label={t`退出对局`}
-      onClick={() => (finished ? onExit() : setConfirm(true))}
+      onClick={requestExit}
     >
       <ArrowLeft />
     </Button>

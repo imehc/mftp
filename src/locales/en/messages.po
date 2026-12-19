@@ -239,7 +239,7 @@ msgstr "Will pause in {minutes} min"
 #: src/features/games/chess/ChessMatch.tsx:435
 #: src/features/games/go/GoMatch.tsx:331
 #: src/features/games/gomoku/GomokuMatch.tsx:231
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:307
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:310
 #: src/features/games/reversi/ReversiMatch.tsx:233
 #: src/features/games/xiangqi/XiangqiMatch.tsx:288
 msgid "{moveCount, plural, one {共 # 手} other {共 # 手}}"
@@ -3606,7 +3606,7 @@ msgstr "Open Junqi"
 msgid "双人暗棋"
 msgstr "Hidden Junqi"
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:266
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:269
 #: src/features/games/junqi/ui/JunqiToolbar.tsx:198
 msgid "双方棋子同归于尽"
 msgstr "Both pieces removed"
@@ -3696,15 +3696,13 @@ msgstr "Send request"
 #: src/features/games/billiards/ui/BilliardsConcedeDialog.tsx:47
 #: src/features/games/chess/ChessDialogs.tsx:79
 #: src/features/games/engine/online/OnlineLobby.tsx:551
-#: src/features/games/engine/ui/GameHeaderControls.tsx:63
-#: src/features/games/engine/ui/GameHeaderControls.tsx:96
-#: src/features/games/engine/ui/GameHeaderControls.tsx:152
-#: src/features/games/engine/ui/GameHeaderControls.tsx:182
+#: src/features/games/engine/ui/GameHeaderControls.tsx:62
+#: src/features/games/engine/ui/GameHeaderControls.tsx:95
 #: src/features/games/engine/ui/GameHistory.tsx:305
 #: src/features/games/engine/ui/GameRestoreDialog.tsx:117
 #: src/features/games/engine/ui/GameSessionNotice.tsx:151
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:334
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:369
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:337
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:372
 #: src/features/games/junqi/ui/JunqiUndoDialog.tsx:58
 #: src/features/games/magic-cube/MagicCubeGame.tsx:566
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:425
@@ -3947,9 +3945,9 @@ msgstr "Optional"
 msgid "可选位置"
 msgstr "Available destination"
 
-#: src/features/games/billiards/BilliardsGame.tsx:137
+#: src/features/games/billiards/BilliardsGame.tsx:138
 #: src/features/games/billiards/ui/BilliardsMatch.tsx:63
-#: src/features/games/billiards/ui/BilliardsMatchHeader.tsx:57
+#: src/features/games/billiards/ui/BilliardsMatchHeader.tsx:53
 #: src/features/games/engine/game-catalog.tsx:111
 #: src/features/home/entries.tsx:191
 msgid "台球"
@@ -5428,7 +5426,7 @@ msgstr "General captured"
 msgid "将数字按顺序排列，空位留在右下角。"
 msgstr "Arrange the numbers in order, with the empty space at the bottom right."
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:364
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:367
 msgid "将替换当前己方阵型，对方阵型保持不变。"
 msgstr "Your current deployment will be replaced. Your opponent’s deployment will stay the same."
 
@@ -6474,10 +6472,8 @@ msgstr "Active address"
 msgid "当前地址没有对应的功能页面。"
 msgstr "No page matches this address."
 
-#: src/features/games/engine/ui/GameHeaderControls.tsx:58
-#: src/features/games/engine/ui/GameHeaderControls.tsx:91
-#: src/features/games/engine/ui/GameHeaderControls.tsx:147
-#: src/features/games/engine/ui/GameHeaderControls.tsx:177
+#: src/features/games/engine/ui/GameHeaderControls.tsx:57
+#: src/features/games/engine/ui/GameHeaderControls.tsx:90
 msgid "当前对局的进度将会丢失。"
 msgstr "Current match progress will be lost."
 
@@ -6795,7 +6791,7 @@ msgstr "Reset Order"
 #: src/features/games/chess/ChessMatch.tsx:361
 #: src/features/games/go/GoMatch.tsx:278
 #: src/features/games/gomoku/GomokuMatch.tsx:201
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:223
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:226
 #: src/features/games/reversi/ReversiMatch.tsx:205
 #: src/features/games/xiangqi/XiangqiMatch.tsx:239
 msgid "悔棋"
@@ -8493,8 +8489,8 @@ msgstr "More batch actions"
 #: src/features/ai-configuration/RowActions.mobile.tsx:35
 #: src/features/formatter/FormatterActions.tsx:100
 #: src/features/formatter/FormatterActions.tsx:101
-#: src/features/games/engine/ui/GameActionsMenu.tsx:64
-#: src/features/games/engine/ui/GameActionsMenu.tsx:65
+#: src/features/games/engine/ui/GameActionsMenu.tsx:62
+#: src/features/games/engine/ui/GameActionsMenu.tsx:63
 #: src/features/lan-transfer/LanHeaderActions.tsx:96
 msgid "更多操作"
 msgstr "More actions"
@@ -9607,7 +9603,7 @@ msgstr "Loading media tool…"
 msgid "正在加载歌词…"
 msgstr "Loading lyrics…"
 
-#: src/features/games/billiards/BilliardsGame.tsx:172
+#: src/features/games/billiards/BilliardsGame.tsx:173
 msgid "正在加载物理引擎…"
 msgstr "Loading physics engine..."
 
@@ -12149,7 +12145,7 @@ msgid "翻译选中文字"
 msgstr "Translate selected text"
 
 #: src/features/games/chess/ChessMatch.tsx:388
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:194
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:197
 #: src/features/games/replay/ReplayPage.tsx:255
 #: src/features/games/xiangqi/XiangqiMatch.tsx:252
 msgid "翻转棋盘"
@@ -12434,19 +12430,19 @@ msgstr "Authentication"
 #. 斯诺克主动认输本局
 #. 棋类对局主动承认失败
 #: src/features/games/billiards/ui/BilliardsConcedeDialog.tsx:54
-#: src/features/games/billiards/ui/BilliardsMatchHeader.tsx:78
+#: src/features/games/billiards/ui/BilliardsMatchHeader.tsx:75
 #: src/features/games/junqi/labels.tsx:117
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:206
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:341
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:209
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:344
 msgid "认输"
 msgstr "Concede"
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:329
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:332
 msgid "认输后对方获胜，本局将结束。"
 msgstr "Conceding ends the game and awards the win to your opponent."
 
 #: src/features/games/billiards/ui/BilliardsConcedeDialog.tsx:39
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:326
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:329
 msgid "认输本局？"
 msgstr "Concede this frame?"
 
@@ -13177,7 +13173,7 @@ msgstr "{seatNameValue}'s turn"
 msgid "轮到 {sideNameValue}"
 msgstr "{sideNameValue}'s turn"
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:202
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:205
 msgid "轮到你时可以认输"
 msgstr "You can concede on your turn"
 
@@ -13315,7 +13311,7 @@ msgstr "Back to sessions"
 msgid "返回列表"
 msgstr "Back to list"
 
-#: src/features/games/engine/ui/BoardGameHeader.tsx:70
+#: src/features/games/engine/ui/BoardGameHeader.tsx:78
 #: src/features/games/replay/ReplayPage.tsx:120
 msgid "返回历史记录"
 msgstr "Back to history"
@@ -13332,7 +13328,7 @@ msgstr "Back to Classical Poetry"
 msgid "返回封面"
 msgstr "Back to cover"
 
-#: src/features/games/engine/ui/BoardGameHeader.tsx:89
+#: src/features/games/engine/ui/BoardGameHeader.tsx:97
 msgid "返回小游戏列表"
 msgstr "Back to games"
 
@@ -13401,7 +13397,7 @@ msgstr "No music here yet"
 msgid "这首歌曲暂时无法播放"
 msgstr "This song is currently unavailable"
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:268
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:271
 #: src/features/games/junqi/ui/JunqiToolbar.tsx:200
 msgid "进攻方获胜"
 msgstr "Attacking piece wins"
@@ -13595,8 +13591,7 @@ msgstr "Mini player"
 
 #: src/features/games/billiards/ui/BilliardsActionsBar.tsx:90
 #: src/features/games/engine/online/OnlineMatchDialogs.tsx:117
-#: src/features/games/engine/ui/GameHeaderControls.tsx:66
-#: src/features/games/engine/ui/GameHeaderControls.tsx:185
+#: src/features/games/engine/ui/GameHeaderControls.tsx:65
 #: src/features/games/engine/ui/GameResultBar.tsx:137
 msgid "退出"
 msgstr "Exit"
@@ -13615,13 +13610,12 @@ msgstr "Exit code block"
 msgid "退出信号：{exitSignal}"
 msgstr "Exit signal: {exitSignal}"
 
-#: src/features/games/engine/ui/BoardGameHeader.tsx:79
-#: src/features/games/engine/ui/GameHeaderControls.tsx:36
+#: src/features/games/engine/ui/BoardGameHeader.tsx:87
+#: src/features/games/engine/ui/GameHeaderControls.tsx:35
 msgid "退出对局"
 msgstr "Exit Match"
 
-#: src/features/games/engine/ui/GameHeaderControls.tsx:55
-#: src/features/games/engine/ui/GameHeaderControls.tsx:174
+#: src/features/games/engine/ui/GameHeaderControls.tsx:54
 msgid "退出当前对局？"
 msgstr "Exit the current match?"
 
@@ -13689,7 +13683,7 @@ msgstr "Select Folder to Upload"
 msgid "选择下方主机直连，或打开完整主机列表"
 msgstr "Pick a host below to connect, or open the full host list"
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:259
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:262
 #: src/features/games/junqi/ui/JunqiToolbar.tsx:194
 msgid "选择两枚己方棋子交换位置"
 msgstr "Select two of your pieces to swap them"
@@ -13958,9 +13952,8 @@ msgstr "Rename file"
 msgid "重命名歌单"
 msgstr "Rename playlist"
 
-#: src/features/games/engine/ui/GameHeaderControls.tsx:22
-#: src/features/games/engine/ui/GameHeaderControls.tsx:99
-#: src/features/games/engine/ui/GameHeaderControls.tsx:155
+#: src/features/games/engine/ui/GameHeaderControls.tsx:21
+#: src/features/games/engine/ui/GameHeaderControls.tsx:98
 msgid "重开"
 msgstr "Restart"
 
@@ -13976,8 +13969,7 @@ msgstr "Reload board"
 msgid "重新加载画布"
 msgstr "Reload canvas"
 
-#: src/features/games/engine/ui/GameHeaderControls.tsx:88
-#: src/features/games/engine/ui/GameHeaderControls.tsx:144
+#: src/features/games/engine/ui/GameHeaderControls.tsx:87
 msgid "重新开始对局？"
 msgstr "Restart the match?"
 
@@ -14053,7 +14045,7 @@ msgstr "Reload MCP settings"
 msgid "重新连接"
 msgstr "Reconnect"
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:361
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:364
 msgid "重新随机布阵？"
 msgstr "Randomize deployment again?"
 
@@ -14105,8 +14097,8 @@ msgstr "Reset cube?"
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:140
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:62
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:60
-#: src/features/games/billiards/BilliardsGame.tsx:164
-#: src/features/games/billiards/ui/BilliardsMatchView.tsx:248
+#: src/features/games/billiards/BilliardsGame.tsx:165
+#: src/features/games/billiards/ui/BilliardsMatchView.tsx:244
 #: src/features/games/engine/online/OnlineLobby.tsx:323
 #: src/features/games/engine/render/pixi-stage.tsx:150
 #: src/features/games/engine/ui/GameSessionNotice.tsx:105
@@ -14205,7 +14197,7 @@ msgstr "Reading layout"
 msgid "阅读设置"
 msgstr "Reading settings"
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:269
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:272
 #: src/features/games/junqi/ui/JunqiToolbar.tsx:202
 msgid "防守方获胜"
 msgstr "Defending piece wins"
@@ -14229,7 +14221,7 @@ msgstr "Nearby devices"
 #: src/features/games/junqi/JunqiGame.tsx:63
 #: src/features/games/junqi/JunqiGame.tsx:86
 #: src/features/games/junqi/ui/JunqiHelp.tsx:36
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:168
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:170
 #: src/features/games/junqi/ui/JunqiOnline.tsx:159
 #: src/features/home/entries.tsx:235
 msgid "陆战棋"
@@ -14280,7 +14272,7 @@ msgstr "Hide face labels"
 msgid "随机"
 msgstr "Random"
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:380
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:383
 #: src/features/games/junqi/ui/JunqiToolbar.tsx:132
 msgid "随机布阵"
 msgstr "Randomize"
@@ -14309,7 +14301,7 @@ msgstr "Difficulty"
 msgid "需停止服务后修改。"
 msgstr "Stop the service to change this."
 
-#: src/features/games/junqi/ui/JunqiMatchView.tsx:230
+#: src/features/games/junqi/ui/JunqiMatchView.tsx:233
 msgid "需先完成自己的一手棋，并等待当前同步或协商结束。"
 msgstr "Play a move first and wait for any current synchronization or negotiation to finish."
 

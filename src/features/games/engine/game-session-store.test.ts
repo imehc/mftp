@@ -72,6 +72,22 @@ afterEach(() => {
 });
 
 describe("跨页面会话与跨进程检查点", () => {
+  it("仅全新未操作的本地对局可直接退出，首步结算和悔棋仍需确认", async () => {
+    const { store } = fixture();
+    await store.load();
+    store.start("local");
+    const session = store.ensureSession()!;
+    store.attach(() => {
+      expect(store.canExitWithoutConfirmation()).toBe(false);
+    }, true);
+    expect(store.canExitWithoutConfirmation()).toBe(true);
+    expect(session.local.submit(1)).toBe(true);
+    await tick();
+    expect(store.canExitWithoutConfirmation()).toBe(false);
+    expect(session.runner.undo(1)).toBe(true);
+    expect(store.canExitWithoutConfirmation()).toBe(false);
+  });
+
   it("零走法存档恢复保留来源标记，新局不误判为恢复", async () => {
     const first = fixture();
     await first.store.load();

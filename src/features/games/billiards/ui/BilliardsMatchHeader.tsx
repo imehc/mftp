@@ -15,6 +15,7 @@ import { BilliardsInfo } from "./BilliardsInfo";
 export interface BilliardsHeaderProps {
   active: boolean;
   finished: boolean;
+  canExitWithoutConfirmation(): boolean;
   landscape: boolean;
   onRestart(): void;
   onExit(): void;
@@ -29,6 +30,7 @@ export function BilliardsMatchHeader({
   onPanel,
   active,
   finished,
+  canExitWithoutConfirmation,
   landscape,
   onRestart,
   onExit,
@@ -36,17 +38,11 @@ export function BilliardsMatchHeader({
   canConcede = false,
   onConcede,
   parameters,
-}: {
+}: BilliardsHeaderProps & {
   mode: BilliardsMode;
   state: BilliardsState;
   panel: "details" | null;
   onPanel(panel: "details" | null): void;
-  active: boolean;
-  finished: boolean;
-  landscape: boolean;
-  onRestart(): void;
-  onExit(): void;
-  onMenuOpenChange?(open: boolean): void;
   canConcede?: boolean;
   onConcede?(): void;
   parameters?: ReactNode;
@@ -57,6 +53,7 @@ export function BilliardsMatchHeader({
         title={<Trans>台球</Trans>}
         active={active}
         finished={finished}
+        canExitWithoutConfirmation={canExitWithoutConfirmation}
         canRestart
         onRestart={onRestart}
         onExit={onExit}

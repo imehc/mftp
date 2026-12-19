@@ -13,7 +13,6 @@ import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { GameMenuActionsSlot } from "./GameHeaderActions";
 import {
-  ExitMatchConfirmDialog,
   GameMatchActions,
   RestartMatchConfirmDialog,
 } from "./GameHeaderControls";
@@ -24,11 +23,12 @@ export function GameActionsMenu({
   extraActions,
   onOpenChange,
   showMatchActions = true,
-  ...props
-}: Omit<
-  ComponentProps<typeof GameMatchActions>,
-  "closeThen" | "onConfirmAction"
-> & {
+  matchFinished,
+  canRestart,
+  onRestart,
+  onExit,
+}: ComponentProps<typeof GameMatchActions> & {
+  matchFinished: boolean;
   extraActions?: (closeThen: (action: () => void) => void) => ReactNode;
   onOpenChange?(open: boolean): void;
   /** 单人谜题复用菜单、音量和焦点交接，由自身提供重置等动作。 */
@@ -38,9 +38,7 @@ export function GameActionsMenu({
   const desktop = useDesktopLayout();
   const [open, setOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
-  const [confirmAction, setConfirmAction] = useState<"restart" | "exit" | null>(
-    null,
-  );
+  const [confirmRestart, setConfirmRestart] = useState(false);
 
   const changeOpen = (next: boolean) => {
     setOpen(next);
@@ -95,9 +93,13 @@ export function GameActionsMenu({
               {extra ? <Separator className="my-1" /> : null}
               <div className="flex flex-col gap-0 md:gap-0.5">
                 <GameMatchActions
-                  {...props}
-                  closeThen={closeThen}
-                  onConfirmAction={setConfirmAction}
+                  canRestart={canRestart}
+                  onExit={() => closeThen(onExit)}
+                  onRestart={() =>
+                    closeThen(
+                      matchFinished ? onRestart : () => setConfirmRestart(true),
+                    )
+                  }
                 />
               </div>
             </>
@@ -105,28 +107,14 @@ export function GameActionsMenu({
         </PopoverContent>
       </Popover>
       {showMatchActions ? (
-        <>
-          <RestartMatchConfirmDialog
-            open={confirmAction === "restart"}
-            onOpenChange={(next) => {
-              if (!next) setConfirmAction(null);
-            }}
-            onRestart={() => {
-              setConfirmAction(null);
-              props.onRestart();
-            }}
-          />
-          <ExitMatchConfirmDialog
-            open={confirmAction === "exit"}
-            onOpenChange={(next) => {
-              if (!next) setConfirmAction(null);
-            }}
-            onExit={() => {
-              setConfirmAction(null);
-              props.onExit();
-            }}
-          />
-        </>
+        <RestartMatchConfirmDialog
+          open={confirmRestart}
+          onOpenChange={setConfirmRestart}
+          onRestart={() => {
+            setConfirmRestart(false);
+            onRestart();
+          }}
+        />
       ) : null}
     </>
   );

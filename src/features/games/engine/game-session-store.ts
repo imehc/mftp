@@ -80,6 +80,7 @@ interface SessionSnapshot<Mode, State, Move, Presentation, Observation> {
   active: {
     id: string;
     mode: Mode;
+    hasPlayed: boolean;
     session: LocalGameSession<State, Move, Presentation, Observation> | null;
   } | null;
   saved:
@@ -227,7 +228,12 @@ export class GameSessionStore<
       return;
     this.restored = undefined;
     this.publish({
-      active: { id: crypto.randomUUID(), mode, session: null },
+      active: {
+        id: crypto.randomUUID(),
+        mode,
+        hasPlayed: false,
+        session: null,
+      },
       error: null,
       savedAt: null,
     });
@@ -246,7 +252,12 @@ export class GameSessionStore<
     this.savedCheckpoint = undefined;
     this.publish({
       saved: null,
-      active: { id: saved.id, mode: saved.mode, session: null },
+      active: {
+        id: saved.id,
+        mode: saved.mode,
+        hasPlayed: saved.history.length > 1,
+        session: null,
+      },
       savedAt: saved.savedAt,
       error: null,
     });
@@ -375,7 +386,13 @@ export class GameSessionStore<
           }
         : {}),
     };
-    this.publish({ saving: true });
+    this.publish({
+      saving: true,
+      active:
+        !active.hasPlayed && history.length > 1
+          ? { ...active, hasPlayed: true }
+          : active,
+    });
     void this.storage
       .write(this.config.gameId, checkpoint)
       .then(() => {
@@ -418,6 +435,17 @@ export class GameSessionStore<
       );
     else if (active) this.ensureSession();
     else if (this.snapshot.status === "error") void this.load();
+  };
+
+  /** 菜单关闭后再读取，首步正在结算、已悔棋或联机时都保留退出确认。 */
+  canExitWithoutConfirmation = (): boolean => {
+    const { active } = this.snapshot;
+    return (
+      !!active &&
+      !this.config.online?.(active.mode) &&
+      !active.hasPlayed &&
+      active.session?.runner.getSnapshot().phase !== "resolving"
+    );
   };
 
   exit = async (): Promise<boolean> => {

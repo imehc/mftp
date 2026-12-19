@@ -197,11 +197,7 @@ export function MatchView({
         state={state}
         panel={panel === "details" ? "details" : null}
         onPanel={openPanel}
-        active
-        finished={headerProps.finished}
-        landscape={headerProps.landscape}
-        onRestart={headerProps.onRestart}
-        onExit={headerProps.onExit}
+        {...headerProps}
         canConcede={activeIsLocal && !state.finished}
         onConcede={
           state.variant === "snooker" && !state.finished

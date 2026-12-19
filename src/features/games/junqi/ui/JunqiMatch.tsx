@@ -74,6 +74,7 @@ export function JunqiMatch({
       setupActive={!live}
       onRestart={onRestart}
       onExit={onExit}
+      canExitWithoutConfirmation={junqiSessions.canExitWithoutConfirmation}
       notice={
         <GameSessionNotice
           store={junqiSessions}

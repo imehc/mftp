@@ -61,12 +61,8 @@ export function BilliardsMatch({
       <>
         <BoardGameHeader
           title={<Trans>台球</Trans>}
-          active={headerProps.active}
-          finished={headerProps.finished}
+          {...headerProps}
           canRestart
-          onRestart={headerProps.onRestart}
-          onExit={headerProps.onExit}
-          landscape={headerProps.landscape}
           help={<BilliardsHelp discipline={mode.discipline ?? "eight-ball"} />}
         />
         <div className="flex-1" />

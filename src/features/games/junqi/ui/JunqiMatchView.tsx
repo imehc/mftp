@@ -39,6 +39,7 @@ export function JunqiMatchView({
   mode,
   onRestart,
   onExit,
+  canExitWithoutConfirmation,
   view,
   localSeat,
   interactive,
@@ -60,6 +61,7 @@ export function JunqiMatchView({
   onAction(action: JunqiIntent): void;
   onRestart(): void;
   onExit(): void;
+  canExitWithoutConfirmation?(): boolean;
   recordId: string;
   notice?: ReactNode;
   lightNotice?: LightNoticeMessage | null;
@@ -171,6 +173,7 @@ export function JunqiMatchView({
         canRestart={!setupActive && mode.kind === "ai"}
         onRestart={onRestart}
         onExit={onExit}
+        canExitWithoutConfirmation={canExitWithoutConfirmation}
         help={
           <JunqiHelp variant={mode.variant} online={mode.kind === "online"} />
         }
