@@ -36,7 +36,7 @@ pub(crate) fn runtime_event(
     }
 }
 
-#[cfg(not(test))]
+#[cfg(all(desktop, not(test)))]
 pub(crate) fn global() -> Option<Arc<LogService>> {
     RUNTIME.lock().as_ref().and_then(Weak::upgrade)
 }

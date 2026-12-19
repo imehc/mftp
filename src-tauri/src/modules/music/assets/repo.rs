@@ -18,6 +18,7 @@ use std::path::PathBuf;
 pub(crate) struct PlaybackMetadataOverride {
     pub display_name: String,
     pub custom_creator: Option<String>,
+    #[cfg(desktop)]
     pub custom_artwork_file: Option<String>,
 }
 
@@ -234,22 +235,41 @@ impl MusicAssetRepository {
             return Ok(None);
         }
         let conn = self.0.conn()?;
-        let row: Option<(String, Option<String>, Option<String>)> = conn
-            .query_row(
-                "SELECT display_name, custom_creator, custom_artwork_file FROM music_downloads WHERE track_key=?1",
-                [key],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        #[cfg(desktop)]
+        {
+            let row: Option<(String, Option<String>, Option<String>)> = conn
+                .query_row(
+                    "SELECT display_name, custom_creator, custom_artwork_file FROM music_downloads WHERE track_key=?1",
+                    [key],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )
+                .optional()?;
+            Ok(
+                row.map(|(display_name, custom_creator, custom_artwork_file)| {
+                    PlaybackMetadataOverride {
+                        display_name,
+                        custom_creator,
+                        custom_artwork_file,
+                    }
+                }),
             )
-            .optional()?;
-        Ok(
-            row.map(|(display_name, custom_creator, custom_artwork_file)| {
-                PlaybackMetadataOverride {
+        }
+        #[cfg(not(desktop))]
+        {
+            let row: Option<(String, Option<String>)> = conn
+                .query_row(
+                    "SELECT display_name, custom_creator FROM music_downloads WHERE track_key=?1",
+                    [key],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .optional()?;
+            Ok(
+                row.map(|(display_name, custom_creator)| PlaybackMetadataOverride {
                     display_name,
                     custom_creator,
-                    custom_artwork_file,
-                }
-            }),
-        )
+                }),
+            )
+        }
     }
 
     pub(crate) fn custom_artwork_data_url(&self, key: &str) -> AppResult<Option<String>> {

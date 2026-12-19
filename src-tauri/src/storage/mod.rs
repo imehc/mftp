@@ -267,6 +267,7 @@ impl Storage {
         Ok(())
     }
 
+    #[cfg(any(desktop, test))]
     pub fn db_path(&self) -> &Path {
         &self.db_path
     }
