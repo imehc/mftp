@@ -40,7 +40,8 @@
       "minimumSystemVersion": "10.15"
     },
     "iOS": {
-      "developmentTeam": "Q4TGGJ5RKN"
+      "developmentTeam": "Q4TGGJ5RKN",
+      "minimumSystemVersion": "15.0"
     },
     "android": {
       "minSdkVersion": 28,

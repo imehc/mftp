@@ -16,7 +16,7 @@ iOS 不需要类似 `scripts/android.sh` 的环境包装脚本(交叉编译 vend
 
 ## 常用命令
 
-主屏幕图标使用 `src-tauri/icons/ios/AppIcon.icon`。浅色、深色直接使用原始完整图像，iOS 26 及以上的透明和色调从同一张带透明通道的灰度前景合成。Xcode 同时生成旧版系统使用的合成图标，iOS 18 可选择浅色和深色，iOS 14–17 使用默认图标。
+主屏幕图标使用 `src-tauri/icons/ios/AppIcon.icon`。浅色、深色直接使用原始完整图像，iOS 26 及以上的透明和色调从同一张带透明通道的灰度前景合成。Xcode 同时生成旧版系统使用的合成图标，iOS 18 可选择浅色和深色，iOS 15–17 使用默认图标。
 
 更换原生图标资源后需要重新构建并安装 iOS 应用，单独 `pnpm dev` 的前端热更新不会更新主屏图标。重新生成 Xcode 工程使用 `xcodegen generate --spec src-tauri/gen/apple/project.yml --project src-tauri/gen/apple`，不手改 pbxproj。应用内导航、关于页与 favicon 仍跟随应用内外观。
 
