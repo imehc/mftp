@@ -817,8 +817,8 @@ msgstr "API Key 为空或过长"
 
 #. 匿名 B站 API 返回非零状态码
 #: src/lib/errors/messages.ts:350
-msgid "B站暂时拒绝了请求，内容可能已下架或请求过于频繁，请稍后重试"
-msgstr "B站暂时拒绝了请求，内容可能已下架或请求过于频繁，请稍后重试"
+msgid "B站暂时拒绝了请求，请稍后重试"
+msgstr "B站暂时拒绝了请求，请稍后重试"
 
 #. AI 上游接口格式名称，保留英文名称
 #: src/features/ai-configuration/protocol-labels.ts:11
@@ -3191,9 +3191,9 @@ msgstr "刷新 MCP 状态"
 msgid "刷新房间"
 msgstr "刷新房间"
 
-#: src/features/music/MusicPage.tsx:404
-#: src/features/music/MusicPage.tsx:426
-#: src/features/music/MusicPage.tsx:539
+#: src/features/music/MusicPage.tsx:423
+#: src/features/music/MusicPage.tsx:445
+#: src/features/music/MusicPage.tsx:548
 msgid "刷新推荐"
 msgstr "刷新推荐"
 
@@ -3643,7 +3643,7 @@ msgstr "发现新版本"
 #: src/features/music/downloads/DownloadsPanel.tsx:459
 #: src/features/music/library/LibraryPanel.tsx:477
 #: src/features/music/library/MusicNavigation.tsx:131
-#: src/features/music/MusicPage.tsx:318
+#: src/features/music/MusicPage.tsx:337
 #: src/features/music/PlayerPage.tsx:265
 msgid "发现音乐"
 msgstr "发现音乐"
@@ -4808,8 +4808,8 @@ msgstr "多标签终端、远端文件与系统监控"
 #: src/features/music/downloads/DownloadsPanel.tsx:245
 #: src/features/music/library/LibraryPanel.tsx:298
 #: src/features/music/library/LibraryPanel.tsx:308
-#: src/features/music/MusicPage.tsx:382
-#: src/features/music/MusicPage.tsx:392
+#: src/features/music/MusicPage.tsx:401
+#: src/features/music/MusicPage.tsx:411
 #: src/features/music/queue/QueuePanel.tsx:73
 msgid "多选"
 msgstr "多选"
@@ -6831,8 +6831,9 @@ msgstr "我的歌单"
 
 #: src/features/music/library/MusicNavigation.tsx:139
 #: src/features/music/library/MusicNavigation.tsx:225
-#: src/features/music/MusicPage.tsx:204
-#: src/features/music/MusicPage.tsx:205
+#: src/features/music/MusicPage.tsx:223
+#: src/features/music/MusicPage.tsx:224
+#: src/features/music/MusicPage.tsx:497
 msgid "我的音乐"
 msgstr "我的音乐"
 
@@ -6947,8 +6948,8 @@ msgstr "打开主机列表"
 msgid "打开已有项"
 msgstr "打开已有项"
 
-#: src/features/music/MusicPage.tsx:252
-#: src/features/music/MusicPage.tsx:259
+#: src/features/music/MusicPage.tsx:271
+#: src/features/music/MusicPage.tsx:278
 msgid "打开播放器"
 msgstr "打开播放器"
 
@@ -7321,8 +7322,8 @@ msgstr "插入图片"
 #: src/features/formatter/FormatterActions.tsx:197
 #: src/features/music/library/MusicSearch.tsx:120
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:339
-#: src/features/music/MusicPage.tsx:239
-#: src/features/music/MusicPage.tsx:240
+#: src/features/music/MusicPage.tsx:258
+#: src/features/music/MusicPage.tsx:259
 #: src/features/vault/VaultTool.tsx:195
 msgid "搜索"
 msgstr "搜索"
@@ -7443,7 +7444,7 @@ msgid "搜索歌词"
 msgstr "搜索歌词"
 
 #. 翻译历史搜索命中列表的标题
-#: src/features/music/MusicPage.tsx:316
+#: src/features/music/MusicPage.tsx:335
 #: src/features/translation/TranslationHistory.tsx:223
 msgid "搜索结果"
 msgstr "搜索结果"
@@ -7511,9 +7512,9 @@ msgstr "播放中断，请重试"
 #: src/features/music/downloads/DownloadsPanel.tsx:195
 #: src/features/music/downloads/DownloadsPanel.tsx:196
 #: src/features/music/downloads/DownloadsPanel.tsx:206
-#: src/features/music/MusicPage.tsx:340
-#: src/features/music/MusicPage.tsx:341
-#: src/features/music/MusicPage.tsx:353
+#: src/features/music/MusicPage.tsx:359
+#: src/features/music/MusicPage.tsx:360
+#: src/features/music/MusicPage.tsx:372
 msgid "播放全部"
 msgstr "播放全部"
 
@@ -7553,8 +7554,8 @@ msgstr "播放遇到问题，点此重试"
 #. 打开播放队列
 #. 打开播放队列
 #. 打开播放队列
-#: src/features/music/MusicPage.tsx:219
-#: src/features/music/MusicPage.tsx:230
+#: src/features/music/MusicPage.tsx:238
+#: src/features/music/MusicPage.tsx:249
 #: src/features/music/player/MiniPlayer.tsx:326
 #: src/features/music/player/MiniPlayer.tsx:336
 #: src/features/music/queue/QueuePanel.tsx:91
@@ -9591,7 +9592,7 @@ msgstr "正在加密备份…"
 #: src/features/music/downloads/DownloadsPanel.tsx:367
 #: src/features/music/library/LibraryPanel.tsx:417
 #: src/features/music/library/PartsDialog.tsx:58
-#: src/features/music/MusicPage.tsx:449
+#: src/features/music/MusicPage.tsx:468
 msgid "正在加载"
 msgstr "正在加载"
 
@@ -10431,8 +10432,8 @@ msgstr "清除当前歌曲歌词？"
 #: src/components/workbench/SearchInput.tsx:37
 #: src/features/command-palette/CommandPalette.tsx:447
 #: src/features/command-palette/CommandPalette.tsx:496
-#: src/features/music/MusicPage.tsx:302
-#: src/features/music/MusicPage.tsx:303
+#: src/features/music/MusicPage.tsx:321
+#: src/features/music/MusicPage.tsx:322
 #: src/features/music/tracks/MusicNotice.tsx:121
 #: src/features/poetry/components/AuthorDirectory.tsx:83
 #: src/features/translation/TranslationHistory.tsx:110
@@ -11047,6 +11048,7 @@ msgid "直连"
 msgstr "直连"
 
 #: src/features/music/library/MusicHighlights.tsx:130
+#: src/features/music/MusicPage.tsx:495
 msgid "相似推荐"
 msgstr "相似推荐"
 
@@ -11176,7 +11178,7 @@ msgid "磁盘空间不足，无法保存上传内容"
 msgstr "磁盘空间不足，无法保存上传内容"
 
 #. 通过粘贴 B站链接或 BV号直达的视频分集列表标题
-#: src/features/music/MusicPage.tsx:312
+#: src/features/music/MusicPage.tsx:331
 msgid "视频分集"
 msgstr "视频分集"
 
@@ -14285,8 +14287,8 @@ msgstr "随机布阵"
 #: src/features/music/downloads/DownloadsPanel.tsx:225
 #: src/features/music/library/LibraryPanel.tsx:278
 #: src/features/music/library/LibraryPanel.tsx:288
-#: src/features/music/MusicPage.tsx:362
-#: src/features/music/MusicPage.tsx:372
+#: src/features/music/MusicPage.tsx:381
+#: src/features/music/MusicPage.tsx:391
 #: src/features/music/player/PlayerControls.tsx:53
 msgid "随机播放"
 msgstr "随机播放"
@@ -14358,7 +14360,7 @@ msgstr "韩语"
 #: src/features/home/entries.tsx:56
 #: src/features/home/entries.tsx:181
 #: src/features/music/MusicMiniPlayerSetting.tsx:46
-#: src/features/music/MusicPage.tsx:189
+#: src/features/music/MusicPage.tsx:208
 #: src/features/navigation/NavigationRail.desktop.tsx:110
 msgid "音乐"
 msgstr "音乐"
