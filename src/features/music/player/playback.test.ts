@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { MusicSnapshot, MusicTrack } from "~/bindings";
 import { musicControl, musicEnqueue } from "~/lib/ipc";
 
-import { useMusicSession } from "../session";
+import { receiveProgress, useMusicSession } from "../session";
 import { activateTrack, trackPlayback } from "./playback";
 
 vi.mock("~/lib/ipc", () => ({ musicControl: vi.fn(), musicEnqueue: vi.fn() }));
@@ -82,4 +82,40 @@ it("点选队列外的歌曲将其加入并播放", async () => {
   });
   await activateTrack(newTrack);
   expect(musicEnqueue).toHaveBeenCalledWith([newTrack], "play");
+});
+
+it("进度事件同步状态切换，仅时间变化时不替换快照引用", () => {
+  const loadingState: MusicSnapshot = {
+    ...snapshot,
+    revision: 3,
+    status: "loading",
+  };
+  useMusicSession.setState({
+    snapshot: loadingState,
+    playbackProgress: { position: 0, duration: 180 },
+  });
+
+  receiveProgress({
+    revision: 3,
+    currentId: "first",
+    status: "playing",
+    position: 1.5,
+    duration: 180,
+    error: null,
+  });
+  const afterTransition = useMusicSession.getState();
+  expect(afterTransition.snapshot.status).toBe("playing");
+  expect(afterTransition.playbackProgress.position).toBe(1.5);
+
+  receiveProgress({
+    revision: 3,
+    currentId: "first",
+    status: "playing",
+    position: 2.0,
+    duration: 180,
+    error: null,
+  });
+  const afterTick = useMusicSession.getState();
+  expect(afterTick.snapshot).toBe(afterTransition.snapshot);
+  expect(afterTick.playbackProgress.position).toBe(2.0);
 });
