@@ -1,4 +1,7 @@
 use super::super::{invalid, model::MusicArtworkCandidate};
+use super::artwork_rank::{
+    prepare_query, rank_candidates, select_storefronts, Storefront, STRONG_MATCH_SCORE,
+};
 use crate::core::{
     activity::{ActivitySink, OperationContext},
     diagnostics::{DiagnosticBodyEnd, Diagnostics},
@@ -6,14 +9,13 @@ use crate::core::{
 use crate::error::{AppError, AppResult};
 use reqwest::blocking::Client;
 use serde::Deserialize;
-use std::{collections::HashSet, io::Read, sync::Arc, time::Duration};
+use std::{io::Read, sync::Arc, time::Duration};
 use url::Url;
 
 const ITUNES_SEARCH_URL: &str = "https://itunes.apple.com/search";
 const CLIENT_USER_AGENT: &str = "mftp-client/0.2 (https://github.com/imehc/mftp)";
 const MAX_SEARCH_BYTES: u64 = 1024 * 1024;
 const MAX_IMAGE_BYTES: u64 = 5 * 1024 * 1024;
-const MAX_CANDIDATES: usize = 6;
 
 #[derive(Debug, Deserialize)]
 struct ItunesResponse {
@@ -21,21 +23,29 @@ struct ItunesResponse {
     results: Vec<ItunesItem>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct ItunesItem {
+pub(super) struct ItunesItem {
     #[serde(default)]
-    track_id: Option<i64>,
+    pub(super) wrapper_type: Option<String>,
     #[serde(default)]
-    collection_id: Option<i64>,
+    pub(super) collection_type: Option<String>,
     #[serde(default)]
-    track_name: String,
+    pub(super) track_id: Option<i64>,
     #[serde(default)]
-    artist_name: String,
+    pub(super) collection_id: Option<i64>,
     #[serde(default)]
-    collection_name: Option<String>,
+    pub(super) track_name: String,
     #[serde(default)]
-    artwork_url100: Option<String>,
+    pub(super) artist_name: String,
+    #[serde(default)]
+    pub(super) collection_name: Option<String>,
+    #[serde(default)]
+    pub(super) track_count: Option<u32>,
+    #[serde(default)]
+    pub(super) release_date: Option<String>,
+    #[serde(default)]
+    pub(super) artwork_url100: Option<String>,
 }
 
 pub(crate) struct ArtworkSearchClient {
@@ -63,30 +73,26 @@ impl ArtworkSearchClient {
         })
     }
 
-    pub(crate) fn search(
+    fn fetch_itunes(
         &self,
-        title: &str,
-        artist: &str,
-    ) -> AppResult<Vec<MusicArtworkCandidate>> {
-        let clean_title = title.trim();
-        let clean_artist = artist.trim();
-        if clean_title.is_empty() || clean_title.chars().count() > 160 {
-            return Err(invalid());
-        }
-        if clean_artist.chars().count() > 160 {
-            return Err(invalid());
-        }
-        let term = if clean_artist.is_empty() {
-            clean_title.to_owned()
-        } else {
-            format!("{clean_title} {clean_artist}")
-        };
+        term: &str,
+        entity: &str,
+        limit: u32,
+        storefront: Storefront,
+    ) -> AppResult<Vec<ItunesItem>> {
         let mut url = Url::parse(ITUNES_SEARCH_URL).map_err(|_| invalid())?;
-        url.query_pairs_mut()
-            .append_pair("term", &term)
-            .append_pair("media", "music")
-            .append_pair("entity", "song")
-            .append_pair("limit", "12");
+        {
+            let mut pairs = url.query_pairs_mut();
+            pairs
+                .append_pair("term", term)
+                .append_pair("media", "music")
+                .append_pair("entity", entity)
+                .append_pair("country", storefront.country)
+                .append_pair("limit", &limit.to_string());
+            if let Some(lang) = storefront.lang {
+                pairs.append_pair("lang", lang);
+            }
+        }
 
         let mut log = self.diagnostics.begin("music", "artwork_search", "/search");
         let mut context = OperationContext::new("music", "artwork_search", "itunes.apple.com");
@@ -99,7 +105,7 @@ impl ArtworkSearchClient {
                 &[],
             );
         }
-        let result = (|| -> AppResult<Vec<MusicArtworkCandidate>> {
+        let result = (|| -> AppResult<Vec<ItunesItem>> {
             let mut response = self.client.get(url).send().map_err(|err| {
                 if let Some(log) = &mut log {
                     log.transport_error(&err);
@@ -139,13 +145,80 @@ impl ArtworkSearchClient {
             let parsed: ItunesResponse = serde_json::from_slice(&body).map_err(|_| {
                 AppError::external("music:artwork_parse", "Invalid artwork search response")
             })?;
-            Ok(normalize_candidates(parsed.results))
+            Ok(parsed.results)
         })();
         if let Some(mut log) = log {
             log.finish(result.as_ref().err());
         }
         let _ = self.activity.record(&context, result.as_ref().err());
         result
+    }
+
+    pub(crate) fn search(
+        &self,
+        title: &str,
+        artist: &str,
+    ) -> AppResult<Vec<MusicArtworkCandidate>> {
+        let raw_title = title.trim();
+        let raw_artist = artist.trim();
+        if raw_title.is_empty() || raw_title.chars().count() > 160 {
+            return Err(invalid());
+        }
+        if raw_artist.chars().count() > 160 {
+            return Err(invalid());
+        }
+
+        let (query_title, query_artist) = prepare_query(raw_title, raw_artist);
+        let term = if query_artist.is_empty() {
+            query_title.clone()
+        } else {
+            format!("{query_title} {query_artist}")
+        };
+
+        let storefronts = select_storefronts(&query_title, &query_artist);
+        let mut collected = Vec::new();
+        let mut last_error: Option<AppError> = None;
+
+        for (index, storefront) in storefronts.iter().copied().enumerate() {
+            let mut batch_ok = false;
+            match self.fetch_itunes(&term, "album", 10, storefront) {
+                Ok(items) => {
+                    batch_ok = true;
+                    collected.extend(items);
+                }
+                Err(error) => last_error = Some(error),
+            }
+            match self.fetch_itunes(&term, "song", 25, storefront) {
+                Ok(items) => {
+                    batch_ok = true;
+                    collected.extend(items);
+                }
+                Err(error) => last_error = Some(error),
+            }
+            if !batch_ok && index == 0 {
+                continue;
+            }
+            let ranked = rank_candidates(&collected, raw_title, &query_title, &query_artist);
+            if ranked
+                .first()
+                .is_some_and(|(score, _)| *score >= STRONG_MATCH_SCORE)
+                && ranked.len() >= 2
+            {
+                return Ok(ranked.into_iter().map(|(_, item)| item).collect());
+            }
+        }
+
+        if collected.is_empty() {
+            if let Some(error) = last_error {
+                return Err(error);
+            }
+        }
+        Ok(
+            rank_candidates(&collected, raw_title, &query_title, &query_artist)
+                .into_iter()
+                .map(|(_, item)| item)
+                .collect(),
+        )
     }
 
     pub(crate) fn fetch_image_bytes(&self, artwork_url: &str) -> AppResult<Vec<u8>> {
@@ -226,7 +299,7 @@ pub(crate) fn validate_remote_artwork_url(raw: &str) -> AppResult<()> {
     Ok(())
 }
 
-fn upscale_itunes_artwork(url: &str) -> String {
+pub(super) fn upscale_itunes_artwork(url: &str) -> String {
     if let Some(pos) = url.rfind('/') {
         let (prefix, tail) = url.split_at(pos + 1);
         if tail.contains("100x100") {
@@ -236,58 +309,10 @@ fn upscale_itunes_artwork(url: &str) -> String {
     url.to_owned()
 }
 
-fn normalize_candidates(items: Vec<ItunesItem>) -> Vec<MusicArtworkCandidate> {
-    let mut seen_urls = HashSet::new();
-    let mut out = Vec::new();
-    for item in items {
-        let Some(raw_url) = item.artwork_url100.filter(|u| !u.trim().is_empty()) else {
-            continue;
-        };
-        let high_res = upscale_itunes_artwork(&raw_url);
-        if validate_remote_artwork_url(&high_res).is_err() {
-            continue;
-        }
-        if !seen_urls.insert(high_res.clone()) {
-            continue;
-        }
-        let id = item
-            .track_id
-            .or(item.collection_id)
-            .map(|n| format!("itunes:{n}"))
-            .unwrap_or_else(|| format!("itunes:{}", out.len()));
-        out.push(MusicArtworkCandidate {
-            id,
-            title: item.track_name,
-            artist: item.artist_name,
-            album: item.collection_name.filter(|s| !s.trim().is_empty()),
-            artwork_url: high_res,
-            preview_url: raw_url,
-        });
-        if out.len() >= MAX_CANDIDATES {
-            break;
-        }
-    }
-    out
-}
-
 fn network(error: impl std::fmt::Display) -> AppError {
     AppError::external("music:artwork_network", error.to_string())
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn upscale_and_host_allowlist_work() {
-        let raw = "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/100x100bb.jpg";
-        let hi = upscale_itunes_artwork(raw);
-        assert_eq!(
-            hi,
-            "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/600x600bb.jpg"
-        );
-        assert!(validate_remote_artwork_url(&hi).is_ok());
-        assert!(validate_remote_artwork_url("http://is1-ssl.mzstatic.com/a.jpg").is_err());
-        assert!(validate_remote_artwork_url("https://example.com/a.jpg").is_err());
-    }
-}
+#[path = "artwork_search_tests.rs"]
+mod tests;

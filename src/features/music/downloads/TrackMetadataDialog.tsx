@@ -294,6 +294,9 @@ function TrackMetadataDialogForm({
   }
 
   const previewImageSrc = pendingArtwork ?? selectedArtworkUrl;
+  const selectedCandidate = !pendingArtwork
+    ? candidates.find((item) => item.artworkUrl === selectedArtworkUrl)
+    : undefined;
 
   return (
     <>
@@ -424,44 +427,54 @@ function TrackMetadataDialogForm({
               </div>
 
               {candidates.length > 0 ? (
-                <div className="flex items-center gap-2 overflow-x-auto pt-1 pb-0.5">
-                  {candidates.map((candidate) => {
-                    const candidateTitle = candidate.title;
-                    const active =
-                      !pendingArtwork &&
-                      selectedArtworkUrl === candidate.artworkUrl;
-                    return (
-                      <button
-                        key={candidate.id}
-                        type="button"
-                        disabled={saving}
-                        title={`${candidateTitle} · ${candidate.artist}${candidate.album ? ` (${candidate.album})` : ""}`}
-                        aria-label={t`选用封面：${candidateTitle}`}
-                        aria-pressed={active}
-                        onClick={() => {
-                          setPendingArtwork(null);
-                          setSelectedArtworkUrl(candidate.artworkUrl);
-                          setClearArtwork(false);
-                          setArtworkTouched(true);
-                          setArtworkError(null);
-                        }}
-                        className={cn(
-                          "focus-visible:ring-ring relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all outline-none focus-visible:ring-2 motion-reduce:transition-none",
-                          active
-                            ? "border-primary ring-primary/40 ring-2"
-                            : "border-border/75 opacity-80 hover:opacity-100",
-                        )}
-                      >
-                        <img
-                          src={candidate.previewUrl}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="size-full object-cover"
-                        />
-                      </button>
-                    );
-                  })}
+                <div className="flex flex-col gap-1 pt-1">
+                  <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+                    {candidates.map((candidate) => {
+                      const candidateTitle = candidate.album ?? candidate.title;
+                      const active =
+                        !pendingArtwork &&
+                        selectedArtworkUrl === candidate.artworkUrl;
+                      return (
+                        <button
+                          key={candidate.id}
+                          type="button"
+                          disabled={saving}
+                          title={`${candidateTitle} · ${candidate.artist}`}
+                          aria-label={t`选用封面：${candidateTitle}`}
+                          aria-pressed={active}
+                          onClick={() => {
+                            setPendingArtwork(null);
+                            setSelectedArtworkUrl(candidate.artworkUrl);
+                            setClearArtwork(false);
+                            setArtworkTouched(true);
+                            setArtworkError(null);
+                          }}
+                          className={cn(
+                            "focus-visible:ring-ring relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                            active
+                              ? "border-primary ring-primary/40 ring-2"
+                              : "border-border/75 opacity-80 hover:opacity-100",
+                          )}
+                        >
+                          <img
+                            src={candidate.previewUrl}
+                            alt=""
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="size-full object-cover"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {selectedCandidate ? (
+                    <p className="text-muted-foreground truncate text-xs">
+                      {selectedCandidate.album ?? selectedCandidate.title}
+                      {selectedCandidate.artist
+                        ? ` · ${selectedCandidate.artist}`
+                        : ""}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
 

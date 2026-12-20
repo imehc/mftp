@@ -1,3 +1,4 @@
+mod artwork_rank;
 pub(crate) mod artwork_search;
 pub(crate) mod downloader;
 mod metadata;
