@@ -86,7 +86,7 @@ class MusicPlaybackService : MediaSessionService() {
         native.setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true)
         native.setHandleAudioBecomingNoisy(true)
-        native.setWakeMode(C.WAKE_MODE_LOCAL)
+        native.setWakeMode(C.WAKE_MODE_NETWORK)
         player = native
         val forwarding = object : ForwardingPlayer(native) {
             override fun getAvailableCommands(): Player.Commands {
@@ -130,8 +130,18 @@ class MusicPlaybackService : MediaSessionService() {
         val sessionBuilder = MediaSession.Builder(this, forwarding)
             .setBitmapLoader(bitmapLoader)
         launchPendingIntent()?.let { sessionBuilder.setSessionActivity(it) }
-        session = sessionBuilder.build()
+        val built = sessionBuilder.build()
+        session = built
+        // Register with MediaSessionService so mediaPlayback foreground service and notification stay active in background.
+        addSession(built)
         main.post(ticker)
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val native = player
+        if (native == null || !native.playWhenReady || native.playbackState == Player.STATE_IDLE || native.playbackState == Player.STATE_ENDED) {
+            stopSelf()
+        }
     }
 
     fun setCapabilities(args: CapabilitiesArgs) {
@@ -142,8 +152,12 @@ class MusicPlaybackService : MediaSessionService() {
     private fun safeLocalUri(rawPath: String?): String? {
         if (rawPath.isNullOrBlank()) return null
         val file = try { File(rawPath).canonicalFile } catch (_: Exception) { return null }
-        val allowedRoot = try { File(filesDir, "music").canonicalPath + File.separator } catch (_: Exception) { return null }
-        if (!file.path.startsWith(allowedRoot) || !file.isFile || file.length() <= 0L) return null
+        // Tauri app_data_dir on Android resolves to Context.dataDir (one level above filesDir).
+        val allowedRoots = listOfNotNull(applicationInfo?.dataDir?.let { File(it) }, filesDir)
+            .mapNotNull { root ->
+                try { File(root, "music").canonicalPath + File.separator } catch (_: Exception) { null }
+            }
+        if (allowedRoots.none { file.path.startsWith(it) } || !file.isFile || file.length() <= 0L) return null
         return Uri.fromFile(file).toString()
     }
 
@@ -183,8 +197,18 @@ class MusicPlaybackService : MediaSessionService() {
                 if (state == Player.STATE_ENDED) emit("ended") else emitState()
             }
             override fun onIsPlayingChanged(isPlaying: Boolean) { if (current()) emitState() }
+            override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) {
+                if (current()) emitState()
+            }
             override fun onPlayWhenReadyChanged(ready: Boolean, reason: Int) {
-                if (current() && !ready && reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) action("pause")
+                if (
+                    current() &&
+                    !ready &&
+                    reason != Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST &&
+                    native.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS
+                ) {
+                    action("pause")
+                }
             }
             override fun onPlayerError(error: PlaybackException) {
                 if (!current()) return
@@ -213,7 +237,12 @@ class MusicPlaybackService : MediaSessionService() {
 
     fun control(action: MusicAction) {
         when (action.type) {
-            "play" -> player?.play()
+            "play" -> player?.let { native ->
+                if (native.playbackState == Player.STATE_IDLE && native.mediaItemCount > 0) {
+                    native.prepare()
+                }
+                native.play()
+            }
             "pause" -> player?.pause()
             "stop", "clear" -> {
                 revision++
@@ -229,7 +258,12 @@ class MusicPlaybackService : MediaSessionService() {
 
     private fun emitState() {
         val native = player ?: return
-        if (native.playbackState == Player.STATE_READY) emit(if (native.isPlaying) "playing" else "paused")
+        if (native.playbackState == Player.STATE_READY) {
+            if (!native.isPlaying && native.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) {
+                return
+            }
+            emit(if (native.isPlaying) "playing" else "paused")
+        }
     }
 
     private fun emit(event: String) {
@@ -245,7 +279,8 @@ class MusicPlaybackService : MediaSessionService() {
         playbackListener = null
         main.removeCallbacks(ticker)
         events = null
-        session?.release(); session = null
+        session?.let { removeSession(it); it.release() }
+        session = null
         player?.release(); player = null
     }
 

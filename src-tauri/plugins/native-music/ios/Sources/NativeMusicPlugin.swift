@@ -49,6 +49,7 @@ final class NativeMusicPlugin: Plugin {
     private var localPath: String? = nil
     private var mirror = 0
     private var expectedPlaying = false
+    private var interruptedWhilePlaying = false
     private var observations: [NSKeyValueObservation] = []
     private var notifications: [NSObjectProtocol] = []
     private var remotes: [(MPRemoteCommand, Any)] = []
@@ -61,12 +62,16 @@ final class NativeMusicPlugin: Plugin {
     private var queueIndex: UInt32 = 0
     private var queueCount: UInt32 = 0
 
+    private func activateAudioSession() throws {
+        try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+        try AVAudioSession.sharedInstance().setActive(true)
+    }
+
     @objc public func load(_ invoke: Invoke) throws {
         let args = try invoke.parseArgs(Load.self)
         DispatchQueue.main.async { [self] in
             do {
-                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-                try AVAudioSession.sharedInstance().setActive(true)
+                try activateAudioSession()
                 installControls()
                 generation = args.generation
                 events = args.events
@@ -76,6 +81,7 @@ final class NativeMusicPlugin: Plugin {
                 mirror = 0
                 player.volume = args.volume
                 expectedPlaying = args.playing
+                interruptedWhilePlaying = false
                 open(position: args.position)
                 invoke.resolve()
             } catch { invoke.reject("Music audio session unavailable") }
@@ -118,12 +124,18 @@ final class NativeMusicPlugin: Plugin {
             DispatchQueue.main.async {
                 guard let self = self, self.revision == attempt else { return }
                 if item.status == .readyToPlay {
-                    self.player.seek(to: CMTime(seconds: max(0, position), preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
-                        DispatchQueue.main.async {
-                            guard let self = self, self.revision == attempt else { return }
-                            if self.expectedPlaying { self.player.play() }
-                            self.endTransition()
-                            self.emitState()
+                    if position <= 0.01 {
+                        if self.expectedPlaying { self.player.play() }
+                        self.endTransition()
+                        self.emitState()
+                    } else {
+                        self.player.seek(to: CMTime(seconds: max(0, position), preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+                            DispatchQueue.main.async {
+                                guard let self = self, self.revision == attempt else { return }
+                                if self.expectedPlaying { self.player.play() }
+                                self.endTransition()
+                                self.emitState()
+                            }
                         }
                     }
                 } else if item.status == .failed {
@@ -140,14 +152,35 @@ final class NativeMusicPlugin: Plugin {
         })
         notifications.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
             guard let self = self, let value = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-                  value == AVAudioSession.InterruptionType.began.rawValue else { return }
-            self.expectedPlaying = false
-            self.player.pause()
-            self.action("pause")
+                  let type = AVAudioSession.InterruptionType(rawValue: value) else { return }
+            switch type {
+            case .began:
+                self.interruptedWhilePlaying = self.expectedPlaying || self.player.rate > 0
+                self.expectedPlaying = false
+                self.player.pause()
+                self.action("pause")
+            case .ended:
+                let shouldResume = self.interruptedWhilePlaying
+                self.interruptedWhilePlaying = false
+                guard shouldResume,
+                      let rawOptions = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt,
+                      AVAudioSession.InterruptionOptions(rawValue: rawOptions).contains(.shouldResume) else { return }
+                try? self.activateAudioSession()
+                self.expectedPlaying = true
+                self.action("play")
+            @unknown default:
+                break
+            }
+        })
+        notifications.append(center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self = self else { return }
+            try? self.activateAudioSession()
+            self.updateNowPlaying()
         })
         notifications.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
             guard let self = self, let reason = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
                   reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+            self.interruptedWhilePlaying = false
             self.expectedPlaying = false
             self.player.pause()
             self.action("pause")
@@ -186,8 +219,15 @@ final class NativeMusicPlugin: Plugin {
         let args = try invoke.parseArgs(Control.self)
         DispatchQueue.main.async { [self] in
             switch args.action.type {
-            case "play": expectedPlaying = true; player.play()
-            case "pause": expectedPlaying = false; player.pause()
+            case "play":
+                interruptedWhilePlaying = false
+                try? activateAudioSession()
+                expectedPlaying = true
+                player.play()
+            case "pause":
+                interruptedWhilePlaying = false
+                expectedPlaying = false
+                player.pause()
             case "stop", "clear": stop()
             case "seek": player.seek(to: CMTime(seconds: max(0, args.action.value ?? 0), preferredTimescale: 600))
             case "volume": player.volume = Float(min(1, max(0, args.action.value ?? 1)))
@@ -273,6 +313,10 @@ final class NativeMusicPlugin: Plugin {
 
     private func emitState() {
         guard player.currentItem?.status == .readyToPlay else { return }
+        if player.rate == 0 && expectedPlaying && player.timeControlStatus == .waitingToPlayAtSpecifiedRate {
+            updateNowPlaying()
+            return
+        }
         emit(player.rate > 0 ? "playing" : "paused")
         updateNowPlaying()
     }
@@ -315,6 +359,8 @@ final class NativeMusicPlugin: Plugin {
         artworkTask = nil
         artwork = nil
         expectedPlaying = false
+        interruptedWhilePlaying = false
+        endTransition()
         observations.removeAll()
         notifications.forEach { NotificationCenter.default.removeObserver($0) }
         notifications.removeAll()

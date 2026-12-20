@@ -253,7 +253,7 @@ export default function TrackList({
                       type="button"
                       role={selecting ? "checkbox" : undefined}
                       aria-checked={selecting ? isSelected : undefined}
-                      className="focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md text-left outline-none focus-visible:ring-2"
+                      className="group/play focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md text-left outline-none focus-visible:ring-2"
                       disabled={!selecting && actions.busy}
                       onClick={() => {
                         if (selecting) {
@@ -325,8 +325,8 @@ export default function TrackList({
                             className={cn(
                               "bg-background/85 absolute inset-0 flex items-center justify-center rounded-md transition-opacity motion-reduce:transition-none",
                               activePlaying || activeLoading
-                                ? "opacity-100 sm:opacity-0 sm:group-focus-within/row:opacity-100 sm:group-hover/row:opacity-100"
-                                : "opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100",
+                                ? "opacity-100 sm:opacity-0 sm:group-hover/row:opacity-100 sm:group-focus-visible/play:opacity-100"
+                                : "opacity-0 group-hover/row:opacity-100 group-focus-visible/play:opacity-100",
                             )}
                           >
                             {activePlaying ? (

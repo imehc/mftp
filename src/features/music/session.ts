@@ -76,17 +76,25 @@ export function receiveProgress(progress: MusicProgress) {
     snapshot.currentId !== progress.currentId
   )
     return;
-  if (
-    playbackProgress.position === progress.position &&
-    playbackProgress.duration === progress.duration
-  )
-    return;
-  useMusicSession.setState({
+  const statusChanged =
+    snapshot.status !== progress.status || snapshot.error !== progress.error;
+  const progressChanged =
+    playbackProgress.position !== progress.position ||
+    playbackProgress.duration !== progress.duration;
+  if (!statusChanged && !progressChanged) return;
+  const nextSnapshot = statusChanged
+    ? { ...snapshot, status: progress.status, error: progress.error }
+    : snapshot;
+  const audible = isMusicAudible(nextSnapshot.status);
+  useMusicSession.setState((state) => ({
+    snapshot: nextSnapshot,
     playbackProgress: {
       position: progress.position,
       duration: progress.duration,
     },
-  });
+    sessionActivated: state.sessionActivated || audible,
+    miniPlayerDismissed: audible ? false : state.miniPlayerDismissed,
+  }));
 }
 
 export function dismissMiniPlayer() {

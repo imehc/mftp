@@ -29,7 +29,7 @@ pub(super) struct Worker {
     pub(super) listener: Listener,
     pub(super) inbox: Arc<Mutex<native_inbox::NativeInbox>>,
     pub(super) player: Option<Player>,
-    pub(super) resolver: Option<JoinHandle<()>>,
+    pub(super) resolvers: Vec<JoinHandle<()>>,
     pub(super) generation: u32,
     pub(super) seek_epoch: u64,
     pub(super) pending: bool,
@@ -38,6 +38,7 @@ pub(super) struct Worker {
     pub(super) counted: bool,
     pub(super) initial_position: f64,
     pub(super) retried: bool,
+    pub(super) skip_local_retry: bool,
     pub(super) saved: Instant,
     pub(super) playback_lease: Option<OperationLease>,
     pub(super) current_local_kind: Option<LocalAudioKind>,
@@ -79,9 +80,7 @@ impl Worker {
                         let _ = reply.send(result.map(|()| self.state.lock().clone()));
                     }
                     Message::Resolved(generation, result, _lease) => {
-                        if let Some(worker) = self.resolver.take() {
-                            let _ = worker.join();
-                        }
+                        self.reap_resolvers();
                         if generation == self.generation {
                             let mut state = self.state.lock().clone();
                             match (*result).and_then(|(track, stream, local_kind)| {
@@ -109,7 +108,7 @@ impl Worker {
             for event in events {
                 self.native(event);
             }
-            if self.pending && self.resolver.is_none() {
+            if self.pending {
                 self.pending = false;
                 if let Err(error) = self.resolve() {
                     self.fail(error);
@@ -121,10 +120,10 @@ impl Worker {
         if let Some(player) = &mut self.player {
             player.shutdown();
         }
-        while self.resolver.as_ref().is_some_and(|w| !w.is_finished()) {
+        while self.resolvers.iter().any(|w| !w.is_finished()) {
             let _ = rx.recv_timeout(Duration::from_millis(100));
         }
-        if let Some(worker) = self.resolver.take() {
+        for worker in self.resolvers.drain(..) {
             let _ = worker.join();
         }
         let mut state = self.state.lock().clone();
@@ -146,14 +145,34 @@ impl Worker {
         }
     }
 
+    pub(super) fn reap_resolvers(&mut self) {
+        let mut remaining = Vec::with_capacity(self.resolvers.len());
+        for handle in self.resolvers.drain(..) {
+            if handle.is_finished() {
+                let _ = handle.join();
+            } else {
+                remaining.push(handle);
+            }
+        }
+        self.resolvers = remaining;
+    }
+
     pub(super) fn switch(&mut self, state: &mut MusicSnapshot) -> AppResult<()> {
         if let Some(player) = &mut self.player {
-            player.control(&MusicAction::Stop)?;
+            // Pause instead of Stop while transitioning to another active track so Android
+            // MediaSession notifications and iOS Now Playing stay mounted without flashing away.
+            let action = if self.playing && state.current_id.is_some() {
+                MusicAction::Pause
+            } else {
+                MusicAction::Stop
+            };
+            player.control(&action)?;
         }
         self.generation = self.generation.wrapping_add(1);
         self.loaded = false;
         self.counted = false;
         self.retried = false;
+        self.skip_local_retry = false;
         self.current_local_kind = None;
         self.current_stream = None;
         self.initial_position = state.position;
@@ -212,6 +231,7 @@ impl Worker {
                 event.position.max(0.0)
             };
         }
+        let prev_status = state.status;
         match event.event.as_str() {
             "playing" | "paused" => {
                 state.status = if self.playing && event.event == "playing" {
@@ -219,13 +239,9 @@ impl Worker {
                 } else {
                     MusicStatus::Paused
                 };
-                if !self.playing {
+                if !self.playing && event.event == "playing" {
                     if let Some(p) = &mut self.player {
                         let _ = p.control(&MusicAction::Pause);
-                    }
-                } else if event.event == "paused" {
-                    if let Some(p) = &mut self.player {
-                        let _ = p.control(&MusicAction::Play);
                     }
                 }
                 if !self.counted
@@ -289,6 +305,10 @@ impl Worker {
                                 let _ = std::fs::remove_file(path);
                             }
                         }
+                    } else if self.current_local_kind == Some(LocalAudioKind::Download) {
+                        // Keep the user's downloaded file intact, but bypass it on retry so
+                        // online streaming can still recover playback if local decode fails.
+                        self.skip_local_retry = true;
                     }
                     self.retried = true;
                     self.loaded = false;
@@ -297,7 +317,7 @@ impl Worker {
                     self.generation = self.generation.wrapping_add(1);
                     self.pending = true;
                     if let Some(p) = &mut self.player {
-                        let _ = p.control(&MusicAction::Stop);
+                        let _ = p.control(&MusicAction::Pause);
                     }
                     state.status = MusicStatus::Loading;
                     self.publish(state);
@@ -310,17 +330,22 @@ impl Worker {
             }
             _ => return,
         }
-        // Progress messages carry no queue, keeping long queues out of the tick path.
-        let progress = MusicProgress {
-            revision: state.revision,
-            current_id: state.current_id.clone(),
-            status: state.status,
-            position: state.position,
-            duration: state.duration,
-            error: state.error.clone(),
-        };
-        *self.state.lock() = state.clone();
-        let _ = self.app.emit(PROGRESS_EVENT, progress);
+        // Publish full state when status transitions (e.g. loading -> playing) so the UI
+        // never stays stuck on a stale status; regular ticks only emit lightweight progress.
+        if state.status != prev_status {
+            self.publish(state.clone());
+        } else {
+            let progress = MusicProgress {
+                revision: state.revision,
+                current_id: state.current_id.clone(),
+                status: state.status,
+                position: state.position,
+                duration: state.duration,
+                error: state.error.clone(),
+            };
+            *self.state.lock() = state.clone();
+            let _ = self.app.emit(PROGRESS_EVENT, progress);
+        }
         if self.saved.elapsed() >= Duration::from_secs(5) {
             if let Err(error) = self.repository.save(&state) {
                 state.error = Some(error);

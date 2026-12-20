@@ -222,6 +222,7 @@ impl Worker {
     }
 
     pub(super) fn resolve(&mut self) -> AppResult<()> {
+        self.reap_resolvers();
         let state = self.state.lock();
         let Some(entry) = state
             .queue
@@ -230,37 +231,43 @@ impl Worker {
         else {
             return Ok(());
         };
-        let (track, source, assets, tx, generation, lease) = (
+        let (track, source, assets, tx, generation, skip_local, lease) = (
             entry.track.clone(),
             self.source.clone(),
             self.assets.clone(),
             self.tx.clone(),
             self.generation,
+            self.skip_local_retry,
             self.operations.begin()?,
         );
-        self.resolver = Some(
-            std::thread::Builder::new()
-                .name("music-resolve".into())
-                .spawn(move || {
-                    let result = match assets.repo().resolve_local_audio(&track.key()) {
-                        Ok(Some(local)) => Ok((
-                            track,
-                            MusicStream {
-                                url: String::new(),
-                                backups: vec![],
-                                initialization: None,
-                                index_range: None,
-                                local_path: Some(local.path.to_string_lossy().into_owned()),
-                            },
-                            Some(local.kind),
-                        )),
-                        Ok(None) | Err(_) => source
-                            .resolve(&track)
-                            .map(|(resolved, stream)| (resolved, stream, None)),
-                    };
-                    let _ = tx.send(Message::Resolved(generation, Box::new(result), lease));
-                })?,
-        );
+        drop(state);
+        let handle = std::thread::Builder::new()
+            .name("music-resolve".into())
+            .spawn(move || {
+                let local = if skip_local {
+                    Ok(None)
+                } else {
+                    assets.repo().resolve_local_audio(&track.key())
+                };
+                let result = match local {
+                    Ok(Some(local)) => Ok((
+                        track,
+                        MusicStream {
+                            url: String::new(),
+                            backups: vec![],
+                            initialization: None,
+                            index_range: None,
+                            local_path: Some(local.path.to_string_lossy().into_owned()),
+                        },
+                        Some(local.kind),
+                    )),
+                    Ok(None) | Err(_) => source
+                        .resolve(&track)
+                        .map(|(resolved, stream)| (resolved, stream, None)),
+                };
+                let _ = tx.send(Message::Resolved(generation, Box::new(result), lease));
+            })?;
+        self.resolvers.push(handle);
         Ok(())
     }
 

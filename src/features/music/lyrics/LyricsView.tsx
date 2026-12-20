@@ -34,10 +34,16 @@ import { currentPlaybackIntent, playbackLabels } from "../player/playback";
 import { invalidateLyrics, lyricsQuery } from "../queries";
 import { controlMusic, timestamp, useMusicSession } from "../session";
 import { useMusicActions } from "../tracks/use-music-actions";
-import { findActiveLyricIndex, parseLrc } from "./lrc";
+import {
+  animateCenterScroll,
+  findActiveLyricIndex,
+  parseLrc,
+  selectPreviewCredits,
+} from "./lrc";
 import LyricsMatchDialog from "./LyricsMatchDialog";
 
 const OFFSET_STEP_MS = 500;
+const COLLAPSED_CREDITS_LIMIT = 4;
 const AUTO_MATCH_PENDING = new Map<string, Promise<void>>();
 const AUTO_MATCH_SETTLED = new Set<string>();
 
@@ -60,9 +66,13 @@ export default function LyricsView({
     null,
   );
   const [userScrolling, setUserScrolling] = useState(false);
+  const [creditsExpanded, setCreditsExpanded] = useState(false);
   const [offsetSaving, setOffsetSaving] = useState(false);
   const scrollTimerRef = useRef<number | null>(null);
+  const cancelScrollRef = useRef<(() => void) | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const activeRowRef = useRef<HTMLButtonElement | null>(null);
+  const hasAutoScrolledRef = useRef(false);
 
   const lyrics = useQuery(lyricsQuery(meta.key));
   const record = lyrics.data ?? null;
@@ -123,6 +133,11 @@ export default function LyricsView({
 
   const rawText = record?.syncedLyrics ?? record?.plainLyrics ?? "";
   const parsed = rawText ? parseLrc(rawText) : null;
+  const credits = parsed?.credits ?? [];
+  const hasHiddenCredits = credits.length > COLLAPSED_CREDITS_LIMIT;
+  const visibleCredits = creditsExpanded
+    ? credits
+    : selectPreviewCredits(credits, COLLAPSED_CREDITS_LIMIT);
   const totalOffsetMs = (record?.offsetMs ?? 0) + (parsed?.offsetMs ?? 0);
   const activeIndex =
     parsed && parsed.synced
@@ -135,12 +150,13 @@ export default function LyricsView({
 
   useEffect(() => {
     if (userScrolling || activeIndex < 0) return;
+    const container = scrollContainerRef.current;
     const el = activeRowRef.current;
-    if (!el) return;
-    el.scrollIntoView({
-      block: "center",
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-    });
+    if (!container || !el) return;
+    cancelScrollRef.current?.();
+    const immediate = !hasAutoScrolledRef.current || prefersReducedMotion();
+    hasAutoScrolledRef.current = true;
+    cancelScrollRef.current = animateCenterScroll(container, el, immediate);
   }, [activeIndex, userScrolling]);
 
   useEffect(
@@ -148,11 +164,14 @@ export default function LyricsView({
       if (scrollTimerRef.current !== null) {
         window.clearTimeout(scrollTimerRef.current);
       }
+      cancelScrollRef.current?.();
     },
     [],
   );
 
   function markManualScroll() {
+    cancelScrollRef.current?.();
+    cancelScrollRef.current = null;
     setUserScrolling(true);
     if (scrollTimerRef.current !== null) {
       window.clearTimeout(scrollTimerRef.current);
@@ -276,13 +295,60 @@ export default function LyricsView({
         />
       ) : hasLyrics && parsed && parsed.lines.length > 0 ? (
         <div
+          ref={scrollContainerRef}
           onWheel={markManualScroll}
+          onTouchStart={markManualScroll}
           onTouchMove={markManualScroll}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_8%,black_92%,transparent)] px-5 py-16 md:px-10 md:py-24"
         >
           <div className="mx-auto flex max-w-lg flex-col gap-3 text-center">
+            {visibleCredits.length > 0 ? (
+              <div
+                aria-label={t({
+                  message: "制作信息",
+                  comment: "歌词开头的歌手、作词、作曲等制作人员信息",
+                })}
+                className="border-border/50 mx-auto mb-3 flex w-full max-w-sm flex-col items-center gap-1 border-b pb-4 text-center"
+              >
+                {visibleCredits.map((credit, idx) => (
+                  <p
+                    key={`${credit.raw}-${idx}`}
+                    className="text-muted-foreground/75 text-xs leading-relaxed wrap-anywhere"
+                  >
+                    {credit.label ? (
+                      <>
+                        <span className="text-muted-foreground/55">
+                          {credit.label}
+                          {"："}
+                        </span>
+                        <span>{credit.value}</span>
+                      </>
+                    ) : (
+                      credit.raw
+                    )}
+                  </p>
+                ))}
+                {hasHiddenCredits ? (
+                  <button
+                    type="button"
+                    onClick={() => setCreditsExpanded((open) => !open)}
+                    className="text-muted-foreground/70 hover:text-foreground focus-visible:ring-ring mt-1 cursor-pointer rounded px-2 py-0.5 text-[11px] transition-colors outline-none focus-visible:ring-2"
+                  >
+                    {creditsExpanded ? (
+                      <Trans>收起</Trans>
+                    ) : (
+                      <Trans>更多</Trans>
+                    )}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
             {parsed.lines.map((line, index) => {
               const isActive = parsed.synced && index === activeIndex;
+              const distance =
+                parsed.synced && activeIndex >= 0
+                  ? Math.abs(index - activeIndex)
+                  : 1;
               const canSeek = parsed.synced && line.time !== null;
               if (canSeek) {
                 return (
@@ -296,6 +362,10 @@ export default function LyricsView({
                         0,
                         line.time - totalOffsetMs / 1000,
                       );
+                      if (scrollTimerRef.current !== null) {
+                        window.clearTimeout(scrollTimerRef.current);
+                        scrollTimerRef.current = null;
+                      }
                       setUserScrolling(false);
                       void controlMusic({
                         type: "seek",
@@ -303,10 +373,14 @@ export default function LyricsView({
                       }).catch((error) => toast.error(describeError(error, t)));
                     }}
                     className={cn(
-                      "focus-visible:ring-ring hover:text-foreground mx-auto max-w-full cursor-pointer rounded-lg px-3 py-1.5 transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none",
+                      "focus-visible:ring-ring hover:text-foreground mx-auto max-w-full origin-center cursor-pointer rounded-lg px-3 py-1.5 text-base transition-[transform,opacity,color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] outline-none hover:opacity-100 focus-visible:ring-2 motion-reduce:transition-none md:text-lg",
                       isActive
-                        ? "text-foreground text-lg font-semibold md:text-xl"
-                        : "text-muted-foreground/70 text-sm md:text-base",
+                        ? "text-foreground scale-105 font-semibold opacity-100"
+                        : userScrolling
+                          ? "text-muted-foreground scale-100 opacity-80"
+                          : distance === 1
+                            ? "text-muted-foreground scale-100 opacity-65"
+                            : "text-muted-foreground scale-[0.97] opacity-40",
                     )}
                   >
                     <span className="block leading-relaxed wrap-anywhere">
@@ -315,10 +389,10 @@ export default function LyricsView({
                     {line.translation ? (
                       <span
                         className={cn(
-                          "mt-0.5 block leading-relaxed font-normal wrap-anywhere",
+                          "mt-0.5 block leading-relaxed font-normal wrap-anywhere transition-opacity duration-300 motion-reduce:transition-none",
                           isActive
-                            ? "text-muted-foreground text-sm"
-                            : "text-muted-foreground/65 text-xs",
+                            ? "text-muted-foreground text-sm opacity-90"
+                            : "text-muted-foreground text-xs opacity-75",
                         )}
                       >
                         {line.translation}

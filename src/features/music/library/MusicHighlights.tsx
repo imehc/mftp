@@ -60,7 +60,7 @@ export default function MusicHighlights({
                   message: `播放 ${title}`,
                   comment: "播放推荐歌曲",
                 })}
-                className="focus-visible:ring-ring flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg text-left outline-none focus-visible:ring-2"
+                className="group/play focus-visible:ring-ring flex min-w-0 cursor-pointer flex-col gap-2 rounded-lg text-left outline-none focus-visible:ring-2"
               >
                 <span className="relative aspect-square w-full overflow-hidden rounded-lg">
                   <MusicArtwork
@@ -71,7 +71,7 @@ export default function MusicHighlights({
                   />
                   <span
                     aria-hidden
-                    className="bg-background/85 text-foreground ring-border/70 absolute right-2 bottom-2 flex size-8 items-center justify-center rounded-full opacity-0 shadow-sm ring-1 backdrop-blur-xs transition-opacity group-focus-within/card:opacity-100 group-hover/card:opacity-100 motion-reduce:transition-none"
+                    className="bg-background/85 text-foreground ring-border/70 absolute right-2 bottom-2 flex size-8 items-center justify-center rounded-full opacity-0 shadow-sm ring-1 backdrop-blur-xs transition-opacity group-hover/card:opacity-100 group-focus-visible/play:opacity-100 motion-reduce:transition-none"
                   >
                     <Play className="size-3.5 translate-x-px fill-current" />
                   </span>
