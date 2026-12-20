@@ -1,6 +1,6 @@
 [package]
 name = "mftp"
-version = "0.3.1"
+version = "0.3.2"
 description = "Cross-platform SSH/SFTP client and everyday personal workbench"
 authors = ["imehc"]
 license = "MIT"
