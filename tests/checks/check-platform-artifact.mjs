@@ -7,6 +7,7 @@ import { gzipSync } from "node:zlib";
 import {
   buildPlatform,
   ignoredRoutes,
+  platformGroup,
   platformManifest,
   projectRoot,
   sourceIncluded,
@@ -53,6 +54,23 @@ function files(directory) {
 }
 
 const artifactFiles = files(root);
+const desktop = platformGroup(target) === "desktop";
+assert.equal(
+  report.modules.includes("src/features/updater/controller.ts"),
+  desktop,
+  `Unexpected desktop updater controller packaging for ${target}`,
+);
+assert.equal(
+  report.modules.some((name) => name.includes("/@tauri-apps/plugin-updater/")),
+  desktop,
+  `Unexpected Tauri updater plugin packaging for ${target}`,
+);
+assert.equal(
+  report.modules.includes("src/features/updater/mobile-controller.ts"),
+  target === "android",
+  `Unexpected Android updater controller packaging for ${target}`,
+);
+
 const hasSelection = supports(target, "selectionTranslation");
 assert.equal(
   artifactFiles.includes(join(root, "selection.html")),

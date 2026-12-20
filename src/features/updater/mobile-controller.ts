@@ -1,5 +1,6 @@
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
+import type { AndroidUpdateInfo, AndroidUpdateProgress } from "~/bindings";
 import { frontendError, toIpcError } from "~/lib/errors";
 import { ANDROID_UPDATER_PROGRESS } from "~/lib/events";
 import {
@@ -25,9 +26,7 @@ let downloadTask: Promise<void> | null = null;
 let installTask: Promise<void> | null = null;
 let progressUnlisten: UnlistenFn | null = null;
 let updatePath: string | null = null;
-let updateVersionCode: number | null = null;
-let updateIdentity: string | null = null;
-let updateInfo: Awaited<ReturnType<typeof androidUpdateCheck>> | null = null;
+let updateInfo: AndroidUpdateInfo | null = null;
 
 function supported() {
   return (
@@ -94,28 +93,36 @@ function beginCheck(manual: boolean) {
   return checkTask;
 }
 
+async function discardCachedUpdate() {
+  const path = updatePath;
+  updatePath = null;
+  if (!path) return;
+  try {
+    await androidUpdateDiscard(path);
+  } catch {
+    // 系统可能已经清理了缓存。保留原始安装错误，不再使用旧路径。
+    console.warn("Could not remove the cached Android update");
+  }
+}
+
 async function performCheck(manual: boolean) {
   try {
     const info = await androidUpdateCheck();
+    if (
+      !info.available ||
+      updateInfo?.versionCode !== info.versionCode ||
+      updateInfo.size !== info.size ||
+      updateInfo.sha256.toLowerCase() !== info.sha256.toLowerCase()
+    )
+      await discardCachedUpdate();
     updateInfo = info;
     if (!info.available) {
-      updatePath = null;
-      updateVersionCode = null;
-      updateIdentity = null;
       setUpdaterState({
         status:
           manual || useUpdaterStore.getState().dialogOpen ? "current" : "idle",
         currentVersion: info.currentVersion,
       });
       return;
-    }
-    const identity = `${info.versionCode}:${info.sha256.toLowerCase()}`;
-    if (updateIdentity !== identity) {
-      const previousPath = updatePath;
-      updatePath = null;
-      updateVersionCode = info.versionCode;
-      updateIdentity = identity;
-      if (previousPath) void androidUpdateDiscard(previousPath);
     }
     const notes = prepareReleaseNotes(info.notes);
     setUpdaterState({
@@ -125,7 +132,7 @@ async function performCheck(manual: boolean) {
       releaseNotes: notes.text,
       notesTruncated: notes.truncated,
       total: info.size,
-      downloaded: updatePath ? info.size : 0,
+      downloaded: updatePath ? info.size : info.resumeBytes,
       error: null,
     });
   } catch (error) {
@@ -150,47 +157,44 @@ export function startUpdateDownload() {
     status: "downloading",
     phase: "connecting",
     connectionSlow: false,
-    downloaded: 0,
     total: updateInfo.size,
     error: null,
   });
-  downloadTask = download().finally(() => {
+  downloadTask = download(updateInfo).finally(() => {
     downloadTask = null;
   });
   return downloadTask;
 }
 
-async function download() {
+async function download(info: AndroidUpdateInfo) {
   let unlisten: UnlistenFn | null = null;
   try {
-    unlisten = await listen<{
-      phase: string;
-      downloaded: number;
-      total: number;
-    }>(ANDROID_UPDATER_PROGRESS, (event) => {
-      const payload = event.payload;
-      setUpdaterState({
-        phase:
-          payload.phase === "verifying"
-            ? "verifying"
-            : payload.phase === "downloading"
-              ? "downloading"
-              : "connecting",
-        downloaded: payload.downloaded,
-        total: payload.total,
-        connectionSlow: false,
-      });
-    });
+    unlisten = await listen<AndroidUpdateProgress>(
+      ANDROID_UPDATER_PROGRESS,
+      (event) => {
+        if (!unlisten || progressUnlisten !== unlisten) return;
+        const payload = event.payload;
+        setUpdaterState({
+          phase:
+            payload.phase === "verifying"
+              ? "verifying"
+              : payload.phase === "downloading"
+                ? "downloading"
+                : "connecting",
+          downloaded: payload.downloaded,
+          total: payload.total,
+          connectionSlow: false,
+        });
+      },
+    );
     progressUnlisten = unlisten;
     const result = await androidUpdateDownload({
-      url: updateInfo!.url,
-      size: updateInfo!.size,
-      sha256: updateInfo!.sha256,
-      versionCode: updateInfo!.versionCode,
+      url: info.url,
+      size: info.size,
+      sha256: info.sha256,
+      versionCode: info.versionCode,
     });
     updatePath = result.path;
-    updateVersionCode = result.versionCode;
-    updateIdentity = `${result.versionCode}:${updateInfo!.sha256.toLowerCase()}`;
     setUpdaterState({
       status: "ready",
       phase: "verifying",
@@ -200,13 +204,24 @@ async function download() {
     });
   } catch (error) {
     updatePath = null;
+    const failure = errorFor(error, "updater:download_failed");
+    const bytes = Number(failure.args.resumeBytes);
+    const resumable =
+      Number.isSafeInteger(bytes) && bytes > 0 && bytes <= info.size;
     setUpdaterState({
-      status: "error",
-      error: errorFor(error, "updater:download_failed"),
+      status: resumable ? "available" : "error",
+      downloaded: resumable ? bytes : 0,
+      error:
+        resumable && failure.code === "updater:download_failed"
+          ? frontendError(
+              "updater:download_interrupted",
+              "Android update download interrupted",
+            )
+          : failure,
     });
   } finally {
-    if (unlisten) unlisten();
     if (progressUnlisten === unlisten) progressUnlisten = null;
+    if (unlisten) unlisten();
   }
 }
 
@@ -216,31 +231,26 @@ export function restartToApplyUpdate() {
     installTask ||
     useUpdaterStore.getState().status !== "ready" ||
     !updatePath ||
-    !updateVersionCode
+    !updateInfo?.available
   )
     return Promise.resolve();
   setUpdaterState({ status: "restarting", error: null });
-  installTask = install().finally(() => {
+  installTask = install(updatePath, updateInfo).finally(() => {
     installTask = null;
   });
   return installTask;
 }
 
-async function install() {
+async function install(path: string, info: AndroidUpdateInfo) {
   try {
-    const result = await androidUpdateInstall(updatePath!, updateVersionCode!);
-    if (result.outcome === "permission_required") {
-      await androidUpdateOpenInstallSettings();
-      setUpdaterState({
-        status: "ready",
-        error: frontendError(
-          "updater:install_failed",
-          "Android install permission is required",
-        ),
-      });
-      return;
-    }
-    if (result.outcome === "cancelled") {
+    const result = await androidUpdateInstall(path, info.versionCode);
+    if (
+      result.outcome === "permission_required" ||
+      result.outcome === "cancelled"
+    ) {
+      // 授权后回到待安装状态，由用户再次确认安装。
+      if (result.outcome === "permission_required")
+        await androidUpdateOpenInstallSettings();
       setUpdaterState({ status: "ready", error: null });
       return;
     }
@@ -255,11 +265,24 @@ async function install() {
       return;
     }
     updatePath = null;
-    setUpdaterState({ installed: true, status: "restarting", error: null });
+    updateInfo = null;
+    setUpdaterState({
+      ...initialUpdaterState,
+      dialogOpen: useUpdaterStore.getState().dialogOpen,
+      installed: true,
+      status: "current",
+      currentVersion: info.version,
+    });
   } catch (error) {
+    const failure = errorFor(error, "updater:install_failed");
+    if (failure.code === "updater:invalid_apk") {
+      await discardCachedUpdate();
+      setUpdaterState({ status: "error", error: failure, downloaded: 0 });
+      return;
+    }
     setUpdaterState({
       status: "ready",
-      error: errorFor(error, "updater:install_failed"),
+      error: failure,
     });
   }
 }

@@ -22,6 +22,7 @@ pub struct AndroidUpdateManifest {
 #[serde(rename_all = "camelCase")]
 pub struct AndroidUpdateInfo {
     pub available: bool,
+    pub resume_bytes: u64,
     pub current_version: String,
     pub current_version_code: u64,
     pub version: String,

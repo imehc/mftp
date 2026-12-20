@@ -225,6 +225,7 @@ pub(super) fn update_info(
 ) -> AndroidUpdateInfo {
     AndroidUpdateInfo {
         available: manifest.version_code > current_version_code,
+        resume_bytes: 0,
         current_version,
         current_version_code,
         version: manifest.version,

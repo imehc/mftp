@@ -30,11 +30,14 @@ private class PendingInstall(
     val file: File,
     val targetVersionCode: Long,
     val invoke: Invoke,
-)
+) {
+    var checkingVersion = false
+}
 
 @TauriPlugin
 class AndroidUpdaterPlugin(private val activity: Activity) : Plugin(activity) {
     private var pending: PendingInstall? = null
+    private var pendingSettings: Invoke? = null
 
     private fun packageInfo(): PackageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
 
@@ -88,25 +91,26 @@ class AndroidUpdaterPlugin(private val activity: Activity) : Plugin(activity) {
             require(versionCode(archive) == args.expectedVersionCode)
 
             activity.runOnUiThread {
-                if (pending != null) {
+                if (pending != null || pendingSettings != null) {
                     reply(invoke, "busy")
                     return@runOnUiThread
                 }
-                if (!canRequestPackageInstalls()) {
-                    reply(invoke, "permission_required")
-                    return@runOnUiThread
-                }
-                val uri = FileProvider.getUriForFile(
-                    activity,
-                    "${activity.packageName}.mftp-android-updater",
-                    file,
-                )
-                val intent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, "application/vnd.android.package-archive")
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
                 try {
+                    if (!canRequestPackageInstalls()) {
+                        reply(invoke, "permission_required")
+                        return@runOnUiThread
+                    }
+                    val uri = FileProvider.getUriForFile(
+                        activity,
+                        "${activity.packageName}.mftp-android-updater",
+                        file,
+                    )
+                    val intent = Intent(Intent.ACTION_VIEW).apply {
+                        setDataAndType(uri, "application/vnd.android.package-archive")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        // Starting a new task would immediately cancel the result callback.
+                        putExtra(Intent.EXTRA_RETURN_RESULT, true)
+                    }
                     pending = PendingInstall(file, args.expectedVersionCode, invoke)
                     startActivityForResult(invoke, intent, "installResult")
                 } catch (_: Exception) {
@@ -121,76 +125,101 @@ class AndroidUpdaterPlugin(private val activity: Activity) : Plugin(activity) {
 
     @Command
     fun openInstallSettings(invoke: Invoke) {
-        try {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                reply(invoke, "unsupported")
-                return
+        activity.runOnUiThread {
+            if (pending != null || pendingSettings != null) {
+                invoke.reject("Another Android update is in progress")
+                return@runOnUiThread
             }
-            val intent = Intent(
-                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:${activity.packageName}"),
-            )
-            activity.startActivity(intent)
-            reply(invoke, "opened")
-        } catch (_: Exception) {
-            reply(invoke, "failed")
+            try {
+                if (canRequestPackageInstalls()) {
+                    invoke.resolve()
+                    return@runOnUiThread
+                }
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:${activity.packageName}"),
+                )
+                pendingSettings = invoke
+                startActivityForResult(invoke, intent, "settingsResult")
+            } catch (_: Exception) {
+                pendingSettings = null
+                invoke.reject("Unable to open Android install settings")
+            }
         }
+    }
+
+    @ActivityCallback
+    fun settingsResult(invoke: Invoke, @Suppress("UNUSED_PARAMETER") result: ActivityResult) {
+        finishSettings(invoke)
+    }
+
+    private fun finishSettings(invoke: Invoke) {
+        if (pendingSettings !== invoke) return
+        pendingSettings = null
+        // Settings result codes vary by vendor. Check the permission on return.
+        val granted = try { canRequestPackageInstalls() } catch (_: Exception) { false }
+        if (granted) invoke.resolve()
+        else invoke.reject("Android install permission is required")
     }
 
     @ActivityCallback
     fun installResult(invoke: Invoke, result: ActivityResult) {
         val job = pending ?: return
         if (job.invoke !== invoke) return
-        if (result.resultCode != Activity.RESULT_OK && result.resultCode != Activity.RESULT_CANCELED) {
-            pending = null
-            reply(invoke, "failed")
-            return
-        }
-        val installed = try { versionCode(packageInfo()) >= job.targetVersionCode } catch (_: Exception) { false }
-        if (installed) launchWhenInstalled(job, 0)
-        else {
-            pending = null
-            reply(invoke, if (result.resultCode == Activity.RESULT_CANCELED) "cancelled" else "failed")
+        when (result.resultCode) {
+            Activity.RESULT_OK -> checkInstallation(job)
+            Activity.RESULT_CANCELED -> finishInstall(job, "cancelled")
+            else -> finishInstall(job, "failed")
         }
     }
 
+    private fun finishInstall(job: PendingInstall, outcome: String) {
+        if (pending !== job) return
+        pending = null
+        reply(job.invoke, outcome)
+    }
+
+    private fun checkInstallation(job: PendingInstall) {
+        if (job.checkingVersion) return
+        job.checkingVersion = true
+        launchWhenInstalled(job, 0)
+    }
+
     private fun launchWhenInstalled(job: PendingInstall, attempt: Int) {
-        activity.runOnUiThread {
-            val installed = try { versionCode(packageInfo()) >= job.targetVersionCode } catch (_: Exception) { false }
-            if (installed) {
-                pending = null
-                try {
-                    job.file.delete()
-                    val launch = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
-                    if (launch != null) {
-                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                        activity.startActivity(launch)
-                    }
-                    reply(job.invoke, "installed")
-                } catch (_: Exception) {
-                    reply(job.invoke, "installed")
+        // A delayed check from onResume must never complete a newer attempt.
+        if (pending !== job) return
+        val installed = try { versionCode(packageInfo()) >= job.targetVersionCode } catch (_: Exception) { false }
+        if (installed) {
+            finishInstall(job, "installed")
+            try {
+                job.file.delete()
+                val launch = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    activity.startActivity(launch)
                 }
-            } else if (attempt < 12) {
-                activity.window.decorView.postDelayed({ launchWhenInstalled(job, attempt + 1) }, 250L)
-            } else {
-                pending = null
-                reply(job.invoke, "unknown")
+            } catch (_: Exception) {
+                // Installation already succeeded even if relaunch is unavailable.
             }
+        } else if (attempt < 12) {
+            activity.window.decorView.postDelayed({ launchWhenInstalled(job, attempt + 1) }, 250L)
+        } else {
+            finishInstall(job, "unknown")
         }
     }
 
     override fun onResume(activity: AppCompatActivity) {
-        val job = pending ?: return
-        launchWhenInstalled(job, 0)
+        if (this.activity !== activity) return
+        pendingSettings?.let(::finishSettings)
+        pending?.let(::checkInstallation)
     }
 
     override fun onDestroy(activity: AppCompatActivity) {
-        val job = pending
-        if (job != null) {
-            // The system installer owns the actual transaction; only release the
-            // JS callback when no install activity is still in flight.
-            pending = null
-            reply(job.invoke, "cancelled")
+        if (this.activity !== activity) return
+        pendingSettings?.let {
+            pendingSettings = null
+            it.reject("Android install settings were closed")
         }
+        pending?.let { finishInstall(it, "cancelled") }
     }
 }

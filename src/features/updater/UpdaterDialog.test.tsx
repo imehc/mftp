@@ -155,6 +155,32 @@ describe("更新弹窗", () => {
     expect(startUpdateDownload).toHaveBeenCalledOnce();
   });
 
+  it("桌面端已有下载进度时仍使用原下载入口", async () => {
+    await renderDialog({
+      status: "available",
+      version: "0.3.1",
+      downloaded: 512,
+      total: 1024,
+    });
+    expect(button("继续下载")).toBeUndefined();
+    await act(async () => button("下载更新").click());
+    expect(startUpdateDownload).toHaveBeenCalledOnce();
+    expect(restartToApplyUpdate).not.toHaveBeenCalled();
+  });
+
+  it("安卓存在下载断点时可直接继续下载", async () => {
+    platform.android = true;
+    await renderDialog({
+      status: "available",
+      version: "0.3.1",
+      downloaded: 512,
+      total: 1024,
+    });
+    await act(async () => button("继续下载").click());
+    expect(startUpdateDownload).toHaveBeenCalledOnce();
+    expect(checkForUpdateManually).not.toHaveBeenCalled();
+  });
+
   it("下载进度固定在操作栏，长发布说明独占滚动正文", async () => {
     const dialog = await renderDialog({
       status: "downloading",
@@ -231,6 +257,30 @@ describe("更新弹窗", () => {
     ).toContain("系统安装器");
     await act(async () => button("立即安装").click());
     expect(restartToApplyUpdate).toHaveBeenCalledOnce();
+  });
+
+  it("桌面端当前版本提示不受安卓安装结果影响", async () => {
+    const dialog = await renderDialog({
+      status: "current",
+      installed: true,
+      currentVersion: "0.3.1",
+    });
+    expect(dialog.textContent).toContain("已是最新版本");
+    expect(dialog.textContent).not.toContain("更新已安装");
+    expect(button("完成")).toBeDefined();
+  });
+
+  it("安卓安装完成后显示新版本并结束安装状态", async () => {
+    platform.android = true;
+    const dialog = await renderDialog({
+      status: "current",
+      installed: true,
+      currentVersion: "0.3.1",
+    });
+    expect(dialog.textContent).toContain("更新已安装");
+    expect(dialog.textContent).toContain("当前版本 0.3.1");
+    expect(button("立即安装")).toBeUndefined();
+    expect(button("完成")).toBeDefined();
   });
 
   it("重启中状态不会因弹窗调整而丢失", async () => {
