@@ -1200,7 +1200,7 @@ msgstr "Next step"
 #. 播放下一首歌曲
 #. 播放下一首歌曲
 #. 播放下一首歌曲
-#: src/features/music/lyrics/LyricsView.tsx:190
+#: src/features/music/lyrics/LyricsView.tsx:201
 #: src/features/music/player/MiniPlayer.tsx:281
 #: src/features/music/player/PlayerControls.tsx:166
 msgid "下一首"
@@ -1971,7 +1971,7 @@ msgstr "Always contact the lowest-numbered ball first; pot the 9 legally to win.
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:411
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:467
-#: src/features/music/downloads/TrackMetadataDialog.tsx:570
+#: src/features/music/downloads/TrackMetadataDialog.tsx:583
 #: src/features/poetry/components/PoetryTranslationSection.tsx:376
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:579
 #: src/features/todo/TodoItemDialog.tsx:464
@@ -1995,7 +1995,7 @@ msgstr "Save AI model"
 msgid "保存 MCP 配置"
 msgstr "Save MCP configuration"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:570
+#: src/features/music/downloads/TrackMetadataDialog.tsx:583
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:541
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:579
 msgid "保存中…"
@@ -2107,7 +2107,7 @@ msgstr "Modified Date"
 msgid "修改时间"
 msgstr "Modified Time"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:478
+#: src/features/music/downloads/TrackMetadataDialog.tsx:491
 msgid "修改歌名与歌手后会自动匹配封面，也可上传本地图片。"
 msgstr "Cover auto-matches as you edit title and artist, or upload an image."
 
@@ -3162,6 +3162,11 @@ msgstr "Delete this account?"
 msgid "删除这条翻译？"
 msgstr "Delete this translation?"
 
+#. 歌词开头的歌手、作词、作曲等制作人员信息
+#: src/features/music/lyrics/LyricsView.tsx:297
+msgid "制作信息"
+msgstr "Credits"
+
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:101
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:102
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:40
@@ -3375,14 +3380,14 @@ msgstr "Contains {previewCount} data modules. Review below."
 msgid "包含密码库或主机凭据，当前将以明文 JSON 导出，请妥善保管。"
 msgstr "Includes vault or host credentials and will be exported as plaintext JSON. Keep it safe."
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:393
+#: src/features/music/downloads/TrackMetadataDialog.tsx:396
 msgid "匹配封面"
 msgstr "Match cover"
 
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:271
-#: src/features/music/lyrics/LyricsView.tsx:218
-#: src/features/music/lyrics/LyricsView.tsx:225
-#: src/features/music/lyrics/LyricsView.tsx:364
+#: src/features/music/lyrics/LyricsView.tsx:229
+#: src/features/music/lyrics/LyricsView.tsx:236
+#: src/features/music/lyrics/LyricsView.tsx:412
 msgid "匹配歌词"
 msgstr "Match lyrics"
 
@@ -3717,7 +3722,7 @@ msgstr "Send request"
 #: src/features/mcp/McpCredentialDialogs.tsx:61
 #: src/features/mcp/McpCredentialDialogs.tsx:120
 #: src/features/mcp/McpCredentialEditor.tsx:196
-#: src/features/music/downloads/TrackMetadataDialog.tsx:562
+#: src/features/music/downloads/TrackMetadataDialog.tsx:575
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:558
 #: src/features/music/tracks/MusicConfirm.tsx:46
 #: src/features/poetry/components/PoetryLocalManagement.tsx:196
@@ -3922,7 +3927,7 @@ msgstr "Replayable"
 msgid "可在功能入口设置中重新开启需要的模块。"
 msgstr "Re-enable modules anytime in Feature Entries settings."
 
-#: src/features/music/lyrics/LyricsView.tsx:353
+#: src/features/music/lyrics/LyricsView.tsx:401
 msgid "可手动输入歌名和歌手搜索，或导入本地 .lrc 歌词。"
 msgstr "Search manually by title and artist, or import a local .lrc file."
 
@@ -4525,7 +4530,7 @@ msgstr "Balanced"
 msgid "均衡版"
 msgstr "Balanced"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:316
+#: src/features/music/downloads/TrackMetadataDialog.tsx:319
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:85
 msgid "基本信息"
 msgstr "General"
@@ -5311,8 +5316,8 @@ msgstr "Navigation"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:212
-#: src/features/music/downloads/TrackMetadataDialog.tsx:319
-#: src/features/music/downloads/TrackMetadataDialog.tsx:348
+#: src/features/music/downloads/TrackMetadataDialog.tsx:322
+#: src/features/music/downloads/TrackMetadataDialog.tsx:351
 msgid "封面"
 msgstr "Cover"
 
@@ -6792,7 +6797,7 @@ msgstr "Restore initial state. Files in download and shared folders are kept."
 msgid "恢复首次打开状态，下载目录中的文件会保留。"
 msgstr "Restore initial state. Files in the download folder are kept."
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:420
+#: src/features/music/downloads/TrackMetadataDialog.tsx:423
 msgid "恢复默认"
 msgstr "Reset default"
 
@@ -7554,7 +7559,7 @@ msgstr "Playback canceled"
 
 #. 音乐歌曲时间轴
 #. 音乐歌曲时间轴
-#: src/features/music/lyrics/LyricsView.tsx:376
+#: src/features/music/lyrics/LyricsView.tsx:424
 #: src/features/music/player/MiniPlayer.tsx:209
 #: src/features/music/player/PlayerControls.tsx:125
 #: src/features/preview/MediaPlayer.tsx:159
@@ -7654,6 +7659,7 @@ msgid "收藏"
 msgstr "Add to favorites"
 
 #. 关闭更新弹窗并继续后台任务，不取消下载
+#: src/features/music/lyrics/LyricsView.tsx:327
 #: src/features/transfers/TransferDock.tsx:194
 #: src/features/updater/UpdaterDialog.tsx:124
 msgid "收起"
@@ -8423,7 +8429,7 @@ msgstr "No logs"
 msgid "暂无服务地址"
 msgstr "No service endpoints"
 
-#: src/features/music/lyrics/LyricsView.tsx:346
+#: src/features/music/lyrics/LyricsView.tsx:394
 msgid "暂无歌词"
 msgstr "No lyrics yet"
 
@@ -8491,6 +8497,7 @@ msgstr "Paper"
 
 #. Agent 会话标题栏图标，打开阅读开关下拉面板
 #: src/features/agent-sessions/SessionViewControls.tsx:24
+#: src/features/music/lyrics/LyricsView.tsx:327
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:190
 msgid "更多"
 msgstr "More"
@@ -8776,7 +8783,7 @@ msgstr "Not archived"
 msgid "未找到 rsync"
 msgstr "rsync not found"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:472
+#: src/features/music/downloads/TrackMetadataDialog.tsx:485
 msgid "未找到匹配封面，可调整歌名或歌手重试，或直接本地上传。"
 msgstr "No matching cover found. Adjust title or artist, or upload an image."
 
@@ -8850,7 +8857,7 @@ msgstr "no ball contacted"
 msgid "未翻棋子"
 msgstr "Covered piece"
 
-#: src/features/music/lyrics/LyricsView.tsx:349
+#: src/features/music/lyrics/LyricsView.tsx:397
 msgid "未能自动匹配到歌词，可手动输入歌名和歌手搜索或导入。"
 msgstr "Auto-match found no lyrics. Search by title and artist or import a file."
 
@@ -8909,7 +8916,7 @@ msgstr "Unverified"
 msgid "本地 / 粘贴"
 msgstr "Local / Paste"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:403
+#: src/features/music/downloads/TrackMetadataDialog.tsx:406
 msgid "本地上传"
 msgstr "Upload"
 
@@ -9445,7 +9452,7 @@ msgstr "The first side to line up five stones wins."
 msgid "歌单名称最多 80 个字符"
 msgstr "Playlist names can contain up to 80 characters"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:516
+#: src/features/music/downloads/TrackMetadataDialog.tsx:529
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:321
 msgid "歌手"
 msgstr "Artist"
@@ -9467,7 +9474,7 @@ msgstr "Artist name can be at most 120 characters"
 msgid "歌曲下载失败，请稍后重试"
 msgstr "Song download failed. Please try again later."
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:491
+#: src/features/music/downloads/TrackMetadataDialog.tsx:504
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:303
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:309
 msgid "歌曲名称"
@@ -9509,13 +9516,13 @@ msgstr "Lyrics content"
 msgid "歌词内容过长，无法保存"
 msgstr "Lyrics content is too large to save"
 
-#: src/features/music/lyrics/LyricsView.tsx:424
-#: src/features/music/lyrics/LyricsView.tsx:425
+#: src/features/music/lyrics/LyricsView.tsx:472
+#: src/features/music/lyrics/LyricsView.tsx:473
 msgid "歌词延后 0.5 秒"
 msgstr "Delay lyrics by 0.5s"
 
-#: src/features/music/lyrics/LyricsView.tsx:398
-#: src/features/music/lyrics/LyricsView.tsx:399
+#: src/features/music/lyrics/LyricsView.tsx:446
+#: src/features/music/lyrics/LyricsView.tsx:447
 msgid "歌词提前 0.5 秒"
 msgstr "Advance lyrics by 0.5s"
 
@@ -9620,7 +9627,7 @@ msgstr "Loading"
 msgid "正在加载处理工具…"
 msgstr "Loading media tool…"
 
-#: src/features/music/lyrics/LyricsView.tsx:273
+#: src/features/music/lyrics/LyricsView.tsx:284
 msgid "正在加载歌词…"
 msgstr "Loading lyrics…"
 
@@ -9825,7 +9832,7 @@ msgstr "Resuming"
 msgid "正在翻译…"
 msgstr "Translating…"
 
-#: src/features/music/lyrics/LyricsView.tsx:271
+#: src/features/music/lyrics/LyricsView.tsx:282
 msgid "正在自动匹配歌词…"
 msgstr "Auto-matching lyrics…"
 
@@ -10634,7 +10641,7 @@ msgstr "Tap a tile adjacent to the empty slot to slide it, or use arrow keys wit
 msgid "点击编辑路径"
 msgstr "Click to edit path"
 
-#: src/features/music/lyrics/LyricsView.tsx:412
+#: src/features/music/lyrics/LyricsView.tsx:460
 msgid "点击重置时间偏移"
 msgstr "Click to reset timing offset"
 
@@ -10921,7 +10928,7 @@ msgstr "Computer wins"
 msgid "电脑走棋失败，请重新开始或恢复对局后重试。"
 msgstr "The computer could not make a move. Restart or restore the game and try again."
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:539
+#: src/features/music/downloads/TrackMetadataDialog.tsx:552
 msgid "留空使用默认来源名称，修改后将自动尝试匹配歌词。"
 msgstr "Leave empty to use the original source name; saving automatically matches lyrics."
 
@@ -12008,7 +12015,7 @@ msgstr "Edit model"
 #: src/features/music/downloads/DownloadsPanel.tsx:391
 #: src/features/music/downloads/DownloadsPanel.tsx:392
 #: src/features/music/downloads/DownloadsPanel.tsx:423
-#: src/features/music/downloads/TrackMetadataDialog.tsx:302
+#: src/features/music/downloads/TrackMetadataDialog.tsx:305
 #: src/features/music/tracks/TrackActions.tsx:208
 msgid "编辑歌曲信息"
 msgstr "Edit track info"
@@ -13358,8 +13365,8 @@ msgstr "Back to history"
 msgid "返回古诗词"
 msgstr "Back to Classical Poetry"
 
-#: src/features/music/lyrics/LyricsView.tsx:234
-#: src/features/music/lyrics/LyricsView.tsx:241
+#: src/features/music/lyrics/LyricsView.tsx:245
+#: src/features/music/lyrics/LyricsView.tsx:252
 msgid "返回封面"
 msgstr "Back to cover"
 
@@ -13874,7 +13881,7 @@ msgstr "Recommended"
 msgid "选用"
 msgstr "Use"
 
-#: src/features/music/downloads/TrackMetadataDialog.tsx:439
+#: src/features/music/downloads/TrackMetadataDialog.tsx:443
 msgid "选用封面：{candidateTitle}"
 msgstr "Use cover: {candidateTitle}"
 
@@ -14152,7 +14159,7 @@ msgstr "Reset cube?"
 #: src/features/music/downloads/DownloadTasksStrip.tsx:136
 #: src/features/music/downloads/DownloadTasksStrip.tsx:144
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:361
-#: src/features/music/lyrics/LyricsView.tsx:258
+#: src/features/music/lyrics/LyricsView.tsx:269
 #: src/features/music/tracks/MusicNotice.tsx:46
 #: src/features/music/tracks/MusicNotice.tsx:60
 #: src/features/poetry/components/AuthorDirectory.tsx:57
