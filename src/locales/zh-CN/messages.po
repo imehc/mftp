@@ -4896,20 +4896,29 @@ msgstr "安全模式"
 msgid "安装"
 msgstr "安装"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/activity/logs/log-labels.ts:22
+msgid "安装 Android 更新包"
+msgstr "安装 Android 更新包"
+
 #: src/features/updater/use-updater-label.ts:28
 msgid "安装中"
 msgstr "安装中"
+
+#: src/lib/errors/messages.ts:334
+msgid "安装包已失效或与当前应用不匹配，请重新检查更新。"
+msgstr "安装包已失效或与当前应用不匹配，请重新检查更新。"
 
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:181
 msgid "安装指引"
 msgstr "安装指引"
 
-#: src/lib/errors/messages.ts:454
+#: src/lib/errors/messages.ts:457
 msgid "安装未完成，可重试安装或稍后再试。"
 msgstr "安装未完成，可重试安装或稍后再试。"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:120
+#: src/features/activity/logs/log-labels.ts:122
 msgid "安装注释库"
 msgstr "安装注释库"
 
@@ -12488,6 +12497,11 @@ msgstr "设备名"
 msgid "设置"
 msgstr "设置"
 
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/activity/logs/log-labels.ts:23
+msgid "设置 Android 安装权限"
+msgstr "设置 Android 安装权限"
+
 #: src/features/settings/SettingsPage.tsx:267
 msgid "设置分类"
 msgstr "设置分类"
@@ -12786,6 +12800,10 @@ msgstr "请先配置 AI 服务。"
 #: src/features/media-compress/components/MediaProgress.tsx:62
 msgid "请勿关闭应用"
 msgstr "请勿关闭应用"
+
+#: src/lib/errors/messages.ts:333
+msgid "请在系统设置中允许此应用安装未知来源的应用，然后重试安装。"
+msgstr "请在系统设置中允许此应用安装未知来源的应用，然后重试安装。"
 
 #: src/features/poetry/components/PoetrySpeechSettings.tsx:146
 msgid "请在系统设置的辅助功能中下载中文语音，再刷新音色列表。"

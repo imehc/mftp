@@ -98,7 +98,7 @@ export default function UpdaterDialog() {
           {status === "current" ? (
             <p className="flex items-center gap-2 text-sm" role="status">
               <CircleCheck aria-hidden className="size-4 shrink-0" />
-              {label}
+              {androidInstall && installed ? t`更新已安装` : label}
             </p>
           ) : null}
           {error ? (

@@ -89,35 +89,39 @@ pub async fn android_update_discard(app: AppHandle, path: String) -> AppResult<(
     }
 
     #[cfg(target_os = "android")]
-    android::discard(&app, path)
+    crate::core::execution::run_blocking(move || android::discard(&app, path)).await
 }
 
 #[tauri::command]
 #[specta::specta]
 pub async fn android_update_install(
     app: AppHandle,
+    state: State<'_, AppServices>,
     path: String,
     expected_version_code: u64,
 ) -> AppResult<AndroidUpdateInstall> {
     #[cfg(not(target_os = "android"))]
     {
-        let _ = (app, path, expected_version_code);
+        let _ = (app, state, path, expected_version_code);
         unsupported()
     }
 
     #[cfg(target_os = "android")]
-    android::install(&app, path, expected_version_code)
+    android::install(app, state.inner(), path, expected_version_code).await
 }
 
 #[tauri::command]
 #[specta::specta]
-pub async fn android_update_open_install_settings(app: AppHandle) -> AppResult<()> {
+pub async fn android_update_open_install_settings(
+    app: AppHandle,
+    state: State<'_, AppServices>,
+) -> AppResult<()> {
     #[cfg(not(target_os = "android"))]
     {
-        let _ = app;
+        let _ = (app, state);
         unsupported()
     }
 
     #[cfg(target_os = "android")]
-    android::open_install_settings(&app)
+    android::open_install_settings(app, state.inner()).await
 }

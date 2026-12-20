@@ -233,6 +233,30 @@ describe("更新弹窗", () => {
     expect(restartToApplyUpdate).toHaveBeenCalledOnce();
   });
 
+  it("桌面端当前版本提示不受安卓安装结果影响", async () => {
+    const dialog = await renderDialog({
+      status: "current",
+      installed: true,
+      currentVersion: "0.3.1",
+    });
+    expect(dialog.textContent).toContain("已是最新版本");
+    expect(dialog.textContent).not.toContain("更新已安装");
+    expect(button("完成")).toBeDefined();
+  });
+
+  it("安卓安装完成后显示新版本并结束安装状态", async () => {
+    platform.android = true;
+    const dialog = await renderDialog({
+      status: "current",
+      installed: true,
+      currentVersion: "0.3.1",
+    });
+    expect(dialog.textContent).toContain("更新已安装");
+    expect(dialog.textContent).toContain("当前版本 0.3.1");
+    expect(button("立即安装")).toBeUndefined();
+    expect(button("完成")).toBeDefined();
+  });
+
   it("重启中状态不会因弹窗调整而丢失", async () => {
     const dialog = await renderDialog({
       status: "restarting",

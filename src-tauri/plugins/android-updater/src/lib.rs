@@ -4,8 +4,9 @@ use tauri::{AppHandle, Runtime};
 #[cfg(target_os = "android")]
 use tauri::Manager;
 
-#[cfg(target_os = "android")]
-#[derive(Debug, Serialize, Deserialize)]
+#[cfg(any(target_os = "android", test))]
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct InstallArgs {
     path: String,
     expected_version_code: u64,
@@ -32,6 +33,8 @@ struct AndroidUpdater<R: Runtime>(tauri::plugin::PluginHandle<R>);
 pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("android-updater")
         .setup(|app, api| {
+            #[cfg(not(target_os = "android"))]
+            let _ = (app, api);
             #[cfg(target_os = "android")]
             {
                 let handle = api
@@ -94,3 +97,6 @@ pub fn open_install_settings<R: Runtime>(app: &AppHandle<R>) -> Result<(), Strin
         Err("Android updater is only available on Android".into())
     }
 }
+
+#[cfg(test)]
+mod tests;

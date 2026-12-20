@@ -330,6 +330,8 @@ export const backendExternalErrorMessages = {
   "todo:clipboard_read": msg`无法读取剪贴板图片`,
   "translation:backup": msg`无法备份翻译模型文件`,
   "updater:download_cancelled": msg`更新下载已取消`,
+  "updater:install_permission": msg`请在系统设置中允许此应用安装未知来源的应用，然后重试安装。`,
+  "updater:invalid_apk": msg`安装包已失效或与当前应用不匹配，请重新检查更新。`,
   "updater:unsupported": msg`当前平台不支持此更新操作`,
   "music:invalid": msg({
     message: "音乐操作无效或已达到容量上限",

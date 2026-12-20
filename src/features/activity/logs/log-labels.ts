@@ -19,6 +19,8 @@ const actionMessages: Record<string, MessageDescriptor> = {
     comment: "活动日志中的 Android 安装包下载操作",
     message: "下载 Android 更新包",
   }),
+  "updater:android_install": msg`安装 Android 更新包`,
+  "updater:android_install_settings": msg`设置 Android 安装权限`,
   "ai:ai_provider_create": msg`新增 AI 服务`,
   "ai:ai_provider_update": msg`更新 AI 服务`,
   "ai:ai_provider_delete": msg`删除 AI 服务`,

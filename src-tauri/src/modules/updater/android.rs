@@ -493,20 +493,54 @@ pub(super) fn discard(app: &AppHandle, path: String) -> AppResult<()> {
     fs::remove_file(file).map_err(AppError::from)
 }
 
-pub(super) fn install(
-    app: &AppHandle,
+pub(super) async fn install(
+    app: AppHandle,
+    state: &AppServices,
     path: String,
     expected_version_code: u64,
 ) -> AppResult<AndroidUpdateInstall> {
-    tauri_plugin_android_updater::install(app, path, expected_version_code)
-        .map(|reply| AndroidUpdateInstall {
-            outcome: reply.outcome,
+    let version = expected_version_code.to_string();
+    let log = state
+        .diagnostics
+        .begin("updater", "android_install", &version);
+    let context = OperationContext::new("updater", "android_install", version);
+    state
+        .executor
+        .blocking_diagnostic(context, log, move || {
+            let reply = tauri_plugin_android_updater::install(&app, path, expected_version_code)
+                .map_err(|error| AppError::external("updater:install_failed", error))?;
+            crate::core::diagnostics::context::event(&serde_json::json!({
+                "expectedVersionCode": expected_version_code,
+                "outcome": reply.outcome,
+            }));
+            match reply.outcome.as_str() {
+                "installed" | "permission_required" | "cancelled" => Ok(AndroidUpdateInstall {
+                    outcome: reply.outcome,
+                }),
+                "invalid" => Err(AppError::external(
+                    "updater:invalid_apk",
+                    "Android update package is invalid or no longer available",
+                )),
+                _ => Err(AppError::external(
+                    "updater:install_failed",
+                    "Android installer did not confirm the update",
+                )
+                .with_arg("outcome", reply.outcome)),
+            }
         })
-        .map_err(|error| AppError::external("updater:install_failed", error))
+        .await
 }
 
-pub(super) fn open_install_settings(app: &AppHandle) -> AppResult<()> {
-    tauri_plugin_android_updater::open_install_settings(app)
-        .map(|_| ())
-        .map_err(|error| AppError::external("updater:install_failed", error))
+pub(super) async fn open_install_settings(app: AppHandle, state: &AppServices) -> AppResult<()> {
+    let log = state
+        .diagnostics
+        .begin("updater", "android_install_settings", "package");
+    let context = OperationContext::new("updater", "android_install_settings", "package");
+    state
+        .executor
+        .blocking_diagnostic(context, log, move || {
+            tauri_plugin_android_updater::open_install_settings(&app)
+                .map_err(|error| AppError::external("updater:install_permission", error))
+        })
+        .await
 }
