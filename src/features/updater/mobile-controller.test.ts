@@ -53,6 +53,43 @@ async function prepareInstall() {
   await controller.startUpdateDownload();
 }
 
+it("下载中断后保留后端确认的字节数，直接续传无需重新检查", async () => {
+  ipc.androidUpdateDownload.mockRejectedValueOnce({
+    kind: "external",
+    code: "updater:download_failed",
+    message: "Incomplete response",
+    args: { resumeBytes: "400" },
+  });
+  await prepareInstall();
+  expect(store.useUpdaterStore.getState()).toMatchObject({
+    status: "available",
+    downloaded: 400,
+    error: { code: "updater:download_interrupted" },
+  });
+  const task = controller.startUpdateDownload();
+  expect(store.useUpdaterStore.getState().downloaded).toBe(400);
+  await task;
+  expect(store.useUpdaterStore.getState()).toMatchObject({
+    status: "ready",
+    downloaded: 1024,
+    error: null,
+  });
+  expect(ipc.androidUpdateCheck).toHaveBeenCalledOnce();
+  expect(ipc.androidUpdateDownload).toHaveBeenCalledTimes(2);
+});
+
+it("重新启动后读取磁盘进度，切换目标版本时重置", async () => {
+  ipc.androidUpdateCheck.mockResolvedValueOnce({ ...update, resumeBytes: 500 });
+  await controller.checkForUpdateManually();
+  expect(store.useUpdaterStore.getState().downloaded).toBe(500);
+  ipc.androidUpdateCheck.mockResolvedValueOnce({
+    ...update,
+    versionCode: 3002,
+  });
+  await controller.checkForUpdateManually();
+  expect(store.useUpdaterStore.getState().downloaded).toBe(0);
+});
+
 it("校验失败没有可用断点时重新检查，不能直接安装", async () => {
   ipc.androidUpdateDownload.mockRejectedValueOnce({
     kind: "external",

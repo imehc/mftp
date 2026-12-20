@@ -155,6 +155,32 @@ describe("更新弹窗", () => {
     expect(startUpdateDownload).toHaveBeenCalledOnce();
   });
 
+  it("桌面端已有下载进度时仍使用原下载入口", async () => {
+    await renderDialog({
+      status: "available",
+      version: "0.3.1",
+      downloaded: 512,
+      total: 1024,
+    });
+    expect(button("继续下载")).toBeUndefined();
+    await act(async () => button("下载更新").click());
+    expect(startUpdateDownload).toHaveBeenCalledOnce();
+    expect(restartToApplyUpdate).not.toHaveBeenCalled();
+  });
+
+  it("安卓存在下载断点时可直接继续下载", async () => {
+    platform.android = true;
+    await renderDialog({
+      status: "available",
+      version: "0.3.1",
+      downloaded: 512,
+      total: 1024,
+    });
+    await act(async () => button("继续下载").click());
+    expect(startUpdateDownload).toHaveBeenCalledOnce();
+    expect(checkForUpdateManually).not.toHaveBeenCalled();
+  });
+
   it("下载进度固定在操作栏，长发布说明独占滚动正文", async () => {
     const dialog = await renderDialog({
       status: "downloading",

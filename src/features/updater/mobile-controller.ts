@@ -132,7 +132,7 @@ async function performCheck(manual: boolean) {
       releaseNotes: notes.text,
       notesTruncated: notes.truncated,
       total: info.size,
-      downloaded: updatePath ? info.size : 0,
+      downloaded: updatePath ? info.size : info.resumeBytes,
       error: null,
     });
   } catch (error) {
@@ -204,13 +204,24 @@ async function download(info: AndroidUpdateInfo) {
     });
   } catch (error) {
     updatePath = null;
+    const failure = errorFor(error, "updater:download_failed");
+    const bytes = Number(failure.args.resumeBytes);
+    const resumable =
+      Number.isSafeInteger(bytes) && bytes > 0 && bytes <= info.size;
     setUpdaterState({
-      status: "error",
-      error: errorFor(error, "updater:download_failed"),
+      status: resumable ? "available" : "error",
+      downloaded: resumable ? bytes : 0,
+      error:
+        resumable && failure.code === "updater:download_failed"
+          ? frontendError(
+              "updater:download_interrupted",
+              "Android update download interrupted",
+            )
+          : failure,
     });
   } finally {
-    if (unlisten) unlisten();
     if (progressUnlisten === unlisten) progressUnlisten = null;
+    if (unlisten) unlisten();
   }
 }
 

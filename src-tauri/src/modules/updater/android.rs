@@ -5,51 +5,24 @@
 //! `updater:unsupported` and never reach this module.
 
 use super::commands::AndroidUpdateDownloadInput;
-use super::manifest;
-use super::model::{
-    AndroidUpdateDownload, AndroidUpdateInfo, AndroidUpdateInstall, AndroidUpdateProgress,
-};
+use super::model::{AndroidUpdateDownload, AndroidUpdateInfo, AndroidUpdateInstall};
+use super::{download as apk, manifest};
 use crate::app::services::AppServices;
 use crate::core::activity::OperationContext;
-use crate::core::diagnostics::{DiagnosticBodyEnd, DiagnosticRecorder, Diagnostics};
 use crate::error::{AppError, AppResult};
-use reqwest::blocking::Client;
-use reqwest::header::{HeaderMap, LOCATION};
-use sha2::{Digest, Sha256};
-use std::fs::{self, File};
-use std::io::{Read, Write};
+use std::fs;
 use std::path::PathBuf;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
-    Arc, Mutex, OnceLock,
+    Arc, Mutex, Weak,
 };
-use std::time::Duration;
+
 use tauri::{AppHandle, Emitter, Manager};
 
 const PROGRESS_EVENT: &str = "android-updater://progress";
-const MAX_APK_BYTES: u64 = 512 * 1024 * 1024;
 
-static DOWNLOAD_CANCEL: OnceLock<Mutex<Option<Arc<AtomicBool>>>> = OnceLock::new();
-
-fn cancel_slot() -> &'static Mutex<Option<Arc<AtomicBool>>> {
-    DOWNLOAD_CANCEL.get_or_init(|| Mutex::new(None))
-}
-
-fn client() -> AppResult<Client> {
-    Client::builder()
-        .connect_timeout(Duration::from_secs(15))
-        .timeout(Duration::from_secs(30 * 60))
-        .redirect(reqwest::redirect::Policy::none())
-        .user_agent("mftp-android-updater")
-        .build()
-        .map_err(|error| {
-            AppError::external("updater:check_failed", error.without_url().to_string())
-        })
-}
-
-fn response_headers(values: &HeaderMap) -> Vec<(String, Vec<u8>)> {
-    crate::core::diagnostics::headers_to_pairs(values)
-}
+// The blocking worker owns the strong reference, including when the command is dropped.
+static DOWNLOAD_CANCEL: Mutex<Weak<AtomicBool>> = Mutex::new(Weak::new());
 
 fn cache_dir<R: tauri::Runtime>(app: &AppHandle<R>) -> AppResult<PathBuf> {
     let path = app
@@ -59,10 +32,6 @@ fn cache_dir<R: tauri::Runtime>(app: &AppHandle<R>) -> AppResult<PathBuf> {
         .join("android-updates");
     fs::create_dir_all(&path).map_err(AppError::from)?;
     Ok(path)
-}
-
-fn digest_hex(bytes: &[u8]) -> String {
-    crate::core::hex::encode_hex(bytes)
 }
 
 pub(super) async fn check(app: &AppHandle, state: &AppServices) -> AppResult<AndroidUpdateInfo> {
@@ -84,12 +53,15 @@ pub(super) async fn check(app: &AppHandle, state: &AppServices) -> AppResult<And
                 "currentVersion": native.version_name,
                 "currentVersionCode": native.version_code,
             }));
+            let dir = cache_dir(&app)?;
+            apk::prune_installed(&dir, native.version_code)?;
             let remote = manifest::fetch(&diagnostics, correlation.as_deref())?;
-            Ok(manifest::update_info(
-                remote,
-                native.version_name,
-                native.version_code,
-            ))
+            let mut info = manifest::update_info(remote, native.version_name, native.version_code);
+            if info.available {
+                info.resume_bytes =
+                    apk::resume_bytes(&dir, info.version_code, &info.sha256, info.size)?;
+            }
+            Ok(info)
         })
         .await
 }
@@ -99,33 +71,20 @@ pub(super) async fn download(
     state: &AppServices,
     input: AndroidUpdateDownloadInput,
 ) -> AppResult<AndroidUpdateDownload> {
-    if !input.url.starts_with("https://")
-        || input.size == 0
-        || input.size > MAX_APK_BYTES
-        || input.version_code == 0
-        || input.sha256.len() != 64
-        || !input.sha256.chars().all(|ch| ch.is_ascii_hexdigit())
-    {
-        return Err(AppError::external(
-            "updater:download_failed",
-            "Android update download parameters are invalid",
-        ));
-    }
+    apk::validate(&input)?;
     let cancel = Arc::new(AtomicBool::new(false));
     {
-        let mut slot = cancel_slot().lock().map_err(|_| {
+        let mut slot = DOWNLOAD_CANCEL.lock().map_err(|_| {
             AppError::external("updater:download_failed", "Updater state is unavailable")
         })?;
-        if slot.is_some() {
+        if slot.upgrade().is_some() {
             return Err(AppError::external(
                 "updater:download_failed",
                 "An update download is already running",
             ));
         }
-        *slot = Some(cancel.clone());
+        *slot = Arc::downgrade(&cancel);
     }
-    // The slot is cleared even when the worker fails, so a retry is never
-    // blocked by a stale cancel token.
     let diagnostics = state.diagnostics.clone();
     let log = diagnostics.begin("updater", "android_download", &input.url);
     let mut context = OperationContext::new(
@@ -135,343 +94,28 @@ pub(super) async fn download(
     );
     context.operation_id = log.as_ref().map(|entry| entry.id().to_owned());
     let correlation = context.operation_id.clone();
-    let result = state
+    state
         .executor
         .blocking_diagnostic(context, log, move || {
-            download_apk(&app, &diagnostics, correlation.as_deref(), input, cancel)
-        })
-        .await;
-    if let Ok(mut slot) = cancel_slot().lock() {
-        *slot = None;
-    }
-    result
-}
-
-fn open_apk_response(
-    client: &Client,
-    address: &str,
-    diagnostics: &Diagnostics,
-    correlation: Option<&str>,
-) -> AppResult<(reqwest::blocking::Response, Option<DiagnosticRecorder>)> {
-    let mut url = reqwest::Url::parse(address).map_err(|error| {
-        AppError::external(
-            "updater:download_failed",
-            format!("Invalid APK URL: {error}"),
-        )
-    })?;
-    for hop in 0..6 {
-        let mut child = if hop > 0 {
-            let mut recorder = diagnostics.begin("updater", "android_download", url.as_str());
-            if let (Some(recorder), Some(id)) = (recorder.as_mut(), correlation) {
-                recorder.correlation(id);
-            }
-            recorder
-        } else {
-            None
-        };
-        let req_headers = vec![("User-Agent".into(), b"mftp-android-updater".to_vec())];
-        if let Some(recorder) = child.as_mut() {
-            recorder.http_request("GET", url.as_str(), req_headers, &[]);
-        } else {
-            crate::core::diagnostics::context::record(|recorder| {
-                recorder.http_request("GET", url.as_str(), req_headers, &[]);
-            });
-        }
-        let response = match client.get(url.clone()).send() {
-            Ok(response) => response,
-            Err(error) => {
-                if let Some(recorder) = child.as_mut() {
-                    recorder.transport_error(&error);
-                } else {
-                    crate::core::diagnostics::context::record(|recorder| {
-                        recorder.transport_error(&error);
-                    });
-                }
-                let app_error =
-                    AppError::external("updater:download_failed", error.without_url().to_string());
-                if let Some(recorder) = child.as_mut() {
-                    recorder.finish(Some(&app_error));
-                }
-                return Err(app_error);
-            }
-        };
-        let status = response.status();
-        let headers = response_headers(response.headers());
-        if let Some(recorder) = child.as_mut() {
-            recorder.http_response(status.as_u16(), headers);
-        } else {
-            crate::core::diagnostics::context::record(|recorder| {
-                recorder.http_response(status.as_u16(), headers);
-            });
-        }
-        if status.is_redirection() {
-            let note = serde_json::json!({
-                "stage": "redirect",
-                "hop": hop + 1,
-                "bodyCaptured": false,
-                "reason": "redirect body not read",
-            });
-            if let Some(recorder) = child.as_mut() {
-                recorder.protocol_event(&note);
-                recorder.response_end(DiagnosticBodyEnd::Complete);
-            } else {
-                crate::core::diagnostics::context::record(|recorder| {
-                    recorder.protocol_event(&note);
-                    recorder.response_end(DiagnosticBodyEnd::Complete);
-                });
-            }
-            let next_result = (|| -> AppResult<reqwest::Url> {
-                let location = response
-                    .headers()
-                    .get(LOCATION)
-                    .and_then(|value| value.to_str().ok())
-                    .ok_or_else(|| {
-                        AppError::external(
-                            "updater:download_failed",
-                            "APK redirect has no valid Location",
-                        )
-                    })?;
-                let next = url.join(location).map_err(|error| {
-                    AppError::external(
-                        "updater:download_failed",
-                        format!("Invalid APK redirect: {error}"),
-                    )
-                })?;
-                if next.scheme() != "https"
-                    || !next.username().is_empty()
-                    || next.password().is_some()
-                    || hop == 5
-                {
-                    return Err(AppError::external(
-                        "updater:download_failed",
-                        "APK redirect is not allowed",
-                    ));
-                }
-                Ok(next)
-            })();
-            if let Some(recorder) = child.as_mut() {
-                recorder.finish(next_result.as_ref().err());
-            }
-            url = next_result?;
-            continue;
-        }
-        return Ok((response, child));
-    }
-    Err(AppError::external(
-        "updater:download_failed",
-        "APK redirect limit exceeded",
-    ))
-}
-
-fn download_apk<R: tauri::Runtime>(
-    app: &AppHandle<R>,
-    diagnostics: &Diagnostics,
-    correlation: Option<&str>,
-    input: AndroidUpdateDownloadInput,
-    cancel: Arc<AtomicBool>,
-) -> AppResult<AndroidUpdateDownload> {
-    let dir = cache_dir(app)?;
-    let path = dir.join(format!(
-        "update-{}-{}.apk",
-        input.version_code,
-        input.sha256.to_ascii_lowercase()
-    ));
-    let cleanup = || {
-        let _ = fs::remove_file(&path);
-    };
-    if let Ok(entries) = fs::read_dir(&dir) {
-        for entry in entries.flatten() {
-            let candidate = entry.path();
-            if candidate != path
-                && candidate.extension().and_then(|value| value.to_str()) == Some("apk")
-            {
-                let _ = fs::remove_file(candidate);
-            }
-        }
-    }
-    if path.is_file() {
-        let metadata = fs::metadata(&path).map_err(AppError::from)?;
-        if metadata.len() == input.size {
-            let mut cached = File::open(&path).map_err(AppError::from)?;
-            let mut hasher = Sha256::new();
-            let mut buffer = [0u8; 64 * 1024];
-            loop {
-                let read = cached.read(&mut buffer).map_err(AppError::from)?;
-                if read == 0 {
-                    break;
-                }
-                hasher.update(&buffer[..read]);
-            }
-            if digest_hex(hasher.finalize().as_ref()).eq_ignore_ascii_case(&input.sha256) {
-                crate::core::diagnostics::context::event(&serde_json::json!({
-                    "stage": "cache_hit",
-                    "size": input.size,
-                    "versionCode": input.version_code,
-                }));
-                let _ = app.emit(
-                    PROGRESS_EVENT,
-                    AndroidUpdateProgress {
-                        phase: "verifying".into(),
-                        downloaded: input.size,
-                        total: input.size,
-                    },
-                );
-                return Ok(AndroidUpdateDownload {
-                    path: path.to_string_lossy().into_owned(),
-                    downloaded: input.size,
-                    total: input.size,
-                    version_code: input.version_code,
-                });
-            }
-        }
-        cleanup();
-    }
-    let http = client()?;
-    let (mut response, mut child_log) =
-        open_apk_response(&http, &input.url, diagnostics, correlation)?;
-    let result = (|| {
-        if !response.status().is_success() {
-            if let Some(recorder) = child_log.as_mut() {
-                recorder.response_end(DiagnosticBodyEnd::Complete);
-            } else {
-                crate::core::diagnostics::context::record(|recorder| {
-                    recorder.response_end(DiagnosticBodyEnd::Complete);
-                });
-            }
-            return Err(AppError::external(
-                "updater:download_failed",
-                format!("APK download returned HTTP {}", response.status()),
-            ));
-        }
-        if response
-            .content_length()
-            .is_some_and(|length| length > MAX_APK_BYTES)
-        {
-            return Err(AppError::external(
-                "updater:download_failed",
-                "APK is too large",
-            ));
-        }
-        let mut file = File::create(&path).map_err(AppError::from)?;
-        let mut hasher = Sha256::new();
-        let mut downloaded = 0u64;
-        let mut buffer = [0u8; 64 * 1024];
-        let _ = app.emit(
-            PROGRESS_EVENT,
-            AndroidUpdateProgress {
-                phase: "connecting".into(),
-                downloaded: 0,
-                total: input.size,
-            },
-        );
-        loop {
-            if cancel.load(Ordering::Relaxed) {
-                return Err(AppError::external(
-                    "updater:download_cancelled",
-                    "Android update download was cancelled",
-                ));
-            }
-            let read = response.read(&mut buffer).map_err(|error| {
-                if let Some(recorder) = child_log.as_mut() {
-                    recorder.transport_error(&error);
-                    recorder.response_end(DiagnosticBodyEnd::Interrupted);
-                } else {
-                    crate::core::diagnostics::context::record(|recorder| {
-                        recorder.transport_error(&error);
-                        recorder.response_end(DiagnosticBodyEnd::Interrupted);
-                    });
-                }
-                AppError::external("updater:download_failed", error.to_string())
-            })?;
-            if read == 0 {
-                break;
-            }
-            downloaded = downloaded.saturating_add(read as u64);
-            if downloaded > input.size || downloaded > MAX_APK_BYTES {
-                return Err(AppError::external(
-                    "updater:download_failed",
-                    "APK size exceeds manifest",
-                ));
-            }
-            file.write_all(&buffer[..read]).map_err(AppError::from)?;
-            hasher.update(&buffer[..read]);
-            if let Some(recorder) = child_log.as_mut() {
-                recorder.response_omitted_bytes(read);
-                recorder.progress("download", downloaded, Some(input.size));
-            } else {
-                crate::core::diagnostics::context::record(|recorder| {
-                    recorder.response_omitted_bytes(read);
-                    recorder.progress("download", downloaded, Some(input.size));
-                });
-            }
-            let _ = app.emit(
-                PROGRESS_EVENT,
-                AndroidUpdateProgress {
-                    phase: "downloading".into(),
-                    downloaded,
-                    total: input.size,
+            apk::fetch(
+                &cache_dir(&app)?,
+                &diagnostics,
+                correlation.as_deref(),
+                &input,
+                &cancel,
+                |progress| {
+                    let _ = app.emit(PROGRESS_EVENT, progress);
                 },
-            );
-        }
-        file.flush().map_err(AppError::from)?;
-        if downloaded != input.size {
-            return Err(AppError::external(
-                "updater:download_failed",
-                "APK size does not match manifest",
-            ));
-        }
-        let digest = digest_hex(hasher.finalize().as_ref());
-        if !digest.eq_ignore_ascii_case(&input.sha256) {
-            return Err(AppError::external(
-                "updater:download_failed",
-                "APK SHA-256 does not match manifest",
-            ));
-        }
-        let summary = serde_json::json!({
-            "bodyCaptured": false,
-            "reason": "binary APK payload not captured",
-            "downloaded": downloaded,
-            "expectedSize": input.size,
-            "sha256Verified": true,
-        });
-        if let Some(recorder) = child_log.as_mut() {
-            recorder.response_end(DiagnosticBodyEnd::Complete);
-            recorder.protocol_event(&summary);
-        } else {
-            crate::core::diagnostics::context::record(|recorder| {
-                recorder.response_end(DiagnosticBodyEnd::Complete);
-                recorder.protocol_event(&summary);
-            });
-        }
-        let _ = app.emit(
-            PROGRESS_EVENT,
-            AndroidUpdateProgress {
-                phase: "verifying".into(),
-                downloaded,
-                total: input.size,
-            },
-        );
-        Ok(AndroidUpdateDownload {
-            path: path.to_string_lossy().into_owned(),
-            downloaded,
-            total: input.size,
-            version_code: input.version_code,
+            )
         })
-    })();
-    if let Some(recorder) = child_log.as_mut() {
-        recorder.finish(result.as_ref().err());
-    }
-    if result.is_err() {
-        cleanup();
-    }
-    result
+        .await
 }
 
 pub(super) fn cancel() -> AppResult<()> {
-    let slot = cancel_slot().lock().map_err(|_| {
+    let slot = DOWNLOAD_CANCEL.lock().map_err(|_| {
         AppError::external("updater:download_failed", "Updater state is unavailable")
     })?;
-    if let Some(cancel) = slot.as_ref() {
+    if let Some(cancel) = slot.upgrade() {
         cancel.store(true, Ordering::Relaxed);
     }
     Ok(())

@@ -752,6 +752,7 @@ export type AndroidUpdateDownloadInput = {
 
 export type AndroidUpdateInfo = {
 	available: boolean,
+	resumeBytes: number,
 	currentVersion: string,
 	currentVersionCode: number,
 	version: string,

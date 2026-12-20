@@ -129,7 +129,11 @@ export default function UpdaterDialog() {
             </Button>
             {status === "available" ? (
               <Button onClick={() => void startUpdateDownload()}>
-                <Trans>下载更新</Trans>
+                {androidInstall ? (
+                  <AndroidDownloadLabel />
+                ) : (
+                  <Trans>下载更新</Trans>
+                )}
               </Button>
             ) : null}
             {status === "ready" ? (
@@ -153,4 +157,9 @@ export default function UpdaterDialog() {
       </DialogLayoutContent>
     </Dialog>
   );
+}
+
+function AndroidDownloadLabel() {
+  const hasProgress = useUpdaterStore((state) => state.downloaded > 0);
+  return hasProgress ? <Trans>继续下载</Trans> : <Trans>下载更新</Trans>;
 }

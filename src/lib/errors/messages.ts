@@ -453,6 +453,7 @@ export const frontendErrorMessages = {
   "sliding-puzzle:history": msg`数字华容道已完成，但成绩尚未保存，请重试。`,
   "updater:check_failed": msg`无法检查更新，请稍后重试。`,
   "updater:download_failed": msg`更新下载或校验失败，请重试。`,
+  "updater:download_interrupted": msg`下载中断，已保留进度。网络恢复后可继续下载。`,
   "updater:install_failed": msg`安装未完成，可重试安装或稍后再试。`,
   "updater:restart_failed": msg`重启失败，请重试或手动重新打开应用。`,
   "updater:expired": msg`更新信息已失效，请重新检查更新`,
