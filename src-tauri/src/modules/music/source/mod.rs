@@ -56,36 +56,47 @@ impl Bilibili {
         })))
     }
 
-    fn get(&self, path: &str, params: Vec<(&str, String)>, cookie: &str) -> AppResult<Value> {
+    fn get<T>(
+        &self,
+        path: &str,
+        params: Vec<(&str, String)>,
+        cookie: &str,
+        decode: impl FnOnce(&Value) -> AppResult<T>,
+    ) -> AppResult<T> {
         let mut url =
             url::Url::parse(&format!("https://api.bilibili.com{path}")).map_err(|_| invalid())?;
         url.query_pairs_mut().extend_pairs(params);
         let mut log = self.0.diagnostics.begin("music", "bilibili", path);
         let mut context = OperationContext::new("music", "bilibili", path);
         context.operation_id = log.as_ref().map(|l| l.id().to_owned());
+        let mut request = self
+            .0
+            .client
+            .get(url.clone())
+            .header("Referer", REFERER)
+            .header("Accept", "application/json");
+        if !cookie.is_empty() {
+            request = request.header("Cookie", cookie);
+        }
         if let Some(log) = &mut log {
-            log.add_secret(cookie);
-            let headers = vec![
+            let mut headers = vec![
                 ("Referer".into(), REFERER.as_bytes().to_vec()),
                 ("User-Agent".into(), USER_AGENT.as_bytes().to_vec()),
-                ("Cookie".into(), cookie.as_bytes().to_vec()),
+                ("Accept".into(), b"application/json".to_vec()),
             ];
+            if !cookie.is_empty() {
+                log.add_secret(cookie);
+                headers.push(("Cookie".into(), cookie.as_bytes().to_vec()));
+            }
             log.http_request("GET", url.as_str(), headers, &[]);
         }
         let result = (|| {
-            let mut response = self
-                .0
-                .client
-                .get(url)
-                .header("Referer", REFERER)
-                .header("Cookie", cookie)
-                .send()
-                .map_err(|e| {
-                    if let Some(log) = &mut log {
-                        log.transport_error(&e);
-                    }
-                    network(e)
-                })?;
+            let mut response = request.send().map_err(|e| {
+                if let Some(log) = &mut log {
+                    log.transport_error(&e);
+                }
+                network(e)
+            })?;
             if let Some(log) = &mut log {
                 log.http_response(
                     response.status().as_u16(),
@@ -108,7 +119,7 @@ impl Bilibili {
                     "Music API response exceeds limit",
                 ));
             }
-            let value: AppResult<Value> = serde_json::from_slice(&bytes).map_err(AppError::from);
+            let value = serde_json::from_slice::<Value>(&bytes);
             if let Some(log) = &mut log {
                 // Register transient URLs before the raw response reaches the bounded log buffer.
                 if let Ok(value) = &value {
@@ -121,7 +132,12 @@ impl Bilibili {
                 return Err(AppError::external("music:http", "Music API HTTP failure")
                     .with_arg("status", status.as_u16()));
             }
-            value
+            let value = value.map_err(|_| invalid_response())?;
+            // Anonymous navigation includes public metadata with a signed-out status.
+            if !(path == "/x/web-interface/nav" && value["code"].as_i64() == Some(-101)) {
+                check(&value)?;
+            }
+            decode(&value)
         })();
         if let Some(log) = &mut log {
             log.finish(result.as_ref().err());
@@ -140,10 +156,12 @@ impl Bilibili {
         {
             return Ok(identity.clone());
         }
-        let spi = self.get("/x/frontend/finger/spi", vec![], "")?;
-        check(&spi)?;
-        let b3 = parse::string(&spi["data"], "b_3");
-        let b4 = parse::string(&spi["data"], "b_4");
+        let (b3, b4) = self.get("/x/frontend/finger/spi", vec![], "", |spi| {
+            Ok((
+                parse::string(&spi["data"], "b_3"),
+                parse::string(&spi["data"], "b_4"),
+            ))
+        })?;
         if b3.is_empty()
             || ![&b3, &b4].iter().all(|v| {
                 v.len() <= 2048
@@ -154,11 +172,12 @@ impl Bilibili {
             return Err(invalid());
         }
         let cookie = format!("buvid3={b3}; buvid4={b4}");
-        let nav = self.get("/x/web-interface/nav", vec![], &cookie)?;
-        let key = wbi::mixin(
-            &parse::string(&nav["data"]["wbi_img"], "img_url"),
-            &parse::string(&nav["data"]["wbi_img"], "sub_url"),
-        )?;
+        let key = self.get("/x/web-interface/nav", vec![], &cookie, |nav| {
+            wbi::mixin(
+                &parse::string(&nav["data"]["wbi_img"], "img_url"),
+                &parse::string(&nav["data"]["wbi_img"], "sub_url"),
+            )
+        })?;
         let identity = Identity {
             cookie,
             key,
@@ -183,13 +202,21 @@ impl Bilibili {
                     .map(|(k, v)| (k.as_str(), v.clone()))
                     .collect(),
                 &identity.cookie,
-            )?;
-            if value["code"].as_i64() == Some(-403) && attempt == 0 {
+                |response| Ok(response["data"].clone()),
+            );
+            if attempt == 0
+                && value.as_ref().is_err_and(|error| {
+                    error.code == "music:source"
+                        && error
+                            .args
+                            .get("sourceCode")
+                            .is_some_and(|code| code == "-403")
+                })
+            {
                 *self.0.identity.lock() = None;
                 continue;
             }
-            check(&value)?;
-            return Ok(value["data"].clone());
+            return value;
         }
         Err(invalid())
     }
@@ -220,34 +247,22 @@ impl Bilibili {
     }
 
     pub(crate) fn popular(&self) -> AppResult<MusicPage> {
-        let value = self.get(
+        self.get(
             "/x/web-interface/ranking/v2",
             vec![("rid", "1003".into()), ("type", "all".into())],
             "",
-        )?;
-        check(&value)?;
-        Ok(MusicPage {
-            tracks: parse::list(&value["data"]["list"]),
-            page: 1,
-            has_more: false,
-            remote_error: None,
-        })
+            |value| recommendations(&value["data"]["list"]),
+        )
     }
 
     pub(crate) fn related(&self, id: &str) -> AppResult<MusicPage> {
         parse::video_id(id)?;
-        let value = self.get(
+        self.get(
             "/x/web-interface/archive/related",
             vec![("bvid", id.into())],
             "",
-        )?;
-        check(&value)?;
-        Ok(MusicPage {
-            tracks: parse::list(&value["data"]),
-            page: 1,
-            has_more: false,
-            remote_error: None,
-        })
+            |value| recommendations(&value["data"]),
+        )
     }
 
     pub(crate) fn parts(&self, id: &str) -> AppResult<Vec<MusicTrack>> {
@@ -296,6 +311,24 @@ impl Bilibili {
     }
 }
 
+fn invalid_response() -> AppError {
+    AppError::external("music:response", "Invalid Bilibili response")
+}
+
+fn recommendations(list: &Value) -> AppResult<MusicPage> {
+    let rows = list.as_array().ok_or_else(invalid_response)?;
+    let tracks = parse::list(list);
+    if !rows.is_empty() && tracks.is_empty() {
+        return Err(invalid_response());
+    }
+    Ok(MusicPage {
+        tracks,
+        page: 1,
+        has_more: false,
+        remote_error: None,
+    })
+}
+
 fn check(value: &Value) -> AppResult<()> {
     match value["code"].as_i64() {
         Some(0) => Ok(()),
@@ -303,10 +336,7 @@ fn check(value: &Value) -> AppResult<()> {
             AppError::external("music:source", "Bilibili request rejected")
                 .with_arg("sourceCode", code),
         ),
-        None => Err(AppError::external(
-            "music:response",
-            "Invalid Bilibili response",
-        )),
+        None => Err(invalid_response()),
     }
 }
 

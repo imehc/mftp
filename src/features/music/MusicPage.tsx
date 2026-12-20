@@ -39,6 +39,7 @@ import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useMusicDownloads } from "./downloads/download-store";
 import DownloadsPanel from "./downloads/DownloadsPanel";
 import { extractBilibiliVideoId } from "./library/bilibili-link";
+import { discoveryTracks } from "./library/discovery-tracks";
 import LibraryPanel from "./library/LibraryPanel";
 import MusicHighlights from "./library/MusicHighlights";
 import MusicNavigation from "./library/MusicNavigation";
@@ -111,10 +112,11 @@ export default function MusicPage() {
   const discovery = !keyword && section === "discover";
   const recommended = useQuery({
     ...recommendationsQuery(null),
+    gcTime: 30 * 60_000,
     enabled: discovery,
   });
   const related = useQuery({
-    ...recommendationsQuery(activeRelatedSeed?.videoId ?? null),
+    ...recommendationsQuery(activeRelatedSeed?.videoId ?? ""),
     enabled: discovery && !!activeRelatedSeed,
     placeholderData: keepPreviousData,
   });
@@ -127,25 +129,35 @@ export default function MusicPage() {
     enabled: !!directVideoId,
   });
   const actions = useMusicActions();
+  const feed =
+    discovery && recommended.isFetched
+      ? discoveryTracks(
+          recommended.data?.tracks,
+          related.data?.tracks,
+          downloads.data,
+          library.data,
+        )
+      : undefined;
   const tracks = uniqueTracks(
     directVideoId
       ? (directParts.data ?? [])
       : keyword
         ? (search.data?.pages.flatMap((page) => page.tracks) ?? [])
-        : (recommended.data?.tracks ?? []),
+        : (feed?.tracks ?? []),
   );
   const searchRemoteError =
     keyword && !directVideoId
       ? (search.data?.pages[0]?.remoteError ?? null)
       : null;
   const reading = directVideoId ? directParts : keyword ? search : recommended;
+  const listId = keyword || `discover:${feed?.source ?? "popular"}`;
   const selection = useTrackSelection(
     tracks.map(trackKey),
     directVideoId
       ? `parts:${directVideoId}`
       : keyword
         ? `search:${keyword}`
-        : "discover",
+        : listId,
   );
   const batch = useMusicBatch({
     tracks,
@@ -153,6 +165,13 @@ export default function MusicPage() {
     scope: keyword ? "search" : "discover",
   });
   const active = keyword ? "" : section;
+  const highlights = feed?.source === "popular" && !selection.selecting;
+
+  function refreshRelated() {
+    if (!current) return;
+    if (current.videoId === activeRelatedSeed?.videoId) void related.refetch();
+    else setRelatedSeed({ videoId: current.videoId, title: current.title });
+  }
 
   function goDiscover() {
     setSection("discover");
@@ -442,7 +461,7 @@ export default function MusicPage() {
                 </div>
               ) : null}
 
-              {reading.isLoading ? (
+              {reading.isLoading && !tracks.length ? (
                 <StateView
                   kind="loading"
                   className="flex-1"
@@ -451,18 +470,14 @@ export default function MusicPage() {
               ) : tracks.length ? (
                 <>
                   <TrackList
-                    key={keyword || "discover"}
-                    identity={keyword || "discover"}
-                    tracks={
-                      discovery && !selection.selecting
-                        ? tracks.slice(6)
-                        : tracks
-                    }
+                    key={listId}
+                    identity={listId}
+                    tracks={highlights ? tracks.slice(6) : tracks}
                     selecting={selection.selecting}
                     selectedIds={selection.selectedIds}
                     onToggleSelect={selection.toggle}
                     header={
-                      discovery && !selection.selecting ? (
+                      highlights ? (
                         <MusicHighlights
                           tracks={tracks.slice(0, 6)}
                           related={related.data?.tracks}
@@ -470,24 +485,18 @@ export default function MusicPage() {
                           relatedStale={relatedStale}
                           relatedFetching={related.isFetching}
                           onRefreshRelated={
-                            current
-                              ? () => {
-                                  if (
-                                    current.videoId ===
-                                    activeRelatedSeed?.videoId
-                                  ) {
-                                    void related.refetch();
-                                  } else {
-                                    setRelatedSeed({
-                                      videoId: current.videoId,
-                                      title: current.title,
-                                    });
-                                  }
-                                }
-                              : undefined
+                            current ? refreshRelated : undefined
                           }
                           hasMoreTracks={tracks.length > 6}
                         />
+                      ) : feed && !selection.selecting ? (
+                        <h3 className="text-muted-foreground px-3.5 pt-3 pb-1 text-xs font-medium md:px-4">
+                          {feed.source === "related" ? (
+                            <Trans>相似推荐</Trans>
+                          ) : (
+                            <Trans>我的音乐</Trans>
+                          )}
+                        </h3>
                       ) : undefined
                     }
                     footer={

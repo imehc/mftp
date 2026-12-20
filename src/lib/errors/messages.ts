@@ -348,7 +348,7 @@ export const backendExternalErrorMessages = {
     comment: "音乐来源 HTTP 请求失败",
   }),
   "music:source": msg({
-    message: "B站暂时拒绝了请求，内容可能已下架或请求过于频繁，请稍后重试",
+    message: "B站暂时拒绝了请求，请稍后重试",
     comment: "匿名 B站 API 返回非零状态码",
   }),
   "music:network": msg({

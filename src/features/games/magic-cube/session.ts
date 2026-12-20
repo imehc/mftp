@@ -70,7 +70,8 @@ export class CubeSession {
   private epoch = 0;
   private queue: CubeMove[] = [];
   private unregister: () => void;
-  private presenter: ((move: CubeMove) => Promise<void>) | null = null;
+  private presenter:
+    ((move: CubeMove, target: CubeState) => Promise<void>) | null = null;
   disposed = false;
 
   constructor(
@@ -207,7 +208,9 @@ export class CubeSession {
     this.replace(fresh(order, challenge));
   };
 
-  attach(presenter: (move: CubeMove) => Promise<void>): () => void {
+  attach(
+    presenter: (move: CubeMove, target: CubeState) => Promise<void>,
+  ): () => void {
     this.presenter = presenter;
     this.mounted = true;
     this.updateClock();
@@ -303,7 +306,7 @@ export class CubeSession {
     // 先启动旧局面的表现，再发布已提交状态。离开/渲染失败只取消表现，不回退合法动作。
     let animation: Promise<void>;
     try {
-      animation = this.presenter?.(move) ?? Promise.resolve();
+      animation = this.presenter?.(move, cube) ?? Promise.resolve();
     } catch {
       animation = Promise.resolve();
     }

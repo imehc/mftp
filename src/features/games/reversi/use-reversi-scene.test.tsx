@@ -93,4 +93,22 @@ describe("黑白棋渲染器生命周期", () => {
     expect(second.sync).toHaveBeenCalledWith(createInitialReversiState());
     expect(host.querySelector("button")?.textContent).toBe("ready");
   });
+
+  it("异步绘制失败后保留重试能力，旧画布的错误不会影响新棋盘", async () => {
+    const first = scene();
+    const second = scene();
+    createScene.mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    await act(async () => root.render(<Harness />));
+    const fail = createScene.mock.calls[0][1] as () => void;
+    await act(async () => fail());
+    expect(host.querySelector("button")?.textContent).toBe("failed");
+    await act(async () => host.querySelector("button")?.click());
+    second.sync.mockClear();
+    await act(async () => fail());
+    await act(async () => root.render(<Harness />));
+    expect(first.dispose).toHaveBeenCalledOnce();
+    expect(second.dispose).not.toHaveBeenCalled();
+    expect(second.sync).toHaveBeenCalledOnce();
+    expect(host.querySelector("button")?.textContent).toBe("ready");
+  });
 });

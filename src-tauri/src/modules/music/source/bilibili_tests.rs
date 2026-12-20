@@ -1,6 +1,23 @@
 use super::*;
 use crate::core::activity::OperationContext;
 
+#[test]
+fn recommendation_errors_are_distinct_from_an_empty_ranking() {
+    let rejected = check(&serde_json::json!({"code": -352})).unwrap_err();
+    assert_eq!(rejected.code, "music:source");
+    assert_eq!(rejected.args["sourceCode"], "-352");
+    for malformed in [Value::Null, serde_json::json!([{}])] {
+        assert_eq!(
+            recommendations(&malformed).expect_err("invalid list").code,
+            "music:response"
+        );
+    }
+    assert!(recommendations(&serde_json::json!([]))
+        .expect("empty list")
+        .tracks
+        .is_empty());
+}
+
 struct NoActivity;
 impl ActivitySink for NoActivity {
     fn record(&self, _: &OperationContext, _: Option<&AppError>) -> AppResult<()> {

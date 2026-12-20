@@ -13,7 +13,10 @@ import AgentCacheSetting from "./AgentCacheSetting";
 
 const clear = vi.hoisted(() => vi.fn());
 vi.mock("~/lib/ipc", () => ({ agentSessionsClearCache: clear }));
-vi.mock("~/lib/platform", () => ({ isMacosPlatform: () => true }));
+vi.mock("~/lib/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("~/lib/platform")>()),
+  isMacosPlatform: () => true,
+}));
 
 let root: Root;
 let container: HTMLDivElement;

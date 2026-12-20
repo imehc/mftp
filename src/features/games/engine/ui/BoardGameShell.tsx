@@ -157,6 +157,7 @@ function BoardGameShellContent<
           help={help}
           active={mode !== null}
           finished={matchFinished}
+          canExitWithoutConfirmation={store.canExitWithoutConfirmation}
           canRestart={mode?.kind !== "online"}
           onRestart={restartMatch}
           onExit={exitMatch}

@@ -42,6 +42,7 @@ import { useSettingsStore } from "~/store/settings";
 import { useGameAudio } from "../engine/audio/use-game-audio";
 import { formatGameTime } from "../engine/format-game-time";
 import { summarizeCheckpoint } from "../engine/storage/checkpoint-storage";
+import { useGameSetup } from "../engine/storage/setup-preferences";
 import { BoardGameHeader } from "../engine/ui/BoardGameHeader";
 import { GameHeaderActionsProvider } from "../engine/ui/GameHeaderActions";
 import { GameRestoreDialog } from "../engine/ui/GameRestoreDialog";
@@ -49,12 +50,12 @@ import { GameResultBar } from "../engine/ui/GameResultBar";
 import { GameToolbar, GameToolbarAction } from "../engine/ui/GameToolbar";
 import { PuzzleHistorySheet } from "../engine/ui/PuzzleHistorySheet";
 import { createCubeAudio } from "./audio";
-import { faceMove } from "./engine";
-import { MagicCubeControls } from "./MagicCubeControls";
+import { type CubeSelection, faceMove, selectionForMove } from "./engine";
+import { CubeOutlineControl, MagicCubeControls } from "./MagicCubeControls";
 import { MagicCubeHelp } from "./MagicCubeHelp";
 import { type CubeStageHandle, MagicCubeStage } from "./render/MagicCubeStage";
 import { getCubeSession } from "./session";
-import { type CubeOrder, type Face, ORDERS } from "./types";
+import { type CubeOrder, ORDERS } from "./types";
 
 type Confirmation =
   | { kind: "reset" | "scramble" | "order"; order: CubeOrder }
@@ -84,11 +85,15 @@ function MagicCubeGameContent() {
   const [confirm, setConfirm] = useState<Confirmation | null>(null);
   const [observe, setObserve] = useState(false);
   const [labels, setLabels] = useState(false);
-  const [face, setFace] = useState<Face>("R");
-  const [depth, setDepth] = useState(1);
+  const [{ showOutline = true }, updateSetup] = useGameSetup("magic-cube");
+  const [{ face, depth }, setSelection] = useState<CubeSelection>(() => {
+    const last = state.data.moves[state.data.cursor - 1];
+    return last
+      ? selectionForMove(last, state.cube.order)
+      : { face: "R", depth: 1 };
+  });
   const [interacting, setInteracting] = useState(false);
   const short = useMediaQuery("(max-height: 32rem)");
-  const wide = useMediaQuery("(min-width: 64rem)");
   const order = state.cube.order;
   const selectedDepth = Math.min(depth, order);
   const actionBlocked =
@@ -105,9 +110,10 @@ function MagicCubeGameContent() {
 
   useEffect(() => {
     void store.load();
-    return store.attach(async (move) => {
+    return store.attach(async (move, target) => {
+      setSelection((current) => selectionForMove(move, target.order, current));
       audio.play(useSettingsStore.getState().gamesVolume);
-      await stage.current?.play(move);
+      await stage.current?.play(move, target);
     });
   }, [store, audio]);
 
@@ -121,7 +127,7 @@ function MagicCubeGameContent() {
       return;
     }
     setReady(false);
-    setDepth(1);
+    setSelection({ face, depth: 1 });
     setRenderError(false);
     store.newCube(action.order, action.kind === "scramble");
   };
@@ -137,16 +143,15 @@ function MagicCubeGameContent() {
       order={order}
       face={face}
       depth={selectedDepth}
-      onFace={setFace}
-      onDepth={setDepth}
+      onFace={(next) => setSelection({ face: next, depth: selectedDepth })}
+      onDepth={(next) => setSelection({ face, depth: next })}
       onTurn={store.turn}
       disabled={disabled}
     />
   );
-  const selection =
-    controls || (wide && !short)
-      ? faceMove(face, selectedDepth, true, order)
-      : null;
+  const selection = showOutline
+    ? faceMove(face, selectedDepth, true, order)
+    : null;
 
   const retryRender = () => {
     setRenderError(false);
@@ -256,6 +261,10 @@ function MagicCubeGameContent() {
               <Tags data-icon="inline-start" />
               {labels ? <Trans>隐藏面标识</Trans> : <Trans>显示面标识</Trans>}
             </Button>
+            <CubeOutlineControl
+              checked={showOutline}
+              onCheckedChange={(showOutline) => updateSetup({ showOutline })}
+            />
             <Button
               variant="ghost"
               density="row"
@@ -372,6 +381,11 @@ function MagicCubeGameContent() {
         error={state.error ? describeError(state.error, t) : undefined}
         onRestore={() => {
           setReady(false);
+          const saved = state.saved;
+          if (saved && saved.cursor > 0)
+            setSelection(
+              selectionForMove(saved.moves[saved.cursor - 1], saved.base.order),
+            );
           store.restore();
         }}
         onDiscard={() => void store.discard()}

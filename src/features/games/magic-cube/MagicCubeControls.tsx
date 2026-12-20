@@ -5,11 +5,33 @@ import { m } from "motion/react";
 import { useId } from "react";
 
 import { Button } from "~/components/ui/button";
+import { Label } from "~/components/ui/label";
+import { Switch } from "~/components/ui/switch";
 import { INDICATOR_SPRING } from "~/lib/motion";
 
 import { faceMove } from "./engine";
 import { FACE_LABELS } from "./labels";
 import { type CubeMove, type CubeOrder, type Face, FACES } from "./types";
+
+export function CubeOutlineControl({
+  checked,
+  onCheckedChange,
+}: {
+  checked: boolean;
+  onCheckedChange(value: boolean): void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center justify-between gap-3 px-4 py-1.5 md:px-2">
+      <Label htmlFor={id} className="flex-1 cursor-pointer">
+        <Trans comment="魔方更多菜单开关，控制所选转层的金色轮廓">
+          显示选框
+        </Trans>
+      </Label>
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+    </div>
+  );
+}
 
 /** 精确转动面板：直选面格 + 层号胶囊 + 三向转动按钮，免下拉快速操作。 */
 export function MagicCubeControls({

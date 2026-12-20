@@ -120,6 +120,7 @@ function BilliardsGameContent() {
   const headerProps = {
     active: mode !== null,
     finished: matchFinished,
+    canExitWithoutConfirmation: billiardsSessions.canExitWithoutConfirmation,
     landscape,
     onRestart: restartMatch,
     onExit: exitMatch,
