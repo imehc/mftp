@@ -1,8 +1,13 @@
 #pragma once
 
 typedef enum {
-  SelectNoGesture, SelectByKeyboard, SelectByDrag, SelectByClicks, SelectByExtension
+  SelectNoGesture, SelectByKeyboard, SelectByDrag, SelectByClicks, SelectByExtension,
+  SelectByShortDrag, SelectByKeyExtension
 } SelectionInputKind;
+
+static BOOL keyboardInput(SelectionInputKind kind) {
+  return kind == SelectByKeyboard || kind == SelectByKeyExtension;
+}
 
 typedef struct {
   SelectionInputKind kind;
@@ -253,9 +258,9 @@ static BOOL sameWindow(AXUIElementRef a, AXUIElementRef b) {
   return wa && wb && CFEqual((__bridge CFTypeRef)wa, (__bridge CFTypeRef)wb);
 }
 
-static BOOL selectionBoundsContainPoint(AXUIElementRef element, CGPoint point, CGFloat pad) {
-  if (!element || !isfinite(point.x) || !isfinite(point.y))
-    return NO;
+static CGRect selectionBounds(AXUIElementRef element) {
+  if (!element)
+    return CGRectNull;
   id range = attribute(element, kAXSelectedTextRangeAttribute);
   CFRange selected;
   id value = nil;
@@ -267,15 +272,16 @@ static BOOL selectionBoundsContainPoint(AXUIElementRef element, CGPoint point, C
       value = parameterized(element, CFSTR("AXBoundsForTextMarkerRange"), marker);
   }
   CGRect bounds;
-  return value && CFGetTypeID((__bridge CFTypeRef)value) == AXValueGetTypeID() &&
-         AXValueGetValue((__bridge AXValueRef)value, kAXValueCGRectType, &bounds) &&
-         !CGRectIsInfinite(bounds) && isfinite(bounds.origin.x) && isfinite(bounds.origin.y) &&
-         isfinite(bounds.size.width) && isfinite(bounds.size.height) &&
-         bounds.size.width > 0 && bounds.size.height > 0 &&
-         CGRectContainsPoint(CGRectInset(bounds, -pad, -pad), point);
+  if (!value || CFGetTypeID((__bridge CFTypeRef)value) != AXValueGetTypeID() ||
+      !AXValueGetValue((__bridge AXValueRef)value, kAXValueCGRectType, &bounds) ||
+      CGRectIsInfinite(bounds) || !isfinite(bounds.origin.x) || !isfinite(bounds.origin.y) ||
+      !isfinite(bounds.size.width) || !isfinite(bounds.size.height) ||
+      bounds.size.width <= 0 || bounds.size.height <= 0)
+    return CGRectNull;
+  return bounds;
 }
 
-// Per-element selection baseline captured before mouse release. Never retains plaintext.
+// Per-element selection baseline. Never retains plaintext.
 @interface MFTPSelectionSample : NSObject
 @property(nonatomic, strong) id element;
 @property(nonatomic) BOOL known;
@@ -290,7 +296,7 @@ static BOOL selectionBoundsContainPoint(AXUIElementRef element, CGPoint point, C
 @implementation MFTPSelectionSample
 @end
 
-// The main thread owns the click sequence; only the serial AX reader accesses samples.
+// The serial reader captures samples. Only accepted keyboard results advance the baseline.
 @interface MFTPSelectionPress : NSObject
 @property(nonatomic) pid_t pid;
 @property(nonatomic) NSTimeInterval sampledAt;
@@ -310,7 +316,8 @@ static BOOL selectionBoundsContainPoint(AXUIElementRef element, CGPoint point, C
 }
 @end
 
-static MFTPSelectionSample *sampleElementSelection(AXUIElementRef element, NSString *knownText) {
+static MFTPSelectionSample *sampleElementSelection(AXUIElementRef element, NSString *knownText,
+                                                  BOOL rangesOnly) {
   MFTPSelectionSample *sample = [MFTPSelectionSample new];
   if (!element)
     return sample;
@@ -342,6 +349,13 @@ static MFTPSelectionSample *sampleElementSelection(AXUIElementRef element, NSStr
 
   BOOL nonEmptyRange = sample.hasRange && sample.range.length > 0;
   BOOL nonEmptyMarker = sample.markerRange != nil;
+  if (rangesOnly) {
+    // Shift alone is also used for typing. Never read text until navigation changes a range.
+    if (rangeErr == kAXErrorCannotComplete || markerErr == kAXErrorCannotComplete)
+      sample.known = NO;
+    sample.empty = !nonEmptyRange && !nonEmptyMarker;
+    return sample;
+  }
   if (knownText.length > 0) {
     sample.known = YES;
     sample.hasTextFingerprint = YES;
@@ -395,7 +409,7 @@ static void addBaselineSample(NSMutableArray<MFTPSelectionSample *> *samples, id
   AXUIElementSetMessagingTimeout(element, 0.15);
   if (secure(element))
     return;
-  [samples addObject:sampleElementSelection(element, nil)];
+  [samples addObject:sampleElementSelection(element, nil, NO)];
 }
 
 static void snapshotMousePress(pid_t pid, CGPoint point, MFTPSelectionPress *press) {
@@ -478,18 +492,22 @@ static void snapshotMousePress(pid_t pid, CGPoint point, MFTPSelectionPress *pre
 
 static BOOL selectionConfirmed(AXUIElementRef element, SelectionInput input,
                                MFTPSelectionPress *press, NSString *knownText) {
-  if (input.kind == SelectByKeyboard)
-    return YES;
   if (press && press.sampledAt > 0 && press.sampledAt <= input.releasedAt) {
     MFTPSelectionSample *before = [press sampleForElement:element];
     if (before && before.known) {
-      MFTPSelectionSample *after = sampleElementSelection(element, knownText);
+      MFTPSelectionSample *after = sampleElementSelection(element, knownText, NO);
       return samplesDiffer(before, after);
     }
   }
+  // A slight wobble over an old selection also intersects its bounds.
+  if (input.kind == SelectByShortDrag)
+    return NO;
   // When no pre-release baseline was available (e.g. async AX wakeup), require geometry proof.
-  return selectionBoundsContainPoint(element, input.origin, 6) ||
-         selectionBoundsContainPoint(element, input.end, 6);
+  CGRect bounds = selectionBounds(element);
+  if (CGRectIsNull(bounds))
+    return NO;
+  CGRect padded = CGRectInset(bounds, -6, -6);
+  return CGRectContainsPoint(padded, input.origin) || CGRectContainsPoint(padded, input.end);
 }
 
 static SelectionAXMode detectBundleAXMode(NSString *bundleIdentifier, NSURL *bundleURL) {

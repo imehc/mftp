@@ -14,9 +14,11 @@ static id hitNode;
 static id fixtureAlternateNode;
 static CGPoint fixtureAlternatePoint;
 static BOOL fixtureRangesBusy;
+static BOOL forbidSelectedText;
 static AXError (*fixtureParameterized)(AXUIElementRef, CFStringRef, CFTypeRef, CFTypeRef *);
 static AXError copyAttribute(AXUIElementRef element, CFStringRef key,
                              CFTypeRef *value) {
+  assert(!forbidSelectedText || !CFEqual(key, kAXSelectedTextAttribute));
   if (fixtureRangesBusy && (CFEqual(key, kAXSelectedTextRangeAttribute) ||
                             CFEqual(key, CFSTR("AXSelectedTextMarkerRange"))))
     return kAXErrorCannotComplete;
@@ -87,7 +89,7 @@ static BOOL failMonitor;
 
 static id addMonitor(id self, SEL cmd, NSEventMask mask,
                      void (^handler)(NSEvent *)) {
-  if (mask == NSEventMaskKeyDown) {
+  if (mask == (NSEventMaskKeyDown | NSEventMaskKeyUp | NSEventMaskFlagsChanged)) {
     keyboardStarts++;
     return @"fixture-key-monitor";
   }
@@ -250,7 +252,7 @@ static void checkPanelInteraction(void) {
   panel.ignoresMouseEvents = NO;
   assert(panelContains((NSWindow *)panel, inside));
 
-  mouseDown = CGPointZero;
+  mouseOrigin = CGPointZero;
   assert(!selectionGesture(CGPointMake(30, 40), 2, YES));
   externalMouseDown = YES;
   assert(selectionGesture(CGPointMake(30, 40), 1, NO));
@@ -408,7 +410,7 @@ static NSString *readLeafFixture(CGPoint origin, BOOL keyboard, ReadStatus *stat
     .kind = keyboard ? SelectByKeyboard : SelectByDrag, .origin = origin, .end = origin,
     .releasedAt = DBL_MAX,
   };
-  return readSelection(42, input, nil, status, source);
+  return readSelection(42, input, nil, status, source, NULL);
 }
 
 static void checkMouseTextOrigin(void) {
@@ -446,6 +448,7 @@ static void checkMouseTextOrigin(void) {
 }
 
 #import "selection-web-area.h"
+#import "selection-keyboard.h"
 
 static unsigned webOffers;
 static void onWebOffer(int action, const char *text) {
@@ -503,7 +506,7 @@ static void checkWebClickSequence(void) {
   CGPoint end = CGPointMake(35, 5);
   kind = selectionGesture(end, 1, NO);
   assert(kind == SelectByDrag);
-  input = (SelectionInput){kind, mouseDown, end, NSProcessInfo.processInfo.systemUptime};
+  input = (SelectionInput){kind, mouseOrigin, end, NSProcessInfo.processInfo.systemUptime};
   scheduleRead(42, nil, nil, input, mousePress, NSZeroPoint, atomic_load(&generation),
                SelectionAXDefault, 0);
   NSTimeInterval limit = NSProcessInfo.processInfo.systemUptime + 3;
@@ -566,6 +569,7 @@ int main(void) {
     checkMouseTextOrigin();
     checkWebAreaSelections();
     checkWebClickSequence();
+    checkKeyboardExtension();
     checkMonitorLifecycle();
     checkPanelInteraction();
     checkPositionModeChange();

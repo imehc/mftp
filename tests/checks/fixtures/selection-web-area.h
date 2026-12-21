@@ -136,7 +136,7 @@ static NSString *fixtureReadWeb(MFTPSelectionPress *press, SelectionInputKind ki
                                 CGPoint end, NSTimeInterval releasedAt, ReadStatus *status) {
   SelectionInput input = {.kind = kind, .origin = origin, .end = end, .releasedAt = releasedAt};
   id source = @"unset by reader";
-  NSString *result = readSelection(42, input, press, status, &source);
+  NSString *result = readSelection(42, input, press, status, &source, NULL);
   assert(!source && *status != ReadCopyable);
   return result;
 }
@@ -202,6 +202,37 @@ static void checkWebGestures(BOOL marker) {
     @"secret" : @{@"AXSubrole" : (__bridge NSString *)kAXSecureTextFieldSubrole},
   };
   assert(!fixtureReadWeb(before, SelectByDrag, first, last, DBL_MAX, &status));
+}
+
+static void checkShortDrags(BOOL marker) {
+  fixtureSetWebText(@"Hi");
+  NSString *doc = @"short drag";
+  CGPoint left = CGPointMake(4, 5), right = CGPointMake(6, 5);
+  ReadStatus status;
+  for (int reverse = 0; reverse < 2; reverse++) {
+    CGPoint from = reverse ? right : left, to = reverse ? left : right;
+    mouseOrigin = from;
+    externalMouseDown = YES;
+    SelectionInputKind kind = selectionGesture(to, 1, NO);
+    assert(kind != SelectNoGesture && !externalMouseDown);
+    assert(selectionGesture(to, 1, NO) == SelectNoGesture);
+    MFTPSelectionPress *press = fixturePress(doc, marker, NSMakeRange(0, 0), from);
+    fixtureSetWebRange(doc, marker, NSMakeRange(0, 1));
+    assert([fixtureReadWeb(press, kind, from, to, DBL_MAX, &status) isEqual:@"H"]);
+    // A small wobble over an existing selection passes the geometric test alone.
+    assert(!fixtureReadWeb(nil, kind, from, to, DBL_MAX, &status));
+    assert(!fixtureReadWeb(press, kind, from, to, 0, &status));
+    press = fixturePress(doc, marker, NSMakeRange(0, 1), from);
+    assert(!fixtureReadWeb(press, kind, from, to, DBL_MAX, &status));
+    fixtureSetWebRange(doc, marker, NSMakeRange(0, 0));
+    assert(!fixtureReadWeb(press, kind, from, to, DBL_MAX, &status));
+  }
+  externalMouseDown = YES;
+  assert(selectionGesture(mouseOrigin, 1, NO) == SelectNoGesture);
+  externalMouseDown = YES;
+  assert(selectionGesture(left, 2, NO) == SelectByClicks);
+  externalMouseDown = YES;
+  assert(selectionGesture(left, 1, YES) == SelectByExtension);
 }
 
 static void checkChromiumWithoutMarkerIndex(void) {
@@ -334,7 +365,7 @@ static void checkElectronHiddenTextarea(void) {
   SelectionInput drag = {SelectByDrag, CGPointMake(20, 40), CGPointMake(120, 40), DBL_MAX};
   ReadStatus status;
   id copySource = nil;
-  NSString *text = readSelection(42, drag, before, &status, &copySource);
+  NSString *text = readSelection(42, drag, before, &status, &copySource, NULL);
   assert([text isEqual:@"const a = 1;"] && status == ReadText && !copySource);
 
   // 2) Copyable path: hidden focused AXTextArea exposes range > 0 but omits AXSelectedText.
@@ -344,20 +375,23 @@ static void checkElectronHiddenTextarea(void) {
     @"AXWindow" : @"win",
     @"AXSelectedTextRange" : axRange(12),
   };
-  text = readSelection(42, drag, before, &status, &copySource);
+  text = readSelection(42, drag, before, &status, &copySource, NULL);
   assert(!text && status == ReadCopyable && [copySource isEqual:textarea]);
+  SelectionInput shortDrag = {SelectByShortDrag, drag.origin, CGPointMake(21, 40), DBL_MAX};
+  assert(!readSelection(42, shortDrag, before, &status, &copySource, NULL));
+  assert(!copySource && status != ReadCopyable);
 
   // 3) Stale selection while dragging sidebar must be rejected (range did not change).
   hitNode = sidebar;
   MFTPSelectionPress *staleBefore = [MFTPSelectionPress new];
   staleBefore.pid = 42;
   snapshotMousePress(42, CGPointMake(5, 40), staleBefore);
-  text = readSelection(42, drag, staleBefore, &status, &copySource);
+  text = readSelection(42, drag, staleBefore, &status, &copySource, NULL);
   assert(!text && status == ReadEmpty && !copySource);
 
   // 4) Dragging in a different window must not read focused editor's selection.
   hitNode = @"other-view";
-  text = readSelection(42, drag, before, &status, &copySource);
+  text = readSelection(42, drag, before, &status, &copySource, NULL);
   assert(!text && !copySource);
 
   fixtureParameterized = fixtureWebParameter;
@@ -396,6 +430,7 @@ static void checkWebAreaSelections(void) {
   fixtureParameterized = fixtureWebParameter;
   for (int marker = 0; marker < 2; marker++) {
     checkWebGestures(marker);
+    checkShortDrags(marker);
     checkWebOversizedSelection(marker);
   }
   checkChromiumWithoutMarkerIndex();

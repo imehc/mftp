@@ -1,6 +1,7 @@
 // AppKit callbacks and panel geometry are confined to the main thread.
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
+#import <Carbon/Carbon.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,7 +13,7 @@ enum { Dismiss, Selected, Service, OpenMain, Quit, StatusChanged,
        Oversized, KeyboardSelected, KeyboardOversized, DismissPending, DismissImmediately };
 static const NSUInteger selectionLimit = 32 * 1024;
 static SelectionCallback callback;
-static NSPoint anchor, mouseDown, fixedPosition, dragPosition;
+static NSPoint anchor, mouseOrigin, fixedPosition, dragPosition;
 static NSPoint positionedOrigin, pendingAnchor, pinnedPosition;
 static BOOL externalMouseDown;
 static id moveObserver, screenObserver;
@@ -99,6 +100,10 @@ static id copyRange(AXUIElementRef element) {
 
 #import "WebSelection.h"
 static MFTPSelectionPress *mousePress;
+static MFTPSelectionPress *shiftPress;
+static unsigned short navigationKey;
+// Track only the two range-verified gestures until the icon expands or is dismissed.
+static BOOL trackingRangeSelection;
 
 // Read only the selected range. Never request the control's full value.
 static NSString *selectedText(AXUIElementRef element, ReadStatus *status) {
@@ -236,11 +241,38 @@ static void appendUniqueAncestry(NSMutableArray *candidates, id startNode, BOOL 
   }
 }
 
+static BOOL keyboardTextElement(AXUIElementRef element) {
+  id role = attribute(element, kAXRoleAttribute);
+  return textRole(role) || [role isEqual:@"AXWebArea"];
+}
+
+// Keep each observed range separate until the main thread accepts its generation.
+static NSString *readKeyExtension(AXUIElementRef element, MFTPSelectionPress *before,
+                                  NSTimeInterval releasedAt, ReadStatus *status,
+                                  MFTPSelectionSample **observed) {
+  MFTPSelectionSample *start = [before sampleForElement:element];
+  if (!start.known || before.sampledAt <= 0 || before.sampledAt > releasedAt)
+    return nil;
+  MFTPSelectionSample *end = sampleElementSelection(element, nil, YES);
+  if (!end.known)
+    return nil;
+  if (observed)
+    *observed = end;
+  if (end.empty || !samplesDiffer(start, end)) {
+    *status = ReadEmpty;
+    return nil;
+  }
+  NSString *text = selectedText(element, status);
+  if (*status == ReadCopyable)
+    *status = ReadUnknown;
+  return text;
+}
+
 static NSString *readSelection(pid_t pid, SelectionInput input, MFTPSelectionPress *before,
-                               ReadStatus *status, id *copySource) {
+                               ReadStatus *status, id *copySource, MFTPSelectionSample **observed) {
   *status = ReadUnknown;
   *copySource = nil;
-  BOOL keyboard = input.kind == SelectByKeyboard;
+  BOOL keyboard = keyboardInput(input.kind);
   AXUIElementRef app = AXUIElementCreateApplication(pid);
   if (!app)
     return nil;
@@ -267,13 +299,15 @@ static NSString *readSelection(pid_t pid, SelectionInput input, MFTPSelectionPre
   if (keyboard) {
     if (!focused)
       return nil;
-    id focusedRole = attribute((__bridge AXUIElementRef)focused, kAXRoleAttribute);
-    if (!textRole(focusedRole) && ![focusedRole isEqual:@"AXWebArea"]) {
+    AXUIElementRef element = (__bridge AXUIElementRef)focused;
+    if (!keyboardTextElement(element)) {
       *status = ReadEmpty;
       return nil;
     }
+    if (input.kind == SelectByKeyExtension)
+      return readKeyExtension(element, before, input.releasedAt, status, observed);
     ReadStatus next;
-    NSString *text = selectedText((__bridge AXUIElementRef)focused, &next);
+    NSString *text = selectedText(element, &next);
     if (next == ReadText || next == ReadOversized) {
       *status = next;
       return text;
@@ -355,7 +389,7 @@ static NSString *readSelection(pid_t pid, SelectionInput input, MFTPSelectionPre
       *status = next;
       return text;
     }
-    if (next == ReadCopyable && focused &&
+    if (next == ReadCopyable && input.kind != SelectByShortDrag && focused &&
         CFEqual((__bridge CFTypeRef)item, (__bridge CFTypeRef)focused)) {
       if (!selectionConfirmed(element, input, before, nil)) {
         *status = ReadEmpty;
@@ -520,6 +554,9 @@ static NSString *copySelection(pid_t pid, id source, BOOL *oversized, unsigned l
 static void cancelSelectionRead(void) {
   atomic_fetch_add(&generation, 1);
   mousePress = nil;
+  shiftPress = nil;
+  navigationKey = 0;
+  trackingRangeSelection = NO;
   if (pendingRead) {
     dispatch_block_cancel(pendingRead);
     pendingRead = nil;
@@ -576,12 +613,17 @@ void mftp_selection_handoff(void) {
   handedOff = YES;
 }
 
+static NSPoint screenPoint(CGPoint point) {
+  return NSMakePoint(point.x, NSMaxY(NSScreen.screens.firstObject.frame) - point.y);
+}
+
 static void scheduleRead(pid_t pid, NSString *bundleId, NSURL *bundleURL, SelectionInput input,
                          MFTPSelectionPress *before, NSPoint location, unsigned long ticket,
                          SelectionAXMode knownMode, unsigned attempt) {
   // Chromium browsers can debounce accessibility updates. Electron apps get a
   // short retry window before falling back to the range-verified copy path.
   static const unsigned delaysMs[] = {50, 200, 550, 1500};
+  trackingRangeSelection = input.kind == SelectByKeyExtension || input.kind == SelectByShortDrag;
   pendingRead = dispatch_block_create(0, ^{
     if (ticket != atomic_load(&generation) || frontmostPidProvider() != pid)
       return;
@@ -594,9 +636,13 @@ static void scheduleRead(pid_t pid, NSString *bundleId, NSURL *bundleURL, Select
     MFTPSelectionPress *matching = (before && before.pid == pid) ? before : nil;
     ReadStatus status;
     id copySource;
-    NSString *text = readSelection(pid, input, matching, &status, &copySource);
-    BOOL keyboard = input.kind == SelectByKeyboard;
+    MFTPSelectionSample *observed = nil;
+    NSString *text = readSelection(pid, input, matching, &status, &copySource, &observed);
+    BOOL keyboard = keyboardInput(input.kind);
     BOOL oversized = status == ReadOversized;
+    CGRect bounds = CGRectNull;
+    if (observed && (text.length || oversized))
+      bounds = selectionBounds((__bridge AXUIElementRef)observed.element);
     BOOL retry = (status == ReadUnknown || status == ReadEmpty || status == ReadCopyable) &&
                  attempt + 1 < attempts;
     if (status == ReadCopyable && !retry)
@@ -614,13 +660,22 @@ static void scheduleRead(pid_t pid, NSString *bundleId, NSURL *bundleURL, Select
           pid != frontmostPidProvider())
         return;
       pendingRead = nil;
+      if (!retry && !text.length)
+        trackingRangeSelection = NO;
+      if (!retry && observed && shiftPress == before) {
+        // A later chord must compare against the last accepted range, including a collapse.
+        shiftPress.samples = @[observed];
+        shiftPress.sampledAt = input.releasedAt;
+      }
+      NSPoint position = CGRectIsNull(bounds) ? location :
+          screenPoint(CGPointMake(CGRectGetMinX(bounds), CGRectGetMaxY(bounds)));
       if (text.length) {
-        setSelectionAnchor(location);
+        setSelectionAnchor(position);
         callback(keyboard ? KeyboardSelected : Selected, text.UTF8String);
       } else if (retry) {
         scheduleRead(pid, bundleId, bundleURL, input, before, location, ticket, mode, attempt + 1);
       } else if (oversized) {
-        setSelectionAnchor(location);
+        setSelectionAnchor(position);
         callback(keyboard ? KeyboardOversized : Oversized, NULL);
       }
     });
@@ -630,10 +685,6 @@ static void scheduleRead(pid_t pid, NSString *bundleId, NSURL *bundleURL, Select
       reader, pendingRead);
 }
 
-static NSPoint screenPoint(CGPoint point) {
-  return NSMakePoint(point.x, NSMaxY(NSScreen.screens.firstObject.frame) - point.y);
-}
-
 static SelectionInputKind selectionGesture(CGPoint point, NSInteger clicks, BOOL extending) {
   BOOL paired = externalMouseDown;
   externalMouseDown = NO;
@@ -641,9 +692,11 @@ static SelectionInputKind selectionGesture(CGPoint point, NSInteger clicks, BOOL
     return SelectNoGesture;
   if (extending)
     return SelectByExtension;
-  if (hypot(point.x - mouseDown.x, point.y - mouseDown.y) >= 3)
+  if (hypot(point.x - mouseOrigin.x, point.y - mouseOrigin.y) >= 3)
     return SelectByDrag;
-  return clicks >= 2 ? SelectByClicks : SelectNoGesture;
+  if (clicks >= 2)
+    return SelectByClicks;
+  return CGPointEqualToPoint(point, mouseOrigin) ? SelectNoGesture : SelectByShortDrag;
 }
 
 static BOOL belongsToPanel(NSWindow *window, NSWindow *panel) {
@@ -658,7 +711,7 @@ static void beginMouseSelection(CGPoint point, NSInteger clicks) {
   // A double click may select the word on its second mouse-down. Reuse the
   // baseline from the first click in AppKit's uninterrupted click sequence.
   MFTPSelectionPress *firstPress = clicks > 1 ? mousePress : nil;
-  mouseDown = point;
+  mouseOrigin = point;
   dismissTransient();
   if (!enabled || paused || !AXIsProcessTrusted())
     return;
@@ -730,28 +783,121 @@ static void mouseEvent(NSEvent *event, BOOL local) {
   pid_t pid = app.processIdentifier;
   if (pid <= 0 || pid == NSProcessInfo.processInfo.processIdentifier)
     return;
-  SelectionInput input = {kind, mouseDown, point, event.timestamp};
+  SelectionInput input = {kind, mouseOrigin, point, event.timestamp};
   scheduleRead(pid, app.bundleIdentifier, app.bundleURL, input, press, location, ticket,
                SelectionAXDefault, 0);
 }
 
-static void keyboardEvent(NSEvent *event) {
-  if (event.type != NSEventTypeKeyDown || event.isARepeat ||
-      (event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl |
-                              NSEventModifierFlagOption | NSEventModifierFlagShift)) !=
-          NSEventModifierFlagCommand ||
-      ![event.charactersIgnoringModifiers.lowercaseString isEqualToString:@"a"] ||
-      !enabled || paused || !AXIsProcessTrusted())
+static BOOL isNavigationKey(unsigned short key) {
+  switch (key) {
+  case kVK_LeftArrow: case kVK_RightArrow: case kVK_UpArrow: case kVK_DownArrow:
+  case kVK_Home: case kVK_End: case kVK_PageUp: case kVK_PageDown:
+    return YES;
+  default:
+    return NO;
+  }
+}
+
+static void beginShiftPress(pid_t pid) {
+  shiftPress = [MFTPSelectionPress new];
+  shiftPress.pid = pid;
+  __weak MFTPSelectionPress *pending = shiftPress;
+  dispatch_async(reader, ^{
+    MFTPSelectionPress *press = pending;
+    if (!press || frontmostPidProvider() != pid)
+      return;
+    AXUIElementRef app = AXUIElementCreateApplication(pid);
+    if (!app)
+      return;
+    AXUIElementSetMessagingTimeout(app, 0.15);
+    id focused = attribute(app, kAXFocusedUIElementAttribute);
+    CFRelease(app);
+    if (!focused)
+      return;
+    AXUIElementRef element = (__bridge AXUIElementRef)focused;
+    AXUIElementSetMessagingTimeout(element, 0.15);
+    if (secure(element) || !keyboardTextElement(element))
+      return;
+    press.samples = @[sampleElementSelection(element, nil, YES)];
+    press.sampledAt = NSProcessInfo.processInfo.systemUptime;
+  });
+}
+
+static void handleSelectionKey(NSEvent *event, pid_t pid, NSString *bundleId,
+                               NSURL *bundleURL, NSPoint location) {
+  NSEventModifierFlags flags = event.modifierFlags;
+  BOOL shift = (flags & NSEventModifierFlagShift) != 0;
+  unsigned short key = event.keyCode;
+  if (event.type == NSEventTypeFlagsChanged && shift) {
+    if (!shiftPress && !externalMouseDown && (key == kVK_Shift || key == kVK_RightShift))
+      beginShiftPress(pid);
     return;
+  }
+  if (event.type == NSEventTypeKeyDown) {
+    if (shift && !(flags & NSEventModifierFlagControl) && isNavigationKey(key)) {
+      if (event.isARepeat || externalMouseDown)
+        return;
+      MFTPSelectionPress *press = shiftPress;
+      dismissTransient();
+      if (press.pid == pid) {
+        shiftPress = press;
+        navigationKey = key;
+      }
+      return;
+    }
+    NSEventModifierFlags chord = flags & (NSEventModifierFlagCommand | NSEventModifierFlagControl |
+                                          NSEventModifierFlagOption | NSEventModifierFlagShift);
+    if (chord == NSEventModifierFlagCommand &&
+        [event.charactersIgnoringModifiers.lowercaseString isEqualToString:@"a"]) {
+      if (event.isARepeat)
+        return;
+      externalMouseDown = NO;
+      dismissTransient();
+      scheduleRead(pid, bundleId, bundleURL, (SelectionInput){.kind = SelectByKeyboard},
+                   nil, location, atomic_load(&generation), SelectionAXDefault, 0);
+    } else if (trackingRangeSelection && !(flags & NSEventModifierFlagControl) &&
+               (!(flags & NSEventModifierFlagCommand) || isNavigationKey(key))) {
+      dismissTransient();
+    } else if (navigationKey || (trackingRangeSelection && pendingRead &&
+                                !(flags & NSEventModifierFlagCommand))) {
+      cancelSelectionRead();
+    } else {
+      shiftPress = nil;
+    }
+    return;
+  }
+  // Command shortcuts may not deliver a key-up. Either release completes the chord once.
+  if (navigationKey && (event.type == NSEventTypeFlagsChanged || key == navigationKey)) {
+    navigationKey = 0;
+    if (shiftPress.pid == pid) {
+      SelectionInput input = {.kind = SelectByKeyExtension, .releasedAt = event.timestamp};
+      scheduleRead(pid, bundleId, bundleURL, input, shiftPress, location,
+                   atomic_load(&generation), SelectionAXDefault, 0);
+    }
+  }
+  if (!shift)
+    shiftPress = nil;
+}
+
+static void keyboardEvent(NSEvent *event) {
+  if (!enabled || paused)
+    return;
+  if (event.type == NSEventTypeKeyUp && !navigationKey)
+    return;
+  if (!shiftPress && !trackingRangeSelection) {
+    BOOL startingShift = event.type == NSEventTypeFlagsChanged &&
+                         (event.keyCode == kVK_Shift || event.keyCode == kVK_RightShift) &&
+                         (event.modifierFlags & NSEventModifierFlagShift);
+    BOOL command = event.type == NSEventTypeKeyDown &&
+                   (event.modifierFlags & NSEventModifierFlagCommand);
+    if (!startingShift && !command)
+      return;
+  }
   NSRunningApplication *app = NSWorkspace.sharedWorkspace.frontmostApplication;
   pid_t pid = app.processIdentifier;
-  if (pid <= 0 || pid == NSProcessInfo.processInfo.processIdentifier)
+  if (pid <= 0 || pid == NSProcessInfo.processInfo.processIdentifier || !AXIsProcessTrusted())
     return;
-  externalMouseDown = NO;
-  dismissTransient();
-  scheduleRead(pid, app.bundleIdentifier, app.bundleURL,
-               (SelectionInput){.kind = SelectByKeyboard}, nil, NSEvent.mouseLocation,
-               atomic_load(&generation), SelectionAXDefault, 0);
+  handleSelectionKey(event, pid, app.bundleIdentifier, app.bundleURL, NSEvent.mouseLocation);
 }
 
 @interface MFTPTranslationServices : NSObject
@@ -820,7 +966,8 @@ static void syncGlobalMonitor(BOOL active) {
   }
   if (active && !globalKeyMonitor) {
     globalKeyMonitor = [NSEvent
-        addGlobalMonitorForEventsMatchingMask:NSEventMaskKeyDown
+        addGlobalMonitorForEventsMatchingMask:NSEventMaskKeyDown | NSEventMaskKeyUp |
+                                               NSEventMaskFlagsChanged
                                       handler:^(NSEvent *e) { keyboardEvent(e); }];
   } else if (!active && globalKeyMonitor) {
     [NSEvent removeMonitor:globalKeyMonitor];
@@ -1089,6 +1236,8 @@ bool mftp_selection_position(void *window, bool expanded, unsigned height) {
   NSWindow *panel = (__bridge NSWindow *)window;
   if (!resultPanel)
     trackPanel(panel);
+  if (expanded && !panelPinned)
+    trackingRangeSelection = NO;
   expandedPanel = expanded;
   panelHeight = height;
   measuringPanel = expanded && height == 0;
