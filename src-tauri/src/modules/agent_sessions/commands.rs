@@ -128,25 +128,48 @@ pub async fn agent_sessions_query(
 
 #[tauri::command]
 #[specta::specta]
+#[allow(clippy::too_many_arguments)]
 pub async fn agent_session_detail(
     state: State<'_, AppServices>,
     generation: String,
     key: String,
-    offset: u32,
+    offset: Option<u32>,
     limit: u32,
+    only_chat: bool,
+    match_index: Option<u32>,
     request_id: String,
 ) -> AppResult<AgentSessionDetail> {
-    mac_source!((state, generation, key, offset, limit, request_id), {
-        let service = state.agent_sessions.clone();
-        let request = service.begin(request_id)?;
-        state
-            .executor
-            .blocking_unlogged(move || {
-                let _request = request;
-                service.detail(&generation, &key, offset, limit, &_request.cancel)
-            })
-            .await
-    })
+    mac_source!(
+        (
+            state,
+            generation,
+            key,
+            offset,
+            limit,
+            only_chat,
+            match_index,
+            request_id
+        ),
+        {
+            let service = state.agent_sessions.clone();
+            let request = service.begin(request_id)?;
+            state
+                .executor
+                .blocking_unlogged(move || {
+                    let _request = request;
+                    service.detail_page(
+                        &generation,
+                        &key,
+                        offset,
+                        limit,
+                        only_chat,
+                        match_index,
+                        &_request.cancel,
+                    )
+                })
+                .await
+        }
+    )
 }
 
 #[tauri::command]

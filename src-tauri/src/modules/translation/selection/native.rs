@@ -22,6 +22,8 @@ mod platform;
 #[path = "native/windows.rs"]
 pub(super) mod platform;
 mod presentation;
+#[cfg(target_os = "macos")]
+pub(crate) use platform::reset_permission;
 pub(crate) use platform::{enabled, reset, status, stop};
 use presentation::{PENDING, RESULT};
 

@@ -73,6 +73,7 @@ targets:
         ENABLE_BITCODE: false
         # mftp app-icon-build:begin
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_OPTIMIZATION: space
         # mftp app-icon-build:end
 
 

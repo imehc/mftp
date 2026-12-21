@@ -6,6 +6,8 @@ import { createRoot } from "react-dom/client";
 
 import QueryProvider from "~/app/QueryProvider";
 import { activateAppLocale, AppI18nProvider } from "~/i18n/I18nProvider";
+import { ensureCjkFontLoaded } from "~/lib/cjk-font-loader";
+import { resolveCjkFont } from "~/lib/color-theme";
 import { listenSelectionAppearance } from "~/lib/events";
 import {
   type AppearanceMode,
@@ -30,10 +32,17 @@ function SelectionAppearanceSync() {
   const modeRef = useRef<AppearanceMode>(readStoredAppearanceMode());
 
   useEffect(() => {
+    void ensureCjkFontLoaded(
+      resolveCjkFont(useSettingsStore.getState().cjkFont),
+    ).catch(() => undefined);
+
     const syncFromStorage = () => {
       modeRef.current = readStoredAppearanceMode();
       void useSettingsStore.persist.rehydrate();
       restoreStoredAppearance();
+      void ensureCjkFontLoaded(
+        resolveCjkFont(useSettingsStore.getState().cjkFont),
+      ).catch(() => undefined);
     };
 
     const onStorage = (event: StorageEvent) => {
@@ -65,6 +74,9 @@ function SelectionAppearanceSync() {
         if (!active) return;
         modeRef.current = resolveAppearanceMode(payload.mode);
         applyAppearanceSnapshot(payload);
+        void ensureCjkFontLoaded(resolveCjkFont(payload.cjkFont)).catch(
+          () => undefined,
+        );
         if (
           payload.locale === "system" ||
           payload.locale === "zh-CN" ||

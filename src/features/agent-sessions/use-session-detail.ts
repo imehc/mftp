@@ -4,65 +4,106 @@ import type { AgentSessionDetail, AgentSessionSummary } from "~/bindings";
 import { toIpcError } from "~/lib/errors";
 import { agentSessionDetail, agentSessionsCancel } from "~/lib/ipc";
 
+const PAGE_SIZE = 100;
+const WINDOW_SIZE = 400;
+
+type DetailState = {
+  identity: string;
+  result: AgentSessionDetail | null;
+  error: ReturnType<typeof toIpcError> | null;
+  firstOffset: number;
+  loadingMore: boolean;
+};
+
 export function useSessionDetail(
   session: AgentSessionSummary,
   generation: string,
+  onlyChat: boolean,
 ) {
-  const [result, setResult] = useState<AgentSessionDetail | null>(null);
-  const [error, setError] = useState<ReturnType<typeof toIpcError> | null>(
-    null,
-  );
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [firstOffset, setFirstOffset] = useState(
-    Math.floor((session.matchIndex ?? 0) / 100) * 100,
-  );
   const [retry, setRetry] = useState(0);
-  const alive = useRef(true);
+  const [state, setState] = useState<DetailState | null>(null);
   const request = useRef<string | null>(null);
+  const epoch = useRef(0);
+  const matchIndex = session.matchIndex;
+  const identity = JSON.stringify([
+    generation,
+    session.key,
+    matchIndex,
+    onlyChat,
+    retry,
+  ]);
+  const current = state?.identity === identity ? state : null;
+  const result = current?.result ?? null;
+  const error = current?.error ?? null;
+  const loadingMore = current?.loadingMore ?? false;
+  const firstOffset = current?.firstOffset ?? 0;
+
   useEffect(() => {
-    let active = true;
-    alive.current = true;
+    const requestEpoch = ++epoch.current;
     const requestId = crypto.randomUUID();
     request.current = requestId;
-    const start = Math.floor((session.matchIndex ?? 0) / 100) * 100;
-    void agentSessionDetail(generation, session.key, start, requestId)
+    void agentSessionDetail(
+      generation,
+      session.key,
+      null,
+      onlyChat,
+      matchIndex,
+      requestId,
+    )
       .then((page) => {
-        if (active) {
-          setResult(page);
-          setFirstOffset(start);
-          setError(null);
-        }
+        if (epoch.current === requestEpoch)
+          setState({
+            identity,
+            result: page,
+            error: null,
+            firstOffset: page.offset,
+            loadingMore: false,
+          });
       })
       .catch((failure) => {
-        if (active) setError(toIpcError(failure));
+        if (epoch.current === requestEpoch)
+          setState({
+            identity,
+            result: null,
+            error: toIpcError(failure),
+            firstOffset: 0,
+            loadingMore: false,
+          });
       })
       .finally(() => {
         if (request.current === requestId) request.current = null;
       });
     return () => {
-      active = false;
-      alive.current = false;
+      epoch.current += 1;
       if (request.current)
         void agentSessionsCancel(request.current).catch(() => {});
     };
-  }, [generation, session.key, session.matchIndex, retry]);
+  }, [generation, session.key, matchIndex, onlyChat, retry, identity]);
 
   async function load(earlier: boolean) {
-    if (!result || request.current) return;
-    const offset = earlier ? Math.max(0, firstOffset - 100) : result.nextOffset;
-    if (offset === null || (earlier && firstOffset === 0)) return;
+    if (!result || request.current || (earlier && firstOffset === 0)) return;
+    const offset = earlier
+      ? Math.max(0, firstOffset - PAGE_SIZE)
+      : result.nextOffset;
+    if (offset === null) return;
+    const requestEpoch = epoch.current;
     const requestId = crypto.randomUUID();
     request.current = requestId;
-    setLoadingMore(true);
-    setError(null);
+    setState((previous) =>
+      previous?.identity === identity
+        ? { ...previous, loadingMore: true, error: null }
+        : previous,
+    );
     try {
       const page = await agentSessionDetail(
         generation,
         session.key,
         offset,
+        onlyChat,
+        matchIndex,
         requestId,
       );
-      if (!alive.current) return;
+      if (epoch.current !== requestEpoch) return;
       const all = [
         ...(earlier ? page.messages : result.messages),
         ...(earlier ? result.messages : page.messages),
@@ -70,30 +111,51 @@ export function useSessionDetail(
       const unique = [
         ...new Map(all.map((message) => [message.index, message])).values(),
       ].sort((a, b) => a.index - b.index);
-      // 保持一个有界阅读窗口；较早记录仍可向前加载，原始历史不截断。
+      // 保持一个有界阅读窗口；分页与裁剪都基于过滤后的可见消息。
       const messages =
-        unique.length > 400
+        unique.length > WINDOW_SIZE
           ? earlier
-            ? unique.slice(0, 400)
-            : unique.slice(-400)
+            ? unique.slice(0, WINDOW_SIZE)
+            : unique.slice(-WINDOW_SIZE)
           : unique;
-      const afterLast = (messages.at(-1)?.index ?? offset - 1) + 1;
-      setResult({
-        ...page,
-        messages,
-        // 向前翻页裁掉尾部时，后续游标须回到裁掉的位置，避免跳过记录。
-        nextOffset: earlier
-          ? afterLast < page.total
-            ? afterLast
-            : null
-          : page.nextOffset,
-      });
-      setFirstOffset(messages[0]?.index ?? offset);
+      const end = earlier
+        ? page.offset + messages.length
+        : page.offset + page.messages.length;
+      const start = earlier ? page.offset : end - messages.length;
+      setState((previous) =>
+        previous?.identity === identity
+          ? {
+              ...previous,
+              result: {
+                ...page,
+                messages,
+                offset: start,
+                // 向前翻页裁掉尾部时，后续游标须回到裁掉的位置，避免跳过记录。
+                nextOffset: earlier
+                  ? end < page.total
+                    ? end
+                    : null
+                  : page.nextOffset,
+              },
+              firstOffset: start,
+              error: null,
+              loadingMore: false,
+            }
+          : previous,
+      );
     } catch (failure) {
-      if (alive.current) setError(toIpcError(failure));
+      if (epoch.current === requestEpoch)
+        setState((previous) =>
+          previous?.identity === identity
+            ? {
+                ...previous,
+                error: toIpcError(failure),
+                loadingMore: false,
+              }
+            : previous,
+        );
     } finally {
       if (request.current === requestId) request.current = null;
-      if (alive.current) setLoadingMore(false);
     }
   }
 

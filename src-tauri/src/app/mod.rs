@@ -104,6 +104,7 @@ fn guard_commands<R: tauri::Runtime>(
                         | "translation_snapshot"
                         | "translation_run"
                         | "translation_cancel"
+                        | "cjk_font_load"
                 ),
                 PENDING_LABEL => matches!(command, "selection_current" | "selection_action"),
                 _ => true,

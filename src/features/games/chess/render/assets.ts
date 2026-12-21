@@ -17,8 +17,8 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const modelUrl = new URL("../assets/staunton.glb", import.meta.url).href;
-const grainUrl = new URL("../assets/wood-grain.png", import.meta.url).href;
-const roughUrl = new URL("../assets/wood-roughness.png", import.meta.url).href;
+const grainUrl = new URL("../assets/wood-grain.webp", import.meta.url).href;
+const roughUrl = new URL("../assets/wood-roughness.webp", import.meta.url).href;
 const names: Record<PieceSymbol, string> = {
   p: "pawn",
   r: "rook",

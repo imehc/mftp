@@ -33,8 +33,8 @@ def wood_map(name, size, rough=False):
     for channel, tint in enumerate([1., .98, .94] if not rough else [1.,1.,1.]): pixels[:,:,channel] = v*tint
     image = bpy.data.images.new(name,width=size,height=size)
     image.pixels.foreach_set(pixels.ravel())
-    image.filepath_raw = str(OUT / (name+".png"))
-    image.file_format = "PNG"
+    image.filepath_raw = str(OUT / (name + ".webp"))
+    image.file_format = "WEBP"
     image.save()
     return image
 
@@ -92,12 +92,16 @@ def pedestal(scale=1):
 def sphere(name,loc,scale,segments=24,rings=12):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=segments,ring_count=rings,location=loc)
     obj=bpy.context.object; obj.name=name; obj.scale=scale
+    if obj.data.uv_layers:
+        obj.data.uv_layers[0].name = "WoodUV"
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     return finish(obj)
 
 def block(name,loc,scale,bevel=.015):
     bpy.ops.mesh.primitive_cube_add(size=1,location=loc)
     obj=bpy.context.object; obj.name=name; obj.scale=scale
+    if obj.data.uv_layers:
+        obj.data.uv_layers[0].name = "WoodUV"
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     if bevel:
         mod=obj.modifiers.new("Carved edges","BEVEL"); mod.width=bevel; mod.segments=3
@@ -223,13 +227,112 @@ for obj in models:
 for obj in models:
     # Export geometry once, then assign the two physical materials at runtime.
     obj.data.materials.clear()
+    while len(obj.data.uv_layers) > 1:
+        obj.data.uv_layers.remove(obj.data.uv_layers[-1])
     obj.select_set(False)
 bpy.ops.object.select_all(action="DESELECT")
 for obj in models: obj.select_set(True)
 from io_scene_gltf2 import get_format_items
 options=[item[0] for item in get_format_items(None,bpy.context)]
 if "GLB" not in options: raise RuntimeError("GLB exporter unavailable")
-bpy.ops.export_scene.gltf(filepath=str(OUT/"staunton.glb"),export_format="GLB",use_selection=True,export_materials="NONE",export_yup=True,export_vertex_color="ACTIVE")
+glb_path = OUT / "staunton.glb"
+bpy.ops.export_scene.gltf(filepath=str(glb_path),export_format="GLB",use_selection=True,export_materials="NONE",export_yup=True,export_vertex_color="ACTIVE")
+
+def compact_glb(path):
+    import json, struct
+    raw = path.read_bytes()
+    magic, version, _ = struct.unpack_from("<III", raw, 0)
+    if magic != 0x46546C67 or version != 2:
+        raise RuntimeError("Unexpected GLB header")
+    json_len, json_type = struct.unpack_from("<II", raw, 12)
+    if json_type != 0x4E4F534A:
+        raise RuntimeError("Missing JSON chunk")
+    gltf = json.loads(raw[20:20 + json_len].decode("utf-8"))
+    bin_off = 20 + json_len
+    bin_len, bin_type = struct.unpack_from("<II", raw, bin_off)
+    if bin_type != 0x004E4942:
+        raise RuntimeError("Missing BIN chunk")
+    old_bin = raw[bin_off + 8:bin_off + 8 + bin_len]
+
+    semantics = {}
+    for mesh in gltf.get("meshes", []):
+        for prim in mesh.get("primitives", []):
+            for sem, acc_idx in prim.get("attributes", {}).items():
+                semantics[acc_idx] = sem
+
+    new_bin = bytearray()
+    new_views = []
+    used_quant = False
+    for idx, acc in enumerate(gltf.get("accessors", [])):
+        bv = gltf["bufferViews"][acc["bufferView"]]
+        start = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        chunk = old_bin[start:start + bv["byteLength"] - acc.get("byteOffset", 0)]
+        sem = semantics.get(idx)
+        target = bv.get("target")
+        stride = None
+
+        if sem == "NORMAL" and acc["type"] == "VEC3" and acc["componentType"] == 5126:
+            arr = np.frombuffer(chunk[:acc["count"] * 12], dtype="<f4").reshape(-1, 3)
+            q = np.clip(np.rint(arr * 127.0), -127, 127).astype(np.int8)
+            packed = np.zeros((acc["count"], 4), dtype=np.int8)
+            packed[:, :3] = q
+            out_bytes = packed.tobytes()
+            acc["componentType"] = 5120
+            acc["normalized"] = True
+            stride = 4
+            used_quant = True
+        elif sem == "COLOR_0" and acc["type"] == "VEC4" and acc["componentType"] == 5123:
+            arr = np.frombuffer(chunk[:acc["count"] * 8], dtype="<u2").reshape(-1, 4)
+            q = np.rint(arr.astype(np.float32) * (255.0 / 65535.0)).astype(np.uint8)
+            out_bytes = q.tobytes()
+            acc["componentType"] = 5121
+            acc["normalized"] = True
+        elif sem == "TEXCOORD_0" and acc["type"] == "VEC2" and acc["componentType"] == 5126:
+            arr = np.frombuffer(chunk[:acc["count"] * 8], dtype="<f4").reshape(-1, 2)
+            if float(arr.min()) >= 0.0 and float(arr.max()) <= 1.0:
+                q = np.clip(np.rint(arr * 65535.0), 0, 65535).astype("<u2")
+                out_bytes = q.tobytes()
+                acc["componentType"] = 5123
+                acc["normalized"] = True
+            else:
+                out_bytes = arr.tobytes()
+        else:
+            out_bytes = chunk[:bv["byteLength"] - acc.get("byteOffset", 0)]
+
+        while len(new_bin) % 4 != 0:
+            new_bin.append(0)
+        offset = len(new_bin)
+        new_bin.extend(out_bytes)
+        view = {"buffer": 0, "byteOffset": offset, "byteLength": len(out_bytes)}
+        if target is not None:
+            view["target"] = target
+        if stride is not None:
+            view["byteStride"] = stride
+        acc["bufferView"] = len(new_views)
+        acc.pop("byteOffset", None)
+        new_views.append(view)
+
+    while len(new_bin) % 4 != 0:
+        new_bin.append(0)
+    gltf["bufferViews"] = new_views
+    gltf["buffers"] = [{"byteLength": len(new_bin)}]
+    if used_quant:
+        for key in ("extensionsUsed", "extensionsRequired"):
+            items = list(gltf.get(key, []))
+            if "KHR_mesh_quantization" not in items:
+                items.append("KHR_mesh_quantization")
+            gltf[key] = items
+
+    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+    while len(json_bytes) % 4 != 0:
+        json_bytes += b" "
+    total_len = 12 + 8 + len(json_bytes) + 8 + len(new_bin)
+    header = struct.pack("<III", 0x46546C67, 2, total_len)
+    json_hdr = struct.pack("<II", len(json_bytes), 0x4E4F534A)
+    bin_hdr = struct.pack("<II", len(new_bin), 0x004E4942)
+    path.write_bytes(header + json_hdr + json_bytes + bin_hdr + bytes(new_bin))
+
+compact_glb(glb_path)
 triangles={}
 for obj in models:
     obj.data.calc_loop_triangles()

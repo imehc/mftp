@@ -5,6 +5,7 @@ pub(crate) mod agent_sessions;
 pub(crate) mod ai;
 pub(crate) mod diagnostics;
 pub(crate) mod filesystem;
+pub(crate) mod fonts;
 
 pub(crate) mod music;
 pub(crate) mod poetry;

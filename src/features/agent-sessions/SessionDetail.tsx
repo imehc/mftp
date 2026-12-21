@@ -88,7 +88,7 @@ export function SessionDetail({
   onClose: () => void;
 }) {
   const { t } = useLingui();
-  const c = useSessionDetail(session, generation);
+  const c = useSessionDetail(session, generation, onlyChat);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { copied: copiedId, copy: copyId } = useCopyFeedback({
     onError: (error) => toast.error(describeError(error, t)),
@@ -130,14 +130,7 @@ export function SessionDetail({
     readableMatch &&
     readableMatch.role !== "user" &&
     readableMatch.role !== "assistant";
-  const messages =
-    c.result?.messages.filter(
-      (message) =>
-        !onlyChat ||
-        message.role === "user" ||
-        message.role === "assistant" ||
-        (!!search.trim() && message.index === session.matchIndex),
-    ) ?? [];
+  const messages = c.result?.messages ?? [];
 
   return (
     <section className="agent-detail bg-background flex min-h-0 min-w-0 flex-col">
@@ -228,7 +221,7 @@ export function SessionDetail({
                   <CopyableMetaRow label={t`位置`} value={session.cwd} />
                 ) : null}
                 <CopyableMetaRow label={t`完整路径`} value={session.path} />
-                {encrypted && c.result && c.result.total > 0 ? (
+                {encrypted && c.result && c.result.unfilteredTotal > 0 ? (
                   <p className="app-description pt-2">
                     <Trans>用户和助手正文已加密，仅能读取工具与记忆。</Trans>
                   </p>
@@ -323,7 +316,7 @@ export function SessionDetail({
               title={<Trans>对话正文已加密</Trans>}
               description={<Trans>此来源的用户与助手正文无法读取。</Trans>}
               action={
-                c.result.total > 0 ? (
+                c.result.unfilteredTotal > 0 ? (
                   <Button
                     variant="soft"
                     size="sm"

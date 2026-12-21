@@ -234,7 +234,12 @@ pub struct AgentSessionImagePayload {
 pub struct AgentSessionDetail {
     pub session: AgentSessionSummary,
     pub messages: Vec<AgentSessionMessage>,
+    /// Start ordinal of this page inside the filtered transcript.
+    pub offset: u32,
+    /// Total messages in the filtered transcript.
     pub total: u32,
+    /// Total messages before applying the chat-only filter.
+    pub unfiltered_total: u32,
     pub next_offset: Option<u32>,
     pub complete: bool,
 }

@@ -483,3 +483,166 @@ fn query_with_progress_reports_only_during_text_search() {
     assert!(search_reports[0].scanned >= 1);
     assert!(search_reports.last().unwrap().scanned <= 2);
 }
+
+#[test]
+fn chat_only_detail_pages_visible_messages_and_anchors_on_match() {
+    let fixture = Fixture::new();
+    let path = fixture.0.join(".local/share/opencode/opencode.db");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let connection = rusqlite::Connection::open(&path).unwrap();
+    connection
+        .execute_batch(
+            "CREATE TABLE session_v2(id TEXT PRIMARY KEY,title TEXT,directory TEXT,model TEXT,time_created INTEGER,time_updated INTEGER,time_archived INTEGER);
+             CREATE TABLE session_message(id TEXT,session_id TEXT,type TEXT,seq INTEGER,data TEXT,time_created INTEGER);
+             CREATE TABLE session_part(message_id TEXT NOT NULL,session_id TEXT NOT NULL,ordinal INTEGER NOT NULL,type TEXT NOT NULL,call_id TEXT,time_created INTEGER NOT NULL,time_updated INTEGER NOT NULL,data TEXT NOT NULL);",
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO session_v2 VALUES('ses_sparse','Sparse chat','/fixture',NULL,1790000000000,1790000001000,NULL)",
+            [],
+        )
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO session_message VALUES('m0','ses_sparse','user',1,?1,1790000000000)",
+            [json!({"text": "question"}).to_string()],
+        )
+        .unwrap();
+    for seq in 1..=120 {
+        let id = format!("m{seq}");
+        let time = 1_790_000_000_000i64 + seq;
+        connection
+            .execute(
+                "INSERT INTO session_message VALUES(?1,'ses_sparse','assistant',?2,?3,?4)",
+                rusqlite::params![
+                    id,
+                    seq + 1,
+                    json!({"model": {"id": "fixture"}, "content": []}).to_string(),
+                    time
+                ],
+            )
+            .unwrap();
+        connection
+            .execute(
+                "INSERT INTO session_part VALUES(?1,'ses_sparse',0,'reasoning',NULL,?2,?2,?3)",
+                rusqlite::params![
+                    id,
+                    time,
+                    json!({"type": "reasoning", "text": format!("thinking {seq}")}).to_string()
+                ],
+            )
+            .unwrap();
+        connection
+            .execute(
+                "INSERT INTO session_part VALUES(?1,'ses_sparse',1,'tool','call',?2,?2,?3)",
+                rusqlite::params![
+                    id,
+                    time,
+                    json!({"type": "tool", "name": "shell", "state": {"input": {}, "content": [{"type": "text", "text": format!("tool output {seq}")}]}}).to_string()
+                ],
+            )
+            .unwrap();
+        if seq % 30 == 0 {
+            connection
+                .execute(
+                    "INSERT INTO session_part VALUES(?1,'ses_sparse',2,'text',NULL,?2,?2,?3)",
+                    rusqlite::params![
+                        id,
+                        time,
+                        json!({"type": "text", "text": format!("answer {seq}")}).to_string()
+                    ],
+                )
+                .unwrap();
+        }
+    }
+    drop(connection);
+    let service = AgentSessionService::new(fixture.0.clone());
+    let cancel = AtomicBool::new(false);
+    let snapshot = service.snapshot(false, &cancel).unwrap();
+    let page = service.query(query(&snapshot, ""), &cancel).unwrap();
+    let key = page.items[0].key.as_str();
+
+    let first = service
+        .detail_page(&snapshot.generation, key, None, 2, true, None, &cancel)
+        .unwrap();
+    assert_eq!(
+        (first.offset, first.total, first.unfiltered_total),
+        (0, 5, 245)
+    );
+    assert_eq!(first.messages.len(), 2);
+    assert_eq!(first.next_offset, Some(2));
+    assert!(first
+        .messages
+        .iter()
+        .all(|message| matches!(message.role, SessionRole::User | SessionRole::Assistant)));
+    let second = service
+        .detail_page(
+            &snapshot.generation,
+            key,
+            first.next_offset,
+            2,
+            true,
+            None,
+            &cancel,
+        )
+        .unwrap();
+    assert_eq!(
+        (second.offset, second.messages.len(), second.next_offset),
+        (2, 2, Some(4))
+    );
+    let third = service
+        .detail_page(
+            &snapshot.generation,
+            key,
+            second.next_offset,
+            2,
+            true,
+            None,
+            &cancel,
+        )
+        .unwrap();
+    assert_eq!(
+        (third.offset, third.messages.len(), third.next_offset),
+        (4, 1, None)
+    );
+    assert_eq!(third.messages[0].text, "answer 120");
+
+    let full = service
+        .detail_page(
+            &snapshot.generation,
+            key,
+            Some(200),
+            100,
+            false,
+            None,
+            &cancel,
+        )
+        .unwrap();
+    assert_eq!((full.total, full.unfiltered_total), (245, 245));
+    let matched = full
+        .messages
+        .iter()
+        .find(|message| {
+            message.role == SessionRole::Tool && message.text.contains("tool output 100")
+        })
+        .unwrap();
+    let anchored = service
+        .detail_page(
+            &snapshot.generation,
+            key,
+            None,
+            2,
+            true,
+            Some(matched.index),
+            &cancel,
+        )
+        .unwrap();
+    assert_eq!(
+        (anchored.offset, anchored.total, anchored.unfiltered_total),
+        (4, 6, 245)
+    );
+    assert_eq!(anchored.messages[0].index, matched.index);
+    assert_eq!(anchored.messages[1].text, "answer 120");
+    assert_eq!(anchored.next_offset, None);
+}

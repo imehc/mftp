@@ -14,6 +14,14 @@ macOS 可能将未签名的下载提示为已损坏。确认来源可信、并�
 xattr -dr com.apple.quarantine /Applications/mftp.app
 ```
 
+更新或重新构建后若划词翻译的辅助功能权限失效，可重置后重新授权：
+
+```bash
+tccutil reset Accessibility com.imehc.mftp
+```
+
+重新打开 mftp，在翻译设置中启用划词翻译，并在 **系统设置 → 隐私与安全性 → 辅助功能** 中勾选 `mftp`。
+
 ## 功能
 
 | 功能           | 用途                                                                                                             |

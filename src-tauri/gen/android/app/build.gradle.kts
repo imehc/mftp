@@ -95,6 +95,14 @@ android {
                     .plus(getDefaultProguardFile("proguard-android-optimize.txt"))
                     .toList().toTypedArray()
             )
+            packaging {
+                jniLibs {
+                    // GitHub Release serves raw APKs directly without Play Store wire compression.
+                    // Compressing native libraries cuts APK download size nearly in half while
+                    // preserving Android 15+ 16 KB ELF LOAD segment alignment.
+                    useLegacyPackaging = true
+                }
+            }
         }
     }
     kotlinOptions {

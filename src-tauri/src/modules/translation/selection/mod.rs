@@ -64,6 +64,7 @@ pub enum SelectionPositionMode {
 pub enum SelectionAction {
     OpenAccessibility,
     RevealApplication,
+    ResetPermission,
     Enable {
         enabled: bool,
     },
@@ -113,6 +114,9 @@ pub async fn selection_action(
 ) -> AppResult<()> {
     #[cfg(target_os = "macos")]
     {
+        if matches!(&action, SelectionAction::ResetPermission) {
+            return native::reset_permission(&window).await;
+        }
         native::on_main(&window.app_handle().clone(), move || {
             native::action(&window, action)
         })

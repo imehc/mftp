@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 test(
-  "macOS 原生划词用内存夹具验证网页选区、鼠标手势和监听生命周期",
+  "macOS 原生划词用内存夹具验证网页选区、键盘扩选、鼠标手势和监听生命周期",
   {
     skip: process.platform !== "darwin",
   },

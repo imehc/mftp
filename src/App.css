@@ -6,40 +6,16 @@
 @import "./themes/presets.css";
 @import "./features/navigation/mobile-back-transition.css";
 
-/* 中文正文字体：覆盖集与思源一致（7946 字），生僻字回退系统楷体，
-   避免把三万字的全量文楷打进安装包。 */
+/* 中文默认可选字体：按 GB2312 一级常用字 + 应用内全部中文文案生成子集，
+   生僻字回退系统楷体，避免把全量字库打进安装包。其余三款可选中文字体
+   （ZCOOL KuaiLe App / Long Cang App / Fusion Pixel App）在选用时通过
+   cjk-font-loader 按需下载、校验并缓存到本地后经 FontFace 动态注册。 */
 @font-face {
   font-family: "LXGW WenKai App";
   font-style: normal;
   font-display: swap;
   font-weight: 500;
   src: url("./assets/fonts/lxgw-wenkai-cjk-500.woff2") format("woff2");
-}
-
-/* 可选中文风格字体：均为 OFL-1.1，取上游 chinese-simplified 子集直接打包。
-   圆润卡通 / 毛笔行书 / 点阵像素，风格互不重叠。 */
-@font-face {
-  font-family: "ZCOOL KuaiLe App";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("./assets/fonts/zcool-kuaile-cjk-400.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Long Cang App";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("./assets/fonts/long-cang-cjk-400.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Fusion Pixel App";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("./assets/fonts/fusion-pixel-8px-cjk-400.woff2") format("woff2");
 }
 
 @custom-variant dark (&:is(.dark *));

@@ -8,6 +8,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import type { SelectionCandidate } from "~/bindings";
+import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
 import SettingChoice from "~/features/settings/SettingChoice";
 import SettingsControl from "~/features/settings/SettingsControl";
@@ -162,6 +163,19 @@ export function SelectionSetting() {
     }
   }
 
+  async function resetPermission() {
+    setPending(true);
+    try {
+      await selectionAction({ kind: "resetPermission" });
+      await query.refetch({ throwOnError: true });
+      toast.success(t`辅助功能权限已重置，请重新开启划词翻译并授权`);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <SettingsControl
       id="selection-enabled"
@@ -171,17 +185,29 @@ export function SelectionSetting() {
       compact
       error={!!query.error}
     >
-      <Switch
-        id="selection-enabled"
-        aria-describedby={
-          query.error ? "selection-enabled-description" : undefined
-        }
-        checked={
-          !!(query.data?.enabled && query.data.trusted && !query.data.paused)
-        }
-        disabled={pending || !query.data}
-        onCheckedChange={(enabled) => void configure(enabled)}
-      />
+      <div className="flex shrink-0 items-center gap-2">
+        {isMacosPlatform() && query.data?.permissionApp ? (
+          <Button
+            variant="soft"
+            size="sm"
+            disabled={pending || !query.data}
+            onClick={() => void resetPermission()}
+          >
+            {t`重置权限`}
+          </Button>
+        ) : null}
+        <Switch
+          id="selection-enabled"
+          aria-describedby={
+            query.error ? "selection-enabled-description" : undefined
+          }
+          checked={
+            !!(query.data?.enabled && query.data.trusted && !query.data.paused)
+          }
+          disabled={pending || !query.data}
+          onCheckedChange={(enabled) => void configure(enabled)}
+        />
+      </div>
     </SettingsControl>
   );
 }

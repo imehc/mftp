@@ -157,13 +157,13 @@ function ResultCard({
       if (!element) return;
       const { offsetWidth, offsetHeight } = element;
       // 小图标的视口尚不能测量正文换行。先让原生窗扩宽，再按实际内容显示。
-      // Portal 里的语言菜单可以比短译文高，给原生窗留出菜单和边缘间距。
+      // Portal 里的语言菜单可以比短译文高，按 trigger 底边 + sideOffset(4px) + 菜单高度 + 阴影留白扩窗。
       const menuBottom =
         menu && trigger.current
           ? trigger.current.offsetTop +
             trigger.current.offsetHeight +
             menu.scrollHeight +
-            8
+            12
           : 0;
       const height =
         offsetWidth < 64 ? null : Math.ceil(Math.max(offsetHeight, menuBottom));
@@ -328,7 +328,13 @@ function ResultCard({
                 <ChevronDown aria-hidden data-icon="inline-end" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent ref={setMenu} align="end" collisionPadding={4}>
+            <DropdownMenuContent
+              ref={setMenu}
+              adaptiveDensity={false}
+              align="end"
+              collisionPadding={4}
+              className="min-w-28"
+            >
               <DropdownMenuRadioGroup
                 value={target}
                 onValueChange={(value) => {
@@ -341,6 +347,7 @@ function ResultCard({
                   <DropdownMenuRadioItem
                     key={language.value}
                     value={language.value}
+                    className="ui-touch:gap-1.5 ui-touch:py-1 ui-touch:pr-7 ui-touch:pl-2 ui-touch:text-xs py-1 pr-7 pl-2 text-xs [&_svg:not([class*='size-'])]:size-3.5"
                   >
                     {i18n._(language.label)}
                   </DropdownMenuRadioItem>

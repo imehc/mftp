@@ -8,8 +8,8 @@ use crate::modules::lan_transfer;
 #[cfg(any(target_os = "android", test))]
 use crate::modules::updater;
 use crate::modules::{
-    ai, diagnostics, filesystem, game_room, hosts, keys, maintenance, music, poetry, speech, ssh,
-    todo, translation, vault,
+    ai, diagnostics, filesystem, fonts, game_room, hosts, keys, maintenance, music, poetry, speech,
+    ssh, todo, translation, vault,
 };
 use crate::{error, models};
 use tauri_specta::{collect_commands, Builder};
@@ -272,6 +272,13 @@ macro_rules! common_modules {
                 commands: [
                     filesystem::filesystem_pick_files,
                     filesystem::filesystem_save_file,
+                ],
+                types: [],
+            },
+            "fonts" => {
+                commands: [
+                    fonts::cjk_font_status,
+                    fonts::cjk_font_load,
                 ],
                 types: [],
             },

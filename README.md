@@ -14,6 +14,14 @@ On macOS, Gatekeeper may report an unsigned download as damaged. If you trust th
 xattr -dr com.apple.quarantine /Applications/mftp.app
 ```
 
+If selection translation loses Accessibility permission after an update or rebuild:
+
+```bash
+tccutil reset Accessibility com.imehc.mftp
+```
+
+Reopen mftp and re-enable selection translation to grant it again in **System Settings → Privacy & Security → Accessibility**.
+
 ## Features
 
 | Feature                        | What you can do                                                                                                                                                                            |

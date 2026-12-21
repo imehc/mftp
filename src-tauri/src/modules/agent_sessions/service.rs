@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
@@ -398,12 +398,15 @@ impl AgentSessionService {
         }
     }
 
-    pub(super) fn detail(
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn detail_page(
         &self,
         generation: &str,
         key: &str,
-        offset: u32,
+        offset: Option<u32>,
         limit: u32,
+        only_chat: bool,
+        match_index: Option<u32>,
         cancel: &AtomicBool,
     ) -> AppResult<AgentSessionDetail> {
         self.check_generation(generation)?;
@@ -417,24 +420,78 @@ impl AgentSessionService {
             .ok_or_else(|| error(CustomErrorCode::AgentSessionMissing))?;
         let resource = summary.resource;
         let summary = summary.summary;
+        let limit = limit.clamp(1, 100) as usize;
         let mut reader = Reader::default();
+        let mut included = 0u32;
+        let mut page_start = offset.unwrap_or(0);
+        // With no explicit offset, anchor the page on the search match in the
+        // filtered stream so sparse chat views never page through hidden
+        // tool or reasoning segments.
+        let mut anchored = offset.is_some() || match_index.is_none();
         let mut messages = Vec::new();
+        let mut first_page = Vec::new();
+        let mut pending = VecDeque::new();
         let transcript = reader.visit(&resource, &summary.revision, cancel, |message, _| {
-            if message.index >= offset && messages.len() < limit.clamp(1, 100) as usize {
-                messages.push(message);
+            if only_chat
+                && !matches!(message.role, SessionRole::User | SessionRole::Assistant)
+                && Some(message.index) != match_index
+            {
+                return Ok(());
+            }
+            let position = included;
+            included = included.saturating_add(1);
+            if anchored {
+                if position >= page_start && messages.len() < limit {
+                    messages.push(message);
+                }
+                return Ok(());
+            }
+            let is_match = Some(message.index) == match_index;
+            if position < limit as u32 {
+                first_page.push(message.clone());
+            }
+            pending.push_back(message);
+            if pending.len() > limit {
+                pending.pop_front();
+            }
+            if is_match {
+                page_start = position - (position % limit as u32);
+                let ring_start = position + 1 - pending.len() as u32;
+                let skip = (page_start - ring_start) as usize;
+                messages.extend(pending.drain(skip..));
+                pending.clear();
+                anchored = true;
             }
             Ok(())
         })?;
+        if !anchored {
+            messages = first_page;
+            page_start = 0;
+        }
         self.check_generation(generation)?;
-        let total = transcript.total;
-        let end = offset.saturating_add(messages.len() as u32);
+        let total = included;
+        let end = page_start.saturating_add(messages.len() as u32);
         Ok(AgentSessionDetail {
             session: summary,
             messages,
+            offset: page_start,
             total,
+            unfiltered_total: transcript.total,
             next_offset: (end < total).then_some(end),
             complete: transcript.complete,
         })
+    }
+
+    #[cfg(test)]
+    pub(super) fn detail(
+        &self,
+        generation: &str,
+        key: &str,
+        offset: u32,
+        limit: u32,
+        cancel: &AtomicBool,
+    ) -> AppResult<AgentSessionDetail> {
+        self.detail_page(generation, key, Some(offset), limit, false, None, cancel)
     }
     pub(super) fn image(
         &self,

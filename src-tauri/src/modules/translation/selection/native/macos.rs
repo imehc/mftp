@@ -232,3 +232,40 @@ pub(crate) async fn reset() -> AppResult<()> {
     }
     Ok(())
 }
+
+fn permission_reset_command(identifier: &str) -> std::process::Command {
+    let mut command = std::process::Command::new("/usr/bin/tccutil");
+    command.args(["reset", "Accessibility", identifier]);
+    command
+}
+
+pub(crate) async fn reset_permission(window: &WebviewWindow) -> AppResult<()> {
+    if window.label() != "main" {
+        return Err(invalid());
+    }
+    let identifier = window.app_handle().config().identifier.clone();
+    crate::core::execution::run_blocking(move || {
+        let output = permission_reset_command(&identifier)
+            .output()
+            .map_err(|_| {
+                AppError::external(
+                    "selection:permission_reset",
+                    "Could not run the accessibility permission reset",
+                )
+            })?;
+        if output.status.success() {
+            Ok(())
+        } else {
+            Err(AppError::external(
+                "selection:permission_reset",
+                "Could not reset the accessibility permission",
+            ))
+        }
+    })
+    .await?;
+    super::reset().await
+}
+
+#[cfg(test)]
+#[path = "macos_tests.rs"]
+mod tests;
