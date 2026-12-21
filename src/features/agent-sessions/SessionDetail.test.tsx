@@ -51,7 +51,9 @@ const detail: AgentSessionDetail = {
       continuation: false,
     },
   ],
+  offset: 0,
   total: 1,
+  unfilteredTotal: 1,
   nextOffset: null,
   complete: true,
 };
@@ -137,6 +139,21 @@ describe("会话正文可读范围", () => {
     expect(onOnlyChatChange).toHaveBeenCalledWith(false);
   });
 
+  it("只看对话过滤后没有正文时仍保留查看可读记录的入口", async () => {
+    const onOnlyChatChange = vi.fn();
+    vi.mocked(useSessionDetail).mockReturnValue(
+      controller({ ...detail, messages: [], total: 0, unfilteredTotal: 1 }),
+    );
+    await renderDetail({ onOnlyChatChange });
+    expect(container.textContent).toContain("对话正文已加密");
+    const action = Array.from(container.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes("查看可读记录"),
+    );
+    expect(action).toBeDefined();
+    await act(async () => action?.click());
+    expect(onOnlyChatChange).toHaveBeenCalledWith(false);
+  });
+
   it("工具搜索命中在只看对话下仍可见，并直接展开匹配正文", async () => {
     await renderDetail({
       selected: { ...session, matchIndex: 0 },
@@ -149,7 +166,7 @@ describe("会话正文可读范围", () => {
 
   it("没有可读段时显示零计数，不生成反向阅读范围", async () => {
     vi.mocked(useSessionDetail).mockReturnValue(
-      controller({ ...detail, messages: [], total: 0 }),
+      controller({ ...detail, messages: [], total: 0, unfilteredTotal: 0 }),
     );
     await renderDetail({
       selected: { ...session, contentAvailability: "full" },
@@ -167,7 +184,13 @@ describe("会话正文可读范围", () => {
       messageCount: 0,
     };
     vi.mocked(useSessionDetail).mockReturnValue(
-      controller({ ...detail, session: selected, messages: [], total: 0 }),
+      controller({
+        ...detail,
+        session: selected,
+        messages: [],
+        total: 0,
+        unfilteredTotal: 0,
+      }),
     );
     for (const onlyChat of [true, false]) {
       await renderDetail({ selected, onlyChat });

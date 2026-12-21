@@ -16,11 +16,21 @@ export const agentSessionsQuery = (
 export const agentSessionDetail = (
   generation: string,
   key: string,
-  offset: number,
+  offset: number | null,
+  onlyChat: boolean,
+  matchIndex: number | null,
   requestId: string,
 ) =>
   unwrapCommand(
-    commands.agentSessionDetail(generation, key, offset, 100, requestId),
+    commands.agentSessionDetail(
+      generation,
+      key,
+      offset,
+      100,
+      onlyChat,
+      matchIndex,
+      requestId,
+    ),
   );
 
 export const agentSessionsStorage = (generation: string, requestId: string) =>

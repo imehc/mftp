@@ -339,7 +339,7 @@ export const commands = {
 	agentSessionsSnapshot: (refresh: boolean, requestId: string) => typedError<AgentSessionsSnapshot, AppError>(__TAURI_INVOKE("agent_sessions_snapshot", { refresh, requestId })),
 	agentSessionsClearCache: () => typedError<null, AppError>(__TAURI_INVOKE("agent_sessions_clear_cache")),
 	agentSessionsQuery: (input: AgentSessionQuery, requestId: string) => typedError<AgentSessionPage, AppError>(__TAURI_INVOKE("agent_sessions_query", { input, requestId })),
-	agentSessionDetail: (generation: string, key: string, offset: number, limit: number, requestId: string) => typedError<AgentSessionDetail, AppError>(__TAURI_INVOKE("agent_session_detail", { generation, key, offset, limit, requestId })),
+	agentSessionDetail: (generation: string, key: string, offset: number | null, limit: number, onlyChat: boolean, matchIndex: number | null, requestId: string) => typedError<AgentSessionDetail, AppError>(__TAURI_INVOKE("agent_session_detail", { generation, key, offset, limit, onlyChat, matchIndex, requestId })),
 	agentSessionsCancel: (requestId: string) => __TAURI_INVOKE<void>("agent_sessions_cancel", { requestId }),
 	agentSessionImage: (generation: string, key: string, messageIndex: number, imageIndex: number, requestId: string) => typedError<AgentSessionImagePayload, AppError>(__TAURI_INVOKE("agent_session_image", { generation, key, messageIndex, imageIndex, requestId })),
 	agentSessionsStorage: (generation: string, requestId: string) => typedError<AgentSessionStorage, AppError>(__TAURI_INVOKE("agent_sessions_storage", { generation, requestId })),
@@ -380,7 +380,12 @@ export type AgentSessionActions = {
 export type AgentSessionDetail = {
 	session: AgentSessionSummary,
 	messages: AgentSessionMessage[],
+	// Start ordinal of this page inside the filtered transcript.
+	offset: number,
+	// Total messages in the filtered transcript.
 	total: number,
+	// Total messages before applying the chat-only filter.
+	unfilteredTotal: number,
 	nextOffset: number | null,
 	complete: boolean,
 };
