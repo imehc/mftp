@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { ipcQuery, queryClient } from "~/lib/query-client";
 
@@ -6,6 +6,7 @@ import {
   directoryQuery,
   fileInfoQuery,
   forgetSessionQueries,
+  isSessionDirectoryQuery,
   runSftpWrite,
 } from "./queries";
 
@@ -29,6 +30,54 @@ it("写入部分失败仍使源目标目录和属性过期，保留其他会话"
   for (const key of keys)
     expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
   expect(queryClient.getQueryState(other)?.isInvalidated).toBe(false);
+});
+
+it("awaitRefresh 会先回调 onAfterWrite 并等待可见目录补读完成", async () => {
+  const key = directoryQuery("a", "/home").queryKey;
+  queryClient.setQueryData(key, []);
+  let finishRead!: (value: number[]) => void;
+  const order: string[] = [];
+  const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
+    if (
+      event.type === "updated" &&
+      event.action.type === "invalidate" &&
+      isSessionDirectoryQuery(event.query, "a", "/home/")
+    ) {
+      order.push("invalidate");
+      void queryClient.query(
+        ipcQuery(
+          key,
+          () =>
+            new Promise<number[]>((resolve) => {
+              finishRead = resolve;
+            }),
+        ),
+      );
+    }
+  });
+  try {
+    let settled = false;
+    const task = runSftpWrite("a", async () => {}, {
+      onAfterWrite: () => order.push("afterWrite"),
+      awaitRefresh: true,
+    }).then(() => {
+      settled = true;
+      order.push("done");
+    });
+
+    await vi.waitFor(() => {
+      expect(finishRead).toBeTypeOf("function");
+    });
+    expect(order).toEqual(["afterWrite", "invalidate"]);
+    expect(settled).toBe(false);
+
+    finishRead([1]);
+    await task;
+    expect(settled).toBe(true);
+    expect(order).toEqual(["afterWrite", "invalidate", "done"]);
+  } finally {
+    unsubscribe();
+  }
 });
 
 it("会话关闭后迟到的目录读取不恢复缓存", async () => {

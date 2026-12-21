@@ -11,7 +11,6 @@ import {
   type ConflictState,
   joinLocalPath,
   joinPath,
-  type LoadingAction,
   nextTransferId,
   type PromptState,
   validPlainName,
@@ -26,7 +25,6 @@ import type { SftpEntry } from "~/types";
 interface UseSftpTransferActionsOptions {
   sessionId: string;
   cwd: string | null;
-  load: (path: string, action?: LoadingAction) => Promise<void>;
   setPrompt: (value: PromptState) => void;
   setConflict: (value: ConflictState) => void;
   rsync: RsyncIntegration;

@@ -7,10 +7,12 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import QueryProvider from "~/app/QueryProvider";
+import { useRecentPathsStore } from "~/features/ssh-sftp/components/sftp/recent-paths";
 import type {
   RsyncIntegration,
   RsyncSyncRequest,
 } from "~/features/ssh-sftp/components/sftp/rsync-contract";
+import { directoryQuery } from "~/features/ssh-sftp/queries";
 import { queryClient } from "~/lib/query-client";
 import { useSessionsStore } from "~/store/sessions";
 import { useSettingsStore } from "~/store/settings";
@@ -145,6 +147,7 @@ beforeEach(() => {
     changedItems: 1,
   });
   queryClient.clear();
+  useRecentPathsStore.setState({ marks: new Map() });
   useSettingsStore.setState({
     directoryTransferMode: "rsync",
     rsyncDeleteExtraneous: false,
@@ -206,6 +209,7 @@ describe("rsync 目录同步交互", () => {
       expect.any(String),
     );
     expect(onUploaded).toHaveBeenCalledTimes(1);
+    expect(useRecentPathsStore.getState().marks.has("/srv/project")).toBe(true);
     const task = useTransfersStore
       .getState()
       .transfers.find(
@@ -260,7 +264,9 @@ describe("rsync 目录同步交互", () => {
     expect(document.body.textContent).toContain("a.txt");
   });
 
-  it("取消错误标记为已取消而不是失败", async () => {
+  it("取消错误标记为已取消而不是失败，且仍使目录缓存失效", async () => {
+    const dirKey = directoryQuery("s1", "/srv").queryKey;
+    queryClient.setQueryData(dirKey, []);
     const cancelled: AppError = {
       kind: "custom",
       code: "sftp:transfer_cancelled",
@@ -276,5 +282,6 @@ describe("rsync 目录同步交互", () => {
     const task = useTransfersStore.getState().transfers[0];
     expect(task?.status).toBe("cancelled");
     expect(task?.error).toBeUndefined();
+    expect(queryClient.getQueryState(dirKey)?.isInvalidated).toBe(true);
   });
 });

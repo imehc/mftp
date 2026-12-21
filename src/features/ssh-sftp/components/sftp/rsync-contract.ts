@@ -22,5 +22,5 @@ export interface RsyncIntegration {
 
 export interface UseRsyncIntegrationOptions {
   sessionId: string;
-  onUploaded: () => Promise<void> | void;
+  onUploaded?: () => Promise<void> | void;
 }

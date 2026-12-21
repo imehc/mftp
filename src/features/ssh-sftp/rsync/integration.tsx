@@ -3,12 +3,16 @@ import { TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
+import { markRecentPath } from "~/features/ssh-sftp/components/sftp/recent-paths";
 import type {
   RsyncIntegration,
   RsyncSyncRequest,
   UseRsyncIntegrationOptions,
 } from "~/features/ssh-sftp/components/sftp/rsync-contract";
-import { nextTransferId } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
+import {
+  nextTransferId,
+  normalizeRemotePath,
+} from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
 import { runSftpWrite } from "~/features/ssh-sftp/queries";
 import { hasCustomCode, toIpcError } from "~/lib/errors";
 import * as ipc from "~/lib/ipc";
@@ -164,9 +168,16 @@ export function useRsyncIntegration({
           state.deleteExtraneous,
           transferId,
         );
-      if (state.direction === "upload") await runSftpWrite(sessionId, transfer);
-      else await transfer();
-      finishTransfer(transferId, "success");
+      if (state.direction === "upload") {
+        await runSftpWrite(sessionId, transfer, {
+          onAfterWrite: () => finishTransfer(transferId, "success"),
+          awaitRefresh: true,
+        });
+        markRecentPath(normalizeRemotePath(state.remoteDir));
+      } else {
+        await transfer();
+        finishTransfer(transferId, "success");
+      }
     } catch (error) {
       finishTransfer(
         transferId,
@@ -175,7 +186,7 @@ export function useRsyncIntegration({
       );
       return;
     }
-    if (state.direction === "upload") await onUploaded();
+    if (state.direction === "upload") await onUploaded?.();
   }
 
   const unavailable =

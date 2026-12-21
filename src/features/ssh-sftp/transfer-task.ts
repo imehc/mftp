@@ -4,7 +4,11 @@ import * as ipc from "~/lib/ipc";
 import { useTransfersStore } from "~/store/transfers";
 
 import { markRecentPath } from "./components/sftp/recent-paths";
-import { joinPath, nextTransferId } from "./components/sftp/SftpPanel.utils";
+import {
+  joinPath,
+  nextTransferId,
+  normalizeRemotePath,
+} from "./components/sftp/SftpPanel.utils";
 import { runSftpWrite } from "./queries";
 
 type FileRequest = {
@@ -29,6 +33,20 @@ export type SftpTransferRequest = (FileRequest | DirectoryRequest) & {
   afterUpload?: Rename[];
 };
 
+function finalUploadPath(request: SftpTransferRequest): string {
+  let path = normalizeRemotePath(
+    request.kind === "upload-directory"
+      ? joinPath(request.remote, request.name)
+      : request.remote,
+  );
+  for (const rename of request.afterUpload ?? []) {
+    if (normalizeRemotePath(rename.from) === path) {
+      path = normalizeRemotePath(rename.to);
+    }
+  }
+  return path;
+}
+
 /** 任务独立于页面。每次显式重试使用新执行 ID，已完成的后续改名不重复执行。 */
 export async function startSftpTransfer(
   request: SftpTransferRequest,
@@ -50,33 +68,38 @@ export async function startSftpTransfer(
     });
     if (previousId) store.dismiss(previousId);
     try {
-      if (!uploaded) {
-        await (upload
-          ? runSftpWrite(request.sessionId, () => execute(request, id))
-          : execute(request, id));
-        uploaded = true;
-      }
-      for (; renamed < (request.afterUpload?.length ?? 0); renamed += 1) {
-        const rename = request.afterUpload![renamed];
-        // 收尾改名没有对应的传输 worker，不能假装仍可暂停或取消。
-        useTransfersStore.setState((state) => ({
-          transfers: state.transfers.map((item) =>
-            item.id === id
-              ? { ...item, pausable: false, cancellable: false }
-              : item,
-          ),
-        }));
-        await runSftpWrite(request.sessionId, () =>
-          ipc.sftpRename(request.sessionId, rename.from, rename.to),
+      if (upload) {
+        await runSftpWrite(
+          request.sessionId,
+          async () => {
+            if (!uploaded) {
+              await execute(request, id);
+              uploaded = true;
+            }
+            for (; renamed < (request.afterUpload?.length ?? 0); renamed += 1) {
+              const rename = request.afterUpload![renamed];
+              // 收尾改名没有对应的传输 worker，不能假装仍可暂停或取消。
+              useTransfersStore.setState((state) => ({
+                transfers: state.transfers.map((item) =>
+                  item.id === id
+                    ? { ...item, pausable: false, cancellable: false }
+                    : item,
+                ),
+              }));
+              await ipc.sftpRename(request.sessionId, rename.from, rename.to);
+            }
+          },
+          {
+            onAfterWrite: () => store.finish(id, "success"),
+            awaitRefresh: true,
+          },
         );
+        // 等可见目录刷新完成后再高亮：高亮窗口必须落在新行已经出现之后。
+        markRecentPath(finalUploadPath(request));
+      } else {
+        await execute(request, id);
+        store.finish(id, "success");
       }
-      store.finish(id, "success");
-      if (upload)
-        markRecentPath(
-          request.kind === "upload-directory"
-            ? joinPath(request.remote, request.name)
-            : request.remote,
-        );
     } catch (error) {
       store.finish(
         id,
