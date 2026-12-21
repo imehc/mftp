@@ -148,6 +148,7 @@ Android 端与桌面端的功能差异（代码中已处理，无需手动关注
   - 首次授权后返回应用，再点「立即安装」。取消安装会保留已校验 APK，可直接重试。Android 替换应用时可能结束当前进程，需要手动打开新版本。
   - 0.3.0 和 0.3.1 的应用内安装参数存在兼容问题。首次迁移到修复版需手动下载同签名、版本号更高的正式 APK，使用系统安装器覆盖升级。
   - Rust 侧命令与 Android 原生插件均纳入共享活动日志；APK 内容不会写入日志。
+- **release APK 压缩原生库**：`app/build.gradle.kts` 的 `release` 构建类型开启 `packaging.jniLibs.useLegacyPackaging = true`，让 `libmftp_lib.so` 在直发 APK 中按 Deflate 压缩（明显减小 GitHub Release 下载体积）。安装时由系统解压到应用目录，与 `src-tauri/build.rs` 保证的 Android 15+ 16 KB ELF LOAD 段对齐兼容。
 - Android 上应用数据目录为应用私有目录，`fs:scope` 中的 `$HOME` 等桌面路径不适用。
 
 ## 常见问题
