@@ -207,10 +207,18 @@ describe("划词结果浮窗", () => {
     );
     expect(copy()).toBe(copyButton);
     expect(copyButton?.disabled).toBe(true);
+    const menu = document.querySelector<HTMLElement>('[role="menu"]');
+    expect(menu).not.toBeNull();
+    expect(menu?.className).not.toContain("ui-density-adaptive");
     const options = Array.from(
       document.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
     );
     expect(options).toHaveLength(7);
+    for (const option of options) {
+      expect(option.className).toContain("text-xs");
+      expect(option.className).toContain("ui-touch:text-xs");
+      expect(option.className).not.toContain("ui-touch:text-base");
+    }
     expect(
       options
         .find((item) => item.textContent === "自动")
