@@ -10,7 +10,6 @@ import {
   type ExtractState,
   isSameOrChildPath,
   joinPath,
-  type LoadingAction,
   nextTransferId,
   normalizeRemotePath,
   type PromptState,
@@ -25,7 +24,6 @@ import type { SftpEntry } from "~/types";
 interface UseSftpRemoteActionsOptions {
   sessionId: string;
   cwd: string | null;
-  load: (path: string, action?: LoadingAction) => Promise<void>;
   setBusy: (value: string | null) => void;
   setPrompt: (value: PromptState) => void;
   setConflict: (value: ConflictState) => void;
@@ -35,7 +33,6 @@ interface UseSftpRemoteActionsOptions {
 export function useSftpRemoteActions({
   sessionId,
   cwd,
-  load,
   setBusy,
   setPrompt,
   setConflict,
@@ -177,7 +174,6 @@ export function useSftpRemoteActions({
       toast.success(t`已解压到 ${outName}`, {
         id: tid,
       });
-      if (cwd) await load(cwd);
     } catch (e) {
       toast.error(describeError(e, t), {
         id: tid,
@@ -296,7 +292,6 @@ export function useSftpRemoteActions({
       toast.success(t`已移动 ${name}`, {
         id: tid,
       });
-      await load(cwd);
     } catch (e) {
       toast.error(describeError(e, t), {
         id: tid,
@@ -320,7 +315,6 @@ export function useSftpRemoteActions({
         ipc.sftpMkdir(sessionId, joinPath(cwd, trimmed)),
       );
       toast.success(t`已创建 ${trimmed}`);
-      await load(cwd);
     } catch (e) {
       toast.error(t`新建文件夹失败`, { description: describeError(e, t) });
     }
@@ -342,7 +336,6 @@ export function useSftpRemoteActions({
         ipc.sftpRename(sessionId, entry.path, joinPath(cwd, trimmed)),
       );
       toast.success(t`已重命名为 ${trimmed}`);
-      await load(cwd);
     } catch (e) {
       toast.error(t`重命名失败`, { description: describeError(e, t) });
     }
@@ -370,7 +363,6 @@ export function useSftpRemoteActions({
       toast.success(t`已删除 ${name}`, {
         id: tid,
       });
-      await load(cwd);
     } catch (e) {
       const message = describeError(e, t);
       if (transferId) finishTransfer(transferId, "error", message);

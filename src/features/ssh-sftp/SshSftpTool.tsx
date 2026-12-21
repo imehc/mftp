@@ -126,7 +126,10 @@ function Workspace({
                 className="h-full"
                 style={{ display: session.view === "sftp" ? "block" : "none" }}
               >
-                <SftpPanel session={session} />
+                <SftpPanel
+                  session={session}
+                  visible={session.id === activeId && session.view === "sftp"}
+                />
               </div>
             )}
             {session.view === "monitor" && !session.id.startsWith("tab-") && (

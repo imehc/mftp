@@ -53,9 +53,10 @@ import SftpToolbar from "./SftpToolbar";
 
 interface Props {
   session: Session;
+  visible?: boolean;
 }
 
-export default function SftpPanel({ session }: Props) {
+export default function SftpPanel({ session, visible = true }: Props) {
   const { t } = useLingui();
   const validateName = (value: string) =>
     validPlainName(value) ? null : t`名称不能为空，且不能包含斜杠`;
@@ -66,13 +67,8 @@ export default function SftpPanel({ session }: Props) {
   const listScrollRef = useRef<HTMLDivElement | null>(null);
   const userResizedColumnsRef = useRef(false);
   const { cwd, entries, loading, loadingAction, loadError, load, goHome } =
-    useSftpNavigation(session);
-  const rsync = useRsyncIntegration({
-    sessionId,
-    onUploaded: async () => {
-      if (cwd) await load(cwd);
-    },
-  });
+    useSftpNavigation(session, visible);
+  const rsync = useRsyncIntegration({ sessionId });
   const [busy, setBusy] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
   const [filterCwd, setFilterCwd] = useState<string | null>(null);
@@ -114,7 +110,6 @@ export default function SftpPanel({ session }: Props) {
   } = useSftpTransferActions({
     sessionId,
     cwd,
-    load,
     setPrompt,
     setConflict,
     rsync,
@@ -134,7 +129,6 @@ export default function SftpPanel({ session }: Props) {
   } = useSftpRemoteActions({
     sessionId,
     cwd,
-    load,
     setBusy,
     setPrompt,
     setConflict,

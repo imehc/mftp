@@ -1,6 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  CancelledError,
+  type Query,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { cn } from "cn";
 import { ArrowUp, Folder, FolderOpen, Home, RefreshCw } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
@@ -24,7 +29,10 @@ import {
   normalizeRemotePath,
   parentPath,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
-import { directoryQuery } from "~/features/ssh-sftp/queries";
+import {
+  directoryQuery,
+  isSessionDirectoryQuery,
+} from "~/features/ssh-sftp/queries";
 import { describeError } from "~/lib/errors";
 import { firstFormError } from "~/lib/form-errors";
 import * as ipc from "~/lib/ipc";
@@ -50,6 +58,8 @@ export default function RemoteDirectoryPicker({
 }: RemoteDirectoryPickerProps) {
   const { t } = useLingui();
   const [path, setPath] = useState(initialPath);
+  const pathRef = useRef(normalizeRemotePath(initialPath));
+  const pendingPathRef = useRef<string | null>(null);
   const client = useQueryClient();
   const query = useQuery({
     ...directoryQuery(sessionId, path),
@@ -82,19 +92,29 @@ export default function RemoteDirectoryPicker({
   const loadPath = async (nextPath: string) => {
     const normalized = normalizeRemotePath(nextPath.trim());
     const current = ++generation.current.value;
+    pendingPathRef.current = normalized;
     setLoading(true);
+    let cancelled = false;
     try {
       await client.query(directoryQuery(sessionId, normalized));
       if (current !== generation.current.value) return;
+      pathRef.current = normalized;
       setPath(normalized);
       pathForm.reset({
         path: normalized,
       });
     } catch (e) {
+      if (e instanceof CancelledError) {
+        cancelled = true;
+        return;
+      }
       if (current === generation.current.value)
         toast.error(describeError(e, t));
     } finally {
-      if (current === generation.current.value) setLoading(false);
+      if (current === generation.current.value) {
+        if (!cancelled) pendingPathRef.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -106,8 +126,26 @@ export default function RemoteDirectoryPicker({
     if (open) void loadPathOnOpen(initialPath);
     return () => {
       current.value++;
+      pendingPathRef.current = null;
     };
   }, [open, initialPath, sessionId]);
+
+  // 选择器打开期间若后台上传/写操作触发失效，同步刷新当前展示的子目录列表。
+  const refreshOnInvalidate = useEffectEvent((targetQuery: Query) => {
+    if (!open) return;
+    const activePath = pendingPathRef.current ?? pathRef.current;
+    if (!isSessionDirectoryQuery(targetQuery, sessionId, activePath)) return;
+    void loadPath(activePath);
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    return client.getQueryCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "invalidate") {
+        refreshOnInvalidate(event.query);
+      }
+    });
+  }, [client, open]);
 
   async function goHome() {
     const current = ++generation.current.value;

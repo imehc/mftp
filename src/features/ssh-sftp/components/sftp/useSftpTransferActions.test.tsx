@@ -72,7 +72,6 @@ function Probe({
   const value = useSftpTransferActions({
     sessionId: "s1",
     cwd: "/home",
-    load: async () => {},
     setPrompt: onPrompt,
     setConflict: onConflict,
     rsync,
