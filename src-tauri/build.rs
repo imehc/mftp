@@ -18,12 +18,43 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .compile("music_now_playing");
         println!("cargo:rustc-link-lib=framework=MediaPlayer");
         println!("cargo:rustc-link-lib=framework=AppKit");
+        link_macos_clang_rt()?;
     }
     align_android_native_library();
     tauri_build::build();
     if !tauri_build::is_dev() {
         verify_frontend_target()?;
     }
+    Ok(())
+}
+
+/// Objective-C `@available(...)` checks in Selection.m lower to
+/// `___isPlatformVersionAtLeast` when `MACOSX_DEPLOYMENT_TARGET` is below the
+/// checked OS version. `rustc` passes `-nodefaultlibs` to `cc`, so Apple Clang
+/// does not implicitly link `libclang_rt.osx.a`; under ThinLTO, LLVM also drops
+/// the weak copy in `libstd`, leaving the symbol unresolved unless we link the
+/// Clang compiler runtime explicitly.
+#[cfg(target_os = "macos")]
+fn link_macos_clang_rt() -> Result<(), Box<dyn std::error::Error>> {
+    use std::path::PathBuf;
+    use std::process::Command;
+
+    println!("cargo:rerun-if-env-changed=DEVELOPER_DIR");
+    let output = Command::new("xcrun")
+        .args(["clang", "--print-file-name=libclang_rt.osx.a"])
+        .output()?;
+    if !output.status.success() {
+        return Err("Failed to locate libclang_rt.osx.a via xcrun clang".into());
+    }
+    let path = PathBuf::from(String::from_utf8(output.stdout)?.trim());
+    if !path.is_file() {
+        return Err(format!("libclang_rt.osx.a not found at {}", path.display()).into());
+    }
+    let dir = path
+        .parent()
+        .ok_or("libclang_rt.osx.a path has no parent directory")?;
+    println!("cargo:rustc-link-search=native={}", dir.display());
+    println!("cargo:rustc-link-lib=static:-bundle=clang_rt.osx");
     Ok(())
 }
 

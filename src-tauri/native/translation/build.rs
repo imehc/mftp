@@ -156,6 +156,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         println!("cargo:rustc-link-lib=framework=Foundation");
         println!("cargo:rustc-link-lib=framework=Metal");
         println!("cargo:rustc-link-lib=framework=MetalKit");
+        #[cfg(target_os = "macos")]
+        link_macos_clang_rt()?;
     }
     if target.contains("android") {
         println!("cargo:rustc-link-lib=static=c++_static");
@@ -167,5 +169,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else if !target.contains("msvc") {
         println!("cargo:rustc-link-lib=stdc++");
     }
+    Ok(())
+}
+
+/// `ggml-metal-device.m` uses Objective-C `@available(macOS 15.0, *)`, which
+/// lowers to `___isPlatformVersionAtLeast` when `MACOSX_DEPLOYMENT_TARGET` is
+/// below 15.0. Because `rustc` invokes the linker with `-nodefaultlibs`, Apple
+/// Clang skips `libclang_rt.osx.a`, and ThinLTO removes `libstd`'s weak copy.
+#[cfg(target_os = "macos")]
+fn link_macos_clang_rt() -> Result<(), Box<dyn std::error::Error>> {
+    use std::process::Command;
+
+    println!("cargo:rerun-if-env-changed=DEVELOPER_DIR");
+    let output = Command::new("xcrun")
+        .args(["clang", "--print-file-name=libclang_rt.osx.a"])
+        .output()?;
+    if !output.status.success() {
+        return Err("Failed to locate libclang_rt.osx.a via xcrun clang".into());
+    }
+    let path = PathBuf::from(String::from_utf8(output.stdout)?.trim());
+    if !path.is_file() {
+        return Err(format!("libclang_rt.osx.a not found at {}", path.display()).into());
+    }
+    let dir = path
+        .parent()
+        .ok_or("libclang_rt.osx.a path has no parent directory")?;
+    println!("cargo:rustc-link-search=native={}", dir.display());
+    println!("cargo:rustc-link-lib=static:-bundle=clang_rt.osx");
     Ok(())
 }
