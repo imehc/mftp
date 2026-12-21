@@ -29,7 +29,7 @@ pub(super) fn notify(app: &AppHandle, label: &str) -> AppResult<()> {
             .windows
             .iter()
             .find(|w| w.label == "main")
-            .and_then(|w| w.data_store_identifier);
+            .and_then(|w| w.profile_identifier);
         let level = if label == PENDING_LABEL {
             // Keep the compact button clickable when it overlaps the result card.
             PanelLevel::Custom(PanelLevel::Floating.value() as i32 + 1)
@@ -66,7 +66,7 @@ pub(super) fn notify(app: &AppHandle, label: &str) -> AppResult<()> {
                     .resizable(false)
                     .inner_size(46., 46.);
                 match store {
-                    Some(id) => builder.data_store_identifier(id),
+                    Some(id) => builder.profile_identifier(id),
                     None => builder,
                 }
             })
