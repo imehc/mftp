@@ -13237,6 +13237,10 @@ msgstr "Earlier records"
 msgid "辅助"
 msgstr "Assistance"
 
+#: src/features/translation/selection/integration.tsx:171
+msgid "辅助功能权限已重置，请重新开启划词翻译并授权"
+msgstr "Accessibility permission was reset. Re-enable selection translation to grant it again."
+
 #: src/features/crypto/CryptoTool.tsx:163
 #: src/features/crypto/CryptoTool.tsx:348
 msgid "输入"
@@ -14105,6 +14109,10 @@ msgstr "Reset"
 msgid "重置文件传输连接"
 msgstr "Reset file transfer connection"
 
+#: src/features/translation/selection/integration.tsx:196
+msgid "重置权限"
+msgstr "Reset permission"
+
 #: src/lib/errors/messages.ts:34
 msgid "重置状态已改变，请重新检查状态"
 msgstr "The reset has changed. Check its status again."
@@ -14112,6 +14120,10 @@ msgstr "The reset has changed. Check its status again."
 #: src/features/games/magic-cube/MagicCubeGame.tsx:274
 msgid "重置视角"
 msgstr "Reset view"
+
+#: src/lib/errors/messages.ts:330
+msgid "重置辅助功能权限失败，请手动在系统设置中操作"
+msgstr "Could not reset accessibility permission. Reset it manually in System Settings."
 
 #: src/features/games/magic-cube/MagicCubeGame.tsx:294
 msgid "重置魔方"

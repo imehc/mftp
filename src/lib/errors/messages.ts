@@ -327,6 +327,7 @@ export const backendExternalErrorMessages = {
   "logs:query-capacity": msg`日志查询超出上限，请缩小范围后重试`,
   "logs:open-directory": msg`无法打开日志目录`,
   "opener:open": msg`无法打开目标文件或目录`,
+  "selection:permission_reset": msg`重置辅助功能权限失败，请手动在系统设置中操作`,
   "todo:clipboard_read": msg`无法读取剪贴板图片`,
   "translation:backup": msg`无法备份翻译模型文件`,
   "updater:download_cancelled": msg`更新下载已取消`,
