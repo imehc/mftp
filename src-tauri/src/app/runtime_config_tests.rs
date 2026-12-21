@@ -18,14 +18,14 @@ fn alternate_webview_stores_are_stable_and_isolated_from_production() {
     for config in [&mut production, &mut development, &mut reopened, &mut qa] {
         prepare(config);
     }
-    assert_eq!(production.app.windows[0].data_store_identifier, None);
-    assert!(development.app.windows[0].data_store_identifier.is_some());
+    assert_eq!(production.app.windows[0].profile_identifier, None);
+    assert!(development.app.windows[0].profile_identifier.is_some());
     assert_eq!(
-        development.app.windows[0].data_store_identifier,
-        reopened.app.windows[0].data_store_identifier
+        development.app.windows[0].profile_identifier,
+        reopened.app.windows[0].profile_identifier
     );
     assert_ne!(
-        development.app.windows[0].data_store_identifier,
-        qa.app.windows[0].data_store_identifier
+        development.app.windows[0].profile_identifier,
+        qa.app.windows[0].profile_identifier
     );
 }
