@@ -276,6 +276,18 @@ export const customErrorMessages = {
   "poetry:translation_source_empty": msg`该诗词没有可翻译的正文`,
   "poetry:translation_input_too_large": msg`诗词内容过大，无法发起 AI 翻译`,
   "poetry:translation_output_invalid": msg`AI 返回的译文格式无效`,
+  "font:unknown": msg({
+    message: "不支持的字体包：{font}",
+    comment: "请求下载未知的按需中文字体包；font 是字体标识。",
+  }),
+  "font:download": msg({
+    message: "字体包下载失败，请检查网络后重试",
+    comment: "按需下载可选中文字体包时发生网络或服务错误",
+  }),
+  "font:checksum": msg({
+    message: "下载的字体包校验失败，请稍后重试",
+    comment: "按需下载的可选中文字体包 SHA-256 校验不匹配",
+  }),
 } satisfies Record<CustomErrorCode, MessageDescriptor>;
 
 export const unknownErrorMessage = msg`发生未知错误，请重试`;

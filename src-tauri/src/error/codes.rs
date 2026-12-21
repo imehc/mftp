@@ -229,4 +229,7 @@ custom_codes! {
     PoetryTranslationSourceEmpty => ("poetry:translation_source_empty", "The poem has no source text to translate"),
     PoetryTranslationInputTooLarge => ("poetry:translation_input_too_large", "The poem is too large for the AI task"),
     PoetryTranslationOutputInvalid => ("poetry:translation_output_invalid", "AI translation output is invalid"),
+    FontUnknown => ("font:unknown", "Unknown downloadable font"),
+    FontDownload => ("font:download", "Failed to download font pack"),
+    FontChecksum => ("font:checksum", "Downloaded font pack SHA-256 mismatch"),
 }

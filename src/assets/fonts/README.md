@@ -1,13 +1,13 @@
-# 内置中文字体
+# 中文字体
 
-界面「设置 → 外观与语言 → 字体」里可选的四个中文字族，全部随应用打包，不联网。
+界面「设置 → 外观与语言 → 字体」里提供四个中文字族：默认的「霞鹜文楷」随应用内置离线可用；其余三款风格字体在用户首次选用时按需下载、SHA-256 校验并缓存到应用数据目录 `<app_data_dir>/fonts/`，后续离线可用。
 
-| 文件                             | 字体         | 体积   | 汉字覆盖 | 来源                                                         |
-| -------------------------------- | ------------ | ------ | -------- | ------------------------------------------------------------ |
-| `lxgw-wenkai-cjk-500.woff2`      | 霞鹜文楷     | 1.8 MB | 7333     | `@fontsource/lxgw-wenkai`，经 `pnpm fonts:subset` 子集化     |
-| `zcool-kuaile-cjk-400.woff2`     | 站酷快乐体   | 709 KB | 5719     | `@fontsource/zcool-kuaile` 的 `chinese-simplified` 子集      |
-| `long-cang-cjk-400.woff2`        | 龙藏体       | 2.4 MB | 5717     | `@fontsource/long-cang` 的 `chinese-simplified` 子集         |
-| `fusion-pixel-8px-cjk-400.woff2` | 缝合像素 8px | 333 KB | 13218    | `@fontsource/fusion-pixel-8px-proportional-kr`（含简中字形） |
+| 字体         | 分发方式 | 体积   | 汉字/字形覆盖 | 来源                                                          |
+| ------------ | -------- | ------ | ------------- | ------------------------------------------------------------- |
+| 霞鹜文楷     | 内置打包 | 877 KB | 4074          | `@fontsource/lxgw-wenkai`，经 `pnpm fonts:subset` 子集化      |
+| 站酷快乐体   | 按需缓存 | 709 KB | 5719          | `@fontsource/zcool-kuaile@5.3.1` 的 `chinese-simplified` 子集 |
+| 龙藏体       | 按需缓存 | 2.3 MB | 5717          | `@fontsource/long-cang@5.3.1` 的 `chinese-simplified` 子集    |
+| 缝合像素 8px | 按需缓存 | 333 KB | 13218         | `@fontsource/fusion-pixel-8px-proportional-kr@5.3.1`          |
 
 ## 授权
 
@@ -28,9 +28,5 @@
 
 ```sh
 pip install fonttools brotli
-pnpm fonts:subset   # 字符集取自思源黑体的 chinese-simplified，与其余字族对齐
+pnpm fonts:subset   # 取 GB2312 一级常用字（3755 字）+ 标点 + 应用内中文文案并集
 ```
-
-字符集参考用 `@fontsource/noto-sans-sc`，只为对齐覆盖范围而安装，不会打进构建产物。
-另三款直接取自上游 `chinese-simplified` 子集，不需要重新生成；升级依赖后
-从 `node_modules` 重新拷贝对应 woff2 即可。

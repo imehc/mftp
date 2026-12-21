@@ -53,6 +53,10 @@ export const androidUpdateInstall = (
 export const androidUpdateOpenInstallSettings = () =>
   voidCommand(commands.androidUpdateOpenInstallSettings());
 
+export const cjkFontStatus = () => unwrapCommand(commands.cjkFontStatus());
+export const cjkFontLoad = (font: string) =>
+  unwrapCommand(commands.cjkFontLoad(font));
+
 export const mcpModuleCatalog = () =>
   unwrapCommand(commands.mcpModuleCatalog());
 export const mcpSnapshot = () => unwrapCommand(commands.mcpSnapshot());

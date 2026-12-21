@@ -7,6 +7,7 @@ import { installPoetrySyncRuntime } from "~/features/poetry/sync-progress";
 import { installTransferRuntime } from "~/features/transfers/runtime/transferRuntime";
 import { checkForUpdateOnLaunch } from "~/features/updater/integration";
 import { applyAppIcon } from "~/lib/app-icon";
+import { ensureCjkFontLoaded } from "~/lib/cjk-font-loader";
 import {
   applyCjkFont,
   applyColorTheme,
@@ -53,7 +54,9 @@ export function AppRuntime() {
       .catch(() => undefined);
   }, [colorTheme, resolvedTheme]);
   useEffect(() => {
-    applyCjkFont(resolveCjkFont(cjkFont));
+    const resolved = resolveCjkFont(cjkFont);
+    applyCjkFont(resolved);
+    void ensureCjkFontLoaded(resolved).catch(() => undefined);
   }, [cjkFont]);
   useEffect(() => {
     const disposeTransfers = installTransferRuntime();

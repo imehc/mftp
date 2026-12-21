@@ -1,15 +1,27 @@
 import { useLingui } from "@lingui/react/macro";
 import { Languages, Monitor, Moon, Palette, Sun, Type } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { localeLabels, localeOptions } from "~/i18n/locales";
 import {
+  ensureCjkFontLoaded,
+  getRemoteCjkFontMeta,
+  isRemoteCjkFont,
+  refreshCachedCjkFonts,
+  type RemoteCjkFont,
+  useRemoteCjkFontStore,
+} from "~/lib/cjk-font-loader";
+import {
+  type CjkFont,
   cjkFonts,
   type ColorTheme,
   colorThemes,
   resolveCjkFont,
   resolveColorTheme,
 } from "~/lib/color-theme";
+import { describeError } from "~/lib/errors";
 import { useSettingsStore } from "~/store/settings";
 
 import DisplaySizeSettings from "./DisplaySizeSettings";
@@ -21,6 +33,31 @@ export default function AppearanceSettings() {
   const { t, i18n } = useLingui();
   const { theme, setTheme } = useTheme();
   const settings = useSettingsStore();
+  const cachedFonts = useRemoteCjkFontStore((state) => state.cached);
+  const [downloadingFont, setDownloadingFont] = useState<RemoteCjkFont | null>(
+    null,
+  );
+
+  useEffect(() => {
+    void refreshCachedCjkFonts().catch(() => undefined);
+  }, []);
+
+  const handleCjkFontChange = async (raw: string) => {
+    const next: CjkFont = resolveCjkFont(raw);
+    if (!isRemoteCjkFont(next)) {
+      settings.setCjkFont(next);
+      return;
+    }
+    setDownloadingFont(next);
+    try {
+      await ensureCjkFontLoaded(next);
+      settings.setCjkFont(next);
+    } catch (error) {
+      toast.error(describeError(error, t));
+    } finally {
+      setDownloadingFont((current) => (current === next ? null : current));
+    }
+  };
 
   const themeLabels: Record<ColorTheme, string> = {
     default: t`默认`,
@@ -100,11 +137,39 @@ export default function AppearanceSettings() {
         icon={Type}
         title={t({ message: "字体", comment: "应用界面字体选择（中文字体）" })}
         value={settings.cjkFont}
-        onChange={(value) => settings.setCjkFont(resolveCjkFont(value))}
-        options={cjkFonts.map((value) => ({
-          value,
-          label: i18n._(fontOptionLabels[value]),
-        }))}
+        disabled={downloadingFont !== null}
+        description={
+          downloadingFont
+            ? t({
+                message: "正在下载并缓存字体包…",
+                comment: "设置页按需下载可选中文字体时的状态提示",
+              })
+            : undefined
+        }
+        onChange={(value) => {
+          void handleCjkFontChange(value);
+        }}
+        options={cjkFonts.map((value) => {
+          const name = i18n._(fontOptionLabels[value]);
+          if (isRemoteCjkFont(value) && !cachedFonts.has(value)) {
+            const { sizeLabel } = getRemoteCjkFontMeta(value);
+            return {
+              value,
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{name}</span>
+                  <span className="text-muted-foreground text-[11px] tabular-nums">
+                    {sizeLabel}
+                  </span>
+                </span>
+              ),
+            };
+          }
+          return {
+            value,
+            label: name,
+          };
+        })}
       />
       <DisplaySizeSettings />
       <SettingChoice

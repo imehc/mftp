@@ -168,6 +168,8 @@ common update_poetry_translation
 common delete_poetry_translation
 common filesystem_pick_files
 common filesystem_save_file
+common cjk_font_status
+common cjk_font_load
 macos,linux rsync_local_status
 macos,linux rsync_capabilities
 macos,linux rsync_preview
