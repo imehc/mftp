@@ -16,6 +16,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const apple = join(root, "src-tauri/gen/apple");
 const composerIcon = "../../icons/ios/AppIcon.icon";
 const composerAssets = join(apple, composerIcon, "Assets");
+const xcassetsIconSet = join(apple, "Assets.xcassets/AppIcon.appiconset");
 const projectPath = join(apple, "project.yml");
 const plistPath = join(apple, "mftp_iOS/Info.plist");
 
@@ -42,11 +43,68 @@ function refreshOriginalArtwork() {
       return [theme, image];
     });
     for (const [theme, image] of images) {
-      copyFileSync(image, join(composerAssets, `AppIcon-${theme}.png`));
+      const dest = join(composerAssets, `AppIcon-${theme}.png`);
+      copyFileSync(image, dest);
+      optimizeRgbIconPng(dest);
+      copyFileSync(dest, join(xcassetsIconSet, `AppIcon-${theme}.png`));
     }
+    optimizeTintedIconPng(join(composerAssets, "AppIcon-tinted.png"));
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
+}
+
+function optimizeRgbIconPng(filePath) {
+  // High-frequency sensor/dither noise across 1024x1024 RGB icons defeats
+  // actool's LZFSE/ZIP compression across the 6 compiled iPhone/iPad renditions.
+  // Quantizing to an adaptive 256-color palette preserves icon sharpness while
+  // cutting Assets.car by ~6 MB.
+  execFileSync(
+    "uv",
+    [
+      "run",
+      "--with",
+      "pillow",
+      "python3",
+      "-c",
+      [
+        "import sys",
+        "from PIL import Image",
+        "p = sys.argv[1]",
+        "im = Image.open(p).convert('RGB')",
+        "q = im.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)",
+        "q.save(p, optimize=True)",
+      ].join("\n"),
+      filePath,
+    ],
+    { cwd: root, stdio: "inherit" },
+  );
+}
+
+function optimizeTintedIconPng(filePath) {
+  // Keep PNG color type 4 (LA: grayscale + alpha) required by iOS tinted icons.
+  execFileSync(
+    "uv",
+    [
+      "run",
+      "--with",
+      "pillow",
+      "python3",
+      "-c",
+      [
+        "import sys",
+        "from PIL import Image",
+        "p = sys.argv[1]",
+        "im = Image.open(p).convert('LA')",
+        "l, a = im.split()",
+        "l = l.point(lambda v: (v & 0xF8) | (v >> 5))",
+        "a = a.point(lambda v: 0 if v < 4 else (255 if v > 251 else ((v & 0xF8) | (v >> 5))))",
+        "Image.merge('LA', (l, a)).save(p, optimize=True)",
+      ].join("\n"),
+      filePath,
+    ],
+    { cwd: root, stdio: "inherit" },
+  );
 }
 
 function syncProjectConfiguration() {
@@ -68,7 +126,7 @@ function syncProjectConfiguration() {
       )
       .replace(
         settings,
-        "$&\n        # mftp app-icon-build:begin\n        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon\n        # mftp app-icon-build:end",
+        "$&\n        # mftp app-icon-build:begin\n        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon\n        ASSETCATALOG_COMPILER_OPTIMIZATION: space\n        # mftp app-icon-build:end",
       ),
   );
 
