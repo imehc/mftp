@@ -102,6 +102,8 @@ impl Fixture {
                         .find_map(|line| line.strip_prefix("range: ")),
                     offset.map(|start| format!("bytes={start}-")).as_deref()
                 );
+                // 每个连接只处理一次请求；显式关闭避免客户端复用已关闭的连接。
+                let response = response.replacen("\r\n\r\n", "\r\nConnection: close\r\n\r\n", 1);
                 let _ = socket.write_all(response.as_bytes());
             }
         });
