@@ -8,7 +8,7 @@
 // Exercise the native reader with in-memory AX responses. No source app,
 // accessibility permission or system preferences are needed.
 static NSDictionary *attributes;
-static NSMutableArray<NSNumber *> *modeRequests;
+static NSMutableArray<NSString *> *modeRequests;
 static NSDictionary *nodeAttributes;
 static id hitNode;
 static id fixtureAlternateNode;
@@ -49,8 +49,11 @@ static AXUIElementRef fakeApp(pid_t pid) {
 
 static AXError setAttribute(AXUIElementRef element, CFStringRef key,
                             CFTypeRef value) {
-  assert(CFEqual(key, CFSTR("AXEnhancedUserInterface")));
-  [modeRequests addObject:(__bridge NSNumber *)value];
+  assert(CFEqual(key, CFSTR("AXEnhancedUserInterface")) ||
+         CFEqual(key, CFSTR("AXManualAccessibility")));
+  [modeRequests addObject:[NSString stringWithFormat:@"%@=%@",
+                                                     (__bridge NSString *)key,
+                                                     [(__bridge id)value boolValue] ? @"1" : @"0"]];
   return kAXErrorSuccess;
 }
 
@@ -165,6 +168,7 @@ static void fakeCopy(pid_t pid) {
 static NSPasteboard *fixturePasteboard;
 static NSPasteboard *fixtureProvider(void) { return fixturePasteboard; }
 static pid_t fixtureFrontmostPid(void) { return 42; }
+static pid_t fixtureTargetPid(CGPoint point) { return 42; }
 
 static void checkClipboardFallback(void) {
   FixturePasteboard *pasteboard = [FixturePasteboard new];
@@ -453,7 +457,9 @@ static void onWebOffer(int action, const char *text) {
 
 static void checkWebClickSequence(void) {
   pid_t (*originalPid)(void) = frontmostPidProvider;
+  pid_t (*originalTargetPid)(CGPoint) = targetPidProvider;
   frontmostPidProvider = fixtureFrontmostPid;
+  targetPidProvider = fixtureTargetPid;
   fixtureParameterized = fixtureWebParameter;
   callback = onWebOffer;
   enabled = YES;
@@ -464,8 +470,15 @@ static void checkWebClickSequence(void) {
   fixtureSetWebRange(doc, YES, NSMakeRange(0, 0));
   beginMouseSelection(middle, 1);
   dispatch_sync(reader, ^{});
-  MFTPWebPress *first = mousePress;
-  assert(first && [first.document isEqual:doc]);
+  MFTPSelectionPress *first = mousePress;
+  assert(first && first.pid == 42 && [first sampleForElement:(__bridge AXUIElementRef)doc] != nil);
+
+  // Mid-drag activation of the target app must keep the active press baseline intact.
+  externalMouseDown = YES;
+  unsigned long ticketBeforeActivate = atomic_load(&generation);
+  selectionDidActivate(42);
+  assert(mousePress == first && atomic_load(&generation) == ticketBeforeActivate);
+  externalMouseDown = NO;
 
   // The browser has already selected the word when AppKit reports click two.
   fixtureSetWebRange(doc, YES, NSMakeRange(0, 4));
@@ -475,7 +488,8 @@ static void checkWebClickSequence(void) {
   SelectionInputKind kind = selectionGesture(middle, 2, NO);
   assert(kind == SelectByClicks && !externalMouseDown);
   SelectionInput input = {kind, middle, middle, NSProcessInfo.processInfo.systemUptime};
-  scheduleRead(42, input, first, NSZeroPoint, atomic_load(&generation), SelectionAXDefault, 0);
+  scheduleRead(42, nil, nil, input, first, NSZeroPoint, atomic_load(&generation),
+               SelectionAXDefault, 0);
 
   // Starting a new read invalidates the pending result even for the same range.
   dispatch_block_t old = pendingRead;
@@ -490,7 +504,8 @@ static void checkWebClickSequence(void) {
   kind = selectionGesture(end, 1, NO);
   assert(kind == SelectByDrag);
   input = (SelectionInput){kind, mouseDown, end, NSProcessInfo.processInfo.systemUptime};
-  scheduleRead(42, input, mousePress, NSZeroPoint, atomic_load(&generation), SelectionAXDefault, 0);
+  scheduleRead(42, nil, nil, input, mousePress, NSZeroPoint, atomic_load(&generation),
+               SelectionAXDefault, 0);
   NSTimeInterval limit = NSProcessInfo.processInfo.systemUptime + 3;
   while (!webOffers && NSProcessInfo.processInfo.systemUptime < limit)
     CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.01, false);
@@ -502,10 +517,46 @@ static void checkWebClickSequence(void) {
   reader = nil;
   fixtureParameterized = NULL;
   frontmostPidProvider = originalPid;
+  targetPidProvider = originalTargetPid;
   nodeAttributes = nil;
   hitNode = nil;
   fixtureFrames = nil;
   fixtureWebText = nil;
+}
+
+static void checkBundleDetection(void) {
+  assert(detectBundleAXMode(@"com.microsoft.edgemac", nil) == SelectionAXChromium);
+  assert(detectBundleAXMode(@"com.citrolabs.ego.lite", nil) == SelectionAXChromium);
+  assert(detectBundleAXMode(@"com.google.Chrome", nil) == SelectionAXChromium);
+  assert(detectBundleAXMode(@"com.microsoft.VSCode", nil) == SelectionAXElectron);
+  assert(detectBundleAXMode(@"com.apple.Notes", nil) == SelectionAXDefault);
+
+  NSFileManager *fm = NSFileManager.defaultManager;
+  NSString *base = [NSTemporaryDirectory()
+      stringByAppendingPathComponent:[NSString stringWithFormat:@"mftp-bundle-detect-%@",
+                                                                NSUUID.UUID.UUIDString]];
+  NSString *electronApp = [base stringByAppendingPathComponent:@"FakeElectron.app"];
+  NSString *chromiumApp = [base stringByAppendingPathComponent:@"FakeChromium.app"];
+  NSString *nativeApp = [base stringByAppendingPathComponent:@"FakeNative.app"];
+  assert([fm createDirectoryAtPath:[electronApp stringByAppendingPathComponent:
+                                                    @"Contents/Frameworks/Electron Framework.framework"]
+         withIntermediateDirectories:YES attributes:nil error:nil]);
+  NSString *chromiumRes =
+      [chromiumApp stringByAppendingPathComponent:
+                       @"Contents/Frameworks/Custom Framework.framework/Versions/Current/Resources"];
+  assert([fm createDirectoryAtPath:chromiumRes withIntermediateDirectories:YES attributes:nil error:nil]);
+  assert([[NSData data] writeToFile:[chromiumRes stringByAppendingPathComponent:@"icudtl.dat"]
+                         atomically:YES]);
+  assert([fm createDirectoryAtPath:[nativeApp stringByAppendingPathComponent:@"Contents"]
+         withIntermediateDirectories:YES attributes:nil error:nil]);
+
+  assert(detectBundleAXMode(@"com.example.unknown1", [NSURL fileURLWithPath:electronApp]) ==
+         SelectionAXElectron);
+  assert(detectBundleAXMode(@"com.example.unknown2", [NSURL fileURLWithPath:chromiumApp]) ==
+         SelectionAXChromium);
+  assert(detectBundleAXMode(@"com.example.unknown3", [NSURL fileURLWithPath:nativeApp]) ==
+         SelectionAXDefault);
+  [fm removeItemAtPath:base error:nil];
 }
 
 int main(void) {
@@ -544,15 +595,26 @@ int main(void) {
     attributes = @{};
     assert(selectedText(element, &status) == nil);
 
+    checkBundleDetection();
     modeRequests = [NSMutableArray array];
-    prepareChromium(42);
-    prepareChromium(42);
-    prepareChromium(0);
-    assert(([modeRequests isEqual:@[ @YES, @NO ]]));
-    attributes = @{@"AXEnhancedUserInterface" : @YES};
+    prepareAXApp(42, SelectionAXChromium);
+    prepareAXApp(42, SelectionAXChromium);
+    prepareAXApp(0, SelectionAXDefault);
+    assert(([modeRequests isEqual:@[ @"AXEnhancedUserInterface=1", @"AXEnhancedUserInterface=0" ]]));
     [modeRequests removeAllObjects];
-    prepareChromium(42);
-    prepareChromium(0);
+    prepareAXApp(42, SelectionAXElectron);
+    prepareAXApp(42, SelectionAXElectron);
+    prepareAXApp(0, SelectionAXDefault);
+    assert(([modeRequests isEqual:@[
+      @"AXEnhancedUserInterface=1",
+      @"AXManualAccessibility=1",
+      @"AXManualAccessibility=0",
+      @"AXEnhancedUserInterface=0",
+    ]]));
+    attributes = @{@"AXEnhancedUserInterface" : @YES, @"AXManualAccessibility" : @YES};
+    [modeRequests removeAllObjects];
+    prepareAXApp(42, SelectionAXElectron);
+    prepareAXApp(0, SelectionAXDefault);
     assert(modeRequests.count == 0);
   }
 }

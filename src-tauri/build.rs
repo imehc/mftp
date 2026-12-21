@@ -4,7 +4,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let source = "src/modules/translation/selection/Selection.m";
         println!("cargo:rerun-if-changed={source}");
         println!("cargo:rerun-if-changed=src/modules/translation/selection/WebSelection.h");
-        println!("cargo:rerun-if-changed=src/modules/translation/selection/WebSelectionHit.h");
         cc::Build::new()
             .file(source)
             .flag("-fobjc-arc")
