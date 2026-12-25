@@ -226,6 +226,9 @@ async fn official_http_client_round_trips_full_image_text_and_recovers_save_rece
         client.cancel().await.unwrap();
         fixture.stop().await;
         let snapshot=serde_json::to_string(&fixture.diagnostics.snapshot(0)).unwrap();
+        assert!(snapshot.contains("tools_list"));
+        assert!(snapshot.contains("tools_call"));
+        assert!(snapshot.contains("待办事项 / todo_get"));
         assert!(snapshot.contains("todo_note_image_import"));
         assert!(snapshot.contains("前文"));
         assert!(snapshot.contains("httpRequest") && snapshot.contains("httpResponse"));

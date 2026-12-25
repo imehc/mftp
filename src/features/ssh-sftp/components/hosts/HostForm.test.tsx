@@ -170,6 +170,43 @@ describe("主机表单连接测试", () => {
     });
   });
 
+  it("新建主机测试期间保留输入，并在弹窗内显示结果", async () => {
+    let resolveTest: (result: SshConnectionTest) => void = () => {};
+
+    sshTestConnection.mockReturnValue(
+      new Promise<SshConnectionTest>((resolve) => {
+        resolveTest = resolve;
+      }),
+    );
+    await renderForm(null);
+    await type("host-label", "部署服务器");
+    await type("host-addr", "example.com");
+    await type("host-pw", "test-password");
+    await click("测试连接");
+
+    expect(button("测试中…")?.disabled).toBe(true);
+    expect(input("host-label")?.value).toBe("部署服务器");
+    expect(input("host-addr")?.value).toBe("example.com");
+    expect(input("host-pw")?.value).toBe("test-password");
+    expect(createHost).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveTest({
+        host: "example.com",
+        port: 22,
+        username: "tester",
+        home: "/home/tester",
+        latencyMs: 12,
+      });
+    });
+
+    expect(document.querySelector('[role="status"]')?.textContent).toContain(
+      "连接成功",
+    );
+    expect(input("host-addr")?.value).toBe("example.com");
+    expect(button("测试连接")?.disabled).toBe(false);
+  });
+
   it("端口可以清空并提示必填", async () => {
     await renderForm(null);
     await type("host-addr", "example.com");

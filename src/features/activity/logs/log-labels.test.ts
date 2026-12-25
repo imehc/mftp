@@ -172,6 +172,12 @@ it("新增模块来源、操作与对象说明完整覆盖", () => {
   expect(logAction({ source: "mcp", requestType: "http" })).toBe(
     "处理 MCP 请求",
   );
+  expect(logAction({ source: "mcp", requestType: "tools_list" })).toBe(
+    "查看 MCP 工具目录",
+  );
+  expect(logAction({ source: "mcp", requestType: "tools_call" })).toBe(
+    "调用 MCP 工具",
+  );
   expect(logAction({ source: "mcp", requestType: "credential_rotate" })).toBe(
     "轮换 MCP 凭据",
   );

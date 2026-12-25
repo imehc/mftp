@@ -60,8 +60,13 @@ impl ServerHandler for Handler {
                 None,
             ));
         }
+        let caller = self.authorized_caller()?;
+        if let Some(mut log) = self.log.as_ref().and_then(|log| log.try_lock()) {
+            log.recorder.action("tools_list");
+            log.recorder.target("MCP 工具目录");
+        }
         Ok(ListToolsResult::with_all_items(
-            self.runtime.registry.list(&self.authorized_caller()?),
+            self.runtime.registry.list(&caller),
         ))
     }
 
@@ -79,11 +84,18 @@ impl ServerHandler for Handler {
         request: CallToolRequestParams,
         _: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
+        let caller = self.authorized_caller()?;
+        if let Some(target) = self.runtime.registry.log_target(&caller, &request.name) {
+            if let Some(mut log) = self.log.as_ref().and_then(|log| log.try_lock()) {
+                log.recorder.action("tools_call");
+                log.recorder.target(&target);
+            }
+        }
         let result = self
             .runtime
             .registry
             .call(
-                self.authorized_caller()?,
+                caller,
                 &request.name,
                 Value::Object(request.arguments.unwrap_or_default()),
             )

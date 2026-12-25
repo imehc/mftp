@@ -144,6 +144,12 @@ impl DiagnosticRecorder {
         self.publish();
     }
 
+    pub(crate) fn action(&mut self, action: &str) {
+        self.local.metadata_truncated |= action.len() > 64;
+        self.local.action = bounded(action, 64);
+        self.publish();
+    }
+
     fn headers(&self, headers: Vec<(String, Vec<u8>)>) -> (Vec<DiagnosticHeader>, bool) {
         let mut result = Vec::new();
         let mut length = 0;

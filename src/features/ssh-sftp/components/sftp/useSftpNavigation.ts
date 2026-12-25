@@ -29,6 +29,7 @@ export function useSftpNavigation(session: Session, visible = true) {
   });
   const entries = directory.data ?? [];
   const [loadError, setLoadError] = useState<AppError | null>(null);
+  const failedPathRef = useRef<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadingAction, setLoadingAction] = useState<LoadingAction | null>(
     null,
@@ -47,6 +48,7 @@ export function useSftpNavigation(session: Session, visible = true) {
     const current = ++generation.current;
     pendingPathRef.current = normalized;
     pendingActionRef.current = action;
+    failedPathRef.current = null;
     setLoadError(null);
     setLoading(true);
     setLoadingAction(action);
@@ -62,7 +64,10 @@ export function useSftpNavigation(session: Session, visible = true) {
         cancelled = true;
         return;
       }
-      if (generation.current === current) setLoadError(toIpcError(e).payload);
+      if (generation.current === current) {
+        failedPathRef.current = normalized;
+        setLoadError(toIpcError(e).payload);
+      }
     } finally {
       if (generation.current === current) {
         if (!cancelled) {
@@ -130,6 +135,7 @@ export function useSftpNavigation(session: Session, visible = true) {
     let cancelled = false;
     const current = ++generation.current;
     (async () => {
+      failedPathRef.current = null;
       setLoadError(null);
       setLoading(true);
       setLoadingAction("list");
@@ -157,6 +163,7 @@ export function useSftpNavigation(session: Session, visible = true) {
     // 主目录解析也属于导航请求，不能覆盖后发目录或卸载后的状态。
     if (!mounted.current) return;
     const current = ++generation.current;
+    failedPathRef.current = null;
     setLoadError(null);
     setLoading(true);
     setLoadingAction("home");
@@ -172,6 +179,11 @@ export function useSftpNavigation(session: Session, visible = true) {
     }
   }
 
+  function retryLoad() {
+    const failedPath = failedPathRef.current;
+    return failedPath === null ? goHome() : load(failedPath, "refresh");
+  }
+
   return {
     cwd,
     entries,
@@ -180,5 +192,6 @@ export function useSftpNavigation(session: Session, visible = true) {
     loadError,
     load,
     goHome,
+    retryLoad,
   };
 }
