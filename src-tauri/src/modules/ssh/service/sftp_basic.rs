@@ -7,61 +7,60 @@ use super::path_utils::{
 };
 use super::transfer_models::TransferProgressContext;
 use super::transfer_models::{sftp_entries, sftp_file_info};
-use super::types::Manager;
+use super::types::{Manager, SftpConn};
 use crate::error::{AppError, AppResult, CustomErrorCode};
 use crate::modules::ssh::{SftpEntry, SftpFileInfo};
 use std::path::Path;
 
 impl Manager {
-    pub fn sftp_home(&self, session_id: &str) -> AppResult<String> {
+    fn read_sftp<T>(
+        &self,
+        session_id: &str,
+        read: impl FnOnce(&SftpConn) -> Result<T, ssh2::Error>,
+    ) -> AppResult<T> {
         let conn = self.sftp_conn(session_id)?;
-        let conn = super::operation_control::lock_connection(&conn)?;
+        let result = {
+            let guard = super::operation_control::lock_connection(&conn)?;
+            read(&guard)
+        };
+        if result.as_ref().is_err_and(stale_session_error) {
+            self.remove_sftp_conn_if_current(session_id, &conn);
+        }
+        result.map_err(AppError::from)
+    }
+
+    pub fn sftp_home(&self, session_id: &str) -> AppResult<String> {
         // realpath(".") resolves the login directory.
-        let home = conn.sftp.realpath(Path::new("."))?;
+        let home = self.read_sftp(session_id, |conn| conn.sftp.realpath(Path::new(".")))?;
         Ok(home.to_string_lossy().to_string())
     }
 
     /// Resolve the directory to open first: the host's configured default if it
     /// exists, otherwise the login/home directory, otherwise "/".
     pub fn sftp_start_dir(&self, session_id: &str, preferred: Option<&str>) -> AppResult<String> {
-        let conn = self.sftp_conn(session_id)?;
-        let conn = super::operation_control::lock_connection(&conn)?;
-        if let Some(p) = preferred {
-            let p = p.trim();
-            if !p.is_empty() {
-                // stat() succeeds only if the path exists and is reachable.
-                if let Ok(stat) = conn.sftp.stat(Path::new(p)) {
-                    if stat.is_dir() {
-                        if let Ok(real) = conn.sftp.realpath(Path::new(p)) {
-                            return Ok(real.to_string_lossy().to_string());
-                        }
-                        return Ok(p.to_string());
-                    }
+        self.read_sftp(session_id, |conn| {
+            if let Some(p) = preferred.map(str::trim).filter(|p| !p.is_empty()) {
+                let path = Path::new(p);
+                match conn.sftp.stat(path) {
+                    Ok(stat) if stat.is_dir() => match conn.sftp.realpath(path) {
+                        Ok(real) => return Ok(real.to_string_lossy().into_owned()),
+                        Err(error) if stale_session_error(&error) => return Err(error),
+                        Err(_) => return Ok(p.to_owned()),
+                    },
+                    Err(error) if stale_session_error(&error) => return Err(error),
+                    _ => {}
                 }
             }
-        }
-        // Fall back to the home directory, then root.
-        match conn.sftp.realpath(Path::new(".")) {
-            Ok(home) => Ok(home.to_string_lossy().to_string()),
-            Err(_) => Ok("/".to_string()),
-        }
+            match conn.sftp.realpath(Path::new(".")) {
+                Ok(home) => Ok(home.to_string_lossy().into_owned()),
+                Err(error) if stale_session_error(&error) => Err(error),
+                Err(_) => Ok("/".into()),
+            }
+        })
     }
 
     pub fn sftp_list(&self, session_id: &str, path: &str) -> AppResult<Vec<SftpEntry>> {
-        let conn = self.sftp_conn(session_id)?;
-        let base = Path::new(path);
-        let read_dir = {
-            let conn_guard = super::operation_control::lock_connection(&conn)?;
-            conn_guard.sftp.readdir(base)
-        };
-        let read_dir = match read_dir {
-            Ok(read_dir) => read_dir,
-            Err(e) if stale_session_error(&e) => {
-                self.remove_sftp_conn_if_current(session_id, &conn);
-                return Err(e.into());
-            }
-            Err(e) => return Err(e.into()),
-        };
+        let read_dir = self.read_sftp(session_id, |conn| conn.sftp.readdir(Path::new(path)))?;
         Ok(sftp_entries(path, read_dir))
     }
 

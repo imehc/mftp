@@ -29,7 +29,7 @@ msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# 个字符} other {# 个字符}}"
 
 #. placeholder {0}: session.messageCount
-#: src/features/agent-sessions/SessionDetail.tsx:282
+#: src/features/agent-sessions/SessionDetail.tsx:275
 msgid "{0, plural, one {# 条对话} other {# 条对话}}"
 msgstr "{0, plural, one {# 条对话} other {# 条对话}}"
 
@@ -618,7 +618,7 @@ msgstr "9 号球已复位"
 
 #. 本机 AI agent 历史对话工具的名称
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:224
+#: src/features/activity/logs/log-labels.ts:226
 #: src/features/activity/logs/log-source.ts:25
 #: src/features/agent-sessions/AgentSessionsTool.tsx:36
 #: src/features/home/entries.tsx:81
@@ -666,7 +666,7 @@ msgstr "AI 数据库版本高于当前应用版本，请升级应用"
 
 #. 历史日志的来源名称及筛选选项，包含 AI 服务配置与请求操作
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:176
+#: src/features/activity/logs/log-labels.ts:178
 #: src/features/activity/logs/log-source.ts:29
 #: src/features/settings/SettingsOverview.tsx:34
 #: src/features/settings/SettingsPage.tsx:89
@@ -859,7 +859,7 @@ msgid "JWT 格式无效，无法解析"
 msgstr "JWT 格式无效，无法解析"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:217
+#: src/features/activity/logs/log-labels.ts:219
 msgid "MCP 凭据"
 msgstr "MCP 凭据"
 
@@ -878,7 +878,7 @@ msgstr "MCP 授权已撤销或不可用，请检查连接凭据"
 
 #. 本地数据维护被 MCP 工具的编辑草稿或在途操作阻止时显示的任务名称。
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:218
+#: src/features/activity/logs/log-labels.ts:220
 #: src/features/mcp/integration.tsx:17
 #: src/lib/errors/messages.ts:311
 msgid "MCP 服务"
@@ -891,7 +891,7 @@ msgid "MCP 服务帮助"
 msgstr "MCP 服务帮助"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:106
+#: src/features/activity/logs/log-labels.ts:108
 msgid "MCP 服务异常"
 msgstr "MCP 服务异常"
 
@@ -943,14 +943,14 @@ msgstr "rsync 当前平台不可用"
 
 #: src/app/platform/without-rsync.tsx:59
 #: src/app/platform/without-rsync.tsx:60
-#: src/features/ssh-sftp/rsync/integration.tsx:201
-#: src/features/ssh-sftp/rsync/integration.tsx:202
+#: src/features/ssh-sftp/rsync/integration.tsx:212
+#: src/features/ssh-sftp/rsync/integration.tsx:213
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:154
 msgid "rsync 暂不可用"
 msgstr "rsync 暂不可用"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:200
+#: src/features/activity/logs/log-labels.ts:202
 msgid "SFTP 会话"
 msgstr "SFTP 会话"
 
@@ -958,7 +958,7 @@ msgstr "SFTP 会话"
 msgid "SFTP 写入长时间没有进展，请重试"
 msgstr "SFTP 写入长时间没有进展，请重试"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:299
+#: src/features/ssh-sftp/SshSftpTool.tsx:302
 msgid "SSH / SFTP"
 msgstr "SSH / SFTP"
 
@@ -971,7 +971,7 @@ msgid "SSH 主机"
 msgstr "SSH 主机"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:194
+#: src/features/activity/logs/log-labels.ts:196
 msgid "SSH 会话"
 msgstr "SSH 会话"
 
@@ -984,7 +984,7 @@ msgid "SSH 会话已断开"
 msgstr "SSH 会话已断开"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:180
+#: src/features/activity/logs/log-labels.ts:182
 msgid "SSH 密钥"
 msgstr "SSH 密钥"
 
@@ -1104,8 +1104,8 @@ msgstr "上传压缩包中"
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:73
-#: src/features/activity/logs/log-labels.ts:142
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:330
+#: src/features/activity/logs/log-labels.ts:144
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:332
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:329
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:330
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:352
@@ -1114,7 +1114,7 @@ msgstr "上传文件"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:74
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:463
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:465
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:356
 msgid "上传文件夹"
 msgstr "上传文件夹"
@@ -1124,7 +1124,7 @@ msgstr "上传文件夹"
 msgid "上传文件夹中"
 msgstr "上传文件夹中"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:309
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:311
 msgid "上传文件或新建文件夹"
 msgstr "上传文件或新建文件夹"
 
@@ -1136,7 +1136,7 @@ msgstr "上传文件的相对路径无效"
 msgid "上传校验失败，远端临时文件不存在"
 msgstr "上传校验失败，远端临时文件不存在"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:206
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:204
 msgid "上传的文件夹"
 msgstr "上传的文件夹"
 
@@ -1171,8 +1171,8 @@ msgstr "上游文件清单过大被截断，无法安全同步"
 msgid "上移"
 msgstr "上移"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:154
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:155
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:192
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:193
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:131
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:132
 msgid "上级目录"
@@ -1283,13 +1283,13 @@ msgstr "下载所选"
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:72
-#: src/features/activity/logs/log-labels.ts:141
+#: src/features/activity/logs/log-labels.ts:143
 msgid "下载文件"
 msgstr "下载文件"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:75
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:476
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:478
 msgid "下载文件夹"
 msgstr "下载文件夹"
 
@@ -1309,17 +1309,17 @@ msgid "下载的字体包校验失败，请稍后重试"
 msgstr "下载的字体包校验失败，请稍后重试"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:114
+#: src/features/activity/logs/log-labels.ts:116
 msgid "下载翻译模型"
 msgstr "下载翻译模型"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:129
+#: src/features/activity/logs/log-labels.ts:131
 msgid "下载诗词库归档"
 msgstr "下载诗词库归档"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:128
+#: src/features/activity/logs/log-labels.ts:130
 msgid "下载诗词库文件"
 msgstr "下载诗词库文件"
 
@@ -1338,7 +1338,7 @@ msgstr "下载音频"
 msgid "下面 D"
 msgstr "下面 D"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:447
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:460
 msgid "不会保存，仅在测试连接时使用"
 msgstr "不会保存，仅在测试连接时使用"
 
@@ -1383,7 +1383,7 @@ msgstr "不支持的译文包格式"
 msgid "不能删除根目录或受保护的路径"
 msgstr "不能删除根目录或受保护的路径"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:214
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:210
 msgid "不能移动到自身或子文件夹中"
 msgstr "不能移动到自身或子文件夹中"
 
@@ -1454,7 +1454,7 @@ msgstr "中优先级"
 msgid "中国象棋"
 msgstr "中国象棋"
 
-#: src/features/activity/logs/log-labels.ts:282
+#: src/features/activity/logs/log-labels.ts:284
 msgid "中国象棋房间"
 msgstr "中国象棋房间"
 
@@ -1519,15 +1519,15 @@ msgid "主机"
 msgstr "主机"
 
 #. 活动日志中的单台主机，区别于导航里的主机列表
-#: src/features/activity/logs/log-labels.ts:167
+#: src/features/activity/logs/log-labels.ts:169
 msgctxt "单个对象"
 msgid "主机"
 msgstr "主机"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:181
+#: src/features/activity/logs/log-labels.ts:183
 #: src/features/ssh-sftp/components/Sidebar.tsx:164
-#: src/features/ssh-sftp/SshSftpTool.tsx:463
+#: src/features/ssh-sftp/SshSftpTool.tsx:466
 msgid "主机列表"
 msgstr "主机列表"
 
@@ -1543,8 +1543,8 @@ msgstr "主机密钥指纹已变更"
 msgid "主机操作"
 msgstr "主机操作"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:144
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:145
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:182
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:183
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:142
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:143
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:182
@@ -1603,7 +1603,7 @@ msgstr "五十步规则"
 msgid "五子棋"
 msgstr "五子棋"
 
-#: src/features/activity/logs/log-labels.ts:281
+#: src/features/activity/logs/log-labels.ts:283
 msgid "五子棋房间"
 msgstr "五子棋房间"
 
@@ -1778,8 +1778,8 @@ msgstr "会删除备份涉及模块中的现有记录，再写入新数据。"
 msgid "会话"
 msgstr "会话"
 
-#: src/features/agent-sessions/SessionDetail.tsx:201
-#: src/features/agent-sessions/SessionDetail.tsx:202
+#: src/features/agent-sessions/SessionDetail.tsx:194
+#: src/features/agent-sessions/SessionDetail.tsx:195
 msgid "会话信息"
 msgstr "会话信息"
 
@@ -1823,8 +1823,8 @@ msgstr "传输"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:199
-#: src/features/activity/logs/log-labels.ts:240
+#: src/features/activity/logs/log-labels.ts:201
+#: src/features/activity/logs/log-labels.ts:242
 msgid "传输任务"
 msgstr "传输任务"
 
@@ -1860,7 +1860,7 @@ msgstr "传输进度"
 msgid "传输进行中，暂不可修改。"
 msgstr "传输进行中，暂不可修改。"
 
-#: src/features/agent-sessions/SessionDetail.tsx:228
+#: src/features/agent-sessions/SessionDetail.tsx:221
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:123
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:91
 msgid "位置"
@@ -1967,7 +1967,7 @@ msgstr "使用过撤销"
 msgid "例如：GitHub / 公司邮箱"
 msgstr "例如：GitHub / 公司邮箱"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:168
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:180
 msgid "例如：生产环境 API"
 msgstr "例如：生产环境 API"
 
@@ -1983,7 +1983,7 @@ msgstr "依次首碰台面最低号球，合法打进 9 号球获胜。"
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:467
 #: src/features/music/downloads/TrackMetadataDialog.tsx:583
 #: src/features/poetry/components/PoetryTranslationSection.tsx:376
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:579
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:592
 #: src/features/todo/TodoItemDialog.tsx:464
 #: src/features/vault/VaultInlineEditor.tsx:182
 #: src/features/vault/VaultInlineEditor.tsx:391
@@ -2001,13 +2001,13 @@ msgid "保存 AI 模型"
 msgstr "保存 AI 模型"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:107
+#: src/features/activity/logs/log-labels.ts:109
 msgid "保存 MCP 配置"
 msgstr "保存 MCP 配置"
 
 #: src/features/music/downloads/TrackMetadataDialog.tsx:583
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:541
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:579
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:592
 msgid "保存中…"
 msgstr "保存中…"
 
@@ -2016,11 +2016,11 @@ msgid "保存于 {savedAtLabel}"
 msgstr "保存于 {savedAtLabel}"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:130
+#: src/features/activity/logs/log-labels.ts:132
 msgid "保存传输设置"
 msgstr "保存传输设置"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:82
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:80
 msgid "保存到"
 msgstr "保存到"
 
@@ -2097,7 +2097,7 @@ msgid "信任并连接"
 msgstr "信任并连接"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:246
+#: src/features/activity/logs/log-labels.ts:248
 msgid "信任设备"
 msgstr "信任设备"
 
@@ -2144,7 +2144,7 @@ msgid "停止"
 msgstr "停止"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:109
+#: src/features/activity/logs/log-labels.ts:111
 msgid "停止 MCP 服务"
 msgstr "停止 MCP 服务"
 
@@ -2171,7 +2171,7 @@ msgid "停止失败，等待任务退出"
 msgstr "停止失败，等待任务退出"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:136
+#: src/features/activity/logs/log-labels.ts:138
 msgid "停止局域网传输"
 msgstr "停止局域网传输"
 
@@ -2272,7 +2272,7 @@ msgid "全屏"
 msgstr "全屏"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:230
+#: src/features/activity/logs/log-labels.ts:232
 msgid "全文索引"
 msgstr "全文索引"
 
@@ -2396,7 +2396,7 @@ msgstr "六红球采用五次漏击规则，十红球沿用十五红球的流程
 msgid "共 {count} 条译文"
 msgstr "共 {count} 条译文"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:435
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:437
 msgid "共 {totalCount} 项"
 msgstr "共 {totalCount} 项"
 
@@ -2405,7 +2405,7 @@ msgid "共享存储无法独立计量"
 msgstr "共享存储无法独立计量"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:243
+#: src/features/activity/logs/log-labels.ts:245
 #: src/features/lan-transfer/LanShareDialog.tsx:145
 #: src/features/lan-transfer/LanTransferTool.tsx:141
 #: src/features/lan-transfer/LanTransferTool.tsx:207
@@ -2459,8 +2459,8 @@ msgstr "关联 ID"
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:204
 #: src/features/todo/TodoDetailsDialog.tsx:207
 #: src/features/transfers/TransferControls.tsx:45
-#: src/features/translation/selection/SelectionPanel.tsx:398
-#: src/features/translation/selection/SelectionPanel.tsx:399
+#: src/features/translation/selection/SelectionPanel.tsx:405
+#: src/features/translation/selection/SelectionPanel.tsx:406
 msgid "关闭"
 msgstr "关闭"
 
@@ -2830,7 +2830,7 @@ msgid "切换编码与解码"
 msgstr "切换编码与解码"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:115
+#: src/features/activity/logs/log-labels.ts:117
 msgid "切换翻译模型"
 msgstr "切换翻译模型"
 
@@ -2847,7 +2847,7 @@ msgid "划词翻译"
 msgstr "划词翻译"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:154
+#: src/features/activity/logs/log-labels.ts:156
 msgid "划词诊断追踪"
 msgstr "划词诊断追踪"
 
@@ -2865,7 +2865,7 @@ msgstr "列表循环"
 msgid "刚刚"
 msgstr "刚刚"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:445
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:447
 msgid "创建"
 msgstr "创建"
 
@@ -2876,7 +2876,7 @@ msgid "创建"
 msgstr "创建"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:110
+#: src/features/activity/logs/log-labels.ts:112
 msgid "创建 MCP 凭据"
 msgstr "创建 MCP 凭据"
 
@@ -2919,7 +2919,7 @@ msgstr "创建联机房间"
 #. 打开单条翻译历史的删除确认
 #. 打开单条翻译历史的删除确认
 #. 确认永久删除翻译历史的按钮
-#: src/features/agent-sessions/SessionDetail.tsx:440
+#: src/features/agent-sessions/SessionDetail.tsx:433
 #: src/features/ai-configuration/RowActions.desktop.tsx:37
 #: src/features/ai-configuration/RowActions.desktop.tsx:38
 #: src/features/ai-configuration/RowActions.mobile.tsx:53
@@ -2940,7 +2940,7 @@ msgstr "创建联机房间"
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:105
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:78
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:140
-#: src/features/ssh-sftp/SshSftpTool.tsx:528
+#: src/features/ssh-sftp/SshSftpTool.tsx:531
 #: src/features/todo/TodoDetailsDialog.tsx:197
 #: src/features/todo/TodoTool.tsx:375
 #: src/features/transfers/TransferStatusIcon.tsx:22
@@ -2956,7 +2956,7 @@ msgstr "删除"
 
 #: src/features/music/library/MusicSearch.tsx:164
 #: src/features/poetry/components/SearchBar.tsx:193
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:360
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:353
 msgid "删除 {name}"
 msgstr "删除 {name}"
 
@@ -3001,24 +3001,24 @@ msgstr "删除下载"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:48
-#: src/features/ssh-sftp/SshSftpTool.tsx:517
+#: src/features/ssh-sftp/SshSftpTool.tsx:520
 msgid "删除主机"
 msgstr "删除主机"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 通过官方 CLI 永久删除当前会话
-#: src/features/activity/logs/log-labels.ts:152
+#: src/features/activity/logs/log-labels.ts:154
 #: src/features/agent-sessions/SessionDetail.tsx:119
 msgid "删除会话"
 msgstr "删除会话"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:140
+#: src/features/activity/logs/log-labels.ts:142
 msgid "删除信任设备"
 msgstr "删除信任设备"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:138
+#: src/features/activity/logs/log-labels.ts:140
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:106
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:107
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:123
@@ -3130,7 +3130,7 @@ msgid "删除注释包？"
 msgstr "删除注释包？"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:123
+#: src/features/activity/logs/log-labels.ts:125
 msgid "删除注释库"
 msgstr "删除注释库"
 
@@ -3141,7 +3141,7 @@ msgid "删除白名单"
 msgstr "删除白名单"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:116
+#: src/features/activity/logs/log-labels.ts:118
 msgid "删除翻译模型"
 msgstr "删除翻译模型"
 
@@ -3151,7 +3151,7 @@ msgid "删除译文"
 msgstr "删除译文"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:125
+#: src/features/activity/logs/log-labels.ts:127
 msgid "删除译文包"
 msgstr "删除译文包"
 
@@ -3160,7 +3160,7 @@ msgid "删除译文包？"
 msgstr "删除译文包？"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:120
+#: src/features/activity/logs/log-labels.ts:122
 msgid "删除诗词集"
 msgstr "删除诗词集"
 
@@ -3188,8 +3188,8 @@ msgstr "制作信息"
 #: src/features/poetry/LibraryManagePage.tsx:129
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:275
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:276
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:164
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:165
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:202
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:203
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:152
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:153
 #: src/features/translation/ModelManager.tsx:219
@@ -3353,12 +3353,12 @@ msgstr "加载中"
 #: src/features/preview/PreviewSurface.tsx:144
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:48
 #: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:87
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:220
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:291
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:258
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:293
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:334
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:339
 #: src/features/ssh-sftp/components/Sidebar.tsx:264
-#: src/features/ssh-sftp/SshSftpTool.tsx:140
+#: src/features/ssh-sftp/SshSftpTool.tsx:143
 #: src/features/todo/TodoDetailsDialog.tsx:138
 #: src/features/todo/TodoInspectorPane.tsx:195
 #: src/features/todo/TodoTool.tsx:273
@@ -3587,7 +3587,7 @@ msgstr "原文"
 msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "原文超出模型上下文限制，请缩短文本后重试"
 
-#: src/features/translation/selection/SelectionPanel.tsx:450
+#: src/features/translation/selection/SelectionPanel.tsx:457
 #: src/features/translation/TranslationCanvas.mobile.tsx:313
 #: src/features/translation/TranslationTool.tsx:463
 msgid "去下载"
@@ -3709,7 +3709,7 @@ msgstr "发送请求"
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:193
 #: src/features/activity/transfers/TransferActivityToolbar.tsx:156
 #: src/features/agent-sessions/AgentCacheSetting.tsx:121
-#: src/features/agent-sessions/SessionDetail.tsx:432
+#: src/features/agent-sessions/SessionDetail.tsx:425
 #: src/features/ai-configuration/AiDeleteDialog.tsx:123
 #: src/features/ai-configuration/AiEditorDialog.tsx:404
 #: src/features/command-palette/CommandPalette.tsx:465
@@ -3742,7 +3742,7 @@ msgstr "发送请求"
 #: src/features/poetry/components/TranslationPackManager.tsx:178
 #: src/features/poetry/LibraryManagePage.tsx:201
 #: src/features/settings/backup/BackupPage.tsx:238
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:570
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:583
 #: src/features/ssh-sftp/components/hosts/HostKeyPrompt.tsx:177
 #: src/features/ssh-sftp/components/hosts/PassphrasePrompt.tsx:99
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:346
@@ -3750,10 +3750,10 @@ msgstr "发送请求"
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:211
 #: src/features/ssh-sftp/components/sftp/DeleteConfirmDialog.tsx:45
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:142
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:254
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:292
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:166
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:220
-#: src/features/ssh-sftp/SshSftpTool.tsx:525
+#: src/features/ssh-sftp/SshSftpTool.tsx:528
 #: src/features/todo/TodoItemDialog.tsx:175
 #: src/features/todo/TodoItemDialog.tsx:455
 #: src/features/todo/TodoTool.tsx:368
@@ -3803,7 +3803,7 @@ msgid "取消传输"
 msgstr "取消传输"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:134
+#: src/features/activity/logs/log-labels.ts:136
 msgid "取消传输任务"
 msgstr "取消传输任务"
 
@@ -3838,7 +3838,7 @@ msgstr "取消处理"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 通过官方 CLI 将已归档会话恢复为活跃状态
-#: src/features/activity/logs/log-labels.ts:151
+#: src/features/activity/logs/log-labels.ts:153
 #: src/features/agent-sessions/SessionDetail.tsx:115
 msgid "取消归档"
 msgstr "取消归档"
@@ -3861,7 +3861,7 @@ msgid "取消等待"
 msgstr "取消等待"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:119
+#: src/features/activity/logs/log-labels.ts:121
 msgid "取消诗词同步"
 msgstr "取消诗词同步"
 
@@ -3973,7 +3973,7 @@ msgstr "可选位置"
 msgid "台球"
 msgstr "台球"
 
-#: src/features/activity/logs/log-labels.ts:286
+#: src/features/activity/logs/log-labels.ts:288
 msgid "台球房间"
 msgstr "台球房间"
 
@@ -4031,7 +4031,7 @@ msgid "合法打进 9 号球获胜。犯规、推杆或违规开球时打进的 
 msgstr "合法打进 9 号球获胜。犯规、推杆或违规开球时打进的 9 号会被摆回台面。"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:113
+#: src/features/activity/logs/log-labels.ts:115
 msgid "吊销 MCP 凭据"
 msgstr "吊销 MCP 凭据"
 
@@ -4101,7 +4101,7 @@ msgid "同步目标无效：{path}"
 msgstr "同步目标无效：{path}"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:117
+#: src/features/activity/logs/log-labels.ts:119
 msgid "同步诗词库"
 msgstr "同步诗词库"
 
@@ -4120,7 +4120,7 @@ msgstr "同步预览已过期，请重新预览"
 #: src/features/lan-transfer/LanTrustedDevices.tsx:94
 #: src/features/lan-transfer/LanTrustedDevices.tsx:95
 #: src/features/mcp/McpToolsTable.tsx:71
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:161
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:173
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:264
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:87
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:228
@@ -4134,12 +4134,12 @@ msgstr "名称不能为空"
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:68
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:75
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:191
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:61
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:82
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:314
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:332
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:123
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:191
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:62
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:79
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:309
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:326
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:121
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:189
 msgid "名称不能为空，且不能包含斜杠"
 msgstr "名称不能为空，且不能包含斜杠"
 
@@ -4183,7 +4183,7 @@ msgid "吞吐"
 msgstr "吞吐"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:108
+#: src/features/activity/logs/log-labels.ts:110
 msgid "启动 MCP 服务"
 msgstr "启动 MCP 服务"
 
@@ -4192,7 +4192,7 @@ msgid "启动与系统"
 msgstr "启动与系统"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:135
+#: src/features/activity/logs/log-labels.ts:137
 msgid "启动局域网传输"
 msgstr "启动局域网传输"
 
@@ -4320,7 +4320,7 @@ msgstr "围住更多的地域即为优势，双方停手后按数子计分。"
 msgid "围棋"
 msgstr "围棋"
 
-#: src/features/activity/logs/log-labels.ts:284
+#: src/features/activity/logs/log-labels.ts:286
 msgid "围棋房间"
 msgstr "围棋房间"
 
@@ -4362,7 +4362,7 @@ msgstr "固定高度"
 msgid "国际象棋"
 msgstr "国际象棋"
 
-#: src/features/activity/logs/log-labels.ts:285
+#: src/features/activity/logs/log-labels.ts:287
 msgid "国际象棋房间"
 msgstr "国际象棋房间"
 
@@ -4443,7 +4443,7 @@ msgstr "在下方选择本机私钥文件导入"
 msgid "在全台合法位置摆放母球，由 {player} 击球。"
 msgstr "在全台合法位置摆放母球，由 {player} 击球。"
 
-#: src/features/agent-sessions/SessionDetail.tsx:457
+#: src/features/agent-sessions/SessionDetail.tsx:450
 msgid "在左侧列表选择任意会话以浏览对话记录"
 msgstr "在左侧列表选择任意会话以浏览对话记录"
 
@@ -4507,7 +4507,7 @@ msgstr "在远端服务器上执行对应命令。"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:166
 #: src/features/games/engine/online/OnlineLobby.tsx:494
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:193
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:205
 msgid "地址"
 msgstr "地址"
 
@@ -4687,8 +4687,8 @@ msgstr "备注首图"
 msgid "复制"
 msgstr "复制"
 
-#: src/features/agent-sessions/SessionDetail.tsx:265
-#: src/features/agent-sessions/SessionDetail.tsx:266
+#: src/features/agent-sessions/SessionDetail.tsx:258
+#: src/features/agent-sessions/SessionDetail.tsx:259
 msgid "复制 session ID"
 msgstr "复制 session ID"
 
@@ -4943,7 +4943,7 @@ msgid "安装未完成，可重试安装或稍后再试。"
 msgstr "安装未完成，可重试安装或稍后再试。"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:122
+#: src/features/activity/logs/log-labels.ts:124
 msgid "安装注释库"
 msgstr "安装注释库"
 
@@ -4982,7 +4982,7 @@ msgstr "完成时间"
 msgid "完成次数"
 msgstr "完成次数"
 
-#: src/features/agent-sessions/SessionDetail.tsx:230
+#: src/features/agent-sessions/SessionDetail.tsx:223
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:96
 msgid "完整路径"
 msgstr "完整路径"
@@ -5045,8 +5045,8 @@ msgstr "宽松"
 msgid "宽高比例不同会拉伸变形"
 msgstr "宽高比例不同会拉伸变形"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:298
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:332
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:310
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:344
 #: src/features/vault/VaultInlineEditor.tsx:303
 #: src/features/vault/VaultInspector.tsx:194
 msgid "密码"
@@ -5058,7 +5058,7 @@ msgstr "密码库"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/about/use-about.ts:74
-#: src/features/activity/logs/log-labels.ts:183
+#: src/features/activity/logs/log-labels.ts:185
 #: src/features/activity/logs/log-source.ts:19
 #: src/features/home/entries.tsx:153
 #: src/features/navigation/NavigationRail.desktop.tsx:107
@@ -5069,15 +5069,15 @@ msgid "密码本"
 msgstr "密码本"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:183
+#: src/features/activity/logs/log-labels.ts:185
 msgid "密码条目"
 msgstr "密码条目"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:119
 #: src/features/ai-configuration/ProviderDetails.tsx:99
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:301
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:361
-#: src/features/ssh-sftp/SshSftpTool.tsx:340
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:313
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:373
+#: src/features/ssh-sftp/SshSftpTool.tsx:343
 msgid "密钥"
 msgstr "密钥"
 
@@ -5086,7 +5086,7 @@ msgid "密钥值"
 msgstr "密钥值"
 
 #. 主机表单中仅用于测试连接的密钥口令
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:436
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:448
 msgid "密钥口令（仅用于测试）"
 msgstr "密钥口令（仅用于测试）"
 
@@ -5102,8 +5102,8 @@ msgstr "密钥标签须为 1–80 个字符，且不能包含控制字符"
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:75
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:125
 #: src/features/ssh-sftp/components/Sidebar.tsx:182
-#: src/features/ssh-sftp/SshSftpTool.tsx:336
-#: src/features/ssh-sftp/SshSftpTool.tsx:337
+#: src/features/ssh-sftp/SshSftpTool.tsx:339
+#: src/features/ssh-sftp/SshSftpTool.tsx:340
 msgid "密钥管理"
 msgstr "密钥管理"
 
@@ -5212,7 +5212,7 @@ msgstr "对照"
 msgid "对话图片"
 msgstr "对话图片"
 
-#: src/features/agent-sessions/SessionDetail.tsx:323
+#: src/features/agent-sessions/SessionDetail.tsx:316
 msgid "对话正文已加密"
 msgstr "对话正文已加密"
 
@@ -5294,12 +5294,12 @@ msgid "导入模式"
 msgstr "导入模式"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:124
+#: src/features/activity/logs/log-labels.ts:126
 msgid "导入译文包"
 msgstr "导入译文包"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:118
+#: src/features/activity/logs/log-labels.ts:120
 msgid "导入诗词库"
 msgstr "导入诗词库"
 
@@ -5330,7 +5330,7 @@ msgid "导航"
 msgstr "导航"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:212
+#: src/features/activity/logs/log-labels.ts:214
 #: src/features/music/downloads/TrackMetadataDialog.tsx:322
 #: src/features/music/downloads/TrackMetadataDialog.tsx:351
 msgid "封面"
@@ -5501,7 +5501,7 @@ msgstr "将移除此队列条目，正在播放的条目移除后会切换到下
 msgid "将结果写回输入并切换模式"
 msgstr "将结果写回输入并切换模式"
 
-#: src/features/agent-sessions/SessionDetail.tsx:415
+#: src/features/agent-sessions/SessionDetail.tsx:408
 msgid "将通过 {agentLabel} 官方 CLI 永久删除此会话，删除后无法恢复。"
 msgstr "将通过 {agentLabel} 官方 CLI 永久删除此会话，删除后无法恢复。"
 
@@ -5591,12 +5591,12 @@ msgid "局域网传输意外结束，请重试"
 msgstr "局域网传输意外结束，请重试"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:249
+#: src/features/activity/logs/log-labels.ts:251
 msgid "局域网传输服务"
 msgstr "局域网传输服务"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:235
+#: src/features/activity/logs/log-labels.ts:237
 #: src/features/lan-transfer/LanHeaderActions.tsx:51
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:108
 msgid "局域网传输设置"
@@ -5643,8 +5643,8 @@ msgstr "层"
 msgid "展开上级目录"
 msgstr "展开上级目录"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:318
-#: src/features/ssh-sftp/SshSftpTool.tsx:325
+#: src/features/ssh-sftp/SshSftpTool.tsx:321
+#: src/features/ssh-sftp/SshSftpTool.tsx:328
 msgid "展开主机列表"
 msgstr "展开主机列表"
 
@@ -5817,7 +5817,7 @@ msgstr "已关闭定时停止"
 msgid "已关闭开机自启"
 msgstr "已关闭开机自启"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:322
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:317
 msgid "已创建 {trimmed}"
 msgstr "已创建 {trimmed}"
 
@@ -5835,7 +5835,7 @@ msgid "已删除 {itemName}"
 msgstr "已删除 {itemName}"
 
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:108
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:370
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:363
 msgid "已删除 {name}"
 msgstr "已删除 {name}"
 
@@ -5992,7 +5992,7 @@ msgstr "已开始下载 {total} 首歌曲"
 msgid "已开始调整歌曲顺序"
 msgstr "已开始调整歌曲顺序"
 
-#: src/features/agent-sessions/SessionDetail.tsx:258
+#: src/features/agent-sessions/SessionDetail.tsx:251
 #: src/features/agent-sessions/SessionFilters.tsx:154
 #: src/features/agent-sessions/SessionResults.tsx:151
 msgid "已归档"
@@ -6085,7 +6085,7 @@ msgstr "已新建歌单并添加歌曲"
 msgid "已是最新版本"
 msgstr "已是最新版本"
 
-#: src/features/agent-sessions/SessionDetail.tsx:344
+#: src/features/agent-sessions/SessionDetail.tsx:337
 msgid "已显示命中的工具、思考或系统记录。"
 msgstr "已显示命中的工具、思考或系统记录。"
 
@@ -6140,12 +6140,12 @@ msgid "已生成"
 msgstr "已生成"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:189
+#: src/features/activity/logs/log-labels.ts:191
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:139
 msgid "已知主机"
 msgstr "已知主机"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:296
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:292
 msgid "已移动 {name}"
 msgstr "已移动 {name}"
 
@@ -6153,7 +6153,7 @@ msgstr "已移动 {name}"
 msgid "已移除已知主机 {target}"
 msgstr "已移除已知主机 {target}"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:431
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:433
 msgid "已筛选 {visibleCount} / {totalCount} 项"
 msgstr "已筛选 {visibleCount} / {totalCount} 项"
 
@@ -6166,7 +6166,7 @@ msgstr "已索引 {toLocaleStringValue2} 篇"
 msgid "已结束"
 msgstr "已结束"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:177
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:174
 msgid "已解压到 {outName}"
 msgstr "已解压到 {outName}"
 
@@ -6226,7 +6226,7 @@ msgstr "已选择"
 msgid "已逾期"
 msgstr "已逾期"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:344
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:338
 msgid "已重命名为 {trimmed}"
 msgstr "已重命名为 {trimmed}"
 
@@ -6284,12 +6284,12 @@ msgid "应用启动后自动开启服务"
 msgstr "应用启动后自动开启服务"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:202
+#: src/features/activity/logs/log-labels.ts:204
 msgid "应用数据"
 msgstr "应用数据"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:220
+#: src/features/activity/logs/log-labels.ts:222
 msgid "应用更新"
 msgstr "应用更新"
 
@@ -6430,7 +6430,7 @@ msgstr "强密码"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 通过官方 CLI 将当前会话归档
-#: src/features/activity/logs/log-labels.ts:150
+#: src/features/activity/logs/log-labels.ts:152
 #: src/features/agent-sessions/SessionDetail.tsx:111
 msgid "归档会话"
 msgstr "归档会话"
@@ -6512,7 +6512,7 @@ msgid "当前对局的进度将会丢失。"
 msgstr "当前对局的进度将会丢失。"
 
 #: src/app/platform/without-rsync.tsx:23
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:51
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:49
 msgid "当前平台不支持 rsync，请选择压缩包或直连。"
 msgstr "当前平台不支持 rsync，请选择压缩包或直连。"
 
@@ -6627,7 +6627,7 @@ msgstr "当前环境缺少视频编码能力。"
 msgid "当前生效服务"
 msgstr "当前生效服务"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:300
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:302
 msgid "当前筛选无匹配文件"
 msgstr "当前筛选无匹配文件"
 
@@ -6674,7 +6674,7 @@ msgstr "待办"
 
 #. MCP 工具目录和授权矩阵中的模块名称
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:178
+#: src/features/activity/logs/log-labels.ts:180
 #: src/features/home/entries.tsx:163
 #: src/features/navigation/NavigationRail.desktop.tsx:108
 #: src/features/todo/mcp-presentation.ts:4
@@ -6962,7 +6962,7 @@ msgstr "打乱"
 msgid "打乱魔方并完成还原后，成绩会显示在这里。"
 msgstr "打乱魔方并完成还原后，成绩会显示在这里。"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:210
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:248
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:233
 msgid "打开"
 msgstr "打开"
@@ -6973,7 +6973,7 @@ msgstr "打开 MFTP"
 
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:129
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:251
-#: src/features/ssh-sftp/SshSftpTool.tsx:306
+#: src/features/ssh-sftp/SshSftpTool.tsx:309
 msgid "打开主机列表"
 msgstr "打开主机列表"
 
@@ -7065,7 +7065,7 @@ msgid "扫码访问"
 msgstr "扫码访问"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:131
+#: src/features/activity/logs/log-labels.ts:133
 msgid "批准访问申请"
 msgstr "批准访问申请"
 
@@ -7095,7 +7095,7 @@ msgid "拒绝访问"
 msgstr "拒绝访问"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:132
+#: src/features/activity/logs/log-labels.ts:134
 msgid "拒绝访问申请"
 msgstr "拒绝访问申请"
 
@@ -7211,7 +7211,7 @@ msgstr "捕获至协议结束事件"
 msgid "换个关键词或清除筛选后再试"
 msgstr "换个关键词或清除筛选后再试"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:307
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:309
 #: src/features/ssh-sftp/components/Sidebar.tsx:274
 msgid "换个关键词试试"
 msgstr "换个关键词试试"
@@ -7284,7 +7284,7 @@ msgid "接口格式"
 msgstr "接口格式"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:105
+#: src/features/activity/logs/log-labels.ts:107
 msgid "接收 MCP 连接"
 msgstr "接收 MCP 连接"
 
@@ -7680,8 +7680,8 @@ msgstr "收藏"
 msgid "收起"
 msgstr "收起"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:318
-#: src/features/ssh-sftp/SshSftpTool.tsx:325
+#: src/features/ssh-sftp/SshSftpTool.tsx:321
+#: src/features/ssh-sftp/SshSftpTool.tsx:328
 msgid "收起主机列表"
 msgstr "收起主机列表"
 
@@ -7829,22 +7829,22 @@ msgstr "文件传输校验失败：实际大小为 {actual} 字节，预期为 {
 msgid "文件信息"
 msgstr "文件信息"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:509
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:511
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:77
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:139
 msgid "文件夹"
 msgstr "文件夹"
 
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:90
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:444
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:446
 msgid "文件夹名称"
 msgstr "文件夹名称"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:219
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:215
 msgid "文件夹已在该位置"
 msgstr "文件夹已在该位置"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:219
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:215
 msgid "文件已在该位置"
 msgstr "文件已在该位置"
 
@@ -7870,7 +7870,7 @@ msgid "断开与“{pendingName}”的连接？"
 msgstr "断开与“{pendingName}”的连接？"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:133
+#: src/features/activity/logs/log-labels.ts:135
 msgid "断开设备连接"
 msgstr "断开设备连接"
 
@@ -7932,12 +7932,12 @@ msgid "新建一个歌单后，即可保存喜欢的歌曲"
 msgstr "新建一个歌单后，即可保存喜欢的歌曲"
 
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:71
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:141
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:153
 #: src/features/ssh-sftp/components/Sidebar.tsx:190
 #: src/features/ssh-sftp/components/Sidebar.tsx:280
-#: src/features/ssh-sftp/SshSftpTool.tsx:346
-#: src/features/ssh-sftp/SshSftpTool.tsx:347
+#: src/features/ssh-sftp/SshSftpTool.tsx:349
 #: src/features/ssh-sftp/SshSftpTool.tsx:350
+#: src/features/ssh-sftp/SshSftpTool.tsx:353
 msgid "新建主机"
 msgstr "新建主机"
 
@@ -7951,13 +7951,13 @@ msgstr "新建待办"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:69
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:339
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:443
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:341
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:445
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:319
 msgid "新建文件夹"
 msgstr "新建文件夹"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:325
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:319
 msgid "新建文件夹失败"
 msgstr "新建文件夹失败"
 
@@ -8041,8 +8041,8 @@ msgstr "无效的 IP 地址：{ip}"
 msgid "无权限"
 msgstr "无权限"
 
-#: src/features/agent-sessions/SessionDetail.tsx:157
-#: src/features/agent-sessions/SessionDetail.tsx:422
+#: src/features/agent-sessions/SessionDetail.tsx:150
+#: src/features/agent-sessions/SessionDetail.tsx:415
 #: src/features/agent-sessions/SessionResults.tsx:162
 msgid "无标题会话"
 msgstr "无标题会话"
@@ -8379,7 +8379,7 @@ msgstr "暂无共享目录"
 msgid "暂无发现设备"
 msgstr "暂无发现设备"
 
-#: src/features/agent-sessions/SessionDetail.tsx:352
+#: src/features/agent-sessions/SessionDetail.tsx:345
 msgid "暂无可读记录"
 msgstr "暂无可读记录"
 
@@ -8401,7 +8401,7 @@ msgstr "暂无失败任务"
 msgid "暂无密钥"
 msgstr "暂无密钥"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:425
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:437
 msgid "暂无密钥，请先导入"
 msgstr "暂无密钥，请先导入"
 
@@ -8580,7 +8580,7 @@ msgid "更新 AI 流式设置"
 msgstr "更新 AI 流式设置"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:111
+#: src/features/activity/logs/log-labels.ts:113
 msgid "更新 MCP 凭据"
 msgstr "更新 MCP 凭据"
 
@@ -8708,6 +8708,10 @@ msgstr "服务已停止"
 #: src/features/lan-transfer/use-lan-transfer.ts:196
 msgid "服务已启动"
 msgstr "服务已启动"
+
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:274
+msgid "服务已断开"
+msgstr "服务已断开"
 
 #: src/features/mcp/McpServiceBar.tsx:103
 msgid "服务状态"
@@ -8951,7 +8955,7 @@ msgstr "本地收藏、歌单和播放历史"
 msgid "本地文件与数据工具"
 msgstr "本地文件与数据工具"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:478
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:480
 msgid "本地文件夹名称"
 msgstr "本地文件夹名称"
 
@@ -9068,7 +9072,7 @@ msgstr "杆法"
 msgid "来源"
 msgstr "来源"
 
-#: src/features/agent-sessions/SessionDetail.tsx:278
+#: src/features/agent-sessions/SessionDetail.tsx:271
 msgid "来源未记录 session ID"
 msgstr "来源未记录 session ID"
 
@@ -9090,7 +9094,12 @@ msgid "查找"
 msgstr "查找"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:144
+#: src/features/activity/logs/log-labels.ts:105
+msgid "查看 MCP 工具目录"
+msgstr "查看 MCP 工具目录"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/activity/logs/log-labels.ts:146
 msgid "查看下载文件信息"
 msgstr "查看下载文件信息"
 
@@ -9108,7 +9117,7 @@ msgid "查看全部游戏"
 msgstr "查看全部游戏"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:145
+#: src/features/activity/logs/log-labels.ts:147
 msgid "查看共享目录"
 msgstr "查看共享目录"
 
@@ -9127,7 +9136,7 @@ msgid "查看原因"
 msgstr "查看原因"
 
 #. 关闭只看对话，展示此加密会话中可读的工具和记忆
-#: src/features/agent-sessions/SessionDetail.tsx:332
+#: src/features/agent-sessions/SessionDetail.tsx:325
 msgid "查看可读记录"
 msgstr "查看可读记录"
 
@@ -9292,7 +9301,7 @@ msgid "检查 Android 更新"
 msgstr "检查 Android 更新"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:143
+#: src/features/activity/logs/log-labels.ts:145
 msgid "检查上传状态"
 msgstr "检查上传状态"
 
@@ -9318,7 +9327,7 @@ msgid "检查状态"
 msgstr "检查状态"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:126
+#: src/features/activity/logs/log-labels.ts:128
 msgid "检查诗词库版本"
 msgstr "检查诗词库版本"
 
@@ -9426,7 +9435,7 @@ msgstr "概览工作台"
 msgid "模块"
 msgstr "模块"
 
-#: src/features/agent-sessions/SessionDetail.tsx:219
+#: src/features/agent-sessions/SessionDetail.tsx:212
 #: src/features/ai-configuration/AiEditorDialog.tsx:320
 #: src/features/ai-configuration/ProviderDetails.tsx:93
 #: src/features/translation/TranslationSettings.tsx:138
@@ -9515,7 +9524,7 @@ msgid "歌曲操作"
 msgstr "歌曲操作"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:206
+#: src/features/activity/logs/log-labels.ts:208
 #: src/features/music/PlayerPage.tsx:275
 #: src/features/music/PlayerPage.tsx:365
 #: src/features/music/PlayerPage.tsx:366
@@ -9615,7 +9624,7 @@ msgstr "正在准备朗读"
 msgid "正在准备棋盘…"
 msgstr "正在准备棋盘…"
 
-#: src/features/translation/selection/SelectionPanel.tsx:432
+#: src/features/translation/selection/SelectionPanel.tsx:439
 msgid "正在准备翻译…"
 msgstr "正在准备翻译…"
 
@@ -9623,8 +9632,8 @@ msgstr "正在准备翻译…"
 msgid "正在准备魔方…"
 msgstr "正在准备魔方…"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:357
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:358
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:350
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:351
 msgid "正在删除 {name}…"
 msgstr "正在删除 {name}…"
 
@@ -9825,8 +9834,8 @@ msgstr "正在生成同步预览…"
 msgid "正在生成备份文件…"
 msgstr "正在生成备份文件…"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:290
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:291
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:286
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:287
 msgid "正在移动 {name}…"
 msgstr "正在移动 {name}…"
 
@@ -9856,8 +9865,8 @@ msgstr "正在翻译…"
 msgid "正在自动匹配歌词…"
 msgstr "正在自动匹配歌词…"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:171
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:172
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:168
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:169
 msgid "正在解压 {name}…"
 msgstr "正在解压 {name}…"
 
@@ -9914,7 +9923,7 @@ msgstr "正在读取备注"
 msgid "正在读取对局存档…"
 msgstr "正在读取对局存档…"
 
-#: src/features/agent-sessions/SessionDetail.tsx:314
+#: src/features/agent-sessions/SessionDetail.tsx:307
 msgid "正在读取对话"
 msgstr "正在读取对话"
 
@@ -9983,7 +9992,7 @@ msgstr "此操作仅保留摘要。"
 msgid "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgstr "此操作会删除该游戏的存档，无法继续上次的对局。"
 
-#: src/features/agent-sessions/SessionDetail.tsx:324
+#: src/features/agent-sessions/SessionDetail.tsx:317
 msgid "此来源的用户与助手正文无法读取。"
 msgstr "此来源的用户与助手正文无法读取。"
 
@@ -10084,7 +10093,7 @@ msgstr "没有可用的中文音色"
 msgid "没有可预览的文件，请返回来源重新打开"
 msgstr "没有可预览的文件，请返回来源重新打开"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:227
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:265
 msgid "没有子文件夹"
 msgstr "没有子文件夹"
 
@@ -10202,7 +10211,7 @@ msgstr "测试 AI 服务"
 msgid "测试 AI 流式服务"
 msgstr "测试 AI 流式服务"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:563
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:576
 msgid "测试中…"
 msgstr "测试中…"
 
@@ -10221,7 +10230,7 @@ msgstr "测试失败"
 msgid "测试服务"
 msgstr "测试服务"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:563
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:576
 msgid "测试连接"
 msgstr "测试连接"
 
@@ -10234,7 +10243,7 @@ msgid "浏览、搜索或清空本机翻译历史记录"
 msgstr "浏览、搜索或清空本机翻译历史记录"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:146
+#: src/features/activity/logs/log-labels.ts:148
 msgid "浏览共享文件"
 msgstr "浏览共享文件"
 
@@ -10268,12 +10277,12 @@ msgid "添加 SSH 主机以开始连接"
 msgstr "添加 SSH 主机以开始连接"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:139
+#: src/features/activity/logs/log-labels.ts:141
 msgid "添加信任设备"
 msgstr "添加信任设备"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:137
+#: src/features/activity/logs/log-labels.ts:139
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:65
 #: src/features/lan-transfer/LanShareDialog.tsx:82
 msgid "添加共享目录"
@@ -10506,7 +10515,7 @@ msgstr "清除歌词"
 #: src/features/poetry/LibraryPage.tsx:352
 #: src/features/poetry/LibraryPage.tsx:353
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:404
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:319
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:321
 #: src/features/ssh-sftp/components/Sidebar.tsx:291
 #: src/features/todo/TodoFilters.tsx:153
 #: src/features/todo/TodoFilters.tsx:154
@@ -10537,7 +10546,7 @@ msgid "游戏历史"
 msgstr "游戏历史"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:204
+#: src/features/activity/logs/log-labels.ts:206
 #: src/lib/errors/messages.ts:310
 msgid "游戏房间"
 msgstr "游戏房间"
@@ -10836,11 +10845,11 @@ msgstr "用户"
 msgid "用户 {cpuUserPct} · 系统 {cpuSysPct}"
 msgstr "用户 {cpuUserPct} · 系统 {cpuSysPct}"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:256
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:268
 msgid "用户名"
 msgstr "用户名"
 
-#: src/features/agent-sessions/SessionDetail.tsx:233
+#: src/features/agent-sessions/SessionDetail.tsx:226
 msgid "用户和助手正文已加密，仅能读取工具与记忆。"
 msgstr "用户和助手正文已加密，仅能读取工具与记忆。"
 
@@ -10890,7 +10899,7 @@ msgid "申请悔棋"
 msgstr "申请悔棋"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:149
+#: src/features/activity/logs/log-labels.ts:151
 msgid "申请访问权限"
 msgstr "申请访问权限"
 
@@ -10957,12 +10966,12 @@ msgid "留空则保留现有密钥"
 msgstr "留空则保留现有密钥"
 
 #. 主机表单用户名为空时的实际回退顺序
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:271
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:283
 msgid "留空则用 SSH 配置或系统用户"
 msgstr "留空则用 SSH 配置或系统用户"
 
 #. 默认目录为空或不存在时的回退行为
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:482
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:495
 msgid "留空或目录不存在时使用主目录"
 msgstr "留空或目录不存在时使用主目录"
 
@@ -11122,7 +11131,7 @@ msgstr "确定"
 msgid "确定删除 “{value}”？"
 msgstr "确定删除 “{value}”？"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:520
+#: src/features/ssh-sftp/SshSftpTool.tsx:523
 msgid "确定删除主机 “{value}”？此操作不可撤销。"
 msgstr "确定删除主机 “{value}”？此操作不可撤销。"
 
@@ -11141,7 +11150,7 @@ msgstr "确认"
 msgid "确认修改"
 msgstr "确认修改"
 
-#: src/features/agent-sessions/SessionDetail.tsx:412
+#: src/features/agent-sessions/SessionDetail.tsx:405
 #: src/features/ai-configuration/AiDeleteDialog.tsx:135
 msgid "确认删除"
 msgstr "确认删除"
@@ -11413,7 +11422,7 @@ msgstr "空格"
 msgid "空格分隔"
 msgstr "空格分隔"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:302
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:304
 msgid "空目录"
 msgstr "空目录"
 
@@ -11445,7 +11454,7 @@ msgstr "站酷快乐体"
 #. MCP HTTP 服务监听端口
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:158
 #: src/features/mcp/McpServiceBar.tsx:164
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:226
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:238
 msgid "端口"
 msgstr "端口"
 
@@ -11649,7 +11658,7 @@ msgstr "简体中文"
 msgid "简单"
 msgstr "简单"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:373
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:385
 msgid "管理 / 导入密钥"
 msgstr "管理 / 导入密钥"
 
@@ -11866,8 +11875,8 @@ msgstr "结果摘要"
 
 #. Resume a paused file transfer
 #: src/features/games/hub/GamesHubPage.tsx:169
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:466
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:479
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:468
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:481
 #: src/features/transfers/TransferControls.tsx:36
 #: src/features/translation/ModelManager.tsx:175
 msgid "继续"
@@ -11994,7 +12003,7 @@ msgstr "编码转换、摘要计算与 JWT 解析"
 msgid "编辑"
 msgstr "编辑"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:141
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:153
 msgid "编辑主机"
 msgstr "编辑主机"
 
@@ -12165,7 +12174,7 @@ msgstr "翻译历史"
 msgid "翻译引擎"
 msgstr "翻译引擎"
 
-#: src/features/translation/selection/SelectionPanel.tsx:459
+#: src/features/translation/selection/SelectionPanel.tsx:466
 msgid "翻译引擎正在处理其他任务。"
 msgstr "翻译引擎正在处理其他任务。"
 
@@ -12173,7 +12182,7 @@ msgstr "翻译引擎正在处理其他任务。"
 #: src/features/about/use-about.ts:79
 #: src/features/about/use-about.ts:106
 #: src/features/about/use-about.ts:258
-#: src/features/activity/logs/log-labels.ts:222
+#: src/features/activity/logs/log-labels.ts:224
 msgid "翻译模型"
 msgstr "翻译模型"
 
@@ -12348,7 +12357,7 @@ msgid "获取专辑封面"
 msgstr "获取专辑封面"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:127
+#: src/features/activity/logs/log-labels.ts:129
 msgid "获取诗词库目录"
 msgstr "获取诗词库目录"
 
@@ -12389,11 +12398,11 @@ msgstr "行营内的棋子不能被攻击，但可以主动走出。棋子进入
 msgid "行距"
 msgstr "行距"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:244
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:240
 msgid "要移动的文件"
 msgstr "要移动的文件"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:244
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:240
 msgid "要移动的文件夹"
 msgstr "要移动的文件夹"
 
@@ -12427,7 +12436,7 @@ msgstr "规则操作"
 msgid "解压"
 msgstr "解压"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:123
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:120
 msgid "解压出的文件夹"
 msgstr "解压出的文件夹"
 
@@ -12476,7 +12485,7 @@ msgstr "计算"
 msgid "计算摘要失败"
 msgstr "计算摘要失败"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:286
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:298
 msgid "认证方式"
 msgstr "认证方式"
 
@@ -12564,7 +12573,7 @@ msgid "访问与权限"
 msgstr "访问与权限"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:147
+#: src/features/activity/logs/log-labels.ts:149
 msgid "访问局域网服务"
 msgstr "访问局域网服务"
 
@@ -12578,12 +12587,12 @@ msgid "访问权限"
 msgstr "访问权限"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:238
+#: src/features/activity/logs/log-labels.ts:240
 msgid "访问申请"
 msgstr "访问申请"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:251
+#: src/features/activity/logs/log-labels.ts:253
 msgid "访问设备"
 msgstr "访问设备"
 
@@ -12604,7 +12613,7 @@ msgid "译文内容"
 msgstr "译文内容"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:228
+#: src/features/activity/logs/log-labels.ts:230
 msgid "译文包"
 msgstr "译文包"
 
@@ -12657,7 +12666,7 @@ msgstr "诗词同步进度"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/about/use-about.ts:77
-#: src/features/activity/logs/log-labels.ts:231
+#: src/features/activity/logs/log-labels.ts:233
 #: src/features/activity/logs/log-source.ts:21
 msgid "诗词库"
 msgstr "诗词库"
@@ -12683,7 +12692,7 @@ msgid "诗词数据管理"
 msgstr "诗词数据管理"
 
 #. 活动日志对象：诗词的本地注释与赏析数据
-#: src/features/activity/logs/log-labels.ts:320
+#: src/features/activity/logs/log-labels.ts:322
 msgid "诗词注释库"
 msgstr "诗词注释库"
 
@@ -12696,7 +12705,7 @@ msgid "诗词目录配置无效"
 msgstr "诗词目录配置无效"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:229
+#: src/features/activity/logs/log-labels.ts:231
 msgid "诗词集"
 msgstr "诗词集"
 
@@ -12805,11 +12814,11 @@ msgstr "请先停止 MCP 服务并等待任务完成"
 msgid "请先停止{participant}，稍后再清理数据"
 msgstr "请先停止{participant}，稍后再清理数据"
 
-#: src/features/translation/selection/SelectionPanel.tsx:437
+#: src/features/translation/selection/SelectionPanel.tsx:444
 msgid "请先安装离线翻译模型。"
 msgstr "请先安装离线翻译模型。"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:397
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:409
 msgid "请先导入私钥"
 msgstr "请先导入私钥"
 
@@ -12927,7 +12936,7 @@ msgstr "请输入有效的目标尺寸"
 msgid "请输入歌曲名称"
 msgstr "请输入歌曲名称"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:70
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:80
 msgid "请输入路径"
 msgstr "请输入路径"
 
@@ -13080,7 +13089,7 @@ msgid "调整主机顺序"
 msgstr "调整主机顺序"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:121
+#: src/features/activity/logs/log-labels.ts:123
 msgid "调整全文索引"
 msgstr "调整全文索引"
 
@@ -13097,7 +13106,7 @@ msgstr "调整密码条目顺序"
 msgid "调整尺寸"
 msgstr "调整尺寸"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:419
+#: src/features/ssh-sftp/SshSftpTool.tsx:422
 msgid "调整左侧面板宽度"
 msgstr "调整左侧面板宽度"
 
@@ -13122,6 +13131,11 @@ msgstr "调整顺序"
 #: src/features/settings/SettingsOverview.tsx:41
 msgid "调整首页功能的显示顺序"
 msgstr "调整首页功能的显示顺序"
+
+#. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
+#: src/features/activity/logs/log-labels.ts:106
+msgid "调用 MCP 工具"
+msgstr "调用 MCP 工具"
 
 #: src/features/mcp/McpToolsTable.tsx:74
 msgid "调用名称"
@@ -13240,7 +13254,7 @@ msgid "轮到你时可以认输"
 msgstr "轮到你时可以认输"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:112
+#: src/features/activity/logs/log-labels.ts:114
 msgid "轮换 MCP 凭据"
 msgstr "轮换 MCP 凭据"
 
@@ -13249,7 +13263,7 @@ msgstr "轮换 MCP 凭据"
 msgid "轻量版"
 msgstr "轻量版"
 
-#: src/features/agent-sessions/SessionDetail.tsx:378
+#: src/features/agent-sessions/SessionDetail.tsx:371
 msgid "较早记录"
 msgstr "较早记录"
 
@@ -13338,13 +13352,13 @@ msgid "运行中"
 msgstr "运行中"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
-#: src/features/activity/logs/log-labels.ts:226
+#: src/features/activity/logs/log-labels.ts:228
 #: src/features/activity/logs/log-source.ts:26
 msgid "运行时"
 msgstr "运行时"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:153
+#: src/features/activity/logs/log-labels.ts:155
 msgid "运行时日志"
 msgstr "运行时日志"
 
@@ -13367,7 +13381,7 @@ msgstr "近 7 天"
 msgid "返回"
 msgstr "返回"
 
-#: src/features/agent-sessions/SessionDetail.tsx:151
+#: src/features/agent-sessions/SessionDetail.tsx:144
 msgid "返回会话列表"
 msgstr "返回会话列表"
 
@@ -13504,9 +13518,9 @@ msgstr "远端 SSH 服务器未返回有效的主机密钥"
 msgid "远端删除中"
 msgstr "远端删除中"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:144
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:266
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:231
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:141
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:262
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:229
 msgid "远端已存在 “{existingName}”，请重新命名"
 msgstr "远端已存在 “{existingName}”，请重新命名"
 
@@ -13526,7 +13540,7 @@ msgstr "远端拒绝了 rsync 命令，请检查服务器设置"
 msgid "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
 msgstr "远端操作的结果尚未确认。请先检查目标文件，再决定是否重试。"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:465
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:467
 msgid "远端文件夹名称"
 msgstr "远端文件夹名称"
 
@@ -13588,7 +13602,7 @@ msgstr "连接失败"
 msgid "连接已关闭"
 msgstr "连接已关闭"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:529
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:542
 #: src/features/ssh-sftp/components/hosts/use-host-test.ts:82
 msgid "连接成功"
 msgstr "连接成功"
@@ -13703,7 +13717,7 @@ msgstr "适应窗口"
 msgid "逆时针转动"
 msgstr "逆时针转动"
 
-#: src/features/translation/selection/SelectionPanel.tsx:417
+#: src/features/translation/selection/SelectionPanel.tsx:424
 msgid "选中文字过长，请缩小选区后重试。"
 msgstr "选中文字过长，请缩小选区后重试。"
 
@@ -13724,7 +13738,7 @@ msgstr "选择"
 msgid "选择 AI 服务配置"
 msgstr "选择 AI 服务配置"
 
-#: src/features/agent-sessions/SessionDetail.tsx:456
+#: src/features/agent-sessions/SessionDetail.tsx:449
 msgid "选择一个会话"
 msgstr "选择一个会话"
 
@@ -13737,11 +13751,11 @@ msgstr "选择一个视频"
 msgid "选择一张图片"
 msgstr "选择一张图片"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:64
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:62
 msgid "选择上传文件"
 msgstr "选择上传文件"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:152
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:150
 msgid "选择上传文件夹"
 msgstr "选择上传文件夹"
 
@@ -13754,8 +13768,8 @@ msgstr "选择下方主机直连，或打开完整主机列表"
 msgid "选择两枚己方棋子交换位置"
 msgstr "选择两枚己方棋子交换位置"
 
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:101
-#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:130
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:99
+#: src/features/ssh-sftp/components/sftp/useSftpTransferActions.ts:128
 msgid "选择保存位置"
 msgstr "选择保存位置"
 
@@ -13796,7 +13810,7 @@ msgstr "选择尺寸模式"
 msgid "选择已保存的候选"
 msgstr "选择已保存的候选"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:257
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:295
 msgid "选择当前文件夹"
 msgstr "选择当前文件夹"
 
@@ -13845,7 +13859,7 @@ msgstr "选择目标语言"
 msgid "选择视频"
 msgstr "选择视频"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:398
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:410
 msgid "选择私钥"
 msgstr "选择私钥"
 
@@ -13853,7 +13867,7 @@ msgstr "选择私钥"
 msgid "选择私钥文件"
 msgstr "选择私钥文件"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:193
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:189
 msgid "选择移动位置"
 msgstr "选择移动位置"
 
@@ -13870,7 +13884,7 @@ msgstr "选择缩放比例"
 msgid "选择缩进"
 msgstr "选择缩进"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:62
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:59
 msgid "选择解压位置"
 msgstr "选择解压位置"
 
@@ -13996,13 +14010,13 @@ msgstr "重启应用后生效"
 msgid "重启时安装，请先保存工作"
 msgstr "重启时安装，请先保存工作"
 
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:452
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:454
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:456
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:103
 msgid "重命名"
 msgstr "重命名"
 
-#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:347
+#: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:340
 msgid "重命名失败"
 msgstr "重命名失败"
 
@@ -14167,7 +14181,7 @@ msgstr "重置魔方？"
 #: src/features/activity/transfers/TransferActivity.tsx:44
 #: src/features/agent-sessions/AgentSessionsTool.tsx:99
 #: src/features/agent-sessions/AgentSessionsTool.tsx:115
-#: src/features/agent-sessions/SessionDetail.tsx:296
+#: src/features/agent-sessions/SessionDetail.tsx:289
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:140
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:62
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:60
@@ -14206,7 +14220,7 @@ msgstr "重置魔方？"
 #: src/features/preview/PreviewSurface.tsx:159
 #: src/features/settings/AutostartSetting.desktop.tsx:31
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:330
-#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:268
+#: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:270
 #: src/features/ssh-sftp/components/Sidebar.tsx:257
 #: src/features/todo/notes/NoteEditorNodes.tsx:97
 #: src/features/todo/notes/TodoNoteImage.tsx:115
@@ -14218,7 +14232,7 @@ msgstr "重置魔方？"
 #: src/features/transfers/TransferControls.tsx:49
 #: src/features/translation/ModelManager.tsx:167
 #: src/features/translation/ModelManager.tsx:280
-#: src/features/translation/selection/SelectionPanel.tsx:476
+#: src/features/translation/selection/SelectionPanel.tsx:483
 #: src/features/translation/TranslationHistory.tsx:289
 #: src/features/translation/TranslationSettings.tsx:118
 #: src/features/vault/VaultTool.tsx:171
@@ -14305,7 +14319,7 @@ msgstr "陆战棋"
 msgid "陆战棋又称军棋，双方棋子身份公开，夺取对方军旗即获胜。"
 msgstr "陆战棋又称军棋，双方棋子身份公开，夺取对方军旗即获胜。"
 
-#: src/features/activity/logs/log-labels.ts:291
+#: src/features/activity/logs/log-labels.ts:293
 msgid "陆战棋房间"
 msgstr "陆战棋房间"
 
@@ -14379,7 +14393,7 @@ msgstr "需停止服务后修改。"
 msgid "需先完成自己的一手棋，并等待当前同步或协商结束。"
 msgstr "需先完成自己的一手棋，并等待当前同步或协商结束。"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:415
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:427
 msgid "需口令"
 msgstr "需口令"
 
@@ -14427,7 +14441,7 @@ msgstr "韩语"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #. 独立音乐导航分类
 #. 独立音乐导航分类
-#: src/features/activity/logs/log-labels.ts:214
+#: src/features/activity/logs/log-labels.ts:216
 #: src/features/activity/logs/log-source.ts:16
 #: src/features/home/entries.tsx:56
 #: src/features/home/entries.tsx:181
@@ -14576,7 +14590,7 @@ msgid "马"
 msgstr "马"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
-#: src/features/activity/logs/log-labels.ts:148
+#: src/features/activity/logs/log-labels.ts:150
 msgid "验证访问权限"
 msgstr "验证访问权限"
 
@@ -14711,7 +14725,7 @@ msgstr "黑球"
 msgid "黑白棋"
 msgstr "黑白棋"
 
-#: src/features/activity/logs/log-labels.ts:283
+#: src/features/activity/logs/log-labels.ts:285
 msgid "黑白棋房间"
 msgstr "黑白棋房间"
 
@@ -14734,9 +14748,9 @@ msgstr "默认"
 msgid "默认权限"
 msgstr "默认权限"
 
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:469
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:478
-#: src/features/ssh-sftp/components/hosts/HostForm.tsx:498
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:482
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:491
+#: src/features/ssh-sftp/components/hosts/HostForm.tsx:511
 msgid "默认目录"
 msgstr "默认目录"
 

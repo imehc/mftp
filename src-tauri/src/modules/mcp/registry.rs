@@ -259,6 +259,15 @@ impl Registry {
             .collect()
     }
 
+    pub(crate) fn log_target(&self, caller: &Caller, name: &str) -> Option<String> {
+        let (module_id, index) = self.tools.get(name)?;
+        let module = self.modules.get(module_id)?;
+        let tool = module.tools.get(*index)?;
+        caller
+            .allows(module_id, tool.permission)
+            .then(|| format!("{} / {}", module.title, tool.description.name))
+    }
+
     pub(crate) async fn call(
         &self,
         caller: Caller,

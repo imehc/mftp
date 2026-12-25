@@ -8,7 +8,7 @@ import {
   LoaderCircle,
   PlugZap,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { AnimatedHeight, CollapsibleMotion } from "~/components/motion";
 import { Badge } from "~/components/ui/badge";
@@ -99,26 +99,38 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
     cancelHostKey,
   } = useHostTestConnection(keys, passphraseRef, () => form.state.values);
 
-  useEffect(() => {
-    if (!open) return;
-    // 用微任务延后，使表单重置发生在 effect 函数体之外。
-    queueMicrotask(() => {
-      // 保留空默认值：否则 useForm 每次重渲染都会把未触碰的表单重置回空值。
-      form.reset(hostToFormValues(host), { keepDefaultValues: true });
-      if (passphraseRef.current) passphraseRef.current.value = "";
-      setSubmitError(null);
-      setAdvancedOpen(Boolean(host?.defaultPath));
-      resetTestState();
-    });
-  }, [form, host, open, resetTestState]);
+  const resetFormOnOpen = useEffectEvent(() => {
+    form.reset(hostToFormValues(host), { keepDefaultValues: true });
+    if (passphraseRef.current) passphraseRef.current.value = "";
+    setSubmitError(null);
+    setAdvancedOpen(Boolean(host?.defaultPath));
+    resetTestState();
+  });
+  const invalidateTest = useEffectEvent(resetTestState);
 
   useEffect(() => {
-    // 字段变化后旧结果不再对应当前配置，直接清除并作废进行中的请求。
+    if (!open) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) resetFormOnOpen();
+    });
+    return () => {
+      cancelled = true;
+      invalidateTest();
+    };
+  }, [host, open]);
+
+  useEffect(() => {
+    // 失焦和校验状态更新不改变输入，也不应清除测试结果。
+    let values = form.state.values;
     const subscription = form.store.subscribe(() => {
-      resetTestState();
+      const next = form.state.values;
+      if (values === next) return;
+      values = next;
+      invalidateTest();
     });
     return () => subscription.unsubscribe();
-  }, [form, resetTestState]);
+  }, [form]);
 
   function handleOpenChange(next: boolean) {
     if (!next) {
@@ -440,6 +452,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                                         <PasswordInput
                                           id="host-key-passphrase"
                                           ref={passphraseRef}
+                                          onChange={resetTestState}
                                           autoComplete="off"
                                           aria-describedby="host-key-passphrase-desc"
                                         />

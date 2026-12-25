@@ -218,12 +218,12 @@ function DesktopSessionTabs({
                     onClose(session.id);
                   }
                 }}
-                className="group/session data-active:border-border/80 data-active:bg-background hover:bg-accent/60 flex h-7.5 w-fit max-w-48 min-w-0 flex-none items-center rounded-md border border-transparent transition-colors data-active:shadow-xs pointer-coarse:h-10"
+                className="group/session data-active:border-border/80 data-active:bg-background hover:bg-accent/60 flex h-7.5 w-fit max-w-56 min-w-32 flex-none items-center rounded-md border border-transparent transition-colors data-active:shadow-xs pointer-coarse:h-10"
               >
                 <TabsTrigger
                   value={session.id}
                   title={`${session.title} · ${statusLabels[session.status]}`}
-                  className="text-muted-foreground data-[state=active]:text-foreground h-7.5 max-w-40 min-w-0 flex-none justify-start gap-1.5 bg-transparent px-2 pr-0.5 text-xs data-[state=active]:bg-transparent data-[state=active]:shadow-none pointer-coarse:h-10"
+                  className="text-muted-foreground data-[state=active]:text-foreground h-7.5 min-w-0 flex-auto justify-start gap-1.5 bg-transparent px-2 pr-0.5 text-xs data-[state=active]:bg-transparent data-[state=active]:shadow-none pointer-coarse:h-10"
                 >
                   <SessionStatus session={session} />
                   <span className="min-w-0 truncate">{session.title}</span>

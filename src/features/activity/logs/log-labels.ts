@@ -102,6 +102,8 @@ const actionMessages: Record<string, MessageDescriptor> = {
   "music:lyrics_search": msg`搜索歌词`,
   "music:cover_cache": msg`缓存媒体封面`,
   "mcp:http": msg`处理 MCP 请求`,
+  "mcp:tools_list": msg`查看 MCP 工具目录`,
+  "mcp:tools_call": msg`调用 MCP 工具`,
   "mcp:accept": msg`接收 MCP 连接`,
   "mcp:server": msg`MCP 服务异常`,
   "mcp:configure": msg`保存 MCP 配置`,

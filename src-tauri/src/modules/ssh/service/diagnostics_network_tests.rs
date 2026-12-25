@@ -53,6 +53,51 @@ fn operations(hub: &Diagnostics) -> Vec<DiagnosticOperation> {
 
 #[test]
 #[ignore = "requires explicit isolated loopback sshd fixture"]
+fn loopback_host_connection_test_reports_sftp_home() {
+    let (fixture, _) = setup();
+    let material = fixture.manager.material("session").unwrap();
+    let result = super::super::test_connection(&material).unwrap();
+
+    assert_eq!(result.host, material.host);
+    assert_eq!(result.port, material.port);
+    assert_eq!(result.username, material.username);
+    assert!(!result.home.is_empty());
+    assert!(result.home.starts_with('/'));
+}
+
+#[test]
+#[ignore = "requires explicit isolated loopback sshd fixture"]
+fn loopback_sftp_directory_read_recovers_after_stale_connection() {
+    let (fixture, _) = setup();
+    let manager = &fixture.manager;
+    let home = manager.sftp_home("session").unwrap();
+    manager.sftp_list("session", &home).unwrap();
+    let connection = manager.sftp_conn("session").unwrap();
+    connection.lock().session.transport().close();
+
+    let error = manager.sftp_list("session", &home).unwrap_err();
+    assert_eq!(error.code, "ssh:disconnected");
+    manager.sftp_list("session", &home).unwrap();
+    let replacement = manager.sftp_conn("session").unwrap();
+    assert!(!Arc::ptr_eq(&connection, &replacement));
+
+    replacement.lock().session.transport().close();
+    let error = manager.sftp_home("session").unwrap_err();
+    assert_eq!(error.code, "ssh:disconnected");
+    assert_eq!(manager.sftp_home("session").unwrap(), home);
+
+    let connection = manager.sftp_conn("session").unwrap();
+    connection.lock().session.transport().close();
+    let error = manager.sftp_start_dir("session", Some(&home)).unwrap_err();
+    assert_eq!(error.code, "ssh:disconnected");
+    assert_eq!(
+        manager.sftp_start_dir("session", Some(&home)).unwrap(),
+        home
+    );
+}
+
+#[test]
+#[ignore = "requires explicit isolated loopback sshd fixture"]
 fn loopback_exec_sftp_and_binary_payload_capture() {
     let (fixture, hub) = setup();
     let manager = &fixture.manager;

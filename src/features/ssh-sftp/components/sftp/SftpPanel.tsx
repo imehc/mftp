@@ -66,8 +66,18 @@ export default function SftpPanel({ session, visible = true }: Props) {
   const touchDensity = compact || coarsePointer;
   const listScrollRef = useRef<HTMLDivElement | null>(null);
   const userResizedColumnsRef = useRef(false);
-  const { cwd, entries, loading, loadingAction, loadError, load, goHome } =
-    useSftpNavigation(session, visible);
+  const {
+    cwd,
+    entries,
+    loading,
+    loadingAction,
+    loadError,
+    load,
+    goHome,
+    retryLoad,
+  } = useSftpNavigation(session, visible);
+  const fileConnectionLost =
+    loadError?.kind === "external" && loadError.code === "ssh:disconnected";
   const rsync = useRsyncIntegration({ sessionId });
   const [busy, setBusy] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
@@ -255,15 +265,13 @@ export default function SftpPanel({ session, visible = true }: Props) {
               <Button
                 variant="outline"
                 size="xs"
-                onClick={() =>
-                  cwd ? void load(cwd, "refresh") : void goHome()
-                }
+                onClick={() => void retryLoad()}
               >
                 <Trans>重试</Trans>
               </Button>
             }
           >
-            {describeError(loadError, t)}
+            {fileConnectionLost ? t`服务已断开` : describeError(loadError, t)}
           </InlineErrorBanner>
         </div>
       ) : null}

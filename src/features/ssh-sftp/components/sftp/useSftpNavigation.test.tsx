@@ -137,6 +137,32 @@ afterEach(async () => {
 });
 
 describe("SFTP 目录导航与自动刷新", () => {
+  it("文件连接断开后显式重试原目标目录", async () => {
+    await renderNav();
+    ipcMock.sftpList.mockRejectedValueOnce({
+      kind: "external",
+      code: "ssh:disconnected",
+      message: "Unable to send FXP_OPENDIR",
+      args: {},
+    });
+    await act(async () => {
+      await current().load("/home/sub", "enter:/home/sub");
+    });
+
+    expect(current().cwd).toBe("/home");
+    expect(current().loadError?.code).toBe("ssh:disconnected");
+    expect(ipcMock.sftpList).toHaveBeenCalledTimes(2);
+
+    ipcMock.sftpList.mockResolvedValueOnce([entry("child.txt", "/home/sub")]);
+    await act(async () => {
+      await current().retryLoad();
+    });
+
+    expect(ipcMock.sftpList).toHaveBeenLastCalledWith("s1", "/home/sub");
+    expect(current().cwd).toBe("/home/sub");
+    expect(current().loadError).toBeNull();
+  });
+
   it("上传成功后自动刷新当前可见目录，重试上传同样刷新", async () => {
     await renderNav();
     expect(current().cwd).toBe("/home");

@@ -205,6 +205,67 @@ fn concurrent_decrypt_coalesces_denied_keychain_reads_into_one_prompt() {
 }
 
 #[test]
+fn concurrent_create_waits_for_existing_dek_read() {
+    use std::sync::Barrier;
+    use std::time::Duration;
+
+    struct BlockingExistingStore {
+        value: Zeroizing<String>,
+        reads: AtomicUsize,
+        entered: std::sync::mpsc::Sender<()>,
+    }
+
+    impl SecretKeyStore for BlockingExistingStore {
+        fn read_key(&self) -> AppResult<Option<Zeroizing<String>>> {
+            self.reads.fetch_add(1, Ordering::SeqCst);
+            let _ = self.entered.send(());
+            std::thread::sleep(Duration::from_millis(60));
+            Ok(Some(self.value.clone()))
+        }
+
+        fn write_key(&self, _encoded: &str) -> AppResult<()> {
+            Ok(())
+        }
+
+        fn clear_key(&self) -> AppResult<()> {
+            Ok(())
+        }
+    }
+
+    let seed_store = Arc::new(CountingStore::default());
+    let seed_cipher = SecretCipher::new(seed_store.clone());
+    let ciphertext = seed_cipher.encrypt("aad", "existing").unwrap();
+    let encoded_key = seed_store.value.lock().clone().unwrap();
+    let (entered_tx, entered_rx) = std::sync::mpsc::channel();
+    let store = Arc::new(BlockingExistingStore {
+        value: encoded_key,
+        reads: AtomicUsize::new(0),
+        entered: entered_tx,
+    });
+    let cipher = SecretCipher::new(store.clone());
+    let start = Arc::new(Barrier::new(2));
+
+    let decrypt_cipher = cipher.clone();
+    let decrypt_start = start.clone();
+    let decrypt = std::thread::spawn(move || {
+        decrypt_start.wait();
+        decrypt_cipher.decrypt("aad", &ciphertext)
+    });
+
+    let create_cipher = cipher.clone();
+    let create_start = start.clone();
+    let create = std::thread::spawn(move || {
+        create_start.wait();
+        let _ = entered_rx.recv();
+        create_cipher.encrypt("aad", "new secret")
+    });
+
+    assert_eq!(decrypt.join().unwrap().unwrap().0, "existing");
+    assert!(create.join().unwrap().is_ok());
+    assert_eq!(store.reads.load(Ordering::SeqCst), 1);
+}
+
+#[test]
 fn legacy_plaintext_is_returned_and_flagged_for_migration() {
     let store = Arc::new(CountingStore::default());
     let cipher = SecretCipher::new(store.clone());

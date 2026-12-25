@@ -225,6 +225,10 @@ impl SecretCipher {
                     drop(state);
                     return existing.wait();
                 }
+                if let Some(existing) = state.inflight_read.clone() {
+                    drop(state);
+                    return existing.wait();
+                }
             } else if let Some(existing) = state
                 .inflight_read
                 .clone()
