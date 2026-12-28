@@ -15,6 +15,8 @@ pub(crate) mod adapter;
 pub(crate) mod catalog;
 pub(crate) mod commands;
 pub(crate) mod db;
+#[cfg(desktop)]
+pub(crate) mod mcp;
 pub mod model;
 pub(crate) mod query;
 mod service;

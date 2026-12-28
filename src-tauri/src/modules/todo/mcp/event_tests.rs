@@ -32,7 +32,7 @@ fn caller() -> Caller {
     Caller::new(
         "event-test".into(),
         BTreeMap::from([(
-            "*".into(),
+            "todo".into(),
             ModuleGrant {
                 read: true,
                 write: true,
@@ -65,12 +65,29 @@ async fn mcp_commits_notify_observers_after_commit_and_rejected_writes_do_not_no
                 ).ok();
                 snapshots.lock().push((event.item_id, row));
             }));
+            let operations = Arc::new(Operations::default());
+            let executor = Executor::new(Arc::new(NoLog), operations.clone());
             let context = TodoContext::new(
                 repository.clone(),
                 Arc::new(TodoNoteService::new(repository)),
-                Executor::new(Arc::new(NoLog), Arc::new(Operations::default())),
+                executor.clone(),
             );
-            let registry = crate::app::registry::mcp::build(context.clone()).unwrap();
+            let poetry = Arc::new(crate::modules::poetry::sync::PoetryLibrary::with_diagnostics(
+                fixture.root.clone(),
+                operations.clone(),
+                Arc::new(crate::core::diagnostics::Diagnostics::default()),
+            ));
+            let translation = Arc::new(crate::modules::translation::TranslationService::new(
+                fixture.root.join("translation"),
+                operations,
+            ));
+            let registry = crate::app::registry::mcp::build(
+                context.clone(),
+                poetry,
+                translation,
+                executor,
+            )
+            .unwrap();
             let created = call(&registry, "todo_create", json!({"title":"created","completed":false})).await;
             let id = created["id"].as_str().unwrap();
             assert_eq!(observed.lock().len(), 1);

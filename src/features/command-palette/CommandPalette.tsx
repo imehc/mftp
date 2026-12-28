@@ -186,7 +186,7 @@ export default function CommandPalette() {
       ? [
           {
             id: "mod:mcp",
-            label: <Trans>本机 MCP 服务</Trans>,
+            label: <Trans>MCP 服务</Trans>,
             keywords: "mcp agent server token 服务",
             group: t`模块`,
             icon: <Bot className="size-4" />,

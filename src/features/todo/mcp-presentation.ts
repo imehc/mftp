@@ -7,6 +7,7 @@ export const todoMcpPresentation = {
   }),
   tools: {
     todo_list: msg`查询待办列表`,
+    todo_stats: msg`统计待办与分类`,
     todo_get: msg`读取完整图文`,
     todo_create: msg`新建文字待办`,
     todo_update: msg`修改待办信息`,

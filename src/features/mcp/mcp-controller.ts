@@ -15,6 +15,7 @@ import {
   mcpCredentialRotate,
   mcpCredentialUpdate,
   mcpModuleCatalog,
+  mcpModuleSetEnabled,
   mcpSnapshot,
   mcpStart,
   mcpStop,
@@ -27,6 +28,7 @@ const defaultApi = {
   snapshot: mcpSnapshot,
   catalog: mcpModuleCatalog,
   configure: mcpConfigure,
+  moduleSetEnabled: mcpModuleSetEnabled,
   start: mcpStart,
   stop: mcpStop,
   create: mcpCredentialCreate,
@@ -39,7 +41,7 @@ interface State {
   snapshot: McpSnapshot | null;
   modules: McpModuleInfo[];
   busy: boolean;
-  pending: "start" | "stop" | "configure" | "credential" | null;
+  pending: "start" | "stop" | "configure" | "module" | "credential" | null;
   loading: boolean;
   readFailed: boolean;
   error: AppError | null;
@@ -177,6 +179,8 @@ export function createMcpController(
       store.setState({ issued: null });
     },
     configure: (port: number) => write("configure", () => api.configure(port)),
+    setModuleEnabled: (moduleId: string, enabled: boolean) =>
+      write("module", () => api.moduleSetEnabled(moduleId, enabled)),
     startServer: () => write("start", api.start),
     stopServer: () => write("stop", api.stop),
     create: (input: McpCredentialInput) =>

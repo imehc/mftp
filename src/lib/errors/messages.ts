@@ -256,6 +256,7 @@ export const customErrorMessages = {
   "poetry:pack_import_unsupported": msg`移动端不支持导入本地译文包`,
   "poetry:annotations_desktop_only": msg`注释包下载仅支持桌面端`,
   "poetry:catalog_invalid": msg`诗词目录配置无效`,
+  "poetry:query_invalid": msg`诗词查询条件或分页无效`,
   "poetry:parse_failed": msg`诗词源文件解析失败`,
   "poetry:source_unknown": msg({
     message: "未知的诗词数据来源：{sourceId}",

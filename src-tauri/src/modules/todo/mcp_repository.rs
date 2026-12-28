@@ -1,20 +1,113 @@
-use rusqlite::{params, TransactionBehavior};
+use rusqlite::{params, params_from_iter, TransactionBehavior};
 
 use super::{
     mcp::model::{
-        DetailsOutput, Field, ListInput, ListOutput, TodoStatus, UpdateInput, VersionedItem,
+        CategoryCount, DetailsOutput, Field, ListInput, ListOutput, StatsInput, StatsOutput,
+        TodoSort, TodoStatus, UpdateInput, VersionedItem,
     },
-    model::{TodoItem, TodoItemInput},
+    model::{TodoItem, TodoItemInput, TodoPriority},
     note_assets::image_info,
     note_model::{TodoNoteDraft, TodoNoteImageInfo},
     note_repository::{details_in, draft_owner},
-    repository::{check_expected_revision, normalize_input, row_to_item, SELECT_COLUMNS},
+    repository::{
+        check_expected_revision, normalize_input, row_to_item, valid_date, SELECT_COLUMNS,
+    },
     TodoRepository,
 };
 use crate::{
     error::{AppError, AppResult, CustomErrorCode},
     storage::now_ms,
 };
+
+const MAX_DUE_AT: i64 = 253_402_300_799_999;
+const MAX_CATEGORIES: usize = 100;
+
+type DynParam = Box<dyn rusqlite::types::ToSql>;
+
+struct Filters {
+    status: &'static str,
+    category: Option<String>,
+    priority: Option<String>,
+    query: Option<String>,
+    due_date_from: Option<String>,
+    due_date_to: Option<String>,
+    due_at_from: Option<i64>,
+    due_at_to: Option<i64>,
+}
+
+fn filter_status(status: TodoStatus) -> &'static str {
+    match status {
+        TodoStatus::Active => "active",
+        TodoStatus::Completed => "completed",
+        TodoStatus::Abandoned => "abandoned",
+        TodoStatus::All => "all",
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn filters(
+    status: &'static str,
+    category: Option<String>,
+    priority: Option<TodoPriority>,
+    query: Option<String>,
+    due_date_from: Option<String>,
+    due_date_to: Option<String>,
+    due_at_from: Option<i64>,
+    due_at_to: Option<i64>,
+) -> AppResult<Filters> {
+    if query.as_ref().is_some_and(|value| value.len() > 1_024) {
+        return Err(AppError::custom(CustomErrorCode::TodoNoteInvalid));
+    }
+    for date in [&due_date_from, &due_date_to].into_iter().flatten() {
+        if !valid_date(date) {
+            return Err(AppError::custom(CustomErrorCode::TodoDueDateInvalid));
+        }
+    }
+    if matches!((&due_date_from, &due_date_to), (Some(from), Some(to)) if from > to) {
+        return Err(AppError::custom(CustomErrorCode::TodoDueDateInvalid));
+    }
+    for timestamp in [due_at_from, due_at_to].into_iter().flatten() {
+        if !(0..=MAX_DUE_AT).contains(&timestamp) {
+            return Err(AppError::custom(CustomErrorCode::TodoDueTimeInvalid));
+        }
+    }
+    if matches!((due_at_from, due_at_to), (Some(from), Some(to)) if from > to) {
+        return Err(AppError::custom(CustomErrorCode::TodoDueTimeInvalid));
+    }
+    Ok(Filters {
+        status,
+        category,
+        priority: priority.map(|value| value.as_str().to_owned()),
+        query,
+        due_date_from,
+        due_date_to,
+        due_at_from,
+        due_at_to,
+    })
+}
+
+const FILTER_SQL: &str = "WHERE (?1='all' OR (?1='active' AND completed=0 AND abandoned=0)
+        OR (?1='completed' AND completed=1) OR (?1='abandoned' AND abandoned=1))
+    AND (?2 IS NULL OR category=?2) AND (?3 IS NULL OR priority=?3)
+    AND (?4 IS NULL OR instr(lower(title),lower(?4))>0
+         OR instr(lower(coalesce(notes,'')),lower(?4))>0)
+    AND (?5 IS NULL OR due_date >= ?5) AND (?6 IS NULL OR due_date <= ?6)
+    AND (?7 IS NULL OR due_at >= ?7) AND (?8 IS NULL OR due_at <= ?8)";
+
+impl Filters {
+    fn params(self) -> Vec<DynParam> {
+        vec![
+            Box::new(self.status.to_owned()),
+            Box::new(self.category),
+            Box::new(self.priority),
+            Box::new(self.query),
+            Box::new(self.due_date_from),
+            Box::new(self.due_date_to),
+            Box::new(self.due_at_from),
+            Box::new(self.due_at_to),
+        ]
+    }
+}
 
 impl TodoRepository {
     pub(crate) fn mcp_details(&self, id: &str) -> AppResult<DetailsOutput> {
@@ -34,54 +127,107 @@ impl TodoRepository {
 
     pub(crate) fn mcp_list(&self, input: ListInput) -> AppResult<ListOutput> {
         let limit = input.limit.unwrap_or(30);
-        if !(1..=100).contains(&limit)
-            || input.offset > 1_000_000
-            || input
-                .query
-                .as_ref()
-                .is_some_and(|value| value.len() > 1_024)
-        {
+        if !(1..=100).contains(&limit) || input.offset > 1_000_000 {
             return Err(AppError::custom(CustomErrorCode::TodoNoteInvalid));
         }
-        let status = match input.status.unwrap_or(TodoStatus::Active) {
-            TodoStatus::Active => "active",
-            TodoStatus::Completed => "completed",
-            TodoStatus::Abandoned => "abandoned",
-            TodoStatus::All => "all",
+        let filters = filters(
+            filter_status(input.status.unwrap_or(TodoStatus::Active)),
+            input.category,
+            input.priority,
+            input.query,
+            input.due_date_from,
+            input.due_date_to,
+            input.due_at_from,
+            input.due_at_to,
+        )?;
+        let order = match input.sort {
+            TodoSort::CreatedDesc => "created_at DESC,id ASC",
+            TodoSort::CreatedAsc => "created_at ASC,id ASC",
+            TodoSort::UpdatedDesc => "updated_at DESC,id ASC",
+            TodoSort::UpdatedAsc => "updated_at ASC,id ASC",
+            TodoSort::DueAsc => {
+                "due_date IS NULL ASC,due_date ASC,due_at IS NULL ASC,due_at ASC,created_at DESC,id ASC"
+            }
+            TodoSort::DueDesc => {
+                "due_date IS NULL ASC,due_date DESC,due_at IS NULL ASC,due_at DESC,created_at DESC,id ASC"
+            }
         };
-        let priority = input.priority.map(|value| value.as_str());
         let connection = self.storage.conn()?;
         let columns = SELECT_COLUMNS.replace(", notes,", ", NULL AS notes,");
         let mut statement = connection.prepare(&format!(
-            "SELECT {columns},revision FROM todo_items
-             WHERE (?1='all' OR (?1='active' AND completed=0 AND abandoned=0)
-                    OR (?1='completed' AND completed=1) OR (?1='abandoned' AND abandoned=1))
-               AND (?2 IS NULL OR category=?2) AND (?3 IS NULL OR priority=?3)
-               AND (?4 IS NULL OR instr(lower(title),lower(?4))>0
-                    OR instr(lower(coalesce(notes,'')),lower(?4))>0)
-             ORDER BY created_at DESC,id ASC LIMIT ?5 OFFSET ?6"
+            "SELECT {columns},revision FROM todo_items {FILTER_SQL} ORDER BY {order} LIMIT ?9 OFFSET ?10"
         ))?;
+        let mut bind = filters.params();
+        bind.push(Box::new(limit as i64 + 1));
+        bind.push(Box::new(input.offset as i64));
         let mut items = statement
-            .query_map(
-                params![
-                    status,
-                    input.category,
-                    priority,
-                    input.query,
-                    limit + 1,
-                    input.offset
-                ],
-                |row| {
-                    Ok(VersionedItem {
-                        item: row_to_item(row)?,
-                        revision: row.get(13)?,
-                    })
-                },
-            )?
+            .query_map(params_from_iter(bind.iter().map(DynParam::as_ref)), |row| {
+                Ok(VersionedItem {
+                    item: row_to_item(row)?,
+                    revision: row.get(13)?,
+                })
+            })?
             .collect::<Result<Vec<_>, _>>()?;
         let next_offset = (items.len() > limit as usize).then_some(input.offset + limit);
         items.truncate(limit as usize);
         Ok(ListOutput { items, next_offset })
+    }
+
+    pub(crate) fn mcp_stats(&self, input: StatsInput) -> AppResult<StatsOutput> {
+        let filters = filters(
+            filter_status(input.status.unwrap_or(TodoStatus::All)),
+            input.category,
+            input.priority,
+            input.query,
+            input.due_date_from,
+            input.due_date_to,
+            input.due_at_from,
+            input.due_at_to,
+        )?;
+        let connection = self.storage.conn()?;
+        let params = filters.params();
+        let (total, active, completed, abandoned) = connection.query_row(
+            &format!(
+                "SELECT COUNT(*),
+                        COALESCE(SUM(CASE WHEN completed=0 AND abandoned=0 THEN 1 ELSE 0 END),0),
+                        COALESCE(SUM(CASE WHEN completed=1 THEN 1 ELSE 0 END),0),
+                        COALESCE(SUM(CASE WHEN abandoned=1 THEN 1 ELSE 0 END),0)
+                 FROM todo_items {FILTER_SQL}"
+            ),
+            params_from_iter(params.iter().map(DynParam::as_ref)),
+            |row| {
+                Ok((
+                    row.get::<_, u32>(0)?,
+                    row.get::<_, u32>(1)?,
+                    row.get::<_, u32>(2)?,
+                    row.get::<_, u32>(3)?,
+                ))
+            },
+        )?;
+        let mut statement = connection.prepare(&format!(
+            "SELECT category,COUNT(*) AS count FROM todo_items {FILTER_SQL}
+             GROUP BY category ORDER BY count DESC,category IS NULL ASC,category ASC LIMIT ?9"
+        ))?;
+        let mut bind = params;
+        bind.push(Box::new(MAX_CATEGORIES as i64 + 1));
+        let mut categories = statement
+            .query_map(params_from_iter(bind.iter().map(DynParam::as_ref)), |row| {
+                Ok(CategoryCount {
+                    category: row.get(0)?,
+                    count: row.get(1)?,
+                })
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        let categories_truncated = categories.len() > MAX_CATEGORIES;
+        categories.truncate(MAX_CATEGORIES);
+        Ok(StatsOutput {
+            total,
+            active,
+            completed,
+            abandoned,
+            categories,
+            categories_truncated,
+        })
     }
 
     pub(crate) fn mcp_update(&self, input: UpdateInput) -> AppResult<TodoItem> {

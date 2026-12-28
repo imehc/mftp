@@ -28,11 +28,13 @@ import {
 } from "~/components/ui/table";
 import { SettingsGroup } from "~/features/settings/SettingsEntry";
 
-import { clientPermission } from "./credential-permissions";
+import type { PresentedModule } from "./catalog-presentation";
+import { ALL_MODULES, summarizePermission } from "./credential-permissions";
 import type { CredentialAction } from "./McpCredentialDialogs";
 
 export default function McpCredentialsTable({
   credentials,
+  modules,
   disabled,
   available,
   onAdd,
@@ -40,6 +42,7 @@ export default function McpCredentialsTable({
   onAction,
 }: {
   credentials: McpCredential[];
+  modules: PresentedModule[];
   disabled: boolean;
   available: boolean;
   onAdd: () => void;
@@ -48,6 +51,11 @@ export default function McpCredentialsTable({
 }) {
   const { t } = useLingui();
   const clientCount = credentials.length;
+  const titles = new Map(modules.map((module) => [module.id, module.title]));
+  const moduleNames = (credential: McpCredential) =>
+    Object.keys(credential.grants)
+      .map((id) => (id === ALL_MODULES ? t`全部模块` : (titles.get(id) ?? id)))
+      .join("、");
 
   return (
     <SettingsGroup
@@ -82,18 +90,21 @@ export default function McpCredentialsTable({
                 授权名称
               </Trans>
             </TableHead>
-            <TableHead scope="col" className="h-9 w-16 text-center text-xs">
-              <Trans comment="MCP 全部模块的读取权限，复选框与授权表头共用">
+            <TableHead scope="col" className="h-9 text-xs">
+              <Trans>模块</Trans>
+            </TableHead>
+            <TableHead scope="col" className="h-9 w-14 text-center text-xs">
+              <Trans comment="MCP 模块的读取权限，复选框与授权表头共用">
                 读取
               </Trans>
             </TableHead>
-            <TableHead scope="col" className="h-9 w-16 text-center text-xs">
-              <Trans comment="MCP 全部模块的新建和编辑权限，不包含删除，复选框与授权表头共用">
+            <TableHead scope="col" className="h-9 w-14 text-center text-xs">
+              <Trans comment="MCP 模块的新建和编辑权限，不包含删除，复选框与授权表头共用">
                 写入
               </Trans>
             </TableHead>
-            <TableHead scope="col" className="h-9 w-16 text-center text-xs">
-              <Trans comment="MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用">
+            <TableHead scope="col" className="h-9 w-14 text-center text-xs">
+              <Trans comment="MCP 模块的删除权限，必须单独勾选，复选框与授权表头共用">
                 删除
               </Trans>
             </TableHead>
@@ -105,55 +116,71 @@ export default function McpCredentialsTable({
         <TableBody>
           {credentials.map((credential) => {
             const name = credential.name;
-            const permission = clientPermission(credential);
+            const modulesLabel = moduleNames(credential);
             return (
               <TableRow key={credential.id}>
                 <TableHead
                   scope="row"
-                  className="max-w-48 px-3.5 py-2.5 text-xs font-medium"
+                  className="max-w-40 px-3.5 py-2.5 text-xs font-medium"
                 >
-                  <span className="block max-w-48 truncate" title={name}>
+                  <span className="block max-w-40 truncate" title={name}>
                     {name}
                   </span>
-                  {!permission.global ? (
-                    <span className="text-muted-foreground block text-[11px] font-normal">{t`旧版授权（需更新）`}</span>
-                  ) : null}
                 </TableHead>
-                {(["read", "write", "delete"] as const).map((key) => (
-                  <TableCell key={key} className="py-2.5 text-center">
-                    <span
-                      role="img"
-                      aria-label={
-                        !permission.uniform
-                          ? t`权限不一致，需更新授权`
-                          : permission.grant?.[key]
+                <TableCell className="max-w-40 py-2.5 text-xs">
+                  <span
+                    className="text-muted-foreground block max-w-40 truncate"
+                    title={modulesLabel}
+                  >
+                    {modulesLabel || "—"}
+                  </span>
+                </TableCell>
+                {(["read", "write", "delete"] as const).map((key) => {
+                  const summary = summarizePermission(credential.grants, key);
+                  return (
+                    <TableCell key={key} className="py-2.5 text-center">
+                      <span
+                        role="img"
+                        aria-label={
+                          summary === "all"
                             ? t({
                                 message: "已授权",
                                 comment:
                                   "MCP 授权表中勾号的无障碍说明，表示此项权限已开启",
                               })
-                            : t({
-                                message: "未授权",
-                                comment:
-                                  "MCP 授权表中横线的无障碍说明，表示此项权限未开启",
-                              })
-                      }
-                      className="inline-flex align-middle"
-                    >
-                      {permission.grant?.[key] ? (
-                        <Check
-                          aria-hidden="true"
-                          className="text-primary size-3.5"
-                        />
-                      ) : (
-                        <Minus
-                          aria-hidden="true"
-                          className="text-muted-foreground/50 size-3.5"
-                        />
-                      )}
-                    </span>
-                  </TableCell>
-                ))}
+                            : summary === "some"
+                              ? t({
+                                  message: "部分模块已授权",
+                                  comment:
+                                    "MCP 授权表中部分模块拥有此项权限的无障碍说明",
+                                })
+                              : t({
+                                  message: "未授权",
+                                  comment:
+                                    "MCP 授权表中横线的无障碍说明，表示此项权限未开启",
+                                })
+                        }
+                        className="inline-flex align-middle"
+                      >
+                        {summary === "all" ? (
+                          <Check
+                            aria-hidden="true"
+                            className="text-primary size-3.5"
+                          />
+                        ) : (
+                          <Minus
+                            aria-hidden="true"
+                            className={
+                              summary === "some"
+                                ? "text-muted-foreground size-3.5"
+                                : "text-muted-foreground/50 size-3.5"
+                            }
+                          />
+                        )}
+                      </span>
+                    </TableCell>
+                  );
+                })}
                 <TableCell className="py-2.5 text-center">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -202,7 +229,7 @@ export default function McpCredentialsTable({
           {!credentials.length ? (
             <TableRow className="hover:bg-transparent">
               <TableCell
-                colSpan={5}
+                colSpan={6}
                 className="text-muted-foreground py-6 text-center text-xs whitespace-normal"
               >
                 {available

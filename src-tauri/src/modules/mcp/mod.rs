@@ -10,6 +10,9 @@ mod server;
 mod transport;
 mod transport_body;
 
+/// 轻量服务状态变化事件；载荷为空，监听方据此重读共享状态查询。
+pub const STATUS_EVENT: &str = "mcp://status";
+
 #[cfg(test)]
 mod access_tests;
 #[cfg(test)]

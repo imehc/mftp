@@ -63,7 +63,7 @@ async fn second_module_routes_without_generic_dispatch_changes() {
 }
 
 #[tokio::test]
-async fn global_reader_discovers_registered_modules_and_cannot_dispatch_writes() {
+async fn wildcard_caller_cannot_discover_or_dispatch_without_explicit_grants() {
     let registry = Registry::new(vec![
         module("alpha", "alpha_read", Permission::Read),
         module("beta", "beta_write", Permission::Write),
@@ -75,18 +75,14 @@ async fn global_reader_discovers_registered_modules_and_cannot_dispatch_writes()
             "*".into(),
             ModuleGrant {
                 read: true,
-                write: false,
-                delete: false,
+                write: true,
+                delete: true,
             },
         )]),
     );
-    assert_eq!(registry.list(&caller).len(), 1);
+    assert!(registry.list(&caller).is_empty());
     assert!(registry
-        .call(caller.clone(), "alpha_read", json!({"text":"global"}))
-        .await
-        .is_ok());
-    assert!(registry
-        .call(caller, "beta_write", json!({"text":"denied"}))
+        .call(caller, "alpha_read", json!({"text":"global"}))
         .await
         .is_err());
 }

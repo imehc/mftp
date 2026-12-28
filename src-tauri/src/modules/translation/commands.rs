@@ -143,7 +143,9 @@ pub async fn translation_run(
         let conn = storage.conn()?;
         let (prefs, generation) = super::preferences::read(&conn)?;
         super::direction::resolve(&mut request, &prefs);
-        let output = service.generate(&worker, &request, on_output)?;
+        let output = service.generate(&worker, &request, |output| {
+            on_output.send(output).map_err(AppError::from)
+        })?;
         files::cancelled(&worker.cancel)?;
         if prefs.save_history {
             match super::preferences::record(&conn, generation, &request, &output, from_selection) {

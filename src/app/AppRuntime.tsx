@@ -3,6 +3,8 @@ import { useTheme } from "next-themes";
 import { useEffect } from "react";
 
 import { installGameSessionRuntime } from "~/features/games/engine/session-registry";
+import { installLanStatusRuntime } from "~/features/lan-transfer/status";
+import { installMcpStatusRuntime } from "~/features/mcp/status";
 import { installPoetrySyncRuntime } from "~/features/poetry/sync-progress";
 import { installTransferRuntime } from "~/features/transfers/runtime/transferRuntime";
 import { checkForUpdateOnLaunch } from "~/features/updater/integration";
@@ -62,8 +64,12 @@ export function AppRuntime() {
     const disposeTransfers = installTransferRuntime();
     const disposePoetry = installPoetrySyncRuntime();
     const disposeGames = installGameSessionRuntime();
+    const disposeMcpStatus = installMcpStatusRuntime();
+    const disposeLanStatus = installLanStatusRuntime();
     return () => {
       // 逆序清理；单个模块的清理失败不应阻止其他模块释放资源。
+      disposeLanStatus();
+      disposeMcpStatus();
       disposeGames();
       disposePoetry();
       disposeTransfers();

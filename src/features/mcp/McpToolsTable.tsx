@@ -100,7 +100,7 @@ export default function McpToolsTable({
               return (
                 <TableRow key={name}>
                   <TableCell className="px-3.5 py-2 text-xs font-medium">
-                    {tool.title}
+                    <span title={tool.description}>{tool.title}</span>
                   </TableCell>
                   <TableCell className="py-2">
                     <div className="flex items-center gap-1">

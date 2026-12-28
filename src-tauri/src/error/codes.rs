@@ -211,6 +211,7 @@ custom_codes! {
     PoetrySyncBusy => ("poetry:sync_busy", "Another poetry sync is already running"),
     PoetrySyncCancelled => ("poetry:sync_cancelled", "Poetry sync was cancelled"),
     PoetryPoemNotFound => ("poetry:poem_not_found", "Poem not found"),
+    PoetryQueryInvalid => ("poetry:query_invalid", "Invalid poetry query, scope or pagination"),
     PoetryLocalImportUnsupported => ("poetry:local_import_unsupported", "Local poetry import is not available on mobile"),
     PoetryPackImportUnsupported => ("poetry:pack_import_unsupported", "Local translation pack import is not available on mobile"),
     PoetryAnnotationsDesktopOnly => ("poetry:annotations_desktop_only", "Annotation pack downloads require the desktop app"),

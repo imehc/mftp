@@ -109,9 +109,7 @@ export function McpCredentialConfirmation({
           </p>
           {action.kind === "update" ? (
             <p className="app-description">
-              <Trans>
-                保存后，所选权限统一适用于全部模块，包括后续新增模块。
-              </Trans>
+              <Trans>保存后，此客户端将按所选模块和权限访问。</Trans>
             </p>
           ) : null}
         </div>

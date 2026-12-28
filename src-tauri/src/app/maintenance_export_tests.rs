@@ -46,15 +46,32 @@ impl Fixture {
         let executor = Executor::new(factory(storage.clone()), operations.clone());
         let todo_repository = TodoRepository::new(storage.clone());
         let todo_notes = Arc::new(TodoNoteService::new(todo_repository.clone()));
+        let diagnostics = Arc::new(crate::core::diagnostics::Diagnostics::default());
+        let poetry = Arc::new(
+            crate::modules::poetry::sync::PoetryLibrary::with_diagnostics(
+                root.clone(),
+                operations.clone(),
+                diagnostics.clone(),
+            ),
+        );
+        let translation = Arc::new(crate::modules::translation::TranslationService::new(
+            root.join("translation"),
+            operations.clone(),
+        ));
         let mut lifecycle = Lifecycle::new(operations.clone());
         let mcp = lifecycle.install(
             crate::modules::maintenance::participants::MCP,
             crate::modules::mcp::runtime::McpRuntime::new(
-                crate::app::registry::mcp::build(crate::modules::todo::mcp::TodoContext::new(
-                    todo_repository.clone(),
-                    todo_notes.clone(),
+                crate::app::registry::mcp::build(
+                    crate::modules::todo::mcp::TodoContext::new(
+                        todo_repository.clone(),
+                        todo_notes.clone(),
+                        executor.clone(),
+                    ),
+                    poetry,
+                    translation,
                     executor.clone(),
-                ))
+                )
                 .unwrap(),
             ),
             crate::modules::mcp::runtime::McpRuntime::shutdown,
@@ -64,6 +81,7 @@ impl Fixture {
             storage.clone(),
             Arc::new(crate::core::diagnostics::Diagnostics::default()),
             executor.clone(),
+            Arc::new(|| {}),
         )
         .unwrap();
         let ai_tasks = Arc::new(AiTaskManager::new(operations.clone()));
@@ -73,7 +91,6 @@ impl Fixture {
             executor.clone(),
             operations.clone(),
         );
-        let diagnostics = Arc::new(crate::core::diagnostics::Diagnostics::default());
         let backup_events = Arc::new(Mutex::new(Vec::new()));
         let backup_capture = backup_events.clone();
         let state = AppServices {

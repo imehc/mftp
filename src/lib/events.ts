@@ -134,6 +134,9 @@ export const ACTIVITY_PANEL = "diagnostics://activity";
 export const ANDROID_UPDATER_PROGRESS = "android-updater://progress";
 export const TODO_CHANGED = "todo://changed";
 
+/** MCP 服务实际监听生命周期变化；载荷为空，监听方重读共享状态查询。 */
+export const MCP_STATUS = "mcp://status";
+
 /** 单次诗词译文生成的流式增量。载荷类型：`PoetryTranslationStreamEvent`。 */
 export const poetryTranslationStreamEvent = (requestId: string) =>
   `ai://poetry-translation/${requestId}`;

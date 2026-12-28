@@ -98,7 +98,7 @@ msgid "{chars} 字符 / {size}"
 msgstr "{chars} chars / {size}"
 
 #. 客户端授权总数，不是模块工具数量
-#: src/features/mcp/McpCredentialsTable.tsx:58
+#: src/features/mcp/McpCredentialsTable.tsx:66
 msgid "{clientCount} 个客户端"
 msgstr "{clientCount} clients"
 
@@ -125,6 +125,11 @@ msgstr "{coordinate}, {contents}"
 #: src/features/poetry/LibraryManagePage.tsx:111
 msgid "{count, plural, one {# 篇} other {# 篇}}"
 msgstr "{count, plural, one {# poem} other {# poems}}"
+
+#. MCP 模块开放范围中的工具数量
+#: src/features/mcp/McpModuleScope.tsx:39
+msgid "{count} 个工具"
+msgstr "{count} tools"
 
 #. 音乐列表中的歌曲数量
 #. 音乐列表中的歌曲数量
@@ -622,7 +627,7 @@ msgstr "9-ball re-spotted"
 #: src/features/activity/logs/log-source.ts:25
 #: src/features/agent-sessions/AgentSessionsTool.tsx:36
 #: src/features/home/entries.tsx:81
-#: src/features/navigation/NavigationRail.desktop.tsx:102
+#: src/features/navigation/NavigationRail.desktop.tsx:101
 msgid "Agent 会话"
 msgstr "Agent sessions"
 
@@ -669,8 +674,8 @@ msgstr "The AI database is newer than this app. Please update the app."
 #: src/features/activity/logs/log-labels.ts:178
 #: src/features/activity/logs/log-source.ts:29
 #: src/features/settings/SettingsOverview.tsx:34
-#: src/features/settings/SettingsPage.tsx:89
-#: src/features/settings/SettingsPage.tsx:133
+#: src/features/settings/SettingsPage.tsx:90
+#: src/features/settings/SettingsPage.tsx:134
 msgid "AI 服务"
 msgstr "AI Service"
 
@@ -757,12 +762,12 @@ msgstr "AI settings were not saved, and restoring the previous key failed"
 
 #: src/features/settings/backup/sections.tsx:59
 #: src/features/settings/backup/use-backup.ts:157
-#: src/lib/errors/messages.ts:326
+#: src/lib/errors/messages.ts:327
 msgid "AI 译文"
 msgstr "AI Translation"
 
 #. 阻止数据清理或退出排空的在途 AI 任务名称。
-#: src/lib/errors/messages.ts:298
+#: src/lib/errors/messages.ts:299
 msgid "AI 请求"
 msgstr "AI requests"
 
@@ -798,7 +803,7 @@ msgstr "The AI output does not match the required format"
 msgid "AI 返回的数据不符合所选协议"
 msgstr "The AI response does not match the selected protocol"
 
-#: src/lib/errors/messages.ts:278
+#: src/lib/errors/messages.ts:279
 msgid "AI 返回的译文格式无效"
 msgstr "The AI returned an invalid translation format"
 
@@ -816,7 +821,7 @@ msgid "API Key 为空或过长"
 msgstr "The API key is empty or too long"
 
 #. 匿名 B站 API 返回非零状态码
-#: src/lib/errors/messages.ts:365
+#: src/lib/errors/messages.ts:366
 msgid "B站暂时拒绝了请求，请稍后重试"
 msgstr "Bilibili declined the request. Please try again later."
 
@@ -841,7 +846,7 @@ msgstr "English"
 msgid "Git Commit"
 msgstr "Git commit"
 
-#: src/lib/errors/messages.ts:273
+#: src/lib/errors/messages.ts:274
 msgid "GitHub API 剩余请求次数不足，请稍后重试或改用桌面端下载"
 msgstr "The GitHub API rate limit is too low. Try again later or download using the desktop app."
 
@@ -863,7 +868,7 @@ msgstr "Invalid JWT format"
 msgid "MCP 凭据"
 msgstr "MCP credential"
 
-#: src/features/mcp/McpCredentialsTable.tsx:77
+#: src/features/mcp/McpCredentialsTable.tsx:85
 msgid "MCP 客户端授权列表"
 msgstr "MCP client permissions"
 
@@ -879,14 +884,19 @@ msgstr "MCP authorization was revoked or is unavailable. Check your credential."
 #. 本地数据维护被 MCP 工具的编辑草稿或在途操作阻止时显示的任务名称。
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:220
+#: src/features/command-palette/CommandPalette.tsx:189
 #: src/features/mcp/integration.tsx:17
-#: src/lib/errors/messages.ts:311
+#: src/features/mcp/McpServiceBar.tsx:106
+#: src/features/mcp/McpStatusEntry.tsx:47
+#: src/features/settings/SettingsPage.tsx:92
+#: src/features/settings/SettingsPage.tsx:150
+#: src/lib/errors/messages.ts:312
 msgid "MCP 服务"
 msgstr "MCP service"
 
 #: src/features/mcp/McpHelpDialog.tsx:27
-#: src/features/mcp/McpServiceBar.tsx:92
-#: src/features/mcp/McpServiceBar.tsx:93
+#: src/features/mcp/McpServiceBar.tsx:123
+#: src/features/mcp/McpServiceBar.tsx:124
 msgid "MCP 服务帮助"
 msgstr "MCP service help"
 
@@ -1001,11 +1011,11 @@ msgid "SSH 终端已关闭"
 msgstr "The SSH terminal is closed"
 
 #: src/features/home/HomePage.tsx:181
-#: src/lib/errors/messages.ts:302
+#: src/lib/errors/messages.ts:303
 msgid "SSH 连接"
 msgstr "SSH connection"
 
-#: src/lib/errors/messages.ts:332
+#: src/lib/errors/messages.ts:333
 msgid "SSH 连接或传输超时，请检查网络后重试。"
 msgstr "The SSH connection or transfer timed out. Check your network and try again."
 
@@ -1148,20 +1158,20 @@ msgstr "The upload destination is not a regular file or directory"
 msgid "上传长度、分片范围或冲突处理方式无效"
 msgstr "The upload length, byte range, or conflict option is invalid"
 
-#: src/lib/errors/messages.ts:272
+#: src/lib/errors/messages.ts:273
 msgid "上游接口返回数据缺少必要字段"
 msgstr "The upstream response is missing required fields"
 
-#: src/lib/errors/messages.ts:266
+#: src/lib/errors/messages.ts:267
 msgid "上游文件清单中没有匹配的文件"
 msgstr "No matching files were found in the upstream file list"
 
 #. 清单路径可能越过下载目录；path 是被拒绝的相对路径。
-#: src/lib/errors/messages.ts:267
+#: src/lib/errors/messages.ts:268
 msgid "上游文件清单包含不安全路径：{path}"
 msgstr "The upstream file list contains an unsafe path: {path}"
 
-#: src/lib/errors/messages.ts:265
+#: src/lib/errors/messages.ts:266
 msgid "上游文件清单过大被截断，无法安全同步"
 msgstr "The upstream file list was truncated because it is too large. It cannot be synced safely."
 
@@ -1257,7 +1267,7 @@ msgstr "Download Android update package"
 msgid "下载中"
 msgstr "Downloading"
 
-#: src/lib/errors/messages.ts:469
+#: src/lib/errors/messages.ts:470
 msgid "下载中断，已保留进度。网络恢复后可继续下载。"
 msgstr "Download interrupted. Your progress was saved. Resume when you're back online."
 
@@ -1304,7 +1314,7 @@ msgid "下载更新"
 msgstr "Download Update"
 
 #. 按需下载的可选中文字体包 SHA-256 校验不匹配
-#: src/lib/errors/messages.ts:287
+#: src/lib/errors/messages.ts:288
 msgid "下载的字体包校验失败，请稍后重试"
 msgstr "Downloaded font pack verification failed. Please try again later."
 
@@ -1371,11 +1381,11 @@ msgid "不支持的压缩包格式"
 msgstr "Unsupported archive format"
 
 #. 请求下载未知的按需中文字体包；font 是字体标识。
-#: src/lib/errors/messages.ts:279
+#: src/lib/errors/messages.ts:280
 msgid "不支持的字体包：{font}"
 msgstr "Unsupported font pack: {font}"
 
-#: src/lib/errors/messages.ts:274
+#: src/lib/errors/messages.ts:275
 msgid "不支持的译文包格式"
 msgstr "Unsupported translation package format"
 
@@ -1514,7 +1524,7 @@ msgstr "The main database and key files are managed inside their own modules."
 #: src/features/activity/logs/log-source.ts:20
 #: src/features/settings/backup/sections.tsx:39
 #: src/features/settings/backup/use-backup.ts:154
-#: src/lib/errors/messages.ts:323
+#: src/lib/errors/messages.ts:324
 msgid "主机"
 msgstr "Hosts"
 
@@ -1650,7 +1660,7 @@ msgstr "AI matches, local 2-player, and LAN rooms"
 msgid "仅上传"
 msgstr "Upload Only"
 
-#: src/features/mcp/McpCredentialDialogs.tsx:179
+#: src/features/mcp/McpCredentialDialogs.tsx:177
 msgid "仅交给可信的本机 MCP 客户端。共享凭据等于共享数据访问权限。"
 msgstr "Only share this with trusted local MCP clients. Sharing a credential grants the same data access."
 
@@ -1816,7 +1826,7 @@ msgid "会话读取已取消"
 msgstr "Session read cancelled"
 
 #. 传输图标的无障碍名称，表示其他传输任务
-#: src/features/settings/SettingsPage.tsx:344
+#: src/features/settings/SettingsPage.tsx:346
 #: src/features/transfers/TransferStatusIcon.tsx:26
 msgid "传输"
 msgstr "Transfer"
@@ -2032,14 +2042,14 @@ msgid "保存到已下载"
 msgstr "Save to downloads"
 
 #: src/features/mcp/McpCredentialDialogs.tsx:112
-msgid "保存后，所选权限统一适用于全部模块，包括后续新增模块。"
-msgstr "After saving, the selected permissions apply to all modules, including modules added later."
+msgid "保存后，此客户端将按所选模块和权限访问。"
+msgstr "This client will access the selected modules with the chosen permissions after saving."
 
-#: src/features/mcp/McpCredentialEditor.tsx:181
+#: src/features/mcp/McpCredentialEditor.tsx:256
 msgid "保存后，此客户端的旧请求会失效，未完成的操作会被中断。"
 msgstr "Saving invalidates this client’s previous requests and interrupts unfinished operations."
 
-#: src/features/todo/mcp-presentation.ts:22
+#: src/features/todo/mcp-presentation.ts:23
 msgid "保存完整图文"
 msgstr "Save full text and images"
 
@@ -2048,7 +2058,7 @@ msgstr "Save full text and images"
 msgid "保存待办失败"
 msgstr "Failed to save todo"
 
-#: src/features/mcp/McpCredentialEditor.tsx:199
+#: src/features/mcp/McpCredentialEditor.tsx:274
 msgid "保存权限"
 msgstr "Save permissions"
 
@@ -2056,7 +2066,7 @@ msgstr "Save permissions"
 msgid "保存歌词"
 msgstr "Save lyrics"
 
-#: src/features/mcp/McpServiceBar.tsx:194
+#: src/features/mcp/McpServiceBar.tsx:234
 msgid "保存端口"
 msgstr "Save port"
 
@@ -2064,7 +2074,7 @@ msgstr "Save port"
 msgid "保存翻译历史"
 msgstr "Save translation history"
 
-#: src/features/mcp/McpCredentialDialogs.tsx:161
+#: src/features/mcp/McpCredentialDialogs.tsx:159
 msgid "保存连接凭据"
 msgstr "Save your connection credential"
 
@@ -2101,7 +2111,7 @@ msgstr "Trust and connect"
 msgid "信任设备"
 msgstr "Trusted device"
 
-#: src/features/todo/mcp-presentation.ts:12
+#: src/features/todo/mcp-presentation.ts:13
 msgid "修改待办信息"
 msgstr "Update task details"
 
@@ -2126,7 +2136,7 @@ msgstr "Cover auto-matches as you edit title and artist, or upload an image."
 msgid "倒计时暂停"
 msgstr "Pause after"
 
-#: src/features/settings/SettingsPage.tsx:114
+#: src/features/settings/SettingsPage.tsx:115
 msgid "偏好"
 msgstr "Preferences"
 
@@ -2187,15 +2197,15 @@ msgstr "Stop the current process?"
 #: src/features/lan-transfer/LanTransferTool.tsx:302
 #: src/features/lan-transfer/LanTransferTool.tsx:306
 #: src/features/mcp/McpCredentialDialogs.tsx:64
-#: src/features/mcp/McpServiceBar.tsx:134
+#: src/features/mcp/McpServiceBar.tsx:174
 msgid "停止服务"
 msgstr "Stop service"
 
-#: src/features/mcp/McpHelpDialog.tsx:70
+#: src/features/mcp/McpHelpDialog.tsx:81
 msgid "停止服务会断开客户端并中断未完成的操作。请求和响应可在活动页的执行日志中查看；连接失败时检查端口、凭据和执行日志。"
 msgstr "Stopping the service disconnects clients and interrupts unfinished operations. View requests and responses in the Activity execution log. If connection fails, check the port, credential, and execution log."
 
-#: src/features/mcp/McpServiceBar.tsx:166
+#: src/features/mcp/McpServiceBar.tsx:206
 msgid "停止服务后可修改监听端口"
 msgstr "Stop the service to change the listening port"
 
@@ -2360,6 +2370,7 @@ msgstr "Replace all"
 msgid "全部来源"
 msgstr "All Sources"
 
+#: src/features/mcp/McpCredentialsTable.tsx:57
 #: src/features/mcp/McpModuleFilter.tsx:34
 msgid "全部模块"
 msgstr "All modules"
@@ -2425,8 +2436,8 @@ msgstr "The shared folder does not exist or cannot be accessed. Check the sharin
 msgid "关于"
 msgstr "About"
 
-#: src/features/settings/SettingsPage.tsx:94
-#: src/features/settings/SettingsPage.tsx:166
+#: src/features/settings/SettingsPage.tsx:95
+#: src/features/settings/SettingsPage.tsx:167
 msgid "关于与存储"
 msgstr "About & Storage"
 
@@ -2494,6 +2505,10 @@ msgstr "Turn off to further reduce size"
 msgid "关闭同步失败提示"
 msgstr "Dismiss sync failure"
 
+#: src/features/mcp/McpModuleScope.tsx:23
+msgid "关闭后，客户端无法发现或调用该模块的工具。"
+msgstr "When off, clients cannot discover or call tools in this module."
+
 #: src/features/vault/VaultInlineEditor.tsx:407
 msgid "关闭后，本次修改不会保存。"
 msgstr "Your changes will not be saved if you close."
@@ -2519,7 +2534,7 @@ msgstr "Close play queue"
 msgid "关闭时正文搜索较慢"
 msgstr "Full-text search is slower while this is off."
 
-#: src/features/todo/mcp-presentation.ts:24
+#: src/features/todo/mcp-presentation.ts:25
 msgid "关闭编辑草稿"
 msgstr "Close editing draft"
 
@@ -2623,7 +2638,7 @@ msgstr "Best time"
 msgid "最多保存 5 个 AI 服务地址"
 msgstr "You can save up to 5 AI service addresses."
 
-#: src/features/mcp/McpCredentialsTable.tsx:69
+#: src/features/mcp/McpCredentialsTable.tsx:77
 msgid "最多授权 16 个客户端"
 msgstr "Up to 16 clients can be authorized"
 
@@ -2682,10 +2697,10 @@ msgstr "Highest break"
 msgid "最高单杆 {highestBreak}"
 msgstr "Highest break {highestBreak}"
 
-#. MCP 全部模块的新建和编辑权限，不包含删除，复选框与授权表头共用
-#. MCP 全部模块的新建和编辑权限，不包含删除，复选框与授权表头共用
-#: src/features/mcp/McpCredentialEditor.tsx:69
-#: src/features/mcp/McpCredentialsTable.tsx:91
+#. MCP 模块新建和编辑权限，不包含删除，复选框与授权表头共用
+#. MCP 模块的新建和编辑权限，不包含删除，复选框与授权表头共用
+#: src/features/mcp/McpCredentialEditor.tsx:72
+#: src/features/mcp/McpCredentialsTable.tsx:102
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:490
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:610
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:151
@@ -2696,9 +2711,9 @@ msgstr "Write"
 msgid "写入、执行"
 msgstr "Write and execute"
 
-#: src/features/mcp/McpCredentialEditor.tsx:169
-msgid "写入需允许读取，删除需允许写入。"
-msgstr "Write requires Read. Delete requires Write."
+#: src/features/mcp/McpCredentialEditor.tsx:223
+msgid "写入需允许读取，删除需允许写入。仅服务端已开放的模块会实际生效。"
+msgstr "Write requires Read, and Delete requires Write. Only modules enabled on the server take effect."
 
 #. 军棋中被夺取就判负的棋子，并非游戏名称
 #: src/features/games/junqi/labels.tsx:41
@@ -2750,7 +2765,7 @@ msgstr "Preparing"
 msgid "减小 {delta}%"
 msgstr "Reduced {delta}%"
 
-#: src/features/mcp/McpCredentialDialogs.tsx:164
+#: src/features/mcp/McpCredentialDialogs.tsx:162
 msgid "凭据只显示这一次。关闭后无法找回，只能重新生成。"
 msgstr "This credential is shown only once. After closing, you can only generate a new one."
 
@@ -2787,6 +2802,11 @@ msgstr "After groups are set, every shot must contact your own group first; once
 #: src/features/todo/hooks/use-todo-time-fields.ts:32
 msgid "分钟"
 msgstr "Minute"
+
+#. MCP 服务端开放范围开关，name 是模块名称
+#: src/features/mcp/McpModuleScope.tsx:48
+msgid "切换 {title} 开放范围"
+msgstr "Toggle {title} availability"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:36
@@ -2910,9 +2930,9 @@ msgstr "Creating folders"
 msgid "创建联机房间"
 msgstr "Create party room"
 
-#. MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用
-#. MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用
 #. MCP 工具所需的独立删除权限
+#. MCP 模块删除权限，必须单独勾选，复选框与授权表头共用
+#. MCP 模块的删除权限，必须单独勾选，复选框与授权表头共用
 #. 传输图标的无障碍名称，表示删除任务
 #. 增量同步删除策略：删除目标多余文件（--delete）
 #. 打开单条翻译历史的删除确认
@@ -2925,8 +2945,8 @@ msgstr "Create party room"
 #: src/features/ai-configuration/RowActions.mobile.tsx:53
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:137
 #: src/features/lan-transfer/LanTrustedDevices.tsx:202
-#: src/features/mcp/McpCredentialEditor.tsx:78
-#: src/features/mcp/McpCredentialsTable.tsx:96
+#: src/features/mcp/McpCredentialEditor.tsx:79
+#: src/features/mcp/McpCredentialsTable.tsx:107
 #: src/features/mcp/McpToolsTable.tsx:125
 #: src/features/poetry/components/PoetryLocalManagement.tsx:204
 #: src/features/poetry/components/PoetryTranslationSection.tsx:399
@@ -3085,7 +3105,7 @@ msgstr "Delete todo"
 msgid "删除待办？"
 msgstr "Delete todo?"
 
-#: src/features/todo/mcp-presentation.ts:15
+#: src/features/todo/mcp-presentation.ts:16
 msgid "删除待办及图片"
 msgstr "Delete task and images"
 
@@ -3201,8 +3221,8 @@ msgstr "Refresh"
 msgid "刷新 AI 配置"
 msgstr "Refresh AI configuration"
 
-#: src/features/mcp/McpServiceBar.tsx:83
-#: src/features/mcp/McpServiceBar.tsx:84
+#: src/features/mcp/McpServiceBar.tsx:114
+#: src/features/mcp/McpServiceBar.tsx:115
 msgid "刷新 MCP 状态"
 msgstr "Refresh MCP status"
 
@@ -3276,8 +3296,8 @@ msgid "功能"
 msgstr "Features"
 
 #: src/features/settings/SettingsOverview.tsx:40
-#: src/features/settings/SettingsPage.tsx:92
-#: src/features/settings/SettingsPage.tsx:123
+#: src/features/settings/SettingsPage.tsx:93
+#: src/features/settings/SettingsPage.tsx:124
 msgid "功能入口"
 msgstr "Feature entries"
 
@@ -3327,7 +3347,7 @@ msgstr "Encrypt export"
 
 #: src/features/crypto/CryptoTool.tsx:134
 #: src/features/home/entries.tsx:110
-#: src/features/navigation/NavigationRail.desktop.tsx:103
+#: src/features/navigation/NavigationRail.desktop.tsx:102
 msgid "加解密"
 msgstr "Encode / Decode"
 
@@ -3502,7 +3522,7 @@ msgstr "Compressing"
 msgid "压缩包"
 msgstr "Archive"
 
-#: src/lib/errors/messages.ts:271
+#: src/lib/errors/messages.ts:272
 msgid "压缩包包含不安全路径"
 msgstr "The archive contains an unsafe path"
 
@@ -3668,7 +3688,7 @@ msgstr "New version available"
 msgid "发现音乐"
 msgstr "Discover"
 
-#: src/lib/errors/messages.ts:293
+#: src/lib/errors/messages.ts:294
 msgid "发生未知错误，请重试"
 msgstr "An unknown error occurred. Please try again."
 
@@ -3730,8 +3750,8 @@ msgstr "Send request"
 #: src/features/lan-transfer/LanShareDialog.tsx:165
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:458
 #: src/features/mcp/McpCredentialDialogs.tsx:61
-#: src/features/mcp/McpCredentialDialogs.tsx:120
-#: src/features/mcp/McpCredentialEditor.tsx:196
+#: src/features/mcp/McpCredentialDialogs.tsx:118
+#: src/features/mcp/McpCredentialEditor.tsx:271
 #: src/features/music/downloads/TrackMetadataDialog.tsx:575
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:558
 #: src/features/music/tracks/MusicConfirm.tsx:46
@@ -3889,10 +3909,12 @@ msgstr "Unmute"
 msgid "口令保护"
 msgstr "Passphrase Protected"
 
+#. MCP 工具目录和授权矩阵中的模块名称
 #: src/features/home/entries.tsx:174
-#: src/features/navigation/NavigationRail.desktop.tsx:109
+#: src/features/navigation/NavigationRail.desktop.tsx:108
 #: src/features/poetry/LibraryPage.tsx:202
 #: src/features/poetry/LibraryPage.tsx:476
+#: src/features/poetry/mcp-presentation.ts:4
 #: src/features/poetry/PoemDetailPage.tsx:47
 msgid "古诗词"
 msgstr "Classical Poetry"
@@ -3945,6 +3967,7 @@ msgstr "Search manually by title and artist, or import a local .lrc file."
 msgid "可用 {availableText}"
 msgstr "{availableText} free"
 
+#: src/features/mcp/McpCredentialEditor.tsx:230
 #: src/features/mcp/McpToolsTable.tsx:43
 msgid "可用工具"
 msgstr "Available tools"
@@ -4187,7 +4210,7 @@ msgstr "I/O"
 msgid "启动 MCP 服务"
 msgstr "Start MCP server"
 
-#: src/features/settings/SettingsPage.tsx:339
+#: src/features/settings/SettingsPage.tsx:341
 msgid "启动与系统"
 msgstr "Startup & System"
 
@@ -4197,7 +4220,7 @@ msgid "启动局域网传输"
 msgstr "Start LAN transfer"
 
 #: src/features/lan-transfer/LanHeaderActions.tsx:34
-#: src/features/mcp/McpServiceBar.tsx:134
+#: src/features/mcp/McpServiceBar.tsx:174
 msgid "启动服务"
 msgstr "Start service"
 
@@ -4269,11 +4292,11 @@ msgstr "Replay not saved yet"
 msgid "回放已移除"
 msgstr "Replay removed"
 
-#: src/lib/errors/messages.ts:461
+#: src/lib/errors/messages.ts:462
 msgid "回放数据损坏或版本不兼容。"
 msgstr "Replay data is damaged or incompatible."
 
-#: src/lib/errors/messages.ts:462
+#: src/lib/errors/messages.ts:463
 msgid "回放超出存储上限，结果记录已保留。"
 msgstr "Replay exceeds the storage limit. The result has been kept."
 
@@ -4701,11 +4724,11 @@ msgstr "Copy SHA-256"
 msgid "复制代码"
 msgstr "Copy code"
 
-#: src/features/mcp/McpCredentialDialogs.tsx:187
+#: src/features/mcp/McpCredentialDialogs.tsx:185
 msgid "复制凭据"
 msgstr "Copy credential"
 
-#: src/features/mcp/McpCredentialDialogs.tsx:194
+#: src/features/mcp/McpCredentialDialogs.tsx:192
 msgid "复制含凭据的配置"
 msgstr "Copy config with credential"
 
@@ -4713,7 +4736,7 @@ msgstr "Copy config with credential"
 msgid "复制图片"
 msgstr "Copy image"
 
-#: src/features/todo/mcp-presentation.ts:20
+#: src/features/todo/mcp-presentation.ts:21
 msgid "复制图片到草稿"
 msgstr "Copy image into draft"
 
@@ -4804,7 +4827,7 @@ msgstr "Copy username"
 msgid "复制路径"
 msgstr "Copy path"
 
-#: src/features/mcp/McpServiceBar.tsx:156
+#: src/features/mcp/McpServiceBar.tsx:196
 msgid "复制连接配置模板"
 msgstr "Copy connection config template"
 
@@ -4877,7 +4900,7 @@ msgstr "Always show"
 
 #: src/features/home/entries.tsx:123
 #: src/features/media-compress/MediaCompressTool.tsx:62
-#: src/features/navigation/NavigationRail.desktop.tsx:104
+#: src/features/navigation/NavigationRail.desktop.tsx:103
 msgid "媒体处理"
 msgstr "Media Tools"
 
@@ -4896,7 +4919,7 @@ msgid "字体"
 msgstr "Font"
 
 #. 按需下载可选中文字体包时发生网络或服务错误
-#: src/lib/errors/messages.ts:283
+#: src/lib/errors/messages.ts:284
 msgid "字体包下载失败，请检查网络后重试"
 msgstr "Failed to download font pack. Check your network and try again."
 
@@ -4930,7 +4953,7 @@ msgstr "Install Android update"
 msgid "安装中"
 msgstr "Installing"
 
-#: src/lib/errors/messages.ts:347
+#: src/lib/errors/messages.ts:348
 msgid "安装包已失效或与当前应用不匹配，请重新检查更新。"
 msgstr "The update package is missing or incompatible with this app. Check for updates again."
 
@@ -4938,7 +4961,7 @@ msgstr "The update package is missing or incompatible with this app. Check for u
 msgid "安装指引"
 msgstr "Install guide"
 
-#: src/lib/errors/messages.ts:470
+#: src/lib/errors/messages.ts:471
 msgid "安装未完成，可重试安装或稍后再试。"
 msgstr "Installation did not finish. Retry the installation or try again later."
 
@@ -5027,7 +5050,7 @@ msgstr "Executed command"
 msgid "实际请求"
 msgstr "Actual request"
 
-#: src/features/mcp/McpCredentialsTable.tsx:56
+#: src/features/mcp/McpCredentialsTable.tsx:64
 msgid "客户端授权"
 msgstr "Client permissions"
 
@@ -5052,7 +5075,7 @@ msgstr "A different aspect ratio stretches the image."
 msgid "密码"
 msgstr "Password"
 
-#: src/lib/errors/messages.ts:322
+#: src/lib/errors/messages.ts:323
 msgid "密码库"
 msgstr "Vault"
 
@@ -5061,7 +5084,7 @@ msgstr "Vault"
 #: src/features/activity/logs/log-labels.ts:185
 #: src/features/activity/logs/log-source.ts:19
 #: src/features/home/entries.tsx:153
-#: src/features/navigation/NavigationRail.desktop.tsx:107
+#: src/features/navigation/NavigationRail.desktop.tsx:106
 #: src/features/settings/backup/sections.tsx:33
 #: src/features/settings/backup/use-backup.ts:153
 #: src/features/vault/VaultTool.tsx:133
@@ -5120,11 +5143,11 @@ msgstr "Game Interrupted"
 msgid "对局回放"
 msgstr "Match replay"
 
-#: src/lib/errors/messages.ts:457
+#: src/lib/errors/messages.ts:458
 msgid "对局存档损坏或版本不兼容，无法恢复。原存档未被删除。"
 msgstr "This saved game is damaged or uses an incompatible version and cannot be restored. The original save has not been deleted."
 
-#: src/lib/errors/messages.ts:458
+#: src/lib/errors/messages.ts:459
 msgid "对局尚未成功保存，请重试。异常退出后可能丢失最新进度。"
 msgstr "The game has not been saved successfully. Please retry. The latest progress may be lost if the app exits unexpectedly."
 
@@ -5249,8 +5272,8 @@ msgstr "Import"
 msgid "导入 SSH 密钥"
 msgstr "Import SSH key"
 
-#: src/features/settings/SettingsPage.tsx:93
-#: src/features/settings/SettingsPage.tsx:161
+#: src/features/settings/SettingsPage.tsx:94
+#: src/features/settings/SettingsPage.tsx:162
 msgid "导入与导出"
 msgstr "Import & Export"
 
@@ -5262,7 +5285,7 @@ msgstr "Importing..."
 msgid "导入其他文件"
 msgstr "Import Another File"
 
-#: src/features/todo/mcp-presentation.ts:18
+#: src/features/todo/mcp-presentation.ts:19
 msgid "导入图片"
 msgstr "Import image"
 
@@ -5338,19 +5361,19 @@ msgstr "Cover"
 
 #. 上传或拉取的歌曲封面超过大小上限
 #: src/features/music/downloads/TrackMetadataDialog.tsx:227
-#: src/lib/errors/messages.ts:409
+#: src/lib/errors/messages.ts:410
 msgid "封面图片不能超过 5 MB"
 msgstr "Cover image cannot exceed 5 MB"
 
 #. 桌面系统媒体控制解码歌曲封面失败
 #. 解码或规范化歌曲自定义封面图片失败
-#: src/lib/errors/messages.ts:413
-#: src/lib/errors/messages.ts:421
+#: src/lib/errors/messages.ts:414
+#: src/lib/errors/messages.ts:422
 msgid "封面图片格式不受支持或已损坏"
 msgstr "Cover image format is unsupported or corrupted"
 
 #. 在线封面搜索接口响应解析失败
-#: src/lib/errors/messages.ts:405
+#: src/lib/errors/messages.ts:406
 msgid "封面搜索返回的数据无效，请稍后重试"
 msgstr "Cover search returned invalid data. Please try again later."
 
@@ -5513,8 +5536,8 @@ msgstr "Hour"
 #: src/features/command-palette/CommandPalette.tsx:180
 #: src/features/games/hub/GamesHubPage.tsx:85
 #: src/features/home/entries.tsx:57
+#: src/features/navigation/NavigationRail.desktop.tsx:152
 #: src/features/navigation/NavigationRail.desktop.tsx:153
-#: src/features/navigation/NavigationRail.desktop.tsx:154
 #: src/features/settings/FeatureEntrySettings.tsx:291
 msgid "小游戏"
 msgstr "Games"
@@ -5531,7 +5554,7 @@ msgstr "No active provider configured"
 msgid "尚未安装合集"
 msgstr "No collections installed"
 
-#: src/features/mcp/McpCredentialsTable.tsx:209
+#: src/features/mcp/McpCredentialsTable.tsx:236
 msgid "尚未授权客户端，添加授权后可连接服务。"
 msgstr "No authorizations yet. Add one to connect a client."
 
@@ -5572,9 +5595,10 @@ msgstr "LAN file sharing, QR & folders"
 
 #: src/features/home/entries.tsx:100
 #: src/features/lan-transfer/LanServiceCard.tsx:57
+#: src/features/lan-transfer/LanStatusBadge.tsx:24
 #: src/features/lan-transfer/LanTransferTool.tsx:51
-#: src/features/navigation/NavigationRail.desktop.tsx:101
-#: src/lib/errors/messages.ts:325
+#: src/features/navigation/NavigationRail.desktop.tsx:100
+#: src/lib/errors/messages.ts:326
 msgid "局域网传输"
 msgstr "LAN Transfer"
 
@@ -5603,7 +5627,7 @@ msgid "局域网传输设置"
 msgstr "LAN Transfer Settings"
 
 #: src/features/about/AboutPanel.tsx:171
-#: src/lib/errors/messages.ts:309
+#: src/lib/errors/messages.ts:310
 msgid "局域网服务"
 msgstr "LAN service"
 
@@ -5738,7 +5762,7 @@ msgid "已下载 {downloadedSize}"
 msgstr "Downloaded {downloadedSize}"
 
 #. 重命名或读取本地已下载歌曲时记录或文件缺失
-#: src/lib/errors/messages.ts:393
+#: src/lib/errors/messages.ts:394
 msgid "已下载歌曲不存在或文件已移除"
 msgstr "Downloaded song not found or its file was removed"
 
@@ -5782,7 +5806,7 @@ msgstr "The saved AI translation record is invalid"
 msgid "已保存的密钥不会回显，只能输入新值覆盖。"
 msgstr "Saved keys are never shown. Enter a new value to replace one."
 
-#: src/features/lan-transfer/use-lan-transfer.ts:218
+#: src/features/lan-transfer/use-lan-transfer.ts:220
 msgid "已保存配置"
 msgstr "Settings saved"
 
@@ -5800,11 +5824,11 @@ msgstr "Stopped"
 msgid "已停用模式"
 msgstr "Unavailable mode"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:289
+#: src/features/lan-transfer/use-lan-transfer.ts:291
 msgid "已允许访问"
 msgstr "Access allowed"
 
-#: src/features/mcp/McpServiceBar.tsx:67
+#: src/features/mcp/McpServiceBar.tsx:92
 msgid "已关闭"
 msgstr "Stopped"
 
@@ -5843,11 +5867,11 @@ msgstr "Deleted {name}"
 msgid "已删除主机 {name}"
 msgstr "Host {name} deleted"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:264
+#: src/features/lan-transfer/use-lan-transfer.ts:266
 msgid "已删除共享目录"
 msgstr "Shared folder removed"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:255
+#: src/features/lan-transfer/use-lan-transfer.ts:257
 msgid "已删除白名单"
 msgstr "Trusted device removed"
 
@@ -5864,7 +5888,7 @@ msgstr "Cancelled"
 msgid "已取消 / 中断"
 msgstr "Canceled / Interrupted"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:277
+#: src/features/lan-transfer/use-lan-transfer.ts:279
 msgid "已取消任务"
 msgstr "Task cancelled"
 
@@ -6021,7 +6045,7 @@ msgstr "{scannedFiles} files scanned"
 msgid "已拒绝"
 msgstr "Denied"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:295
+#: src/features/lan-transfer/use-lan-transfer.ts:297
 msgid "已拒绝访问"
 msgstr "Access rejected"
 
@@ -6036,7 +6060,7 @@ msgid "已捕获 {captured} / 已读取 {received} 字节"
 msgstr "Captured {captured} / read {received} bytes"
 
 #. MCP 授权表中勾号的无障碍说明，表示此项权限已开启
-#: src/features/mcp/McpCredentialsTable.tsx:130
+#: src/features/mcp/McpCredentialsTable.tsx:146
 msgid "已授权"
 msgstr "Allowed"
 
@@ -6050,11 +6074,11 @@ msgstr "Played {elapsedTime} of {totalTime}"
 msgid "已收藏 {count} 首歌曲"
 msgstr "Added {count} songs to favorites"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:226
+#: src/features/lan-transfer/use-lan-transfer.ts:228
 msgid "已改为自动绑定"
 msgstr "Changed to automatic binding"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:226
+#: src/features/lan-transfer/use-lan-transfer.ts:228
 msgid "已改为自动绑定，重启服务后生效"
 msgstr "Changed to automatic binding. Restart the service to take effect."
 
@@ -6067,7 +6091,7 @@ msgstr "Disconnected"
 msgid "已断开 {hostLabel}"
 msgstr "Disconnected from {hostLabel}"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:271
+#: src/features/lan-transfer/use-lan-transfer.ts:273
 msgid "已断开设备"
 msgstr "Device disconnected"
 
@@ -6110,7 +6134,7 @@ msgstr "replaced match on line $"
 msgid "已有诗词库同步任务在运行，请稍后重试"
 msgstr "A poetry library sync is already running. Please try again later."
 
-#: src/features/lan-transfer/use-lan-transfer.ts:237
+#: src/features/lan-transfer/use-lan-transfer.ts:239
 msgid "已添加共享目录"
 msgstr "Shared folder added"
 
@@ -6124,7 +6148,7 @@ msgstr "Added to playlist"
 msgid "已添加待办"
 msgstr "Task added"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:246
+#: src/features/lan-transfer/use-lan-transfer.ts:248
 msgid "已添加白名单"
 msgstr "Trusted device added"
 
@@ -6194,6 +6218,7 @@ msgstr "Solved"
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:118
 #: src/features/ssh-sftp/components/Sidebar.tsx:241
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:294
+#: src/features/ssh-sftp/SshSftpStatusBadge.tsx:33
 msgid "已连接"
 msgstr "Connected"
 
@@ -6423,6 +6448,11 @@ msgstr "Place the cue ball behind the head string. You may adjust it until you s
 msgid "开球结束后，第一颗合法落袋的球决定双方组别：一方全色 1–7，另一方花色 9–15。分组前台面处于未分组状态，此时首碰 8 号算犯规。"
 msgstr "After the break, the first ball legally potted sets the groups: one side takes solids 1-7 and the other stripes 9-15. Until then the table is open, and contacting the 8 first is a foul."
 
+#: src/features/mcp/McpServiceBar.tsx:91
+#: src/features/mcp/McpStatusEntry.tsx:41
+msgid "异常"
+msgstr "Error"
+
 #: src/features/vault/VaultInlineEditor.tsx:341
 #: src/features/vault/VaultInspector.tsx:221
 msgid "强密码"
@@ -6524,7 +6554,7 @@ msgstr "Creating local symbolic links is not supported on this platform"
 msgid "当前平台不支持增量同步。"
 msgstr "Incremental sync is unavailable on this platform."
 
-#: src/lib/errors/messages.ts:348
+#: src/lib/errors/messages.ts:349
 msgid "当前平台不支持此更新操作"
 msgstr "This update action is not supported on this platform"
 
@@ -6537,7 +6567,7 @@ msgid "当前操作尚未完成，请稍后重试清理数据"
 msgstr "An operation is still running. Try clearing data again later."
 
 #. 军棋规则或对局状态校验失败，原始诊断保留在错误协议中
-#: src/lib/errors/messages.ts:478
+#: src/lib/errors/messages.ts:479
 msgid "当前操作无法完成，请恢复对局或重新开始。"
 msgstr "This action could not be completed. Restore the game or start again."
 
@@ -6656,6 +6686,10 @@ msgstr "Video compression is unavailable on this device"
 msgid "当前路径"
 msgstr "Current path"
 
+#: src/features/mcp/McpCredentialEditor.tsx:250
+msgid "当前选择没有可用工具。"
+msgstr "No tools are available for this selection."
+
 #: src/features/lan-transfer/LanTransferTool.tsx:94
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 msgstr "The configured address {bindHost} is not on an available network interface. The access URL may not work."
@@ -6668,7 +6702,7 @@ msgstr "Your current cube progress and undo history will be replaced. This canno
 #: src/features/activity/logs/log-source.ts:18
 #: src/features/settings/backup/sections.tsx:45
 #: src/features/settings/backup/use-backup.ts:155
-#: src/lib/errors/messages.ts:324
+#: src/lib/errors/messages.ts:325
 msgid "待办"
 msgstr "Todos"
 
@@ -6676,7 +6710,7 @@ msgstr "Todos"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:180
 #: src/features/home/entries.tsx:163
-#: src/features/navigation/NavigationRail.desktop.tsx:108
+#: src/features/navigation/NavigationRail.desktop.tsx:107
 #: src/features/todo/mcp-presentation.ts:4
 #: src/features/todo/TodoTool.tsx:117
 msgid "待办事项"
@@ -6855,7 +6889,7 @@ msgstr "I break"
 msgid "我喜欢的"
 msgstr "Favorites"
 
-#: src/features/mcp/McpCredentialDialogs.tsx:201
+#: src/features/mcp/McpCredentialDialogs.tsx:199
 msgid "我已保存"
 msgstr "I have saved it"
 
@@ -7015,7 +7049,7 @@ msgstr "Open terminal"
 msgid "打开终端失败：{failure}"
 msgstr "Failed to open the terminal: {failure}"
 
-#: src/features/todo/mcp-presentation.ts:16
+#: src/features/todo/mcp-presentation.ts:17
 msgid "打开编辑草稿"
 msgstr "Open editing draft"
 
@@ -7218,8 +7252,8 @@ msgstr "Try a different keyword"
 
 #. MCP 授权记录名称，用来区分外部客户端，不是密钥本身
 #. MCP 授权记录名称，用来区分外部客户端，不是密钥本身
-#: src/features/mcp/McpCredentialEditor.tsx:119
-#: src/features/mcp/McpCredentialsTable.tsx:81
+#: src/features/mcp/McpCredentialEditor.tsx:124
+#: src/features/mcp/McpCredentialsTable.tsx:89
 msgid "授权名称"
 msgstr "Authorization name"
 
@@ -7231,7 +7265,7 @@ msgstr "Allow local models to access application modules"
 msgid "授权管理"
 msgstr "Client authorization"
 
-#: src/features/mcp/McpCredentialsTable.tsx:210
+#: src/features/mcp/McpCredentialsTable.tsx:237
 msgid "授权记录暂不可用，请重新读取设置。"
 msgstr "Client permissions unavailable. Refresh settings."
 
@@ -7269,7 +7303,7 @@ msgstr "Discover LAN rooms"
 msgid "探测远端 rsync"
 msgstr "Probe remote rsync"
 
-#: src/features/mcp/McpServiceBar.tsx:142
+#: src/features/mcp/McpServiceBar.tsx:182
 msgid "接入地址"
 msgstr "Endpoint"
 
@@ -7488,6 +7522,7 @@ msgid "搜索范围"
 msgstr "Search scope"
 
 #: src/features/poetry/components/SearchBar.tsx:115
+#: src/features/poetry/mcp-presentation.ts:9
 msgid "搜索诗词"
 msgstr "Search poems"
 
@@ -7501,8 +7536,8 @@ msgstr "Rack and break"
 msgid "撤销"
 msgstr "Undo"
 
-#: src/features/mcp/McpCredentialDialogs.tsx:127
-#: src/features/mcp/McpCredentialsTable.tsx:194
+#: src/features/mcp/McpCredentialDialogs.tsx:125
+#: src/features/mcp/McpCredentialsTable.tsx:221
 msgid "撤销授权"
 msgstr "Revoke access"
 
@@ -7539,7 +7574,7 @@ msgid "播放 {title}"
 msgstr "Play {title}"
 
 #. 音乐音频流读取失败
-#: src/lib/errors/messages.ts:377
+#: src/lib/errors/messages.ts:378
 msgid "播放中断，请重试"
 msgstr "Playback was interrupted. Try again."
 
@@ -7568,7 +7603,7 @@ msgid "播放回放"
 msgstr "Play replay"
 
 #. 切歌或停止取消旧音轨
-#: src/lib/errors/messages.ts:381
+#: src/lib/errors/messages.ts:382
 msgid "播放已取消"
 msgstr "Playback canceled"
 
@@ -7602,7 +7637,7 @@ msgstr "Queue"
 #: src/features/games/billiards/ui/BilliardsHelp.tsx:12
 #: src/features/games/billiards/ui/BilliardsRuleControl.tsx:58
 #: src/features/games/magic-cube/MagicCubeHelp.tsx:26
-#: src/features/mcp/McpCredentialsTable.tsx:101
+#: src/features/mcp/McpCredentialsTable.tsx:112
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:232
 msgid "操作"
 msgstr "Actions"
@@ -7757,7 +7792,7 @@ msgstr "Numbers increase from left to right and top to bottom. The last cell is 
 msgid "数字华容道"
 msgstr "Sliding puzzle"
 
-#: src/lib/errors/messages.ts:466
+#: src/lib/errors/messages.ts:467
 msgid "数字华容道已完成，但成绩尚未保存，请重试。"
 msgstr "The puzzle is complete, but the result has not been saved. Please retry."
 
@@ -7773,13 +7808,17 @@ msgstr "Sliding puzzle board"
 msgid "数据"
 msgstr "Data"
 
-#: src/features/settings/SettingsPage.tsx:157
+#: src/features/settings/SettingsPage.tsx:158
 msgid "数据与系统"
 msgstr "Data & System"
 
 #: src/features/settings/SettingsOverview.tsx:57
 msgid "数据与运行"
 msgstr "Data and runtime"
+
+#: src/features/mcp/McpHelpDialog.tsx:67
+msgid "数据与隐私"
+msgstr "Data and privacy"
 
 #: src/features/command-palette/CommandPalette.tsx:235
 msgid "数据备份与导入导出"
@@ -7961,7 +8000,7 @@ msgstr "New Folder"
 msgid "新建文件夹失败"
 msgstr "Failed to create folder"
 
-#: src/features/todo/mcp-presentation.ts:11
+#: src/features/todo/mcp-presentation.ts:12
 msgid "新建文字待办"
 msgstr "Create text task"
 
@@ -8061,7 +8100,7 @@ msgstr "Stones with no liberties are captured. Suicide and superko (repeating an
 msgid "无法创建画布上下文"
 msgstr "Cannot create canvas context"
 
-#: src/lib/errors/messages.ts:459
+#: src/lib/errors/messages.ts:460
 msgid "无法删除对局存档，请重试。"
 msgstr "Unable to delete the saved game. Please retry."
 
@@ -8069,15 +8108,15 @@ msgstr "Unable to delete the saved game. Please retry."
 msgid "无法单独计量的共享数据库会话不参与大小筛选。"
 msgstr "Sessions in shared databases with unknown individual sizes are excluded from size filtering."
 
-#: src/lib/errors/messages.ts:344
+#: src/lib/errors/messages.ts:345
 msgid "无法备份翻译模型文件"
 msgstr "Unable to back up translation model files"
 
-#: src/lib/errors/messages.ts:340
+#: src/lib/errors/messages.ts:341
 msgid "无法打开日志目录"
 msgstr "Unable to open the log folder"
 
-#: src/lib/errors/messages.ts:341
+#: src/lib/errors/messages.ts:342
 msgid "无法打开目标文件或目录"
 msgstr "Unable to open the target file or folder"
 
@@ -8085,15 +8124,15 @@ msgstr "Unable to open the target file or folder"
 msgid "无法播放，请重试或使用系统应用打开"
 msgstr "Unable to play. Retry or open with a system app."
 
-#: src/lib/errors/messages.ts:464
+#: src/lib/errors/messages.ts:465
 msgid "无法显示 3D 魔方。请重新加载画布；已提交的转动进度会保留。"
 msgstr "The 3D cube could not be displayed. Reload the canvas; committed turns will be preserved."
 
-#: src/lib/errors/messages.ts:455
+#: src/lib/errors/messages.ts:456
 msgid "无法显示国际象棋。请重新加载棋盘，当前对局进度会保留。"
 msgstr "The chess board could not be displayed. Reload the board; your current game will be kept."
 
-#: src/lib/errors/messages.ts:467
+#: src/lib/errors/messages.ts:468
 msgid "无法检查更新，请稍后重试。"
 msgstr "Couldn't check for updates. Try again later."
 
@@ -8102,7 +8141,7 @@ msgstr "Couldn't check for updates. Try again later."
 msgid "无法检测{side}的 rsync：{detail}"
 msgstr "Unable to detect rsync ({side}): {detail}"
 
-#: src/lib/errors/messages.ts:463
+#: src/lib/errors/messages.ts:464
 msgid "无法清理回放数据，请重试。"
 msgstr "Unable to delete replay data. Please retry."
 
@@ -8121,8 +8160,8 @@ msgstr "The authenticity of host {target} cannot be established. Verify the SHA-
 
 #. 在线匹配或下载歌曲封面时发生网络或服务错误
 #. 桌面系统媒体控制拉取歌曲封面失败
-#: src/lib/errors/messages.ts:401
-#: src/lib/errors/messages.ts:417
+#: src/lib/errors/messages.ts:402
+#: src/lib/errors/messages.ts:418
 msgid "无法获取封面，请检查网络后重试"
 msgstr "Unable to fetch cover. Check your connection and try again."
 
@@ -8131,12 +8170,12 @@ msgid "无法获取本地用户名，请手动填写 SSH 用户名"
 msgstr "Could not get the local username. Enter the SSH username manually."
 
 #. 使用本地密钥解密数据库中的密码或私钥失败
-#: src/lib/errors/messages.ts:441
+#: src/lib/errors/messages.ts:442
 msgid "无法解密本地保存的凭据，请确认当前设备的系统钥匙串未被清除。"
 msgstr "Failed to decrypt locally stored credentials. Ensure the system keychain on this device has not been cleared."
 
 #. 读写系统钥匙串、凭据管理器或 Android Keystore 失败
-#: src/lib/errors/messages.ts:437
+#: src/lib/errors/messages.ts:438
 msgid "无法访问系统凭据存储，请检查系统钥匙串或生物识别权限后重试。"
 msgstr "Unable to access the system credential store. Check keychain or biometric permissions and try again."
 
@@ -8148,15 +8187,15 @@ msgstr "Could not identify the remote operating system"
 msgid "无法读取会话目录，请检查访问权限"
 msgstr "Cannot read the session folder. Check access permissions."
 
-#: src/lib/errors/messages.ts:343
+#: src/lib/errors/messages.ts:344
 msgid "无法读取剪贴板图片"
 msgstr "Unable to read image from clipboard"
 
-#: src/lib/errors/messages.ts:460
+#: src/lib/errors/messages.ts:461
 msgid "无法读取回放，请重试。"
 msgstr "Unable to read the replay. Please retry."
 
-#: src/lib/errors/messages.ts:456
+#: src/lib/errors/messages.ts:457
 msgid "无法读取对局存档，请重试。原存档未被删除。"
 msgstr "Unable to read the saved game. Please retry. The original save has not been deleted."
 
@@ -8177,12 +8216,12 @@ msgid "无法转换该视频（{detail}）"
 msgstr "Unable to convert this video ({detail})"
 
 #. 在线搜索或自动匹配歌词时发生网络或服务错误
-#: src/lib/errors/messages.ts:425
+#: src/lib/errors/messages.ts:426
 msgid "无法连接歌词服务，请检查网络后重试"
 msgstr "Unable to reach the lyrics service. Check your connection and try again."
 
 #. 音乐来源请求网络错误
-#: src/lib/errors/messages.ts:369
+#: src/lib/errors/messages.ts:370
 msgid "无法连接音源，请检查网络后重试"
 msgstr "Cannot reach the music source. Check your connection and try again."
 
@@ -8192,15 +8231,15 @@ msgstr "Cannot reach the music source. Check your connection and try again."
 msgid "日志"
 msgstr "Logs"
 
-#: src/lib/errors/messages.ts:334
+#: src/lib/errors/messages.ts:335
 msgid "日志写入繁忙，请稍后重试"
 msgstr "Log writer is busy. Try again later."
 
-#: src/lib/errors/messages.ts:338
+#: src/lib/errors/messages.ts:339
 msgid "日志分页游标已失效，请刷新列表"
 msgstr "Log pagination cursor expired. Refresh the list."
 
-#: src/lib/errors/messages.ts:337
+#: src/lib/errors/messages.ts:338
 msgid "日志已达容量上限，请清理后重试"
 msgstr "Log storage limit reached. Clear logs and try again."
 
@@ -8209,19 +8248,19 @@ msgstr "Log storage limit reached. Clear logs and try again."
 msgid "日志操作"
 msgstr "Log actions"
 
-#: src/lib/errors/messages.ts:335
+#: src/lib/errors/messages.ts:336
 msgid "日志操作超时，请稍后重试"
 msgstr "Log operation timed out. Try again later."
 
-#: src/lib/errors/messages.ts:333
+#: src/lib/errors/messages.ts:334
 msgid "日志服务暂不可用，请稍后重试"
 msgstr "Log service is temporarily unavailable. Try again later."
 
-#: src/lib/errors/messages.ts:339
+#: src/lib/errors/messages.ts:340
 msgid "日志查询超出上限，请缩小范围后重试"
 msgstr "Log query exceeded the limit. Narrow the range and try again."
 
-#: src/lib/errors/messages.ts:336
+#: src/lib/errors/messages.ts:337
 msgid "日志目录正被其他进程占用"
 msgstr "Log folder is in use by another process"
 
@@ -8247,10 +8286,6 @@ msgstr "Date"
 #: src/features/translation/languages.ts:13
 msgid "日语"
 msgstr "Japanese"
-
-#: src/features/mcp/McpCredentialsTable.tsx:119
-msgid "旧版授权（需更新）"
-msgstr "Legacy authorization (update required)"
 
 #: src/features/activity/logs/ExecutionLogList.tsx:176
 #: src/features/activity/logs/LogFilters.tsx:120
@@ -8492,7 +8527,7 @@ msgid "暂时无法完成重置"
 msgstr "Unable to finish the reset"
 
 #. 原生音乐播放器或音频设备错误
-#: src/lib/errors/messages.ts:385
+#: src/lib/errors/messages.ts:386
 msgid "暂时无法播放，请检查音频输出后重试"
 msgstr "Cannot play right now. Check your audio output and try again."
 
@@ -8584,11 +8619,11 @@ msgstr "Update AI streaming settings"
 msgid "更新 MCP 凭据"
 msgstr "Update MCP credential"
 
-#: src/lib/errors/messages.ts:345
+#: src/lib/errors/messages.ts:346
 msgid "更新下载已取消"
 msgstr "Update download cancelled"
 
-#: src/lib/errors/messages.ts:468
+#: src/lib/errors/messages.ts:469
 msgid "更新下载或校验失败，请重试。"
 msgstr "Download or verification failed. Try again."
 
@@ -8597,7 +8632,7 @@ msgstr "Download or verification failed. Try again."
 msgid "更新主机"
 msgstr "Update host"
 
-#: src/lib/errors/messages.ts:472
+#: src/lib/errors/messages.ts:473
 msgid "更新信息已失效，请重新检查更新"
 msgstr "Update information expired. Check for updates again."
 
@@ -8666,7 +8701,7 @@ msgstr "Active"
 msgid "有效用时"
 msgstr "Active time"
 
-#: src/features/mcp/McpServiceBar.tsx:166
+#: src/features/mcp/McpServiceBar.tsx:206
 msgid "有效范围 1024 – 65535"
 msgstr "Valid range: 1024 – 65535"
 
@@ -8674,13 +8709,13 @@ msgstr "Valid range: 1024 – 65535"
 msgid "有朗诵"
 msgstr "Audio available"
 
-#: src/features/settings/SettingsPage.tsx:129
+#: src/features/settings/SettingsPage.tsx:130
 msgid "服务与能力"
 msgstr "Services & Capabilities"
 
 #: src/features/mcp/McpHelpDialog.tsx:50
-msgid "服务只监听本机回环地址，云端模型不能直接访问。重启应用后需手动启动。客户端权限统一适用于全部模块，删除权限需单独开启。"
-msgstr "The service listens on loopback only; cloud-hosted models cannot access it directly. Start it manually after restarting the app. Permissions apply to all modules; Delete must be enabled separately."
+msgid "服务只监听本机回环地址，云端模型不能直接访问。重启应用后需手动启动。服务端按模块开放，客户端只能访问已开放且已授权的模块。"
+msgstr "The service listens only on the local loopback address, so cloud models cannot access it directly. Start it manually after restarting the app. Modules are enabled on the server, and clients can access only enabled and authorized modules."
 
 #: src/features/ssh-sftp/components/hosts/HostKeyPrompt.tsx:107
 msgid "服务器 {target} 返回的主机密钥与先前信任的记录不一致，可能存在中间人攻击或服务器已重装。请先核对指纹再决定是否替换信任。"
@@ -8701,11 +8736,11 @@ msgstr "Service URL"
 msgid "服务地址需要修复。"
 msgstr "This service endpoint needs to be fixed."
 
-#: src/features/lan-transfer/use-lan-transfer.ts:208
+#: src/features/lan-transfer/use-lan-transfer.ts:210
 msgid "服务已停止"
 msgstr "Service stopped"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:196
+#: src/features/lan-transfer/use-lan-transfer.ts:198
 msgid "服务已启动"
 msgstr "Service started"
 
@@ -8713,13 +8748,21 @@ msgstr "Service started"
 msgid "服务已断开"
 msgstr "Service disconnected"
 
-#: src/features/mcp/McpServiceBar.tsx:103
+#: src/features/mcp/McpServiceBar.tsx:134
 msgid "服务状态"
 msgstr "Service Status"
 
-#: src/features/mcp/McpHelpDialog.tsx:67
+#: src/features/mcp/McpHelpDialog.tsx:78
 msgid "服务生命周期"
 msgstr "Service lifecycle"
+
+#: src/features/mcp/McpModuleScope.tsx:22
+msgid "服务端开放范围"
+msgstr "Server availability"
+
+#: src/features/mcp/McpCredentialEditor.tsx:179
+msgid "服务端未开放"
+msgstr "Disabled on server"
 
 #: src/lib/errors/messages.ts:25
 msgid "朗读内容过长或参数无效"
@@ -8852,7 +8895,7 @@ msgid "未找到该诗词：{uid}"
 msgstr "The poem was not found: {uid}"
 
 #. MCP 授权表中横线的无障碍说明，表示此项权限未开启
-#: src/features/mcp/McpCredentialsTable.tsx:135
+#: src/features/mcp/McpCredentialsTable.tsx:157
 msgid "未授权"
 msgstr "Not allowed"
 
@@ -8862,7 +8905,7 @@ msgid "未知棋子"
 msgstr "Unknown piece"
 
 #. 同步请求引用了目录中不存在的数据来源；sourceId 是数据来源标识。
-#: src/lib/errors/messages.ts:260
+#: src/lib/errors/messages.ts:261
 msgid "未知的诗词数据来源：{sourceId}"
 msgstr "Unknown poetry source: {sourceId}"
 
@@ -8999,15 +9042,6 @@ msgstr "Simplifications in this app"
 msgid "本机"
 msgstr "Local"
 
-#: src/features/settings/SettingsPage.tsx:149
-msgid "本机 MCP"
-msgstr "Local MCP"
-
-#: src/features/command-palette/CommandPalette.tsx:189
-#: src/features/settings/SettingsPage.tsx:91
-msgid "本机 MCP 服务"
-msgstr "Local MCP Server"
-
 #: src/lib/errors/messages.ts:185
 msgid "本机 rsync 异常结束（退出码 {exitCode}）"
 msgstr "Local rsync exited unexpectedly (code {exitCode})"
@@ -9015,10 +9049,6 @@ msgstr "Local rsync exited unexpectedly (code {exitCode})"
 #: src/lib/errors/messages.ts:171
 msgid "本机 rsync 版本不受支持，需要 3.1 或更高版本"
 msgstr "The local rsync version is not supported. Version 3.1 or later is required."
-
-#: src/features/mcp/McpServiceBar.tsx:75
-msgid "本机服务"
-msgstr "Local service"
 
 #. 斯诺克刚完成一杆的得分
 #: src/features/games/billiards/notices.tsx:45
@@ -9054,13 +9084,9 @@ msgid "本次输入的内容将被清除。"
 msgstr "The content entered in this form will be cleared."
 
 #. MCP 授权表与编辑弹窗的权限组标题
-#: src/features/mcp/McpCredentialEditor.tsx:134
+#: src/features/mcp/McpCredentialEditor.tsx:139
 msgid "权限"
 msgstr "Permissions"
-
-#: src/features/mcp/McpCredentialsTable.tsx:128
-msgid "权限不一致，需更新授权"
-msgstr "Permissions vary; update the authorization"
 
 #: src/features/games/billiards/ui/BilliardsControls.tsx:71
 #: src/features/games/billiards/ui/BilliardsControls.tsx:93
@@ -9269,7 +9295,7 @@ msgstr "Validate"
 msgid "校验中"
 msgstr "Verifying"
 
-#: src/features/todo/mcp-presentation.ts:23
+#: src/features/todo/mcp-presentation.ts:24
 msgid "核实保存结果"
 msgstr "Verify save result"
 
@@ -9282,7 +9308,7 @@ msgstr "Key metrics"
 #: src/features/formatter/FormatterActions.tsx:55
 #: src/features/formatter/FormatterTool.tsx:100
 #: src/features/home/entries.tsx:133
-#: src/features/navigation/NavigationRail.desktop.tsx:105
+#: src/features/navigation/NavigationRail.desktop.tsx:104
 msgid "格式化"
 msgstr "Formatter"
 
@@ -9378,7 +9404,7 @@ msgid "棋盘加载失败"
 msgstr "Unable to load the board"
 
 #. 军棋二维棋盘初始化失败
-#: src/lib/errors/messages.ts:474
+#: src/lib/errors/messages.ts:475
 msgid "棋盘加载失败，请重试。"
 msgstr "The board could not load. Please try again."
 
@@ -9387,7 +9413,7 @@ msgid "棋盘大小"
 msgstr "Board Size"
 
 #. 军棋 WebGL 上下文丢失，可重建渲染器
-#: src/lib/errors/messages.ts:482
+#: src/lib/errors/messages.ts:483
 msgid "棋盘显示已中断，对局仍保留，请重试。"
 msgstr "The board display was interrupted. Your game is preserved. Please try again."
 
@@ -9432,6 +9458,8 @@ msgstr "Workbench Overview"
 
 #: src/features/command-palette/CommandPalette.tsx:180
 #: src/features/command-palette/CommandPalette.tsx:191
+#: src/features/mcp/McpCredentialEditor.tsx:151
+#: src/features/mcp/McpCredentialsTable.tsx:94
 msgid "模块"
 msgstr "Module"
 
@@ -9494,7 +9522,7 @@ msgid "歌手名称最多 120 个字符"
 msgstr "Artist name can be at most 120 characters"
 
 #. 应用内音乐下载写入或完整性校验失败
-#: src/lib/errors/messages.ts:389
+#: src/lib/errors/messages.ts:390
 msgid "歌曲下载失败，请稍后重试"
 msgstr "Song download failed. Please try again later."
 
@@ -9536,7 +9564,7 @@ msgid "歌词内容"
 msgstr "Lyrics content"
 
 #. 歌词文件或文本超过存储上限
-#: src/lib/errors/messages.ts:433
+#: src/lib/errors/messages.ts:434
 msgid "歌词内容过长，无法保存"
 msgstr "Lyrics content is too large to save"
 
@@ -9555,7 +9583,7 @@ msgid "歌词文件不能超过 200 KB"
 msgstr "Lyrics file cannot exceed 200 KB"
 
 #. 在线歌词搜索接口响应解析失败
-#: src/lib/errors/messages.ts:429
+#: src/lib/errors/messages.ts:430
 msgid "歌词服务返回的数据无效，请稍后重试"
 msgstr "Lyrics service returned invalid data. Please try again later."
 
@@ -9589,7 +9617,8 @@ msgstr "Saving"
 msgid "正在保存备份文件…"
 msgstr "Saving backup file…"
 
-#: src/features/mcp/McpServiceBar.tsx:64
+#: src/features/mcp/McpServiceBar.tsx:89
+#: src/features/mcp/McpStatusEntry.tsx:39
 msgid "正在停止"
 msgstr "Stopping"
 
@@ -9684,7 +9713,8 @@ msgstr "Syncing"
 msgid "正在同步对局…"
 msgstr "Syncing game…"
 
-#: src/features/mcp/McpServiceBar.tsx:62
+#: src/features/mcp/McpServiceBar.tsx:85
+#: src/features/mcp/McpStatusEntry.tsx:35
 #: src/features/poetry/components/PoetrySyncStatus.tsx:46
 msgid "正在启动"
 msgstr "Starting"
@@ -9885,7 +9915,7 @@ msgstr "Parsing and verifying backup…"
 msgid "正在试听"
 msgstr "Previewing voice"
 
-#: src/features/mcp/McpServiceBar.tsx:58
+#: src/features/mcp/McpServiceBar.tsx:83
 msgid "正在读取"
 msgstr "Reading"
 
@@ -10000,10 +10030,6 @@ msgstr "User and assistant text cannot be read from this source."
 msgid "此游戏在本机的历史记录将被清空，无法恢复。"
 msgstr "This game’s local history will be permanently cleared."
 
-#: src/features/mcp/McpCredentialEditor.tsx:174
-msgid "此记录使用旧版授权。保存后将改为全部模块授权，当前默认只读。"
-msgstr "This authorization uses legacy module access. Saving switches it to all modules. Read-only access is selected by default."
-
 #: src/lib/errors/messages.ts:246
 msgid "此设备暂时无法使用该模型，请在模型管理中查看原因"
 msgstr "This model is unavailable on this device. Check Manage models for details."
@@ -10047,8 +10073,8 @@ msgid "每个 AI 服务地址至少保留一个模型"
 msgstr "Each AI service address must keep at least one model."
 
 #: src/features/mcp/McpHelpDialog.tsx:60
-msgid "每个客户端分别勾选读取、写入和删除权限，统一适用于全部模块，包括后续新增模块。凭据只在生成时显示一次，遗失后需重新生成。撤销或重新生成会使旧凭据失效。"
-msgstr "Select Read, Write, and Delete separately for each client. Permissions apply to all modules, including modules added later. Credentials are shown only once. Regenerate a lost credential. Revoking or regenerating invalidates the old credential."
+msgid "每个客户端分别选择模块并勾选读取、写入和删除权限，新建授权默认只读。权限或开放范围变化后，客户端需重新获取工具列表。凭据只在生成时显示一次，遗失后需重新生成。撤销或重新生成会使旧凭据失效。"
+msgstr "Select modules and choose Read, Write, and Delete permissions for each client; new credentials are read-only by default. After permissions or availability change, clients must rediscover tools. The credential is shown only once; regenerate it if lost. Revoking or regenerating invalidates the old credential."
 
 #: src/features/games/history/GameHistoryPage.tsx:167
 msgid "每个游戏保留最近 50 条"
@@ -10318,8 +10344,8 @@ msgstr "Authorize a client and save its one-time credential, then start the serv
 msgid "添加密钥"
 msgstr "Add key"
 
-#: src/features/mcp/McpCredentialEditor.tsx:100
-#: src/features/mcp/McpCredentialsTable.tsx:73
+#: src/features/mcp/McpCredentialEditor.tsx:105
+#: src/features/mcp/McpCredentialsTable.tsx:81
 msgid "添加授权"
 msgstr "Add client"
 
@@ -10547,7 +10573,7 @@ msgstr "Game history"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:206
-#: src/lib/errors/messages.ts:310
+#: src/lib/errors/messages.ts:311
 msgid "游戏房间"
 msgstr "Game room"
 
@@ -10728,7 +10754,10 @@ msgstr "Foul options"
 msgid "犯规待处理"
 msgstr "Foul decision"
 
-#: src/features/mcp/McpServiceBar.tsx:60
+#: src/features/lan-transfer/LanStatusBadge.tsx:31
+#: src/features/mcp/McpServiceBar.tsx:81
+#: src/features/mcp/McpSettings.tsx:141
+#: src/features/mcp/McpStatusEntry.tsx:42
 msgid "状态不可用"
 msgstr "Status unavailable"
 
@@ -10803,7 +10832,7 @@ msgid "环境信息"
 msgstr "Environment"
 
 #. 台球图形上下文丢失，当前对局已停止；通过已有重开操作恢复
-#: src/lib/errors/messages.ts:486
+#: src/lib/errors/messages.ts:487
 msgid "球桌显示已中断，请重开对局。"
 msgstr "The table display was interrupted. Restart the match to continue."
 
@@ -10812,7 +10841,7 @@ msgstr "The table display was interrupted. Restart the match to continue."
 msgid "生成"
 msgstr "Generate"
 
-#: src/features/mcp/McpCredentialEditor.tsx:199
+#: src/features/mcp/McpCredentialEditor.tsx:274
 msgid "生成凭据"
 msgstr "Generate credential"
 
@@ -10953,7 +10982,7 @@ msgstr "Computer is thinking"
 msgid "电脑获胜"
 msgstr "Computer wins"
 
-#: src/lib/errors/messages.ts:454
+#: src/lib/errors/messages.ts:455
 msgid "电脑走棋失败，请重新开始或恢复对局后重试。"
 msgstr "The computer could not make a move. Restart or restore the game and try again."
 
@@ -11018,7 +11047,7 @@ msgstr "White"
 msgid "白棋胜"
 msgstr "White wins"
 
-#: src/features/mcp/McpServiceBar.tsx:189
+#: src/features/mcp/McpServiceBar.tsx:229
 msgid "监听端口，范围 1024 至 65535"
 msgstr "Listening port, from 1024 to 65535"
 
@@ -11031,7 +11060,7 @@ msgstr "Monitor"
 msgid "监控采集超时"
 msgstr "Monitor sampling timed out"
 
-#: src/lib/errors/messages.ts:264
+#: src/lib/errors/messages.ts:265
 msgid "目录中缺少所需的诗词数据来源"
 msgstr "The folder is missing required poetry sources"
 
@@ -11117,7 +11146,7 @@ msgid "相同记录更新，其余插入。"
 msgstr "Update matching records and insert the rest."
 
 #. 关闭 MCP 使用帮助弹窗
-#: src/features/mcp/McpHelpDialog.tsx:78
+#: src/features/mcp/McpHelpDialog.tsx:89
 msgid "知道了"
 msgstr "Got it"
 
@@ -11146,7 +11175,7 @@ msgstr "Delete shared directory “{pendingName}”?"
 msgid "确认"
 msgstr "Confirm"
 
-#: src/features/mcp/McpCredentialDialogs.tsx:127
+#: src/features/mcp/McpCredentialDialogs.tsx:125
 msgid "确认修改"
 msgstr "Confirm change"
 
@@ -11263,10 +11292,16 @@ msgstr "Offline"
 msgid "离线模型与多语言翻译"
 msgstr "Offline models & text translation"
 
+#. MCP 工具目录和授权矩阵中的模块名称
 #: src/features/activity/logs/log-source.ts:22
-#: src/lib/errors/messages.ts:308
+#: src/features/translation/mcp-presentation.ts:4
+#: src/lib/errors/messages.ts:309
 msgid "离线翻译"
 msgstr "Offline translation"
+
+#: src/features/translation/mcp-presentation.ts:9
+msgid "离线翻译文本"
+msgstr "Translate text offline"
 
 #: src/features/about/ResetBoundary.tsx:61
 #: src/features/translation/ModelManager.tsx:229
@@ -11380,7 +11415,7 @@ msgstr "Remove model"
 msgid "移除歌曲"
 msgstr "Remove song"
 
-#: src/features/todo/mcp-presentation.ts:21
+#: src/features/todo/mcp-presentation.ts:22
 msgid "移除草稿图片"
 msgstr "Remove draft image"
 
@@ -11453,7 +11488,7 @@ msgstr "ZCOOL KuaiLe"
 
 #. MCP HTTP 服务监听端口
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:158
-#: src/features/mcp/McpServiceBar.tsx:164
+#: src/features/mcp/McpServiceBar.tsx:204
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:238
 msgid "端口"
 msgstr "Port"
@@ -11673,7 +11708,7 @@ msgid "管理功能入口"
 msgstr "Manage Entries"
 
 #. 客户端授权表的行菜单名称，name 是客户端授权名称
-#: src/features/mcp/McpCredentialsTable.tsx:164
+#: src/features/mcp/McpCredentialsTable.tsx:191
 msgid "管理授权 {name}"
 msgstr "Manage access for {name}"
 
@@ -11873,6 +11908,10 @@ msgstr "Result"
 msgid "结果摘要"
 msgstr "Result summary"
 
+#: src/features/todo/mcp-presentation.ts:10
+msgid "统计待办与分类"
+msgstr "Count todos and categories"
+
 #. Resume a paused file transfer
 #: src/features/games/hub/GamesHubPage.tsx:169
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:468
@@ -11968,7 +12007,7 @@ msgid "缓存媒体封面"
 msgstr "Cache media artwork"
 
 #. 尝试将播放缓存保存为已下载时缓存文件不存在
-#: src/lib/errors/messages.ts:397
+#: src/lib/errors/messages.ts:398
 msgid "缓存文件已失效，请重新下载"
 msgstr "Cached file is no longer available. Please download again."
 
@@ -12029,11 +12068,11 @@ msgstr "Edit key"
 msgid "编辑待办"
 msgstr "Edit Todo"
 
-#: src/features/mcp/McpCredentialEditor.tsx:100
+#: src/features/mcp/McpCredentialEditor.tsx:105
 msgid "编辑授权"
 msgstr "Edit authorization"
 
-#: src/features/mcp/McpCredentialsTable.tsx:176
+#: src/features/mcp/McpCredentialsTable.tsx:203
 msgid "编辑权限"
 msgstr "Edit permissions"
 
@@ -12125,18 +12164,18 @@ msgid "翻棋"
 msgstr "Flip Junqi"
 
 #: src/features/home/entries.tsx:143
-#: src/features/navigation/NavigationRail.desktop.tsx:106
+#: src/features/navigation/NavigationRail.desktop.tsx:105
 #: src/features/settings/SettingsOverview.tsx:48
-#: src/features/settings/SettingsPage.tsx:90
-#: src/features/settings/SettingsPage.tsx:141
+#: src/features/settings/SettingsPage.tsx:91
+#: src/features/settings/SettingsPage.tsx:142
 #: src/features/translation/TranslationCanvas.mobile.tsx:222
 #: src/features/translation/TranslationTool.tsx:160
 #: src/features/translation/TranslationTool.tsx:331
 msgid "翻译"
 msgstr "Translate"
 
-#: src/features/settings/SettingsPage.tsx:90
-#: src/features/settings/SettingsPage.tsx:139
+#: src/features/settings/SettingsPage.tsx:91
+#: src/features/settings/SettingsPage.tsx:140
 msgid "翻译与划词"
 msgstr "Translation & Selection"
 
@@ -12536,10 +12575,10 @@ msgstr "Device Name"
 #: src/features/command-palette/CommandPalette.tsx:258
 #: src/features/command-palette/CommandPalette.tsx:267
 #: src/features/navigation/NavigationItems.tsx:57
-#: src/features/navigation/NavigationRail.desktop.tsx:361
-#: src/features/navigation/NavigationRail.desktop.tsx:362
-#: src/features/navigation/NavigationRail.desktop.tsx:388
-#: src/features/settings/SettingsPage.tsx:88
+#: src/features/navigation/NavigationRail.desktop.tsx:363
+#: src/features/navigation/NavigationRail.desktop.tsx:364
+#: src/features/navigation/NavigationRail.desktop.tsx:394
+#: src/features/settings/SettingsPage.tsx:89
 msgid "设置"
 msgstr "Settings"
 
@@ -12548,15 +12587,15 @@ msgstr "Settings"
 msgid "设置 Android 安装权限"
 msgstr "Manage Android installation permission"
 
-#: src/features/settings/SettingsPage.tsx:267
+#: src/features/settings/SettingsPage.tsx:268
 msgid "设置分类"
 msgstr "Settings sections"
 
-#: src/features/todo/mcp-presentation.ts:13
+#: src/features/todo/mcp-presentation.ts:14
 msgid "设置完成状态"
 msgstr "Set completion status"
 
-#: src/features/todo/mcp-presentation.ts:14
+#: src/features/todo/mcp-presentation.ts:15
 msgid "设置放弃状态"
 msgstr "Set abandonment status"
 
@@ -12617,7 +12656,7 @@ msgstr "Translation content"
 msgid "译文包"
 msgstr "Translation pack"
 
-#: src/lib/errors/messages.ts:275
+#: src/lib/errors/messages.ts:276
 msgid "译文包内容无效"
 msgstr "Invalid translation package contents"
 
@@ -12648,7 +12687,7 @@ msgstr "Preview voice"
 msgid "试试其他歌名"
 msgstr "Try another song name"
 
-#: src/lib/errors/messages.ts:277
+#: src/lib/errors/messages.ts:278
 msgid "诗词内容过大，无法发起 AI 翻译"
 msgstr "The poem is too large to translate with AI"
 
@@ -12675,7 +12714,7 @@ msgstr "Poetry library"
 msgid "诗词库与临时文件"
 msgstr "Poetry library and temporary files"
 
-#: src/lib/errors/messages.ts:307
+#: src/lib/errors/messages.ts:308
 msgid "诗词库同步"
 msgstr "Poetry sync"
 
@@ -12691,12 +12730,16 @@ msgstr "Poetry database"
 msgid "诗词数据管理"
 msgstr "Poetry data management"
 
+#: src/lib/errors/messages.ts:259
+msgid "诗词查询条件或分页无效"
+msgstr "Invalid poetry query or pagination"
+
 #. 活动日志对象：诗词的本地注释与赏析数据
 #: src/features/activity/logs/log-labels.ts:322
 msgid "诗词注释库"
 msgstr "Poetry annotation library"
 
-#: src/lib/errors/messages.ts:259
+#: src/lib/errors/messages.ts:260
 msgid "诗词源文件解析失败"
 msgstr "Failed to parse the poetry source file"
 
@@ -12763,7 +12806,7 @@ msgstr "This key has a passphrase"
 msgid "该设备需要重新连接才能继续访问。"
 msgstr "The device must reconnect to continue accessing this share."
 
-#: src/lib/errors/messages.ts:276
+#: src/lib/errors/messages.ts:277
 msgid "该诗词没有可翻译的正文"
 msgstr "This poem has no content to translate"
 
@@ -12801,7 +12844,7 @@ msgstr "Save the AI service address and model first"
 msgid "请先保存 API Key"
 msgstr "Save an API key first"
 
-#: src/features/mcp/McpServiceBar.tsx:105
+#: src/features/mcp/McpServiceBar.tsx:136
 msgid "请先保存新端口后再启动服务"
 msgstr "Save the updated port before starting the service"
 
@@ -12847,7 +12890,7 @@ msgstr "Set up an AI service first."
 msgid "请勿关闭应用"
 msgstr "Keep the app open"
 
-#: src/lib/errors/messages.ts:346
+#: src/lib/errors/messages.ts:347
 msgid "请在系统设置中允许此应用安装未知来源的应用，然后重试安装。"
 msgstr "Allow this app to install unknown apps in system settings, then try installing again."
 
@@ -12970,11 +13013,11 @@ msgstr "Please choose a static PNG, JPEG, or WebP image"
 msgid "读写"
 msgstr "Read/Write"
 
-#. MCP 全部模块的读取权限，复选框与授权表头共用
-#. MCP 全部模块的读取权限，复选框与授权表头共用
 #. MCP 工具仅需要读取权限
-#: src/features/mcp/McpCredentialEditor.tsx:61
-#: src/features/mcp/McpCredentialsTable.tsx:86
+#. MCP 模块的读取权限，复选框与授权表头共用
+#. MCP 模块读取权限，复选框与授权表头共用
+#: src/features/mcp/McpCredentialEditor.tsx:65
+#: src/features/mcp/McpCredentialsTable.tsx:97
 #: src/features/mcp/McpToolsTable.tsx:135
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:478
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:602
@@ -13012,7 +13055,7 @@ msgstr "Reading metadata"
 msgid "读取历史摘要失败"
 msgstr "Failed to load saved summaries"
 
-#: src/features/todo/mcp-presentation.ts:19
+#: src/features/todo/mcp-presentation.ts:20
 msgid "读取图片"
 msgstr "Read image"
 
@@ -13021,7 +13064,7 @@ msgstr "Read image"
 msgid "读取失败"
 msgstr "Failed to load"
 
-#: src/features/todo/mcp-presentation.ts:10
+#: src/features/todo/mcp-presentation.ts:11
 msgid "读取完整图文"
 msgstr "Read full text and images"
 
@@ -13062,13 +13105,17 @@ msgstr "Read login directory"
 msgid "读取系统监控"
 msgstr "Read system metrics"
 
-#: src/features/todo/mcp-presentation.ts:17
+#: src/features/todo/mcp-presentation.ts:18
 msgid "读取编辑草稿"
 msgstr "Read editing draft"
 
 #: src/features/translation/TranslationSettings.tsx:110
 msgid "读取翻译偏好失败"
 msgstr "Failed to load translation preferences"
+
+#: src/features/poetry/mcp-presentation.ts:10
+msgid "读取诗词原文"
+msgstr "Read poem text"
 
 #: src/lib/errors/messages.ts:14
 msgid "读取达到大小或时间上限，部分历史尚未检索"
@@ -13347,7 +13394,9 @@ msgstr "Uptime {formatUptimeValue}"
 #: src/features/about/AboutPanel.tsx:177
 #: src/features/about/AboutPanel.tsx:187
 #: src/features/lan-transfer/LanServiceCard.tsx:67
-#: src/features/mcp/McpServiceBar.tsx:66
+#: src/features/lan-transfer/LanStatusBadge.tsx:41
+#: src/features/mcp/McpServiceBar.tsx:87
+#: src/features/mcp/McpStatusEntry.tsx:37
 msgid "运行中"
 msgstr "Running"
 
@@ -13432,11 +13481,11 @@ msgstr "Back to modes"
 
 #: src/features/about/AboutPanel.tsx:98
 #: src/features/settings/backup/BackupPage.tsx:62
-#: src/features/settings/SettingsPage.tsx:209
+#: src/features/settings/SettingsPage.tsx:210
 msgid "返回设置"
 msgstr "Back to settings"
 
-#: src/features/settings/SettingsPage.tsx:182
+#: src/features/settings/SettingsPage.tsx:183
 msgid "返回诗词"
 msgstr "Back to poem"
 
@@ -13473,7 +13522,7 @@ msgid "这里还没有音乐"
 msgstr "No music here yet"
 
 #. B站视频没有可匿名播放的独立 AAC 音轨
-#: src/lib/errors/messages.ts:373
+#: src/lib/errors/messages.ts:374
 msgid "这首歌曲暂时无法播放"
 msgstr "This song is currently unavailable"
 
@@ -13553,7 +13602,7 @@ msgstr "rsync is not installed on the remote server. Install it and detect again
 msgid "远端解压中"
 msgstr "Extracting remotely"
 
-#: src/lib/errors/messages.ts:473
+#: src/lib/errors/messages.ts:474
 msgid "远端连接在终端打开前已关闭"
 msgstr "Remote connection closed before the terminal opened"
 
@@ -13575,6 +13624,7 @@ msgid "连接与模型设置"
 msgstr "Connections and models"
 
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:293
+#: src/features/ssh-sftp/SshSftpStatusBadge.tsx:34
 #: src/features/updater/use-updater-label.ts:21
 msgid "连接中"
 msgstr "Connecting"
@@ -13589,12 +13639,13 @@ msgid "连接主机"
 msgstr "Connect to host"
 
 #. MCP Bearer token，只在生成时展示
-#: src/features/mcp/McpCredentialDialogs.tsx:169
+#: src/features/mcp/McpCredentialDialogs.tsx:167
 msgid "连接凭据"
 msgstr "Connection credential"
 
 #: src/features/ssh-sftp/components/hosts/use-host-test.ts:92
 #: src/features/ssh-sftp/components/terminal/Terminal.tsx:112
+#: src/features/ssh-sftp/SshSftpStatusBadge.tsx:35
 msgid "连接失败"
 msgstr "Connection Failed"
 
@@ -13818,7 +13869,7 @@ msgstr "Select Current Folder"
 msgid "选择待办查看详情"
 msgstr "Select a task"
 
-#: src/features/lan-transfer/use-lan-transfer.ts:301
+#: src/features/lan-transfer/use-lan-transfer.ts:303
 msgid "选择接收目录"
 msgstr "Select Receive Directory"
 
@@ -13927,8 +13978,8 @@ msgstr "Use cover: {candidateTitle}"
 msgid "逐行同步"
 msgstr "Synced"
 
-#: src/features/settings/SettingsPage.tsx:88
-#: src/features/settings/SettingsPage.tsx:118
+#: src/features/settings/SettingsPage.tsx:89
+#: src/features/settings/SettingsPage.tsx:119
 msgid "通用与外观"
 msgstr "General & Appearance"
 
@@ -13936,6 +13987,10 @@ msgstr "General & Appearance"
 #: src/features/poetry/components/ReadingSettingsPopover.tsx:318
 msgid "通读"
 msgstr "Stacked"
+
+#: src/features/mcp/McpHelpDialog.tsx:70
+msgid "通过 MCP 返回的文本、图片和补充数据可能被客户端继续处理，请只授权可信客户端。"
+msgstr "Text, images, and supplementary data returned over MCP may be processed by the client; authorize only trusted clients."
 
 #. 国际象棋无合法着法但未被将军，判和棋
 #: src/features/games/chess/labels.tsx:40
@@ -13960,6 +14015,11 @@ msgstr "Some content was truncated"
 #: src/features/agent-sessions/AgentSessionsTool.tsx:134
 msgid "部分来源无法读取"
 msgstr "Some sources could not be read"
+
+#. MCP 授权表中部分模块拥有此项权限的无障碍说明
+#: src/features/mcp/McpCredentialsTable.tsx:152
+msgid "部分模块已授权"
+msgstr "Authorized for some modules"
 
 #: src/features/games/replay/ReplayPage.tsx:270
 msgid "部分步骤未记录时间，使用固定间隔播放。"
@@ -13994,7 +14054,7 @@ msgstr "Redo turn"
 msgid "重启中"
 msgstr "Restarting"
 
-#: src/lib/errors/messages.ts:471
+#: src/lib/errors/messages.ts:472
 msgid "重启失败，请重试或手动重新打开应用。"
 msgstr "Could not restart. Try again or reopen the app manually."
 
@@ -14094,7 +14154,7 @@ msgstr "Detect again"
 msgid "重新生成"
 msgstr "Regenerate"
 
-#: src/features/mcp/McpCredentialsTable.tsx:184
+#: src/features/mcp/McpCredentialsTable.tsx:211
 msgid "重新生成凭据"
 msgstr "Regenerate credential"
 
@@ -14115,8 +14175,8 @@ msgstr "Generating again will overwrite your edits to the existing modern Chines
 msgid "重新生成译文？"
 msgstr "Generate the translation again?"
 
-#: src/features/mcp/McpServiceBar.tsx:83
-#: src/features/mcp/McpServiceBar.tsx:84
+#: src/features/mcp/McpServiceBar.tsx:114
+#: src/features/mcp/McpServiceBar.tsx:115
 msgid "重新读取 MCP 设置"
 msgstr "Reload MCP settings"
 
@@ -14155,7 +14215,7 @@ msgstr "The reset has changed. Check its status again."
 msgid "重置视角"
 msgstr "Reset view"
 
-#: src/lib/errors/messages.ts:342
+#: src/lib/errors/messages.ts:343
 msgid "重置辅助功能权限失败，请手动在系统设置中操作"
 msgstr "Could not reset accessibility permission. Reset it manually in System Settings."
 
@@ -14238,6 +14298,10 @@ msgstr "Reset cube?"
 #: src/features/vault/VaultTool.tsx:171
 msgid "重试"
 msgstr "Retry"
+
+#: src/features/mcp/McpSettings.tsx:135
+msgid "重试启动"
+msgstr "Retry start"
 
 #: src/features/updater/UpdaterDialog.tsx:144
 msgid "重试安装"
@@ -14447,7 +14511,7 @@ msgstr "Korean"
 #: src/features/home/entries.tsx:181
 #: src/features/music/MusicMiniPlayerSetting.tsx:46
 #: src/features/music/MusicPage.tsx:208
-#: src/features/navigation/NavigationRail.desktop.tsx:110
+#: src/features/navigation/NavigationRail.desktop.tsx:109
 msgid "音乐"
 msgstr "Music"
 
@@ -14457,12 +14521,12 @@ msgid "音乐导航"
 msgstr "Music navigation"
 
 #. 清理音乐或重置前需要清空的音乐会话
-#: src/lib/errors/messages.ts:303
+#: src/lib/errors/messages.ts:304
 msgid "音乐播放队列"
 msgstr "Music queue"
 
 #. 音乐队列、收藏或歌单的输入校验失败
-#: src/lib/errors/messages.ts:349
+#: src/lib/errors/messages.ts:350
 msgid "音乐操作无效或已达到容量上限"
 msgstr "Invalid music action or capacity limit reached"
 
@@ -14480,12 +14544,12 @@ msgstr "Music cache"
 #: src/features/about/use-about.ts:259
 #: src/features/settings/backup/sections.tsx:27
 #: src/features/settings/backup/use-backup.ts:152
-#: src/lib/errors/messages.ts:321
+#: src/lib/errors/messages.ts:322
 msgid "音乐资料"
 msgstr "Music library"
 
 #. 本地音乐数据库迁移版本不支持
-#: src/lib/errors/messages.ts:353
+#: src/lib/errors/messages.ts:354
 msgid "音乐资料版本不兼容，请更新应用"
 msgstr "This music library version is unsupported. Update the app."
 
@@ -14495,12 +14559,12 @@ msgid "音乐音频文件"
 msgstr "Music audio files"
 
 #. 音乐来源 HTTP 请求失败
-#: src/lib/errors/messages.ts:361
+#: src/lib/errors/messages.ts:362
 msgid "音源服务暂时不可用，请稍后重试"
 msgstr "The music source is currently unavailable. Try again later."
 
 #. 音乐来源 API 响应异常
-#: src/lib/errors/messages.ts:357
+#: src/lib/errors/messages.ts:358
 msgid "音源返回的数据无效，请稍后重试"
 msgstr "The music source returned invalid data. Try again later."
 
@@ -14636,7 +14700,7 @@ msgstr "High quality"
 msgid "魔方"
 msgstr "Magic cube"
 
-#: src/lib/errors/messages.ts:465
+#: src/lib/errors/messages.ts:466
 msgid "魔方已还原，但挑战记录尚未保存，请重试。"
 msgstr "The cube is solved, but the challenge result has not been saved. Please retry."
 

@@ -31,9 +31,20 @@ export function platformAliases(target: string | null) {
   if (target !== "ios" && target !== "android")
     replacements["~/features/navigation/MobileBackNavigation"] =
       "src/app/platform/without-mobile-navigation.tsx";
-  if (!supports(target, "mcp"))
+  if (!supports(target, "mcp")) {
     replacements["~/features/mcp/integration"] =
       "src/app/platform/without-mcp.tsx";
+    replacements["~/features/mcp/status"] =
+      "src/app/platform/without-mcp-status.tsx";
+    replacements["~/features/mcp/McpStatusEntry"] =
+      "src/app/platform/without-mcp-status.tsx";
+  }
+  if (!supports(target, "lan")) {
+    replacements["~/features/lan-transfer/status"] =
+      "src/app/platform/without-lan-status.tsx";
+    replacements["~/features/lan-transfer/LanStatusBadge"] =
+      "src/app/platform/without-lan-status.tsx";
+  }
   if (target === "android") {
     replacements["~/features/updater/controller"] =
       "src/features/updater/mobile-controller.ts";

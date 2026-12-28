@@ -22,6 +22,7 @@ import AboutPanel from "~/features/about/AboutPanel";
 import AiConfigurationSettings from "~/features/ai-configuration/AiConfigurationSettings";
 import AiWorkspaceMenu from "~/features/ai-configuration/AiWorkspaceMenu";
 import { McpSettingsPanel } from "~/features/mcp/integration";
+import McpStatusBadge from "~/features/mcp/McpStatusEntry";
 import { MusicSettingsGroup } from "~/features/music/MusicMiniPlayerSetting";
 import { BackLink } from "~/features/navigation/BackLink";
 import { poetryReadingLink } from "~/features/poetry/reading-navigation";
@@ -88,7 +89,7 @@ export default function SettingsPage({
     general: desktop ? t`通用与外观` : t`设置`,
     ai: t`AI 服务`,
     translation: showSelection ? t`翻译与划词` : t`翻译`,
-    mcp: t`本机 MCP 服务`,
+    mcp: t`MCP 服务`,
     features: t`功能入口`,
     data: t`导入与导出`,
     about: t`关于与存储`,
@@ -146,7 +147,7 @@ export default function SettingsPage({
           ? [
               {
                 id: "mcp" as const,
-                label: <Trans>本机 MCP</Trans>,
+                label: <Trans>MCP 服务</Trans>,
                 icon: <Bot className="size-4 shrink-0" />,
               },
             ]
@@ -304,6 +305,7 @@ export default function SettingsPage({
                         {item.icon}
                       </span>
                       <span className="truncate">{item.label}</span>
+                      {item.id === "mcp" ? <McpStatusBadge /> : null}
                     </button>
                   );
                 })}

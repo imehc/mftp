@@ -28,42 +28,67 @@ impl ActivitySink for NoLog {
     }
 }
 
-struct Fixture {
+pub(super) struct Fixture {
     root: PathBuf,
     storage: Storage,
     runtime: Arc<McpRuntime>,
     diagnostics: Arc<Diagnostics>,
+    status_events: Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl Fixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let root = std::env::temp_dir().join(format!("mftp-mcp-http-{}", uuid::Uuid::new_v4()));
         let storage = Storage::new(root.clone()).unwrap();
         let repository = TodoRepository::new(storage.clone());
-        let executor = Executor::new(
-            Arc::new(NoLog),
-            Arc::new(Operations::with_reset_gate(storage.reset_gate())),
+        let operations = Arc::new(Operations::with_reset_gate(storage.reset_gate()));
+        let executor = Executor::new(Arc::new(NoLog), operations.clone());
+        let diagnostics = Arc::new(Diagnostics::default());
+        let poetry = Arc::new(
+            crate::modules::poetry::sync::PoetryLibrary::with_diagnostics(
+                root.clone(),
+                operations.clone(),
+                diagnostics.clone(),
+            ),
         );
+        let translation = Arc::new(crate::modules::translation::TranslationService::new(
+            root.join("translation"),
+            operations,
+        ));
         let runtime = McpRuntime::new(
-            crate::app::registry::mcp::build(crate::modules::todo::mcp::TodoContext::new(
-                repository.clone(),
-                Arc::new(TodoNoteService::new(repository)),
+            crate::app::registry::mcp::build(
+                crate::modules::todo::mcp::TodoContext::new(
+                    repository.clone(),
+                    Arc::new(TodoNoteService::new(repository)),
+                    executor.clone(),
+                ),
+                poetry,
+                translation,
                 executor.clone(),
-            ))
+            )
             .unwrap(),
         );
-        let diagnostics = Arc::new(Diagnostics::default());
+        let status_events = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let notify_events = status_events.clone();
         runtime
-            .attach(storage.clone(), diagnostics.clone(), executor)
+            .attach(
+                storage.clone(),
+                diagnostics.clone(),
+                executor,
+                Arc::new(move || {
+                    notify_events.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                }),
+            )
             .unwrap();
         Self {
             root,
             storage,
             runtime,
             diagnostics,
+            status_events,
         }
     }
-    fn server(&self) -> Arc<Server> {
+    pub(super) fn server(&self) -> Arc<Server> {
         self.runtime.server().unwrap().clone()
     }
     fn input(write: bool, delete: bool) -> McpCredentialInput {
@@ -80,12 +105,7 @@ impl Fixture {
         }
     }
     fn token(&self, write: bool, delete: bool) -> super::model::McpIssuedCredential {
-        let mut input = Self::input(write, delete);
-        let grant = input.grants.remove("todo").unwrap();
-        input
-            .grants
-            .insert(super::access::ALL_MODULES.into(), grant);
-        self.server().issue(input).unwrap()
+        self.server().issue(Self::input(write, delete)).unwrap()
     }
     async fn start(&self) -> String {
         let reserved = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
@@ -93,6 +113,14 @@ impl Fixture {
         drop(reserved);
         self.server().configure(port).unwrap();
         self.server().start().await.unwrap();
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+        while self.server().status().state != super::model::McpServiceState::Running {
+            assert!(
+                tokio::time::Instant::now() < deadline,
+                "MCP server did not report running"
+            );
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
         self.server().snapshot().unwrap().endpoint.unwrap()
     }
     async fn stop(&self) {
@@ -143,50 +171,75 @@ fn image() -> String {
 }
 
 #[tokio::test]
-async fn global_authorization_validation_preserves_explicit_permissions_and_legacy_scope() {
+async fn credential_validation_requires_explicit_registered_modules_and_preserves_levels() {
     serialized(async {
         let fixture = Fixture::new();
         let issued = fixture.token(true, false);
         assert_eq!(issued.credential.grants.len(), 1);
-        assert!(issued.credential.grants[super::access::ALL_MODULES].write);
-        assert!(!issued.credential.grants[super::access::ALL_MODULES].delete);
-        let mut mixed = Fixture::input(false, false);
-        mixed.grants.insert(
-            super::access::ALL_MODULES.into(),
+        assert!(issued.credential.grants["todo"].write);
+        assert!(!issued.credential.grants["todo"].delete);
+        assert_eq!(
+            fixture.server().snapshot().unwrap().enabled_modules,
+            vec!["todo"]
+        );
+        let wildcard = McpCredentialInput {
+            name: "wildcard".into(),
+            grants: BTreeMap::from([(
+                super::access::ALL_MODULES.into(),
+                ModuleGrant {
+                    read: true,
+                    write: false,
+                    delete: false,
+                },
+            )]),
+        };
+        assert!(fixture.server().issue(wildcard).is_err());
+        let mut invalid = issued.credential.grants.clone();
+        invalid.get_mut("todo").unwrap().read = false;
+        assert!(fixture
+            .server()
+            .issue(McpCredentialInput {
+                name: "invalid".into(),
+                grants: invalid
+            })
+            .is_err());
+        let mut invalid = issued.credential.grants.clone();
+        invalid.get_mut("todo").unwrap().write = false;
+        invalid.get_mut("todo").unwrap().delete = true;
+        assert!(fixture
+            .server()
+            .issue(McpCredentialInput {
+                name: "invalid".into(),
+                grants: invalid
+            })
+            .is_err());
+        let mut unknown = issued.credential.grants.clone();
+        unknown.insert(
+            "unknown".into(),
             ModuleGrant {
                 read: true,
                 write: false,
                 delete: false,
             },
         );
-        assert!(fixture.server().issue(mixed).is_err());
-        let mut invalid = issued.credential.grants.clone();
-        invalid.get_mut(super::access::ALL_MODULES).unwrap().read = false;
         assert!(fixture
             .server()
             .issue(McpCredentialInput {
-                name: "invalid".into(),
-                grants: invalid
+                name: "unknown".into(),
+                grants: unknown
             })
             .is_err());
-        let mut invalid = issued.credential.grants.clone();
-        invalid.get_mut(super::access::ALL_MODULES).unwrap().write = false;
-        invalid.get_mut(super::access::ALL_MODULES).unwrap().delete = true;
         assert!(fixture
             .server()
-            .issue(McpCredentialInput {
-                name: "invalid".into(),
-                grants: invalid
-            })
+            .set_module_enabled("unknown", true)
             .is_err());
-        let legacy = fixture
+        let reader = fixture
             .server()
             .issue(Fixture::input(false, false))
             .unwrap();
-        assert!(!legacy
-            .credential
-            .grants
-            .contains_key(super::access::ALL_MODULES));
+        assert_eq!(reader.credential.grants.len(), 1);
+        assert!(reader.credential.grants["todo"].read);
+        assert!(!reader.credential.grants["todo"].write);
         assert_eq!(fixture.server().snapshot().unwrap().credentials.len(), 2);
     })
     .await;
@@ -202,7 +255,7 @@ async fn official_http_client_round_trips_full_image_text_and_recovers_save_rece
         let transport=StreamableHttpClientTransport::with_client(http,StreamableHttpClientTransportConfig::with_uri(endpoint).auth_header(issued.token.clone()));
         let client=ClientConfig::default().serve(transport).await.unwrap();
         let tools=client.list_tools(None).await.unwrap();
-        assert_eq!(tools.tools.len(),15);
+        assert_eq!(tools.tools.len(),16);
         assert!(!tools.tools.iter().any(|tool|tool.name=="todo_delete"));
         let invoke=|name:&'static str,arguments:Value| CallToolRequestParams::new(name).with_arguments(arguments.as_object().unwrap().clone());
         let draft=client.call_tool(invoke("todo_note_draft_begin",json!({}))).await.unwrap().structured_content.unwrap()["draft"]["id"].as_str().unwrap().to_owned();
@@ -426,6 +479,103 @@ fn migration_reset_import_and_export_keep_credentials_digest_only_and_local() {
 }
 
 #[tokio::test]
+async fn status_reports_actual_lifecycle_and_start_failure() {
+    serialized(async {
+        let fixture = Fixture::new();
+        assert_eq!(
+            fixture.server().status().state,
+            super::model::McpServiceState::Stopped
+        );
+        let before = fixture
+            .status_events
+            .load(std::sync::atomic::Ordering::SeqCst);
+        let _ = fixture.start().await;
+        let status = fixture.server().status();
+        assert_eq!(status.state, super::model::McpServiceState::Running);
+        assert_eq!(status.error, None);
+        assert!(
+            fixture
+                .status_events
+                .load(std::sync::atomic::Ordering::SeqCst)
+                > before
+        );
+        fixture.stop().await;
+        assert_eq!(
+            fixture.server().status().state,
+            super::model::McpServiceState::Stopped
+        );
+
+        let occupied = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = occupied.local_addr().unwrap().port();
+        fixture.server().configure(port).unwrap();
+        let failure = fixture.server().start().await.unwrap_err();
+        assert_eq!(failure.code, "mcp:transport");
+        let status = fixture.server().status();
+        assert_eq!(status.state, super::model::McpServiceState::Error);
+        assert_eq!(status.error.unwrap().code, "mcp:transport");
+        drop(occupied);
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn module_scope_and_permission_changes_block_known_tool_names_over_real_http() {
+    serialized(async {
+        let fixture = Fixture::new();
+        let issued = fixture.token(false, false);
+        let token = issued.token.clone();
+        let endpoint = fixture.start().await;
+        let http = reqwest::Client::builder().no_proxy().build().unwrap();
+        let transport = StreamableHttpClientTransport::with_client(
+            http,
+            StreamableHttpClientTransportConfig::with_uri(endpoint).auth_header(issued.token),
+        );
+        let client = ClientConfig::default().serve(transport).await.unwrap();
+        let invoke = |name: &'static str, arguments: Value| {
+            CallToolRequestParams::new(name).with_arguments(arguments.as_object().unwrap().clone())
+        };
+        assert_eq!(client.list_tools(None).await.unwrap().tools.len(), 4);
+        assert!(client
+            .call_tool(invoke("todo_create", json!({"title":"越权"})))
+            .await
+            .is_err());
+
+        let old = fixture
+            .server()
+            .authenticate(&super::repository::digest(&token))
+            .unwrap();
+        assert!(old.allows("todo", super::access::Permission::Read));
+        let server = fixture.server();
+        run_blocking(move || server.set_module_enabled("todo", false))
+            .await
+            .unwrap();
+        assert!(old.cancelled());
+        assert!(!old.allows("todo", super::access::Permission::Read));
+        assert!(client.list_tools(None).await.unwrap().tools.is_empty());
+        assert!(client
+            .call_tool(invoke("todo_list", json!({})))
+            .await
+            .is_err());
+        let server = fixture.server();
+        run_blocking(move || server.set_module_enabled("todo", true))
+            .await
+            .unwrap();
+        assert_eq!(client.list_tools(None).await.unwrap().tools.len(), 4);
+        assert_eq!(
+            client
+                .call_tool(invoke("todo_list", json!({})))
+                .await
+                .unwrap()
+                .is_error,
+            Some(false)
+        );
+        client.cancel().await.unwrap();
+        fixture.stop().await;
+    })
+    .await;
+}
+
+#[tokio::test]
 async fn legacy_http_initialization_and_tools_work_without_persistent_sessions() {
     serialized(async {
         let fixture = Fixture::new();
@@ -438,7 +588,7 @@ async fn legacy_http_initialization_and_tools_work_without_persistent_sessions()
         let mut info = ClientConfig::default();
         info.protocol_version = ProtocolVersion::V_2025_11_25;
         let client = info.serve(transport).await.unwrap();
-        assert_eq!(client.list_tools(None).await.unwrap().tools.len(), 3);
+        assert_eq!(client.list_tools(None).await.unwrap().tools.len(), 4);
         client.cancel().await.unwrap();
         fixture.stop().await;
     })

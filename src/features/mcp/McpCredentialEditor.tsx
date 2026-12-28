@@ -25,14 +25,17 @@ import {
 } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
 
+import type { PresentedModule } from "./catalog-presentation";
 import {
-  ALL_MODULES,
+  availableTools,
   changePermission,
-  globalGrant,
+  initialGrants,
 } from "./credential-permissions";
 
 export default function McpCredentialEditor({
   credential,
+  modules,
+  enabledModules,
   busy,
   open,
   onSave,
@@ -40,48 +43,50 @@ export default function McpCredentialEditor({
 }: {
   open: boolean;
   credential: McpCredential | null;
+  modules: PresentedModule[];
+  enabledModules: string[];
   busy: boolean;
   onSave: (input: McpCredentialInput) => Promise<boolean>;
   onCancel: () => void;
 }) {
   const { t } = useLingui();
   const [name, setName] = useState(credential?.name ?? "");
-  const [grant, setGrant] = useState<ModuleGrant>(
-    () =>
-      globalGrant(credential) ?? { read: true, write: false, delete: false },
+  const [grants, setGrants] = useState<Record<string, ModuleGrant>>(() =>
+    initialGrants(credential, modules, enabledModules),
   );
-  const valid = name.trim().length > 0 && grant.read;
+  const valid =
+    name.trim().length > 0 && Object.values(grants).some((grant) => grant.read);
   const permissions: {
     key: keyof ModuleGrant;
     label: string;
-    disabled: boolean;
   }[] = [
     {
       key: "read",
       label: t({
         message: "读取",
-        comment: "MCP 全部模块的读取权限，复选框与授权表头共用",
+        comment: "MCP 模块读取权限，复选框与授权表头共用",
       }),
-      disabled: false,
     },
     {
       key: "write",
       label: t({
         message: "写入",
-        comment:
-          "MCP 全部模块的新建和编辑权限，不包含删除，复选框与授权表头共用",
+        comment: "MCP 模块新建和编辑权限，不包含删除，复选框与授权表头共用",
       }),
-      disabled: !grant.read,
     },
     {
       key: "delete",
       label: t({
         message: "删除",
-        comment: "MCP 全部模块的删除权限，必须单独勾选，复选框与授权表头共用",
+        comment: "MCP 模块删除权限，必须单独勾选，复选框与授权表头共用",
       }),
-      disabled: !grant.write,
     },
   ];
+  const actual = availableTools(modules, grants, enabledModules);
+  const toolCount = actual.reduce(
+    (total, module) => total + module.tools.length,
+    0,
+  );
 
   return (
     <Dialog
@@ -92,7 +97,7 @@ export default function McpCredentialEditor({
     >
       <DialogLayoutContent
         placement="responsive-page"
-        className="md:max-w-lg"
+        className="md:max-w-xl"
         aria-describedby={undefined}
         showCloseButton={false}
       >
@@ -104,11 +109,11 @@ export default function McpCredentialEditor({
           className="contents"
           onSubmit={(event) => {
             event.preventDefault();
-            if (valid && !busy)
-              void onSave({
-                name: name.trim(),
-                grants: { [ALL_MODULES]: grant },
-              });
+            if (!valid || busy) return;
+            const selected = Object.fromEntries(
+              Object.entries(grants).filter(([, grant]) => grant.read),
+            );
+            void onSave({ name: name.trim(), grants: selected });
           }}
         >
           <DialogLayoutBody>
@@ -135,47 +140,117 @@ export default function McpCredentialEditor({
                       权限
                     </Trans>
                   </FieldLegend>
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                    {permissions.map((permission) => (
-                      <Field
-                        key={permission.key}
-                        orientation="horizontal"
-                        className="w-auto"
-                        data-disabled={busy || permission.disabled}
-                      >
-                        <Checkbox
-                          id={`mcp-permission-${permission.key}`}
-                          checked={grant[permission.key]}
-                          disabled={busy || permission.disabled}
-                          onCheckedChange={(checked) =>
-                            setGrant((current) =>
-                              changePermission(
-                                current,
-                                permission.key,
-                                checked === true,
-                              ),
-                            )
-                          }
-                        />
-                        <FieldLabel
-                          htmlFor={`mcp-permission-${permission.key}`}
-                        >
-                          {permission.label}
-                        </FieldLabel>
-                      </Field>
-                    ))}
+                  <div className="border-border/80 divide-border/70 overflow-hidden rounded-lg border">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="bg-muted/35">
+                          <th
+                            scope="col"
+                            className="px-3 py-2 text-left font-medium"
+                          >
+                            <Trans>模块</Trans>
+                          </th>
+                          {permissions.map((permission) => (
+                            <th
+                              key={permission.key}
+                              scope="col"
+                              className="w-14 px-2 py-2 text-center font-medium"
+                            >
+                              {permission.label}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-border/70 divide-y">
+                        {modules.map((module) => {
+                          const grant = grants[module.id] ?? {
+                            read: false,
+                            write: false,
+                            delete: false,
+                          };
+                          return (
+                            <tr key={module.id}>
+                              <td className="px-3 py-2">
+                                <span className="font-medium">
+                                  {module.title}
+                                </span>
+                                {!enabledModules.includes(module.id) ? (
+                                  <span className="text-muted-foreground ml-1.5 text-[11px]">
+                                    <Trans>服务端未开放</Trans>
+                                  </span>
+                                ) : null}
+                              </td>
+                              {permissions.map((permission) => (
+                                <td
+                                  key={permission.key}
+                                  className="px-2 py-2 text-center"
+                                >
+                                  <Checkbox
+                                    id={`mcp-grant-${module.id}-${permission.key}`}
+                                    checked={grant[permission.key]}
+                                    disabled={
+                                      busy ||
+                                      (permission.key === "write" &&
+                                        !grant.read) ||
+                                      (permission.key === "delete" &&
+                                        !grant.write)
+                                    }
+                                    aria-label={`${module.title} ${permission.label}`}
+                                    onCheckedChange={(next) =>
+                                      setGrants((current) => ({
+                                        ...current,
+                                        [module.id]: changePermission(
+                                          current[module.id] ?? {
+                                            read: false,
+                                            write: false,
+                                            delete: false,
+                                          },
+                                          permission.key,
+                                          next === true,
+                                        ),
+                                      }))
+                                    }
+                                  />
+                                </td>
+                              ))}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
                   <FieldDescription>
-                    <Trans>写入需允许读取，删除需允许写入。</Trans>
-                  </FieldDescription>
-                </FieldSet>
-                {credential && !globalGrant(credential) ? (
-                  <FieldDescription>
                     <Trans>
-                      此记录使用旧版授权。保存后将改为全部模块授权，当前默认只读。
+                      写入需允许读取，删除需允许写入。仅服务端已开放的模块会实际生效。
                     </Trans>
                   </FieldDescription>
-                ) : null}
+                </FieldSet>
+                <FieldSet>
+                  <FieldLegend variant="label">
+                    <Trans>可用工具</Trans>
+                    <span className="text-muted-foreground/70 ml-1.5 font-normal tabular-nums">
+                      · {toolCount}
+                    </span>
+                  </FieldLegend>
+                  {actual.length ? (
+                    <ul className="text-muted-foreground space-y-1 text-xs">
+                      {actual.map((module) => (
+                        <li key={module.id}>
+                          <span className="text-foreground font-medium">
+                            {module.title}
+                          </span>
+                          <span className="ml-1.5">
+                            {module.tools.map((tool) => tool.title).join("、")}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <FieldDescription>
+                      <Trans>当前选择没有可用工具。</Trans>
+                    </FieldDescription>
+                  )}
+                </FieldSet>
                 {credential ? (
                   <FieldDescription>
                     <Trans>

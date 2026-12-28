@@ -1,7 +1,9 @@
 import type { MessageDescriptor } from "@lingui/core";
 
 import type { McpModuleInfo } from "~/bindings";
+import { poetryMcpPresentation } from "~/features/poetry/mcp-presentation";
 import { todoMcpPresentation } from "~/features/todo/mcp-presentation";
+import { translationMcpPresentation } from "~/features/translation/mcp-presentation";
 
 interface ModulePresentation {
   title: MessageDescriptor;
@@ -10,6 +12,8 @@ interface ModulePresentation {
 
 const presentations: Record<string, ModulePresentation> = {
   todo: todoMcpPresentation,
+  poetry: poetryMcpPresentation,
+  translation: translationMcpPresentation,
 };
 
 export function presentModules(
