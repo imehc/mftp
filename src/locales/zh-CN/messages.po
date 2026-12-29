@@ -627,7 +627,7 @@ msgstr "9 号球已复位"
 #: src/features/activity/logs/log-source.ts:25
 #: src/features/agent-sessions/AgentSessionsTool.tsx:36
 #: src/features/home/entries.tsx:81
-#: src/features/navigation/NavigationRail.desktop.tsx:101
+#: src/features/navigation/NavigationRail.desktop.tsx:102
 msgid "Agent 会话"
 msgstr "Agent 会话"
 
@@ -721,7 +721,7 @@ msgstr "AI 服务返回 HTTP 错误，请检查服务配置"
 msgid "AI 服务返回内容超出大小限制"
 msgstr "AI 服务返回内容超出大小限制"
 
-#: src/features/command-palette/CommandPalette.tsx:227
+#: src/features/command-palette/CommandPalette.tsx:233
 msgid "AI 服务配置"
 msgstr "AI 服务配置"
 
@@ -884,7 +884,7 @@ msgstr "MCP 授权已撤销或不可用，请检查连接凭据"
 #. 本地数据维护被 MCP 工具的编辑草稿或在途操作阻止时显示的任务名称。
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:220
-#: src/features/command-palette/CommandPalette.tsx:189
+#: src/features/command-palette/CommandPalette.tsx:195
 #: src/features/mcp/integration.tsx:17
 #: src/features/mcp/McpServiceBar.tsx:106
 #: src/features/mcp/McpStatusEntry.tsx:47
@@ -976,7 +976,7 @@ msgstr "SSH / SFTP"
 msgid "SSH / SFTP 主机连接配置"
 msgstr "SSH / SFTP 主机连接配置"
 
-#: src/features/command-palette/CommandPalette.tsx:202
+#: src/features/command-palette/CommandPalette.tsx:208
 msgid "SSH 主机"
 msgstr "SSH 主机"
 
@@ -1562,23 +1562,27 @@ msgid "主目录"
 msgstr "主目录"
 
 #. 应用配色主题选择
-#: src/features/settings/AppearanceSettings.tsx:113
+#: src/features/settings/AppearanceSettings.tsx:116
 msgid "主题"
 msgstr "主题"
 
-#: src/features/command-palette/CommandPalette.tsx:331
+#: src/features/settings/appearance-options.ts:26
 msgid "主题：峡湾 Nordic"
 msgstr "主题：峡湾 Nordic"
 
-#: src/features/command-palette/CommandPalette.tsx:327
+#: src/features/settings/appearance-options.ts:21
 msgid "主题：暖纸 Paper"
 msgstr "主题：暖纸 Paper"
 
-#: src/features/command-palette/CommandPalette.tsx:335
+#: src/features/settings/appearance-options.ts:36
+msgid "主题：极光 Aurora"
+msgstr "主题：极光 Aurora"
+
+#: src/features/settings/appearance-options.ts:31
 msgid "主题：高对比"
 msgstr "主题：高对比"
 
-#: src/features/command-palette/CommandPalette.tsx:323
+#: src/features/settings/appearance-options.ts:16
 msgid "主题：默认 Graphite"
 msgstr "主题：默认 Graphite"
 
@@ -2272,7 +2276,7 @@ msgstr "全台手中球"
 msgid "全字匹配"
 msgstr "全字匹配"
 
-#: src/features/command-palette/CommandPalette.tsx:387
+#: src/features/command-palette/CommandPalette.tsx:407
 msgid "全局命令面板"
 msgstr "全局命令面板"
 
@@ -2441,7 +2445,7 @@ msgstr "关于"
 msgid "关于与存储"
 msgstr "关于与存储"
 
-#: src/features/command-palette/CommandPalette.tsx:265
+#: src/features/command-palette/CommandPalette.tsx:271
 msgid "关于与存储明细"
 msgstr "关于与存储明细"
 
@@ -2822,11 +2826,11 @@ msgstr "切换 Ctrl 修饰键"
 msgid "切换为对照布局"
 msgstr "切换为对照布局"
 
-#: src/features/command-palette/CommandPalette.tsx:275
+#: src/features/command-palette/CommandPalette.tsx:281
 msgid "切换为浅色外观"
 msgstr "切换为浅色外观"
 
-#: src/features/command-palette/CommandPalette.tsx:277
+#: src/features/command-palette/CommandPalette.tsx:283
 msgid "切换为深色外观"
 msgstr "切换为深色外观"
 
@@ -2859,7 +2863,7 @@ msgid "切换魔方阶数？"
 msgstr "切换魔方阶数？"
 
 #. 翻译历史来源标签，表示从系统划词入口发起
-#: src/features/translation/selection/integration.tsx:183
+#: src/features/translation/selection/integration.tsx:185
 #: src/features/translation/selection/SelectionPanel.tsx:310
 #: src/features/translation/TranslationHistory.tsx:447
 #: src/features/translation/TranslationSettings.tsx:132
@@ -3301,7 +3305,7 @@ msgstr "功能"
 msgid "功能入口"
 msgstr "功能入口"
 
-#: src/features/command-palette/CommandPalette.tsx:256
+#: src/features/command-palette/CommandPalette.tsx:262
 msgid "功能入口管理"
 msgstr "功能入口管理"
 
@@ -3347,7 +3351,7 @@ msgstr "加密导出"
 
 #: src/features/crypto/CryptoTool.tsx:134
 #: src/features/home/entries.tsx:110
-#: src/features/navigation/NavigationRail.desktop.tsx:102
+#: src/features/navigation/NavigationRail.desktop.tsx:103
 msgid "加解密"
 msgstr "加解密"
 
@@ -3732,7 +3736,7 @@ msgstr "发送请求"
 #: src/features/agent-sessions/SessionDetail.tsx:425
 #: src/features/ai-configuration/AiDeleteDialog.tsx:123
 #: src/features/ai-configuration/AiEditorDialog.tsx:404
-#: src/features/command-palette/CommandPalette.tsx:465
+#: src/features/command-palette/CommandPalette.tsx:485
 #: src/features/games/billiards/ui/BilliardsConcedeDialog.tsx:47
 #: src/features/games/chess/ChessDialogs.tsx:79
 #: src/features/games/engine/online/OnlineLobby.tsx:551
@@ -3911,7 +3915,7 @@ msgstr "口令保护"
 
 #. MCP 工具目录和授权矩阵中的模块名称
 #: src/features/home/entries.tsx:174
-#: src/features/navigation/NavigationRail.desktop.tsx:108
+#: src/features/navigation/NavigationRail.desktop.tsx:109
 #: src/features/poetry/LibraryPage.tsx:202
 #: src/features/poetry/LibraryPage.tsx:476
 #: src/features/poetry/mcp-presentation.ts:4
@@ -4247,7 +4251,7 @@ msgstr "启用 AI 服务"
 msgid "命令"
 msgstr "命令"
 
-#: src/features/command-palette/CommandPalette.tsx:477
+#: src/features/command-palette/CommandPalette.tsx:497
 msgid "命令结果"
 msgstr "命令结果"
 
@@ -4348,7 +4352,7 @@ msgid "围棋房间"
 msgstr "围棋房间"
 
 #. macOS translation panel position mode, using the last dragged position.
-#: src/features/translation/selection/integration.tsx:231
+#: src/features/translation/selection/integration.tsx:233
 msgid "固定位置"
 msgstr "固定位置"
 
@@ -4520,7 +4524,7 @@ msgstr "在线搜索"
 msgid "在翻译页打开"
 msgstr "在翻译页打开"
 
-#: src/features/translation/selection/integration.tsx:150
+#: src/features/translation/selection/integration.tsx:152
 msgid "在访达中显示当前应用"
 msgstr "在访达中显示当前应用"
 
@@ -4831,11 +4835,11 @@ msgstr "复制路径"
 msgid "复制连接配置模板"
 msgstr "复制连接配置模板"
 
-#: src/features/settings/AppearanceSettings.tsx:74
+#: src/features/settings/AppearanceSettings.tsx:77
 msgid "外观"
 msgstr "外观"
 
-#: src/features/settings/AppearanceSettings.tsx:70
+#: src/features/settings/AppearanceSettings.tsx:73
 msgid "外观与语言"
 msgstr "外观与语言"
 
@@ -4900,7 +4904,7 @@ msgstr "始终显示"
 
 #: src/features/home/entries.tsx:123
 #: src/features/media-compress/MediaCompressTool.tsx:62
-#: src/features/navigation/NavigationRail.desktop.tsx:103
+#: src/features/navigation/NavigationRail.desktop.tsx:104
 msgid "媒体处理"
 msgstr "媒体处理"
 
@@ -4914,7 +4918,7 @@ msgid "子力不足"
 msgstr "子力不足"
 
 #. 应用界面字体选择（中文字体）
-#: src/features/settings/AppearanceSettings.tsx:138
+#: src/features/settings/AppearanceSettings.tsx:153
 msgid "字体"
 msgstr "字体"
 
@@ -5084,7 +5088,7 @@ msgstr "密码库"
 #: src/features/activity/logs/log-labels.ts:185
 #: src/features/activity/logs/log-source.ts:19
 #: src/features/home/entries.tsx:153
-#: src/features/navigation/NavigationRail.desktop.tsx:106
+#: src/features/navigation/NavigationRail.desktop.tsx:107
 #: src/features/settings/backup/sections.tsx:33
 #: src/features/settings/backup/use-backup.ts:153
 #: src/features/vault/VaultTool.tsx:133
@@ -5347,8 +5351,8 @@ msgstr "导出应用数据"
 msgid "导出所选数据"
 msgstr "导出所选数据"
 
-#: src/features/command-palette/CommandPalette.tsx:162
-#: src/features/command-palette/CommandPalette.tsx:213
+#: src/features/command-palette/CommandPalette.tsx:168
+#: src/features/command-palette/CommandPalette.tsx:219
 msgid "导航"
 msgstr "导航"
 
@@ -5533,11 +5537,11 @@ msgstr "将通过 {agentLabel} 官方 CLI 永久删除此会话，删除后无�
 msgid "小时"
 msgstr "小时"
 
-#: src/features/command-palette/CommandPalette.tsx:180
+#: src/features/command-palette/CommandPalette.tsx:186
 #: src/features/games/hub/GamesHubPage.tsx:85
 #: src/features/home/entries.tsx:57
-#: src/features/navigation/NavigationRail.desktop.tsx:152
 #: src/features/navigation/NavigationRail.desktop.tsx:153
+#: src/features/navigation/NavigationRail.desktop.tsx:154
 #: src/features/settings/FeatureEntrySettings.tsx:291
 msgid "小游戏"
 msgstr "小游戏"
@@ -5597,7 +5601,7 @@ msgstr "局域网互传、二维码与共享目录"
 #: src/features/lan-transfer/LanServiceCard.tsx:57
 #: src/features/lan-transfer/LanStatusBadge.tsx:24
 #: src/features/lan-transfer/LanTransferTool.tsx:51
-#: src/features/navigation/NavigationRail.desktop.tsx:100
+#: src/features/navigation/NavigationRail.desktop.tsx:101
 #: src/lib/errors/messages.ts:326
 msgid "局域网传输"
 msgstr "局域网传输"
@@ -5672,8 +5676,8 @@ msgstr "展开上级目录"
 msgid "展开主机列表"
 msgstr "展开主机列表"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:189
 #: src/features/navigation/NavigationRail.desktop.tsx:190
+#: src/features/navigation/NavigationRail.desktop.tsx:191
 #: src/features/poetry/components/PoemDetail.tsx:242
 #: src/features/poetry/components/PoemDetail.tsx:243
 msgid "展开侧栏"
@@ -5693,12 +5697,12 @@ msgstr "展开工具"
 msgid "展开播放条"
 msgstr "展开播放条"
 
-#: src/features/command-palette/CommandPalette.tsx:294
+#: src/features/command-palette/CommandPalette.tsx:300
 msgid "展开桌面侧栏"
 msgstr "展开桌面侧栏"
 
 #. 冷静青灰配色主题
-#: src/features/settings/AppearanceSettings.tsx:65
+#: src/features/settings/appearance-options.ts:25
 msgid "峡湾"
 msgstr "峡湾"
 
@@ -6299,7 +6303,7 @@ msgid "应用"
 msgstr "应用"
 
 #: src/features/navigation/BottomNavigation.mobile.tsx:46
-#: src/features/navigation/NavigationRail.desktop.tsx:230
+#: src/features/navigation/NavigationRail.desktop.tsx:233
 msgid "应用主导航"
 msgstr "应用主导航"
 
@@ -6614,7 +6618,7 @@ msgid "当前歌曲"
 msgstr "当前歌曲"
 
 #. 显示旧版本保存的界面比例；新选项不包含此历史值
-#: src/features/settings/DisplaySizeSettings.tsx:33
+#: src/features/settings/DisplaySizeSettings.tsx:34
 msgid "当前比例：{percent}"
 msgstr "当前比例：{percent}"
 
@@ -6710,7 +6714,7 @@ msgstr "待办"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:180
 #: src/features/home/entries.tsx:163
-#: src/features/navigation/NavigationRail.desktop.tsx:107
+#: src/features/navigation/NavigationRail.desktop.tsx:108
 #: src/features/todo/mcp-presentation.ts:4
 #: src/features/todo/TodoTool.tsx:117
 msgid "待办事项"
@@ -6776,10 +6780,11 @@ msgstr "得分 {score}"
 msgid "德语"
 msgstr "德语"
 
-#: src/features/command-palette/CommandPalette.tsx:280
-#: src/features/command-palette/CommandPalette.tsx:299
-#: src/features/command-palette/CommandPalette.tsx:313
-#: src/features/command-palette/CommandPalette.tsx:343
+#: src/features/command-palette/CommandPalette.tsx:286
+#: src/features/command-palette/CommandPalette.tsx:305
+#: src/features/command-palette/CommandPalette.tsx:319
+#: src/features/command-palette/CommandPalette.tsx:327
+#: src/features/command-palette/CommandPalette.tsx:338
 msgid "快捷操作"
 msgstr "快捷操作"
 
@@ -6822,7 +6827,7 @@ msgstr "恢复上一杆前的球位，由犯规方重打，罚分保留。"
 msgid "恢复上次页面"
 msgstr "恢复上次页面"
 
-#: src/features/translation/selection/integration.tsx:72
+#: src/features/translation/selection/integration.tsx:74
 msgid "恢复划词翻译"
 msgstr "恢复划词翻译"
 
@@ -7001,7 +7006,7 @@ msgstr "打乱魔方并完成还原后，成绩会显示在这里。"
 msgid "打开"
 msgstr "打开"
 
-#: src/features/translation/selection/integration.tsx:70
+#: src/features/translation/selection/integration.tsx:72
 msgid "打开 MFTP"
 msgstr "打开 MFTP"
 
@@ -7110,7 +7115,7 @@ msgstr "批准访问申请"
 msgid "批量操作"
 msgstr "批量操作"
 
-#: src/features/command-palette/CommandPalette.tsx:296
+#: src/features/command-palette/CommandPalette.tsx:302
 msgid "折叠桌面侧栏"
 msgstr "折叠桌面侧栏"
 
@@ -7441,7 +7446,7 @@ msgstr "搜索合集"
 msgid "搜索名称或调用名称"
 msgstr "搜索名称或调用名称"
 
-#: src/features/command-palette/CommandPalette.tsx:413
+#: src/features/command-palette/CommandPalette.tsx:433
 msgid "搜索命令"
 msgstr "搜索命令"
 
@@ -7455,7 +7460,7 @@ msgstr "搜索对话、项目或 session ID"
 msgid "搜索工具名称或调用名称"
 msgstr "搜索工具名称或调用名称"
 
-#: src/features/command-palette/CommandPalette.tsx:390
+#: src/features/command-palette/CommandPalette.tsx:410
 msgid "搜索并跳转模块、主机、设置或执行快捷操作"
 msgstr "搜索并跳转模块、主机、设置或执行快捷操作"
 
@@ -7464,12 +7469,12 @@ msgstr "搜索并跳转模块、主机、设置或执行快捷操作"
 msgid "搜索待办"
 msgstr "搜索待办"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:206
-#: src/features/navigation/NavigationRail.desktop.tsx:207
+#: src/features/navigation/NavigationRail.desktop.tsx:208
+#: src/features/navigation/NavigationRail.desktop.tsx:209
 msgid "搜索或跳转"
 msgstr "搜索或跳转"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:217
+#: src/features/navigation/NavigationRail.desktop.tsx:220
 msgid "搜索或跳转…"
 msgstr "搜索或跳转…"
 
@@ -7486,7 +7491,7 @@ msgstr "搜索条件无效，请检查日期范围或缩短搜索内容"
 msgid "搜索标题、账号、网址"
 msgstr "搜索标题、账号、网址"
 
-#: src/features/command-palette/CommandPalette.tsx:439
+#: src/features/command-palette/CommandPalette.tsx:459
 #: src/features/home/HomePage.tsx:151
 msgid "搜索模块、SSH 主机、设置或快捷操作…"
 msgstr "搜索模块、SSH 主机、设置或快捷操作…"
@@ -7720,8 +7725,8 @@ msgstr "收起"
 msgid "收起主机列表"
 msgstr "收起主机列表"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:189
 #: src/features/navigation/NavigationRail.desktop.tsx:190
+#: src/features/navigation/NavigationRail.desktop.tsx:191
 #: src/features/poetry/components/PoemDetail.tsx:242
 #: src/features/poetry/components/PoemDetail.tsx:243
 msgid "收起侧栏"
@@ -7820,7 +7825,7 @@ msgstr "数据与运行"
 msgid "数据与隐私"
 msgstr "数据与隐私"
 
-#: src/features/command-palette/CommandPalette.tsx:235
+#: src/features/command-palette/CommandPalette.tsx:241
 msgid "数据备份与导入导出"
 msgstr "数据备份与导入导出"
 
@@ -8056,7 +8061,7 @@ msgid "旅长"
 msgstr "旅长"
 
 #: src/features/activity/logs/ExecutionLogList.tsx:257
-#: src/features/command-palette/CommandPalette.tsx:483
+#: src/features/command-palette/CommandPalette.tsx:503
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:401
 #: src/features/ssh-sftp/components/Sidebar.tsx:270
 #: src/features/vault/VaultTool.tsx:270
@@ -8331,7 +8336,7 @@ msgstr "显示大小"
 msgid "显示密码"
 msgstr "显示密码"
 
-#: src/features/command-palette/CommandPalette.tsx:310
+#: src/features/command-palette/CommandPalette.tsx:316
 #: src/features/settings/FeatureEntrySettings.tsx:309
 msgid "显示小游戏区"
 msgstr "显示小游戏区"
@@ -8368,7 +8373,7 @@ msgstr "暂停"
 msgid "暂停传输"
 msgstr "暂停传输"
 
-#: src/features/translation/selection/integration.tsx:71
+#: src/features/translation/selection/integration.tsx:73
 msgid "暂停划词翻译"
 msgstr "暂停划词翻译"
 
@@ -8541,7 +8546,7 @@ msgid "暂时没有可用内容"
 msgstr "暂时没有可用内容"
 
 #. 暖色纸张配色主题
-#: src/features/settings/AppearanceSettings.tsx:64
+#: src/features/settings/appearance-options.ts:20
 msgid "暖纸"
 msgstr "暖纸"
 
@@ -9093,6 +9098,22 @@ msgstr "权限"
 msgid "杆法"
 msgstr "杆法"
 
+#: src/features/settings/AppearanceSettings.tsx:142
+msgid "材质"
+msgstr "材质"
+
+#: src/features/settings/appearance-options.ts:44
+msgid "材质：标准"
+msgstr "材质：标准"
+
+#: src/features/settings/appearance-options.ts:54
+msgid "材质：液态玻璃"
+msgstr "材质：液态玻璃"
+
+#: src/features/settings/appearance-options.ts:49
+msgid "材质：磨砂玻璃"
+msgstr "材质：磨砂玻璃"
+
 #: src/features/activity/logs/ExecutionLogList.tsx:179
 #: src/features/activity/logs/LogFilters.tsx:108
 msgid "来源"
@@ -9101,6 +9122,10 @@ msgstr "来源"
 #: src/features/agent-sessions/SessionDetail.tsx:271
 msgid "来源未记录 session ID"
 msgstr "来源未记录 session ID"
+
+#: src/features/settings/appearance-options.ts:35
+msgid "极光"
+msgstr "极光"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:52
 #: src/features/media-compress/video/VideoCompressPanel.tsx:64
@@ -9232,6 +9257,10 @@ msgstr "查看选项"
 msgid "查询待办列表"
 msgstr "查询待办列表"
 
+#: src/features/settings/appearance-options.ts:43
+msgid "标准"
+msgstr "标准"
+
 #: src/features/games/engine/game-catalog.tsx:96
 msgid "标准国际象棋规则与立体视角"
 msgstr "标准国际象棋规则与立体视角"
@@ -9308,7 +9337,7 @@ msgstr "核心指标"
 #: src/features/formatter/FormatterActions.tsx:55
 #: src/features/formatter/FormatterTool.tsx:100
 #: src/features/home/entries.tsx:133
-#: src/features/navigation/NavigationRail.desktop.tsx:104
+#: src/features/navigation/NavigationRail.desktop.tsx:105
 msgid "格式化"
 msgstr "格式化"
 
@@ -9446,18 +9475,18 @@ msgstr "楚 河"
 msgid "楚河汉界棋盘与 AI 博弈"
 msgstr "楚河汉界棋盘与 AI 博弈"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:237
-#: src/features/navigation/NavigationRail.desktop.tsx:238
-#: src/features/navigation/NavigationRail.desktop.tsx:261
+#: src/features/navigation/NavigationRail.desktop.tsx:240
+#: src/features/navigation/NavigationRail.desktop.tsx:241
+#: src/features/navigation/NavigationRail.desktop.tsx:264
 msgid "概览"
 msgstr "概览"
 
-#: src/features/command-palette/CommandPalette.tsx:160
+#: src/features/command-palette/CommandPalette.tsx:166
 msgid "概览工作台"
 msgstr "概览工作台"
 
-#: src/features/command-palette/CommandPalette.tsx:180
-#: src/features/command-palette/CommandPalette.tsx:191
+#: src/features/command-palette/CommandPalette.tsx:186
+#: src/features/command-palette/CommandPalette.tsx:197
 #: src/features/mcp/McpCredentialEditor.tsx:151
 #: src/features/mcp/McpCredentialsTable.tsx:94
 msgid "模块"
@@ -9601,7 +9630,7 @@ msgid "正在下载"
 msgstr "正在下载"
 
 #. 设置页按需下载可选中文字体时的状态提示
-#: src/features/settings/AppearanceSettings.tsx:143
+#: src/features/settings/AppearanceSettings.tsx:158
 msgid "正在下载并缓存字体包…"
 msgstr "正在下载并缓存字体包…"
 
@@ -10205,7 +10234,7 @@ msgid "活动，有操作进行中"
 msgstr "活动，有操作进行中"
 
 #: src/features/activity/ActivityEntry.tsx:102
-#: src/features/command-palette/CommandPalette.tsx:211
+#: src/features/command-palette/CommandPalette.tsx:217
 msgid "活动与日志"
 msgstr "活动与日志"
 
@@ -10219,7 +10248,7 @@ msgid "流式输出"
 msgstr "流式输出"
 
 #. 应用外观模式
-#: src/features/settings/AppearanceSettings.tsx:95
+#: src/features/settings/AppearanceSettings.tsx:98
 msgid "浅色"
 msgstr "浅色"
 
@@ -10285,8 +10314,12 @@ msgstr "浏览本机编程 Agent 会话记录"
 msgid "消息发送失败，连接可能已断开。"
 msgstr "消息发送失败，连接可能已断开。"
 
+#: src/features/settings/appearance-options.ts:53
+msgid "液态玻璃"
+msgstr "液态玻璃"
+
 #. 应用外观模式
-#: src/features/settings/AppearanceSettings.tsx:104
+#: src/features/settings/AppearanceSettings.tsx:107
 msgid "深色"
 msgstr "深色"
 
@@ -10512,8 +10545,8 @@ msgstr "清除当前歌曲歌词？"
 
 #. 清除翻译历史的搜索条件
 #: src/components/workbench/SearchInput.tsx:37
-#: src/features/command-palette/CommandPalette.tsx:447
-#: src/features/command-palette/CommandPalette.tsx:496
+#: src/features/command-palette/CommandPalette.tsx:467
+#: src/features/command-palette/CommandPalette.tsx:516
 #: src/features/music/MusicPage.tsx:321
 #: src/features/music/MusicPage.tsx:322
 #: src/features/music/tracks/MusicNotice.tsx:121
@@ -11261,6 +11294,10 @@ msgstr "磁盘挂载"
 #: src/lib/errors/messages.ts:108
 msgid "磁盘空间不足，无法保存上传内容"
 msgstr "磁盘空间不足，无法保存上传内容"
+
+#: src/features/settings/appearance-options.ts:48
+msgid "磨砂玻璃"
+msgstr "磨砂玻璃"
 
 #. 通过粘贴 B站链接或 BV号直达的视频分集列表标题
 #: src/features/music/MusicPage.tsx:331
@@ -12164,7 +12201,7 @@ msgid "翻棋"
 msgstr "翻棋"
 
 #: src/features/home/entries.tsx:143
-#: src/features/navigation/NavigationRail.desktop.tsx:105
+#: src/features/navigation/NavigationRail.desktop.tsx:106
 #: src/features/settings/SettingsOverview.tsx:48
 #: src/features/settings/SettingsPage.tsx:91
 #: src/features/settings/SettingsPage.tsx:142
@@ -12179,7 +12216,7 @@ msgstr "翻译"
 msgid "翻译与划词"
 msgstr "翻译与划词"
 
-#: src/features/command-palette/CommandPalette.tsx:244
+#: src/features/command-palette/CommandPalette.tsx:250
 msgid "翻译与划词设置"
 msgstr "翻译与划词设置"
 
@@ -12225,7 +12262,7 @@ msgstr "翻译引擎正在处理其他任务。"
 msgid "翻译模型"
 msgstr "翻译模型"
 
-#: src/features/command-palette/CommandPalette.tsx:246
+#: src/features/command-palette/CommandPalette.tsx:252
 #: src/features/translation/TranslationTool.tsx:184
 #: src/features/translation/TranslationTool.tsx:185
 msgid "翻译设置"
@@ -12567,17 +12604,17 @@ msgstr "设备"
 msgid "设备名"
 msgstr "设备名"
 
-#: src/features/command-palette/CommandPalette.tsx:219
-#: src/features/command-palette/CommandPalette.tsx:221
-#: src/features/command-palette/CommandPalette.tsx:229
-#: src/features/command-palette/CommandPalette.tsx:237
-#: src/features/command-palette/CommandPalette.tsx:249
-#: src/features/command-palette/CommandPalette.tsx:258
-#: src/features/command-palette/CommandPalette.tsx:267
+#: src/features/command-palette/CommandPalette.tsx:225
+#: src/features/command-palette/CommandPalette.tsx:227
+#: src/features/command-palette/CommandPalette.tsx:235
+#: src/features/command-palette/CommandPalette.tsx:243
+#: src/features/command-palette/CommandPalette.tsx:255
+#: src/features/command-palette/CommandPalette.tsx:264
+#: src/features/command-palette/CommandPalette.tsx:273
 #: src/features/navigation/NavigationItems.tsx:57
-#: src/features/navigation/NavigationRail.desktop.tsx:363
-#: src/features/navigation/NavigationRail.desktop.tsx:364
-#: src/features/navigation/NavigationRail.desktop.tsx:394
+#: src/features/navigation/NavigationRail.desktop.tsx:366
+#: src/features/navigation/NavigationRail.desktop.tsx:367
+#: src/features/navigation/NavigationRail.desktop.tsx:397
 #: src/features/settings/SettingsPage.tsx:89
 msgid "设置"
 msgstr "设置"
@@ -12670,7 +12707,7 @@ msgid "译文将显示在这里"
 msgstr "译文将显示在这里"
 
 #. Setting for the expanded panel that displays the translation. The small selection icon always follows the selection.
-#: src/features/translation/selection/integration.tsx:242
+#: src/features/translation/selection/integration.tsx:244
 msgid "译文浮窗位置"
 msgstr "译文浮窗位置"
 
@@ -12810,7 +12847,7 @@ msgstr "该设备需要重新连接才能继续访问。"
 msgid "该诗词没有可翻译的正文"
 msgstr "该诗词没有可翻译的正文"
 
-#: src/features/settings/AppearanceSettings.tsx:178
+#: src/features/settings/AppearanceSettings.tsx:193
 msgid "语言"
 msgstr "语言"
 
@@ -13232,14 +13269,14 @@ msgstr "走法"
 msgid "跟随最新"
 msgstr "跟随最新"
 
-#: src/features/settings/AppearanceSettings.tsx:86
-#: src/features/settings/DisplaySizeSettings.tsx:47
+#: src/features/settings/AppearanceSettings.tsx:89
+#: src/features/settings/DisplaySizeSettings.tsx:48
 #: src/i18n/locales.ts:7
 msgid "跟随系统"
 msgstr "跟随系统"
 
 #. macOS translation panel position mode, anchored to each new text selection.
-#: src/features/translation/selection/integration.tsx:223
+#: src/features/translation/selection/integration.tsx:225
 msgid "跟随选区"
 msgstr "跟随选区"
 
@@ -13318,7 +13355,7 @@ msgstr "较早记录"
 msgid "辅助"
 msgstr "辅助"
 
-#: src/features/translation/selection/integration.tsx:171
+#: src/features/translation/selection/integration.tsx:173
 msgid "辅助功能权限已重置，请重新开启划词翻译并授权"
 msgstr "辅助功能权限已重置，请重新开启划词翻译并授权"
 
@@ -13727,7 +13764,7 @@ msgstr "迷你播放器"
 msgid "退出"
 msgstr "退出"
 
-#: src/features/translation/selection/integration.tsx:73
+#: src/features/translation/selection/integration.tsx:75
 msgid "退出 MFTP"
 msgstr "退出 MFTP"
 
@@ -14203,7 +14240,7 @@ msgstr "重置"
 msgid "重置文件传输连接"
 msgstr "重置文件传输连接"
 
-#: src/features/translation/selection/integration.tsx:196
+#: src/features/translation/selection/integration.tsx:198
 msgid "重置权限"
 msgstr "重置权限"
 
@@ -14400,7 +14437,7 @@ msgstr "降序"
 msgid "隐藏密码"
 msgstr "隐藏密码"
 
-#: src/features/command-palette/CommandPalette.tsx:308
+#: src/features/command-palette/CommandPalette.tsx:314
 msgid "隐藏小游戏区"
 msgstr "隐藏小游戏区"
 
@@ -14469,7 +14506,7 @@ msgstr "需要房间码"
 msgid "需要超过 4 GB 的可识别内存"
 msgstr "需要超过 4 GB 的可识别内存"
 
-#: src/features/translation/selection/integration.tsx:148
+#: src/features/translation/selection/integration.tsx:150
 msgid "需要辅助功能权限"
 msgstr "需要辅助功能权限"
 
@@ -14511,7 +14548,7 @@ msgstr "韩语"
 #: src/features/home/entries.tsx:181
 #: src/features/music/MusicMiniPlayerSetting.tsx:46
 #: src/features/music/MusicPage.tsx:208
-#: src/features/navigation/NavigationRail.desktop.tsx:109
+#: src/features/navigation/NavigationRail.desktop.tsx:110
 msgid "音乐"
 msgstr "音乐"
 
@@ -14671,7 +14708,7 @@ msgid "高优先级"
 msgstr "高优先级"
 
 #. 高对比无障碍配色主题
-#: src/features/settings/AppearanceSettings.tsx:66
+#: src/features/settings/appearance-options.ts:30
 msgid "高对比"
 msgstr "高对比"
 
@@ -14803,7 +14840,7 @@ msgstr "黑胜"
 
 #: src/features/poetry/components/CollectionManagement.tsx:49
 #: src/features/poetry/components/ReadingSettingsPopover.tsx:238
-#: src/features/settings/AppearanceSettings.tsx:63
+#: src/features/settings/appearance-options.ts:15
 msgid "默认"
 msgstr "默认"
 

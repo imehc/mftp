@@ -224,7 +224,7 @@ export default function CryptoTool() {
           </section>
 
           {/* 右栏：结果、轻选项开关与就近操作 */}
-          <section className="bg-canvas/40 flex min-h-0 min-w-0 flex-col">
+          <section className="workbench-pane bg-canvas/40 flex min-h-0 min-w-0 flex-col">
             <div className="border-border/70 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-4">
               <div className="flex min-w-0 [scrollbar-width:none] items-center gap-1.5 overflow-x-auto">
                 <label

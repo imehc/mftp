@@ -208,7 +208,7 @@ export default function MusicNavigation({
   return (
     <>
       <aside
-        className="border-border/80 bg-canvas/50 app-scroll-safe-end hidden w-52 shrink-0 flex-col overflow-y-auto border-r md:flex lg:w-56"
+        className="workbench-pane border-border/80 bg-canvas/50 app-scroll-safe-end hidden w-52 shrink-0 flex-col overflow-y-auto border-r md:flex lg:w-56"
         aria-label={t({
           message: "音乐导航",
           comment: "音乐发现、收藏与歌单导航",

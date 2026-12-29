@@ -134,7 +134,7 @@ export default function SystemMonitorPanel({ session }: Props) {
   const tallCharts = chartFocus !== "all";
 
   return (
-    <div className="bg-background flex h-full flex-col [--viz-1:var(--chart-1)] [--viz-2:var(--chart-2)] [--viz-3:var(--chart-3)]">
+    <div className="workbench-pane bg-background flex h-full flex-col [--viz-1:var(--chart-1)] [--viz-2:var(--chart-2)] [--viz-3:var(--chart-3)]">
       {/* 一体化单行顶栏：固定高度防换行抖动，刷新态由状态灯与旋转图标传达，时间戳保持等宽占位。 */}
       <div className="border-border/80 flex min-h-11 shrink-0 items-center gap-x-2 border-b px-3 py-1 md:h-11 md:gap-x-3 md:py-0">
         <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-xs">

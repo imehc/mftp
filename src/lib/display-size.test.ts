@@ -1,10 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import {
-  applyDisplaySize,
-  applyStoredDisplaySize,
-  resolveDisplaySize,
-} from "./display-size";
+import { applyDisplaySize, resolveDisplaySize } from "./display-size";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -23,7 +19,7 @@ it("旧偏好与损坏倍率回退，不接受范围外或非数字比例", () =
   });
 });
 
-it("首屏恢复保存比例，恢复系统模式只清理应用倍率", () => {
+it("应用手动比例，恢复系统模式只清理应用倍率", () => {
   const properties = new Map([["--safe-top", "24px"]]);
   vi.stubGlobal("document", {
     documentElement: {
@@ -33,19 +29,11 @@ it("首屏恢复保存比例，恢复系统模式只清理应用倍率", () => {
       },
     },
   });
-  vi.stubGlobal("localStorage", {
-    getItem: () =>
-      JSON.stringify({
-        state: { displaySize: { mode: "manual", scale: 1.25 } },
-      }),
-  });
-  applyStoredDisplaySize();
+  applyDisplaySize({ mode: "manual", scale: 1.25 });
   expect(properties.get("--ui-scale")).toBe("1.25");
   applyDisplaySize({ mode: "system", scale: 1.25 });
   expect(properties.has("--ui-scale")).toBe(false);
   expect(properties.get("--safe-top")).toBe("24px");
-  vi.stubGlobal("localStorage", { getItem: () => "broken" });
-  expect(() => applyStoredDisplaySize()).not.toThrow();
 });
 
 it("设置迁移保留既有用户偏好，手动选择可持久化并重新读取", async () => {

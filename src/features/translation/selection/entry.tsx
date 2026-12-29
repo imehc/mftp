@@ -24,7 +24,7 @@ import { SelectionPanel } from "./SelectionPanel";
 restoreStoredAppearance();
 
 /**
- * 同步主窗口外观偏好（主题、明暗、字体、字号与语言）到独立划词浮窗。
+ * 同步主窗口外观偏好（主题、材质、明暗、字体、字号与语言）到独立划词浮窗。
  * 隐藏或置顶的独立 WebView 在 macOS/Windows 下不一定能收到 DOM storage 事件，
  * 因此同时监听 Tauri 跨窗口事件、系统深浅色变化与 storage 事件。
  */

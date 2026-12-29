@@ -336,7 +336,7 @@ export default function TranslationTool({
           </section>
 
           {/* 右栏：目标语言与流式译文 */}
-          <section className="bg-canvas/40 flex min-h-0 min-w-0 flex-col">
+          <section className="workbench-pane bg-canvas/40 flex min-h-0 min-w-0 flex-col">
             <div className="border-border/70 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-4">
               <div className="flex min-w-0 items-center gap-2">
                 <Select

@@ -1,4 +1,4 @@
-export type ColorTheme = "default" | "paper" | "nordic" | "contrast";
+export type ColorTheme = "default" | "paper" | "nordic" | "contrast" | "aurora";
 
 /**
  * 界面字体：只提供含中文字形的预设，西文字形始终由 Geist 承担。
@@ -53,6 +53,15 @@ export const colorThemes: ReadonlyArray<{
       secondary: "oklch(0.92 0 0)",
     },
   },
+  {
+    value: "aurora",
+    swatches: {
+      background: "oklch(0.963 0.014 247)",
+      primary: "oklch(0.49 0.165 252)",
+      accent: "oklch(0.94 0.024 275)",
+      secondary: "oklch(0.948 0.016 240)",
+    },
+  },
 ];
 
 export const cjkFonts = [
@@ -66,7 +75,7 @@ export const cjkFonts = [
 const colorThemeValues = new Set<string>(colorThemes.map((item) => item.value));
 const cjkFontValues = new Set<string>(cjkFonts);
 
-/** 旧版社区主题与历史别名平滑迁移到 4 套精调主题。 */
+/** 旧版社区主题与历史别名平滑迁移到内置精调主题。 */
 const legacyColorThemes: Record<string, ColorTheme> = {
   tiesen: "default",
   designbyte: "nordic",
@@ -101,7 +110,7 @@ export function isColorTheme(value: unknown): value is ColorTheme {
 
 export function resolveColorTheme(value: unknown): ColorTheme {
   if (isColorTheme(value)) return value;
-  if (typeof value === "string" && value in legacyColorThemes) {
+  if (typeof value === "string" && Object.hasOwn(legacyColorThemes, value)) {
     return legacyColorThemes[value];
   }
   return "default";
@@ -130,22 +139,5 @@ export function applyCjkFont(font: CjkFont) {
     root.removeAttribute("data-cjk");
   } else {
     root.setAttribute("data-cjk", font);
-  }
-}
-
-/** 在 React 渲染前，从已持久化的设置中恢复主题 / 字体。 */
-export function applyStoredThemeAndFonts() {
-  try {
-    const raw = localStorage.getItem("mftp-settings");
-    const parsed = (raw ? JSON.parse(raw) : {}) as {
-      state?: {
-        colorTheme?: unknown;
-        cjkFont?: unknown;
-      };
-    };
-    applyColorTheme(resolveColorTheme(parsed.state?.colorTheme));
-    applyCjkFont(resolveCjkFont(parsed.state?.cjkFont));
-  } catch {
-    // 忽略损坏的存储；React 完成 hydrate 后会重新应用。
   }
 }

@@ -1,9 +1,18 @@
 import { useLingui } from "@lingui/react/macro";
-import { Languages, Monitor, Moon, Palette, Sun, Type } from "lucide-react";
+import {
+  Languages,
+  Layers,
+  Monitor,
+  Moon,
+  Palette,
+  Sun,
+  Type,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { MaterialLayer } from "~/components/liquid-glass/MaterialLayer";
 import { localeLabels, localeOptions } from "~/i18n/locales";
 import {
   ensureCjkFontLoaded,
@@ -16,14 +25,15 @@ import {
 import {
   type CjkFont,
   cjkFonts,
-  type ColorTheme,
   colorThemes,
   resolveCjkFont,
   resolveColorTheme,
 } from "~/lib/color-theme";
 import { describeError } from "~/lib/errors";
+import { materials, resolveMaterial } from "~/lib/material-theme";
 import { useSettingsStore } from "~/store/settings";
 
+import { materialOptions, themeOptions } from "./appearance-options";
 import DisplaySizeSettings from "./DisplaySizeSettings";
 import { fontOptionLabels } from "./font-options";
 import SettingChoice from "./SettingChoice";
@@ -57,13 +67,6 @@ export default function AppearanceSettings() {
     } finally {
       setDownloadingFont((current) => (current === next ? null : current));
     }
-  };
-
-  const themeLabels: Record<ColorTheme, string> = {
-    default: t`默认`,
-    paper: t({ message: "暖纸", comment: "暖色纸张配色主题" }),
-    nordic: t({ message: "峡湾", comment: "冷静青灰配色主题" }),
-    contrast: t({ message: "高对比", comment: "高对比无障碍配色主题" }),
   };
 
   return (
@@ -127,9 +130,21 @@ export default function AppearanceSettings() {
                   style={{ backgroundColor: swatches.primary }}
                 />
               </span>
-              <span>{themeLabels[value]}</span>
+              <span>{i18n._(themeOptions[value].label)}</span>
             </span>
           ),
+        }))}
+      />
+      <SettingChoice
+        id="settings-material"
+        preview={<MaterialLayer />}
+        icon={Layers}
+        title={t`材质`}
+        value={settings.material}
+        onChange={(value) => settings.setMaterial(resolveMaterial(value))}
+        options={materials.map((value) => ({
+          value,
+          label: i18n._(materialOptions[value].label),
         }))}
       />
       <SettingChoice

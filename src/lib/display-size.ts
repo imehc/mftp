@@ -33,12 +33,3 @@ export function applyDisplaySize(value: unknown) {
       String(size.scale),
     );
 }
-
-export function applyStoredDisplaySize() {
-  try {
-    const raw = localStorage.getItem("mftp-settings");
-    applyDisplaySize(raw ? JSON.parse(raw)?.state?.displaySize : undefined);
-  } catch {
-    applyDisplaySize(undefined);
-  }
-}

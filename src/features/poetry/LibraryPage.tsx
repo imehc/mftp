@@ -266,7 +266,7 @@ export default function LibraryPage({
     ) : null;
 
   const listPane = (
-    <div className="bg-canvas/50 flex h-full min-h-0 flex-col">
+    <div className="workbench-pane bg-canvas/50 flex h-full min-h-0 flex-col">
       {/* 与右侧阅读顶栏严格同高（h-11）的目录导航头 */}
       <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3">
         <Tabs
@@ -420,7 +420,7 @@ export default function LibraryPage({
   const detailPane = (
     <div
       key={detail?.uid ?? (search.poem ? "loading" : "welcome")}
-      className="bg-background motion-safe:animate-in fade-in h-full duration-150 motion-reduce:animate-none"
+      className="workbench-pane bg-background motion-safe:animate-in fade-in h-full duration-150 motion-reduce:animate-none"
     >
       {detailError ? (
         <PoetryReadError error={detailError} onRetry={retryDetail} />

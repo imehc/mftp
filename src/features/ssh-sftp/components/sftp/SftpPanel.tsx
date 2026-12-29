@@ -230,7 +230,7 @@ export default function SftpPanel({ session, visible = true }: Props) {
   const visibleCount = sortedEntries.length;
 
   return (
-    <div className="bg-background flex h-full flex-col">
+    <div className="workbench-pane bg-background flex h-full flex-col">
       <SftpToolbar
         cwd={cwd}
         loading={loading}

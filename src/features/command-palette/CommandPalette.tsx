@@ -9,6 +9,7 @@ import {
   Home,
   Info,
   Languages,
+  Layers,
   Moon,
   Palette,
   PanelLeft,
@@ -36,10 +37,11 @@ import {
   isHomeEntryVisible,
 } from "~/features/home/entries";
 import {
-  type ColorTheme,
-  colorThemes,
-  resolveColorTheme,
-} from "~/lib/color-theme";
+  materialOptions,
+  themeOptions,
+} from "~/features/settings/appearance-options";
+import { colorThemes } from "~/lib/color-theme";
+import { materials } from "~/lib/material-theme";
 import {
   moduleAvailableOn,
   type ModuleId,
@@ -100,7 +102,7 @@ interface CommandItem {
  * 让多模块工作台无需反复返回首页即可一步抵达目标。
  */
 export default function CommandPalette() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const navigate = useNavigate();
   const open = useCommandPaletteStore((state) => state.open);
   const setOpen = useCommandPaletteStore((state) => state.setOpen);
@@ -115,6 +117,7 @@ export default function CommandPalette() {
   const homeEntryVisibility = useSettingsStore(
     (state) => state.homeEntryVisibility,
   );
+  const setMaterial = useSettingsStore((state) => state.setMaterial);
   const setColorTheme = useSettingsStore((state) => state.setColorTheme);
   const desktop = useDesktopLayout();
   const hosts = useHostsStore((state) => state.hosts);
@@ -123,6 +126,8 @@ export default function CommandPalette() {
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const restoreFocus = useRef(false);
   const keyboardNavigatingRef = useRef(false);
 
   const [prevOpen, setPrevOpen] = useState(open);
@@ -147,7 +152,8 @@ export default function CommandPalette() {
     if (!open) return;
     // 不在打开全局搜索时主动读取主机列表，避免触发系统钥匙串/密钥库授权弹窗；
     // 仅在用户进入 SSH/SFTP 模块后，直接复用内存中已加载的主机条目。
-    requestAnimationFrame(() => inputRef.current?.focus());
+    const frame = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
   const mcpModule = moduleMetadata("mcp");
@@ -314,37 +320,28 @@ export default function CommandPalette() {
       icon: <Gamepad2 className="size-4" />,
       run: () => setShowGames(!showGames),
     },
-    ...colorThemes.map(({ value }) => {
-      const themeMeta: Record<
-        ColorTheme,
-        { label: ReactNode; keywords: string }
-      > = {
-        default: {
-          label: <Trans>主题：默认 Graphite</Trans>,
-          keywords: "theme palette color graphite default 主题 配色 默认 石墨",
-        },
-        paper: {
-          label: <Trans>主题：暖纸 Paper</Trans>,
-          keywords: "theme palette color paper warm 主题 配色 暖纸",
-        },
-        nordic: {
-          label: <Trans>主题：峡湾 Nordic</Trans>,
-          keywords: "theme palette color nordic cyan slate 主题 配色 峡湾",
-        },
-        contrast: {
-          label: <Trans>主题：高对比</Trans>,
-          keywords: "theme palette color contrast high a11y 主题 配色 高对比",
-        },
-      };
-      return {
-        id: `act:palette:${value}`,
-        label: themeMeta[value].label,
-        keywords: themeMeta[value].keywords,
-        group: t`快捷操作`,
-        icon: <Palette className="size-4" />,
-        run: () => setColorTheme(resolveColorTheme(value)),
-      };
-    }),
+    ...colorThemes.map(({ value }) => ({
+      id: `act:palette:${value}`,
+      label: i18n._(themeOptions[value].command),
+      keywords: themeOptions[value].keywords,
+      group: t`快捷操作`,
+      icon: <Palette className="size-4" />,
+      run: () => {
+        restoreFocus.current = true;
+        setColorTheme(value);
+      },
+    })),
+    ...materials.map((value) => ({
+      id: `act:material:${value}`,
+      label: i18n._(materialOptions[value].command),
+      keywords: materialOptions[value].keywords,
+      group: t`快捷操作`,
+      icon: <Layers className="size-4" />,
+      run: () => {
+        restoreFocus.current = true;
+        setMaterial(value);
+      },
+    })),
   ];
 
   const normalized = query.trim().toLowerCase();
@@ -381,6 +378,29 @@ export default function CommandPalette() {
         showCloseButton={false}
         origin="center"
         focusMode
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          previousFocus.current =
+            active instanceof HTMLElement && active !== document.body
+              ? active
+              : null;
+          restoreFocus.current = false;
+        }}
+        onCloseAutoFocus={(event) => {
+          // 面板退场时若用户已移至其他控件，不抢回焦点。
+          const target = previousFocus.current;
+          if (!restoreFocus.current || !target?.isConnected) return;
+          event.preventDefault();
+          if (useCommandPaletteStore.getState().open) return;
+          const active = document.activeElement;
+          if (
+            active === document.body ||
+            (event.target instanceof HTMLElement &&
+              event.target.contains(active))
+          ) {
+            target.focus({ preventScroll: true });
+          }
+        }}
         className="flex max-h-full flex-col gap-0 overflow-hidden p-0 max-md:self-start md:max-w-lg"
       >
         <DialogTitle className="sr-only">

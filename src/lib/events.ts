@@ -10,6 +10,7 @@ import type {
   LogReadProgress,
   TranslationOutput,
 } from "~/bindings";
+import type { Material } from "~/lib/material-theme";
 
 /** Android 原生宿主发送标准返回按键；preventDefault 表示本次已消费。 */
 export function listenMobileBack(onBack: () => boolean) {
@@ -176,6 +177,7 @@ export const SELECTION_APPEARANCE = "selection://appearance";
 export interface SelectionAppearancePayload {
   mode: "system" | "light" | "dark";
   colorTheme: string;
+  material: Material;
   cjkFont: string;
   displaySize: { mode: "system" | "manual"; scale: number };
   locale: string;

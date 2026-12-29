@@ -24,6 +24,9 @@ fn browser_supports_app_themes_and_color_mode_toggle() {
     assert!(BROWSER_CSS.contains("data-theme=\"nordic\""));
     assert!(BROWSER_CSS.contains("data-theme=\"contrast\""));
     assert!(BROWSER_CSS.contains("data-mode=\"dark\""));
+    assert_eq!(BROWSER_CSS.matches("data-theme=\"aurora\"").count(), 3);
+    assert!(BROWSER_JS.contains("'aurora'"));
+    assert!(BROWSER_JS.contains("aurora: '极光'"));
     assert!(BROWSER_HTML.contains("id=\"theme-toggle\""));
     assert!(BROWSER_HTML.contains("id=\"mode-toggle\""));
     assert!(BROWSER_JS.contains("applyAppearance"));

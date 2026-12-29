@@ -387,7 +387,7 @@ export default function PlayerPage() {
 
           {/* 右侧：桌面常驻实时播放队列 */}
           {desktop ? (
-            <aside className="border-border/80 bg-canvas/45 flex min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l lg:w-96 xl:w-[26rem]">
+            <aside className="workbench-pane border-border/80 bg-canvas/45 flex min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l lg:w-96 xl:w-[26rem]">
               <QueuePanel />
             </aside>
           ) : null}

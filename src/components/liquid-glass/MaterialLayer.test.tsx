@@ -1,0 +1,88 @@
+// @vitest-environment happy-dom
+
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { useSettingsStore } from "~/store/settings";
+
+import { MaterialLayer } from "./MaterialLayer";
+
+const load = vi.hoisted(() => vi.fn());
+
+vi.mock("@mftp/liquid-glass/glass-layer", () => {
+  load();
+  return {
+    GlassLayer: ({
+      backdrop,
+      except,
+    }: {
+      backdrop: string;
+      except: string;
+    }) => <canvas data-backdrop={backdrop} data-except={except} />,
+  };
+});
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  useSettingsStore.getState().setMaterial("standard");
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  await act(async () =>
+    root.render(
+      <>
+        <button type="button">
+          <MaterialLayer />
+          测试
+        </button>
+        <input defaultValue="尚未保存" />
+      </>,
+    ),
+  );
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  container.remove();
+  vi.unstubAllGlobals();
+});
+
+it("标准和磨砂不载入引擎，液态只允许色带取样，退出后清理且保持输入与焦点", async () => {
+  const input = container.querySelector("input")!;
+  input.focus();
+  input.value = "编辑到一半";
+  input.setSelectionRange(1, 3);
+  const setMaterial = useSettingsStore.getState().setMaterial;
+  expect(container.querySelector("[data-material-backdrop]")).toBeNull();
+  await act(async () => setMaterial("frosted"));
+  expect(container.querySelector("[data-material-face]")).not.toBeNull();
+  expect(load).not.toHaveBeenCalled();
+  await act(async () => setMaterial("liquid"));
+  await act(async () => vi.dynamicImportSettled());
+  expect(load).toHaveBeenCalledOnce();
+  const canvas = container.querySelector("canvas")!;
+  const backdrop = canvas.closest(canvas.dataset.backdrop!)!;
+  expect(backdrop.textContent).toBe("");
+  expect(
+    backdrop
+      .querySelector("[data-material-band]")!
+      .matches(canvas.dataset.except!),
+  ).toBe(false);
+  expect(input.matches(canvas.dataset.except!)).toBe(true);
+  expect(
+    container.querySelector("button")!.matches(canvas.dataset.except!),
+  ).toBe(true);
+  await act(async () => setMaterial("standard"));
+  expect(
+    container.querySelector(
+      "canvas, [data-glass-host], [data-material-backdrop]",
+    ),
+  ).toBeNull();
+  expect(document.activeElement).toBe(input);
+  expect(input.value).toBe("编辑到一半");
+  expect([input.selectionStart, input.selectionEnd]).toEqual([1, 3]);
+});

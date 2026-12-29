@@ -305,7 +305,7 @@ export default function MusicPage() {
           }}
         />
 
-        <section className="bg-background flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <section className="workbench-pane bg-background flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {discovery || keyword ? (
             <>
               {selection.selecting ? (
@@ -583,7 +583,7 @@ export default function MusicPage() {
                 opacity: 0,
                 transition: SURFACE_EXIT_TRANSITION,
               }}
-              className="border-border/80 bg-canvas/45 hidden min-h-0 shrink-0 flex-col overflow-hidden border-l lg:flex"
+              className="workbench-pane border-border/80 bg-canvas/45 hidden min-h-0 shrink-0 flex-col overflow-hidden border-l lg:flex"
             >
               <div className="flex min-h-0 w-80 flex-1 flex-col xl:w-92">
                 <QueuePanel onCloseDock={() => setQueueDocked(false)} />

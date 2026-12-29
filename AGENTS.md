@@ -46,7 +46,8 @@ src-tauri/src/
 - 页面标题栏统一复用 `ToolPageHeader`（全页仅保留此一处 `<h1>`），桌面侧栏可见时隐藏默认“返回首页”箭头；底部导航与全局浮层（`BottomNavigationMobile`、`MiniPlayer`、`TransferDock`、`Toaster`）统一通过 `src/store/dock-offset.ts`（`useDockOffsetStore`）协同避让，桌面端 `TransferDock` 与 `Toaster` 共用宽度与边距常量；自动保存等常规后台成功态默认静默。
 - 模块元数据统一在 `src/lib/module-metadata.ts` 声明 `domain`、`tool` 与 `platforms` 作为单一真相源，桌面侧栏、概览页、命令面板与平台守卫均从此推导；避免在多处重复维护模块或设置面板白名单。
 - 性能与按需加载：`src/App.css` 仅静态 `@import` Geist / Geist Mono，可选中文字体经 `@font-face` 按需触发；路由启用 `defaultPreload: "intent"`，非首屏浮层（`MiniPlayer`、`SidebarMiniPlayer`、`TransferDock`、`CommandPalette`）保持懒加载；动效统一处理 `prefers-reduced-motion`（`MotionProvider` 全局启用 `<MotionConfig reducedMotion="user">`，JS 侧复用 `src/lib/motion.ts`，`vendor-motion` 不进入划词辅助窗）。
-- 外观单一真相源与多窗口同步：主窗口与辅助桌面 WebView（如划词翻译浮窗）统一经 `src/lib/initial-appearance.ts` 恢复与应用明暗模式、主题、中文字体和显示比例；辅助窗口须同时监听跨窗口外观事件（`listenSelectionAppearance`）、`storage` 与 `prefers-color-scheme`。
+- 外观单一真相源与多窗口同步：主窗口与辅助桌面 WebView（如划词翻译浮窗）统一经 `src/lib/initial-appearance.ts` 恢复与应用明暗模式、主题、材质、中文字体和显示比例；辅助窗口须同时监听跨窗口外观事件（`listenSelectionAppearance`）、`storage` 与 `prefers-color-scheme`。
+- 主题与材质扩展严格沿用现有布局、间距、对齐、响应式规则和组件变体规范。玻璃模式下侧栏、应用内标题与各页主区域共用主窗口背景。液态玻璃缺少匹配的现成组件时，先按固定版本的上游 skill 组合视觉原语，保留原控件语义和交互。专属样式与动效仅在对应模式生效，切回标准须完整恢复原主题的圆角、边框（含无边框）、背景、阴影及交互状态，按改动前基线验证。
 - 纯文本剪贴板读写统一复用 `src/lib/clipboard.ts`（`copyPlainText` / `CopyButton` / `useCopyFeedback`）；中文输入法回车/快捷键处理须守卫 `event.nativeEvent.isComposing || event.key === "Process"`。
 - 平台不可用的功能实现、依赖和独占资源须在构建时排除并校验目标产物；平台能力与响应式布局分开判断，共享资源与数据迁移按实际依赖保留。
 - 媒体处理的文件拖放仅桌面端启用，提示统一为「拖放文件到此处或选择文件」；移动端只通过按钮选择文件，不注册拖放监听。

@@ -48,6 +48,7 @@ export function SelectionRuntime() {
   const client = useQueryClient();
   const { theme } = useTheme();
   const positionMode = useSettingsStore((state) => state.selectionPositionMode);
+  const material = useSettingsStore((state) => state.material);
   const colorTheme = useSettingsStore((state) => state.colorTheme);
   const cjkFont = useSettingsStore((state) => state.cjkFont);
   const displaySize = useSettingsStore((state) => state.displaySize);
@@ -58,11 +59,12 @@ export function SelectionRuntime() {
     void emitSelectionAppearance({
       mode: resolveAppearanceMode(theme),
       colorTheme,
+      material,
       cjkFont,
       displaySize,
       locale,
     }).catch(() => {});
-  }, [cjkFont, colorTheme, displaySize, locale, theme]);
+  }, [cjkFont, colorTheme, displaySize, locale, material, theme]);
   useEffect(() => {
     if (!supported()) return;
     void selectionAction({

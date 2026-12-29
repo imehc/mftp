@@ -28,6 +28,7 @@ export default function DisplaySizeSettings() {
       icon={Scaling}
       title={t`显示大小`}
       value={selected}
+      valueLabel={legacy ? percent : undefined}
       description={
         legacy
           ? t({

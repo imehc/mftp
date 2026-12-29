@@ -320,7 +320,7 @@ function TodoWorkspace() {
         {showInspector ? (
           <aside
             aria-label={t`待办详情`}
-            className="border-border bg-canvas/50 flex w-[42%] max-w-[30rem] min-w-64 shrink-0 flex-col border-l lg:min-w-84"
+            className="workbench-pane border-border bg-canvas/50 flex w-[42%] max-w-[30rem] min-w-64 shrink-0 flex-col border-l lg:min-w-84"
           >
             <TodoInspectorPane
               item={selectedItem}

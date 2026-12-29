@@ -55,7 +55,7 @@ function RootLayout() {
       <SelectionRuntime />
       <MusicRuntime />
       <MobileBackNavigation />
-      <div className="app-shell">
+      <div className="app-shell" data-material-shell="">
         {navigation ? (
           <ModuleNavigationFrame
             active={navigation.active}
@@ -64,7 +64,7 @@ function RootLayout() {
             <Outlet />
           </ModuleNavigationFrame>
         ) : (
-          <div className="bg-background flex h-full min-h-0 flex-col">
+          <div className="workbench-pane bg-background flex h-full min-h-0 flex-col">
             <div className="min-h-0 min-w-0 flex-1">
               <Outlet />
             </div>

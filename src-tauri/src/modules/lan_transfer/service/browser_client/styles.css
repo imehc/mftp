@@ -58,6 +58,22 @@ html[data-theme="nordic"] {
   --ring: oklch(0.51 0.105 208 / 45%);
 }
 
+/* Aurora：雾白与石墨蓝，青蓝主色配淡紫色带 */
+html[data-theme="aurora"] {
+  --canvas: oklch(0.963 0.014 247);
+  --surface: oklch(0.993 0.004 250);
+  --surface-muted: oklch(0.948 0.016 240);
+  --surface-hover: oklch(0.932 0.022 245);
+  --foreground: oklch(0.205 0.036 260);
+  --muted: oklch(0.44 0.042 258);
+  --border: oklch(0.205 0.036 260 / 9%);
+  --border-strong: oklch(0.205 0.036 260 / 16%);
+  --primary: oklch(0.49 0.165 252);
+  --primary-soft: oklch(0.49 0.165 252 / 11%);
+  --primary-soft-hover: oklch(0.49 0.165 252 / 18%);
+  --ring: oklch(0.49 0.165 252 / 45%);
+}
+
 /* Contrast：高对比浅色 */
 html[data-theme="contrast"] {
   --canvas: oklch(0.96 0 0);
@@ -668,7 +684,7 @@ button.entry-main { cursor: pointer; }
   .transfer-meta { flex-wrap: wrap; }
 }
 
-/* 显式深色模式（html[data-mode="dark"]）与跟随系统深色（未强制 light）共享完全一致的 4 套夜间令牌 */
+/* 显式深色模式（html[data-mode="dark"]）与跟随系统深色（未强制 light）共享完全一致的 5 套夜间令牌 */
 html[data-mode="dark"] {
   color-scheme: dark;
   --canvas: oklch(0.148 0.01 262);
@@ -718,6 +734,19 @@ html[data-mode="dark"][data-theme="nordic"] {
   --primary-soft: oklch(0.73 0.105 204 / 16%);
   --primary-soft-hover: oklch(0.73 0.105 204 / 24%);
   --ring: oklch(0.73 0.105 204 / 50%);
+}
+
+html[data-mode="dark"][data-theme="aurora"] {
+  --canvas: oklch(0.168 0.035 262);
+  --surface: oklch(0.207 0.036 261);
+  --surface-muted: oklch(0.26 0.041 255);
+  --surface-hover: oklch(0.3 0.042 255);
+  --foreground: oklch(0.955 0.014 236);
+  --muted: oklch(0.735 0.035 245);
+  --primary: oklch(0.796 0.118 229);
+  --primary-soft: oklch(0.796 0.118 229 / 16%);
+  --primary-soft-hover: oklch(0.796 0.118 229 / 24%);
+  --ring: oklch(0.796 0.118 229 / 50%);
 }
 
 html[data-mode="dark"][data-theme="contrast"] {
@@ -785,6 +814,19 @@ html[data-mode="dark"][data-theme="contrast"] {
     --primary-soft: oklch(0.73 0.105 204 / 16%);
     --primary-soft-hover: oklch(0.73 0.105 204 / 24%);
     --ring: oklch(0.73 0.105 204 / 50%);
+  }
+
+  html:not([data-mode="light"])[data-theme="aurora"] {
+    --canvas: oklch(0.168 0.035 262);
+    --surface: oklch(0.207 0.036 261);
+    --surface-muted: oklch(0.26 0.041 255);
+    --surface-hover: oklch(0.3 0.042 255);
+    --foreground: oklch(0.955 0.014 236);
+    --muted: oklch(0.735 0.035 245);
+    --primary: oklch(0.796 0.118 229);
+    --primary-soft: oklch(0.796 0.118 229 / 16%);
+    --primary-soft-hover: oklch(0.796 0.118 229 / 24%);
+    --ring: oklch(0.796 0.118 229 / 50%);
   }
 
   html:not([data-mode="light"])[data-theme="contrast"] {

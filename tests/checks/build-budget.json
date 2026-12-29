@@ -7,6 +7,7 @@
   },
   "lazyChunks": [
     "MiniPlayer",
+    "vendor-liquid-glass",
     "vendor-three",
     "vendor-pixi",
     "vendor-media",

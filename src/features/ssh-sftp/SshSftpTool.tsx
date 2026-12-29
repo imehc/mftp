@@ -296,7 +296,7 @@ export default function SshSftpTool() {
   const value = deleteTarget?.label;
 
   return (
-    <div className="ui-density-adaptive bg-background text-foreground flex h-full w-full flex-col overflow-hidden">
+    <div className="workbench-pane ui-density-adaptive bg-background text-foreground flex h-full w-full flex-col overflow-hidden">
       {/* 唯一顶栏：桌面端承接侧栏切换、密钥管理与新建主机，彻底消除多层叠头。 */}
       <ToolPageHeader
         title={t`SSH / SFTP`}

@@ -61,5 +61,9 @@
       ]
     }
   },
-  "resources": ["app-light-icon.png", "app-dark-icon.png"]
+  "resources": [
+    "app-light-icon.png",
+    "app-dark-icon.png",
+    "liquid-glass-LICENSE.txt"
+  ]
 }

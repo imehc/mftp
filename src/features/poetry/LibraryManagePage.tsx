@@ -147,7 +147,7 @@ export default function LibraryManagePage({
 
       {splitWorkspace ? (
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <div className="bg-background flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="workbench-pane bg-background flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <CollectionCatalog
               controller={controller}
               extrasBusy={localData.busy}
@@ -155,7 +155,7 @@ export default function LibraryManagePage({
               scrollable
             />
           </div>
-          <aside className="border-border/80 bg-canvas/45 app-scroll-safe-end w-88 shrink-0 overflow-y-auto overscroll-y-contain border-l lg:w-96">
+          <aside className="workbench-pane border-border/80 bg-canvas/45 app-scroll-safe-end w-88 shrink-0 overflow-y-auto overscroll-y-contain border-l lg:w-96">
             <PoetryLocalManagement
               localData={localData}
               syncBusy={controller.busy}

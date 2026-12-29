@@ -232,7 +232,7 @@ export default function PoemDetail({
           settingsInHeader={settingsInHeader}
         />
       ) : (
-        <div className="border-border/80 bg-background flex h-11 shrink-0 items-center justify-between gap-3 border-b px-4">
+        <div className="workbench-pane border-border/80 bg-background flex h-11 shrink-0 items-center justify-between gap-3 border-b px-4">
           <div className="flex min-w-0 items-center gap-2">
             {onToggleSidebar ? (
               <Button
@@ -546,7 +546,7 @@ export default function PoemDetail({
           hidden={narrow && activeView === "original"}
           className={cn(
             splitMode
-              ? "border-border/75 bg-canvas/35 flex min-h-0 flex-col overflow-hidden border-l"
+              ? "workbench-pane border-border/75 bg-canvas/35 flex min-h-0 flex-col overflow-hidden border-l"
               : "mx-auto w-full max-w-prose pb-10",
           )}
         >

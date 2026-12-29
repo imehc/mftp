@@ -2,6 +2,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { cn } from "cn";
 import { m } from "motion/react";
 
+import { MaterialLayer } from "~/components/liquid-glass/MaterialLayer";
 import { mobilePoetryEntry } from "~/features/poetry/back-navigation";
 import { INDICATOR_SPRING } from "~/lib/motion";
 import { isMobilePlatform } from "~/lib/platform";
@@ -62,11 +63,14 @@ export default function NavigationLinks({
         >
           {isActive ? (
             <m.span
+              data-material-control=""
               layoutId="mobile-nav-active-pill"
               transition={INDICATOR_SPRING}
               aria-hidden
               className="bg-accent-soft text-primary pointer-events-none absolute inset-0 -z-10 rounded-full"
-            />
+            >
+              <MaterialLayer />
+            </m.span>
           ) : null}
           <Icon
             aria-hidden

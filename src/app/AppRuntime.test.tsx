@@ -39,12 +39,14 @@ vi.mock("~/store/settings", () => ({
   useSettingsStore: (
     selector: (state: {
       colorTheme: string;
+      material: string;
       displaySize: string;
       cjkFont: string;
     }) => unknown,
   ) =>
     selector({
       colorTheme: "default",
+      material: "standard",
       displaySize: "system",
       cjkFont: "system",
     }),

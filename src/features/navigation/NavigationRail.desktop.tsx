@@ -13,6 +13,7 @@ import {
 import { m } from "motion/react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 
+import { MaterialLayer } from "~/components/liquid-glass/MaterialLayer";
 import { CollapsibleMotion } from "~/components/motion";
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
@@ -202,6 +203,7 @@ export default function NavigationRailDesktop({
       <div className="px-2 pb-2">
         <button
           type="button"
+          data-material-control=""
           onClick={() => openPalette(true)}
           aria-label={t`搜索或跳转`}
           title={t`搜索或跳转`}
@@ -210,6 +212,7 @@ export default function NavigationRailDesktop({
             navCollapsed ? "justify-center px-0" : "justify-between gap-2",
           )}
         >
+          <MaterialLayer />
           <span className="flex min-w-0 items-center gap-2">
             <Search aria-hidden className="size-3.5 shrink-0" />
             {!navCollapsed ? (

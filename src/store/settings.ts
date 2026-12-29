@@ -9,6 +9,7 @@ import {
   resolveColorTheme,
 } from "~/lib/color-theme";
 import { type DisplaySize, resolveDisplaySize } from "~/lib/display-size";
+import { type Material, resolveMaterial } from "~/lib/material-theme";
 import {
   isModuleId,
   moduleForTool,
@@ -77,6 +78,7 @@ interface SettingsState {
   manualPage: ModuleId | null;
   restoreLastTool: boolean;
   colorTheme: ColorTheme;
+  material: Material;
   cjkFont: CjkFont;
   displaySize: DisplaySize;
   /** 首页游戏区默认折叠。 */
@@ -102,6 +104,7 @@ interface SettingsState {
   setManualPage: (page: ModuleId | null) => void;
   setRestoreLastTool: (restore: boolean) => void;
   setColorTheme: (theme: ColorTheme) => void;
+  setMaterial: (material: Material) => void;
   setCjkFont: (font: CjkFont) => void;
   setDisplaySize: (value: DisplaySize) => void;
   setShowGames: (show: boolean) => void;
@@ -130,6 +133,7 @@ export const useSettingsStore = create<SettingsState>()(
       manualPage: null,
       restoreLastTool: true,
       colorTheme: "default",
+      material: "standard",
       cjkFont: "system",
       displaySize: { mode: "system", scale: 1 },
       showGames: false,
@@ -169,6 +173,7 @@ export const useSettingsStore = create<SettingsState>()(
           startupMode: restoreLastTool ? "last" : "home",
         }),
       setColorTheme: (theme) => set({ colorTheme: theme }),
+      setMaterial: (material) => set({ material: resolveMaterial(material) }),
       setCjkFont: (font) => set({ cjkFont: font }),
       setDisplaySize: (value) =>
         set({ displaySize: resolveDisplaySize(value) }),
@@ -204,8 +209,17 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "mftp-settings",
-      // v13：增加音乐迷你播放栏显示策略与桌面收起偏好。
-      version: 13,
+      // v14：材质与配色独立。当前版本的存储恢复也需要校验两个字段。
+      version: 14,
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<SettingsState> | undefined;
+        return {
+          ...current,
+          ...saved,
+          material: resolveMaterial(saved?.material),
+          colorTheme: resolveColorTheme(saved?.colorTheme),
+        };
+      },
       migrate: (persisted) => {
         const state = (persisted ?? {}) as Record<string, unknown>;
         delete state.webBrowserDefaultUrl;
@@ -265,6 +279,7 @@ export const useSettingsStore = create<SettingsState>()(
               ? state.restoreLastTool
               : true,
           colorTheme: resolveColorTheme(state.colorTheme),
+          material: resolveMaterial(state.material),
           cjkFont: resolveCjkFont(state.cjkFont),
           displaySize: resolveDisplaySize(state.displaySize),
           navCollapsed:

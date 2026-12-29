@@ -10,6 +10,21 @@ use std::sync::{Arc, Barrier};
 use std::thread;
 use std::time::{Duration, Instant};
 
+#[test]
+fn aurora_sync_preserves_mode_and_only_increments_version_on_change() {
+    let manager = LanTransferManager::new(Arc::new(Operations::default()));
+    manager.sync_appearance("aurora", "dark");
+    manager.sync_appearance("aurora", "dark");
+    {
+        let state = manager.appearance.lock();
+        assert_eq!(state.theme, "aurora");
+        assert_eq!(state.mode, "dark");
+        assert_eq!(state.version, 1);
+    }
+    manager.sync_appearance("liquid", "light");
+    assert_eq!(manager.appearance.lock().theme, "default");
+}
+
 pub(super) struct Fixture {
     pub(super) manager: Arc<LanTransferManager>,
     pub(super) operations: Arc<Operations>,

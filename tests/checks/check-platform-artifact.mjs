@@ -92,12 +92,13 @@ for (const layer of ["plate", "balloon", "pointer"]) {
 for (const entry of hasSelection
   ? ["index.html", "selection.html"]
   : ["index.html"]) {
-  assert.ok(
-    !readFileSync(join(root, entry), "utf8").includes(
-      "vendor-selection-lottie",
-    ),
-    `Selection animation preloaded by ${entry}`,
-  );
+  const html = readFileSync(join(root, entry), "utf8");
+  for (const chunk of ["vendor-selection-lottie", "vendor-liquid-glass"]) {
+    assert.ok(!html.includes(chunk), chunk + " preloaded by " + entry);
+  }
+  if (entry === "selection.html") {
+    assert.ok(!html.includes("vendor-motion"), "Motion preloaded by selection");
+  }
 }
 
 for (const file of files(join(projectRoot, "public"))) {

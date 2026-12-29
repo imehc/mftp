@@ -1,6 +1,6 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { useTheme } from "next-themes";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 
 import { installGameSessionRuntime } from "~/features/games/engine/session-registry";
 import { installLanStatusRuntime } from "~/features/lan-transfer/status";
@@ -18,6 +18,7 @@ import {
 } from "~/lib/color-theme";
 import { applyDisplaySize } from "~/lib/display-size";
 import * as ipc from "~/lib/ipc";
+import { applyMaterial } from "~/lib/material-theme";
 import { isDesktopPlatform } from "~/lib/platform";
 import { useSettingsStore } from "~/store/settings";
 
@@ -29,6 +30,7 @@ import { useSettingsStore } from "~/store/settings";
  */
 export function AppRuntime() {
   const { resolvedTheme } = useTheme();
+  const material = useSettingsStore((state) => state.material);
   const colorTheme = useSettingsStore((state) => state.colorTheme);
   const displaySize = useSettingsStore((state) => state.displaySize);
   const cjkFont = useSettingsStore((state) => state.cjkFont);
@@ -43,7 +45,10 @@ export function AppRuntime() {
     applyDisplaySize(displaySize);
   }, [displaySize]);
   // 外观由根运行期应用，不依赖旧设置菜单是否挂载。
-  useEffect(() => {
+  useLayoutEffect(() => {
+    applyMaterial(material);
+  }, [material]);
+  useLayoutEffect(() => {
     applyColorTheme(resolveColorTheme(colorTheme));
   }, [colorTheme]);
   // 桌面端实时同步当前主题与有效日夜间模式到局域网传输服务：
