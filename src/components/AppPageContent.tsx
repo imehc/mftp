@@ -22,7 +22,7 @@ export default function AppPageContent({
       className={cn(
         "relative min-h-0 min-w-0 flex-1",
         scroll === "page"
-          ? "overflow-auto overscroll-y-contain"
+          ? "overflow-auto overscroll-none"
           : "flex overflow-hidden",
       )}
     >
