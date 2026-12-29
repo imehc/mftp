@@ -2159,6 +2159,10 @@ export type VaultEntryInput = {
 	notes?: string | null,
 };
 
+export type WindowChromeFullscreen = {
+	fullscreen: boolean,
+};
+
 /* Tauri Specta runtime */
 async function typedError<T, E>(result: Promise<T>): Promise<{ status: "ok"; data: T } | { status: "error"; error: E }> {
     try {

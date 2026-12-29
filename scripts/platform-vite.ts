@@ -16,6 +16,9 @@ const slash = (value: string) => value.replaceAll("\\", "/");
 export function platformAliases(target: string | null) {
   const replacements: Record<string, string> = {};
   if (!target) return replacements;
+  if (!supports(target, "desktopWindowChrome"))
+    replacements["~/features/navigation/window-chrome/integration"] =
+      "src/app/platform/without-window-chrome.tsx";
   if (!supports(target, "selectionTranslation")) {
     replacements["~/lib/ipc/selection"] =
       "src/app/platform/without-selection-ipc.ts";

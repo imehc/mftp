@@ -1,6 +1,11 @@
 {
   "targets": ["macos", "windows", "linux", "android", "ios"],
   "capabilities": {
+    "desktopWindowChrome": {
+      "platforms": ["desktop"],
+      "routes": [],
+      "sources": ["src/features/navigation/window-chrome/"]
+    },
     "selectionTranslation": {
       "platforms": ["macos", "windows"],
       "routes": [],

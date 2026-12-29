@@ -1,4 +1,5 @@
 mod cleanup;
+pub(crate) mod desktop_window;
 mod lifecycle;
 #[cfg(all(test, desktop))]
 mod maintenance_export_tests;
@@ -18,6 +19,8 @@ use tauri::Manager;
 pub(crate) fn run() -> AppResult<()> {
     #[allow(unused_mut)]
     let mut context = tauri::generate_context!();
+    #[cfg(desktop)]
+    desktop_window::prepare(context.config_mut());
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     runtime_config::prepare(context.config_mut());
     let identifier = context.config().identifier.clone();
@@ -72,6 +75,8 @@ pub(crate) fn run() -> AppResult<()> {
 
     let app = app
         .setup(|app| {
+            #[cfg(target_os = "macos")]
+            crate::adapters::window_chrome::install(app.handle())?;
             let services = services::install(app.handle())?;
             app.manage(services.lifecycle.clone());
             app.manage(services);

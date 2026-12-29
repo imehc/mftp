@@ -39,7 +39,7 @@ macro_rules! define_registry {
 macro_rules! common_modules {
     ($next:ident, $($platform:tt)*) => {
         $next! {
-            "core" => { commands: [], types: [error::CustomErrorCode] },
+            "core" => { commands: [], types: [error::CustomErrorCode, crate::app::desktop_window::WindowChromeFullscreen] },
             "translation" => {
                 commands: [translation::commands::translation_snapshot, translation::commands::translation_select,
                     translation::commands::translation_download, translation::commands::translation_remove,

@@ -9,8 +9,25 @@ import type {
   GamePartyEvent,
   LogReadProgress,
   TranslationOutput,
+  WindowChromeFullscreen,
 } from "~/bindings";
 import type { Material } from "~/lib/material-theme";
+
+/** 窗口控制读取真实最大化状态；订阅由主窗口外壳释放。 */
+export async function listenWindowResize(receive: () => void) {
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  return getCurrentWindow().onResized(receive);
+}
+
+/** macOS 在进入、退出全屏开始时同步顶部按钮与标题的目标位置。 */
+export async function listenWindowChromeFullscreen(
+  receive: (fullscreen: boolean) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<WindowChromeFullscreen>("window://chrome-fullscreen", (event) =>
+    receive(event.payload.fullscreen),
+  );
+}
 
 /** Android 原生宿主发送标准返回按键；preventDefault 表示本次已消费。 */
 export function listenMobileBack(onBack: () => boolean) {

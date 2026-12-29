@@ -1,15 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { cn } from "cn";
-import {
-  ChevronRight,
-  Gamepad2,
-  Home,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Settings,
-} from "lucide-react";
+import { ChevronRight, Gamepad2, Home, Search, Settings } from "lucide-react";
 import { m } from "motion/react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 
@@ -28,20 +20,21 @@ import McpStatusBadge from "~/features/mcp/McpStatusEntry";
 import { useMiniPlayerSurface } from "~/features/music/player/visibility";
 import type { EntryStatusVariant } from "~/features/navigation/EntryStatusBadge";
 import SshSftpStatusBadge from "~/features/ssh-sftp/SshSftpStatusBadge";
-import { INDICATOR_SPRING } from "~/lib/motion";
-
-const SidebarMiniPlayer = lazy(
-  () => import("~/features/music/player/SidebarMiniPlayer"),
-);
 import {
   type ModuleDomain,
   type ModuleId,
   moduleMetadata,
 } from "~/lib/module-metadata";
+import { INDICATOR_SPRING } from "~/lib/motion";
 import { isMacosPlatform } from "~/lib/platform";
 import { useSettingsStore } from "~/store/settings";
 
 import type { NavigationSection } from "./NavigationItems";
+import { NavigationSidebarToggle } from "./NavigationSidebarToggle";
+
+const SidebarMiniPlayer = lazy(
+  () => import("~/features/music/player/SidebarMiniPlayer"),
+);
 
 interface SidebarEntry {
   id: string;
@@ -76,7 +69,6 @@ export default function NavigationRailDesktop({
     select: (state) => state.location.search as Record<string, unknown>,
   });
   const navCollapsed = useSettingsStore((state) => state.navCollapsed);
-  const setNavCollapsed = useSettingsStore((state) => state.setNavCollapsed);
   const collapsedDomains = useSettingsStore((state) => state.collapsedDomains);
   const toggleDomainCollapsed = useSettingsStore(
     (state) => state.toggleDomainCollapsed,
@@ -181,24 +173,13 @@ export default function NavigationRailDesktop({
         navCollapsed ? "w-14" : "w-52",
       )}
     >
-      {/* 顶部侧栏折叠/展开区：全桌面端统一为与右侧 ToolPageHeader 等高的 h-11，展开与折叠按钮固定在同一坐标。 */}
+      {/* 原生桌面把折叠入口移到窗口控制旁；普通外壳仍在侧栏顶部显示。 */}
       <div
+        data-slot="sidebar-header"
         data-tauri-drag-region
         className="flex h-11 shrink-0 items-center px-3.5"
       >
-        <button
-          type="button"
-          onClick={() => setNavCollapsed(!navCollapsed)}
-          aria-label={navCollapsed ? t`展开侧栏` : t`收起侧栏`}
-          title={navCollapsed ? t`展开侧栏` : t`收起侧栏`}
-          className="text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2"
-        >
-          {navCollapsed ? (
-            <PanelLeftOpen className="size-4" />
-          ) : (
-            <PanelLeftClose className="size-4" />
-          )}
-        </button>
+        <NavigationSidebarToggle />
       </div>
 
       {/* 全局 ⌘K 命令面板入口：与下方导航项保持同一垂直中轴线。 */}

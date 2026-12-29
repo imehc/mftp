@@ -13,6 +13,7 @@ import { MobileBackNavigation } from "~/features/navigation/MobileBackNavigation
 import ModuleNavigationFrame from "~/features/navigation/ModuleNavigationFrame";
 import { navigationContext } from "~/features/navigation/navigation-context";
 import { useStartupNavigation } from "~/features/navigation/use-startup-navigation";
+import { DesktopWindowFrame } from "~/features/navigation/window-chrome/integration";
 import { SelectionRuntime } from "~/features/translation/selection/integration";
 import { useSettingsStore } from "~/store/settings";
 import { useTransfersStore } from "~/store/transfers";
@@ -55,7 +56,7 @@ function RootLayout() {
       <SelectionRuntime />
       <MusicRuntime />
       <MobileBackNavigation />
-      <div className="app-shell" data-material-shell="">
+      <DesktopWindowFrame hasNavigation={!!navigation}>
         {navigation ? (
           <ModuleNavigationFrame
             active={navigation.active}
@@ -70,7 +71,7 @@ function RootLayout() {
             </div>
           </div>
         )}
-      </div>
+      </DesktopWindowFrame>
       <ActiveTransferDock
         hidden={isActivityPage}
         onOpenActivity={() =>
