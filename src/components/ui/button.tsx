@@ -3,6 +3,11 @@ import { cn } from "cn";
 import { Slot } from "radix-ui";
 import * as React from "react";
 
+import { useMaterialPopupTrigger } from "~/components/liquid-glass/popup/MaterialPopup";
+import {
+  MaterialLayer,
+  type MaterialTone,
+} from "~/components/liquid-glass/surface/MaterialLayer";
 import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 
 const buttonVariants = cva(
@@ -65,6 +70,7 @@ function Button({
   asChild = false,
   fullWidth = false,
   density = "auto",
+  children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -74,7 +80,18 @@ function Button({
     density?: "auto" | "default" | "adaptive" | "row";
   }) {
   const Comp = asChild ? Slot.Root : "button";
+  const popupTrigger = useMaterialPopupTrigger();
   const resolvedSize = size ?? "default";
+  const hasMaterial =
+    variant !== "ghost" && variant !== "link" && density !== "row";
+  const tone: MaterialTone =
+    variant === "default"
+      ? "primary"
+      : variant === "soft" ||
+          variant === "secondary" ||
+          variant === "destructive"
+        ? variant
+        : "neutral";
 
   return (
     <Comp
@@ -83,6 +100,7 @@ function Button({
       data-variant={variant}
       data-size={resolvedSize}
       data-density={density}
+      data-material-button={hasMaterial ? "" : undefined}
       className={cn(
         buttonVariants({ variant, size: resolvedSize }),
         (density === "auto" || density === "adaptive") &&
@@ -98,7 +116,19 @@ function Button({
         className,
       )}
       {...props}
-    />
+    >
+      {hasMaterial && !popupTrigger ? (
+        <MaterialLayer
+          tone={tone}
+          disabled={
+            props.disabled ||
+            props["aria-disabled"] === true ||
+            props["aria-disabled"] === "true"
+          }
+        />
+      ) : null}
+      <Slot.Slottable>{children}</Slot.Slottable>
+    </Comp>
   );
 }
 

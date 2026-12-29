@@ -36,13 +36,16 @@ describe("设置行菜单触发器", () => {
           label="增量同步(rsync)"
           aria-label="文件传输"
           onClick={onClick}
-        />,
+        >
+          <span data-test-anchor="" hidden />
+        </SettingMenuTrigger>,
       );
     });
     const button = container.querySelector("button");
     expect(button?.id).toBe("settings-demo");
     expect(button?.getAttribute("aria-label")).toBe("文件传输");
     expect(ref.current).toBe(button);
+    expect(button?.querySelector("[data-test-anchor]")).not.toBeNull();
     await act(async () => button?.click());
     expect(onClick).toHaveBeenCalledTimes(1);
   });

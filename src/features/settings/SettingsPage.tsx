@@ -1,3 +1,5 @@
+import "./settings-material.css";
+
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
@@ -15,6 +17,8 @@ import { m } from "motion/react";
 import type { ReactNode } from "react";
 
 import AppPageContent from "~/components/AppPageContent";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { SplitWorkbench } from "~/components/workbench";
@@ -64,6 +68,7 @@ export default function SettingsPage({
   const { t } = useLingui();
   const navigate = useNavigate();
   const desktop = useDesktopLayout();
+  const liquid = useLiquidMaterialEffects();
   const showMcp = isDesktopPlatform();
 
   const activeSection: SettingsSectionId =
@@ -245,6 +250,7 @@ export default function SettingsPage({
 
   return (
     <main
+      data-settings-page=""
       data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
@@ -265,6 +271,7 @@ export default function SettingsPage({
         masterClassName="md:w-48 bg-canvas/45"
         master={
           <nav
+            data-settings-navigation=""
             aria-label={t`设置分类`}
             className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-2 py-3 select-none"
           >
@@ -279,8 +286,10 @@ export default function SettingsPage({
                     <button
                       key={item.id}
                       type="button"
+                      data-material-navigation-item=""
                       onClick={() => selectSection(item.id)}
                       aria-current={active ? "page" : undefined}
+                      data-material-control={liquid && active ? "" : undefined}
                       className={cn(
                         "hover:bg-accent hover:text-foreground focus-visible:ring-ring relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2 pointer-coarse:min-h-11",
                         active
@@ -288,8 +297,12 @@ export default function SettingsPage({
                           : "text-muted-foreground",
                       )}
                     >
+                      {liquid && active ? (
+                        <MaterialLayer variant="selection" />
+                      ) : null}
                       {active ? (
                         <m.span
+                          data-material-navigation-indicator=""
                           layoutId="settings-nav-active-bar"
                           transition={INDICATOR_SPRING}
                           aria-hidden
@@ -336,7 +349,10 @@ export default function SettingsPage({
             </AppPageContent>
           ) : (
             <AppPageContent bottomInset="scroll">
-              <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+              <div
+                data-settings-general=""
+                className="mx-auto flex w-full max-w-2xl flex-col gap-5"
+              >
                 <AppearanceSettings />
                 <SettingsGroup title={t`启动与系统`}>
                   <DesktopStartupSettings />

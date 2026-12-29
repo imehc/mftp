@@ -1035,7 +1035,7 @@ packages:
     resolution: {integrity: sha512-sc3hNZ0JtC32GhL5nUgPbh2ilcwji4G+Vmj/vhMd8hZaH//NDOvkfwKK1mFnRWG5h2DpksN8xr/HB5/+vMg3iw==}
 
   '@mftp/liquid-glass@file:vendor/liquid-glass-64e81488.tgz':
-    resolution: {integrity: sha512-/ctmOXIxz5zRb5XUZLllxi4Z+JqcpVnzIgTEzcVXhexBBbDuaIYjoS/7u50RbjJXXttGuqeGcyZnX/MfPNNUKw==, tarball: file:vendor/liquid-glass-64e81488.tgz}
+    resolution: {integrity: sha512-IFjqDOH1ri9+tkKI9eHD30a6R9QTtmcnay/TICuql+M4v6NdanAGdIF6Zq5OKSKAYyVyLaNvnYEBvH0GIQJ98w==, tarball: file:vendor/liquid-glass-64e81488.tgz}
     version: 0.0.0-64e81488
     peerDependencies:
       react: ^19.0.0

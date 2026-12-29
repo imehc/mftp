@@ -23,6 +23,7 @@ export function SurfacePanel({
   return (
     <section
       data-slot="surface-panel"
+      data-variant={variant}
       className={cn(
         "min-w-0",
         variant === "subtle" && "bg-muted/55 rounded-xl p-3",

@@ -3,10 +3,6 @@ html[data-material="liquid"] {
     border-radius: 9999px;
   }
 
-  & [data-material-face] {
-    --glass-tint: var(--surface);
-  }
-
   & [data-selection-source] {
     border-radius: 1rem;
   }

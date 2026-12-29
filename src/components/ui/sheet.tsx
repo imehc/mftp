@@ -4,6 +4,7 @@ import { XIcon } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Button } from "~/components/ui/button";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
@@ -149,6 +150,7 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        data-material-surface=""
         data-side={effectiveSide}
         style={{
           ...style,
@@ -179,6 +181,7 @@ function SheetContent({
         )}
         {...props}
       >
+        <MaterialLayer interactive={false} />
         {renderGrabber ? (
           <div
             data-slot="sheet-grabber"

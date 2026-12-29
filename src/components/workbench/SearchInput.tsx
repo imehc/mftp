@@ -3,6 +3,8 @@ import { cn } from "cn";
 import { Search, X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+
 /**
  * 全站统一搜索输入条：
  * - 与常规 Input / SelectTrigger 共享同一轻描边、淡底色（bg-muted/35 border-border/80）与聚焦高亮；
@@ -53,6 +55,7 @@ export function SearchInput({
         className,
       )}
     >
+      <MaterialLayer interactive={false} />
       <span className="text-muted-foreground flex shrink-0 items-center">
         {leading ?? <Search aria-hidden className="size-3.5" />}
       </span>

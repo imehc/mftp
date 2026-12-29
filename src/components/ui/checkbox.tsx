@@ -3,6 +3,8 @@ import { CheckIcon } from "lucide-react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+
 function Checkbox({
   className,
   ...props
@@ -16,6 +18,7 @@ function Checkbox({
       )}
       {...props}
     >
+      <MaterialLayer disabled={props.disabled} />
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
         className="motion-safe:data-[state=checked]:animate-in data-[state=checked]:fade-in-0 data-[state=checked]:zoom-in-75 grid place-content-center text-current data-[state=checked]:duration-140 data-[state=checked]:ease-(--ease-ui-out) motion-reduce:animate-none [&>svg]:size-3.5"

@@ -16,8 +16,11 @@ function readLock() {
   const bySource = new Map();
   for (const [name, entry] of Object.entries(skills)) {
     if (!entry?.source) continue;
-    if (!bySource.has(entry.source)) bySource.set(entry.source, []);
-    bySource.get(entry.source).push(name);
+    const source = entry.ref
+      ? "https://github.com/" + entry.source + "/tree/" + entry.ref
+      : entry.source;
+    if (!bySource.has(source)) bySource.set(source, []);
+    bySource.get(source).push(name);
   }
   return bySource;
 }

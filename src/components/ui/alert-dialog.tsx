@@ -5,6 +5,7 @@ import { AnimatePresence, m, useIsPresent } from "motion/react";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Button } from "~/components/ui/button";
 import {
   computeDialogOriginOffset,
@@ -181,6 +182,7 @@ function AlertDialogAnimatedSurface({
       <div className="app-viewport pointer-events-none fixed inset-0 z-50 grid place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]">
         <AlertDialogPrimitive.Content
           data-slot="alert-dialog-content"
+          data-material-surface=""
           data-size={size}
           asChild
           {...props}
@@ -213,6 +215,7 @@ function AlertDialogAnimatedSurface({
               className,
             )}
           >
+            <MaterialLayer interactive={false} />
             {children}
           </m.div>
         </AlertDialogPrimitive.Content>

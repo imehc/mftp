@@ -13,7 +13,8 @@ import {
 import { m } from "motion/react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 
-import { MaterialLayer } from "~/components/liquid-glass/MaterialLayer";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { CollapsibleMotion } from "~/components/motion";
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
@@ -67,6 +68,7 @@ export default function NavigationRailDesktop({
   active: NavigationSection;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -203,6 +205,7 @@ export default function NavigationRailDesktop({
       <div className="px-2 pb-2">
         <button
           type="button"
+          data-slot="sidebar-search"
           data-material-control=""
           onClick={() => openPalette(true)}
           aria-label={t`搜索或跳转`}
@@ -212,7 +215,7 @@ export default function NavigationRailDesktop({
             navCollapsed ? "justify-center px-0" : "justify-between gap-2",
           )}
         >
-          <MaterialLayer />
+          <MaterialLayer variant="search" interactive={false} />
           <span className="flex min-w-0 items-center gap-2">
             <Search aria-hidden className="size-3.5 shrink-0" />
             {!navCollapsed ? (
@@ -237,6 +240,7 @@ export default function NavigationRailDesktop({
           to="/"
           search={{ category: "tools" }}
           aria-current={isHubActive ? "page" : undefined}
+          data-material-navigation-item=""
           aria-label={navCollapsed ? t`概览` : undefined}
           title={navCollapsed ? t`概览` : undefined}
           className={cn(
@@ -247,8 +251,10 @@ export default function NavigationRailDesktop({
             navCollapsed && "justify-center px-0",
           )}
         >
+          {liquid && isHubActive ? <MaterialLayer variant="selection" /> : null}
           {isHubActive ? (
             <m.span
+              data-material-navigation-indicator=""
               layoutId="desktop-nav-active-bar"
               transition={INDICATOR_SPRING}
               aria-hidden
@@ -305,6 +311,7 @@ export default function NavigationRailDesktop({
                       search={entry.search}
                       preload="intent"
                       aria-current={current ? "page" : undefined}
+                      data-material-navigation-item=""
                       aria-label={navCollapsed ? entry.tooltip : undefined}
                       title={navCollapsed ? entry.tooltip : undefined}
                       className={cn(
@@ -315,8 +322,12 @@ export default function NavigationRailDesktop({
                         navCollapsed && "justify-center px-0",
                       )}
                     >
+                      {liquid && current ? (
+                        <MaterialLayer variant="selection" />
+                      ) : null}
                       {current ? (
                         <m.span
+                          data-material-navigation-indicator=""
                           layoutId="desktop-nav-active-bar"
                           transition={INDICATOR_SPRING}
                           aria-hidden
@@ -363,6 +374,7 @@ export default function NavigationRailDesktop({
           <Link
             to="/settings"
             aria-current={isSettingsActive ? "page" : undefined}
+            data-material-navigation-item=""
             aria-label={navCollapsed ? t`设置` : undefined}
             title={navCollapsed ? t`设置` : undefined}
             className={cn(
@@ -373,8 +385,12 @@ export default function NavigationRailDesktop({
               navCollapsed && "justify-center px-0",
             )}
           >
+            {liquid && isSettingsActive ? (
+              <MaterialLayer variant="selection" />
+            ) : null}
             {isSettingsActive ? (
               <m.span
+                data-material-navigation-indicator=""
                 layoutId="desktop-nav-active-bar"
                 transition={INDICATOR_SPRING}
                 aria-hidden

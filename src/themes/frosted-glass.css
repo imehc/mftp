@@ -23,7 +23,7 @@ html:is([data-material="frosted"], [data-material="liquid"]) {
   }
 
   /* 色带固定在主窗口内容区，切页、收起侧栏和滚动分栏时共用同一坐标。 */
-  & [data-material-shell] {
+  & :is([data-material-shell], [data-material-scene]) {
     background-color: color-mix(in srgb, var(--canvas) 60%, var(--surface));
     background-image:
       radial-gradient(ellipse 78% 86% at 0% 0%, var(--glass-wash), transparent),
@@ -49,6 +49,17 @@ html:is([data-material="frosted"], [data-material="liquid"]) {
     & [data-slot="split-workbench"] > :is(aside, section) {
       background-color: transparent;
     }
+  }
+
+  & [data-material-scene] {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  & [data-slot="settings-group"] {
+    background-color: color-mix(in srgb, var(--card) 18%, transparent);
   }
 
   & [data-selection-source] > header {

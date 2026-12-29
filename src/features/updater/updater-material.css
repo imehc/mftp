@@ -1,0 +1,81 @@
+html[data-material="liquid"] [data-updater-dialog] {
+  width: min(28rem, 100%);
+  max-width: 28rem;
+  min-height: min(
+    max(17rem, var(--updater-min-height, 0px)),
+    calc(100dvh - 2rem - var(--safe-top, 0px) - var(--safe-bottom, 0px))
+  );
+
+  & > [data-slot="dialog-header"] {
+    min-height: 48px;
+  }
+
+  & > [data-slot="dialog-layout-body"] {
+    min-height: 5rem;
+    max-height: min(45dvh, 24rem);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  & [data-slot="inline-error-banner"] {
+    border: 0;
+    border-radius: 16px;
+    padding: 12px;
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    color: var(--foreground);
+    animation: none;
+  }
+
+  & > [data-slot="dialog-footer"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  & [data-slot="updater-progress"][data-variant="footer"] {
+    padding: 0 8px 4px;
+  }
+
+  & [data-slot="updater-progress"] [role="status"] {
+    flex: 0 0 auto;
+  }
+
+  & [data-slot="updater-progress"][data-activity="download"] svg {
+    display: none;
+  }
+
+  & [data-slot="progress"] {
+    height: 4px;
+    background: color-mix(in srgb, var(--foreground) 12%, transparent);
+  }
+
+  & [data-slot="progress-indicator"] {
+    background: var(--primary);
+    transition: transform 180ms ease-out;
+  }
+
+  & [data-indeterminate] [data-slot="progress-indicator"] {
+    flex: none;
+    width: 35%;
+    animation: updater-progress-travel 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes updater-progress-travel {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(390%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-material="liquid"]
+    [data-updater-dialog]
+    [data-indeterminate]
+    [data-slot="progress-indicator"] {
+    animation: none;
+    transform: translateX(90%);
+  }
+}

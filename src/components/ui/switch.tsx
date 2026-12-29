@@ -2,6 +2,9 @@ import { cn } from "cn";
 import { Switch as SwitchPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+import { MaterialSwitch } from "~/components/liquid-glass/switch/MaterialSwitch";
+
 function Switch({
   className,
   ...props
@@ -15,7 +18,13 @@ function Switch({
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="bg-background ui-touch:size-5 ui-touch:data-[state=checked]:translate-x-5 pointer-events-none block size-4 rounded-full shadow-sm ring-0 transition-transform duration-180 ease-(--ease-ui-switch) data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0 motion-reduce:transition-none" />
+      <MaterialSwitch />
+      <SwitchPrimitive.Thumb
+        data-slot="switch-thumb"
+        className="bg-background ui-touch:size-5 ui-touch:data-[state=checked]:translate-x-5 pointer-events-none block size-4 rounded-full shadow-sm ring-0 transition-transform duration-180 ease-(--ease-ui-switch) data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0 motion-reduce:transition-none"
+      >
+        <MaterialLayer disabled={props.disabled} />
+      </SwitchPrimitive.Thumb>
     </SwitchPrimitive.Root>
   );
 }

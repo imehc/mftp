@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 
 import QueryProvider from "~/app/QueryProvider";
+import { StaticMaterialProvider } from "~/components/liquid-glass/MaterialEffects";
 import { activateAppLocale, AppI18nProvider } from "~/i18n/I18nProvider";
 import { ensureCjkFontLoaded } from "~/lib/cjk-font-loader";
 import { resolveCjkFont } from "~/lib/color-theme";
@@ -111,7 +112,9 @@ if (root) {
       <AppI18nProvider>
         <QueryProvider>
           <SelectionAppearanceSync />
-          <SelectionPanel />
+          <StaticMaterialProvider>
+            <SelectionPanel />
+          </StaticMaterialProvider>
         </QueryProvider>
       </AppI18nProvider>,
     );

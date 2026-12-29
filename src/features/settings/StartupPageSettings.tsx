@@ -201,6 +201,12 @@ export default function StartupPageSettings() {
               </span>
               {settings.startupMode === "home" ? <Check aria-hidden /> : null}
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => settings.setStartupMode("last")}>
+              <span className="flex-1 whitespace-nowrap">
+                {modeLabels.last}
+              </span>
+              {settings.startupMode === "last" ? <Check aria-hidden /> : null}
+            </DropdownMenuItem>
             <DropdownMenuSub
               open={menuOpen && customPagesOpen}
               onOpenChange={setCustomPagesOpen}
@@ -257,12 +263,6 @@ export default function StartupPageSettings() {
                 )}
               </DropdownMenuSubContent>
             </DropdownMenuSub>
-            <DropdownMenuItem onSelect={() => settings.setStartupMode("last")}>
-              <span className="flex-1 whitespace-nowrap">
-                {modeLabels.last}
-              </span>
-              {settings.startupMode === "last" ? <Check aria-hidden /> : null}
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )}

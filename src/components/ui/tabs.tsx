@@ -3,6 +3,9 @@ import { m } from "motion/react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { MaterialLens } from "~/components/liquid-glass/lens/MaterialLens";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { INDICATOR_SPRING } from "~/lib/motion";
 import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 
@@ -62,11 +65,13 @@ function TabsList({
   density?: "default" | "adaptive";
   variant?: "default" | "line";
 }) {
+  const { value } = React.useContext(TabsValueContext);
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-density={density}
       data-variant={variant}
+      data-material-segment={variant === "default" ? "" : undefined}
       className={cn(
         "text-muted-foreground inline-flex w-fit items-center justify-center rounded-lg",
         variant === "line"
@@ -79,6 +84,12 @@ function TabsList({
       )}
       {...props}
     >
+      {variant === "default" ? (
+        <>
+          <MaterialLayer interactive={false} />
+          <MaterialLens value={value} />
+        </>
+      ) : null}
       <TabsDensityContext.Provider value={density}>
         <TabsVariantContext.Provider value={variant}>
           {children}
@@ -103,6 +114,7 @@ function TabsTrigger({
   const [pointerFocus, setPointerFocus] = React.useState(false);
   const isActive = tabsValue.value !== undefined && tabsValue.value === value;
   const hasIndicator = tabsValue.value !== undefined;
+  const liquid = useLiquidMaterialEffects();
 
   return (
     <TabsPrimitive.Trigger
@@ -148,6 +160,15 @@ function TabsTrigger({
             aria-hidden
             className="bg-primary pointer-events-none absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full"
           />
+        ) : liquid ? (
+          <span
+            data-glass-highlight=""
+            data-material-highlight=""
+            aria-hidden
+            className="bg-background pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-sm"
+          >
+            <MaterialLayer interactive={false} />
+          </span>
         ) : (
           <m.span
             layoutId={tabsValue.indicatorId}

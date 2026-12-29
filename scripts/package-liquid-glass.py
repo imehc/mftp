@@ -10,7 +10,9 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[1]
 COMMIT = '64e81488d06060c6e5d3a4625a25d8fcf31afc0b'
 SHA256 = '6af232cce23af07ed73a7b36c6a11da3413c06b83a43e98fad01c7c206a64d84'
-FILES = ('glass-layer.tsx', 'glass-surface.tsx', 'engine.ts', 'glass-adapt.ts', 'dom-snapshot.ts')
+FILES = ('glass-layer.tsx', 'glass-surface.tsx', 'glass-lens.tsx', 'glass-popup.tsx', 'glass-card.tsx', 'engine.ts', 'glass-adapt.ts', 'dom-snapshot.ts',
+         'controls/glass/draw.ts', 'controls/glass/physics.ts', 'controls/glass/refractionMap.ts',
+         'controls/glass/runtime.ts', 'controls/glass/tokens.ts', 'controls/glass/useGlassCanvas.ts')
 
 
 def package(archive):
@@ -26,7 +28,7 @@ def package(archive):
         'type': 'module', 'private': True, 'license': 'MIT',
         'repository': 'https://github.com/bilalgursen/liquid-glass', 'gitHead': COMMIT,
         'peerDependencies': {'react': '^19.0.0'},
-        'exports': {'./glass-layer': './glass-layer.tsx', './glass-surface': './glass-surface.tsx'},
+        'exports': {f'./{name.removesuffix(".tsx").removesuffix(".ts")}': f'./{name}' for name in FILES if name.startswith(('glass-', 'controls/glass/'))},
     }, indent=2).encode() + b'\n'
     target = ROOT / 'vendor' / f'liquid-glass-{COMMIT[:8]}.tgz'
     target.parent.mkdir(exist_ok=True)

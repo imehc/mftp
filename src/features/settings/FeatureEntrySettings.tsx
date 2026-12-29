@@ -70,6 +70,8 @@ function SortableEntryRow({
   return (
     <div
       ref={setNodeRef}
+      data-settings-sortable=""
+      data-dragging={isDragging ? "true" : undefined}
       style={{
         transform: CSS.Translate.toString(transform),
         transition: prefersReducedMotion() ? undefined : transition,
@@ -235,26 +237,21 @@ export default function FeatureEntrySettings() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div data-settings-features="" className="flex flex-col gap-5">
       <SettingsGroup
         title={t`工具模块`}
-        description={
-          desktop
-            ? t`拖动左侧手柄可调整顺序，关闭后将从侧栏与首页隐藏`
-            : t`拖动左侧手柄可调整顺序，关闭后将从首页隐藏`
-        }
         action={
-          hasToolsOrder ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={() => setOrder("tools", [])}
-            >
-              {desktop ? <RotateCcw data-icon="inline-start" /> : null}
-              <Trans>恢复默认顺序</Trans>
-            </Button>
-          ) : undefined
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            className={hasToolsOrder ? undefined : "invisible"}
+            disabled={!hasToolsOrder}
+            onClick={() => setOrder("tools", [])}
+          >
+            {desktop ? <RotateCcw data-icon="inline-start" /> : null}
+            <Trans>恢复默认顺序</Trans>
+          </Button>
         }
       >
         <SortableCategoryList category="tools" />
@@ -290,17 +287,19 @@ export default function FeatureEntrySettings() {
         <SettingsGroup
           title={t`小游戏`}
           action={
-            gamesEnabled && hasGamesOrder ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={() => setOrder("games", [])}
-              >
-                {desktop ? <RotateCcw data-icon="inline-start" /> : null}
-                <Trans>恢复默认顺序</Trans>
-              </Button>
-            ) : undefined
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className={
+                gamesEnabled && hasGamesOrder ? undefined : "invisible"
+              }
+              disabled={!gamesEnabled || !hasGamesOrder}
+              onClick={() => setOrder("games", [])}
+            >
+              {desktop ? <RotateCcw data-icon="inline-start" /> : null}
+              <Trans>恢复默认顺序</Trans>
+            </Button>
           }
         >
           <SettingsControl

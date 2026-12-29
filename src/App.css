@@ -6,6 +6,8 @@
 @import "./themes/presets.css";
 @import "./themes/frosted-glass.css";
 @import "./themes/liquid-glass.css";
+@import "./themes/material-controls.css";
+@import "./themes/material-overlays.css";
 @import "./features/navigation/mobile-back-transition.css";
 
 /* 中文默认可选字体：按 GB2312 一级常用字 + 应用内全部中文文案生成子集，

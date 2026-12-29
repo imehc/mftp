@@ -5,6 +5,8 @@ import { AnimatePresence, m, useIsPresent } from "motion/react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { MaterialDialogSurface } from "~/components/liquid-glass/dialog/MaterialDialogSurface";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import {
   computeDialogOriginOffset,
@@ -191,6 +193,7 @@ function DialogAnimatedSurface({
   ...props
 }: DialogAnimatedSurfaceProps) {
   const desktop = useDesktopLayout();
+  const liquid = useLiquidMaterialEffects();
   const { close } = React.useContext(DialogMotionContext);
   const isPresent = useIsPresent();
   const [capturedOrigin] = React.useState<RectBox | null>(() => {
@@ -200,6 +203,7 @@ function DialogAnimatedSurface({
 
   const isMobileDrawer = !desktop && placement === "responsive-sheet";
   const isMobilePage = !desktop && placement === "responsive-page";
+  const liquidPane = liquid && !isMobileDrawer && !isMobilePage;
   const renderGrabber = showGrabber ?? isMobileDrawer;
 
   const dragStartRef = React.useRef<{ y: number; time: number } | null>(null);
@@ -245,52 +249,65 @@ function DialogAnimatedSurface({
 
   const initialState = !animate
     ? false
-    : isMobileDrawer
-      ? { opacity: 0.96, y: "100%", x: 0, scale: 1 }
-      : isMobilePage
-        ? { opacity: 0, y: 18, x: 0, scale: 0.985 }
-        : focusMode
-          ? { opacity: 0, y: 4, x: 0, scale: 0.97 }
-          : {
-              opacity: 0,
-              x: originMotion.offsetX,
-              y: originMotion.offsetY,
-              scale: originMotion.scale,
-            };
+    : liquidPane
+      ? { opacity: 0, x: 0, y: 0, scale: 0.92 }
+      : isMobileDrawer
+        ? { opacity: 0.96, y: "100%", x: 0, scale: 1 }
+        : isMobilePage
+          ? { opacity: 0, y: 18, x: 0, scale: 0.985 }
+          : focusMode
+            ? { opacity: 0, y: 4, x: 0, scale: 0.97 }
+            : {
+                opacity: 0,
+                x: originMotion.offsetX,
+                y: originMotion.offsetY,
+                scale: originMotion.scale,
+              };
 
   const enterTransition = !animate
     ? { duration: 0 }
-    : isMobileDrawer
-      ? DRAWER_ENTER_TRANSITION
-      : focusMode
-        ? DIALOG_FOCUS_ENTER_TRANSITION
-        : DIALOG_SPRING;
+    : liquidPane
+      ? {
+          scale: { type: "spring" as const, stiffness: 256, damping: 19.2 },
+          opacity: { duration: 0.2, ease: "easeOut" as const },
+        }
+      : isMobileDrawer
+        ? DRAWER_ENTER_TRANSITION
+        : focusMode
+          ? DIALOG_FOCUS_ENTER_TRANSITION
+          : DIALOG_SPRING;
 
   const exitState = !animate
     ? { opacity: 0, transition: { duration: 0 } }
-    : isMobileDrawer
-      ? { opacity: 0.96, y: "100%", transition: DRAWER_EXIT_TRANSITION }
-      : isMobilePage
-        ? {
-            opacity: 0,
-            y: 14,
-            scale: 0.985,
-            transition: DIALOG_EXIT_TRANSITION,
-          }
-        : focusMode
+    : liquidPane
+      ? {
+          opacity: 0,
+          scale: 0.97,
+          transition: { duration: 0.15, ease: [0.23, 1, 0.32, 1] as const },
+        }
+      : isMobileDrawer
+        ? { opacity: 0.96, y: "100%", transition: DRAWER_EXIT_TRANSITION }
+        : isMobilePage
           ? {
               opacity: 0,
-              y: 4,
-              scale: 0.98,
-              transition: DIALOG_FOCUS_EXIT_TRANSITION,
-            }
-          : {
-              opacity: 0,
-              x: originMotion.offsetX,
-              y: originMotion.offsetY,
-              scale: originMotion.scale,
+              y: 14,
+              scale: 0.985,
               transition: DIALOG_EXIT_TRANSITION,
-            };
+            }
+          : focusMode
+            ? {
+                opacity: 0,
+                y: 4,
+                scale: 0.98,
+                transition: DIALOG_FOCUS_EXIT_TRANSITION,
+              }
+            : {
+                opacity: 0,
+                x: originMotion.offsetX,
+                y: originMotion.offsetY,
+                scale: originMotion.scale,
+                transition: DIALOG_EXIT_TRANSITION,
+              };
 
   return (
     <DialogPortal forceMount>
@@ -310,6 +327,7 @@ function DialogAnimatedSurface({
       >
         <DialogPrimitive.Content
           data-slot="dialog-content"
+          data-material-surface=""
           data-placement={placement}
           asChild
           {...props}
@@ -325,11 +343,13 @@ function DialogAnimatedSurface({
             }}
             exit={exitState}
             style={{
-              transformOrigin: isMobileDrawer
-                ? "50% 100%"
-                : isMobilePage || focusMode
-                  ? "50% 50%"
-                  : originMotion.transformOrigin,
+              transformOrigin: liquidPane
+                ? "50% 50%"
+                : isMobileDrawer
+                  ? "50% 100%"
+                  : isMobilePage || focusMode
+                    ? "50% 50%"
+                    : originMotion.transformOrigin,
               ...style,
             }}
             className={cn(
@@ -343,6 +363,7 @@ function DialogAnimatedSurface({
               className,
             )}
           >
+            <MaterialDialogSurface />
             {renderGrabber ? (
               <div
                 data-slot="dialog-grabber"

@@ -1,21 +1,41 @@
 import { cn } from "cn";
-import { Popover as PopoverPrimitive } from "radix-ui";
+import { Popover as PopoverPrimitive, Slot } from "radix-ui";
 import * as React from "react";
+
+import {
+  MaterialPopupAnchor,
+  MaterialPopupProvider,
+  MaterialPopupSurface,
+  MaterialPopupTriggerScope,
+} from "~/components/liquid-glass/popup/MaterialPopup";
 
 function Popover({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
+  return (
+    <MaterialPopupProvider>
+      <PopoverPrimitive.Root data-slot="popover" {...props} />
+    </MaterialPopupProvider>
+  );
 }
 
 function PopoverTrigger({
+  children,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
+  return (
+    <MaterialPopupTriggerScope>
+      <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props}>
+        <MaterialPopupAnchor />
+        <Slot.Slottable>{children}</Slot.Slottable>
+      </PopoverPrimitive.Trigger>
+    </MaterialPopupTriggerScope>
+  );
 }
 
 function PopoverContent({
   className,
+  children,
   align = "center",
   sideOffset = 4,
   adaptiveDensity = true,
@@ -27,6 +47,7 @@ function PopoverContent({
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
         data-slot="popover-content"
+        data-material-surface=""
         align={align}
         sideOffset={sideOffset}
         className={cn(
@@ -35,7 +56,10 @@ function PopoverContent({
           className,
         )}
         {...props}
-      />
+      >
+        {children}
+        <MaterialPopupSurface />
+      </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   );
 }

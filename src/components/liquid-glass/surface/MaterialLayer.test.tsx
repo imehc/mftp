@@ -86,3 +86,27 @@ it("标准和磨砂不载入引擎，液态只允许色带取样，退出后清�
   expect(input.value).toBe("编辑到一半");
   expect([input.selectionStart, input.selectionEnd]).toEqual([1, 3]);
 });
+
+it("导航清透选中态只读取独立装饰色场并在回切时恢复页面取样标记", async () => {
+  await act(async () => {
+    useSettingsStore.getState().setMaterial("liquid");
+    root.render(
+      <button type="button">
+        <MaterialLayer variant="selection" interactive={false} />
+        导航文字
+      </button>,
+    );
+  });
+  await act(async () => vi.dynamicImportSettled());
+  const canvas = container.querySelector("canvas")!;
+  const scene = document.querySelector("[data-material-scene]")!;
+  expect(canvas.hasAttribute("data-backdrop")).toBe(false);
+  expect(document.body.matches(canvas.dataset.except!)).toBe(false);
+  expect(scene.matches(canvas.dataset.except!)).toBe(false);
+  expect(scene.textContent).toBe("");
+  expect(container.hasAttribute("data-glass-skip")).toBe(true);
+  expect(container.matches(canvas.dataset.except!)).toBe(true);
+  await act(async () => useSettingsStore.getState().setMaterial("standard"));
+  expect(document.querySelector("[data-material-scene]")).toBeNull();
+  expect(container.hasAttribute("data-glass-skip")).toBe(false);
+});

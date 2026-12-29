@@ -5,10 +5,21 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 import * as React from "react";
 
+import {
+  MaterialPopupAnchor,
+  MaterialPopupProvider,
+  MaterialPopupSurface,
+} from "~/components/liquid-glass/popup/MaterialPopup";
+import { useSettingsStore } from "~/store/settings";
+
 function Select({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />;
+  return (
+    <MaterialPopupProvider opening="stretch">
+      <SelectPrimitive.Root data-slot="select" {...props} />
+    </MaterialPopupProvider>
+  );
 }
 
 function SelectGroup({
@@ -56,6 +67,7 @@ function SelectTrigger({
       )}
       {...props}
     >
+      <MaterialPopupAnchor />
       {children}
       <SelectPrimitive.Icon asChild>
         <ChevronDownIcon className="text-muted-foreground pointer-events-none size-4 transition-transform duration-150 ease-(--ease-ui-out) motion-reduce:transition-none [[data-state=open]>&]:rotate-180" />
@@ -67,17 +79,21 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
-  position = "item-aligned",
+  position: requestedPosition,
   align = "center",
   adaptiveDensity = true,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content> & {
   adaptiveDensity?: boolean;
 }) {
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+  // 液态面板从触发器下方展开，避免 item-aligned 的底边定位参与融合画布测量。
+  const position = requestedPosition ?? (liquid ? "popper" : "item-aligned");
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         data-slot="select-content"
+        data-material-surface=""
         data-align-trigger={position === "item-aligned"}
         className={cn(
           "bg-popover text-popover-foreground ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 relative z-50 max-h-(--radix-select-content-available-height) min-w-36 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg shadow-md ring-1 data-closed:duration-130 data-closed:ease-(--ease-ui-out) data-open:duration-180 data-open:ease-(--ease-ui-out) motion-reduce:animate-none",
@@ -88,10 +104,13 @@ function SelectContent({
         )}
         position={position}
         align={align}
+        sideOffset={liquid ? 8 : undefined}
         {...props}
       >
-        <SelectScrollUpButton />
+        {!liquid ? <SelectScrollUpButton /> : null}
         <SelectPrimitive.Viewport
+          data-glass-list=""
+          data-material-popup-viewport=""
           data-position={position}
           className={cn(
             "data-[position=popper]:h-(--radix-select-trigger-height) data-[position=popper]:w-full data-[position=popper]:min-w-(--radix-select-trigger-width)",
@@ -100,7 +119,8 @@ function SelectContent({
         >
           {children}
         </SelectPrimitive.Viewport>
-        <SelectScrollDownButton />
+        {!liquid ? <SelectScrollDownButton /> : null}
+        <MaterialPopupSurface />
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   );

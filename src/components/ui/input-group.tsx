@@ -2,11 +2,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputGroup({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
   // asChild 浮层会覆盖 data-slot；独立控件标识让组合后的输入组仍遵循共享密度。
   return (
     <div
@@ -18,7 +23,10 @@ function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
         className,
       )}
       {...props}
-    />
+    >
+      <MaterialLayer interactive={false} />
+      {children}
+    </div>
   );
 }
 

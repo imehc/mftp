@@ -12,7 +12,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { MaterialLayer } from "~/components/liquid-glass/MaterialLayer";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { localeLabels, localeOptions } from "~/i18n/locales";
 import {
   ensureCjkFontLoaded,

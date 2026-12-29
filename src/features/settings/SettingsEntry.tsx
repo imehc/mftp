@@ -85,7 +85,10 @@ export function SettingsGroup({
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
-      <div className="border-border/80 bg-card/70 divide-border/70 divide-y overflow-hidden rounded-xl border">
+      <div
+        data-slot="settings-group"
+        className="border-border/80 bg-card/70 divide-border/70 divide-y overflow-hidden rounded-xl border"
+      >
         {children}
       </div>
     </section>

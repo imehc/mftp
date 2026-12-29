@@ -2,7 +2,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { cn } from "cn";
 import { m } from "motion/react";
 
-import { MaterialLayer } from "~/components/liquid-glass/MaterialLayer";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { mobilePoetryEntry } from "~/features/poetry/back-navigation";
 import { INDICATOR_SPRING } from "~/lib/motion";
 import { isMobilePlatform } from "~/lib/platform";

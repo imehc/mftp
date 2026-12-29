@@ -1,0 +1,278 @@
+/* 原节点继续拥有布局、焦点和交互；这里只改变材质，不创建额外热区。 */
+@layer components {
+  html:is([data-material="frosted"], [data-material="liquid"])
+    :is(
+      [data-material-button],
+      [data-material-segment],
+      [data-material-toggle],
+      [data-slot="checkbox"],
+      [data-slot="switch-thumb"],
+      [data-slot="slider-thumb"],
+      [data-slot="search-input"],
+      [data-ui-control="input-group"]
+    ) {
+    position: relative;
+    isolation: isolate;
+  }
+}
+
+html:is([data-material="frosted"], [data-material="liquid"]) {
+  & [data-material-backdrop] {
+    --material-tint: var(--surface);
+    --material-start: var(--glass-band-start);
+    --material-end: var(--glass-band-end);
+  }
+
+  & [data-material-tone="primary"] {
+    --material-tint: var(--primary);
+    --material-start: var(--primary);
+    --material-end: color-mix(in srgb, var(--primary) 92%, var(--foreground));
+  }
+
+  & [data-material-tone="soft"] {
+    --material-tint: var(--accent-soft);
+    --material-start: var(--accent-soft);
+    --material-end: color-mix(in srgb, var(--primary) 16%, var(--surface));
+  }
+
+  & [data-material-tone="destructive"] {
+    --material-tint: color-mix(in srgb, var(--destructive) 12%, var(--surface));
+    --material-start: var(--material-tint);
+    --material-end: color-mix(in srgb, var(--destructive) 18%, var(--surface));
+  }
+
+  & [data-material-tone="secondary"] {
+    --material-tint: var(--secondary);
+    --material-start: var(--secondary);
+    --material-end: color-mix(in srgb, var(--primary) 10%, var(--surface));
+  }
+
+  & [data-material-band] {
+    background-image: linear-gradient(
+      118deg,
+      var(--material-start),
+      var(--material-tint) 42%,
+      var(--material-end) 78%,
+      var(--material-start)
+    );
+  }
+
+  & [data-material-face] {
+    --glass-tint: var(--material-tint);
+    background-color: color-mix(in srgb, var(--material-tint) 72%, transparent);
+  }
+
+  &
+    [data-material-button][data-variant="soft"]:has(
+      > [data-material-backdrop]
+    ) {
+    color: var(--primary);
+  }
+
+  & [data-material-highlight] {
+    isolation: isolate;
+  }
+
+  &
+    [data-material-toggle]:not([data-state="on"]):not([data-variant="outline"])
+    > [data-material-backdrop] {
+    display: none;
+  }
+
+  & [data-slot="checkbox"] {
+    background-color: transparent;
+  }
+
+  & [data-slot="checkbox"][data-state="checked"] > [data-material-backdrop] {
+    --material-tint: var(--primary);
+    --material-start: var(--primary);
+    --material-end: var(--primary);
+  }
+
+  & :is([data-slot="switch-thumb"], [data-slot="slider-thumb"]) {
+    background-color: transparent;
+  }
+
+  & [data-slot="switch"] {
+    background-image: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--foreground) 9%, transparent)
+    );
+    box-shadow: inset 0 1px 2px
+      color-mix(in srgb, var(--foreground) 12%, transparent);
+  }
+
+  &
+    :is(input[data-slot="input"], textarea[data-slot="textarea"]):not(
+      [data-variant="quiet"]
+    ):not(:focus-visible):not(:disabled),
+  & :is([data-ui-control="input-group"], [data-slot="search-input"]) {
+    background-color: color-mix(in srgb, var(--surface) 64%, transparent);
+    background-image: linear-gradient(
+      140deg,
+      var(--glass-wash),
+      transparent 65%
+    );
+    backdrop-filter: blur(8px) saturate(115%);
+  }
+
+  & [data-slot="surface-panel"][data-variant="subtle"] {
+    background-color: color-mix(in srgb, var(--muted) 55%, transparent);
+  }
+
+  & [data-slot="surface-panel"][data-variant="inset"] {
+    background-color: color-mix(in srgb, var(--surface) 65%, transparent);
+  }
+
+  & [data-slot="badge"]:not([data-variant="link"]):not([data-variant="ghost"]) {
+    background-image: linear-gradient(
+      160deg,
+      color-mix(in srgb, currentColor 6%, transparent),
+      transparent 60%
+    );
+    box-shadow: inset 0 1px 0
+      color-mix(in srgb, var(--surface) 35%, transparent);
+  }
+
+  & :is([data-slot="progress-indicator"], [data-slot="slider-range"]) {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--primary-foreground) 16%, transparent),
+      transparent 75%
+    );
+  }
+}
+
+html[data-material="liquid"] {
+  & [data-material-navigation-item] {
+    position: relative;
+    isolation: isolate;
+    border-radius: 9999px;
+  }
+
+  & [data-material-navigation-item][aria-current="page"] {
+    background-color: transparent;
+    color: var(--primary);
+  }
+
+  & [data-material-navigation-indicator] {
+    display: none;
+  }
+
+  & [data-material-variant="selection"],
+  & [data-material-variant="search"] {
+    background-color: transparent;
+
+    & > [data-material-band] {
+      display: none;
+    }
+
+    & > [data-material-face] {
+      /* 由主题决定色调，避免切换时读取到旧选中底色的过渡帧。 */
+      --glass-tint: #fff;
+      background-color: color-mix(in srgb, var(--surface) 18%, transparent);
+    }
+  }
+
+  &.dark [data-material-variant="selection"] > [data-material-face] {
+    --glass-tint: #1e538d;
+  }
+
+  &.dark [data-material-variant="search"] > [data-material-face] {
+    --glass-tint: #000;
+  }
+
+  & [data-slot="sidebar-search"] {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  & [data-slot="switch"] {
+    width: calc(1.25rem * 137 / 60);
+  }
+
+  & [data-material-switch] {
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+  }
+
+  & [data-slot="switch"]:has(> [data-material-switch][data-ready]) {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  &
+    [data-slot="switch"]:has(> [data-material-switch][data-ready])
+    > [data-slot="switch-thumb"] {
+    visibility: hidden;
+  }
+
+  &
+    [data-ui-control="button"]:not([data-variant="link"]):not(
+      [data-density="row"]
+    ):not([data-day]),
+  & [data-material-segment],
+  &
+    [data-material-segment]
+    > :is([data-slot="tabs-trigger"], [data-slot="toggle-group-item"]),
+  & [data-material-toggle] {
+    border-radius: 9999px;
+  }
+
+  & [data-glass-moving] [data-material-highlight] {
+    opacity: 0;
+  }
+
+  /* 光学层不改变正文尺寸；轨道上的选项仍由 Radix 提供唯一交互。 */
+  & [data-material-segment] > :is([role="tab"], [role="radio"]) {
+    z-index: 0;
+  }
+
+  & [data-slot="textarea"] {
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-material="liquid"]
+    [data-material-navigation-item]:not([aria-current]):hover {
+    background-color: color-mix(in srgb, var(--surface) 40%, transparent);
+    color: var(--foreground);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-material="liquid"] [data-material-navigation-item] {
+    transition:
+      background-color 150ms ease-out,
+      transform 140ms ease-out;
+  }
+
+  html[data-material="liquid"]
+    [data-material-navigation-item]:not([aria-current]):active {
+    transform: scale(0.98);
+  }
+}
+
+@media (width < 48rem), (pointer: coarse) {
+  html[data-material="liquid"] [data-slot="switch"] {
+    width: calc(1.5rem * 137 / 60);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-material="frosted"], [data-material="liquid"])
+    :is(
+      [data-material-button],
+      [data-material-toggle],
+      [data-slot="switch"],
+      [data-slot="input"],
+      [data-slot="textarea"],
+      [data-ui-control="input-group"],
+      [data-slot="search-input"]
+    ) {
+    transition: none;
+  }
+}

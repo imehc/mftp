@@ -1,0 +1,284 @@
+@layer components {
+  [data-material-popup-viewport]:not([data-radix-select-viewport]) {
+    display: contents;
+  }
+
+  html:is([data-material="frosted"], [data-material="liquid"])
+    :where([data-material-surface], [data-slot="select-trigger"]) {
+    position: relative;
+    isolation: isolate;
+  }
+}
+
+html:is([data-material="frosted"], [data-material="liquid"]) {
+  & [data-material-surface] {
+    background-color: color-mix(in srgb, var(--popover) 82%, transparent);
+    backdrop-filter: blur(12px) saturate(120%);
+  }
+
+  & [data-slot="tooltip-content"] {
+    background-image: linear-gradient(
+      150deg,
+      var(--glass-wash),
+      transparent 70%
+    );
+  }
+
+  /* 日期保留范围网格，通知保留 Sonner 的位置、堆叠和拖动。 */
+  & [data-slot="calendar"] {
+    background-color: color-mix(in srgb, var(--background) 65%, transparent);
+  }
+
+  & [data-slot="wheel-select"] > div {
+    background-color: color-mix(in srgb, var(--popover) 72%, transparent);
+    background-image: linear-gradient(
+      150deg,
+      var(--glass-wash),
+      transparent 70%
+    );
+  }
+
+  & [data-sonner-toast][data-styled="true"] {
+    --normal-bg: color-mix(in srgb, var(--popover) 88%, transparent);
+    background-image: linear-gradient(
+      145deg,
+      var(--glass-wash),
+      transparent 70%
+    );
+    backdrop-filter: blur(12px) saturate(120%);
+  }
+}
+
+html[data-material="liquid"] {
+  /* 官方 Dialog 用同一块中性毛玻璃覆盖整面，底部不另铺色板。 */
+  & [data-material-dialog-surface] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: rgb(255 255 255 / 60%);
+    backdrop-filter: blur(10.25px) saturate(150%);
+  }
+
+  & [data-material-dialog-surface] > [data-glass-host] {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  & [data-material-dialog-surface]:has(> [data-glass-host]) {
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  & [data-slot="dialog-content"] {
+    background: transparent;
+    backdrop-filter: none;
+    border-color: transparent;
+    box-shadow: 0 28px 70px rgb(0 0 0 / 16%);
+  }
+
+  & [data-slot="dialog-content"][data-placement="center"] {
+    padding: 23px 22px 14px;
+    border-radius: 38px;
+  }
+
+  & [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  & [data-slot="dialog-content"] [data-slot="dialog-title"] {
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
+  }
+
+  & [data-slot="dialog-content"] > [data-slot="dialog-footer"] {
+    margin: 10px -8px 0;
+    padding: 0;
+    border-top: 0;
+    background: transparent;
+    border-radius: 0;
+    gap: 10px;
+  }
+
+  & [data-slot="dialog-footer"] > [data-slot="dialog-actions"] {
+    flex: 1;
+    flex-wrap: wrap-reverse;
+    gap: 10px;
+  }
+
+  &
+    [data-slot="dialog-content"]
+    :is([data-slot="dialog-footer"], [data-slot="dialog-actions"])
+    > button {
+    flex: 1 0 calc(50% - 5px);
+    height: 48px;
+    border: 0;
+    border-radius: 9999px;
+    padding-inline: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: none;
+    background: color-mix(in srgb, var(--foreground) 10%, transparent);
+    color: var(--foreground);
+  }
+
+  & [data-slot="dialog-content"] [data-slot="dialog-footer"] button:hover {
+    background: color-mix(in srgb, var(--foreground) 15%, transparent);
+  }
+
+  &
+    [data-slot="dialog-content"]
+    [data-slot="dialog-footer"]
+    button[data-variant="default"] {
+    background: #0088ff;
+    color: white;
+  }
+
+  &
+    [data-slot="dialog-content"]
+    [data-slot="dialog-footer"]
+    button[data-variant="default"]:hover {
+    background: #0088ff;
+    filter: brightness(0.95);
+  }
+
+  &
+    [data-slot="dialog-content"]
+    [data-slot="dialog-footer"]
+    button[data-variant="destructive"] {
+    color: #ff383c;
+  }
+
+  &
+    [data-slot="dialog-content"]
+    [data-slot="dialog-footer"]
+    button
+    > [data-material-backdrop] {
+    display: none;
+  }
+
+  &
+    :is(
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"]
+    ) {
+    display: flex;
+    flex-direction: column;
+    max-height: min(20rem, var(--radix-popper-available-height, 20rem));
+  }
+
+  & [data-slot="select-content"] {
+    max-height: min(20rem, var(--radix-select-content-available-height, 20rem));
+  }
+
+  /* 选项独立滚动，玻璃轮廓与融合画布留在外层。 */
+  & [data-material-popup-viewport] {
+    position: relative;
+    display: block;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* 从首个布局帧就移走旧底板，避免异步画布开始前白块闪现。 */
+  &
+    [data-material-popup-pending]:not([data-material-popup-static]):not(
+      [data-glass-off]
+    ) {
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    animation: none;
+  }
+
+  &
+    [data-material-popup-pending]:not([data-glass-popup]):not(
+      [data-material-popup-static]
+    ):not([data-glass-off])
+    > :not(canvas, style) {
+    visibility: hidden;
+  }
+
+  & [data-material-popup-static] {
+    background-color: color-mix(in srgb, var(--popover) 64%, transparent);
+  }
+
+  &
+    :is(
+      [data-slot="select-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="popover-content"]
+    ) {
+    border-radius: 1.125rem;
+  }
+
+  &
+    :is(
+      [data-slot="dropdown-menu-trigger"],
+      [data-slot="dropdown-menu-sub-trigger"]
+    ) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  & [data-slot="select-trigger"] {
+    border-radius: 9999px;
+  }
+
+  & [data-material-popup-anchor][data-glass-ready] > [data-material-backdrop],
+  & [data-material-popup-active] > [data-material-backdrop] {
+    visibility: hidden;
+  }
+
+  & [data-material-popup-active] {
+    animation: none !important;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  /* Radix 只等待宿主动画。官方子层收回时结束它，1.5 秒为引擎异常时的上界。 */
+  & [data-material-popup-active][data-state="closed"] {
+    animation: material-popup-presence 1.5s linear forwards !important;
+  }
+}
+
+html.dark[data-material="liquid"] {
+  & [data-material-dialog-surface] {
+    background: rgb(51 51 51 / 70%);
+  }
+
+  &
+    [data-slot="dialog-content"]
+    [data-slot="dialog-footer"]
+    button[data-variant="default"] {
+    background: #0091ff;
+  }
+
+  &
+    [data-slot="dialog-content"]
+    [data-slot="dialog-footer"]
+    button[data-variant="destructive"] {
+    color: #ff4245;
+  }
+}
+
+@keyframes material-popup-presence {
+  to {
+    --material-popup-ended: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-material="liquid"]
+    [data-material-popup-active][data-state="closed"] {
+    animation: none !important;
+  }
+}
