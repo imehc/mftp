@@ -5,7 +5,8 @@ import { AnimatePresence, m, useIsPresent } from "motion/react";
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import * as React from "react";
 
-import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+import { MaterialDialogSurface } from "~/components/liquid-glass/dialog/MaterialDialogSurface";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import {
   computeDialogOriginOffset,
@@ -13,6 +14,8 @@ import {
   DIALOG_FOCUS_ENTER_TRANSITION,
   DIALOG_FOCUS_EXIT_TRANSITION,
   DIALOG_SPRING,
+  LIQUID_OVERLAY_ENTER_TRANSITION,
+  LIQUID_OVERLAY_EXIT_TRANSITION,
   OVERLAY_ENTER_TRANSITION,
   OVERLAY_EXIT_TRANSITION,
   type RectBox,
@@ -101,6 +104,7 @@ function AlertDialogOverlay({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>) {
   const isPresent = useIsPresent();
+  const liquid = useLiquidMaterialEffects();
 
   return (
     <AlertDialogPrimitive.Overlay
@@ -114,8 +118,18 @@ function AlertDialogOverlay({
     >
       <m.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1, transition: OVERLAY_ENTER_TRANSITION }}
-        exit={{ opacity: 0, transition: OVERLAY_EXIT_TRANSITION }}
+        animate={{
+          opacity: 1,
+          transition: liquid
+            ? LIQUID_OVERLAY_ENTER_TRANSITION
+            : OVERLAY_ENTER_TRANSITION,
+        }}
+        exit={{
+          opacity: 0,
+          transition: liquid
+            ? LIQUID_OVERLAY_EXIT_TRANSITION
+            : OVERLAY_EXIT_TRANSITION,
+        }}
         className={cn("fixed inset-0 z-50 bg-(--scrim)", className)}
       />
     </AlertDialogPrimitive.Overlay>
@@ -159,6 +173,7 @@ function AlertDialogAnimatedSurface({
 }: AlertDialogAnimatedSurfaceProps) {
   const isPresent = useIsPresent();
   const desktop = useDesktopLayout();
+  const liquid = useLiquidMaterialEffects();
   const centered = !desktop || isMobilePlatform();
   const [capturedOrigin] = React.useState<RectBox | null>(() => {
     const recent = consumeRecentTriggerOrigin();
@@ -171,15 +186,15 @@ function AlertDialogAnimatedSurface({
     : computeDialogOriginOffset(capturedOrigin, estimatedAlertPanelRect());
   const hidden = {
     opacity: 0,
-    x: offset?.offsetX ?? 0,
-    y: offset?.offsetY ?? 0,
-    scale: offset?.scale ?? 1,
+    x: liquid ? 0 : (offset?.offsetX ?? 0),
+    y: liquid ? 0 : (offset?.offsetY ?? 0),
+    scale: liquid ? 0.92 : (offset?.scale ?? 1),
   };
 
   return (
     <AlertDialogPortal forceMount>
       <AlertDialogOverlay />
-      <div className="app-viewport pointer-events-none fixed inset-0 z-50 grid place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]">
+      <div className="app-viewport pointer-events-none fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]">
         <AlertDialogPrimitive.Content
           data-slot="alert-dialog-content"
           data-material-surface=""
@@ -194,18 +209,28 @@ function AlertDialogAnimatedSurface({
               x: 0,
               y: 0,
               scale: 1,
-              transition: centered
-                ? DIALOG_FOCUS_ENTER_TRANSITION
-                : DIALOG_SPRING,
+              transition: liquid
+                ? {
+                    scale: { type: "spring", stiffness: 256, damping: 19.2 },
+                    opacity: { duration: 0.2, ease: "easeOut" },
+                  }
+                : centered
+                  ? DIALOG_FOCUS_ENTER_TRANSITION
+                  : DIALOG_SPRING,
             }}
             exit={{
               ...hidden,
-              transition: centered
-                ? DIALOG_FOCUS_EXIT_TRANSITION
-                : DIALOG_EXIT_TRANSITION,
+              scale: liquid ? 0.97 : hidden.scale,
+              transition: liquid
+                ? { duration: 0.15, ease: [0.23, 1, 0.32, 1] }
+                : centered
+                  ? DIALOG_FOCUS_EXIT_TRANSITION
+                  : DIALOG_EXIT_TRANSITION,
             }}
             style={{
-              transformOrigin: offset?.transformOrigin ?? "50% 50%",
+              transformOrigin: liquid
+                ? "50% 50%"
+                : (offset?.transformOrigin ?? "50% 50%"),
               ...style,
             }}
             className={cn(
@@ -215,7 +240,7 @@ function AlertDialogAnimatedSurface({
               className,
             )}
           >
-            <MaterialLayer interactive={false} />
+            <MaterialDialogSurface />
             {children}
           </m.div>
         </AlertDialogPrimitive.Content>

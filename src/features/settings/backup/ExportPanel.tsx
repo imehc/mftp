@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Lock } from "lucide-react";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "~/components/ui/field";
@@ -17,6 +18,7 @@ export default function ExportPanel({
   controller: BackupController;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const allSelected = c.selected.size === c.available.length;
   const mismatch = !!c.confirmPassword && c.password !== c.confirmPassword;
 
@@ -27,7 +29,7 @@ export default function ExportPanel({
         action={
           <Button
             type="button"
-            variant="ghost"
+            variant={liquid ? "outline" : "ghost"}
             size="xs"
             disabled={c.busy}
             onClick={c.toggleAll}

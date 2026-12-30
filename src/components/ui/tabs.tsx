@@ -1,3 +1,4 @@
+import { DEFAULT_SURFACE } from "@mftp/liquid-glass/glass-surface";
 import { cn } from "cn";
 import { m } from "motion/react";
 import { Tabs as TabsPrimitive } from "radix-ui";
@@ -13,6 +14,7 @@ const TabsDensityContext = React.createContext<"default" | "adaptive">(
   "default",
 );
 const TabsVariantContext = React.createContext<"default" | "line">("default");
+const TabsGlassContext = React.createContext(false);
 const TabsValueContext = React.createContext<{
   value: string | undefined;
   indicatorId: string;
@@ -59,19 +61,26 @@ function TabsList({
   className,
   density = "default",
   variant = "default",
+  size,
   children,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> & {
   density?: "default" | "adaptive";
   variant?: "default" | "line";
+  /** 液态模式采用官方分段高度；未指定时保留现有控件几何。 */
+  size?: "sm" | "md" | "lg";
 }) {
   const { value } = React.useContext(TabsValueContext);
+  const liquid = useLiquidMaterialEffects();
+  const glass = liquid && variant === "default" && size !== undefined;
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
       data-density={density}
       data-variant={variant}
       data-material-segment={variant === "default" ? "" : undefined}
+      data-material-tabs={glass ? size : undefined}
+      data-glass-host={glass ? "" : undefined}
       className={cn(
         "text-muted-foreground inline-flex w-fit items-center justify-center rounded-lg",
         variant === "line"
@@ -86,13 +95,18 @@ function TabsList({
     >
       {variant === "default" ? (
         <>
-          <MaterialLayer interactive={false} />
-          <MaterialLens value={value} />
+          {glass ? null : <MaterialLayer interactive={false} />}
+          <MaterialLens
+            value={value}
+            surface={glass ? DEFAULT_SURFACE : undefined}
+          />
         </>
       ) : null}
       <TabsDensityContext.Provider value={density}>
         <TabsVariantContext.Provider value={variant}>
-          {children}
+          <TabsGlassContext.Provider value={glass}>
+            {children}
+          </TabsGlassContext.Provider>
         </TabsVariantContext.Provider>
       </TabsDensityContext.Provider>
     </TabsPrimitive.List>
@@ -115,6 +129,7 @@ function TabsTrigger({
   const isActive = tabsValue.value !== undefined && tabsValue.value === value;
   const hasIndicator = tabsValue.value !== undefined;
   const liquid = useLiquidMaterialEffects();
+  const glass = React.useContext(TabsGlassContext);
 
   return (
     <TabsPrimitive.Trigger
@@ -165,9 +180,14 @@ function TabsTrigger({
             data-glass-highlight=""
             data-material-highlight=""
             aria-hidden
-            className="bg-background pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-sm"
+            className={cn(
+              "pointer-events-none absolute inset-0 -z-10 rounded-[inherit]",
+              glass
+                ? "bg-black/[0.075] dark:bg-black/[0.34]"
+                : "bg-background shadow-sm",
+            )}
           >
-            <MaterialLayer interactive={false} />
+            {glass ? null : <MaterialLayer interactive={false} />}
           </span>
         ) : (
           <m.span

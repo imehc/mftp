@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { describeError } from "~/lib/errors";
+import { useSettingsStore } from "~/store/settings";
 
 import { useAiDelete } from "./hooks/use-ai-delete";
 import type { AiDeleteTarget } from "./types";
@@ -35,6 +36,7 @@ export default function AiDeleteDialog({
   onClose: () => void;
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const {
     busy,
     error,
@@ -123,7 +125,7 @@ export default function AiDeleteDialog({
             <Trans>取消</Trans>
           </AlertDialogCancel>
           <Button
-            variant="destructive"
+            variant={liquid ? "default" : "destructive"}
             disabled={
               busy ||
               stale ||

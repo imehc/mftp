@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Settings2,
   Trash2,
+  X,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -39,6 +40,7 @@ import {
 } from "~/components/ui/select";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
@@ -53,21 +55,10 @@ import {
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useSettingsStore } from "~/store/settings";
 
 import { isModelManagementError } from "./error-scope";
 import type { useTranslation } from "./use-translation";
-
-/** 下载完成后的收尾阶段，直接以按钮文案呈现，不再单独提供停止入口。 */
-function installPhaseLabel(phase: TranslationPhase): ReactNode {
-  switch (phase) {
-    case "verifying":
-      return <Trans>校验中</Trans>;
-    case "stopping":
-      return <Trans>正在停止…</Trans>;
-    default:
-      return <Trans>准备中</Trans>;
-  }
-}
 
 function ModelNote({ model }: { model: TranslationModel }) {
   switch (model.restriction) {
@@ -91,7 +82,7 @@ function ModelNote({ model }: { model: TranslationModel }) {
 
 interface ModelAction {
   icon: ReactNode;
-  label: ReactNode;
+  label: string;
   disabled: boolean;
   onClick?: () => void;
 }
@@ -104,18 +95,23 @@ export function ModelManager({
   controller,
   open,
   onOpenChange,
+  trigger,
 }: {
   controller: ReturnType<typeof useTranslation>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  trigger?: ReactNode;
 }) {
   const { t } = useLingui();
   const desktopActions = useDesktopLayout();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const [removing, setRemoving] = useState<TranslationModel | null>(null);
   const [lastDownloadId, setLastDownloadId] = useState<string | null>(null);
   const { snapshot, busy, error } = controller;
   const modelName = removing?.name ?? "";
-  const installError = error != null && isModelManagementError(error);
+  const installError =
+    error != null &&
+    (controller.errorSource === "model" || isModelManagementError(error));
 
   const models = snapshot?.models ?? [];
   const families = [...new Set(models.map((model) => model.family))];
@@ -126,6 +122,18 @@ export function ModelManager({
   useEffect(() => {
     if (open) refreshOnOpen();
   }, [open]);
+
+  /** 下载完成后的收尾阶段保留状态文案，避免仅有旋转图标而无法识别阶段。 */
+  function installPhaseLabel(phase: TranslationPhase): string {
+    switch (phase) {
+      case "verifying":
+        return t`校验中`;
+      case "stopping":
+        return t`正在停止…`;
+      default:
+        return t`准备中`;
+    }
+  }
 
   function selectInstalled(id: string) {
     setLastDownloadId(null);
@@ -144,7 +152,7 @@ export function ModelManager({
     if (task?.phase === "downloading") {
       return {
         icon: <Pause data-icon="inline-start" />,
-        label: <Trans>暂停</Trans>,
+        label: t`暂停`,
         disabled: controller.stopping,
         onClick: () => void controller.stop(),
       };
@@ -164,7 +172,7 @@ export function ModelManager({
     if (installError && lastDownloadId === model.id) {
       return {
         icon: <RefreshCw data-icon="inline-start" />,
-        label: <Trans>重试</Trans>,
+        label: t`重试`,
         disabled: busy,
         onClick: () => startDownload(model.id),
       };
@@ -172,14 +180,14 @@ export function ModelManager({
     if (model.downloadedBytes > 0) {
       return {
         icon: <Play data-icon="inline-start" />,
-        label: <Trans>继续</Trans>,
+        label: t`继续`,
         disabled: busy,
         onClick: () => startDownload(model.id),
       };
     }
     return {
       icon: <Download data-icon="inline-start" />,
-      label: <Trans>下载</Trans>,
+      label: t`下载`,
       disabled: busy,
       onClick: () => startDownload(model.id),
     };
@@ -189,40 +197,57 @@ export function ModelManager({
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size={desktopActions ? "sm" : "icon-sm"}
-            aria-label={t`管理模型`}
-            title={t`管理模型`}
-            className="shrink-0"
-          >
-            <Settings2
-              data-icon={desktopActions ? "inline-start" : undefined}
-            />
-            {desktopActions ? <Trans>管理模型</Trans> : null}
-          </Button>
+          {trigger ?? (
+            <Button
+              variant="ghost"
+              size={desktopActions ? "sm" : "icon-sm"}
+              aria-label={t`管理模型`}
+              title={t`管理模型`}
+              className="shrink-0"
+            >
+              <Settings2
+                data-icon={desktopActions ? "inline-start" : undefined}
+              />
+              {desktopActions ? <Trans>管理模型</Trans> : null}
+            </Button>
+          )}
         </SheetTrigger>
 
         <SheetContent
           side="right"
+          materialVariant="panel"
           showCloseButton={false}
           aria-describedby={undefined}
-          className="flex w-full max-w-full flex-col gap-0 md:max-w-lg"
+          className="flex w-full max-w-full flex-col gap-0 overflow-hidden md:max-w-lg"
         >
           <SheetHeader
-            showCloseButton
+            showCloseButton={!liquid}
             className="border-border/80 border-b"
             actions={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t`刷新`}
-                title={t`刷新`}
-                disabled={busy}
-                onClick={() => void controller.refresh(true)}
-              >
-                <RefreshCw />
-              </Button>
+              <>
+                <Button
+                  variant={liquid ? "outline" : "ghost"}
+                  size={liquid ? "icon" : "icon-sm"}
+                  aria-label={t`刷新`}
+                  title={t`刷新`}
+                  disabled={busy}
+                  onClick={() => void controller.refresh(true)}
+                >
+                  <RefreshCw />
+                </Button>
+                {liquid ? (
+                  <SheetClose asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label={t`关闭`}
+                      title={t`关闭`}
+                    >
+                      <X />
+                    </Button>
+                  </SheetClose>
+                ) : null}
+              </>
             }
           >
             <SheetTitle>
@@ -230,7 +255,10 @@ export function ModelManager({
             </SheetTitle>
           </SheetHeader>
 
-          <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+          <div
+            data-slot="sheet-body"
+            className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4"
+          >
             <SurfacePanel variant="inset">
               <PropertyRow
                 label={<Trans>当前模型</Trans>}
@@ -244,6 +272,7 @@ export function ModelManager({
                   <SelectTrigger
                     className="max-w-full min-w-0"
                     aria-label={t`当前模型`}
+                    data-glass-fill={liquid ? "" : undefined}
                   >
                     <SelectValue placeholder={t`请先下载模型`} />
                   </SelectTrigger>
@@ -311,6 +340,8 @@ export function ModelManager({
                       const hasPartialDownload =
                         !model.installed && progressBytes > 0;
                       const action = actionFor(model, task);
+                      const iconAction =
+                        liquid && (!task || task.phase === "downloading");
                       const isSelected = snapshot?.selectedId === model.id;
 
                       return (
@@ -359,11 +390,18 @@ export function ModelManager({
                               ) : null}
                             </div>
 
-                            <div className="flex shrink-0 items-center gap-1">
+                            <div
+                              className={
+                                liquid
+                                  ? "flex shrink-0 items-center gap-2"
+                                  : "flex shrink-0 items-center gap-1"
+                              }
+                            >
                               {!model.installed ? (
                                 <Button
-                                  variant="soft"
-                                  size="xs"
+                                  variant={liquid ? "outline" : "soft"}
+                                  size={iconAction ? "icon" : "xs"}
+                                  aria-label={action.label}
                                   disabled={
                                     action.disabled ||
                                     (!task && !!model.restriction)
@@ -371,14 +409,20 @@ export function ModelManager({
                                   onClick={action.onClick}
                                 >
                                   {action.icon}
-                                  {action.label}
+                                  <span
+                                    className={
+                                      iconAction ? "sr-only" : undefined
+                                    }
+                                  >
+                                    {action.label}
+                                  </span>
                                 </Button>
                               ) : (
                                 <>
                                   {!isSelected && !model.restriction ? (
                                     <Button
                                       size="xs"
-                                      variant="soft"
+                                      variant={liquid ? "outline" : "soft"}
                                       disabled={busy}
                                       onClick={() => selectInstalled(model.id)}
                                     >
@@ -386,11 +430,15 @@ export function ModelManager({
                                     </Button>
                                   ) : null}
                                   <Button
-                                    variant="ghost"
-                                    size="icon-xs"
+                                    variant={liquid ? "destructive" : "ghost"}
+                                    size={liquid ? "icon" : "icon-xs"}
                                     aria-label={t`移除 ${name}`}
                                     title={t`移除`}
-                                    className="text-muted-foreground hover:text-destructive"
+                                    className={
+                                      liquid
+                                        ? undefined
+                                        : "text-muted-foreground hover:text-destructive"
+                                    }
                                     disabled={busy}
                                     onClick={() => setRemoving(model)}
                                   >

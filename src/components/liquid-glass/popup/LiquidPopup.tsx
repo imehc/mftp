@@ -3,6 +3,7 @@ import {
   GlassPopupSurface,
   useGlassPopup,
 } from "@mftp/liquid-glass/glass-popup";
+import { DEFAULT_SURFACE } from "@mftp/liquid-glass/glass-surface";
 import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -19,7 +20,11 @@ export default function LiquidPopup({
   panel: HTMLElement | null;
   opening: "grow" | "stretch";
 }) {
-  const popup = useGlassPopup({ opening, surface: "liquid", tempo: "default" });
+  const popup = useGlassPopup({
+    opening,
+    surface: DEFAULT_SURFACE,
+    tempo: "default",
+  });
   const [checked, setChecked] = useState<HTMLElement | null>(null);
   const [scrolling, setScrolling] = useState(false);
   useLayoutEffect(excludePageFromGlassSnapshot, []);

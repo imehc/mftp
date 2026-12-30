@@ -1,16 +1,26 @@
 # 液态玻璃依赖
 
+控件密度按用户确认采用本地 40px 折中比例：常规及原大号按钮、Select、单行字段、搜索、分段器/动作组与弹窗动作共用 rem 尺寸变量，常规文字 14px，菜单选项最小 36px，设置分组标题 13px；窄屏和粗指针保留既有触控下限。Switch 轨道使用 1.5rem（24px），保持官方 137:60 比例，并去掉行内基线留白以与标签垂直居中。这是本地宿主的尺寸适配，不代表上游 GlassSelect 提供 40px 变体。固定源码、玻璃材质与融合动效保持不变，标准与磨砂不受此规则影响。
+
 基础控件同时使用同一固定提交的 GlassLens。官方 skill 安装在项目 .agents/skills/liquid-glass，来源、提交和 ref 由 skills-lock.json 记录；pnpm skills:sync 沿用锁定 ref 恢复。
 
 复杂控件在同一版本增加 GlassPopupAnchor、GlassPopupSurface 和 useGlassPopup。Select、DropdownMenu 与带实际 Trigger 的 Popover 保留 Radix，官方画布通过 portal 进入原节点；项目仅映射 data-state 与装饰退出保留，不模拟选择或写操作。键盘和减少动效沿用上游处理。Radix Presence 的宿主保留动画由官方子层收回后结束，1.5 秒为绘制异常时的退出上界。标准模式没有这些画布或注册标记。
 
-Popup 与 Card 没有专用 backdrop 参数，因此页面取样只开放独立装饰色场；应用根、所有门户及后来加入的 body 子节点均由 data-glass-skip 排除，**不折射真实业务内容**。引用计数归零后恢复原标记。Select 与主、子菜单由外层玻璃负责融合开合，内层选项容器限制高度并独立滚动，保留键盘定位。子菜单通过 Portal 避免父面板裁切，父触发项遵循官方融入面板的效果。无匹配实体触发器的 Popover、右键菜单和候选输入浮层仍用静态表面或 GlassLayer。
+Popup 与 Card 没有专用 backdrop 参数，因此页面取样只开放独立装饰色场；应用根、所有门户及后来加入的 body 子节点均由 data-glass-skip 排除，**不折射真实业务内容**。引用计数归零后恢复原标记。Select 与主、子菜单由外层玻璃负责融合开合，内层选项容器限制高度并独立滚动，保留键盘定位。子菜单通过 Portal 避免父面板裁切，父触发项遵循官方融入面板的效果。无匹配实体触发器的 Popover 与候选输入浮层使用共享 GlassCard 整面材质，右键菜单保留 GlassLayer。
 
-Dialog 的装饰面使用原版 GlassCard 与固定上游 GlassDialog 的公开 tint、blur、optics 参数，整面覆盖标题、正文和操作区；原 Radix 持有焦点、关闭及事件，motion 适配官方居中缩放。AlertDialog、Sheet 保留已有适配路径；日历范围、日期滚轮、Tooltip 和 Sonner 使用静态材质。未引入 UI SDK、上游交互控制器、GlassDateReel 或第二套通知状态。
+Dialog 和 AlertDialog 的装饰面使用原版 GlassCard 与固定上游 GlassDialog 的公开 tint、blur、optics 参数，整面覆盖标题、正文和操作区；原 Radix 持有焦点、关闭及事件，motion 适配官方居中缩放。模型管理的 Sheet panel 变体复用同一个 MaterialDialogSurface，保留悬浮圆角、窗口边距、右侧滑轨和正文内滚动，内部卡片与已确认设置页共用材质规则。模型侧栏容器保留页面独立装饰色场；按钮通过官方 backdrop 只读取各自的局部中性装饰底，模型 Select 用 data-glass-fill 读取中性 trigger，正文与输入始终排除取样。Select 的底色不参与 CSS 过渡，避免官方重新读取颜色时得到透明中间帧。GlassCard 的原版首帧类名显式纳入 Tailwind 扫描；液态 panel 在入口出现时预取材质，首次挂载等材质模块可用后才入场，并用官方 followGlass 跟随位移，停稳后自行休眠。液态 Dialog、AlertDialog 与 Sheet 蒙层统一为 30% 黑色、无额外模糊，按官方 200ms 入场、150ms 退场；panel 生命周期由 Motion 持有至完全滑出，避免蒙层 CSS 动画结束后闪回。其他 Sheet 保留已有适配路径；日历范围、日期滚轮、Tooltip 和 Sonner 使用静态材质。未引入 UI SDK、上游交互控制器、GlassDateReel 或第二套通知状态。
 
-按钮、输入组、搜索、滑块手柄和选框保留 MFTP/Radix 节点，在其中组合 GlassLayer。Switch 组合原版 drawTrack、透镜物理和 useGlassCanvas，按官方 137:60 比例适配现有高度；只读取原 Radix 的状态、尺寸和按压，不接管开关。Tabs 和单选分段器组合 GlassLens 与常驻 GlassLayer，液态时替换原 Motion 胶囊；线型 Tabs 继续使用原下划线。GlassLens 同样只读取装饰色场，触屏桥接只消除拖动后的兼容鼠标点击。每个 GlassLayer 只读取自己的专用色带。应用入口预先声明 CSS 层顺序，避免 React 19 提升上游样式后让重置层覆盖原组件内边距。
+按钮、输入组、搜索、滑块手柄和选框保留 MFTP/Radix 节点，在其中组合 GlassLayer。普通按钮和输入组采用固定上游 GlassButton / GlassInput 的默认 DEFAULT_SURFACE（hybrid）组合，仅主按钮用 tinted；输入组沿用 GlassInput 的 tint .74、blur 3.5 和原版 OPTICS，不使用项目彩色色带。Popup 同样沿用官方默认材质。弹窗页脚按 GlassDialog 使用 quiet、systemBlue 实底主动作与红字 destructive。Switch 组合原版 drawTrack、透镜物理和 useGlassCanvas，按官方 137:60 比例适配现有高度；读取原 Radix 的状态、尺寸以及手势桥接的按压和拖动位置；沿用上游拖动阈值、速度窗口与落点规则，释放时仅通过原节点提交一次，Radix 继续持有状态、表单和键盘语义。Tabs 和单选分段器组合 GlassLens 与常驻 GlassLayer，液态时替换原 Motion 胶囊；线型 Tabs 继续使用原下划线。GlassLens、按钮与输入组只读取隔离的装饰色场，选框等原 control 变体只读取自己的专用色带。触屏桥接只消除拖动后的兼容鼠标点击。应用入口预先声明 CSS 层顺序，避免 React 19 提升上游样式后让重置层覆盖原组件内边距。
 
-本地适配按组件放在 dialog/、popup/、switch/、lens/ 和 surface/；材质权限、异常边界和取样隔离位于目录上层。官方源码完整保留在 vendor 包内，本地组件不是上游文件。输入、文本域、长徽章、进度和工作台采用静态表面，避免为列表每行创建画布。
+本地适配按组件放在 dialog/、popup/、switch/、lens/ 和 surface/；材质权限、异常边界和取样隔离位于目录上层。官方源码完整保留在 vendor 包内，本地组件不是上游文件。独立输入、文本域、长徽章、进度和工作台采用静态表面；需要完整表单材质的输入复用共享 InputGroup，原生 input 的 ref、校验、密码和事件仍由原组件持有。InputGroup 沿用官方 GlassInput 的 swell=false，不在 hover 时膨胀；可编辑候选输入也保持这一行为。普通玻璃按钮的 hover 起伏与 Select 的融合展开分别沿用对应官方原语，不给所有表单控件叠加同一种缩放。
+
+首帧约束见 [DESIGN.md 的“首帧与稳定展示”](../../../DESIGN.md#首帧与稳定展示)。共享 preload 提供导航意图与 React.lazy 共用的缓存请求，first-paint 负责宿主识别和就绪判定，paint-fallback 提供静态降级上下文；设置功能内的 SettingsMaterialBoundary 负责正文展示与分类／断点代次，不在共享层耦合业务页面选择器。固定包未导出 engine，不跨越包导出边界预热。
+
+适配器在懒加载前声明 data-material-paint，GlassLayer / Popup 以上游 data-glass-ready 为准，Switch 在官方 draw 返回并完成同帧 present 后的下一帧移交，静止 GlassLens 只等待初始化和实际存在的轨道。准备态保留尺寸与绘制，只隐藏正文；屏幕外及异步出现的控件各自隐藏并暂停交互至就绪，不重新隐藏正文。可见性按实际绘制宿主判定：CSS 已隐藏的预览不参与等待，也不启动外层可见控件的失败计时；重新显示时重新准备。准备失败、超过 4 秒或已显示装饰丢失就绪信号时，当前分类代次卸载装饰并保持静态；迟到模块不能重新接管。标准、磨砂及辅助 WebView 不执行此流程。
+
+输入组的 GlassLayer 通过 portal 挂在真实 InputGroup 宿主，保留上游按压光照且不增加覆盖输入的交互层。显式设置 size 的默认 Tabs 采用官方 hybrid 轨道、GlassLens 和单层选中底色，外高分别为 36 / 40 / 48px；未启用这一组合的 Tabs 沿用既有规则。共享 ActionGroup 按官方 ButtonGroup 由整组绘制一层 clear / hybrid 玻璃，内部保留普通按钮，并由 Radix Toolbar 提供单一 Tab 入口及方向键导航；删除操作只将图标标红。标准模式卸载这些装饰并恢复原布局。
+
+Dialog 与 AlertDialog 外层使用可收缩的 grid 轨道，正文独立滚动，关闭和页脚操作保持可见；可用高度沿用 app-viewport 与安全区。AI 页在跨越桌面断点时保留同一配置组件和编辑草稿。其页面滚动容器显式只允许纵向滚动，并在带边距的内容边界裁掉玻璃画布的额外绘制范围，避免装饰产生横向滚动条；其他页面的滚动策略不变。
 
 使用 [Liquid Glass UI 固定提交](https://github.com/bilalgursen/liquid-glass/tree/64e81488d06060c6e5d3a4625a25d8fcf31afc0b) 的 `GlassLayer` 与 `GlassSurfaceProvider`。本地包 `@mftp/liquid-glass` 只声明 React 19 对等依赖。业务入口通过 `MaterialLayer` 按需加载 `LiquidSurface`，划词窗口使用静态材质。宿主尺寸、语义、事件、焦点由原控件持有。
 

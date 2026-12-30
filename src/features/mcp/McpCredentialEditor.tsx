@@ -6,6 +6,7 @@ import type {
   McpCredentialInput,
   ModuleGrant,
 } from "~/bindings";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Dialog, DialogTitle } from "~/components/ui/dialog";
@@ -23,7 +24,6 @@ import {
   FieldLegend,
   FieldSet,
 } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
 
 import type { PresentedModule } from "./catalog-presentation";
 import {
@@ -31,6 +31,7 @@ import {
   changePermission,
   initialGrants,
 } from "./credential-permissions";
+import McpTextInput from "./McpTextInput";
 
 export default function McpCredentialEditor({
   credential,
@@ -50,6 +51,7 @@ export default function McpCredentialEditor({
   onCancel: () => void;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const [name, setName] = useState(credential?.name ?? "");
   const [grants, setGrants] = useState<Record<string, ModuleGrant>>(() =>
     initialGrants(credential, modules, enabledModules),
@@ -96,6 +98,8 @@ export default function McpCredentialEditor({
       }}
     >
       <DialogLayoutContent
+        data-settings-mcp-dialog=""
+        data-settings-mcp-editor=""
         placement="responsive-page"
         className="md:max-w-xl"
         aria-describedby={undefined}
@@ -118,14 +122,14 @@ export default function McpCredentialEditor({
         >
           <DialogLayoutBody>
             <fieldset disabled={busy} className="min-w-0">
-              <FieldGroup density="compact">
+              <FieldGroup density={liquid ? "default" : "compact"}>
                 <Field>
                   <FieldLabel htmlFor="mcp-credential-name">
                     <Trans comment="MCP 授权记录名称，用来区分外部客户端，不是密钥本身">
                       授权名称
                     </Trans>
                   </FieldLabel>
-                  <Input
+                  <McpTextInput
                     id="mcp-credential-name"
                     autoComplete="off"
                     maxLength={80}
@@ -140,8 +144,14 @@ export default function McpCredentialEditor({
                       权限
                     </Trans>
                   </FieldLegend>
-                  <div className="border-border/80 divide-border/70 overflow-hidden rounded-lg border">
-                    <table className="w-full text-xs">
+                  <div
+                    data-mcp-permission-matrix=""
+                    className="border-border/80 divide-border/70 overflow-hidden rounded-lg border"
+                  >
+                    <table
+                      data-mcp-table="permissions"
+                      className="w-full text-xs"
+                    >
                       <thead>
                         <tr className="bg-muted/35">
                           <th
@@ -232,24 +242,34 @@ export default function McpCredentialEditor({
                       · {toolCount}
                     </span>
                   </FieldLegend>
-                  {actual.length ? (
-                    <ul className="text-muted-foreground space-y-1 text-xs">
-                      {actual.map((module) => (
-                        <li key={module.id}>
-                          <span className="text-foreground font-medium">
-                            {module.title}
-                          </span>
-                          <span className="ml-1.5">
-                            {module.tools.map((tool) => tool.title).join("、")}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <FieldDescription>
-                      <Trans>当前选择没有可用工具。</Trans>
-                    </FieldDescription>
-                  )}
+                  <div
+                    data-mcp-available-tools=""
+                    className="contents"
+                    role={liquid ? "region" : undefined}
+                    aria-label={liquid ? t`可用工具` : undefined}
+                    tabIndex={liquid ? 0 : undefined}
+                  >
+                    {actual.length ? (
+                      <ul className="text-muted-foreground space-y-1 text-xs">
+                        {actual.map((module) => (
+                          <li key={module.id}>
+                            <span className="text-foreground font-medium">
+                              {module.title}
+                            </span>
+                            <span className="ml-1.5">
+                              {module.tools
+                                .map((tool) => tool.title)
+                                .join("、")}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <FieldDescription>
+                        <Trans>当前选择没有可用工具。</Trans>
+                      </FieldDescription>
+                    )}
+                  </div>
                 </FieldSet>
                 {credential ? (
                   <FieldDescription>

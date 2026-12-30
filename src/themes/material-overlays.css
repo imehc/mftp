@@ -50,6 +50,19 @@ html:is([data-material="frosted"], [data-material="liquid"]) {
 }
 
 html[data-material="liquid"] {
+  --material-dialog-primary: #0088ff;
+  --material-dialog-destructive: #ff383c;
+
+  &
+    :is(
+      [data-slot="dialog-overlay"],
+      [data-slot="alert-dialog-overlay"],
+      [data-slot="sheet-overlay"]
+    ) {
+    background: rgb(0 0 0 / 30%);
+    backdrop-filter: none;
+  }
+
   /* 官方 Dialog 用同一块中性毛玻璃覆盖整面，底部不另铺色板。 */
   & [data-material-dialog-surface] {
     position: absolute;
@@ -72,30 +85,58 @@ html[data-material="liquid"] {
     backdrop-filter: none;
   }
 
-  & [data-slot="dialog-content"] {
+  &
+    :is(
+      [data-slot="dialog-content"],
+      [data-slot="alert-dialog-content"],
+      [data-slot="sheet-content"][data-material-panel]
+    ) {
     background: transparent;
     backdrop-filter: none;
     border-color: transparent;
     box-shadow: 0 28px 70px rgb(0 0 0 / 16%);
   }
 
-  & [data-slot="dialog-content"][data-placement="center"] {
+  & [data-slot="dialog-content"][data-placement="center"],
+  & [data-slot="alert-dialog-content"] {
     padding: 23px 22px 14px;
     border-radius: 38px;
   }
 
-  & [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+  & [data-slot="alert-dialog-content"] {
+    max-width: 20rem;
+  }
+
+  /* 响应式抽屉在桌面同样是居中 Dialog，使用官方外层几何。 */
+  @media (width >= 48rem) {
+    & [data-slot="dialog-content"] {
+      padding: 23px 22px 14px;
+      border-radius: 38px;
+    }
+
+    & [data-slot="dialog-content"]:has(> [data-slot="dialog-layout-body"]) {
+      overflow: visible;
+    }
+  }
+
+  &
+    :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])
+    > :is([data-slot="dialog-header"], [data-slot="alert-dialog-header"]) {
     border-bottom: 0;
     padding-bottom: 0;
   }
 
-  & [data-slot="dialog-content"] [data-slot="dialog-title"] {
-    font-size: 17px;
-    line-height: 22px;
+  &
+    :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])
+    :is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]) {
+    font-size: 1.0625rem;
+    line-height: 1.375rem;
     font-weight: 600;
   }
 
-  & [data-slot="dialog-content"] > [data-slot="dialog-footer"] {
+  &
+    :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])
+    > :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) {
     margin: 10px -8px 0;
     padding: 0;
     border-top: 0;
@@ -111,51 +152,48 @@ html[data-material="liquid"] {
   }
 
   &
-    [data-slot="dialog-content"]
-    :is([data-slot="dialog-footer"], [data-slot="dialog-actions"])
-    > button {
+    :is(
+      [data-slot="dialog-content"],
+      [data-slot="alert-dialog-content"]
+    )[data-material-surface]
+    :is(
+      [data-slot="dialog-footer"],
+      [data-slot="alert-dialog-footer"],
+      [data-slot="dialog-actions"]
+    )
+    > button[data-ui-control="button"][data-size][data-variant] {
     flex: 1 0 calc(50% - 5px);
-    height: 48px;
+    height: var(--liquid-control-height);
     border: 0;
     border-radius: 9999px;
-    padding-inline: 20px;
-    font-size: 15px;
+    padding-inline: 1rem;
+    font-size: var(--liquid-control-font-size);
     font-weight: 600;
     box-shadow: none;
     background: color-mix(in srgb, var(--foreground) 10%, transparent);
     color: var(--foreground);
-  }
 
-  & [data-slot="dialog-content"] [data-slot="dialog-footer"] button:hover {
-    background: color-mix(in srgb, var(--foreground) 15%, transparent);
-  }
+    &:hover {
+      background: color-mix(in srgb, var(--foreground) 15%, transparent);
+    }
 
-  &
-    [data-slot="dialog-content"]
-    [data-slot="dialog-footer"]
-    button[data-variant="default"] {
-    background: #0088ff;
-    color: white;
-  }
+    &[data-variant="default"] {
+      background: var(--material-dialog-primary);
+      color: white;
 
-  &
-    [data-slot="dialog-content"]
-    [data-slot="dialog-footer"]
-    button[data-variant="default"]:hover {
-    background: #0088ff;
-    filter: brightness(0.95);
+      &:hover {
+        filter: brightness(0.95);
+      }
+    }
+
+    &[data-variant="destructive"] {
+      color: var(--material-dialog-destructive);
+    }
   }
 
   &
-    [data-slot="dialog-content"]
-    [data-slot="dialog-footer"]
-    button[data-variant="destructive"] {
-    color: #ff383c;
-  }
-
-  &
-    [data-slot="dialog-content"]
-    [data-slot="dialog-footer"]
+    :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])
+    :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"])
     button
     > [data-material-backdrop] {
     display: none;
@@ -172,7 +210,108 @@ html[data-material="liquid"] {
   }
 
   & [data-slot="select-content"] {
-    max-height: min(20rem, var(--radix-select-content-available-height, 20rem));
+    display: flex;
+    flex-direction: column;
+    max-height: min(300px, var(--radix-select-content-available-height, 300px));
+  }
+
+  /* 与 40px 触发器协调：缩减选项留白，长标签继续自然增高。 */
+  &
+    :is(
+      [data-slot="select-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-candidate-panel]
+    ) {
+    min-width: 11rem;
+    padding: 0.375rem;
+    border-radius: 1.25rem;
+    font-size: var(--liquid-control-font-size);
+  }
+
+  & [data-slot="select-content"] [data-material-popup-viewport],
+  & [data-candidate-list] {
+    height: auto;
+    max-height: 18rem;
+    border-radius: 0.875rem;
+  }
+
+  &
+    :is(
+      [data-slot="select-item"],
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-candidate-list] > [role="option"]
+    ) {
+    min-height: var(--liquid-option-height);
+    height: auto;
+    padding: 0.5rem 0.75rem;
+    gap: 0.5rem;
+    border-radius: 0.875rem;
+    font-size: var(--liquid-control-font-size);
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  &
+    :is(
+      [data-slot="select-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"]
+    ) {
+    padding-right: 2.125rem;
+  }
+
+  & :is([data-slot="select-label"], [data-slot="dropdown-menu-label"]) {
+    padding: 0.5rem 0.75rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  &
+    :is(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="dropdown-menu-label"]
+    )[data-inset="true"] {
+    padding-left: 2.5rem;
+  }
+
+  & [data-slot="select-group"] {
+    padding: 0;
+  }
+
+  & [data-slot="dropdown-menu-separator"] {
+    margin: 0.25rem 0.75rem;
+  }
+
+  & [data-candidate-panel] {
+    max-height: min(
+      300px,
+      var(--radix-popover-content-available-height, 300px)
+    );
+    overflow: visible;
+  }
+
+  & [data-candidate-list] {
+    flex: 1 1 auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  & [data-candidate-list] > [role="option"] {
+    border: 0;
+  }
+
+  & [data-material-surface]:has(> [data-material-dialog-surface]) {
+    background: transparent;
+    backdrop-filter: none;
   }
 
   /* 选项独立滚动，玻璃轮廓与融合画布留在外层。 */
@@ -210,14 +349,12 @@ html[data-material="liquid"] {
     background-color: color-mix(in srgb, var(--popover) 64%, transparent);
   }
 
-  &
-    :is(
-      [data-slot="select-content"],
-      [data-slot="dropdown-menu-content"],
-      [data-slot="dropdown-menu-sub-content"],
-      [data-slot="popover-content"]
-    ) {
+  & [data-slot="popover-content"] {
     border-radius: 1.125rem;
+  }
+
+  & [data-slot="popover-content"][data-candidate-panel] {
+    border-radius: 1.25rem;
   }
 
   &
@@ -230,7 +367,51 @@ html[data-material="liquid"] {
   }
 
   & [data-slot="select-trigger"] {
+    --glass-tint: #fff;
+    background: rgb(255 255 255 / 60%);
+    /* 画布就绪会清空宿主底色，交接时不能继续叠加颜色过渡。 */
+    transition-property: border-color, box-shadow;
+    border-color: rgb(0 0 0 / 10%);
     border-radius: 9999px;
+    height: auto;
+    padding: 0.5rem 0.75rem 0.5rem 0.875rem;
+    font-size: var(--liquid-control-font-size);
+    font-weight: 500;
+    line-height: 1.25rem;
+
+    &[data-size="default"] {
+      min-height: var(--liquid-control-height);
+      height: auto;
+    }
+
+    &[data-size="sm"] {
+      min-height: var(--liquid-control-height-sm);
+      height: auto;
+      padding-block: 0.25rem;
+      font-size: var(--liquid-control-font-size-sm);
+    }
+  }
+
+  &.dark [data-slot="select-trigger"] {
+    --glass-tint: #000;
+    background: rgb(255 255 255 / 10%);
+    border-color: rgb(255 255 255 / 15%);
+  }
+
+  & :is([data-slot="dropdown-menu-trigger"], [data-slot="popover-trigger"]) {
+    transition-property: color, border-color, box-shadow, transform;
+  }
+
+  /* 首帧沿用触发器自身的静态背景，避免旧色带底板在异步画布前闪白。 */
+  &
+    :is(
+      [data-slot="select-trigger"],
+      [data-slot="dropdown-menu-trigger"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="popover-trigger"]
+    )
+    > [data-material-backdrop] {
+    display: none;
   }
 
   & [data-material-popup-anchor][data-glass-ready] > [data-material-backdrop],
@@ -251,22 +432,11 @@ html[data-material="liquid"] {
 }
 
 html.dark[data-material="liquid"] {
+  --material-dialog-primary: #0091ff;
+  --material-dialog-destructive: #ff4245;
+
   & [data-material-dialog-surface] {
     background: rgb(51 51 51 / 70%);
-  }
-
-  &
-    [data-slot="dialog-content"]
-    [data-slot="dialog-footer"]
-    button[data-variant="default"] {
-    background: #0091ff;
-  }
-
-  &
-    [data-slot="dialog-content"]
-    [data-slot="dialog-footer"]
-    button[data-variant="destructive"] {
-    color: #ff4245;
   }
 }
 

@@ -14,6 +14,7 @@ export default function SettingMenuTrigger({
       {...props}
       type="button"
       variant="outline"
+      data-settings-menu-trigger=""
       // 设置值允许换行，表面高度由完整标签决定。
       density="default"
       className="border-border/80 bg-muted/40 hover:border-border hover:bg-muted/55 ui-touch:min-h-11 h-auto min-h-8 w-full max-w-full justify-between py-2 pr-2.5 pl-3 text-left text-base font-normal whitespace-normal md:w-44 md:py-1 md:pr-2 md:pl-2.5 md:text-xs"

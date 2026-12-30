@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useState } from "react";
 
 import { CopyButton } from "~/components/CopyButton";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import {
   Table,
@@ -28,6 +29,7 @@ export default function McpToolsTable({
   onCopyError: (error: unknown) => void;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const [query, setQuery] = useState("");
   const [moduleId, setModuleId] = useState("all");
   const filtered = filterTools(modules, moduleId, query);
@@ -47,7 +49,10 @@ export default function McpToolsTable({
         </span>
       }
       action={
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div
+          data-mcp-tool-filters=""
+          className="flex flex-wrap items-center gap-1.5"
+        >
           <McpModuleFilter
             modules={modules}
             value={moduleId}
@@ -55,16 +60,17 @@ export default function McpToolsTable({
           />
           <div className="w-44 max-w-full">
             <SearchInput
+              materialVariant={liquid ? "field" : "control"}
               value={query}
               onValueChange={setQuery}
               aria-label={t`搜索工具名称或调用名称`}
-              placeholder={t`搜索名称或调用名称`}
+              placeholder={t`搜索`}
             />
           </div>
         </div>
       }
     >
-      <Table aria-label={t`按模块分组的 MCP 工具目录`}>
+      <Table data-mcp-table="tools" aria-label={t`按模块分组的 MCP 工具目录`}>
         <TableHeader>
           <TableRow className="bg-muted/35 hover:bg-muted/35">
             <TableHead scope="col" className="h-9 px-3.5 text-xs">
@@ -83,7 +89,10 @@ export default function McpToolsTable({
         </TableHeader>
         {filtered.map((module) => (
           <TableBody key={module.id}>
-            <TableRow className="bg-canvas/55 hover:bg-canvas/55 border-t">
+            <TableRow
+              data-mcp-module-heading=""
+              className="bg-canvas/55 hover:bg-canvas/55 border-t"
+            >
               <TableHead
                 colSpan={3}
                 scope="colgroup"
@@ -120,7 +129,10 @@ export default function McpToolsTable({
                     </div>
                   </TableCell>
                   <TableCell className="py-2 pr-3.5 text-right">
-                    <span className="bg-muted/75 text-muted-foreground inline-block rounded px-1.5 py-0.5 text-[11px] font-medium">
+                    <span
+                      data-mcp-permission=""
+                      className="bg-muted/75 text-muted-foreground inline-block rounded px-1.5 py-0.5 text-[11px] font-medium"
+                    >
                       {tool.permission === "delete"
                         ? t({
                             message: "删除",

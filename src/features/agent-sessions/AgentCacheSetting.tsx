@@ -1,9 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQueryClient } from "@tanstack/react-query";
 import { HardDrive } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,6 +36,8 @@ export default function AgentCacheSetting({
   onCleared,
 }: Props) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -75,8 +78,9 @@ export default function AgentCacheSetting({
         compact
       >
         <Button
+          ref={triggerRef}
           id="settings-agent-cache"
-          variant="ghost"
+          variant={liquid ? "outline" : "ghost"}
           size="xs"
           aria-describedby="settings-agent-cache-description"
           disabled={disabled || busy || !bytes}
@@ -94,34 +98,46 @@ export default function AgentCacheSetting({
           if (!busy) setOpen(next);
         }}
       >
-        <AlertDialogContent className="md:max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              <Trans>清理 Agent 会话缓存？</Trans>
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              <Trans>
-                仅清除本地索引与摘要，保留所有原始会话。下次打开时会重新建立索引。
-              </Trans>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span>
-              <Trans>清理范围</Trans>
-            </span>
-            <span className="tabular-nums">
-              {t`Agent 会话缓存`} · {bytes === null ? "—" : formatBytes(bytes)}
-            </span>
+        <AlertDialogContent
+          data-about-cleanup-dialog=""
+          className="md:max-w-md"
+          onCloseAutoFocus={(event) => {
+            if (liquid && triggerRef.current?.isConnected) {
+              event.preventDefault();
+              triggerRef.current.focus();
+            }
+          }}
+        >
+          <div data-about-cleanup-body="" className="contents">
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                <Trans>清理 Agent 会话缓存？</Trans>
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                <Trans>
+                  仅清除本地索引与摘要，保留所有原始会话。下次打开时会重新建立索引。
+                </Trans>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <span>
+                <Trans>清理范围</Trans>
+              </span>
+              <span className="tabular-nums">
+                {t`Agent 会话缓存`} ·{" "}
+                {bytes === null ? "—" : formatBytes(bytes)}
+              </span>
+            </div>
+            {error && (
+              <InlineErrorBanner>{describeError(error, t)}</InlineErrorBanner>
+            )}
           </div>
-          {error && (
-            <InlineErrorBanner>{describeError(error, t)}</InlineErrorBanner>
-          )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               disabled={busy}
               onClick={(event) => {
                 event.preventDefault();

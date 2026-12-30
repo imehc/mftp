@@ -101,11 +101,13 @@ export default function TranslationTool({
     }
     const { kind, code, message } = toIpcError(error).payload;
     // 轮询失败会重复产生相同错误，只在错误内容变化时提示一次。
-    const key = `${kind}:${code}:${message}`;
+    const key = `${controller.errorSource}:${kind}:${code}:${message}`;
     if (notifiedError.current === key) return;
     notifiedError.current = key;
+    // 模型操作的错误留在管理面板，不与全局 toast 重复提示。
+    if (controller.errorSource === "model") return;
     toast.error(describeError(error, t));
-  }, [error, t]);
+  }, [error, controller.errorSource, t]);
 
   function swapLanguages() {
     triggerHaptic("selection");

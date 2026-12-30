@@ -11,11 +11,13 @@ import {
 
 import { useSettingsStore } from "~/store/settings";
 
+import { MaterialDialogSurface } from "../dialog/MaterialDialogSurface";
 import { useLiquidMaterialEffects } from "../MaterialEffects";
+import { loadLiquidPopup } from "../preload";
 import { MaterialLayer } from "../surface/MaterialLayer";
 import { SurfaceBoundary } from "../SurfaceBoundary";
 
-const LiquidPopup = lazy(() => import("./LiquidPopup"));
+const LiquidPopup = lazy(loadLiquidPopup);
 const PopupContext = createContext<{
   anchor: HTMLElement | null;
   setAnchor: (element: HTMLElement | null) => void;
@@ -76,6 +78,7 @@ export function useMaterialPopupTrigger() {
 /** 隐藏标记以父节点注册真实宿主，不占布局、不接管 ref 或事件。 */
 export function MaterialPopupAnchor() {
   const material = useSettingsStore((state) => state.material);
+  const liquid = useLiquidMaterialEffects();
   const context = useContext(PopupContext);
   const register = context?.setAnchor;
   const marker = useRef<HTMLSpanElement>(null);
@@ -87,7 +90,12 @@ export function MaterialPopupAnchor() {
   if (material === "standard") return null;
   return (
     <>
-      <span ref={marker} hidden aria-hidden="true" />
+      <span
+        ref={marker}
+        hidden
+        aria-hidden="true"
+        data-material-paint={liquid && register ? "popup" : undefined}
+      />
       <MaterialLayer staticOnly />
     </>
   );
@@ -114,7 +122,11 @@ export function MaterialPopupSurface() {
   return (
     <>
       <span ref={marker} hidden aria-hidden="true" />
-      {liquid && context ? null : (
+      {liquid ? (
+        context?.anchor ? null : (
+          <MaterialDialogSurface />
+        )
+      ) : (
         <MaterialLayer interactive={false} staticOnly={!!context?.anchor} />
       )}
     </>

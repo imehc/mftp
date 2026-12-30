@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import type { RefObject } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle } from "~/components/ui/dialog";
@@ -9,7 +10,13 @@ import {
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
 
-export default function McpHelpDialog({ onClose }: { onClose: () => void }) {
+export default function McpHelpDialog({
+  onClose,
+  returnFocusRef,
+}: {
+  onClose: () => void;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
+}) {
   return (
     <Dialog
       open
@@ -18,9 +25,14 @@ export default function McpHelpDialog({ onClose }: { onClose: () => void }) {
       }}
     >
       <DialogLayoutContent
+        data-settings-mcp-dialog=""
         placement="responsive-page"
         className="md:max-w-lg"
         showCloseButton={false}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          returnFocusRef.current?.focus();
+        }}
       >
         <DialogLayoutHeader showCloseButton>
           <DialogTitle>

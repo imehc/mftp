@@ -1,16 +1,209 @@
 /* 官方布局建议：分栏和设置分组使用普通面板，玻璃留给选中项与交互控件。 */
 html[data-material="liquid"] {
-  /* 沿用样板的柔和底色与 22px 圆角，不在分组容器上增加折射画布。 */
+  /* 异步数据和首屏外控件各自交接，不再次隐藏已经显示的正文。 */
+  & [data-material-first-paint] [data-material-paint-pending] {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+  /* 保留测量和上游绘制，只在目标正文首帧稳定后一次展示。 */
+  & [data-material-first-paint="pending"] [data-settings-scroll-shell] {
+    & > [data-slot="split-workbench"] > section,
+    & > [data-settings-scroll-area],
+    & > [data-slot="tabs"],
+    &
+      > [data-slot="tool-page-header"]
+      > :last-child:not([data-slot="tool-page-header-leading"]),
+    &
+      > [data-slot="tool-page-header"]
+      > [data-slot="tool-page-header-leading"]
+      > :is(button, a) {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  /* 分类导航保持交互，选中装饰不经历白色静态底到玻璃的交接。 */
+  & [data-settings-navigation] [data-material-navigation-item] {
+    transition-property: color, box-shadow;
+
+    &[aria-current="page"] {
+      background: transparent;
+    }
+
+    &
+      > [data-material-backdrop]:has([data-material-paint]):not(
+        :has([data-glass-ready])
+      ) {
+      opacity: 0;
+    }
+  }
+
+  & [data-about-storage-summary] {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+
+    & > span:last-child {
+      white-space: nowrap;
+    }
+  }
+
+  /* 确认框外层保留光学外沿，长说明与错误在正文内滚动，底部动作始终可见。 */
+  & [data-about-cleanup-dialog] {
+    grid-template-rows: minmax(0, 1fr) auto;
+    overflow: visible;
+  }
+
+  & [data-about-cleanup-body] {
+    display: grid;
+    min-height: 0;
+    gap: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @container settings (width < 30rem) {
+    &
+      [data-slot="settings-group-header"]:has(
+        [data-about-storage-summary] [role="status"]
+      )
+      > :last-child {
+      flex-basis: 100%;
+    }
+  }
+
+  & [data-settings-backup-tabs] {
+    padding-top: 0.75rem;
+    border-bottom-color: transparent;
+  }
+
+  & [data-settings-backup-footer] {
+    background-color: transparent;
+    border-top-color: var(--settings-group-edge, var(--border));
+  }
+
+  /* 右栏延伸至页面标题后方，左侧导航仍从标题下方开始。 */
+  & [data-settings-scroll-shell][data-settings-scroll-active] {
+    & > [data-slot="split-workbench"] {
+      margin-top: calc(0px - var(--settings-scroll-header-height, 0px));
+
+      & > aside {
+        padding-top: var(--settings-scroll-header-height, 0px);
+      }
+    }
+  }
+
+  & [data-settings-scroll-active] > [data-slot="tool-page-header"] {
+    position: relative;
+    z-index: 3;
+  }
+
+  & [data-settings-scroll-shell] > [data-settings-scroll-effects],
   &
-    :is([data-settings-general], [data-settings-features])
-    [data-slot="settings-group"] {
-    border-radius: 1.375rem;
-    border-color: var(--settings-group-edge, var(--border));
-    background-color: var(
-      --settings-group-fill,
-      color-mix(in srgb, var(--card) 18%, transparent)
-    );
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 2%, transparent);
+    [data-settings-scroll-shell]
+    > [data-slot="tabs"]:has([data-settings-scroll-effects]) {
+    margin-top: calc(0px - var(--settings-scroll-header-height, 0px));
+  }
+
+  & [data-settings-scroll-effects] {
+    position: relative;
+    --settings-scroll-gutter: 0.75rem;
+
+    @media (width >= 48rem) {
+      --settings-scroll-gutter: 1rem;
+    }
+
+    &:not([data-settings-scroll-shell]) {
+      padding-top: var(--settings-scroll-header-height, 0px);
+    }
+
+    & [data-settings-scroll-content] {
+      position: absolute;
+      inset: 0;
+
+      & > div {
+        scroll-padding-top: calc(
+          var(--settings-scroll-top-inset, 0px) + 0.5rem
+        );
+        scroll-padding-bottom: calc(
+          var(--settings-scroll-bottom-inset, 0px) + 0.5rem
+        );
+
+        & > .app-page-gutter {
+          padding-top: calc(
+            var(--settings-scroll-top-inset, 0px) +
+              var(--settings-scroll-gutter)
+          );
+        }
+
+        & > .app-page-bottom {
+          padding-bottom: calc(
+            var(--settings-scroll-bottom-inset, 0px) +
+              var(--settings-scroll-gutter)
+          );
+        }
+      }
+    }
+
+    & :is([data-settings-scroll-tabs], [data-settings-scroll-footer]) {
+      position: relative;
+      z-index: 2;
+    }
+
+    & [data-settings-scroll-edge] {
+      position: absolute;
+      z-index: 1;
+      inset-inline: 0;
+      pointer-events: none;
+      backdrop-filter: blur(14px);
+    }
+
+    & [data-settings-scroll-edge="top"] {
+      top: 0;
+      height: calc(var(--settings-scroll-top-inset, 0px) + 1.5rem);
+      opacity: var(--settings-scroll-top-strength, 0);
+      mask-image: linear-gradient(
+        to bottom,
+        black calc(100% - 1.5rem),
+        rgb(0 0 0 / 80%) calc(100% - 1rem),
+        rgb(0 0 0 / 20%) calc(100% - 0.5rem),
+        transparent
+      );
+    }
+
+    & [data-settings-scroll-edge="bottom"] {
+      bottom: 0;
+      height: calc(var(--settings-scroll-bottom-inset, 0px) + 1.5rem);
+      opacity: var(--settings-scroll-bottom-strength, 0);
+      mask-image: linear-gradient(
+        to top,
+        black calc(100% - 1.5rem),
+        rgb(0 0 0 / 80%) calc(100% - 1rem),
+        rgb(0 0 0 / 20%) calc(100% - 0.5rem),
+        transparent
+      );
+    }
+  }
+
+  & [data-settings-ai-provider] {
+    isolation: isolate;
+    border-radius: 1rem;
+    background-color: transparent;
+  }
+
+  & [data-settings-ai-indicator] {
+    display: none;
+  }
+
+  & [data-settings-ai-provider] > button:focus-visible {
+    border-radius: 0.5rem;
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  & [data-settings-ai-status] {
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--primary) 9%, transparent);
   }
 
   & [data-settings-features] [data-settings-sortable][data-dragging="true"] {
@@ -24,7 +217,9 @@ html[data-material="liquid"] {
   @media (hover: hover) and (pointer: fine) {
     &
       [data-settings-features]
-      [data-settings-sortable]:not([data-dragging]):hover {
+      [data-settings-sortable]:not([data-dragging]):hover,
+    & [data-settings-ai-provider]:not([data-selected]):hover,
+    & [data-settings-ai-item]:hover {
       background-color: color-mix(in srgb, var(--surface) 28%, transparent);
     }
   }
@@ -33,7 +228,12 @@ html[data-material="liquid"] {
 /* 已确认的设置页沿用 P0 原型色场，所有分栏和画布共用同一坐标。 */
 html[data-material="liquid"][data-theme="aurora"]:has(
     [data-settings-general],
-    [data-settings-features]
+    [data-settings-features],
+    [data-settings-ai],
+    [data-settings-translation],
+    [data-settings-about],
+    [data-settings-backup],
+    [data-settings-mcp]
   ) {
   --settings-group-fill: rgb(250 253 255 / 48%);
   --settings-group-edge: #ffffff9e;

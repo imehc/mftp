@@ -1,25 +1,27 @@
-import { Trans, useLingui } from "@lingui/react/macro";
-import { Pencil, Trash2 } from "lucide-react";
+import { useLingui } from "@lingui/react/macro";
+import { CircleCheck, Pencil, Trash2 } from "lucide-react";
 
-import { Button } from "~/components/ui/button";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 
 import type { RowActionsProps } from "./types";
 
 export default function RowActionsDesktop(props: RowActionsProps) {
   const { t } = useLingui();
   return (
-    <div className="flex shrink-0 items-center gap-0.5">
+    <ActionGroup aria-label={t`模型与密钥操作`}>
       {!props.current ? (
-        <Button
+        <ActionGroupItem
           variant="ghost"
-          size="xs"
+          size="icon-xs"
           disabled={props.disabled}
           onClick={props.onSelect}
+          aria-label={t`选用`}
+          title={t`选用`}
         >
-          <Trans>选用</Trans>
-        </Button>
+          <CircleCheck className="text-success" />
+        </ActionGroupItem>
       ) : null}
-      <Button
+      <ActionGroupItem
         variant="ghost"
         size="icon-xs"
         disabled={props.disabled}
@@ -28,18 +30,18 @@ export default function RowActionsDesktop(props: RowActionsProps) {
         title={t`编辑`}
       >
         <Pencil />
-      </Button>
-      <Button
+      </ActionGroupItem>
+      <ActionGroupItem
         variant="ghost"
         size="icon-xs"
         disabled={props.disabled || !props.canDelete}
         onClick={props.onDelete}
         aria-label={t`删除`}
         title={!props.canDelete ? t`至少保留一项` : t`删除`}
-        className="hover:text-destructive"
+        destructive
       >
         <Trash2 />
-      </Button>
-    </div>
+      </ActionGroupItem>
+    </ActionGroup>
   );
 }

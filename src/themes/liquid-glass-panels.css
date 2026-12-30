@@ -1,0 +1,138 @@
+/* 设置页与管理面板共用已确认的透底分组，避免各页出现不同的卡片材质。 */
+html[data-material="liquid"] {
+  /* 同类配置行预留一致的控件空间，长说明和窄屏堆叠仍由内容撑高。 */
+  &
+    :is(
+      [data-settings-general],
+      [data-settings-features],
+      [data-settings-ai],
+      [data-settings-translation],
+      [data-settings-about],
+      [data-settings-backup],
+      [data-settings-mcp]
+    )
+    [data-settings-row] {
+    min-height: var(--liquid-settings-row-min-height);
+  }
+
+  /* 标题与小号动作共享占位，避免有无动作导致同级分组起点错位。 */
+  & [data-slot="settings-group-header"] {
+    min-height: var(--liquid-control-height-sm);
+    align-items: center;
+  }
+
+  & [data-slot="settings-group-title"] {
+    font-size: var(--liquid-control-font-size-sm);
+    line-height: 1.25rem;
+  }
+
+  & [data-settings-menu-trigger] {
+    min-height: var(--liquid-control-height);
+    height: auto;
+    padding: 0.5rem 0.75rem 0.5rem 0.875rem;
+    font-size: var(--liquid-control-font-size);
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  &
+    :is(
+      [data-settings-general],
+      [data-settings-features],
+      [data-settings-ai],
+      [data-settings-translation],
+      [data-settings-about],
+      [data-settings-backup],
+      [data-settings-mcp]
+    )
+    [data-slot="settings-group"],
+  & [data-material-panel] [data-slot="surface-panel"][data-variant="inset"] {
+    border-radius: 1.375rem;
+    border-color: var(--settings-group-edge, var(--border));
+    background-color: var(
+      --settings-group-fill,
+      color-mix(in srgb, var(--card) 18%, transparent)
+    );
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 2%, transparent);
+  }
+}
+
+/* 浮动侧栏沿用居中弹窗的共享材质，布局保留悬浮边距与侧向滑轨。 */
+html[data-material="liquid"] [data-slot="sheet-content"][data-material-panel] {
+  --material-panel-gap: 0.75rem;
+  max-width: calc(100vw - var(--material-panel-gap) * 2);
+  max-height: calc(100dvh - var(--material-panel-gap) * 2);
+  border: 1px solid var(--settings-group-edge, var(--border));
+  border-radius: 1.75rem;
+  background-color: transparent;
+  background-image: none;
+  backdrop-filter: none;
+  /* 显式 Motion 生命周期管理进退场，避免 CSS 动画和位移叠加。 */
+  &[data-material-panel-motion] {
+    animation: none;
+    transition: none;
+    will-change: transform;
+  }
+
+  & [data-slot="sheet-actions"] {
+    gap: 0.5rem;
+  }
+
+  /* 容器透出页面色场，控件以面板自己的中性表面取样，避免出现彩色实心按钮。 */
+  & [data-material-variant="button"],
+  & [data-slot="select-trigger"] {
+    background-color: var(--popover);
+  }
+
+  & [data-slot="select-trigger"][data-glass-fill] {
+    /* 官方画布会短暂移除 ready 读取底色，不能让 CSS 背景过渡返回透明中间帧。 */
+    transition-property: border-color, box-shadow;
+  }
+
+  & > [data-slot="sheet-body"] {
+    gap: 1.25rem;
+
+    & > [data-slot="surface-panel"] {
+      flex-shrink: 0;
+      padding: 1rem;
+    }
+  }
+
+  &:is([data-side="right"], [data-side="left"]) {
+    top: var(--material-panel-gap);
+    bottom: var(--material-panel-gap);
+    height: auto;
+    max-width: min(32rem, calc(100vw - var(--material-panel-gap) * 2));
+  }
+
+  &[data-side="right"] {
+    right: var(--material-panel-gap);
+  }
+
+  &[data-side="left"] {
+    left: var(--material-panel-gap);
+  }
+
+  &:is([data-side="top"], [data-side="bottom"]) {
+    right: var(--material-panel-gap);
+    left: var(--material-panel-gap);
+    width: auto;
+  }
+
+  &[data-side="top"] {
+    top: var(--material-panel-gap);
+  }
+
+  &[data-side="bottom"] {
+    bottom: var(--material-panel-gap);
+    max-height: min(90dvh, calc(100dvh - var(--material-panel-gap) * 2));
+  }
+
+  & [data-slot="surface-panel"][data-variant="inset"] {
+    background-image: none;
+  }
+
+  @media (width < 48rem) {
+    --material-panel-gap: 0.5rem;
+  }
+}

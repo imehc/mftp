@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { XIcon } from "lucide-react";
 import * as React from "react";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import {
   DialogClose,
@@ -35,6 +36,7 @@ function DialogLayoutHeader({
   showCloseButton = false,
   ...props
 }: React.ComponentProps<typeof DialogHeader> & { showCloseButton?: boolean }) {
+  const liquid = useLiquidMaterialEffects();
   return (
     <DialogHeader
       className={cn(
@@ -50,9 +52,9 @@ function DialogLayoutHeader({
           {/* 同排关闭入口随标题与缩放居中；Content 应关闭默认的绝对定位入口。 */}
           <DialogClose asChild>
             <Button
-              variant="ghost"
+              variant={liquid ? "outline" : "ghost"}
               size="icon-sm"
-              className="-my-2 -mr-2 shrink-0"
+              className={cn("-my-2 -mr-2 shrink-0", liquid && "size-10")}
             >
               <XIcon />
               <span className="sr-only">

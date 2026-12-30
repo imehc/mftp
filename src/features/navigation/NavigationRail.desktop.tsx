@@ -6,6 +6,7 @@ import { m } from "motion/react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { warmLiquidMaterial } from "~/components/liquid-glass/preload";
 import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { CollapsibleMotion } from "~/components/motion";
 import ActivityEntry from "~/features/activity/ActivityEntry";
@@ -354,6 +355,10 @@ export default function NavigationRailDesktop({
         <div className="flex items-center">
           <Link
             to="/settings"
+            onPointerEnter={liquid ? warmLiquidMaterial : undefined}
+            onFocus={liquid ? warmLiquidMaterial : undefined}
+            onPointerDown={liquid ? warmLiquidMaterial : undefined}
+            onClick={liquid ? warmLiquidMaterial : undefined}
             aria-current={isSettingsActive ? "page" : undefined}
             data-material-navigation-item=""
             aria-label={navCollapsed ? t`设置` : undefined}

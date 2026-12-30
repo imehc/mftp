@@ -26,7 +26,7 @@ export default function SettingsOverview({ onAi }: { onAi: () => void }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div data-settings-general="" className="grid gap-4 md:grid-cols-2">
       <AppearanceSettings />
       <SettingsGroup title={t`功能`}>
         <SettingsEntry

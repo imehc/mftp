@@ -3,14 +3,17 @@ import { lazy, Suspense } from "react";
 import { useSettingsStore } from "~/store/settings";
 
 import { useMaterialEffectsEnabled } from "../MaterialEffects";
+import { loadLiquidControl, loadLiquidSurface } from "../preload";
 import { SurfaceBoundary } from "../SurfaceBoundary";
 
-const LiquidSurface = lazy(() => import("./LiquidSurface"));
+const LiquidSurface = lazy(loadLiquidSurface);
+const LiquidControlSurface = lazy(loadLiquidControl);
 
 export type MaterialTone =
   "neutral" | "primary" | "soft" | "destructive" | "secondary";
 
-export type MaterialLayerVariant = "control" | "selection" | "search";
+export type MaterialLayerVariant =
+  "control" | "selection" | "search" | "button" | "field";
 
 /** 作为原控件的装饰层，只取样专用色带或独立装饰色场，不接收业务内容。 */
 export function MaterialLayer({
@@ -39,15 +42,33 @@ export function MaterialLayer({
       data-material-variant={variant}
     >
       <span data-material-band="" />
-      <span data-material-face="" data-glass-host={liquid ? "" : undefined}>
+      <span
+        data-material-face=""
+        data-glass-host={liquid ? "" : undefined}
+        data-material-paint={
+          liquid && !disabled
+            ? variant === "field"
+              ? "field"
+              : "layer"
+            : undefined
+        }
+      >
         {liquid ? (
           <SurfaceBoundary>
             <Suspense fallback={null}>
-              <LiquidSurface
-                interactive={interactive}
-                disabled={disabled}
-                variant={variant}
-              />
+              {variant === "button" || variant === "field" ? (
+                <LiquidControlSurface
+                  variant={variant}
+                  tone={tone}
+                  disabled={disabled}
+                />
+              ) : (
+                <LiquidSurface
+                  interactive={interactive}
+                  disabled={disabled}
+                  variant={variant}
+                />
+              )}
             </Suspense>
           </SurfaceBoundary>
         ) : null}

@@ -6,7 +6,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
@@ -26,7 +25,6 @@ export default function AiWorkspaceMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-w-[calc(100vw-2rem)]">
-        <AiModelMenu />
         <DropdownMenuItem
           disabled={busy || loading}
           onSelect={() => void refresh()}
@@ -35,9 +33,7 @@ export default function AiWorkspaceMenu() {
           <Trans>刷新 AI 配置</Trans>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="max-w-64 text-xs font-normal whitespace-normal">
-          <Trans>生成请求会发送到你配置的第三方服务，可能产生服务费用。</Trans>
-        </DropdownMenuLabel>
+        <AiModelMenu />
       </DropdownMenuContent>
     </DropdownMenu>
   );

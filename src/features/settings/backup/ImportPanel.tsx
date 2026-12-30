@@ -138,7 +138,7 @@ export default function ImportPanel({
             >
               <SelectTrigger
                 id="import-mode"
-                className="w-full max-w-full text-base md:w-44 md:text-xs"
+                className="w-full max-w-full text-base md:w-48 md:text-xs"
                 aria-label={t`导入模式`}
               >
                 <SelectValue />

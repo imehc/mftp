@@ -16,6 +16,8 @@ import {
   DIALOG_SPRING,
   DRAWER_ENTER_TRANSITION,
   DRAWER_EXIT_TRANSITION,
+  LIQUID_OVERLAY_ENTER_TRANSITION,
+  LIQUID_OVERLAY_EXIT_TRANSITION,
   OVERLAY_ENTER_TRANSITION,
   OVERLAY_EXIT_TRANSITION,
   type RectBox,
@@ -116,6 +118,7 @@ function DialogOverlay({
   animate?: boolean;
 }) {
   const isPresent = useIsPresent();
+  const liquid = useLiquidMaterialEffects();
 
   return (
     <DialogPrimitive.Overlay
@@ -129,10 +132,20 @@ function DialogOverlay({
     >
       <m.div
         initial={animate ? { opacity: 0 } : false}
-        animate={{ opacity: 1, transition: OVERLAY_ENTER_TRANSITION }}
+        animate={{
+          opacity: 1,
+          transition: liquid
+            ? LIQUID_OVERLAY_ENTER_TRANSITION
+            : OVERLAY_ENTER_TRANSITION,
+        }}
         exit={
           animate
-            ? { opacity: 0, transition: OVERLAY_EXIT_TRANSITION }
+            ? {
+                opacity: 0,
+                transition: liquid
+                  ? LIQUID_OVERLAY_EXIT_TRANSITION
+                  : OVERLAY_EXIT_TRANSITION,
+              }
             : { opacity: 0, transition: { duration: 0 } }
         }
         className={cn("fixed inset-0 isolate z-50 bg-(--scrim)", className)}
@@ -314,12 +327,12 @@ function DialogAnimatedSurface({
       <DialogOverlay animate={animate} />
       {/*
         Portal 挂在 body 下，拿不到 .app-shell 的安全区 padding，必须自己
-        处理有效视口：外层只负责居中与安全区留白（pointer-events-none 让
-        空白处的点击继续落到遮罩上关闭弹窗），内容自身滚动。
+        处理有效视口：网格轨道允许收缩，避免长内容撑大轨道后让 max-h-full
+        超出窗口；空白处的点击继续落到遮罩上，正文由内部滚动容器承接。
       */}
       <div
         className={cn(
-          "app-viewport pointer-events-none fixed inset-0 z-50 grid place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]",
+          "app-viewport pointer-events-none fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]",
           placement === "responsive-sheet" &&
             "max-md:items-end max-md:px-0 max-md:pt-[max(3rem,calc(1.25rem+var(--safe-top,0px)))] max-md:pb-0",
           placement === "responsive-page" && "max-md:p-0",

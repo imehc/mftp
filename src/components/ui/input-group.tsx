@@ -24,7 +24,7 @@ function InputGroup({
       )}
       {...props}
     >
-      <MaterialLayer interactive={false} />
+      <MaterialLayer variant="field" interactive={false} />
       {children}
     </div>
   );

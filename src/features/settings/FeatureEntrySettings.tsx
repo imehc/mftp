@@ -20,6 +20,7 @@ import { cn } from "cn";
 import { Gamepad2, GripVertical, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { CollapsibleMotion } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
@@ -70,6 +71,7 @@ function SortableEntryRow({
   return (
     <div
       ref={setNodeRef}
+      data-settings-row=""
       data-settings-sortable=""
       data-dragging={isDragging ? "true" : undefined}
       style={{
@@ -179,6 +181,7 @@ function SortableCategoryList({
 export default function FeatureEntrySettings() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
+  const liquid = useLiquidMaterialEffects();
   const hiddenCategories = useSettingsStore(
     (state) => state.hiddenHomeCategories,
   );
@@ -243,14 +246,14 @@ export default function FeatureEntrySettings() {
         action={
           <Button
             type="button"
-            variant="ghost"
+            variant={liquid ? "outline" : "ghost"}
             size="xs"
             className={hasToolsOrder ? undefined : "invisible"}
             disabled={!hasToolsOrder}
             onClick={() => setOrder("tools", [])}
           >
             {desktop ? <RotateCcw data-icon="inline-start" /> : null}
-            <Trans>恢复默认顺序</Trans>
+            <Trans>恢复默认</Trans>
           </Button>
         }
       >
@@ -289,7 +292,7 @@ export default function FeatureEntrySettings() {
           action={
             <Button
               type="button"
-              variant="ghost"
+              variant={liquid ? "outline" : "ghost"}
               size="xs"
               className={
                 gamesEnabled && hasGamesOrder ? undefined : "invisible"
@@ -298,7 +301,7 @@ export default function FeatureEntrySettings() {
               onClick={() => setOrder("games", [])}
             >
               {desktop ? <RotateCcw data-icon="inline-start" /> : null}
-              <Trans>恢复默认顺序</Trans>
+              <Trans>恢复默认</Trans>
             </Button>
           }
         >

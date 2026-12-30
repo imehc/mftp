@@ -1,13 +1,19 @@
+import "./mcp-material.css";
+
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQueryClient } from "@tanstack/react-query";
+import { CircleHelp, RefreshCw } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { useStore } from "zustand";
 
 import type { McpCredential, McpCredentialInput } from "~/bindings";
-import AppPageContent from "~/components/AppPageContent";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import { InlineErrorBanner } from "~/components/workbench";
+import SettingsScrollArea from "~/features/settings/SettingsScrollArea";
 import { describeError } from "~/lib/errors";
 
 import { presentModules } from "./catalog-presentation";
@@ -27,8 +33,13 @@ import McpServiceBar from "./McpServiceBar";
 import McpToolsTable from "./McpToolsTable";
 import { useMcpServiceStatus } from "./status";
 
-export default function McpSettings() {
+export default function McpSettings({
+  headerActionsTarget,
+}: {
+  headerActionsTarget: HTMLElement | null;
+}) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const client = useQueryClient();
   const [controller] = useState(() => createMcpController(undefined, client));
   const state = useStore(controller.store);
@@ -45,6 +56,7 @@ export default function McpSettings() {
     (CredentialAction & { input?: McpCredentialInput }) | null
   >(null);
   const [help, setHelp] = useState(false);
+  const helpButton = useRef<HTMLButtonElement>(null);
   const [stopping, setStopping] = useState(false);
   const notice = useRef(0);
   const toastId = useId();
@@ -121,8 +133,44 @@ export default function McpSettings() {
   }
 
   return (
-    <AppPageContent bottomInset="scroll">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+    <SettingsScrollArea bottomInset="scroll">
+      {headerActionsTarget
+        ? createPortal(
+            <ActionGroup
+              role={liquid ? "toolbar" : "group"}
+              aria-label={t`MCP 服务操作`}
+            >
+              <ActionGroupItem
+                size="icon-sm"
+                disabled={busy}
+                onClick={() => {
+                  void controller.refresh();
+                  void statusQuery.refetch();
+                }}
+                aria-label={
+                  readFailed ? t`重新读取 MCP 设置` : t`刷新 MCP 状态`
+                }
+                title={readFailed ? t`重新读取 MCP 设置` : t`刷新 MCP 状态`}
+              >
+                <RefreshCw />
+              </ActionGroupItem>
+              <ActionGroupItem
+                ref={helpButton}
+                size="icon-sm"
+                onClick={() => setHelp(true)}
+                aria-label={t`MCP 服务帮助`}
+                title={t`MCP 服务帮助`}
+              >
+                <CircleHelp />
+              </ActionGroupItem>
+            </ActionGroup>,
+            headerActionsTarget,
+          )
+        : null}
+      <div
+        data-settings-mcp=""
+        className="mx-auto flex w-full max-w-2xl flex-col gap-5"
+      >
         {serviceStatus?.state === "error" ? (
           <InlineErrorBanner
             action={
@@ -153,13 +201,8 @@ export default function McpSettings() {
           onConfigure={controller.configure}
           onStart={() => void start()}
           onStop={() => setStopping(true)}
-          onRefresh={() => {
-            void controller.refresh();
-            void statusQuery.refetch();
-          }}
           config={connectionConfig(endpoint)}
           onCopyError={controller.reportError}
-          onHelp={() => setHelp(true)}
         />
         <McpModuleScope
           modules={presented}
@@ -215,7 +258,12 @@ export default function McpSettings() {
           onError={controller.reportError}
         />
       ) : null}
-      {help ? <McpHelpDialog onClose={() => setHelp(false)} /> : null}
+      {help ? (
+        <McpHelpDialog
+          onClose={() => setHelp(false)}
+          returnFocusRef={helpButton}
+        />
+      ) : null}
       {stopping ? (
         <McpStopDialog
           busy={busy}
@@ -223,6 +271,6 @@ export default function McpSettings() {
           onConfirm={() => void stop()}
         />
       ) : null}
-    </AppPageContent>
+    </SettingsScrollArea>
   );
 }

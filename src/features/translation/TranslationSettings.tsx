@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { isTauri } from "@tauri-apps/api/core";
 import { ArrowRightLeft, Download, History, Languages } from "lucide-react";
 import { useState } from "react";
@@ -26,6 +25,8 @@ import { selectionTranslationSupportedPlatform } from "~/lib/platform";
 import { ipcQuery, queryScopeGuard } from "~/lib/query-client";
 
 import { languages } from "./languages";
+import { ModelManager } from "./ModelManager";
+import { useTranslation } from "./use-translation";
 
 const preferencesQuery = ipcQuery(
   ["translation", "preferences"],
@@ -39,10 +40,11 @@ const preferencesQuery = ipcQuery(
  */
 export default function TranslationSettings() {
   const { t, i18n } = useLingui();
-  const navigate = useNavigate();
   const client = useQueryClient();
   const query = useQuery(preferencesQuery);
   const [saving, setSaving] = useState(false);
+  const [modelsOpen, setModelsOpen] = useState(false);
+  const modelController = useTranslation();
   const prefs = query.data;
   const options = languages
     .filter((lang) => lang.value !== "auto")
@@ -66,7 +68,7 @@ export default function TranslationSettings() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div data-settings-translation="" className="flex flex-col gap-5">
       <SettingsGroup title={t`翻译偏好`}>
         {prefs ? (
           <>
@@ -136,15 +138,16 @@ export default function TranslationSettings() {
       ) : null}
 
       <SettingsGroup title={t`模型`}>
-        <SettingsEntry
-          icon={Download}
-          title={t`离线翻译模型`}
-          description={t`前往翻译页下载、切换或管理本机离线模型`}
-          onClick={() =>
-            void navigate({
-              to: "/tools/translation",
-              search: { models: true },
-            })
+        <ModelManager
+          controller={modelController}
+          open={modelsOpen}
+          onOpenChange={setModelsOpen}
+          trigger={
+            <SettingsEntry
+              icon={Download}
+              title={t`离线翻译模型`}
+              description={t`下载、切换或管理本机离线模型`}
+            />
           }
         />
       </SettingsGroup>

@@ -19,6 +19,7 @@ export function SearchInput({
   trailing,
   clearable = true,
   clearLabel,
+  materialVariant = "control",
   className,
   inputClassName,
   disabled,
@@ -34,6 +35,7 @@ export function SearchInput({
   clearable?: boolean;
   clearLabel?: string;
   inputClassName?: string;
+  materialVariant?: "control" | "field";
 }) {
   const { t } = useLingui();
   const clearText = clearLabel ?? t`清除搜索`;
@@ -49,13 +51,14 @@ export function SearchInput({
   return (
     <div
       data-slot="search-input"
+      data-ui-control={materialVariant === "field" ? "input-group" : undefined}
       data-disabled={disabled ? "true" : undefined}
       className={cn(
         "border-border/80 bg-muted/35 hover:border-border hover:bg-muted/55 focus-within:border-primary/60 focus-within:bg-background focus-within:ring-primary/15 ui-touch:h-11 ui-touch:px-3 flex h-8 w-full min-w-0 items-center gap-2 rounded-lg border px-2.5 transition-[background-color,border-color,box-shadow] focus-within:ring-2 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
         className,
       )}
     >
-      <MaterialLayer interactive={false} />
+      <MaterialLayer variant={materialVariant} interactive={false} />
       <span className="text-muted-foreground flex shrink-0 items-center">
         {leading ?? <Search aria-hidden className="size-3.5" />}
       </span>

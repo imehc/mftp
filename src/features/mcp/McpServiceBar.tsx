@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { CircleHelp, Globe, Hash, Power, RefreshCw } from "lucide-react";
+import { Globe, Hash, Power } from "lucide-react";
 import { useState } from "react";
 
 import type {
@@ -9,13 +9,15 @@ import type {
   McpSnapshot,
 } from "~/bindings";
 import { CopyButton } from "~/components/CopyButton";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
-import { Input } from "~/components/ui/input";
 import { Spinner } from "~/components/ui/spinner";
 import SettingsControl from "~/features/settings/SettingsControl";
 import { SettingsGroup } from "~/features/settings/SettingsEntry";
 
-/** MCP 服务控制组与其余设置页共享紧凑单列结构。 */
+import McpTextInput from "./McpTextInput";
+
+/** 服务连接设置保留局部状态与操作，页面动作由统一标题栏承载。 */
 export default function McpServiceBar({
   snapshot,
   status,
@@ -28,10 +30,8 @@ export default function McpServiceBar({
   onConfigure,
   onStart,
   onStop,
-  onRefresh,
   config,
   onCopyError,
-  onHelp,
 }: {
   snapshot: McpSnapshot | null;
   status: McpServiceStatus | null;
@@ -44,12 +44,11 @@ export default function McpServiceBar({
   onConfigure: (port: number) => Promise<boolean>;
   onStart: () => void;
   onStop: () => void;
-  onRefresh: () => void;
   config: string;
   onCopyError: (error: unknown) => void;
-  onHelp: () => void;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const [draft, setDraft] = useState<{ base: number; value: string } | null>(
     null,
   );
@@ -102,32 +101,7 @@ export default function McpServiceBar({
   }
 
   return (
-    <SettingsGroup
-      title={t`MCP 服务`}
-      action={
-        <div className="flex items-center gap-0.5">
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            disabled={busy}
-            onClick={onRefresh}
-            aria-label={readFailed ? t`重新读取 MCP 设置` : t`刷新 MCP 状态`}
-            title={readFailed ? t`重新读取 MCP 设置` : t`刷新 MCP 状态`}
-          >
-            <RefreshCw />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            onClick={onHelp}
-            aria-label={t`MCP 服务帮助`}
-            title={t`MCP 服务帮助`}
-          >
-            <CircleHelp />
-          </Button>
-        </div>
-      }
-    >
+    <SettingsGroup title={t`服务连接`}>
       <SettingsControl
         id="mcp-service-toggle"
         icon={Power}
@@ -161,7 +135,7 @@ export default function McpServiceBar({
           </span>
           <Button
             id="mcp-service-toggle"
-            size="sm"
+            size={liquid ? "lg" : "sm"}
             variant={running || stopping ? "destructive" : "soft"}
             disabled={
               controlDisabled ||
@@ -189,11 +163,11 @@ export default function McpServiceBar({
       >
         <CopyButton
           variant="outline"
-          size="sm"
+          size={liquid ? "lg" : "sm"}
           disabled={!snapshot}
           value={config}
           showLabel
-          label={t`复制连接配置模板`}
+          label={t`复制配置`}
           onError={onCopyError}
         />
       </SettingsControl>
@@ -208,13 +182,14 @@ export default function McpServiceBar({
         compact
       >
         <form
+          data-mcp-port-form=""
           className="flex items-center gap-1.5"
           onSubmit={(event) => {
             event.preventDefault();
             void savePort();
           }}
         >
-          <Input
+          <McpTextInput
             id="mcp-port"
             type="text"
             inputMode="numeric"
@@ -230,7 +205,12 @@ export default function McpServiceBar({
             className="h-8 w-24 font-mono text-base tabular-nums md:text-xs"
           />
           {changed ? (
-            <Button type="submit" variant="soft" disabled={disabled || !valid}>
+            <Button
+              type="submit"
+              variant="soft"
+              size={liquid ? "lg" : "default"}
+              disabled={disabled || !valid}
+            >
               <Trans>保存端口</Trans>
             </Button>
           ) : null}

@@ -6,7 +6,12 @@ import { useLiquidMaterialEffects } from "../MaterialEffects";
 import { MaterialLayer } from "../surface/MaterialLayer";
 import { SurfaceBoundary } from "../SurfaceBoundary";
 
-const LiquidDialogSurface = lazy(() => import("./LiquidDialogSurface"));
+/** 管理面板在入口可用时预取，避免首次滑入后才替换整面材质。 */
+export function preloadLiquidDialogSurface() {
+  return import("./LiquidDialogSurface");
+}
+
+const LiquidDialogSurface = lazy(preloadLiquidDialogSurface);
 
 /** 原弹窗持有内容与交互，官方面板在同一边界内覆盖标题、正文和操作区。 */
 export function MaterialDialogSurface() {

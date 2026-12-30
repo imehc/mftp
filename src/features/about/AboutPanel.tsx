@@ -12,10 +12,12 @@ import {
   TerminalSquare,
   Trash2,
 } from "lucide-react";
+import { useRef } from "react";
 
 import AppLogo from "~/components/AppLogo";
-import AppPageContent from "~/components/AppPageContent";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import { InlineErrorBanner } from "~/components/workbench";
 import AgentCacheSetting from "~/features/agent-sessions/AgentCacheSetting";
@@ -26,6 +28,7 @@ import {
   SettingsGroup,
   SettingsInfoRow,
 } from "~/features/settings/SettingsEntry";
+import SettingsScrollArea from "~/features/settings/SettingsScrollArea";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import { isDesktopPlatform } from "~/lib/platform";
@@ -47,6 +50,8 @@ export default function AboutPanel({
   embedded?: boolean;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
+  const clearTriggerRef = useRef<HTMLButtonElement | null>(null);
   const c = useAbout();
   const sessions = useSessionsStore((s) => s.sessions);
   const transfers = useTransfersStore((s) => s.transfers);
@@ -61,9 +66,8 @@ export default function AboutPanel({
   const usageStageLabel = c.usageStageLabel;
 
   const actions = (
-    <div className="flex items-center gap-1">
-      <Button
-        variant="ghost"
+    <ActionGroup aria-label={t`关于与存储操作`} className="gap-1">
+      <ActionGroupItem
         size="icon-sm"
         aria-label={t`复制环境信息`}
         title={t`复制环境信息`}
@@ -71,9 +75,8 @@ export default function AboutPanel({
         onClick={() => void c.copyEnvironmentInfo()}
       >
         <Copy />
-      </Button>
-      <Button
-        variant="ghost"
+      </ActionGroupItem>
+      <ActionGroupItem
         size="icon-sm"
         aria-label={t`刷新状态`}
         title={t`刷新状态`}
@@ -83,8 +86,8 @@ export default function AboutPanel({
         <RefreshCw
           className={c.loading ? "motion-safe:animate-spin" : undefined}
         />
-      </Button>
-    </div>
+      </ActionGroupItem>
+    </ActionGroup>
   );
 
   return (
@@ -104,8 +107,11 @@ export default function AboutPanel({
         />
       ) : null}
 
-      <AppPageContent bottomInset="scroll">
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+      <SettingsScrollArea bottomInset="scroll">
+        <div
+          data-settings-about=""
+          className="mx-auto flex w-full max-w-2xl flex-col gap-5"
+        >
           {/* 应用信息头 */}
           <div className="flex shrink-0 items-center justify-between gap-3 py-1">
             <div className="flex items-center gap-3">
@@ -200,7 +206,10 @@ export default function AboutPanel({
             title={<Trans>本地存储</Trans>}
             description={t`主数据库和密钥文件包含正在使用的记录，请在对应模块内清理。`}
             action={
-              <span className="text-muted-foreground flex items-center gap-2 text-xs font-medium tabular-nums">
+              <span
+                data-about-storage-summary=""
+                className="text-muted-foreground flex items-center gap-2 text-xs font-medium tabular-nums"
+              >
                 {c.usage && c.usageFetching && c.usageProgress ? (
                   <span role="status" className="font-normal">
                     {scannedFiles > 0 ? (
@@ -218,6 +227,7 @@ export default function AboutPanel({
           >
             {!c.usage && c.usageLoading ? (
               <div
+                data-settings-row=""
                 role="status"
                 className="text-muted-foreground flex min-h-12 items-center gap-3 px-3.5 py-2.5 text-xs"
               >
@@ -243,6 +253,7 @@ export default function AboutPanel({
             {c.storageRows.map(({ key, label, bytes, module }) => (
               <div
                 key={key}
+                data-settings-row=""
                 className="flex min-h-14 items-center justify-between gap-3 px-3.5 py-2.5 md:min-h-12"
               >
                 <div className="flex min-w-0 items-center gap-3">
@@ -259,10 +270,13 @@ export default function AboutPanel({
                 </div>
                 {module ? (
                   <Button
-                    variant="ghost"
+                    variant={liquid ? "outline" : "ghost"}
                     size="xs"
                     disabled={c.busy || c.loading || !!c.error || !bytes}
-                    onClick={() => c.selectTarget(module)}
+                    onClick={(event) => {
+                      clearTriggerRef.current = event.currentTarget;
+                      c.selectTarget(module);
+                    }}
                     aria-label={t({
                       message: `清理${label}`,
                       comment: "存储明细行的清理按钮，label 是分类名",
@@ -299,16 +313,19 @@ export default function AboutPanel({
                 variant="destructive"
                 size="sm"
                 disabled={c.busy}
-                onClick={() => c.selectTarget("all")}
+                onClick={(event) => {
+                  clearTriggerRef.current = event.currentTarget;
+                  c.selectTarget("all");
+                }}
               >
                 <Trans>清空</Trans>
               </Button>
             </SettingsControl>
           </SettingsGroup>
         </div>
-      </AppPageContent>
+      </SettingsScrollArea>
 
-      <DataManagementDialogs controller={c} />
+      <DataManagementDialogs controller={c} returnFocusRef={clearTriggerRef} />
     </>
   );
 }

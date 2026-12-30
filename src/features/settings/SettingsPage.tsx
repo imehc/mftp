@@ -14,9 +14,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { m } from "motion/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
-import AppPageContent from "~/components/AppPageContent";
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
@@ -49,14 +48,27 @@ import BackupPage from "./backup/BackupPage";
 import FeatureEntrySettings from "./FeatureEntrySettings";
 import type { SettingsPanelId } from "./panels";
 import { SettingsGroup } from "./SettingsEntry";
+import { SettingsMaterialBoundary } from "./SettingsMaterialBoundary";
 import SettingsOverview from "./SettingsOverview";
+import SettingsScrollArea from "./SettingsScrollArea";
 import TransferSetting from "./TransferSetting";
 
 type SettingsSectionId = "general" | SettingsPanelId;
 
-export default function SettingsPage({
-  returnContext,
-}: {
+export default function SettingsPage({ returnContext }: SettingsPageProps) {
+  const desktop = useDesktopLayout();
+  const section =
+    returnContext?.panel ?? (returnContext?.returnUid ? "ai" : "general");
+  return (
+    <SettingsMaterialBoundary
+      generation={`${section}:${desktop ? "desktop" : "mobile"}`}
+    >
+      <SettingsPageContent returnContext={returnContext} />
+    </SettingsMaterialBoundary>
+  );
+}
+
+type SettingsPageProps = {
   returnContext?: {
     panel?: SettingsPanelId;
     returnUid?: string;
@@ -64,12 +76,17 @@ export default function SettingsPage({
     returnView?: PoetryReadingView;
     returnPage?: "library" | "detail";
   };
-}) {
+};
+
+function SettingsPageContent({ returnContext }: SettingsPageProps) {
   const { t } = useLingui();
   const navigate = useNavigate();
   const desktop = useDesktopLayout();
   const liquid = useLiquidMaterialEffects();
   const showMcp = isDesktopPlatform();
+  const [mcpHeaderTarget, setMcpHeaderTarget] = useState<HTMLDivElement | null>(
+    null,
+  );
 
   const activeSection: SettingsSectionId =
     returnContext?.panel === "data"
@@ -189,11 +206,13 @@ export default function SettingsPage({
     </Button>
   ) : null;
 
-  if (!desktop) {
+  // AI 编辑器保持在同一棵组件树，窗口跨断点时保留表单和非受控密钥输入。
+  if (!desktop && activeSection !== "ai") {
     const isDetail = activeSection !== "general";
     if (activeSection === "about") {
       return (
         <main
+          data-settings-scroll-shell=""
           data-bottom-inset="scroll"
           className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
         >
@@ -203,6 +222,7 @@ export default function SettingsPage({
     }
     return (
       <main
+        data-settings-scroll-shell=""
         data-bottom-inset="scroll"
         className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
       >
@@ -219,30 +239,33 @@ export default function SettingsPage({
             ) : undefined
           }
           trailing={
-            activeSection === "ai" || poetryBackButton ? (
+            activeSection === "mcp" || poetryBackButton ? (
               <div className="flex items-center gap-1">
-                {activeSection === "ai" ? <AiWorkspaceMenu /> : null}
+                {activeSection === "mcp" ? (
+                  <div
+                    ref={setMcpHeaderTarget}
+                    className="flex items-center empty:hidden"
+                  />
+                ) : null}
                 {poetryBackButton}
               </div>
             ) : undefined
           }
         />
         {activeSection === "translation" ? (
-          <AppPageContent bottomInset="scroll">
+          <SettingsScrollArea bottomInset="scroll">
             <TranslationSettings />
-          </AppPageContent>
+          </SettingsScrollArea>
         ) : activeSection === "mcp" ? (
-          <McpSettingsPanel />
-        ) : activeSection === "ai" ? (
-          <AiConfigurationSettings />
+          <McpSettingsPanel headerActionsTarget={mcpHeaderTarget} />
         ) : activeSection === "features" ? (
-          <AppPageContent bottomInset="scroll">
+          <SettingsScrollArea bottomInset="scroll">
             <FeatureEntrySettings />
-          </AppPageContent>
+          </SettingsScrollArea>
         ) : (
-          <AppPageContent bottomInset="scroll">
+          <SettingsScrollArea bottomInset="scroll">
             <SettingsOverview onAi={() => selectSection("ai")} />
-          </AppPageContent>
+          </SettingsScrollArea>
         )}
       </main>
     );
@@ -250,23 +273,42 @@ export default function SettingsPage({
 
   return (
     <main
-      data-settings-page=""
+      data-settings-scroll-shell=""
+      data-settings-page={desktop ? "" : undefined}
       data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
       <ToolPageHeader
         showHome={false}
         title={sectionTitles[activeSection]}
+        leading={
+          !desktop ? (
+            <Button variant="ghost" size="icon-sm" asChild>
+              <BackLink to="/settings" search={{}} aria-label={t`返回设置`}>
+                <ArrowLeft />
+              </BackLink>
+            </Button>
+          ) : undefined
+        }
         trailing={
-          activeSection === "ai" || poetryBackButton ? (
+          activeSection === "ai" ||
+          activeSection === "mcp" ||
+          poetryBackButton ? (
             <div className="flex items-center gap-1.5">
               {activeSection === "ai" ? <AiWorkspaceMenu /> : null}
+              {activeSection === "mcp" ? (
+                <div
+                  ref={setMcpHeaderTarget}
+                  className="flex items-center empty:hidden"
+                />
+              ) : null}
               {poetryBackButton}
             </div>
           ) : undefined
         }
       />
       <SplitWorkbench
+        mobileView="detail"
         masterWidth="sm"
         masterClassName="md:w-48 bg-canvas/45"
         master={
@@ -334,21 +376,21 @@ export default function SettingsPage({
           ) : activeSection === "ai" ? (
             <AiConfigurationSettings />
           ) : activeSection === "mcp" ? (
-            <McpSettingsPanel />
+            <McpSettingsPanel headerActionsTarget={mcpHeaderTarget} />
           ) : activeSection === "translation" ? (
-            <AppPageContent bottomInset="scroll">
+            <SettingsScrollArea bottomInset="scroll">
               <div className="mx-auto w-full max-w-2xl">
                 <TranslationSettings />
               </div>
-            </AppPageContent>
+            </SettingsScrollArea>
           ) : activeSection === "features" ? (
-            <AppPageContent bottomInset="scroll">
+            <SettingsScrollArea bottomInset="scroll">
               <div className="mx-auto w-full max-w-2xl">
                 <FeatureEntrySettings />
               </div>
-            </AppPageContent>
+            </SettingsScrollArea>
           ) : (
-            <AppPageContent bottomInset="scroll">
+            <SettingsScrollArea bottomInset="scroll">
               <div
                 data-settings-general=""
                 className="mx-auto flex w-full max-w-2xl flex-col gap-5"
@@ -364,7 +406,7 @@ export default function SettingsPage({
                 </SettingsGroup>
                 <MusicSettingsGroup />
               </div>
-            </AppPageContent>
+            </SettingsScrollArea>
           )
         }
       />

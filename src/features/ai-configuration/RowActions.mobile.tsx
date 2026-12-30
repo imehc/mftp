@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Ellipsis, Pencil, Trash2 } from "lucide-react";
+import { CircleCheck, Ellipsis, Pencil, Trash2 } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import {
@@ -19,11 +19,13 @@ export default function RowActionsMobile(props: RowActionsProps) {
       {!props.current ? (
         <Button
           variant="ghost"
-          size="xs"
+          size="icon-xs"
           disabled={props.disabled}
           onClick={props.onSelect}
+          aria-label={t`选用`}
+          title={t`选用`}
         >
-          <Trans>选用</Trans>
+          <CircleCheck className="text-success" />
         </Button>
       ) : null}
       <DropdownMenu>

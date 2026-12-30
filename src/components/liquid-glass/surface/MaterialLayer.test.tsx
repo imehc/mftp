@@ -16,10 +16,18 @@ vi.mock("@mftp/liquid-glass/glass-layer", () => {
     GlassLayer: ({
       backdrop,
       except,
+      swell,
     }: {
       backdrop: string;
       except: string;
-    }) => <canvas data-backdrop={backdrop} data-except={except} />,
+      swell?: boolean;
+    }) => (
+      <canvas
+        data-backdrop={backdrop}
+        data-except={except}
+        data-swell={swell}
+      />
+    ),
   };
 });
 
@@ -109,4 +117,63 @@ it("导航清透选中态只读取独立装饰色场并在回切时恢复页面�
   await act(async () => useSettingsStore.getState().setMaterial("standard"));
   expect(document.querySelector("[data-material-scene]")).toBeNull();
   expect(container.hasAttribute("data-glass-skip")).toBe(false);
+});
+
+it("输入玻璃挂载原输入组接收按压，材质切换保留输入与光标并清理宿主", async () => {
+  await act(async () =>
+    root.render(
+      <div data-ui-control="input-group">
+        <MaterialLayer variant="field" interactive={false} />
+        <input defaultValue="尚未保存" />
+      </div>,
+    ),
+  );
+  const group = container.firstElementChild!;
+  const input = group.querySelector("input")!;
+  input.focus();
+  input.setSelectionRange(1, 3);
+  await act(async () => useSettingsStore.getState().setMaterial("liquid"));
+  await act(async () => vi.dynamicImportSettled());
+  const canvas = group.querySelector("canvas")!;
+  expect(canvas.parentElement).toBe(group);
+  expect(canvas.dataset.swell).toBe("false");
+  expect(input.matches(canvas.dataset.except!)).toBe(true);
+  expect(group.hasAttribute("data-material-field-host")).toBe(true);
+  await act(async () => useSettingsStore.getState().setMaterial("standard"));
+  expect(group.querySelector("canvas")).toBeNull();
+  expect(group.hasAttribute("data-glass-host")).toBe(false);
+  expect(group.hasAttribute("data-material-field-host")).toBe(false);
+  expect(document.activeElement).toBe(input);
+  expect(input.value).toBe("尚未保存");
+  expect([input.selectionStart, input.selectionEnd]).toEqual([1, 3]);
+});
+
+it("管理面板按钮只取样自己的装饰底，正文和输入仍排除在画布外", async () => {
+  await act(async () => {
+    useSettingsStore.getState().setMaterial("liquid");
+    root.render(
+      <section data-material-panel="">
+        <p>模型管理正文</p>
+        <button type="button">
+          <MaterialLayer variant="button" />
+          下载模型
+        </button>
+        <input defaultValue="不可取样的输入" />
+      </section>,
+    );
+  });
+  await act(async () => vi.dynamicImportSettled());
+  const canvas = container.querySelector("canvas")!;
+  const backdrop = canvas.closest(canvas.dataset.backdrop!)!;
+  expect(backdrop).toBe(
+    container.querySelector("button > [data-material-backdrop]"),
+  );
+  expect(backdrop.textContent).toBe("");
+  expect(backdrop.matches(canvas.dataset.except!)).toBe(false);
+  for (const content of container.querySelectorAll(
+    "section, p, button, input",
+  )) {
+    expect(content.matches(canvas.dataset.except!)).toBe(true);
+  }
+  expect(container.hasAttribute("data-glass-skip")).toBe(true);
 });

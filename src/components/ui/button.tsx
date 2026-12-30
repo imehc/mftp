@@ -119,6 +119,7 @@ function Button({
     >
       {hasMaterial && !popupTrigger ? (
         <MaterialLayer
+          variant="button"
           tone={tone}
           disabled={
             props.disabled ||

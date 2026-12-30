@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 
 import type { McpCredential, McpIssuedCredential } from "~/bindings";
 import { CopyButton } from "~/components/CopyButton";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -19,10 +20,10 @@ import {
   DialogLayoutFooter,
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
-import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 
 import { connectionConfig } from "./connection-config";
+import McpTextInput from "./McpTextInput";
 
 export type CredentialAction = {
   kind: "rotate" | "revoke" | "update";
@@ -38,6 +39,7 @@ export function McpStopDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const liquid = useLiquidMaterialEffects();
   return (
     <AlertDialog
       open
@@ -45,7 +47,7 @@ export function McpStopDialog({
         if (!open && !busy) onClose();
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent data-settings-mcp-dialog="">
         <AlertDialogHeader>
           <AlertDialogTitle>
             <Trans>停止 MCP 服务？</Trans>
@@ -60,7 +62,11 @@ export function McpStopDialog({
           <AlertDialogCancel disabled={busy}>
             <Trans>取消</Trans>
           </AlertDialogCancel>
-          <Button variant="destructive" disabled={busy} onClick={onConfirm}>
+          <Button
+            variant={liquid ? "default" : "destructive"}
+            disabled={busy}
+            onClick={onConfirm}
+          >
             <Trans>停止服务</Trans>
           </Button>
         </AlertDialogFooter>
@@ -81,6 +87,7 @@ export function McpCredentialConfirmation({
   onClose: () => void;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   return (
     <AlertDialog
       open
@@ -88,7 +95,7 @@ export function McpCredentialConfirmation({
         if (!open && !busy) onClose();
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent data-settings-mcp-dialog="">
         <AlertDialogHeader>
           <AlertDialogTitle>
             {action.kind === "rotate"
@@ -118,7 +125,9 @@ export function McpCredentialConfirmation({
             <Trans>取消</Trans>
           </AlertDialogCancel>
           <Button
-            variant={action.kind === "revoke" ? "destructive" : "default"}
+            variant={
+              action.kind === "revoke" && !liquid ? "destructive" : "default"
+            }
             disabled={busy}
             onClick={onConfirm}
           >
@@ -150,6 +159,7 @@ export function McpIssuedDialog({
       }}
     >
       <DialogLayoutContent
+        data-settings-mcp-dialog=""
         placement="responsive-page"
         className="md:max-w-lg"
         showCloseButton={false}
@@ -166,7 +176,7 @@ export function McpIssuedDialog({
           <Label htmlFor="mcp-issued-token">
             <Trans comment="MCP Bearer token，只在生成时展示">连接凭据</Trans>
           </Label>
-          <Input
+          <McpTextInput
             id="mcp-issued-token"
             type="password"
             value={issued.token}

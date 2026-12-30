@@ -30,6 +30,7 @@ export default function SettingsControl({
   return (
     <Field
       orientation="horizontal"
+      data-settings-row=""
       data-invalid={error || undefined}
       className={cn(
         "min-h-12 gap-3 px-3.5 py-2.5 has-[>[data-slot=field-content]]:items-center",
