@@ -21,6 +21,7 @@ import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { SplitWorkbench } from "~/components/workbench";
+import { SidebarDivider } from "~/components/workbench/SidebarDivider";
 import AboutPanel from "~/features/about/AboutPanel";
 import AiConfigurationSettings from "~/features/ai-configuration/AiConfigurationSettings";
 import AiWorkspaceMenu from "~/features/ai-configuration/AiWorkspaceMenu";
@@ -83,6 +84,7 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
   const navigate = useNavigate();
   const desktop = useDesktopLayout();
   const liquid = useLiquidMaterialEffects();
+  const [navCollapsed, setNavCollapsed] = useState(false);
   const showMcp = isDesktopPlatform();
   const [mcpHeaderTarget, setMcpHeaderTarget] = useState<HTMLDivElement | null>(
     null,
@@ -129,7 +131,7 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
     label: ReactNode;
     items: Array<{
       id: SettingsSectionId;
-      label: ReactNode;
+      label: string;
       icon: ReactNode;
     }>;
   }> = [
@@ -138,12 +140,12 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
       items: [
         {
           id: "general",
-          label: <Trans>通用与外观</Trans>,
+          label: t`通用与外观`,
           icon: <SlidersHorizontal className="size-4 shrink-0" />,
         },
         {
           id: "features",
-          label: <Trans>功能入口</Trans>,
+          label: t`功能入口`,
           icon: <LayoutGrid className="size-4 shrink-0" />,
         },
       ],
@@ -153,23 +155,19 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
       items: [
         {
           id: "ai",
-          label: <Trans>AI 服务</Trans>,
+          label: t`AI 服务`,
           icon: <Sparkles className="size-4 shrink-0" />,
         },
         {
           id: "translation",
-          label: showSelection ? (
-            <Trans>翻译与划词</Trans>
-          ) : (
-            <Trans>翻译</Trans>
-          ),
+          label: showSelection ? t`翻译与划词` : t`翻译`,
           icon: <Languages className="size-4 shrink-0" />,
         },
         ...(showMcp
           ? [
               {
                 id: "mcp" as const,
-                label: <Trans>MCP 服务</Trans>,
+                label: t`MCP 服务`,
                 icon: <Bot className="size-4 shrink-0" />,
               },
             ]
@@ -181,12 +179,12 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
       items: [
         {
           id: "data",
-          label: <Trans>导入与导出</Trans>,
+          label: t`导入与导出`,
           icon: <Database className="size-4 shrink-0" />,
         },
         {
           id: "about",
-          label: <Trans>关于与存储</Trans>,
+          label: t`关于与存储`,
           icon: <Info className="size-4 shrink-0" />,
         },
       ],
@@ -194,7 +192,11 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
   ];
 
   const poetryBackButton = returnContext?.returnUid ? (
-    <Button variant="outline" size="sm" asChild>
+    <Button
+      variant="outline"
+      size={desktop && navCollapsed ? "icon-sm" : "sm"}
+      asChild
+    >
       <BackLink
         {...poetryReadingLink({
           page: returnContext.returnPage ?? "detail",
@@ -202,7 +204,11 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
           q: returnContext.returnQ,
           view: returnContext.returnView,
         })}
-      >{t`返回诗词`}</BackLink>
+        aria-label={t`返回诗词`}
+        title={t`返回诗词`}
+      >
+        {desktop && navCollapsed ? <ArrowLeft /> : t`返回诗词`}
+      </BackLink>
     </Button>
   ) : null;
 
@@ -280,6 +286,7 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
     >
       <ToolPageHeader
         showHome={false}
+        desktopMode="title-only"
         title={sectionTitles[activeSection]}
         leading={
           !desktop ? (
@@ -310,63 +317,114 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
       <SplitWorkbench
         mobileView="detail"
         masterWidth="sm"
-        masterClassName="md:w-48 bg-canvas/45"
+        masterClassName={cn(
+          "bg-canvas/45 relative",
+          navCollapsed ? "md:w-14" : "md:w-48",
+        )}
         master={
-          <nav
-            data-settings-navigation=""
-            aria-label={t`设置分类`}
-            className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-2 py-3 select-none"
-          >
-            {navGroups.map((group, index) => (
-              <div key={index} className="flex shrink-0 flex-col gap-0.5">
-                <span className="text-muted-foreground/80 px-2 pb-1 text-[11px] font-medium">
-                  {group.label}
-                </span>
-                {group.items.map((item) => {
-                  const active = activeSection === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      data-material-navigation-item=""
-                      onClick={() => selectSection(item.id)}
-                      aria-current={active ? "page" : undefined}
-                      data-material-control={liquid && active ? "" : undefined}
-                      className={cn(
-                        "hover:bg-accent hover:text-foreground focus-visible:ring-ring relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2 pointer-coarse:min-h-11",
-                        active
-                          ? "bg-accent text-foreground font-medium"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {liquid && active ? (
-                        <MaterialLayer variant="selection" />
-                      ) : null}
-                      {active ? (
-                        <m.span
-                          data-material-navigation-indicator=""
-                          layoutId="settings-nav-active-bar"
-                          transition={INDICATOR_SPRING}
-                          aria-hidden
-                          className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
-                        />
-                      ) : null}
-                      <span
+          <>
+            <SidebarDivider
+              collapsed={navCollapsed}
+              onToggle={() => setNavCollapsed(!navCollapsed)}
+              label={navCollapsed ? t`展开设置侧栏` : t`收起设置侧栏`}
+            />
+            <nav
+              data-settings-navigation=""
+              aria-label={t`设置分类`}
+              className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-x-hidden overflow-y-auto px-2 py-3 select-none"
+            >
+              {navGroups.map((group, index) => (
+                <div key={index} className="flex shrink-0 flex-col gap-0.5">
+                  <span
+                    className={cn(
+                      "text-muted-foreground/80 px-2 pb-1 text-[11px] font-medium",
+                      navCollapsed && "sr-only",
+                    )}
+                  >
+                    {group.label}
+                  </span>
+                  {navCollapsed && index > 0 ? (
+                    <div aria-hidden className="bg-border mx-1.5 mb-2 h-px" />
+                  ) : null}
+                  {group.items.map((item) => {
+                    const active = activeSection === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        data-material-navigation-item=""
+                        onClick={() => selectSection(item.id)}
+                        aria-current={active ? "page" : undefined}
+                        aria-label={navCollapsed ? item.label : undefined}
+                        title={navCollapsed ? item.label : undefined}
+                        data-material-control={
+                          liquid && active ? "" : undefined
+                        }
                         className={cn(
-                          "flex shrink-0 items-center",
-                          active && "text-primary",
+                          "hover:bg-accent hover:text-foreground focus-visible:ring-ring relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2 pointer-coarse:min-h-11",
+                          active
+                            ? "bg-accent text-foreground font-medium"
+                            : "text-muted-foreground",
+                          navCollapsed && "justify-center px-0",
                         )}
                       >
-                        {item.icon}
-                      </span>
-                      <span className="truncate">{item.label}</span>
-                      {item.id === "mcp" ? <McpStatusBadge /> : null}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </nav>
+                        {liquid && active ? (
+                          <MaterialLayer variant="selection" />
+                        ) : null}
+                        {active ? (
+                          <m.span
+                            data-material-navigation-indicator=""
+                            layoutId="settings-nav-active-bar"
+                            transition={INDICATOR_SPRING}
+                            aria-hidden
+                            className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
+                          />
+                        ) : null}
+                        <span
+                          className={cn(
+                            "relative flex shrink-0 items-center",
+                            active && "text-primary",
+                          )}
+                        >
+                          {item.icon}
+                          {navCollapsed && item.id === "mcp" ? (
+                            <McpStatusBadge variant="overlay" />
+                          ) : null}
+                        </span>
+                        {!navCollapsed ? (
+                          <>
+                            <span className="truncate">{item.label}</span>
+                            {item.id === "mcp" ? <McpStatusBadge /> : null}
+                          </>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+              {desktop &&
+              (activeSection === "ai" ||
+                activeSection === "mcp" ||
+                poetryBackButton) ? (
+                <div
+                  data-settings-actions=""
+                  className="flex shrink-0 flex-wrap items-center justify-center gap-1"
+                >
+                  {activeSection === "ai" ? <AiWorkspaceMenu /> : null}
+                  {activeSection === "mcp" ? (
+                    <div
+                      ref={setMcpHeaderTarget}
+                      className={cn(
+                        "flex items-center empty:hidden",
+                        navCollapsed && "[&>*]:flex-col",
+                      )}
+                    />
+                  ) : null}
+                  {poetryBackButton}
+                </div>
+              ) : null}
+            </nav>
+          </>
         }
         detail={
           activeSection === "data" ? (

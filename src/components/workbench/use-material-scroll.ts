@@ -36,12 +36,17 @@ export function useMaterialScroll(
     let scroller: HTMLElement | null = null;
     let observed: Element[] = [];
     let fadeDistance = 32;
+    let hasTopBar = false;
 
     function updateEdges() {
       if (!root || !scroller) return;
       root.style.setProperty(
         "--" + namespace + "-top-strength",
-        String(Math.min(1, Math.max(0, scroller.scrollTop) / fadeDistance)),
+        String(
+          hasTopBar
+            ? Math.min(1, Math.max(0, scroller.scrollTop) / fadeDistance)
+            : 0,
+        ),
       );
       root.style.setProperty(
         "--" + namespace + "-bottom-strength",
@@ -78,6 +83,8 @@ export function useMaterialScroll(
         ...top.map((element) => element.getBoundingClientRect().bottom),
       );
       const inset = Math.max(0, contentTop - rootTop);
+      const pinnedHeight = pinned?.getBoundingClientRect().height ?? 0;
+      hasTopBar = inset > 0 || pinnedHeight > 0;
       root.style.setProperty("--" + namespace + "-top-inset", inset + "px");
       root.style.setProperty(
         "--" + namespace + "-bottom-inset",
@@ -85,7 +92,7 @@ export function useMaterialScroll(
       );
       root.style.setProperty(
         "--" + namespace + "-pinned-height",
-        (pinned?.getBoundingClientRect().height ?? 0) + "px",
+        pinnedHeight + "px",
       );
       setTopInset(inset);
       updateEdges();

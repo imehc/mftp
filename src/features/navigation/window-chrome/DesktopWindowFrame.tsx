@@ -6,7 +6,6 @@ import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
 
-import { NavigationSidebarToggle } from "../NavigationSidebarToggle";
 import {
   desktopWindowPlatform,
   observeWindowFullscreen,
@@ -26,7 +25,7 @@ export function DesktopWindowFrame({
   const [fullscreen, setFullscreen] = useState(false);
   const wide = useDesktopLayout();
   const collapsed = useSettingsStore((state) => state.navCollapsed);
-  const showToggle = platform && wide && hasNavigation;
+  const showSidebar = platform && wide && hasNavigation;
 
   useEffect(() => {
     if (platform !== "macos") return;
@@ -44,14 +43,9 @@ export function DesktopWindowFrame({
         platform === "macos" && fullscreen ? "" : undefined
       }
       data-window-sidebar={
-        showToggle ? (collapsed ? "collapsed" : "expanded") : undefined
+        showSidebar ? (collapsed ? "collapsed" : "expanded") : undefined
       }
     >
-      {showToggle ? (
-        <div data-slot="window-sidebar-toggle">
-          <NavigationSidebarToggle />
-        </div>
-      ) : null}
       {platform && platform !== "macos" ? <WindowControls /> : null}
       {children}
     </div>

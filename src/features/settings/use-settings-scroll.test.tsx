@@ -34,6 +34,7 @@ describe("设置页滚动材质的连续边缘与生命周期", () => {
   let scroller: HTMLElement;
   let contentHeight: number;
   let headerHeight: number;
+  let tabsHeight: number;
 
   beforeEach(async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -58,6 +59,7 @@ describe("设置页滚动材质的连续边缘与生命周期", () => {
     scroller = host.querySelector("[data-settings-scroll-content] > div")!;
     contentHeight = 900;
     headerHeight = 44;
+    tabsHeight = 53;
     Object.defineProperties(scroller, {
       clientHeight: { configurable: true, value: 500 },
       scrollHeight: { configurable: true, get: () => contentHeight },
@@ -72,7 +74,9 @@ describe("设置页滚动材质的连续边缘与生命周期", () => {
     vi.spyOn(
       area.querySelector("[data-settings-scroll-tabs]")!,
       "getBoundingClientRect",
-    ).mockImplementation(() => new DOMRect(0, 20 + headerHeight, 600, 53));
+    ).mockImplementation(
+      () => new DOMRect(0, 20 + headerHeight, 600, tabsHeight),
+    );
     vi.spyOn(
       area.querySelector("footer")!,
       "getBoundingClientRect",
@@ -139,6 +143,30 @@ describe("设置页滚动材质的连续边缘与生命周期", () => {
     expect(area.style.length).toBe(0);
     scrollTo(100);
     expect(area.style.length).toBe(0);
+  });
+
+  it("没有固定顶部时不渐隐，标题或页签恢复后按实际高度启用", async () => {
+    headerHeight = 0;
+    tabsHeight = 0;
+    await act(async () => resize());
+    scrollTo(100);
+    expect(strength("top")).toBe(0);
+    expect(strength("bottom")).toBe(1);
+
+    tabsHeight = 53;
+    await act(async () => resize());
+    expect(strength("top")).toBe(1);
+
+    tabsHeight = 0;
+    headerHeight = 44;
+    await act(async () => resize());
+    expect(strength("top")).toBe(1);
+
+    headerHeight = 0;
+    await act(async () => resize());
+    expect(strength("top")).toBe(0);
+    scrollTo(200);
+    expect(strength("top")).toBe(0);
   });
 
   it("页签延后替换正文时监听新滚动节点并解除旧节点", async () => {

@@ -9,6 +9,7 @@ import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffe
 import { warmLiquidMaterial } from "~/components/liquid-glass/preload";
 import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { CollapsibleMotion } from "~/components/motion";
+import { SidebarDivider } from "~/components/workbench/SidebarDivider";
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
 import {
@@ -31,7 +32,6 @@ import { isMacosPlatform } from "~/lib/platform";
 import { useSettingsStore } from "~/store/settings";
 
 import type { NavigationSection } from "./NavigationItems";
-import { NavigationSidebarToggle } from "./NavigationSidebarToggle";
 
 const SidebarMiniPlayer = lazy(
   () => import("~/features/music/player/SidebarMiniPlayer"),
@@ -70,6 +70,7 @@ export default function NavigationRailDesktop({
     select: (state) => state.location.search as Record<string, unknown>,
   });
   const navCollapsed = useSettingsStore((state) => state.navCollapsed);
+  const setNavCollapsed = useSettingsStore((state) => state.setNavCollapsed);
   const collapsedDomains = useSettingsStore((state) => state.collapsedDomains);
   const toggleDomainCollapsed = useSettingsStore(
     (state) => state.toggleDomainCollapsed,
@@ -170,18 +171,21 @@ export default function NavigationRailDesktop({
     <aside
       data-slot="workbench-sidebar"
       className={cn(
-        "border-sidebar-border bg-sidebar text-sidebar-foreground flex shrink-0 flex-col border-r transition-[width] duration-200 select-none motion-reduce:transition-none",
+        "border-sidebar-border bg-sidebar text-sidebar-foreground relative flex shrink-0 flex-col border-r transition-[width] duration-200 select-none motion-reduce:transition-none",
         navCollapsed ? "w-14" : "w-52",
       )}
     >
-      {/* 原生桌面把折叠入口移到窗口控制旁；普通外壳仍在侧栏顶部显示。 */}
+      <SidebarDivider
+        collapsed={navCollapsed}
+        onToggle={() => setNavCollapsed(!navCollapsed)}
+        label={navCollapsed ? t`展开侧栏` : t`收起侧栏`}
+      />
+      {/* 顶部仅保留原生窗口控制和拖动安全区。 */}
       <div
         data-slot="sidebar-header"
         data-tauri-drag-region
         className="flex h-11 shrink-0 items-center px-3.5"
-      >
-        <NavigationSidebarToggle />
-      </div>
+      />
 
       {/* 全局 ⌘K 命令面板入口：与下方导航项保持同一垂直中轴线。 */}
       <div className="px-2 pb-2">

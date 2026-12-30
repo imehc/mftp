@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 
 const REGIONS =
+  "[data-settings-actions], " +
   "[data-settings-scroll-shell] > [data-slot=split-workbench] > section, " +
   "[data-settings-scroll-shell] > [data-settings-scroll-area], " +
   "[data-settings-scroll-shell] > [data-slot=tabs], " +

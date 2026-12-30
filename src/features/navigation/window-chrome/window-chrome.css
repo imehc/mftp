@@ -4,20 +4,10 @@
   --window-header-leading: 0px;
   --window-controls-width: 138px;
   --window-sidebar-width: 0px;
-  --window-toggle-left: 14px;
 
   &[data-window-chrome="macos"] {
     --window-header-leading: 64px;
     --window-controls-width: 0px;
-    --window-toggle-left: 64px;
-  }
-
-  &[data-window-sidebar] {
-    --window-header-leading: 56px;
-
-    &[data-window-chrome="macos"] {
-      --window-header-leading: 104px;
-    }
   }
 
   &[data-window-sidebar="collapsed"] {
@@ -30,11 +20,6 @@
 
   &[data-window-chrome="macos"][data-window-fullscreen] {
     --window-header-leading: 0px;
-    --window-toggle-left: 14px;
-
-    &[data-window-sidebar] {
-      --window-header-leading: 56px;
-    }
   }
 
   & [data-slot="workbench-sidebar"] {
@@ -43,26 +28,14 @@
 
   & [data-slot="sidebar-header"] {
     height: var(--window-chrome-height);
-
-    & [data-slot="sidebar-toggle"] {
-      display: none;
-    }
   }
 
-  & [data-slot="window-sidebar-toggle"] {
-    position: absolute;
-    z-index: 40;
-    top: 0;
-    left: 14px;
-    display: flex;
-    height: var(--window-chrome-height);
-    align-items: center;
-    transform: translateX(calc(var(--window-toggle-left) - 14px));
-
-    & [data-slot="sidebar-toggle"] {
-      width: 28px;
-      height: 28px;
-    }
+  &[data-window-chrome="macos"][data-window-sidebar="collapsed"]:not(
+      [data-window-fullscreen]
+    )
+    [data-slot="workbench-sidebar"]
+    > [data-slot="sidebar-divider"] {
+    top: var(--window-chrome-height);
   }
 
   & [data-slot="tool-page-header"],
@@ -133,9 +106,4 @@
       transition: none;
     }
   }
-}
-
-html[data-material="liquid"] [data-slot="sidebar-toggle"] {
-  border-radius: 9999px;
-  background-color: transparent;
 }

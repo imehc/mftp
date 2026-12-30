@@ -2,6 +2,7 @@
 html[data-material="liquid"] {
   /* 保留测量和上游绘制，只在目标正文首帧稳定后一次展示。 */
   & [data-material-first-paint="pending"] [data-settings-scroll-shell] {
+    & [data-settings-actions],
     & > [data-slot="split-workbench"] > section,
     & > [data-settings-scroll-area],
     & > [data-slot="tabs"],
@@ -77,14 +78,13 @@ html[data-material="liquid"] {
     border-top-color: var(--settings-group-edge, var(--border));
   }
 
-  /* 右栏延伸至页面标题后方，左侧导航仍从标题下方开始。 */
-  & [data-settings-scroll-shell][data-settings-scroll-active] {
+  /* 窄屏 AI 页仍延伸至可见标题后方，桌面分栏从顶部完整铺满。 */
+  &
+    [data-settings-scroll-shell]:not(
+      [data-settings-page]
+    )[data-settings-scroll-active] {
     & > [data-slot="split-workbench"] {
       margin-top: calc(0px - var(--settings-scroll-header-height, 0px));
-
-      & > aside {
-        padding-top: var(--settings-scroll-header-height, 0px);
-      }
     }
   }
 
@@ -184,4 +184,11 @@ html[data-material="liquid"] {
       background-color: color-mix(in srgb, var(--surface) 28%, transparent);
     }
   }
+}
+/* 去掉桌面标题后，仅原生窗口仍按共享安全区避让窗口控制。 */
+.app-shell[data-window-chrome]:not([data-window-chrome="macos"])
+  [data-settings-page]
+  > [data-slot="split-workbench"]
+  > section {
+  padding-top: var(--window-chrome-height);
 }

@@ -627,7 +627,7 @@ msgstr "9-ball re-spotted"
 #: src/features/activity/logs/log-source.ts:25
 #: src/features/agent-sessions/AgentSessionsTool.tsx:36
 #: src/features/home/entries.tsx:81
-#: src/features/navigation/NavigationRail.desktop.tsx:97
+#: src/features/navigation/NavigationRail.desktop.tsx:98
 msgid "Agent 会话"
 msgstr "Agent sessions"
 
@@ -674,8 +674,8 @@ msgstr "The AI database is newer than this app. Please update the app."
 #: src/features/activity/logs/log-labels.ts:178
 #: src/features/activity/logs/log-source.ts:29
 #: src/features/settings/SettingsOverview.tsx:34
-#: src/features/settings/SettingsPage.tsx:112
-#: src/features/settings/SettingsPage.tsx:156
+#: src/features/settings/SettingsPage.tsx:114
+#: src/features/settings/SettingsPage.tsx:158
 msgid "AI 服务"
 msgstr "AI Service"
 
@@ -887,8 +887,8 @@ msgstr "MCP authorization was revoked or is unavailable. Check your credential."
 #: src/features/command-palette/CommandPalette.tsx:195
 #: src/features/mcp/integration.tsx:17
 #: src/features/mcp/McpStatusEntry.tsx:47
-#: src/features/settings/SettingsPage.tsx:114
-#: src/features/settings/SettingsPage.tsx:172
+#: src/features/settings/SettingsPage.tsx:116
+#: src/features/settings/SettingsPage.tsx:170
 #: src/lib/errors/messages.ts:312
 msgid "MCP 服务"
 msgstr "MCP service"
@@ -1837,7 +1837,7 @@ msgid "会话读取已取消"
 msgstr "Session read cancelled"
 
 #. 传输图标的无障碍名称，表示其他传输任务
-#: src/features/settings/SettingsPage.tsx:404
+#: src/features/settings/SettingsPage.tsx:462
 #: src/features/transfers/TransferStatusIcon.tsx:26
 msgid "传输"
 msgstr "Transfer"
@@ -2147,7 +2147,7 @@ msgstr "Cover auto-matches as you edit title and artist, or upload an image."
 msgid "倒计时暂停"
 msgstr "Pause after"
 
-#: src/features/settings/SettingsPage.tsx:137
+#: src/features/settings/SettingsPage.tsx:139
 msgid "偏好"
 msgstr "Preferences"
 
@@ -2447,8 +2447,8 @@ msgstr "The shared folder does not exist or cannot be accessed. Check the sharin
 msgid "关于"
 msgstr "About"
 
-#: src/features/settings/SettingsPage.tsx:117
-#: src/features/settings/SettingsPage.tsx:189
+#: src/features/settings/SettingsPage.tsx:119
+#: src/features/settings/SettingsPage.tsx:187
 msgid "关于与存储"
 msgstr "About & Storage"
 
@@ -3323,8 +3323,8 @@ msgid "功能"
 msgstr "Features"
 
 #: src/features/settings/SettingsOverview.tsx:40
-#: src/features/settings/SettingsPage.tsx:115
-#: src/features/settings/SettingsPage.tsx:146
+#: src/features/settings/SettingsPage.tsx:117
+#: src/features/settings/SettingsPage.tsx:148
 msgid "功能入口"
 msgstr "Feature entries"
 
@@ -3374,7 +3374,7 @@ msgstr "Encrypt export"
 
 #: src/features/crypto/CryptoTool.tsx:134
 #: src/features/home/entries.tsx:110
-#: src/features/navigation/NavigationRail.desktop.tsx:98
+#: src/features/navigation/NavigationRail.desktop.tsx:99
 msgid "加解密"
 msgstr "Encode / Decode"
 
@@ -3936,7 +3936,7 @@ msgstr "Passphrase Protected"
 
 #. MCP 工具目录和授权矩阵中的模块名称
 #: src/features/home/entries.tsx:174
-#: src/features/navigation/NavigationRail.desktop.tsx:104
+#: src/features/navigation/NavigationRail.desktop.tsx:105
 #: src/features/poetry/LibraryPage.tsx:202
 #: src/features/poetry/LibraryPage.tsx:476
 #: src/features/poetry/mcp-presentation.ts:4
@@ -4236,7 +4236,7 @@ msgstr "I/O"
 msgid "启动 MCP 服务"
 msgstr "Start MCP server"
 
-#: src/features/settings/SettingsPage.tsx:399
+#: src/features/settings/SettingsPage.tsx:457
 msgid "启动与系统"
 msgstr "Startup & System"
 
@@ -4927,7 +4927,7 @@ msgstr "Always show"
 
 #: src/features/home/entries.tsx:123
 #: src/features/media-compress/MediaCompressTool.tsx:62
-#: src/features/navigation/NavigationRail.desktop.tsx:99
+#: src/features/navigation/NavigationRail.desktop.tsx:100
 msgid "媒体处理"
 msgstr "Media Tools"
 
@@ -5111,7 +5111,7 @@ msgstr "Vault"
 #: src/features/activity/logs/log-labels.ts:185
 #: src/features/activity/logs/log-source.ts:19
 #: src/features/home/entries.tsx:153
-#: src/features/navigation/NavigationRail.desktop.tsx:102
+#: src/features/navigation/NavigationRail.desktop.tsx:103
 #: src/features/settings/backup/sections.tsx:33
 #: src/features/settings/backup/use-backup.ts:153
 #: src/features/vault/VaultTool.tsx:133
@@ -5299,8 +5299,8 @@ msgstr "Import"
 msgid "导入 SSH 密钥"
 msgstr "Import SSH key"
 
-#: src/features/settings/SettingsPage.tsx:116
-#: src/features/settings/SettingsPage.tsx:184
+#: src/features/settings/SettingsPage.tsx:118
+#: src/features/settings/SettingsPage.tsx:182
 msgid "导入与导出"
 msgstr "Import & Export"
 
@@ -5563,8 +5563,8 @@ msgstr "Hour"
 #: src/features/command-palette/CommandPalette.tsx:186
 #: src/features/games/hub/GamesHubPage.tsx:85
 #: src/features/home/entries.tsx:57
-#: src/features/navigation/NavigationRail.desktop.tsx:148
 #: src/features/navigation/NavigationRail.desktop.tsx:149
+#: src/features/navigation/NavigationRail.desktop.tsx:150
 #: src/features/settings/FeatureEntrySettings.tsx:291
 msgid "小游戏"
 msgstr "Games"
@@ -5624,7 +5624,7 @@ msgstr "LAN file sharing, QR & folders"
 #: src/features/lan-transfer/LanServiceCard.tsx:57
 #: src/features/lan-transfer/LanStatusBadge.tsx:24
 #: src/features/lan-transfer/LanTransferTool.tsx:51
-#: src/features/navigation/NavigationRail.desktop.tsx:96
+#: src/features/navigation/NavigationRail.desktop.tsx:97
 #: src/lib/errors/messages.ts:326
 msgid "局域网传输"
 msgstr "LAN Transfer"
@@ -5699,8 +5699,7 @@ msgstr "Show parent directories"
 msgid "展开主机列表"
 msgstr "Expand hosts"
 
-#: src/features/navigation/NavigationSidebarToggle.tsx:21
-#: src/features/navigation/NavigationSidebarToggle.tsx:22
+#: src/features/navigation/NavigationRail.desktop.tsx:181
 #: src/features/poetry/components/PoemDetail.tsx:242
 #: src/features/poetry/components/PoemDetail.tsx:243
 msgid "展开侧栏"
@@ -5723,6 +5722,10 @@ msgstr "Expand player bar"
 #: src/features/command-palette/CommandPalette.tsx:300
 msgid "展开桌面侧栏"
 msgstr "Expand sidebar"
+
+#: src/features/settings/SettingsPage.tsx:329
+msgid "展开设置侧栏"
+msgstr "Expand settings sidebar"
 
 #. 冷静青灰配色主题
 #: src/features/settings/appearance-options.ts:25
@@ -6330,7 +6333,7 @@ msgid "应用"
 msgstr "Application"
 
 #: src/features/navigation/BottomNavigation.mobile.tsx:46
-#: src/features/navigation/NavigationRail.desktop.tsx:218
+#: src/features/navigation/NavigationRail.desktop.tsx:222
 msgid "应用主导航"
 msgstr "Main navigation"
 
@@ -6741,7 +6744,7 @@ msgstr "Todos"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:180
 #: src/features/home/entries.tsx:163
-#: src/features/navigation/NavigationRail.desktop.tsx:103
+#: src/features/navigation/NavigationRail.desktop.tsx:104
 #: src/features/todo/mcp-presentation.ts:4
 #: src/features/todo/TodoTool.tsx:117
 msgid "待办事项"
@@ -7482,12 +7485,12 @@ msgstr "Jump to modules, SSH hosts, settings, or quick actions"
 msgid "搜索待办"
 msgstr "Search tasks"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:193
-#: src/features/navigation/NavigationRail.desktop.tsx:194
+#: src/features/navigation/NavigationRail.desktop.tsx:197
+#: src/features/navigation/NavigationRail.desktop.tsx:198
 msgid "搜索或跳转"
 msgstr "Search or jump"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:205
+#: src/features/navigation/NavigationRail.desktop.tsx:209
 msgid "搜索或跳转…"
 msgstr "Search or jump…"
 
@@ -7742,8 +7745,7 @@ msgstr "Hide"
 msgid "收起主机列表"
 msgstr "Collapse hosts"
 
-#: src/features/navigation/NavigationSidebarToggle.tsx:21
-#: src/features/navigation/NavigationSidebarToggle.tsx:22
+#: src/features/navigation/NavigationRail.desktop.tsx:181
 #: src/features/poetry/components/PoemDetail.tsx:242
 #: src/features/poetry/components/PoemDetail.tsx:243
 msgid "收起侧栏"
@@ -7757,6 +7759,10 @@ msgstr "Minimize to sidebar"
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:205
 msgid "收起提示"
 msgstr "Dismiss notice"
+
+#: src/features/settings/SettingsPage.tsx:329
+msgid "收起设置侧栏"
+msgstr "Collapse settings sidebar"
 
 #: src/features/lan-transfer/LanTransferTool.tsx:90
 msgid "改为自动选择"
@@ -7830,7 +7836,7 @@ msgstr "Sliding puzzle board"
 msgid "数据"
 msgstr "Data"
 
-#: src/features/settings/SettingsPage.tsx:180
+#: src/features/settings/SettingsPage.tsx:178
 msgid "数据与系统"
 msgstr "Data & System"
 
@@ -8733,7 +8739,7 @@ msgstr "Valid range: 1024 – 65535"
 msgid "有朗诵"
 msgstr "Audio available"
 
-#: src/features/settings/SettingsPage.tsx:152
+#: src/features/settings/SettingsPage.tsx:154
 msgid "服务与能力"
 msgstr "Services & Capabilities"
 
@@ -9368,7 +9374,7 @@ msgstr "Key metrics"
 #: src/features/formatter/FormatterActions.tsx:55
 #: src/features/formatter/FormatterTool.tsx:100
 #: src/features/home/entries.tsx:133
-#: src/features/navigation/NavigationRail.desktop.tsx:100
+#: src/features/navigation/NavigationRail.desktop.tsx:101
 msgid "格式化"
 msgstr "Formatter"
 
@@ -9506,9 +9512,9 @@ msgstr "楚 河"
 msgid "楚河汉界棋盘与 AI 博弈"
 msgstr "Chinese chess vs AI or LAN"
 
-#: src/features/navigation/NavigationRail.desktop.tsx:226
-#: src/features/navigation/NavigationRail.desktop.tsx:227
-#: src/features/navigation/NavigationRail.desktop.tsx:252
+#: src/features/navigation/NavigationRail.desktop.tsx:230
+#: src/features/navigation/NavigationRail.desktop.tsx:231
+#: src/features/navigation/NavigationRail.desktop.tsx:256
 msgid "概览"
 msgstr "Overview"
 
@@ -12240,18 +12246,18 @@ msgid "翻棋"
 msgstr "Flip Junqi"
 
 #: src/features/home/entries.tsx:143
-#: src/features/navigation/NavigationRail.desktop.tsx:101
+#: src/features/navigation/NavigationRail.desktop.tsx:102
 #: src/features/settings/SettingsOverview.tsx:48
-#: src/features/settings/SettingsPage.tsx:113
-#: src/features/settings/SettingsPage.tsx:164
+#: src/features/settings/SettingsPage.tsx:115
+#: src/features/settings/SettingsPage.tsx:163
 #: src/features/translation/TranslationCanvas.mobile.tsx:222
 #: src/features/translation/TranslationTool.tsx:162
 #: src/features/translation/TranslationTool.tsx:333
 msgid "翻译"
 msgstr "Translate"
 
-#: src/features/settings/SettingsPage.tsx:113
-#: src/features/settings/SettingsPage.tsx:162
+#: src/features/settings/SettingsPage.tsx:115
+#: src/features/settings/SettingsPage.tsx:163
 msgid "翻译与划词"
 msgstr "Translation & Selection"
 
@@ -12651,10 +12657,10 @@ msgstr "Device Name"
 #: src/features/command-palette/CommandPalette.tsx:264
 #: src/features/command-palette/CommandPalette.tsx:273
 #: src/features/navigation/NavigationItems.tsx:57
-#: src/features/navigation/NavigationRail.desktop.tsx:364
-#: src/features/navigation/NavigationRail.desktop.tsx:365
-#: src/features/navigation/NavigationRail.desktop.tsx:399
-#: src/features/settings/SettingsPage.tsx:111
+#: src/features/navigation/NavigationRail.desktop.tsx:368
+#: src/features/navigation/NavigationRail.desktop.tsx:369
+#: src/features/navigation/NavigationRail.desktop.tsx:403
+#: src/features/settings/SettingsPage.tsx:113
 msgid "设置"
 msgstr "Settings"
 
@@ -12663,7 +12669,7 @@ msgstr "Settings"
 msgid "设置 Android 安装权限"
 msgstr "Manage Android installation permission"
 
-#: src/features/settings/SettingsPage.tsx:317
+#: src/features/settings/SettingsPage.tsx:333
 msgid "设置分类"
 msgstr "Settings sections"
 
@@ -13557,12 +13563,14 @@ msgstr "Back to modes"
 
 #: src/features/about/AboutPanel.tsx:101
 #: src/features/settings/backup/BackupPage.tsx:67
-#: src/features/settings/SettingsPage.tsx:235
-#: src/features/settings/SettingsPage.tsx:287
+#: src/features/settings/SettingsPage.tsx:241
+#: src/features/settings/SettingsPage.tsx:294
 msgid "返回设置"
 msgstr "Back to settings"
 
-#: src/features/settings/SettingsPage.tsx:205
+#: src/features/settings/SettingsPage.tsx:207
+#: src/features/settings/SettingsPage.tsx:208
+#: src/features/settings/SettingsPage.tsx:210
 msgid "返回诗词"
 msgstr "Back to poem"
 
@@ -14061,8 +14069,8 @@ msgstr "Use cover: {candidateTitle}"
 msgid "逐行同步"
 msgstr "Synced"
 
-#: src/features/settings/SettingsPage.tsx:111
-#: src/features/settings/SettingsPage.tsx:141
+#: src/features/settings/SettingsPage.tsx:113
+#: src/features/settings/SettingsPage.tsx:143
 msgid "通用与外观"
 msgstr "General & Appearance"
 
@@ -14594,7 +14602,7 @@ msgstr "Korean"
 #: src/features/home/entries.tsx:181
 #: src/features/music/MusicMiniPlayerSetting.tsx:46
 #: src/features/music/MusicPage.tsx:208
-#: src/features/navigation/NavigationRail.desktop.tsx:105
+#: src/features/navigation/NavigationRail.desktop.tsx:106
 msgid "音乐"
 msgstr "Music"
 
