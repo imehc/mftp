@@ -46,17 +46,32 @@ export default function ExecutionLogRow({
     !!history || (operation && hasExecutionLogContent(operation));
   const content = (
     <>
-      <time className="text-muted-foreground hidden text-xs tabular-nums lg:block">
+      <time
+        data-log-time=""
+        className="text-muted-foreground hidden text-xs tabular-nums lg:block"
+      >
         {time}
       </time>
-      <span className="text-muted-foreground hidden truncate text-xs lg:block">
+      <span
+        data-log-source=""
+        className="text-muted-foreground hidden truncate text-xs lg:block"
+      >
         {sourceLabel}
       </span>
-      <span className="min-w-0 truncate text-sm font-medium">{action}</span>
-      <span className="text-muted-foreground hidden min-w-0 truncate text-sm lg:block">
+      <span data-log-action="" className="min-w-0 truncate text-sm font-medium">
+        {action}
+      </span>
+      <span
+        data-log-object=""
+        title={object}
+        className="text-muted-foreground hidden min-w-0 truncate text-sm lg:block"
+      >
         {object}
       </span>
-      <span className="col-start-2 row-start-1 flex items-center justify-end gap-2 lg:col-start-auto lg:row-auto">
+      <span
+        data-log-status=""
+        className="col-start-2 row-start-1 flex items-center justify-end gap-2 lg:col-start-auto lg:row-auto"
+      >
         {operation ? (
           <ExecutionLogStatus operation={operation} />
         ) : (
@@ -71,7 +86,10 @@ export default function ExecutionLogRow({
           <span className="hidden size-3.5 lg:block" />
         )}
       </span>
-      <span className="text-muted-foreground col-span-2 row-start-2 flex min-w-0 items-center gap-2 text-xs lg:hidden">
+      <span
+        data-log-compact-meta=""
+        className="text-muted-foreground col-span-2 row-start-2 flex min-w-0 items-center gap-2 text-xs lg:hidden"
+      >
         <span className="min-w-0 flex-1 truncate">{object}</span>
         <time className="shrink-0 tabular-nums">{time}</time>
         <span className="max-w-28 shrink-0 truncate">{sourceLabel}</span>

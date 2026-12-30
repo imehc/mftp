@@ -9,6 +9,7 @@ import { Spinner } from "~/components/ui/spinner";
 import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useSettingsStore } from "~/store/settings";
 import type { ActivityLog } from "~/types";
 
 import { logAction, logObject } from "./log-labels";
@@ -32,6 +33,7 @@ export default function HistoryLogDetailView({
 }) {
   const { t, i18n } = useLingui();
   const desktop = useDesktopLayout();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const dateFormat = new Intl.DateTimeFormat(i18n.locales ?? i18n.locale, {
     dateStyle: "short",
     timeStyle: "medium",
@@ -70,23 +72,18 @@ export default function HistoryLogDetailView({
         detail ? (
           <CopyButton
             variant="soft"
-            size={desktop ? "xs" : "icon-xs"}
+            size={
+              liquid ? (desktop ? "sm" : "icon-sm") : desktop ? "xs" : "icon-xs"
+            }
             value={detail}
             showLabel={desktop}
+            preserveLabel={liquid}
             label={t`复制摘要`}
             onError={(error) => toast.error(describeError(error, t))}
           />
         ) : null
       }
-    >
-      <section className="border-border/80 bg-card/70 overflow-hidden rounded-xl border">
-        <div className="border-border/70 bg-muted/35 border-b px-3.5 py-2">
-          <h2 className="text-muted-foreground text-xs font-medium">
-            <Trans comment="日志详情中已持久保存的业务信息或错误">
-              历史摘要
-            </Trans>
-          </h2>
-        </div>
+      summary={
         <div className="flex flex-col gap-2.5 px-3.5 py-3">
           {detail ? (
             <p className="text-sm leading-relaxed wrap-break-word whitespace-pre-wrap select-text">
@@ -118,10 +115,13 @@ export default function HistoryLogDetailView({
             </p>
           ) : null}
         </div>
-      </section>
-
+      }
+    >
       <CollapsibleMotion open={metadata}>
-        <section className="border-border/80 bg-card/70 overflow-hidden rounded-xl border">
+        <section
+          data-activity-content-panel=""
+          className="border-border/80 bg-card/70 overflow-hidden rounded-xl border"
+        >
           <div className="border-border/70 bg-muted/35 border-b px-3.5 py-2">
             <h2 className="text-muted-foreground text-xs font-medium">
               <Trans>元信息</Trans>

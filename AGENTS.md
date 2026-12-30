@@ -48,6 +48,7 @@ src-tauri/src/
 - 性能与按需加载：`src/App.css` 仅静态 `@import` Geist / Geist Mono，可选中文字体经 `@font-face` 按需触发；路由启用 `defaultPreload: "intent"`，非首屏浮层（`MiniPlayer`、`SidebarMiniPlayer`、`TransferDock`、`CommandPalette`）保持懒加载；动效统一处理 `prefers-reduced-motion`（`MotionProvider` 全局启用 `<MotionConfig reducedMotion="user">`，JS 侧复用 `src/lib/motion.ts`，`vendor-motion` 不进入划词辅助窗）。
 - 外观单一真相源与多窗口同步：主窗口与辅助桌面 WebView（如划词翻译浮窗）统一经 `src/lib/initial-appearance.ts` 恢复与应用明暗模式、主题、材质、中文字体和显示比例；辅助窗口须同时监听跨窗口外观事件（`listenSelectionAppearance`）、`storage` 与 `prefers-color-scheme`。
 - 组件与材质扩展优先复用现有组件、变体及共享材质桥接；确有缺口再按固定版本的上游 skill 组合视觉原语，新增组件同样遵守 [DESIGN.md](DESIGN.md) 的组件约束。玻璃模式下侧栏、应用内标题与各页主区域共用主窗口背景。专属样式与动效仅在对应模式生效，其他主题原有的 UI、布局与交互不得受影响，切换材质须完整还原并对照改动前基线验证；按钮、Tooltip 等交互调整仅限用户明确指定的范围。
+- 液态玻璃当前只适配桌面端（macOS、Windows、Linux），移动端暂不新增适配；重点处理 Windows／Linux 右上角窗口控制区的避让，首行工具栏复用 `data-window-toolbar` 与共享窗口安全区，覆盖窄窗口和显示比例变化，详见 [DESIGN.md](DESIGN.md) 的液态玻璃材质规范。
 - 液态首帧以实际绘制就绪为准，复用共享预加载与就绪协议；设置页复用 `SettingsMaterialBoundary`，不在业务页重复实现定时显隐。准备、降级与连续帧验收遵循 [DESIGN.md](DESIGN.md) 的“首帧与稳定展示”，适配器信号与生命周期见 [UPSTREAM.md](src/components/liquid-glass/UPSTREAM.md)。
 - 设置页滚动材质复用 `SettingsScrollArea` / `useSettingsScroll`，正文实际延伸到固定栏后方；仅对应固定栏存在时启用该侧透明渐变模糊，无固定底栏不加底部模糊。外页负责纵滚，表格只承接必要横滚，避免玻璃画布引入内层纵滚；强度、留白与清理规则见 [DESIGN.md](DESIGN.md) 的“滚动边缘与固定栏”。
 - 纯文本剪贴板读写统一复用 `src/lib/clipboard.ts`（`copyPlainText` / `CopyButton` / `useCopyFeedback`）；中文输入法回车/快捷键处理须守卫 `event.nativeEvent.isComposing || event.key === "Process"`。

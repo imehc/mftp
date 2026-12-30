@@ -7,6 +7,7 @@ import { Button } from "~/components/ui/button";
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { BackLink } from "~/features/navigation/BackLink";
 import { TOUCH_TARGET_CHILDREN_CLASS } from "~/lib/touch";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 interface ToolPageHeaderProps {
   title: ReactNode;
@@ -18,6 +19,8 @@ interface ToolPageHeaderProps {
   showHome?: boolean;
   showActivity?: boolean;
   status?: ReactNode;
+  /** 一级工作区在桌面仅保留读屏标题，不创建空标题栏。 */
+  desktopMode?: "default" | "title-only";
 }
 
 export function ToolPageHeader({
@@ -30,8 +33,12 @@ export function ToolPageHeader({
   showHome = true,
   showActivity = true,
   status,
+  desktopMode = "default",
 }: ToolPageHeaderProps) {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
+  if (desktop && desktopMode === "title-only")
+    return <h1 className="sr-only">{title}</h1>;
   return (
     <header
       data-slot="tool-page-header"

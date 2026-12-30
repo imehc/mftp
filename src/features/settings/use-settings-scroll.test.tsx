@@ -77,7 +77,7 @@ describe("设置页滚动材质的连续边缘与生命周期", () => {
       area.querySelector("footer")!,
       "getBoundingClientRect",
     ).mockReturnValue(new DOMRect(0, 467, 600, 53));
-    resize();
+    await act(async () => resize());
   });
 
   afterEach(async () => {
@@ -122,7 +122,7 @@ describe("设置页滚动材质的连续边缘与生命周期", () => {
     );
     headerHeight = 64;
     contentHeight = 500;
-    resize();
+    await act(async () => resize());
     expect(
       shell.style.getPropertyValue("--settings-scroll-header-height"),
     ).toBe("64px");
@@ -137,6 +137,25 @@ describe("设置页滚动材质的连续边缘与生命周期", () => {
     expect(shell.hasAttribute("data-settings-scroll-active")).toBe(false);
     expect(shell.style.length).toBe(0);
     expect(area.style.length).toBe(0);
+    scrollTo(100);
+    expect(area.style.length).toBe(0);
+  });
+
+  it("页签延后替换正文时监听新滚动节点并解除旧节点", async () => {
+    const previous = scroller;
+    const next = previous.cloneNode(true) as HTMLElement;
+    Object.defineProperties(next, {
+      clientHeight: { configurable: true, value: 500 },
+      scrollHeight: { configurable: true, value: 900 },
+    });
+    await act(async () => previous.replaceWith(next));
+    scroller = next;
+    scrollTo(16);
+    expect(strength("top")).toBeCloseTo(0.5);
+    previous.scrollTop = 100;
+    previous.dispatchEvent(new Event("scroll"));
+    expect(strength("top")).toBeCloseTo(0.5);
+    await act(async () => reactRoot.render(<Harness enabled={false} />));
     scrollTo(100);
     expect(area.style.length).toBe(0);
   });

@@ -3,7 +3,7 @@ import { ListFilter, X } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
-import { Dialog, DialogTitle } from "~/components/ui/dialog";
+import { Dialog, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
 import {
   DialogLayoutBody,
   DialogLayoutContent,
@@ -20,6 +20,7 @@ import {
 } from "~/components/ui/select";
 import { SearchInput } from "~/components/workbench";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useSettingsStore } from "~/store/settings";
 
 export interface LogFilterController {
   source: string;
@@ -85,6 +86,7 @@ export default function LogFilters({
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const wide = useDesktopLayout();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const hasFilters =
     c.query.trim().length > 0 ||
     c.source !== "all" ||
@@ -124,50 +126,60 @@ export default function LogFilters({
     },
   ];
   return (
-    <div className="border-border/70 bg-canvas/40 flex shrink-0 flex-wrap items-center gap-1.5 border-b px-3 py-2 md:px-4">
-      <div className="min-w-40 flex-1">
-        <SearchInput
-          aria-label={t`搜索日志`}
-          placeholder={t`搜索日志`}
-          value={c.query}
-          onValueChange={c.setQuery}
-        />
-      </div>
-      {wide ? (
-        <div className="flex shrink-0 items-center gap-1.5">
-          {filters.map((filter) => (
-            <FilterSelect
-              key={filter.label}
-              {...filter}
-              disabled={c.busy}
-              compact
-            />
-          ))}
-          {hasFilters ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              disabled={c.busy}
-              onClick={clearFilters}
-              aria-label={t`清除筛选`}
-              title={t`清除筛选`}
-            >
-              <X data-icon="inline-start" />
-              <Trans>清除</Trans>
-            </Button>
-          ) : null}
+    <Dialog open={open && !wide} onOpenChange={setOpen}>
+      <div
+        data-activity-log-filters=""
+        data-activity-scroll-fixed=""
+        className="border-border/70 bg-canvas/40 flex shrink-0 flex-wrap items-center gap-1.5 border-b px-3 py-2 md:px-4"
+      >
+        <div data-activity-search="" className="min-w-40 flex-1">
+          <SearchInput
+            aria-label={t`搜索日志`}
+            placeholder={liquid ? t`搜索操作、对象或摘要…` : t`搜索日志`}
+            materialVariant={liquid ? "field" : "control"}
+            value={c.query}
+            onValueChange={c.setQuery}
+          />
         </div>
-      ) : (
-        <Button
-          variant={hasFilters ? "soft" : "outline"}
-          size="icon-sm"
-          aria-label={t`筛选日志`}
-          onClick={() => setOpen(true)}
-        >
-          <ListFilter />
-        </Button>
-      )}
-      <Dialog open={open && !wide} onOpenChange={setOpen}>
+        {wide ? (
+          <div
+            data-activity-filter-options=""
+            className="flex shrink-0 items-center gap-1.5"
+          >
+            {filters.map((filter) => (
+              <FilterSelect
+                key={filter.label}
+                {...filter}
+                disabled={c.busy}
+                compact={!liquid}
+              />
+            ))}
+            {hasFilters ? (
+              <Button
+                variant="ghost"
+                size={liquid ? "default" : "xs"}
+                disabled={c.busy}
+                onClick={clearFilters}
+                aria-label={t`清除筛选`}
+                title={t`清除筛选`}
+              >
+                <X data-icon="inline-start" />
+                <Trans>清除</Trans>
+              </Button>
+            ) : null}
+          </div>
+        ) : (
+          <DialogTrigger asChild>
+            <Button
+              variant={hasFilters ? "soft" : "outline"}
+              size={liquid ? "icon" : "icon-sm"}
+              aria-label={t`筛选日志`}
+              aria-description={hasFilters ? t`已启用筛选条件` : undefined}
+            >
+              <ListFilter />
+            </Button>
+          </DialogTrigger>
+        )}
         <DialogLayoutContent
           placement="responsive-sheet"
           className="md:max-w-sm"
@@ -206,7 +218,7 @@ export default function LogFilters({
             ) : null}
           </DialogLayoutBody>
         </DialogLayoutContent>
-      </Dialog>
-    </div>
+      </div>
+    </Dialog>
   );
 }

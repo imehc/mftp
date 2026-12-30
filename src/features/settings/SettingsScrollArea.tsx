@@ -2,17 +2,12 @@ import type { ComponentProps } from "react";
 
 import AppPageContent from "~/components/AppPageContent";
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 
 import { useSettingsScroll } from "./use-settings-scroll";
 
 export function SettingsScrollEdges({ bottom = false }: { bottom?: boolean }) {
-  const liquid = useLiquidMaterialEffects();
-  return liquid ? (
-    <>
-      <div data-settings-scroll-edge="top" aria-hidden />
-      {bottom ? <div data-settings-scroll-edge="bottom" aria-hidden /> : null}
-    </>
-  ) : null;
+  return <MaterialScrollEdges namespace="settings-scroll" bottom={bottom} />;
 }
 
 /** 设置页共用正文边界；固定标题下的原有留白由实际高度补齐。 */

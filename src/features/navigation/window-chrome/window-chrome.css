@@ -65,7 +65,8 @@
     }
   }
 
-  & [data-slot="tool-page-header"] {
+  & [data-slot="tool-page-header"],
+  & [data-window-toolbar] {
     min-height: var(--window-chrome-height);
     padding-left: max(
       1rem,

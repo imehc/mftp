@@ -25,7 +25,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 | 沉浸式页          | SSH 终端、SFTP 文件、棋盘、媒体预览  | `ToolPageHeader`，业务区域拥有独立布局                               |
 
 - **单一心智域真相源**：模块 `domain`（`connect`/`dev`/`personal`/`leisure`）、平台能力与恢复路由统一声明于 `src/lib/module-metadata.ts`，桌面侧栏、概览页、命令面板与平台守卫均从此推导。
-- **桌面端壳体**：默认窗口 `1120×740`（最小 `760×520`），原生桌面窗口控制与 `ToolPageHeader` 共用 44px 首行和主窗口背景，保留 `data-tauri-drag-region` 拖动与双击行为；macOS 保留原生紧凑红绿灯并将折叠入口放在其右邻，Windows/Linux 窗口控制固定在右侧、折叠入口在左侧。左侧可折叠分组侧栏（`208px`/`56px`，持久化至 `settings`；原生 macOS 小比例下仍保留按钮安全宽度），含 `⌘K` 命令面板入口，底部常驻活动与设置入口（收起的 `MiniPlayer` 化为 `SidebarMiniPlayer`）；侧栏可见时隐藏默认“返回首页”箭头，仅保留显式子页返回（`leading`）。浏览器和移动端保留各自外壳与响应式规则。
+- **桌面端壳体**：默认窗口 `1120×740`（最小 `760×520`），原生桌面窗口控制保留 44px 首行安全区，与右侧工作区共用连续背景；必要导航与控件可融入首行，不为模块标题另设一层头部。保留 `data-tauri-drag-region` 拖动与双击行为，交互控件与窗口控制互不遮挡；macOS 保留原生紧凑红绿灯并将折叠入口放在其右邻，Windows/Linux 窗口控制固定在右侧、折叠入口在左侧。左侧可折叠分组侧栏（`208px`/`56px`，持久化至 `settings`；原生 macOS 小比例下仍保留按钮安全宽度），含 `⌘K` 命令面板入口，底部常驻活动与设置入口（收起的 `MiniPlayer` 化为 `SidebarMiniPlayer`）；侧栏可见时隐藏默认“返回首页”箭头，仅保留显式子页返回（`leading`）。浏览器和移动端保留各自外壳与响应式规则。
 - **移动端底部导航**：按一级分类与设置组织，采用贴底全宽磨砂底栏（`bg-sidebar/95 backdrop-blur-md border-t border-sidebar-border`、单项 `min-h-12` 随显示大小等比缩放、纯图标居中搭配激活项柔和胶囊 `bg-accent-soft text-primary`、`aria-current="page"` 与 `sr-only` 读屏名称），通过 `ResizeObserver` 向 `useDockOffsetStore` 上报高度；子页隐藏底栏并保留原返回上下文。不要：在底栏堆叠图标下方文字，或混淆返回上一级与回首页。
 - **全局命令面板（`⌘K` / `Ctrl+K`）**：覆盖模块跳转、SSH 主机直连、设置子页与外观/侧栏快捷切换，全键盘操作。
 - **浮层协调**：`BottomNavigationMobile`、`MiniPlayer`、`TransferDock`、`Toaster` 统一经 `src/store/dock-offset.ts`（`useDockOffsetStore`）协同避让；桌面 `TransferDock` 与 `Toaster` 共用 `FLOATING_DOCK_WIDTH`（`22rem`）与 `FLOATING_DOCK_EDGE_PX`（`16px`）；`TransferDock` 在 `/activity` 自动隐藏。不要：硬编码 `bottom` 导致浮层互挡。
@@ -33,7 +33,10 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 
 ## 页面骨架与滚动安全区
 
-- **标题栏**：统一复用 `ToolPageHeader`（桌面 `min-h-11`，窄屏/粗指针最低 52px，全页唯一 `<h1>`），保持单行 `[返回] · [标题与副说明] · [最多 1 主动作 + 次要动作]`；搜索筛选放内容区，自动保存等常规后台成功态默认静默。小游戏标题栏、状态与辅助弹窗统一复用 `src/features/games/engine/ui/` 原语。
+- **桌面工作区**：左侧导航表达当前模块，右侧作为完整工作区延伸至顶部，顶部与正文背景连续，弱化分隔线，不使用独立头部色块。取消与侧栏重复的模块标题及副说明，不为标题单独预留固定高度；没有必要导航或动作时直接呈现正文，仅保留原生窗口控制与拖动所需的安全区，不留下空标题栏。此布局原则适用于各材质，玻璃背景继续由主窗口统一绘制。
+- **按需导航与任务上下文**：一级页面不重复显示模块名，也不统一添加面包屑；进入详情或存在实际层级时，才保留返回、简短路径等必要导航。连接名称、文件路径、会话标签及必要状态属于任务上下文，按实际需要展示，避免再叠一行通用页面标题。
+- **动作就近与内容起点**：搜索、筛选和局部动作放在对应内容附近，如新建主机位于主机列表旁、日志筛选位于日志列表上方；跨区域的页面级动作可放工作区首行，每个视图最多保留 1 个主 CTA。设置页直接展示分类与配置，活动页从页签和筛选开始，SSH 工作区从会话标签和终端等实际工作内容开始；避免标题、导航、工具栏重复叠层。自动保存等常规后台成功态默认静默。
+- **共享骨架与无障碍**：继续复用 `AppPageLayout` / `ToolPageHeader`，不按页面另造桌面外壳；全页保留唯一 `<h1>`，桌面端不展示的页面标题使用 `sr-only` 保留语义，且不撑起空栏。移动端及窄屏保留可见标题与必要返回，复用 `ToolPageHeader` 的单行 `[返回] · [标题与副说明] · [必要动作]`，窄屏/粗指针标题栏最低 52px。小游戏标题栏、状态与辅助弹窗继续复用 `src/features/games/engine/ui/` 原语，保留局内必要上下文与操作。
 - **内容容器与滚动**：优先使用 `AppPageLayout`（限宽 `app-page-width` 72rem，画布显式 `width="full"`），间距由 `contentDensity` 控制，不要用 `contentClassName` 覆盖 `gap-*`；显式声明 `scroll="page"` 或 `scroll="content"`，每屏只设一个主要滚动容器，不在可滚动页内嵌固定高度滚动盒（虚拟列表除外）；`bottomInset="scroll"` 的内部滚动容器须带 `app-scroll-safe-end`。
 - **触底加载与画布手势**：分页续载复用 `ScrollLoadTrigger`；沉浸式画布合理区分手势归属，不让 `touch-action: none` 吞掉页面滚动。
 
@@ -64,6 +67,8 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 
 本节按组件职责约束液态玻璃的材质、密度、交互与扩展，适用于所有使用位置及后续新增组件。专属约定仅在 `html[data-material="liquid"]` 下生效；同一组件在标准、磨砂及各配色主题中的原有表现必须保留。液态模式使用下文的共享密度与材质，其余布局、对齐、响应式和触控安全规则沿用本文件。
 
+- **当前适配范围**：液态玻璃现阶段只适配与验收桌面端（macOS、Windows、Linux），移动端暂不新增适配，保留已有行为。桌面窄窗口仍须处理布局收缩与显示比例变化；重点检查 Windows／Linux 右上角最小化、最大化与关闭按钮的安全区，首行导航、搜索、筛选及动作不得进入该区域，拖动区不得吞掉控件交互。
+
 ### 复用顺序与职责边界
 
 - **先复用现有组件**：依次检查 `components/ui/`、`components/workbench/` 与现有 `components/liquid-glass/` 材质桥接，优先使用已有组件、变体、尺寸和组合方式。已有组件缺少材质能力时，在原组件或共享桥接中补齐；不要：为同一种控件新建业务专属玻璃版本，或在使用处重复覆盖高度、圆角、字体和动效。
@@ -82,7 +87,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 ### 首帧与稳定展示
 
 - **预加载与绘制分开判断**：导航意图与 `React.lazy` 复用共享加载请求，预加载只缩短等待；控件挂载、模块已缓存或加载 Promise 完成都不代表已经绘制。适配器按原语提供真实就绪信号，静止时不绘制的原语按其初始化契约判断，不假定所有控件共用同一属性。不要：为预热材质执行业务查询或写操作、挂载第二份业务树，或用固定延时冒充就绪。
-- **首屏一次稳定展示**：初次进入与分类切换只等待首屏实际可见的装饰；准备态保持页面背景、标题、导航、控件占位与绘制所需尺寸，隐藏正文时同时暂停其焦点与点击，完成后恢复。模块加载和宿主识别收敛到共享材质层，页面边界负责协调展示；设置页复用 `SettingsMaterialBoundary`。不要：用白色底板或截图遮盖准备过程，或对待绘制宿主使用 `display: none` 使其无法测量和绘制。
+- **首屏一次稳定展示**：初次进入与分类切换只等待首屏实际可见的装饰；准备态保持页面背景、标题、导航、控件占位与绘制所需尺寸，隐藏正文时同时暂停其焦点与点击，完成后恢复。模块加载和宿主识别收敛到共享材质层，页面边界组合 `MaterialPaintBoundary`，只声明绘制代次与区域选择器；设置页继续复用 `SettingsMaterialBoundary`。共享导航不因正文页签切换反复进入准备态，绘制代次与滚动节点重绑代次分开管理。不要：用白色底板或截图遮盖准备过程，或对待绘制宿主使用 `display: none` 使其无法测量和绘制。
 - **隐藏与屏幕外分开处理**：按真实装饰宿主及祖先的显示状态、布局和滚动裁切判定可见性，不能因外层控件可见就等待其中已隐藏的预览。隐藏预览、未展开面板与屏幕外控件不阻塞首屏；正文显示后，异步新增、恢复显示及滚入的控件在必要时各自保持占位并暂停交互，真实就绪后再显示，不反复隐藏整页。
 - **失败与切换保持稳定**：分类、响应式分支或材质切换时隔离准备代次，清理旧观察器、帧回调、计时器、交互限制与临时标记，保留业务节点及草稿。无绘制能力、模块失败、上下文丢失或超过准备上限时，进入当前代次的可操作静态降级；超时不是绘制成功，迟到加载或上下文恢复不突然重新接管。标准、磨砂及静态辅助 WebView 不进入液态首帧准备流程。
 - **连续帧验收**：防闪烁改动须结合连续帧或录屏与真实就绪采样，覆盖冷进入、缓存命中、快速切换、异步新增、屏幕外控件滚入及失败降级；同时观察超过准备上限后的稳定性，核对键盘打开／关闭、焦点返回与材质往返。沿用前节主题与布局基线检查，不仅凭最终截图、计算样式或构建通过认定无闪烁。
@@ -94,13 +99,15 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 - **容器与分组**：主窗口、侧栏、标题与内容区共用连续背景。内容分组优先复用 `SurfacePanel` 等现有普通透底面板；`SettingsGroup` 沿用共享的 22px 圆角、`--settings-group-fill`、`--settings-group-edge` 与细分割线。容器宽度、组距与行高由其原有布局和内容决定；不要：把整个布局包进 `GlassCard`，在各分栏重复铺色场，或把某种内容容器的尺寸当成所有控件的固定尺寸。
 - **配置容器边界**：同类单列配置容器统一复用 `AppPageContent` 的 `app-page-gutter`，内层使用 `w-full max-w-2xl`（最大 42rem）居中限宽、`gap-5` 分组；外层负责页面边距，内层负责限宽与组距，避免重复留白。材质样式不为某一使用位置另设外层宽度或边距；表格的必要横滚由自身容器承接，不据此拓宽整列配置内容。其他布局类型保留自身规则。
 - **分组标题与动作**：复用 `SettingsGroup` 的 `settings-group-header`，通过 `--liquid-control-height-sm` 预留小号控件的最小高度并垂直居中；有无右侧小号动作及其显隐、禁用状态不改变同级分组的内容起点。标题使用 13px 字号、20px 行高，尺寸随共享 rem Token 缩放；多行标题、说明与较大工具栏仍由内容撑高，标题下方留白沿用共享组件。不要：在使用处通过额外边距或位移补偿标题区高度差。
-- **标题栏与动作组**：`ToolPageHeader` 通过已有插槽承载动作，整条标题栏不额外铺玻璃。菜单触发器沿用共享 Popup，多动作组复用启用材质的 `ActionGroup`，各自只绘制一层玻璃；同级操作的图标密度、对齐、焦点与禁用反馈保持一致，不为材质效果移动动作或添加装饰按钮。
+- **导航与动作组**：按上述页面骨架保留的 `ToolPageHeader` 通过已有插槽承载必要导航与页面级动作，整条首行不额外铺玻璃，不为材质效果恢复重复标题或空栏。菜单触发器沿用共享 Popup，多动作组复用启用材质的 `ActionGroup`，各自只绘制一层玻璃；同级操作的图标密度、对齐、焦点与禁用反馈保持一致，不为材质效果移动动作或添加装饰按钮。
+- **桌面首行与返回**：一级页通过 `ToolPageHeader desktopMode="title-only"` 保留无占位的语义标题，实际首行工具栏使用 `data-window-toolbar` 复用窗口控制避让；尺寸沿用 `window-chrome.css` 的共享变量，不在页面另写 Windows／Linux 右侧偏移。详情保留真实任务标题与返回；独立返回按钮需要玻璃表面时复用 `Button variant="outline"`，不为 `ghost` 按钮另建画布。
 - 侧栏和可选列表的选中项复用 `MaterialLayer variant="selection"`，保留透底、明暗主题稳定的高亮与上游悬停起伏；普通行使用轻量背景反馈。浏览中的选中项与实际生效项分别表达，生效状态用柔和标签与状态点，避免只靠颜色区分。
 
 ### 滚动边缘与固定栏
 
 - **按遮挡关系启用**：正文滚到固定标题、页签或操作栏后方时，才在对应边缘提供透明模糊；无固定底栏的页面不添加底部模糊。每个滚动视图统一管理一组边缘，避免标题、页签分别叠加模糊。参考 Apple [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views) 与 [ScrollEdgeEffectStyle.soft](https://developer.apple.com/documentation/swiftui/scrolledgeeffectstyle/soft)：效果用于保持固定控件清晰，边缘不额外铺遮暗蒙层。Apple 原生默认优先使用 automatic，自定义 soft 效果须核对控件可读性。
-- **正文实际延伸**：设置页复用 `SettingsScrollArea` / `useSettingsScroll`，有独立页签与页脚时组合 `SettingsScrollEdges`；继续由 `AppPageContent` 管理页面宽度、留白和底部安全区。正文真实滚入固定栏后方，标题、页签与动作保持在模糊层上方。动态测量固定栏实际高度，随窗口、显示比例及内容尺寸变化更新；分栏保留导航起点，首屏间距与末项可见性保持稳定，不硬编码标题高度或用背景蒙层模拟滚入。
+- **正文实际延伸**：页面复用 `useMaterialScroll` / `MaterialScrollEdges` 管理固定栏测量、滚动监听与清理，业务包装只声明节点选择器和代次；设置页继续复用 `SettingsScrollArea` / `useSettingsScroll`，有独立页签与页脚时组合 `SettingsScrollEdges`。继续由 `AppPageContent` 管理页面宽度、留白和底部安全区。正文真实滚入固定栏后方，标题、页签与动作保持在模糊层上方。动态测量固定栏实际高度，随窗口、显示比例及内容尺寸变化更新；分栏保留导航起点，首屏间距与末项可见性保持稳定，不硬编码标题高度或用背景蒙层模拟滚入。
+- **虚拟列表与阅读位置**：保留现有虚拟列表，复用 `useVirtualScrollMargin` 测量正文前的真实留白，并将固定栏高度交给虚拟器的滚动安全区；异步内容、显示比例和材质变化后重新测量。阅读锚点的保存与恢复使用同一个完整虚拟项包装节点，包含卡片外留白，不以内层卡片坐标恢复；进入详情返回、追加记录与材质往返后保留原记录及阅读偏移。
 - **强度与过渡**：设置页采用共享 `blur(14px)`，固定栏内保持一致的模糊强度，向正文延伸 `1.5rem` 透明渐变，边缘层不另加背景填色。按距滚动起点或终点约 `2rem` 的距离连续调整透明度，对应方向无隐藏内容时强度归零，避免滚动开始时突然出现一条蒙层。上述数值为项目适配取值，Apple 文档未公开固定模糊像素；不将第三方控件自身的 blur 参数套作页面边缘标准。
 - **交互与生命周期**：边缘层使用 `pointer-events: none` 与 `aria-hidden`，不接收焦点或拦截滚轮；键盘滚入正文时预留固定栏对应的 scroll padding。离开液态模式或卸载时清除专属边缘、滚动监听、尺寸观察器、临时标记与 CSS 变量；标准及磨砂模式沿用原有布局。
 
@@ -136,7 +143,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 - **密度与列布局**：常规正文 `0.875rem`（14px）、表头 `0.8125rem`（13px），单元格留白可复用 `0.75rem 1rem`。行高由文字、留白和格内控件共同决定，不套用 40px 控件高度或 64px 配置行高度；分组标题可更紧凑，长内容自然增高。名称与说明按内容对齐，权限等短标记与对应表头对齐，操作列为原有按钮及热区保留空间。
 - **长内容与滚动**：共享 `Table` 的 `table-container` 承担横向滚动；原生矩阵在自身容器承接，不在外页叠加横滚。由外页负责纵滚的内容表格，不因行内玻璃画布的光学外沿产生内层纵滚；确认溢出来自装饰后，在对应容器约束纵轴，保留必要横滚、菜单与焦点反馈，不全局禁用表格滚动。搜索与筛选可换行或并排收缩，长名称可收缩截断并保留原有完整内容查看方式。不要：通过压缩字号、隐藏必要列、挤出操作或裁掉焦点轮廓维持单行。
 - **静态权限与状态**：使用普通文本、共享 `Badge` 的轻底色标签或带可访问说明的状态图标；状态点配合文字，不只靠颜色区分。已授权、部分授权与未授权应有明确读屏名称，汇总权限不伪装成可编辑选框。不要：用禁用 `Checkbox` 展示只读状态，或给静态标签添加按钮式玻璃、流动文字及 `GlassBadge` 公告动效。
-- **行内复制与菜单**：调用名、地址等内容沿用原文本与 `CopyButton`，动作名称包含对应对象，复制反馈不改变按钮占位或表格行高。更多操作复用共享菜单，保留原有可见性、禁用条件与确认流程；不要：为每个单元格新建一组玻璃按钮，或让复制、菜单事件触发行级动作。
+- **行内复制与菜单**：调用名、地址等内容沿用原文本与 `CopyButton`，动作名称包含对应对象，复制反馈不改变按钮占位或表格行高；需要保留文字的工具栏复制动作使用 `preserveLabel`，仅更新图标与无障碍反馈。详情的固定动作放标题栏，摘要与元信息复用普通 `SurfacePanel`。更多操作复用共享菜单，保留原有可见性、禁用条件与确认流程；不要：为每个单元格新建一组玻璃按钮，或让复制、菜单事件触发行级动作。
 - **搜索与筛选**：复用 `SearchInput` 和 `Select`；搜索在液态模式组合已有字段材质（`materialVariant="field"`），数据与筛选逻辑仍由原功能持有。字段搜索的水平留白使用 `1rem`，参考固定上游 40px `GlassInput` 的 16px 留白；图标与文字间距沿用共享组件的 `0.5rem`。这是项目适配约定，Apple 的 [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields) 未规定图标距边框的固定像素值。材质标记仅供绘制，不得让普通输入组的内边距覆盖搜索图标布局。不要：为材质效果换成另有独立结果面板的搜索控件，或改变原有复制、菜单及筛选行为。
 
 ### 复选框与权限矩阵
@@ -167,7 +174,8 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 ## 交付前自检
 
 - [ ] 无卡片套卡片、单选项假下拉、多余外框按钮；固定高度内部滚动仅用于虚拟列表和液态专节允许的有界动态预览
-- [ ] 全页唯一 `<h1>`（`ToolPageHeader`），表单 / 局部 / 整区错误分别使用 `FieldError` / `InlineErrorBanner` / `StateView` 且均带 `role="alert"`
+- [ ] 桌面工作区背景连续，无重复模块标题、独立头部色块或空标题栏；必要导航按层级出现，任务上下文与就近操作完整，窗口控制与拖动安全区不被遮挡
+- [ ] 全页唯一 `<h1>`（`ToolPageHeader`，桌面不展示时保留 `sr-only` 语义且不占位），移动端及窄屏标题与返回清晰；表单 / 局部 / 整区错误分别使用 `FieldError` / `InlineErrorBanner` / `StateView` 且均带 `role="alert"`
 - [ ] 桌面弹窗宽度带 `md:` 前缀，危险确认与取消按钮符合当前材质规则；液态模式区分主动删除的主动作与意外丢失的红字动作
 - [ ] 空态有主 CTA，筛选无结果有“清除筛选”，错误/断连/缺依赖有就地恢复出口
 - [ ] 动效与过渡均处理 `prefers-reduced-motion`
@@ -187,6 +195,7 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 - 工作台与动效原语：`src/components/workbench/`、`src/components/motion/`、`src/lib/motion.ts`、`src/lib/trigger-origin.ts`
 - 页面骨架与标题栏：`src/components/AppPageLayout.tsx`、`src/components/ToolPageHeader.tsx`
 - 设置页滚动材质：`src/features/settings/SettingsScrollArea.tsx`、`src/features/settings/use-settings-scroll.ts`、`src/features/settings/settings-material.css`；固定页签与页脚组合参照 `src/features/settings/backup/BackupPage.tsx`
+- 共享滚动材质与虚拟列表：`src/components/workbench/MaterialScrollEdges.tsx`、`src/components/workbench/use-material-scroll.ts`、`src/components/workbench/use-virtual-scroll-margin.ts`；页面组合参照 `src/features/activity/ActivityMaterial.tsx`
 - 模块真相源与命令面板：`src/lib/module-metadata.ts`、`src/features/command-palette/CommandPalette.tsx`
 - 壳体与浮层协调：`src/features/navigation/NavigationRail.desktop.tsx`、`src/features/navigation/BottomNavigation.mobile.tsx`、`src/store/dock-offset.ts`
 - 主题与外观同步：`src/App.css`、`src/themes/presets.css`、`src/lib/color-theme.ts`、`src/lib/initial-appearance.ts`
@@ -196,5 +205,5 @@ MFTP 采用**冷静克制的专业工程风（Linear / Raycast / Zed 气质）**
 - 液态玻璃基础控件：`src/components/ui/button.tsx`、`src/components/ui/action-group.tsx`、`src/components/ui/input-group.tsx`、`src/components/ui/switch.tsx`、`src/components/ui/tabs.tsx`
 - 内容表格与多选组合：`src/components/ui/table.tsx`、`src/components/ui/checkbox.tsx`、`src/components/ui/field.tsx`、`src/components/CopyButton.tsx`；权限矩阵组合参照 `src/features/mcp/McpCredentialEditor.tsx`
 - 液态玻璃共享桥接：`src/components/liquid-glass/surface/`、`src/components/liquid-glass/popup/`、`src/components/liquid-glass/dialog/`、`src/components/liquid-glass/lens/`、`src/components/liquid-glass/switch/`
-- 液态玻璃首帧：`src/components/liquid-glass/preload.ts`、`src/components/liquid-glass/first-paint.ts`、`src/components/liquid-glass/paint-fallback.ts`；设置页协调：`src/features/settings/SettingsMaterialBoundary.tsx`
+- 液态玻璃首帧：`src/components/liquid-glass/preload.ts`、`src/components/liquid-glass/first-paint.ts`、`src/components/liquid-glass/paint-fallback.ts`、`src/components/workbench/MaterialPaintBoundary.tsx`；设置页协调：`src/features/settings/SettingsMaterialBoundary.tsx`
 - 液态玻璃来源与共享样式：`src/components/liquid-glass/UPSTREAM.md`、`src/themes/liquid-glass.css`、`src/themes/liquid-glass-panels.css`、`src/themes/liquid-glass-buttons.css`、`src/themes/material-controls.css`、`src/themes/material-overlays.css`

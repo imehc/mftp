@@ -10,7 +10,10 @@ export default function ExecutionLogActivity({
 }) {
   const logs = useActivityExecutionLogs();
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2">
+    <div
+      data-activity-log-list=""
+      className="flex min-h-0 flex-1 flex-col gap-2"
+    >
       <ExecutionLogList logs={logs} history={history} />
     </div>
   );

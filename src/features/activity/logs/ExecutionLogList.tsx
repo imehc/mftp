@@ -2,15 +2,18 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
 import { ScrollText } from "lucide-react";
-import { useDeferredValue, useLayoutEffect, useRef } from "react";
+import { useDeferredValue, useLayoutEffect, useRef, useState } from "react";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { useVirtualScrollMargin } from "~/components/workbench/use-virtual-scroll-margin";
 import { describeError } from "~/lib/errors";
 import { useVirtualizerFontSize } from "~/lib/root-font-size";
 import { useMediaQuery } from "~/lib/use-media-query";
 
 import { useActivityViewStore } from "../activity-view-store";
+import { useActivityScrollInset } from "../ActivityMaterial";
 import { EXECUTION_LOG_COLUMNS } from "./execution-log-layout";
 import ExecutionLogRow from "./ExecutionLogRow";
 import { filterUnifiedLogs, mergeLogs } from "./unified-logs";
@@ -25,7 +28,14 @@ export default function ExecutionLogList({
   history: ActivityLogsController;
 }) {
   const { t } = useLingui();
-  const scroll = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  const liquid = useLiquidMaterialEffects();
+  const topInset = useActivityScrollInset();
+  const { ref: contentRef, margin: scrollMargin } = useVirtualScrollMargin(
+    viewport,
+    liquid,
+    topInset,
+  );
   const view = useActivityViewStore();
   const wide = useMediaQuery("(min-width: 64rem)");
   const query = useDeferredValue(view.query);
@@ -37,9 +47,11 @@ export default function ExecutionLogList({
   );
   const virtualizer = useVirtualizer({
     count: ordered.length,
-    getScrollElement: () => scroll.current,
+    getScrollElement: () => viewport,
+    scrollMargin,
+    scrollPaddingStart: liquid ? topInset : 0,
     getItemKey: (index) => ordered[index].id,
-    estimateSize: () => (wide ? 52 : 70),
+    estimateSize: () => (liquid ? 120 : wide ? 52 : 70),
     overscan: 8,
     initialOffset: () => useActivityViewStore.getState().scrollTop,
   });
@@ -47,12 +59,16 @@ export default function ExecutionLogList({
   const anchor = useRef(useActivityViewStore.getState().scrollAnchor);
   const restoring = useRef(true);
   const restoreFrame = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    // 密度和固定栏变化期间沿用逻辑锚点，忽略浏览器与虚拟器的中间滚动事件。
+    restoring.current = true;
+  }, [liquid, wide, topInset, scrollMargin]);
   const identity = ordered.map((entry) => entry.id).join("\n");
   const applied = useRef("");
   useLayoutEffect(() => {
-    const element = scroll.current;
+    const element = viewport;
     if (!element) return;
-    const revision = `${view.following}:${identity}`;
+    const revision = `${view.following}:${identity}:${scrollMargin}`;
     if (applied.current === revision) return;
     applied.current = revision;
     if (restoring.current) return;
@@ -69,7 +85,7 @@ export default function ExecutionLogList({
           virtualizer.scrollToOffset(offset + anchor.current.offset);
       }
     }
-  }, [identity, view.following, ordered, virtualizer]);
+  }, [identity, view.following, ordered, virtualizer, viewport, scrollMargin]);
   useLayoutEffect(() => {
     if (!restoring.current || !ordered.length) return;
     let frames = 0;
@@ -80,7 +96,7 @@ export default function ExecutionLogList({
       : -1;
 
     const restore = () => {
-      const element = scroll.current;
+      const element = viewport;
       if (!element || !restoring.current) return;
       const rows = Array.from(
         element.querySelectorAll<HTMLElement>("[data-operation]"),
@@ -91,9 +107,12 @@ export default function ExecutionLogList({
       if (following) {
         element.scrollTop = 0;
       } else if (row && savedAnchor) {
+        // 逻辑锚点以完整虚拟项计量，不能把卡片内部留白算进阅读偏移。
+        const item = row.closest("[data-activity-record-item]") ?? row;
         element.scrollTop +=
-          row.getBoundingClientRect().top -
-          element.getBoundingClientRect().top +
+          item.getBoundingClientRect().top -
+          element.getBoundingClientRect().top -
+          scrollMargin +
           savedAnchor.offset;
       } else if (index >= 0) {
         virtualizer.scrollToIndex(index, { align: "start" });
@@ -120,7 +139,16 @@ export default function ExecutionLogList({
       if (restoreFrame.current !== null)
         cancelAnimationFrame(restoreFrame.current);
     };
-  }, [identity, ordered, virtualizer]);
+  }, [
+    identity,
+    ordered,
+    virtualizer,
+    viewport,
+    scrollMargin,
+    liquid,
+    wide,
+    topInset,
+  ]);
   const activeFilter =
     view.query ||
     view.source !== "all" ||
@@ -130,66 +158,75 @@ export default function ExecutionLogList({
   const totalFiles = logs.readProgress?.totalFiles;
   return (
     <>
-      {history.error ? (
-        <div className="border-border/70 border-b px-3 py-2 md:px-4">
-          <InlineErrorBanner
-            action={
-              <Button
-                variant="outline"
-                size="xs"
-                disabled={history.loading}
-                onClick={() => void history.reload()}
-              >
-                <Trans>重试</Trans>
-              </Button>
-            }
-          >
-            <Trans>读取历史摘要失败</Trans> · {describeError(history.error, t)}
-          </InlineErrorBanner>
-        </div>
-      ) : null}
-      {logs.error ? (
-        <div className="border-border/70 border-b px-3 py-2 md:px-4">
-          <InlineErrorBanner>
-            <Trans>读取执行详情失败</Trans> · {describeError(logs.error, t)}
-          </InlineErrorBanner>
-        </div>
-      ) : null}
-      {logs.discarded ? (
-        <p className="app-description border-border/70 border-b px-3 py-1.5 md:px-4">
-          <Trans>执行详情仅保留最近记录，历史摘要仍可查看。</Trans>
-        </p>
-      ) : null}
-      {history.logs.length >= 500 ? (
-        <p className="app-description border-border/70 border-b px-3 py-1.5 md:px-4">
-          <Trans>当前显示最近 500 条历史摘要。</Trans>
-        </p>
-      ) : null}
       <div
-        aria-hidden
-        className={cn(
-          "border-border/70 bg-canvas/35 text-muted-foreground hidden shrink-0 gap-3 border-b px-3 py-2 text-xs md:px-4 lg:grid",
-          EXECUTION_LOG_COLUMNS,
-        )}
+        data-activity-log-heading=""
+        data-activity-scroll-fixed=""
+        className="contents"
       >
-        <span>
-          <Trans>时间</Trans>
-        </span>
-        <span>
-          <Trans>来源</Trans>
-        </span>
-        <span>
-          <Trans>操作</Trans>
-        </span>
-        <span>
-          <Trans>对象</Trans>
-        </span>
-        <span className="text-right">
-          <Trans>结果</Trans>
-        </span>
+        {history.error ? (
+          <div className="border-border/70 border-b px-3 py-2 md:px-4">
+            <InlineErrorBanner
+              action={
+                <Button
+                  variant="outline"
+                  size="xs"
+                  disabled={history.loading}
+                  onClick={() => void history.reload()}
+                >
+                  <Trans>重试</Trans>
+                </Button>
+              }
+            >
+              <Trans>读取历史摘要失败</Trans> ·{" "}
+              {describeError(history.error, t)}
+            </InlineErrorBanner>
+          </div>
+        ) : null}
+        {logs.error ? (
+          <div className="border-border/70 border-b px-3 py-2 md:px-4">
+            <InlineErrorBanner>
+              <Trans>读取执行详情失败</Trans> · {describeError(logs.error, t)}
+            </InlineErrorBanner>
+          </div>
+        ) : null}
+        {logs.discarded ? (
+          <p className="app-description border-border/70 border-b px-3 py-1.5 md:px-4">
+            <Trans>执行详情仅保留最近记录，历史摘要仍可查看。</Trans>
+          </p>
+        ) : null}
+        {history.logs.length >= 500 ? (
+          <p className="app-description border-border/70 border-b px-3 py-1.5 md:px-4">
+            <Trans>当前显示最近 500 条历史摘要。</Trans>
+          </p>
+        ) : null}
+        <div
+          data-activity-log-columns=""
+          aria-hidden
+          className={cn(
+            "border-border/70 bg-canvas/35 text-muted-foreground hidden shrink-0 gap-3 border-b px-3 py-2 text-xs md:px-4 lg:grid",
+            EXECUTION_LOG_COLUMNS,
+          )}
+        >
+          <span>
+            <Trans>时间</Trans>
+          </span>
+          <span>
+            <Trans>来源</Trans>
+          </span>
+          <span>
+            <Trans>操作</Trans>
+          </span>
+          <span>
+            <Trans>对象</Trans>
+          </span>
+          <span className="text-right">
+            <Trans>结果</Trans>
+          </span>
+        </div>
       </div>
       <div
-        ref={scroll}
+        ref={setViewport}
+        data-activity-scroller="logs"
         role="region"
         aria-label={t`日志记录`}
         tabIndex={0}
@@ -199,9 +236,12 @@ export default function ExecutionLogList({
           const top = event.currentTarget.scrollTop;
           const item = virtualizer
             .getVirtualItems()
-            .find((item) => item.end > top);
+            .find((item) => item.end > top + scrollMargin);
           anchor.current = item
-            ? { id: ordered[item.index].id, offset: top - item.start }
+            ? {
+                id: ordered[item.index].id,
+                offset: top + scrollMargin - item.start,
+              }
             : null;
           view.saveScroll(top, top < 24, anchor.current);
         }}
@@ -214,6 +254,8 @@ export default function ExecutionLogList({
       >
         {ordered.length ? (
           <div
+            ref={contentRef}
+            data-activity-records=""
             className="relative w-full"
             style={{ height: virtualizer.getTotalSize() }}
           >
@@ -221,9 +263,12 @@ export default function ExecutionLogList({
               <div
                 key={item.key}
                 data-index={item.index}
+                data-activity-record-item=""
                 ref={virtualizer.measureElement}
                 className="absolute top-0 left-0 w-full"
-                style={{ transform: `translateY(${item.start}px)` }}
+                style={{
+                  transform: `translateY(${item.start - scrollMargin}px)`,
+                }}
               >
                 <ExecutionLogRow
                   entry={ordered[item.index]}

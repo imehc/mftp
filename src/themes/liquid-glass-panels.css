@@ -136,3 +136,105 @@ html[data-material="liquid"] [data-slot="sheet-content"][data-material-panel] {
     --material-panel-gap: 0.5rem;
   }
 }
+
+/* 设置与活动工作区共用已确认色场，分栏和控件取样保持同一坐标。 */
+html[data-material="liquid"][data-theme="aurora"]:has(
+    [data-settings-general],
+    [data-settings-features],
+    [data-settings-ai],
+    [data-settings-translation],
+    [data-settings-about],
+    [data-settings-backup],
+    [data-settings-mcp],
+    [data-activity-page]
+  ) {
+  --settings-group-fill: rgb(250 253 255 / 48%);
+  --settings-group-edge: #ffffff9e;
+  --settings-scene-base: #eaf0f9;
+  --settings-scene-a: radial-gradient(
+    ellipse at 28% 22%,
+    #89d4e6 0%,
+    #ace0ef 15%,
+    #adddf300 46%
+  );
+  --settings-scene-b: radial-gradient(
+    ellipse at 89% 35%,
+    #b0a9ef 0%,
+    #b7b4f080 25%,
+    #bab0ee00 58%
+  );
+  --settings-scene-c: linear-gradient(
+    122deg,
+    #d8f9fc00 13%,
+    #87d2f199 21%,
+    #edffffdd 24%,
+    #d4f4ff33 25%,
+    #94c9ef00 28%,
+    #a9b3f255 57%,
+    #b7a4f988 72%,
+    #9de5fca6 81%,
+    #fafcffee 83%,
+    #72cde5a6 86%,
+    #a4b6ef77 100%
+  );
+  --settings-scene-d: radial-gradient(
+    ellipse 82% 96% at 68% 108%,
+    #47dbff00 73%,
+    #5fc8ff1f 78%,
+    #5ea8e963 82%,
+    #c9e2ff66 83%,
+    #ffffffb0 84%,
+    #b2cdf154 85%,
+    #7ba6fd36 88%,
+    #808ffa00 98%
+  );
+
+  &.dark {
+    --settings-group-fill: rgb(19 31 54 / 48%);
+    --settings-group-edge: #cce7ff30;
+    --settings-scene-base: #141c2e;
+    --settings-scene-a: radial-gradient(
+      ellipse at 25% 19%,
+      #1e7187 0%,
+      #205673 18%,
+      #12324600 51%
+    );
+    --settings-scene-b: radial-gradient(
+      ellipse at 89% 35%,
+      #45438c 0%,
+      #3c397ea0 21%,
+      #34396d00 60%
+    );
+    --settings-scene-c: linear-gradient(
+      122deg,
+      #19345900 14%,
+      #5eaae43b 21%,
+      #53bde080 24%,
+      #38568100 27%,
+      #638bf03c 63%,
+      #5c5ab488 72%,
+      #42679980 79%,
+      #50e5ea88 82%,
+      #233f7b 86%,
+      #262456 100%
+    );
+    --settings-scene-d: radial-gradient(
+      ellipse 82% 96% at 68% 108%,
+      #2e53bd00 73%,
+      #2a59ad29 78%,
+      #236abb7d 82%,
+      #52b8fbad 83%,
+      #60d7f880 84%,
+      #2353a170 85%,
+      #264baa33 88%,
+      #16164f00 98%
+    );
+  }
+
+  & :is([data-material-shell], [data-material-scene]) {
+    background-color: var(--settings-scene-base);
+    background-image:
+      var(--settings-scene-d), var(--settings-scene-c), var(--settings-scene-b),
+      var(--settings-scene-a);
+  }
+}

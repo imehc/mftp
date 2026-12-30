@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Ellipsis, ListFilter, Trash2 } from "lucide-react";
 import { useState } from "react";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,6 +41,7 @@ import {
 
 export default function TransferActivityToolbar() {
   const { t, i18n } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const numberFormat = new Intl.NumberFormat(i18n.locales ?? i18n.locale);
   const transfers = useTransfersStore((state) => state.transfers);
   const clearFinished = useTransfersStore((state) => state.clearFinished);
@@ -96,7 +98,7 @@ export default function TransferActivityToolbar() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
-              variant="ghost"
+              variant={liquid ? "outline" : "ghost"}
               size="icon-sm"
               className="ml-auto"
               aria-label={t({

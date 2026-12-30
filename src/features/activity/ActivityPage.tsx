@@ -13,9 +13,12 @@ import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { previousAppLocation } from "~/features/navigation/back-history";
 import { runMobileBackTransition } from "~/features/navigation/mobile-back-transition";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useSettingsStore } from "~/store/settings";
 
 import { useActivityViewStore } from "./activity-view-store";
 import { ActivityCenter } from "./ActivityCenter";
+import { ActivityMaterial } from "./ActivityMaterial";
 import { useActivityExecutionLogs } from "./ActivityProvider";
 import { hasExecutionLogContent } from "./logs/execution-log-content";
 import ExecutionLogDetailView from "./logs/ExecutionLogDetailView";
@@ -24,6 +27,8 @@ import { useActivityLogs } from "./logs/use-activity-logs";
 
 export default function ActivityPage() {
   const { t } = useLingui();
+  const desktop = useDesktopLayout();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const router = useRouter();
   const canGoBack = useCanGoBack();
   const search = useSearch({ from: "/activity" });
@@ -49,6 +54,14 @@ export default function ActivityPage() {
       ? operation
       : null;
   const requested = search.operation ?? search.history;
+  // 页签只重绑滚动节点，公共材质保持就绪，新增控件独立等待绘制。
+  const generation = `${
+    selected
+      ? "execution:" + selected.id
+      : summary
+        ? "history:" + summary.id
+        : "center"
+  }:${desktop ? "desktop" : "mobile"}`;
 
   const closeDetail = (event?: { detail: number }) => {
     const back = canGoBack && router.state.location.state.activityLogDetail;
@@ -110,9 +123,9 @@ export default function ActivityPage() {
     t,
   ]);
   return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
+    <ActivityMaterial
+      generation={generation}
+      scrollGeneration={`${generation}:${tab}`}
     >
       {selected ? (
         <ExecutionLogDetailView
@@ -132,12 +145,14 @@ export default function ActivityPage() {
       ) : (
         <>
           <ToolPageHeader
+            desktopMode="title-only"
             showHome={false}
             showActivity={false}
             title={<Trans>活动</Trans>}
             leading={
               <Button
-                variant="ghost"
+                variant={liquid ? "outline" : "ghost"}
+                data-material-paint-region=""
                 size="icon-sm"
                 className="md:hidden"
                 aria-label={t`返回`}
@@ -161,7 +176,11 @@ export default function ActivityPage() {
               </Button>
             }
           />
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div
+            data-activity-workspace=""
+            data-material-paint-region=""
+            className="flex min-h-0 flex-1 flex-col overflow-hidden"
+          >
             <ActivityCenter
               tab={tab}
               history={history}
@@ -173,6 +192,6 @@ export default function ActivityPage() {
           </div>
         </>
       )}
-    </main>
+    </ActivityMaterial>
   );
 }

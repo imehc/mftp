@@ -11,6 +11,7 @@ import { InlineErrorBanner } from "~/components/workbench";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError, toIpcError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useSettingsStore } from "~/store/settings";
 import type { ActivityLog } from "~/types";
 
 import {
@@ -39,6 +40,7 @@ export default function ExecutionLogDetailView({
 }) {
   const { t, i18n } = useLingui();
   const desktop = useDesktopLayout();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const locales = i18n.locales ?? i18n.locale;
   const numberFormat = new Intl.NumberFormat(locales);
   const dateFormat = new Intl.DateTimeFormat(locales, {
@@ -133,7 +135,9 @@ export default function ExecutionLogDetailView({
       contextAction={
         <Button
           variant="soft"
-          size={desktop ? "xs" : "icon-xs"}
+          size={
+            liquid ? (desktop ? "sm" : "icon-sm") : desktop ? "xs" : "icon-xs"
+          }
           aria-label={
             desktop
               ? undefined
@@ -159,40 +163,38 @@ export default function ExecutionLogDetailView({
           ) : null}
         </Button>
       }
-    >
-      {historyError ? (
-        <InlineErrorBanner>
-          <Trans>读取历史摘要失败</Trans> · {describeError(historyError, t)}
-        </InlineErrorBanner>
-      ) : null}
-      {copyError ? (
-        <InlineErrorBanner>{describeError(copyError, t)}</InlineErrorBanner>
-      ) : null}
-      {detailError ? (
-        <InlineErrorBanner>
-          <Trans>读取执行详情失败</Trans> · {describeError(detailError, t)}
-        </InlineErrorBanner>
-      ) : null}
-
-      {historySummary ? (
-        <section className="border-border/80 bg-card/70 overflow-hidden rounded-xl border">
-          <div className="border-border/70 bg-muted/35 border-b px-3.5 py-2">
-            <h2 className="text-muted-foreground text-xs font-medium">
-              <Trans comment="日志详情中已持久保存的业务信息或错误">
-                历史摘要
-              </Trans>
-            </h2>
-          </div>
+      summary={
+        historySummary ? (
           <p className="px-3.5 py-3 text-sm leading-relaxed wrap-break-word whitespace-pre-wrap select-text">
             {historySummary}
           </p>
-        </section>
-      ) : null}
-
+        ) : null
+      }
+      notices={
+        <>
+          {historyError ? (
+            <InlineErrorBanner>
+              <Trans>读取历史摘要失败</Trans> · {describeError(historyError, t)}
+            </InlineErrorBanner>
+          ) : null}
+          {copyError ? (
+            <InlineErrorBanner>{describeError(copyError, t)}</InlineErrorBanner>
+          ) : null}
+          {detailError ? (
+            <InlineErrorBanner>
+              <Trans>读取执行详情失败</Trans> · {describeError(detailError, t)}
+            </InlineErrorBanner>
+          ) : null}
+        </>
+      }
+    >
       <ExecutionLogDetails blocks={blocks} />
 
       <CollapsibleMotion open={metadata}>
-        <section className="border-border/80 bg-card/70 overflow-hidden rounded-xl border">
+        <section
+          data-activity-content-panel=""
+          className="border-border/80 bg-card/70 overflow-hidden rounded-xl border"
+        >
           <div className="border-border/70 bg-muted/35 border-b px-3.5 py-2">
             <h2 className="text-muted-foreground text-xs font-medium">
               <Trans comment="日志详情菜单，按需显示操作ID和统计">元信息</Trans>

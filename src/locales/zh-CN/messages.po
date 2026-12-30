@@ -1721,7 +1721,7 @@ msgid "仅瞄准"
 msgstr "仅瞄准"
 
 #. 明确任务清理不影响日志或运行中的任务
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:149
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:151
 msgid "仅移除已完成或取消的任务，正在运行的任务和日志不受影响。"
 msgstr "仅移除已完成或取消的任务，正在运行的任务和日志不受影响。"
 
@@ -1765,7 +1765,7 @@ msgstr "代理来源"
 msgid "代码块"
 msgstr "代码块"
 
-#: src/features/activity/ActivityCenter.tsx:59
+#: src/features/activity/ActivityCenter.tsx:67
 #: src/features/todo/TodoItemDialog.tsx:244
 msgid "任务"
 msgstr "任务"
@@ -1775,11 +1775,11 @@ msgid "任务会立即停止，之后需要重新发起。"
 msgstr "任务会立即停止，之后需要重新发起。"
 
 #. 活动任务工具栏的状态筛选与清除菜单
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:102
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:104
 msgid "任务操作"
 msgstr "任务操作"
 
-#: src/features/activity/transfers/TransferActivity.tsx:49
+#: src/features/activity/transfers/TransferActivity.tsx:68
 msgid "任务进度同步暂不可用"
 msgstr "任务进度同步暂不可用"
 
@@ -2240,9 +2240,9 @@ msgstr "允许"
 
 #. 日志详情菜单，按需显示操作ID和统计
 #. 日志详情菜单，按需显示操作ID和统计
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:198
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:200
 #: src/features/activity/logs/HistoryLogDetailView.tsx:127
-#: src/features/activity/logs/LogDetailShell.tsx:84
+#: src/features/activity/logs/LogDetailShell.tsx:125
 msgid "元信息"
 msgstr "元信息"
 
@@ -2369,7 +2369,7 @@ msgstr "全部合集均已安装。"
 msgid "全部日期"
 msgstr "全部日期"
 
-#: src/features/activity/logs/LogFilters.tsx:123
+#: src/features/activity/logs/LogFilters.tsx:125
 msgid "全部时间"
 msgstr "全部时间"
 
@@ -2377,7 +2377,7 @@ msgstr "全部时间"
 msgid "全部替换"
 msgstr "全部替换"
 
-#: src/features/activity/logs/LogFilters.tsx:111
+#: src/features/activity/logs/LogFilters.tsx:113
 msgid "全部来源"
 msgstr "全部来源"
 
@@ -2390,7 +2390,7 @@ msgstr "全部模块"
 msgid "全部游戏"
 msgstr "全部游戏"
 
-#: src/features/activity/logs/LogFilters.tsx:117
+#: src/features/activity/logs/LogFilters.tsx:119
 msgid "全部结果"
 msgstr "全部结果"
 
@@ -2465,7 +2465,7 @@ msgid "关于与本地数据"
 msgstr "关于与本地数据"
 
 #. 日志元信息中关联传输任务的标识
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:217
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:219
 msgid "关联 ID"
 msgstr "关联 ID"
 
@@ -2688,8 +2688,8 @@ msgstr "最小边长"
 
 #. 跳到运行期日志列表顶部并恢复跟随
 #. 跳到运行期日志列表顶部并恢复跟随
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:85
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:89
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:91
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:95
 msgid "最新"
 msgstr "最新"
 
@@ -2802,7 +2802,7 @@ msgstr "凭据只显示这一次。关闭后无法找回，只能重新生成。
 
 #: src/features/activity/logs/execution-log-stream.ts:33
 #: src/features/activity/logs/execution-log-stream.ts:63
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:119
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:121
 msgid "凭据已脱敏"
 msgstr "凭据已脱敏"
 
@@ -3228,8 +3228,8 @@ msgstr "删除这条翻译？"
 msgid "制作信息"
 msgstr "制作信息"
 
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:101
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:102
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:107
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:108
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:40
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:41
 #: src/features/lan-transfer/LanHeaderActions.tsx:45
@@ -3383,7 +3383,7 @@ msgstr "加解密"
 msgid "加载中"
 msgstr "加载中"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:240
+#: src/features/activity/logs/ExecutionLogList.tsx:285
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:140
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:46
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:47
@@ -3526,9 +3526,7 @@ msgid "卸载合集"
 msgstr "卸载合集"
 
 #. 日志详情中已持久保存的业务信息或错误
-#. 日志详情中已持久保存的业务信息或错误
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:181
-#: src/features/activity/logs/HistoryLogDetailView.tsx:85
+#: src/features/activity/logs/LogDetailShell.tsx:58
 msgid "历史摘要"
 msgstr "历史摘要"
 
@@ -3753,8 +3751,8 @@ msgstr "发送请求"
 #. Stop this transfer and discard its temporary progress
 #: src/components/ui/prompt-dialog.tsx:120
 #: src/features/about/DataManagementDialogs.tsx:117
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:193
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:156
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:199
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:158
 #: src/features/agent-sessions/AgentCacheSetting.tsx:137
 #: src/features/agent-sessions/SessionDetail.tsx:425
 #: src/features/ai-configuration/AiDeleteDialog.tsx:125
@@ -4723,7 +4721,7 @@ msgstr "备注编辑会话已关闭，请重新打开"
 msgid "备注首图"
 msgstr "备注首图"
 
-#: src/components/CopyButton.tsx:67
+#: src/components/CopyButton.tsx:70
 #: src/features/activity/logs/ExecutionLogDetails.tsx:56
 #: src/features/agent-sessions/SessionConversation.tsx:233
 #: src/features/agent-sessions/SessionConversation.tsx:234
@@ -4800,16 +4798,16 @@ msgstr "复制房间码"
 msgid "复制指纹"
 msgstr "复制指纹"
 
-#: src/features/activity/logs/HistoryLogDetailView.tsx:76
+#: src/features/activity/logs/HistoryLogDetailView.tsx:81
 msgid "复制摘要"
 msgstr "复制摘要"
 
 #. 复制已脱敏的当前操作与实际日志内容
 #. 复制已脱敏的当前操作与实际日志内容
 #. 复制已脱敏的当前操作与实际日志内容
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:140
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:148
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:158
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:144
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:152
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:162
 msgid "复制日志"
 msgstr "复制日志"
 
@@ -4904,7 +4902,7 @@ msgstr "大本营"
 #. Status of a failed transfer
 #: src/features/activity/logs/ExecutionLogStatus.tsx:40
 #: src/features/activity/logs/use-activity-logs.ts:23
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:57
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:59
 #: src/features/lan-transfer/LanTransferActivity.tsx:32
 #: src/features/music/downloads/DownloadsPanel.tsx:299
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:123
@@ -5272,8 +5270,8 @@ msgstr "对话正文已加密"
 msgid "对话记录"
 msgstr "对话记录"
 
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:203
-#: src/features/activity/logs/ExecutionLogList.tsx:185
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:205
+#: src/features/activity/logs/ExecutionLogList.tsx:220
 msgid "对象"
 msgstr "对象"
 
@@ -5913,7 +5911,7 @@ msgid "已取消"
 msgstr "已取消"
 
 #. 统一日志结果筛选，包含主动取消和执行中断
-#: src/features/activity/ActivityCenter.tsx:97
+#: src/features/activity/ActivityCenter.tsx:108
 msgid "已取消 / 中断"
 msgstr "已取消 / 中断"
 
@@ -5942,14 +5940,18 @@ msgstr "已取消排序"
 msgid "已取消生成"
 msgstr "已取消生成"
 
+#: src/features/activity/logs/LogFilters.tsx:177
+msgid "已启用筛选条件"
+msgstr "已启用筛选条件"
+
 #. 该歌单已包含所选全部歌曲
 #: src/features/music/library/PlaylistPickerDialog.tsx:172
 msgid "已在歌单"
 msgstr "已在歌单"
 
-#: src/components/CopyButton.tsx:68
+#: src/components/CopyButton.tsx:71
 #: src/features/about/use-about.ts:250
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:67
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:69
 #: src/features/poetry/components/PoemDetail.tsx:205
 #: src/features/ssh-sftp/components/hosts/use-host-actions.ts:162
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:89
@@ -6214,7 +6216,7 @@ msgstr "已筛选 {visibleCount} / {totalCount} 项"
 msgid "已索引 {toLocaleStringValue2} 篇"
 msgstr "已索引 {toLocaleStringValue2} 篇"
 
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:62
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:64
 #: src/features/games/replay/ui/ReplayMatchStatus.tsx:106
 msgid "已结束"
 msgstr "已结束"
@@ -6230,7 +6232,7 @@ msgstr "已记录"
 
 #. 读取日志文件耗时超过阈值时的进度计数
 #. 读取日志文件耗时超过阈值时的进度计数
-#: src/features/activity/logs/ExecutionLogList.tsx:244
+#: src/features/activity/logs/ExecutionLogList.tsx:289
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:74
 msgid "已读取 {processedFiles} / {totalFiles} 个文件"
 msgstr "已读取 {processedFiles} / {totalFiles} 个文件"
@@ -6539,7 +6541,7 @@ msgid "当前分类暂无已显示的模块"
 msgstr "当前分类暂无已显示的模块"
 
 #. 日志链接不在当前有界列表或内存记录中，不能断言数据库中也已删除
-#: src/features/activity/ActivityPage.tsx:94
+#: src/features/activity/ActivityPage.tsx:107
 msgid "当前列表中未找到这条记录"
 msgstr "当前列表中未找到这条记录"
 
@@ -6600,7 +6602,7 @@ msgstr "当前操作尚未完成，请稍后重试清理数据"
 msgid "当前操作无法完成，请恢复对局或重新开始。"
 msgstr "当前操作无法完成，请恢复对局或重新开始。"
 
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:183
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:189
 msgid "当前日志文件和活动日志会被移除，正在运行的任务不受影响。"
 msgstr "当前日志文件和活动日志会被移除，正在运行的任务不受影响。"
 
@@ -6608,7 +6610,7 @@ msgstr "当前日志文件和活动日志会被移除，正在运行的任务不
 msgid "当前显示上次采样"
 msgstr "当前显示上次采样"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:165
+#: src/features/activity/logs/ExecutionLogList.tsx:199
 msgid "当前显示最近 500 条历史摘要。"
 msgstr "当前显示最近 500 条历史摘要。"
 
@@ -6616,7 +6618,7 @@ msgstr "当前显示最近 500 条历史摘要。"
 msgid "当前服务器指纹"
 msgstr "当前服务器指纹"
 
-#: src/features/activity/logs/HistoryLogDetailView.tsx:112
+#: src/features/activity/logs/HistoryLogDetailView.tsx:109
 msgid "当前未保留执行详情，历史摘要仍可查看。"
 msgstr "当前未保留执行详情，历史摘要仍可查看。"
 
@@ -7056,7 +7058,7 @@ msgid "打开文件"
 msgstr "打开文件"
 
 #. 打开应用专属日志文件夹
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:147
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:153
 msgid "打开日志文件夹"
 msgstr "打开日志文件夹"
 
@@ -7095,7 +7097,7 @@ msgid "执行 rsync 同步"
 msgstr "执行 rsync 同步"
 
 #. 日志操作正在 worker 中执行的短状态
-#: src/features/activity/ActivityCenter.tsx:101
+#: src/features/activity/ActivityCenter.tsx:112
 #: src/features/activity/logs/ExecutionLogStatus.tsx:60
 msgid "执行中"
 msgstr "执行中"
@@ -7105,7 +7107,7 @@ msgstr "执行中"
 msgid "执行记录 ID"
 msgstr "执行记录 ID"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:160
+#: src/features/activity/logs/ExecutionLogList.tsx:194
 msgid "执行详情仅保留最近记录，历史摘要仍可查看。"
 msgstr "执行详情仅保留最近记录，历史摘要仍可查看。"
 
@@ -7489,8 +7491,12 @@ msgstr "搜索或跳转"
 msgid "搜索或跳转…"
 msgstr "搜索或跳转…"
 
-#: src/features/activity/logs/LogFilters.tsx:130
-#: src/features/activity/logs/LogFilters.tsx:131
+#: src/features/activity/logs/LogFilters.tsx:138
+msgid "搜索操作、对象或摘要…"
+msgstr "搜索操作、对象或摘要…"
+
+#: src/features/activity/logs/LogFilters.tsx:137
+#: src/features/activity/logs/LogFilters.tsx:138
 msgid "搜索日志"
 msgstr "搜索日志"
 
@@ -7649,7 +7655,7 @@ msgid "播放队列"
 msgstr "播放队列"
 
 #. 客户端授权表的行操作列
-#: src/features/activity/logs/ExecutionLogList.tsx:182
+#: src/features/activity/logs/ExecutionLogList.tsx:217
 #: src/features/games/billiards/ui/BilliardsHelp.tsx:12
 #: src/features/games/billiards/ui/BilliardsRuleControl.tsx:58
 #: src/features/games/magic-cube/MagicCubeHelp.tsx:26
@@ -7659,7 +7665,7 @@ msgid "操作"
 msgstr "操作"
 
 #. 日志元信息中的诊断操作标识
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:209
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:211
 msgid "操作 ID"
 msgstr "操作 ID"
 
@@ -8071,7 +8077,7 @@ msgctxt "棋面简称"
 msgid "旅长"
 msgstr "旅长"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:257
+#: src/features/activity/logs/ExecutionLogList.tsx:302
 #: src/features/command-palette/CommandPalette.tsx:503
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:401
 #: src/features/ssh-sftp/components/Sidebar.tsx:270
@@ -8242,7 +8248,7 @@ msgid "无法连接音源，请检查网络后重试"
 msgstr "无法连接音源，请检查网络后重试"
 
 #. 活动中心页签，统一展示历史操作摘要与当前执行详情
-#: src/features/activity/ActivityCenter.tsx:67
+#: src/features/activity/ActivityCenter.tsx:75
 #: src/features/settings/SettingsOverview.tsx:72
 msgid "日志"
 msgstr "日志"
@@ -8260,7 +8266,9 @@ msgid "日志已达容量上限，请清理后重试"
 msgstr "日志已达容量上限，请清理后重试"
 
 #. 统一日志工具栏的刷新、跟随和清理菜单
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:116
+#. 统一日志工具栏的刷新、跟随和清理菜单
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:81
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:122
 msgid "日志操作"
 msgstr "日志操作"
 
@@ -8280,17 +8288,17 @@ msgstr "日志查询超出上限，请缩小范围后重试"
 msgid "日志目录正被其他进程占用"
 msgstr "日志目录正被其他进程占用"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:194
+#: src/features/activity/logs/ExecutionLogList.tsx:231
 msgid "日志记录"
 msgstr "日志记录"
 
 #. 单条日志详情的无障碍名称
-#: src/features/activity/logs/LogDetailShell.tsx:98
+#: src/features/activity/logs/LogDetailShell.tsx:142
 msgid "日志详情"
 msgstr "日志详情"
 
 #. 单条日志详情的复制与元信息菜单
-#: src/features/activity/logs/LogDetailShell.tsx:70
+#: src/features/activity/logs/LogDetailShell.tsx:111
 msgid "日志详情操作"
 msgstr "日志详情操作"
 
@@ -8303,8 +8311,8 @@ msgstr "日期"
 msgid "日语"
 msgstr "日语"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:176
-#: src/features/activity/logs/LogFilters.tsx:120
+#: src/features/activity/logs/ExecutionLogList.tsx:211
+#: src/features/activity/logs/LogFilters.tsx:122
 #: src/features/todo/TodoScheduleDialog.mobile.tsx:60
 #: src/features/todo/TodoTimeSelect.desktop.tsx:33
 msgid "时间"
@@ -8330,7 +8338,7 @@ msgstr "明棋、暗棋与翻棋布阵博弈"
 msgid "昵称"
 msgstr "昵称"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:275
+#: src/features/activity/logs/ExecutionLogList.tsx:320
 msgid "显示全部"
 msgstr "显示全部"
 
@@ -8409,7 +8417,7 @@ msgid "暂无主机"
 msgstr "暂无主机"
 
 #. 活动页传输中筛选的空状态
-#: src/features/activity/transfers/TransferActivity.tsx:129
+#: src/features/activity/transfers/TransferActivity.tsx:170
 #: src/features/lan-transfer/LanTransferActivity.tsx:70
 msgid "暂无任务"
 msgstr "暂无任务"
@@ -8444,7 +8452,7 @@ msgid "暂无备注"
 msgstr "暂无备注"
 
 #. 活动页失败筛选的空状态
-#: src/features/activity/transfers/TransferActivity.tsx:131
+#: src/features/activity/transfers/TransferActivity.tsx:172
 msgid "暂无失败任务"
 msgstr "暂无失败任务"
 
@@ -8466,7 +8474,7 @@ msgid "暂无已知主机"
 msgstr "暂无已知主机"
 
 #. 活动页已结束筛选的空状态
-#: src/features/activity/transfers/TransferActivity.tsx:133
+#: src/features/activity/transfers/TransferActivity.tsx:174
 msgid "暂无已结束任务"
 msgstr "暂无已结束任务"
 
@@ -8486,7 +8494,7 @@ msgstr "暂无挑战记录"
 msgid "暂无数据"
 msgstr "暂无数据"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:257
+#: src/features/activity/logs/ExecutionLogList.tsx:302
 msgid "暂无日志"
 msgstr "暂无日志"
 
@@ -8997,7 +9005,7 @@ msgid "未配置驱动模型，"
 msgstr "未配置驱动模型，"
 
 #. 日志操作已完成但内容增量未验证
-#: src/features/activity/ActivityCenter.tsx:102
+#: src/features/activity/ActivityCenter.tsx:113
 #: src/features/activity/logs/ExecutionLogStatus.tsx:47
 msgid "未验证"
 msgstr "未验证"
@@ -9137,8 +9145,8 @@ msgstr "材质：液态玻璃"
 msgid "材质：磨砂玻璃"
 msgstr "材质：磨砂玻璃"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:179
-#: src/features/activity/logs/LogFilters.tsx:108
+#: src/features/activity/logs/ExecutionLogList.tsx:214
+#: src/features/activity/logs/LogFilters.tsx:110
 msgid "来源"
 msgstr "来源"
 
@@ -9247,7 +9255,7 @@ msgid "查看操作和失败原因"
 msgstr "查看操作和失败原因"
 
 #. 统一日志列表行，进入操作摘要及仍可用的执行详情
-#: src/features/activity/logs/ExecutionLogRow.tsx:95
+#: src/features/activity/logs/ExecutionLogRow.tsx:113
 msgid "查看日志：{action}"
 msgstr "查看日志：{action}"
 
@@ -10017,7 +10025,7 @@ msgstr "正在读取对局存档…"
 msgid "正在读取对话"
 msgstr "正在读取对话"
 
-#: src/features/activity/logs/HistoryLogDetailView.tsx:103
+#: src/features/activity/logs/HistoryLogDetailView.tsx:100
 msgid "正在读取执行详情…"
 msgstr "正在读取执行详情…"
 
@@ -10071,7 +10079,7 @@ msgstr "此客户端的旧请求将失效，未完成的操作会被中断。已
 msgid "此平台尚未完成验证"
 msgstr "此平台尚未完成验证"
 
-#: src/features/activity/logs/HistoryLogDetailView.tsx:117
+#: src/features/activity/logs/HistoryLogDetailView.tsx:114
 msgid "此操作仅保留摘要。"
 msgstr "此操作仅保留摘要。"
 
@@ -10232,7 +10240,7 @@ msgstr "注释包译文"
 
 #: src/features/activity/ActivityEntry.tsx:66
 #: src/features/activity/ActivityEntry.tsx:143
-#: src/features/activity/ActivityPage.tsx:137
+#: src/features/activity/ActivityPage.tsx:151
 msgid "活动"
 msgstr "活动"
 
@@ -10476,7 +10484,7 @@ msgstr "清理范围"
 
 #. 确认清空当前运行期日志的按钮
 #: src/features/about/AboutPanel.tsx:321
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:203
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:209
 #: src/features/crypto/CryptoTool.tsx:201
 #: src/features/crypto/CryptoTool.tsx:202
 #: src/features/crypto/CryptoTool.tsx:384
@@ -10531,12 +10539,12 @@ msgid "清空播放历史"
 msgstr "清空播放历史"
 
 #. 清理统一日志文件和当前活动日志
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:162
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:168
 msgid "清空日志"
 msgstr "清空日志"
 
 #. 手动清理统一日志文件的确认标题
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:180
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:186
 msgid "清空日志？"
 msgstr "清空日志？"
 
@@ -10555,18 +10563,18 @@ msgstr "清空记录"
 msgid "清空队列"
 msgstr "清空队列"
 
-#: src/features/activity/logs/LogFilters.tsx:156
+#: src/features/activity/logs/LogFilters.tsx:167
 #: src/features/settings/backup/BackupPage.tsx:208
 msgid "清除"
 msgstr "清除"
 
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:134
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:159
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:136
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:161
 msgid "清除已结束"
 msgstr "清除已结束"
 
 #. 活动任务工具栏清除已结束任务的确认标题
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:144
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:146
 msgid "清除已结束的任务？"
 msgstr "清除已结束的任务？"
 
@@ -10591,9 +10599,9 @@ msgid "清除歌词"
 msgstr "清除歌词"
 
 #. 清除面板中的来源、日期、归档条件与搜索词
-#: src/features/activity/logs/LogFilters.tsx:152
-#: src/features/activity/logs/LogFilters.tsx:153
-#: src/features/activity/logs/LogFilters.tsx:203
+#: src/features/activity/logs/LogFilters.tsx:163
+#: src/features/activity/logs/LogFilters.tsx:164
+#: src/features/activity/logs/LogFilters.tsx:215
 #: src/features/agent-sessions/SessionFilters.tsx:269
 #: src/features/agent-sessions/SessionFilters.tsx:286
 #: src/features/agent-sessions/SessionResults.tsx:226
@@ -11710,7 +11718,7 @@ msgid "筛选 MCP 模块"
 msgstr "筛选 MCP 模块"
 
 #. 活动任务页的状态筛选控件
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:76
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:78
 msgid "筛选任务"
 msgstr "筛选任务"
 
@@ -11735,8 +11743,8 @@ msgstr "筛选当前列表"
 msgid "筛选当前目录"
 msgstr "筛选当前目录"
 
-#: src/features/activity/logs/LogFilters.tsx:164
-#: src/features/activity/logs/LogFilters.tsx:178
+#: src/features/activity/logs/LogFilters.tsx:176
+#: src/features/activity/logs/LogFilters.tsx:190
 msgid "筛选日志"
 msgstr "筛选日志"
 
@@ -11965,8 +11973,8 @@ msgstr "结束原因"
 msgid "结束本局"
 msgstr "结束本局"
 
-#: src/features/activity/logs/ExecutionLogList.tsx:188
-#: src/features/activity/logs/LogFilters.tsx:114
+#: src/features/activity/logs/ExecutionLogList.tsx:223
+#: src/features/activity/logs/LogFilters.tsx:116
 #: src/features/crypto/CryptoTool.tsx:241
 #: src/features/crypto/CryptoTool.tsx:424
 msgid "结果"
@@ -12321,7 +12329,7 @@ msgid "翻转棋盘"
 msgstr "翻转棋盘"
 
 #. 当前日志操作的执行时长
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:227
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:229
 msgid "耗时"
 msgstr "耗时"
 
@@ -13118,8 +13126,8 @@ msgstr "读取中"
 msgid "读取信息"
 msgstr "读取信息"
 
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:165
-#: src/features/activity/logs/ExecutionLogList.tsx:147
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:177
+#: src/features/activity/logs/ExecutionLogList.tsx:180
 msgid "读取历史摘要失败"
 msgstr "读取历史摘要失败"
 
@@ -13144,9 +13152,9 @@ msgstr "读取封面图片失败"
 msgid "读取待办失败"
 msgstr "读取待办失败"
 
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:173
-#: src/features/activity/logs/ExecutionLogList.tsx:154
-#: src/features/activity/logs/HistoryLogDetailView.tsx:107
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:185
+#: src/features/activity/logs/ExecutionLogList.tsx:188
+#: src/features/activity/logs/HistoryLogDetailView.tsx:104
 msgid "读取执行详情失败"
 msgstr "读取执行详情失败"
 
@@ -13296,7 +13304,7 @@ msgid "走法"
 msgstr "走法"
 
 #. 日志菜单选项，持续滚动到新记录
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:137
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:143
 msgid "跟随最新"
 msgstr "跟随最新"
 
@@ -13487,11 +13495,11 @@ msgstr "运行模式"
 msgid "运行状态"
 msgstr "运行状态"
 
-#: src/features/activity/logs/LogFilters.tsx:123
+#: src/features/activity/logs/LogFilters.tsx:125
 msgid "近 7 天"
 msgstr "近 7 天"
 
-#: src/features/activity/ActivityPage.tsx:143
+#: src/features/activity/ActivityPage.tsx:158
 #: src/features/games/history/GameHistoryPage.tsx:66
 #: src/features/music/library/PartsDialog.tsx:150
 #: src/features/music/library/PlaylistPickerDialog.tsx:259
@@ -13534,7 +13542,7 @@ msgid "返回应用"
 msgstr "返回应用"
 
 #. 单条日志详情返回摘要列表
-#: src/features/activity/logs/LogDetailShell.tsx:55
+#: src/features/activity/logs/LogDetailShell.tsx:89
 msgid "返回日志列表"
 msgstr "返回日志列表"
 
@@ -13565,8 +13573,8 @@ msgstr "返回音乐"
 
 #: src/components/AppErrorBoundary.tsx:111
 #: src/components/AppErrorBoundary.tsx:134
-#: src/components/ToolPageHeader.tsx:57
-#: src/components/ToolPageHeader.tsx:57
+#: src/components/ToolPageHeader.tsx:64
+#: src/components/ToolPageHeader.tsx:64
 msgid "返回首页"
 msgstr "返回首页"
 
@@ -13604,7 +13612,7 @@ msgstr "这首歌曲暂时无法播放"
 msgid "进攻方获胜"
 msgstr "进攻方获胜"
 
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:52
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:54
 #: src/features/games/hub/GamesHubPage.tsx:157
 #: src/features/games/hub/GamesHubPage.tsx:286
 #: src/features/lan-transfer/LanTransferActivity.tsx:30
@@ -14083,7 +14091,7 @@ msgstr "部分会话占用未能计量，已显示可确认的记录大小。"
 #. 协议详情或元数据超出内存容量，复制文本也保留此不完整标记
 #. 当前操作的部分详情超过内存容量，原文并不完整
 #: src/features/activity/logs/execution-log-stream.ts:202
-#: src/features/activity/logs/ExecutionLogDetailView.tsx:126
+#: src/features/activity/logs/ExecutionLogDetailView.tsx:128
 msgid "部分内容已截断"
 msgstr "部分内容已截断"
 
@@ -14312,8 +14320,8 @@ msgstr "重置魔方？"
 #: src/components/AppErrorBoundary.tsx:69
 #: src/components/AppErrorBoundary.tsx:106
 #: src/features/about/AboutPanel.tsx:138
-#: src/features/activity/logs/ExecutionLogList.tsx:143
-#: src/features/activity/transfers/TransferActivity.tsx:44
+#: src/features/activity/logs/ExecutionLogList.tsx:176
+#: src/features/activity/transfers/TransferActivity.tsx:63
 #: src/features/agent-sessions/AgentSessionsTool.tsx:99
 #: src/features/agent-sessions/AgentSessionsTool.tsx:115
 #: src/features/agent-sessions/SessionDetail.tsx:289
@@ -14717,7 +14725,7 @@ msgstr "首次连接此主机"
 msgid "首碰与犯规"
 msgstr "首碰与犯规"
 
-#: src/components/ToolPageHeader.tsx:60
+#: src/components/ToolPageHeader.tsx:67
 #: src/features/settings/StartupPageSettings.tsx:45
 msgid "首页"
 msgstr "首页"

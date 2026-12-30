@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import type { AppError } from "~/bindings";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +15,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
-import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -76,9 +76,15 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
             </Trans>
           </span>
         ) : null}
-        <div className="ml-auto flex items-center gap-0.5">
+        <ActionGroup
+          className="ml-auto"
+          aria-label={t({
+            comment: "统一日志工具栏的刷新、跟随和清理菜单",
+            message: "日志操作",
+          })}
+        >
           {!following ? (
-            <Button
+            <ActionGroupItem
               variant="ghost"
               size="icon-sm"
               onClick={onLatest}
@@ -92,9 +98,9 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
               })}
             >
               <ArrowUp />
-            </Button>
+            </ActionGroupItem>
           ) : null}
-          <Button
+          <ActionGroupItem
             variant="ghost"
             size="icon-sm"
             disabled={logs.loading}
@@ -107,10 +113,10 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
             <RefreshCw
               className={logs.loading ? "motion-safe:animate-spin" : undefined}
             />
-          </Button>
+          </ActionGroupItem>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
+              <ActionGroupItem
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t({
@@ -119,7 +125,7 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
                 })}
               >
                 <Ellipsis />
-              </Button>
+              </ActionGroupItem>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuGroup>
@@ -166,7 +172,7 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
+        </ActionGroup>
       </div>
       <AlertDialog
         open={confirming}
