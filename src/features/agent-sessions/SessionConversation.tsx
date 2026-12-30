@@ -37,6 +37,7 @@ const roles = {
 
 export function SessionConversation({
   messages,
+  topInset = 0,
   matchIndex,
   search,
   agent,
@@ -49,6 +50,7 @@ export function SessionConversation({
   onLoadMore,
 }: {
   messages: AgentSessionMessage[];
+  topInset?: number;
   matchIndex: number | null;
   search: string;
   agent: SessionAgent;
@@ -64,6 +66,7 @@ export function SessionConversation({
   const scroll = useRef<HTMLDivElement>(null);
   const jumped = useRef(false);
   const first = useRef(messages[0]?.index);
+  const previousInset = useRef(topInset);
   const anchor = useRef<{ index: number; offset: number } | null>(null);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -85,10 +88,23 @@ export function SessionConversation({
     }
   }
 
+  // 统一使用滚动容器坐标，包含液态固定栏留白及正文包装层。
+  function messageTop(element: HTMLElement) {
+    const container = scroll.current;
+    if (!container) return 0;
+    return (
+      element.getBoundingClientRect().top -
+      container.getBoundingClientRect().top +
+      container.scrollTop -
+      container.clientTop
+    );
+  }
+
   // 正文按页加载并限制为 400 段，保留自然文档流，折叠不依赖缓存行高。
   useLayoutEffect(() => {
     if (
-      first.current !== messages[0]?.index &&
+      (first.current !== messages[0]?.index ||
+        previousInset.current !== topInset) &&
       anchor.current &&
       scroll.current
     ) {
@@ -96,19 +112,22 @@ export function SessionConversation({
         '[data-message-index="' + anchor.current.index + '"]',
       );
       if (element)
-        scroll.current.scrollTop = element.offsetTop + anchor.current.offset;
+        scroll.current.scrollTop =
+          messageTop(element) + anchor.current.offset - topInset;
     }
     first.current = messages[0]?.index;
+    previousInset.current = topInset;
     if (!jumped.current && matchIndex !== null && scroll.current) {
       const target = scroll.current.querySelector<HTMLElement>(
         '[data-message-index="' + matchIndex + '"]',
       );
       if (target) {
-        scroll.current.scrollTop = target.offsetTop;
+        scroll.current.scrollTop = messageTop(target) - topInset;
+        anchor.current = { index: matchIndex, offset: 0 };
         jumped.current = true;
       }
     }
-  }, [messages, matchIndex]);
+  }, [messages, matchIndex, topInset]);
 
   const time = new Intl.DateTimeFormat(i18n.locale, {
     hour: "2-digit",
@@ -118,21 +137,23 @@ export function SessionConversation({
   return (
     <div
       ref={scroll}
+      data-agent-pane-scroller=""
+      data-agent-conversation=""
       className="app-scroll-safe-end min-h-0 flex-1 overflow-auto overscroll-y-contain px-4 py-2"
       aria-label={t`对话记录`}
       onScroll={() => {
-        const top = scroll.current?.scrollTop ?? 0;
+        const top = (scroll.current?.scrollTop ?? 0) + topInset;
         const nodes =
           scroll.current?.querySelectorAll<HTMLElement>(
             "[data-message-index]",
           ) ?? [];
         const element = [...nodes].find(
-          (node) => node.offsetTop + node.offsetHeight > top,
+          (node) => messageTop(node) + node.offsetHeight > top,
         );
         if (element)
           anchor.current = {
             index: Number(element.dataset.messageIndex),
-            offset: top - element.offsetTop,
+            offset: top - messageTop(element),
           };
       }}
     >
@@ -154,6 +175,7 @@ export function SessionConversation({
             <article
               key={message.index}
               data-message-index={message.index}
+              data-message-role={message.role}
               className="group/msg flex w-full items-start gap-2.5 py-2"
             >
               <div
@@ -176,6 +198,7 @@ export function SessionConversation({
               <div className="min-w-0 flex-1">
                 {folded ? (
                   <details
+                    data-agent-record=""
                     open={expanded || message.index === matchIndex}
                     className="group border-border/70 bg-muted/30 hover:bg-muted/45 rounded-lg border px-3 py-1.5 transition-colors"
                   >

@@ -2,21 +2,25 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "cn";
 import { MessagesSquare } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import type {
   AgentSessionPage,
   AgentSessionQueryProgress,
   AgentSessionSummary,
 } from "~/bindings";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 import { StateView } from "~/components/workbench";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
+import { useVirtualScrollMargin } from "~/components/workbench/use-virtual-scroll-margin";
 import { formatBytes } from "~/lib/format";
 import { useVirtualizerFontSize } from "~/lib/root-font-size";
 
 import { AgentIcon, agentName } from "./agents";
+import { useAgentPaneScroll } from "./AgentSessionsMaterial";
 
 const emptyItems: AgentSessionSummary[] = [];
 
@@ -48,11 +52,19 @@ export function SessionResults({
   sizes,
 }: Props) {
   const { i18n, t } = useLingui();
-  const scroll = useRef<HTMLDivElement>(null);
+  const [scroll, setScroll] = useState<HTMLDivElement | null>(null);
+  const { ref, topInset, liquid } = useAgentPaneScroll();
+  const { ref: contentRef, margin } = useVirtualScrollMargin(
+    scroll,
+    liquid,
+    topInset,
+  );
   const items = page?.items ?? emptyItems;
   const virtualizer = useVirtualizer({
     count: items.length,
-    getScrollElement: () => scroll.current,
+    getScrollElement: () => scroll,
+    scrollMargin: margin,
+    scrollPaddingStart: topInset,
     getItemKey: (index) => items[index].key,
     estimateSize: () => 112,
     overscan: 5,
@@ -77,7 +89,7 @@ export function SessionResults({
   }, [generation, items, virtualizer]);
 
   function rememberPosition() {
-    const top = scroll.current?.scrollTop ?? 0;
+    const top = (scroll?.scrollTop ?? 0) + topInset;
     const first = virtualizer.getVirtualItems().find((row) => row.end > top);
     anchor.current =
       first && generation && top > 0
@@ -95,8 +107,16 @@ export function SessionResults({
   const searchTotal = searchProgress?.total;
 
   return (
-    <section className="border-border bg-canvas/35 flex min-h-0 min-w-0 flex-col @[44rem]/session:border-r">
-      <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3">
+    <section
+      ref={ref}
+      data-agent-results=""
+      data-agent-scroll-pane=""
+      className="border-border bg-canvas/35 flex min-h-0 min-w-0 flex-col @[44rem]/session:border-r"
+    >
+      <div
+        data-agent-pane-fixed=""
+        className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3"
+      >
         <h2 className="text-xs font-semibold tracking-wide">
           <Trans comment="会话检索结果列表标题">会话</Trans>
         </h2>
@@ -114,12 +134,14 @@ export function SessionResults({
       </div>
 
       <div
-        ref={scroll}
+        ref={setScroll}
+        data-agent-pane-scroller=""
         onScroll={rememberPosition}
         className="app-scroll-safe-end relative min-h-0 flex-1 overflow-auto overscroll-y-contain"
       >
         {items.length ? (
           <div
+            ref={contentRef}
             style={{ height: virtualizer.getTotalSize(), position: "relative" }}
           >
             {virtualizer.getVirtualItems().map((row) => {
@@ -131,6 +153,8 @@ export function SessionResults({
                   key={session.key}
                   ref={virtualizer.measureElement}
                   data-index={row.index}
+                  data-selection-source=""
+                  data-material-control={liquid && isSelected ? "" : undefined}
                   type="button"
                   onClick={() => onSelect(session)}
                   aria-pressed={isSelected}
@@ -139,8 +163,11 @@ export function SessionResults({
                     "agent-session-row border-border/60 hover:bg-accent/55 focus-visible:ring-ring absolute top-0 left-0 flex w-full cursor-pointer flex-col gap-1 border-b px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset",
                     `agent-${session.agent}`,
                   )}
-                  style={{ transform: `translateY(${row.start}px)` }}
+                  style={{ transform: `translateY(${row.start - margin}px)` }}
                 >
+                  {liquid && isSelected ? (
+                    <MaterialLayer variant="selection" />
+                  ) : null}
                   <div className="flex min-w-0 items-center gap-1.5">
                     <AgentIcon agent={session.agent} />
                     <span className="text-muted-foreground truncate text-[11px]">
@@ -235,6 +262,7 @@ export function SessionResults({
           onLoadMore={onLoadMore}
         />
       </div>
+      <MaterialScrollEdges namespace="agent-pane-scroll" />
     </section>
   );
 }

@@ -19,6 +19,7 @@ import {
 } from "~/components/ui/select";
 import { ToggleGroupItem } from "~/components/ui/toggle-group";
 import { SearchInput } from "~/components/workbench";
+import { useSettingsStore } from "~/store/settings";
 
 import { AgentIcon, availableSessionAgents } from "./agents";
 import type { SessionDateRange } from "./date-range";
@@ -29,6 +30,7 @@ type Controller = ReturnType<typeof useAgentSessions>;
 
 export function SessionFilters({ controller: c }: { controller: Controller }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const agents = availableSessionAgents(
     c.snapshot?.sources ?? [],
     c.snapshot?.complete === false,
@@ -45,9 +47,14 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
     (c.minBytes !== null ? 1 : 0);
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+    <div
+      data-agent-filter-controls=""
+      className="flex min-w-0 flex-1 items-center gap-1.5"
+    >
       <div className="min-w-0 flex-1 md:max-w-80">
         <SearchInput
+          size={liquid ? "sm" : "default"}
+          materialVariant="field"
           value={c.search}
           onValueChange={c.setSearch}
           maxLength={256}
@@ -62,8 +69,18 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
       <Popover>
         <PopoverTrigger asChild>
           <Button
-            variant={activeFilterCount > 0 ? "soft" : "ghost"}
-            size={activeFilterCount > 0 ? "sm" : "icon-sm"}
+            variant={
+              activeFilterCount > 0 ? "soft" : liquid ? "outline" : "ghost"
+            }
+            size={
+              liquid
+                ? activeFilterCount > 0
+                  ? "default"
+                  : "icon"
+                : activeFilterCount > 0
+                  ? "sm"
+                  : "icon-sm"
+            }
             aria-label={label}
             title={label}
             className={activeFilterCount > 0 ? "h-8 gap-1.5 px-2.5" : undefined}
@@ -77,11 +94,12 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
           </Button>
         </PopoverTrigger>
         <PopoverContent
+          data-agent-filters-popover=""
           align="end"
           className="app-scroll-safe-end max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-3"
         >
-          <FieldGroup density="compact">
-            <Field>
+          <FieldGroup data-glass-list="" density="compact">
+            <Field data-glass-item="">
               <FieldLabel htmlFor="session-agent-filter">
                 <Trans>Agent 分类</Trans>
               </FieldLabel>
@@ -120,7 +138,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
               </Select>
             </Field>
 
-            <Field>
+            <Field data-glass-item="">
               <FieldLabel>
                 <Trans>归档状态</Trans>
               </FieldLabel>
@@ -138,6 +156,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
                 }}
                 variant="outline"
                 size="sm"
+                materialSize="md"
                 aria-label={t`按归档状态筛选`}
                 className="w-full"
               >
@@ -156,7 +175,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
               </ToggleGroup>
             </Field>
 
-            <Field>
+            <Field data-glass-item="">
               <FieldLabel>
                 <Trans comment="会话列表按最后活动时间或文件占用排序">
                   排序方式
@@ -172,6 +191,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
                 }}
                 variant="outline"
                 size="sm"
+                materialSize="md"
                 className="w-full"
               >
                 <ToggleGroupItem value="updated" className="h-7 flex-1 text-xs">
@@ -183,7 +203,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
               </ToggleGroup>
             </Field>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div data-glass-item="" className="grid grid-cols-2 gap-2">
               <Field>
                 <FieldLabel htmlFor="session-date-filter">
                   <Trans>日期</Trans>
@@ -260,12 +280,17 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
             <SessionDateFilter controller={c} />
 
             {c.minBytes !== null && (
-              <p className="app-description">
+              <p data-glass-item="" className="app-description">
                 <Trans>无法单独计量的共享数据库会话不参与大小筛选。</Trans>
               </p>
             )}
             {c.filtered && (
-              <Button variant="ghost" size="sm" onClick={c.clearFilters}>
+              <Button
+                data-glass-item=""
+                variant={liquid ? "outline" : "ghost"}
+                size="sm"
+                onClick={c.clearFilters}
+              >
                 <Trans comment="清除面板中的来源、日期、归档条件与搜索词">
                   清除筛选
                 </Trans>

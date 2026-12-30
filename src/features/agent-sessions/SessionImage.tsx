@@ -99,6 +99,7 @@ export function SessionImage({
             </button>
           </DialogTrigger>
           <DialogLayoutContent
+            data-agent-image-dialog=""
             className="md:max-w-2xl"
             aria-describedby={undefined}
             showCloseButton={false}

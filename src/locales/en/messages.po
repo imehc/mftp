@@ -29,7 +29,7 @@ msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# character} other {# characters}}"
 
 #. placeholder {0}: session.messageCount
-#: src/features/agent-sessions/SessionDetail.tsx:275
+#: src/features/agent-sessions/SessionDetail.tsx:292
 msgid "{0, plural, one {# 条对话} other {# 条对话}}"
 msgstr "{0, plural, one {# message} other {# messages}}"
 
@@ -625,7 +625,7 @@ msgstr "9-ball re-spotted"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:226
 #: src/features/activity/logs/log-source.ts:25
-#: src/features/agent-sessions/AgentSessionsTool.tsx:36
+#: src/features/agent-sessions/AgentSessionsTool.tsx:86
 #: src/features/home/entries.tsx:81
 #: src/features/navigation/NavigationRail.desktop.tsx:98
 msgid "Agent 会话"
@@ -640,7 +640,7 @@ msgstr "Agent session cache"
 msgid "Agent 会话缓存已清理"
 msgstr "Agent session cache cleared"
 
-#: src/features/agent-sessions/SessionFilters.tsx:86
+#: src/features/agent-sessions/SessionFilters.tsx:104
 msgid "Agent 分类"
 msgstr "Agents"
 
@@ -1086,7 +1086,7 @@ msgctxt "poetry"
 msgid "上一首"
 msgstr "Previous poem"
 
-#: src/features/agent-sessions/SessionDateFilter.tsx:107
+#: src/features/agent-sessions/SessionDateFilter.tsx:111
 #: src/features/todo/TodoSchedulePicker.tsx:94
 msgid "上个月"
 msgstr "Previous month"
@@ -1230,7 +1230,7 @@ msgstr "Next poem"
 msgid "下一首播放"
 msgstr "Play next"
 
-#: src/features/agent-sessions/SessionDateFilter.tsx:108
+#: src/features/agent-sessions/SessionDateFilter.tsx:112
 #: src/features/todo/TodoSchedulePicker.tsx:95
 msgid "下个月"
 msgstr "Next month"
@@ -1408,7 +1408,7 @@ msgstr "Cannot move into itself or a child folder"
 msgid "不要求击球后必须碰库，也不需要指定袋口。练习模式为自由清台，不分组、不计犯规胜负。"
 msgstr "No rail contact after the shot is required, and no pocket is called. Practice is a free clear-the-table run with no groups and no foul-based result."
 
-#: src/features/agent-sessions/SessionFilters.tsx:244
+#: src/features/agent-sessions/SessionFilters.tsx:264
 msgid "不限大小"
 msgstr "Any size"
 
@@ -1729,8 +1729,8 @@ msgstr "Only completed or cancelled tasks are removed. Running tasks and logs ar
 msgid "仅限同一局域网内联机"
 msgstr "Online play works within the same LAN only"
 
-#: src/features/agent-sessions/SessionDateFilter.tsx:115
-#: src/features/agent-sessions/SessionFilters.tsx:210
+#: src/features/agent-sessions/SessionDateFilter.tsx:119
+#: src/features/agent-sessions/SessionFilters.tsx:230
 #: src/features/todo/TodoSchedulePicker.tsx:100
 msgid "今天"
 msgstr "Today"
@@ -1755,7 +1755,7 @@ msgstr "Import from local tar.gz…"
 msgid "从远端下载 “{name}”"
 msgstr "Download “{name}” from the remote"
 
-#: src/features/agent-sessions/SessionSources.tsx:45
+#: src/features/agent-sessions/SessionSources.tsx:51
 msgid "代理来源"
 msgstr "Agent sources"
 
@@ -1795,27 +1795,27 @@ msgid "会删除备份涉及模块中的现有记录，再写入新数据。"
 msgstr "Deletes existing records in included modules before importing."
 
 #. 会话检索结果列表标题
-#: src/features/agent-sessions/SessionResults.tsx:101
+#: src/features/agent-sessions/SessionResults.tsx:121
 msgid "会话"
 msgstr "Sessions"
 
-#: src/features/agent-sessions/SessionDetail.tsx:194
-#: src/features/agent-sessions/SessionDetail.tsx:195
+#: src/features/agent-sessions/SessionDetail.tsx:207
+#: src/features/agent-sessions/SessionDetail.tsx:208
 msgid "会话信息"
 msgstr "Session info"
 
-#: src/features/agent-sessions/SessionResults.tsx:181
+#: src/features/agent-sessions/SessionResults.tsx:208
 msgid "会话存储占用"
 msgstr "Session storage usage"
 
-#: src/features/agent-sessions/SessionResults.tsx:180
+#: src/features/agent-sessions/SessionResults.tsx:207
 msgid "会话存储占用尚未计量"
 msgstr "Session storage usage has not been measured yet."
 
 #. 来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位
 #. 来源数量徽标的读屏标签，count是会话数量，storageSize是格式化存储大小或未计量占位
-#: src/features/agent-sessions/SessionSources.tsx:82
-#: src/features/agent-sessions/SessionSources.tsx:140
+#: src/features/agent-sessions/SessionSources.tsx:95
+#: src/features/agent-sessions/SessionSources.tsx:158
 msgid "会话数量：{count}；会话存储占用：{storageSize}"
 msgstr "Session count: {count}; session storage usage: {storageSize}"
 
@@ -1881,7 +1881,7 @@ msgstr "Transfer progress"
 msgid "传输进行中，暂不可修改。"
 msgstr "A transfer is in progress and cannot be changed right now."
 
-#: src/features/agent-sessions/SessionDetail.tsx:221
+#: src/features/agent-sessions/SessionDetail.tsx:238
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:123
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:91
 msgid "位置"
@@ -2332,7 +2332,7 @@ msgid "全部"
 msgstr "All"
 
 #. 会话来源分类，显示本机已发现的全部 agent 记录
-#: src/features/agent-sessions/SessionFilters.tsx:108
+#: src/features/agent-sessions/SessionFilters.tsx:126
 msgid "全部 agent"
 msgstr "All agents"
 
@@ -2349,7 +2349,7 @@ msgid "全部优先级"
 msgstr "All priorities"
 
 #. 显示所有 agent 的会话
-#: src/features/agent-sessions/SessionSources.tsx:73
+#: src/features/agent-sessions/SessionSources.tsx:86
 msgid "全部会话"
 msgstr "All sessions"
 
@@ -2365,7 +2365,7 @@ msgstr "All categories"
 msgid "全部合集均已安装。"
 msgstr "All collections are installed."
 
-#: src/features/agent-sessions/SessionFilters.tsx:207
+#: src/features/agent-sessions/SessionFilters.tsx:227
 msgid "全部日期"
 msgstr "All dates"
 
@@ -2394,7 +2394,7 @@ msgstr "All games"
 msgid "全部结果"
 msgstr "All Results"
 
-#: src/features/agent-sessions/SessionFilters.tsx:145
+#: src/features/agent-sessions/SessionFilters.tsx:164
 msgid "全部记录"
 msgstr "All records"
 
@@ -2422,7 +2422,7 @@ msgstr "{count} translations"
 msgid "共 {totalCount} 项"
 msgstr "{totalCount} items"
 
-#: src/features/agent-sessions/SessionResults.tsx:178
+#: src/features/agent-sessions/SessionResults.tsx:205
 msgid "共享存储无法独立计量"
 msgstr "Shared storage cannot be measured per session."
 
@@ -2678,7 +2678,7 @@ msgid "最小化窗口"
 msgstr "Minimize window"
 
 #. 筛选达到所选文件大小的会话
-#: src/features/agent-sessions/SessionFilters.tsx:230
+#: src/features/agent-sessions/SessionFilters.tsx:250
 msgid "最小占用"
 msgstr "Minimum size"
 
@@ -2693,7 +2693,7 @@ msgstr "Shortest side"
 msgid "最新"
 msgstr "Latest"
 
-#: src/features/agent-sessions/SessionFilters.tsx:213
+#: src/features/agent-sessions/SessionFilters.tsx:233
 msgid "最近 7 天"
 msgstr "Last 7 days"
 
@@ -2710,7 +2710,7 @@ msgstr "Recent games"
 msgid "最近播放"
 msgstr "Recently played"
 
-#: src/features/agent-sessions/SessionFilters.tsx:178
+#: src/features/agent-sessions/SessionFilters.tsx:198
 msgid "最近活动优先"
 msgstr "Most recent activity"
 
@@ -2970,7 +2970,7 @@ msgstr "Create party room"
 #. 打开单条翻译历史的删除确认
 #. 打开单条翻译历史的删除确认
 #. 确认永久删除翻译历史的按钮
-#: src/features/agent-sessions/SessionDetail.tsx:433
+#: src/features/agent-sessions/SessionDetail.tsx:471
 #: src/features/ai-configuration/RowActions.desktop.tsx:39
 #: src/features/ai-configuration/RowActions.desktop.tsx:40
 #: src/features/ai-configuration/RowActions.mobile.tsx:55
@@ -3059,7 +3059,7 @@ msgstr "Delete Host"
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 通过官方 CLI 永久删除当前会话
 #: src/features/activity/logs/log-labels.ts:154
-#: src/features/agent-sessions/SessionDetail.tsx:119
+#: src/features/agent-sessions/SessionDetail.tsx:124
 msgid "删除会话"
 msgstr "Delete session"
 
@@ -3275,8 +3275,8 @@ msgstr "Refresh status"
 
 #. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
 #. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
-#: src/features/agent-sessions/AgentSessionsTool.tsx:46
-#: src/features/agent-sessions/AgentSessionsTool.tsx:50
+#: src/features/agent-sessions/AgentSessionsTool.tsx:48
+#: src/features/agent-sessions/AgentSessionsTool.tsx:52
 msgid "刷新记录"
 msgstr "Refresh history"
 
@@ -3508,7 +3508,7 @@ msgstr "Repeat one"
 msgid "单线表示公路，双轨表示铁路，圆形表示行营，方框表示大本营"
 msgstr "A single line is a road, a double track is a railway, a circle is a camp, and a rectangle is headquarters."
 
-#: src/features/agent-sessions/SessionFilters.tsx:181
+#: src/features/agent-sessions/SessionFilters.tsx:201
 msgid "占用最大优先"
 msgstr "Largest size first"
 
@@ -3754,7 +3754,7 @@ msgstr "Send request"
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:199
 #: src/features/activity/transfers/TransferActivityToolbar.tsx:158
 #: src/features/agent-sessions/AgentCacheSetting.tsx:137
-#: src/features/agent-sessions/SessionDetail.tsx:425
+#: src/features/agent-sessions/SessionDetail.tsx:463
 #: src/features/ai-configuration/AiDeleteDialog.tsx:125
 #: src/features/ai-configuration/AiEditorDialog.tsx:415
 #: src/features/command-palette/CommandPalette.tsx:485
@@ -3884,7 +3884,7 @@ msgstr "Cancel processing"
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 通过官方 CLI 将已归档会话恢复为活跃状态
 #: src/features/activity/logs/log-labels.ts:153
-#: src/features/agent-sessions/SessionDetail.tsx:115
+#: src/features/agent-sessions/SessionDetail.tsx:120
 msgid "取消归档"
 msgstr "Unarchive"
 
@@ -3945,7 +3945,7 @@ msgid "古诗词"
 msgstr "Classical Poetry"
 
 #. 更多面板阅读开关，只显示用户提问和助手回复
-#: src/features/agent-sessions/SessionViewControls.tsx:41
+#: src/features/agent-sessions/SessionViewControls.tsx:52
 msgid "只看对话"
 msgstr "Conversation only"
 
@@ -4493,7 +4493,7 @@ msgstr "Choose a local private key file below to import"
 msgid "在全台合法位置摆放母球，由 {player} 击球。"
 msgstr "Place the cue ball anywhere legal on the table. Next shot: {player}."
 
-#: src/features/agent-sessions/SessionDetail.tsx:450
+#: src/features/agent-sessions/SessionDetail.tsx:491
 msgid "在左侧列表选择任意会话以浏览对话记录"
 msgstr "Select any session on the left to read the conversation"
 
@@ -4723,8 +4723,8 @@ msgstr "First note image"
 
 #: src/components/CopyButton.tsx:70
 #: src/features/activity/logs/ExecutionLogDetails.tsx:56
-#: src/features/agent-sessions/SessionConversation.tsx:233
-#: src/features/agent-sessions/SessionConversation.tsx:234
+#: src/features/agent-sessions/SessionConversation.tsx:256
+#: src/features/agent-sessions/SessionConversation.tsx:257
 #: src/features/crypto/CryptoResults.tsx:19
 #: src/features/poetry/components/PoemDetail.tsx:269
 #: src/features/poetry/components/PoemDetail.tsx:270
@@ -4737,8 +4737,8 @@ msgstr "First note image"
 msgid "复制"
 msgstr "Copy"
 
-#: src/features/agent-sessions/SessionDetail.tsx:258
-#: src/features/agent-sessions/SessionDetail.tsx:259
+#: src/features/agent-sessions/SessionDetail.tsx:275
+#: src/features/agent-sessions/SessionDetail.tsx:276
 msgid "复制 session ID"
 msgstr "Copy session ID"
 
@@ -4954,7 +4954,7 @@ msgstr "Failed to download font pack. Check your network and try again."
 msgid "字号"
 msgstr "Font size"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:119
+#: src/features/agent-sessions/AgentSessionsTool.tsx:140
 msgid "存储占用统计失败"
 msgstr "Storage usage could not be measured."
 
@@ -5032,7 +5032,7 @@ msgstr "Completed at"
 msgid "完成次数"
 msgstr "Solves"
 
-#: src/features/agent-sessions/SessionDetail.tsx:223
+#: src/features/agent-sessions/SessionDetail.tsx:240
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:96
 msgid "完整路径"
 msgstr "Full Path"
@@ -5257,16 +5257,16 @@ msgid "对照"
 msgstr "Split"
 
 #: src/features/agent-sessions/SessionImage.tsx:95
-#: src/features/agent-sessions/SessionImage.tsx:108
-#: src/features/agent-sessions/SessionImage.tsx:114
+#: src/features/agent-sessions/SessionImage.tsx:109
+#: src/features/agent-sessions/SessionImage.tsx:115
 msgid "对话图片"
 msgstr "Conversation image"
 
-#: src/features/agent-sessions/SessionDetail.tsx:316
+#: src/features/agent-sessions/SessionDetail.tsx:337
 msgid "对话正文已加密"
 msgstr "Conversation text is encrypted"
 
-#: src/features/agent-sessions/SessionConversation.tsx:122
+#: src/features/agent-sessions/SessionConversation.tsx:143
 msgid "对话记录"
 msgstr "Conversation"
 
@@ -5551,7 +5551,7 @@ msgstr "This song will be removed from the queue. If it is playing, playback wil
 msgid "将结果写回输入并切换模式"
 msgstr "Write result back to input and switch mode"
 
-#: src/features/agent-sessions/SessionDetail.tsx:408
+#: src/features/agent-sessions/SessionDetail.tsx:443
 msgid "将通过 {agentLabel} 官方 CLI 永久删除此会话，删除后无法恢复。"
 msgstr "This session will be permanently deleted via the official {agentLabel} CLI and cannot be recovered."
 
@@ -5710,7 +5710,7 @@ msgid "展开其余 {hiddenCount} 个任务"
 msgstr "{hiddenCount, plural, one {Show # more task} other {Show # more tasks}}"
 
 #. 更多面板阅读开关，展开历史工具、思考和系统消息的正文
-#: src/features/agent-sessions/SessionViewControls.tsx:47
+#: src/features/agent-sessions/SessionViewControls.tsx:61
 msgid "展开工具"
 msgstr "Expand tools"
 
@@ -6050,9 +6050,9 @@ msgstr "Started downloading {total} songs"
 msgid "已开始调整歌曲顺序"
 msgstr "Reordering songs"
 
-#: src/features/agent-sessions/SessionDetail.tsx:251
-#: src/features/agent-sessions/SessionFilters.tsx:154
-#: src/features/agent-sessions/SessionResults.tsx:151
+#: src/features/agent-sessions/SessionDetail.tsx:268
+#: src/features/agent-sessions/SessionFilters.tsx:173
+#: src/features/agent-sessions/SessionResults.tsx:178
 msgid "已归档"
 msgstr "Archived"
 
@@ -6062,8 +6062,8 @@ msgstr "Open connections"
 
 #. 全文搜索耗时超过阈值时的实时扫描计数
 #. 全文搜索耗时超过阈值时的实时扫描计数
-#: src/features/agent-sessions/SessionResults.tsx:107
-#: src/features/agent-sessions/SessionResults.tsx:217
+#: src/features/agent-sessions/SessionResults.tsx:127
+#: src/features/agent-sessions/SessionResults.tsx:244
 msgid "已扫描 {scanned} / {searchTotal}"
 msgstr "Scanned {scanned} / {searchTotal}"
 
@@ -6143,7 +6143,7 @@ msgstr "Created playlist and added song"
 msgid "已是最新版本"
 msgstr "You're up to date"
 
-#: src/features/agent-sessions/SessionDetail.tsx:337
+#: src/features/agent-sessions/SessionDetail.tsx:361
 msgid "已显示命中的工具、思考或系统记录。"
 msgstr "Matching tool, reasoning, or system records are shown."
 
@@ -6276,7 +6276,7 @@ msgstr "{selectedCount} selected"
 msgid "已选 {selectedCount} 项模块"
 msgstr "{selectedCount} selected"
 
-#: src/features/agent-sessions/SessionDateFilter.tsx:116
+#: src/features/agent-sessions/SessionDateFilter.tsx:120
 #: src/features/todo/TodoSchedulePicker.tsx:101
 msgid "已选择"
 msgstr "Selected"
@@ -6323,8 +6323,8 @@ msgstr "Tonal pattern"
 msgid "平局"
 msgstr "Draw"
 
-#: src/features/agent-sessions/SessionDateFilter.tsx:48
-#: src/features/agent-sessions/SessionDateFilter.tsx:111
+#: src/features/agent-sessions/SessionDateFilter.tsx:49
+#: src/features/agent-sessions/SessionDateFilter.tsx:115
 msgid "年份"
 msgstr "Year"
 
@@ -6495,11 +6495,11 @@ msgstr "Strong password"
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 通过官方 CLI 将当前会话归档
 #: src/features/activity/logs/log-labels.ts:152
-#: src/features/agent-sessions/SessionDetail.tsx:111
+#: src/features/agent-sessions/SessionDetail.tsx:116
 msgid "归档会话"
 msgstr "Archive session"
 
-#: src/features/agent-sessions/SessionFilters.tsx:125
+#: src/features/agent-sessions/SessionFilters.tsx:143
 msgid "归档状态"
 msgstr "Archive status"
 
@@ -7198,11 +7198,11 @@ msgstr "Press <0>{shortcut}</0> from anywhere to connect to a saved host"
 msgid "按 <0>{shortcut}</0> 立即翻译"
 msgstr "Press <0>{shortcut}</0> to translate"
 
-#: src/features/agent-sessions/SessionFilters.tsx:101
+#: src/features/agent-sessions/SessionFilters.tsx:119
 msgid "按 agent 分类"
 msgstr "Filter by agent"
 
-#: src/features/agent-sessions/SessionFilters.tsx:200
+#: src/features/agent-sessions/SessionFilters.tsx:220
 msgid "按最后活动日期筛选"
 msgstr "Filter by last activity date"
 
@@ -7214,7 +7214,7 @@ msgstr "Tasks with categories & priorities"
 msgid "按尺寸"
 msgstr "By size"
 
-#: src/features/agent-sessions/SessionFilters.tsx:141
+#: src/features/agent-sessions/SessionFilters.tsx:160
 msgid "按归档状态筛选"
 msgstr "Filter by archive status"
 
@@ -7228,7 +7228,7 @@ msgid "按当前播放更新"
 msgstr "Update for current track"
 
 #. 会话日期筛选，选择任意历史月份
-#: src/features/agent-sessions/SessionFilters.tsx:216
+#: src/features/agent-sessions/SessionFilters.tsx:236
 msgid "按月份"
 msgstr "By month"
 
@@ -7302,7 +7302,7 @@ msgid "排序操作结束"
 msgstr "Reordering ended"
 
 #. 会话列表按最后活动时间或文件占用排序
-#: src/features/agent-sessions/SessionFilters.tsx:161
+#: src/features/agent-sessions/SessionFilters.tsx:180
 msgid "排序方式"
 msgstr "Sort by"
 
@@ -7467,8 +7467,8 @@ msgid "搜索命令"
 msgstr "Search commands"
 
 #. 本机会话全文检索输入框
-#: src/features/agent-sessions/SessionFilters.tsx:54
-#: src/features/agent-sessions/SessionFilters.tsx:58
+#: src/features/agent-sessions/SessionFilters.tsx:61
+#: src/features/agent-sessions/SessionFilters.tsx:65
 msgid "搜索对话、项目或 session ID"
 msgstr "Search conversations, projects, or session IDs"
 
@@ -8108,9 +8108,9 @@ msgstr "Invalid IP address: {ip}"
 msgid "无权限"
 msgstr "No access"
 
-#: src/features/agent-sessions/SessionDetail.tsx:150
-#: src/features/agent-sessions/SessionDetail.tsx:415
-#: src/features/agent-sessions/SessionResults.tsx:162
+#: src/features/agent-sessions/SessionDetail.tsx:163
+#: src/features/agent-sessions/SessionDetail.tsx:453
+#: src/features/agent-sessions/SessionResults.tsx:189
 msgid "无标题会话"
 msgstr "Untitled session"
 
@@ -8132,7 +8132,7 @@ msgstr "Cannot create canvas context"
 msgid "无法删除对局存档，请重试。"
 msgstr "Unable to delete the saved game. Please retry."
 
-#: src/features/agent-sessions/SessionFilters.tsx:264
+#: src/features/agent-sessions/SessionFilters.tsx:284
 msgid "无法单独计量的共享数据库会话不参与大小筛选。"
 msgstr "Sessions in shared databases with unknown individual sizes are excluded from size filtering."
 
@@ -8174,7 +8174,7 @@ msgid "无法清理回放数据，请重试。"
 msgstr "Unable to delete replay data. Please retry."
 
 #. 会话存储在共享数据库等容器中，无法给出单独的文件大小
-#: src/features/agent-sessions/SessionResults.tsx:186
+#: src/features/agent-sessions/SessionResults.tsx:213
 msgid "无法独立计量"
 msgstr "Cannot be measured separately"
 
@@ -8308,7 +8308,7 @@ msgstr "Log details"
 msgid "日志详情操作"
 msgstr "Log detail actions"
 
-#: src/features/agent-sessions/SessionFilters.tsx:189
+#: src/features/agent-sessions/SessionFilters.tsx:209
 #: src/features/todo/TodoScheduleDialog.mobile.tsx:57
 msgid "日期"
 msgstr "Date"
@@ -8428,7 +8428,7 @@ msgstr "No hosts"
 msgid "暂无任务"
 msgstr "No tasks"
 
-#: src/features/agent-sessions/SessionResults.tsx:211
+#: src/features/agent-sessions/SessionResults.tsx:238
 msgid "暂无会话记录"
 msgstr "No sessions yet"
 
@@ -8444,7 +8444,7 @@ msgstr "No shared folders"
 msgid "暂无发现设备"
 msgstr "No discovered devices"
 
-#: src/features/agent-sessions/SessionDetail.tsx:345
+#: src/features/agent-sessions/SessionDetail.tsx:369
 msgid "暂无可读记录"
 msgstr "No readable records"
 
@@ -8576,7 +8576,7 @@ msgid "暖纸"
 msgstr "Paper"
 
 #. Agent 会话标题栏图标，打开阅读开关下拉面板
-#: src/features/agent-sessions/SessionViewControls.tsx:24
+#: src/features/agent-sessions/SessionViewControls.tsx:26
 #: src/features/music/lyrics/LyricsView.tsx:340
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:190
 msgid "更多"
@@ -8716,9 +8716,9 @@ msgstr "Replace with"
 msgid "替换信任并连接"
 msgstr "Replace trust and connect"
 
-#: src/features/agent-sessions/SessionDateFilter.tsx:41
-#: src/features/agent-sessions/SessionDateFilter.tsx:65
-#: src/features/agent-sessions/SessionDateFilter.tsx:110
+#: src/features/agent-sessions/SessionDateFilter.tsx:42
+#: src/features/agent-sessions/SessionDateFilter.tsx:66
+#: src/features/agent-sessions/SessionDateFilter.tsx:114
 msgid "月份"
 msgstr "Month"
 
@@ -8879,7 +8879,7 @@ msgstr "Not installed"
 msgid "未安装；仅点击时下载，可随时删除"
 msgstr "Not installed; downloaded on demand only, removable anytime"
 
-#: src/features/agent-sessions/SessionFilters.tsx:148
+#: src/features/agent-sessions/SessionFilters.tsx:167
 msgid "未归档"
 msgstr "Not archived"
 
@@ -8972,7 +8972,7 @@ msgstr "Auto-match found no lyrics. Search by title and artist or import a file.
 msgid "未记录"
 msgstr "Not recorded"
 
-#: src/features/agent-sessions/SessionResults.tsx:171
+#: src/features/agent-sessions/SessionResults.tsx:198
 msgid "未记录 session ID"
 msgstr "Session ID not recorded"
 
@@ -9156,7 +9156,7 @@ msgstr "Material: Frosted Glass"
 msgid "来源"
 msgstr "Source"
 
-#: src/features/agent-sessions/SessionDetail.tsx:271
+#: src/features/agent-sessions/SessionDetail.tsx:288
 msgid "来源未记录 session ID"
 msgstr "The source did not record a session ID."
 
@@ -9219,12 +9219,12 @@ msgid "查看分集"
 msgstr "View parts"
 
 #. 查看会话扫描失败或超限的来源文件
-#: src/features/agent-sessions/AgentSessionsTool.tsx:138
+#: src/features/agent-sessions/AgentSessionsTool.tsx:160
 msgid "查看原因"
 msgstr "View details"
 
 #. 关闭只看对话，展示此加密会话中可读的工具和记忆
-#: src/features/agent-sessions/SessionDetail.tsx:325
+#: src/features/agent-sessions/SessionDetail.tsx:346
 msgid "查看可读记录"
 msgstr "View readable records"
 
@@ -9529,7 +9529,7 @@ msgstr "Workbench Overview"
 msgid "模块"
 msgstr "Module"
 
-#: src/features/agent-sessions/SessionDetail.tsx:212
+#: src/features/agent-sessions/SessionDetail.tsx:229
 #: src/features/ai-configuration/AiEditorDialog.tsx:329
 #: src/features/ai-configuration/ProviderDetails.tsx:100
 #: src/features/translation/TranslationSettings.tsx:140
@@ -9843,7 +9843,7 @@ msgstr "Opening folder..."
 msgid "正在打开终端…"
 msgstr "Opening terminal..."
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:176
+#: src/features/agent-sessions/AgentSessionsTool.tsx:198
 msgid "正在扫描本机会话"
 msgstr "Scanning local sessions"
 
@@ -9868,11 +9868,11 @@ msgstr "Now playing"
 msgid "正在暂停"
 msgstr "Pausing"
 
-#: src/features/agent-sessions/SessionResults.tsx:105
+#: src/features/agent-sessions/SessionResults.tsx:125
 msgid "正在更新…"
 msgstr "Updating…"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:181
+#: src/features/agent-sessions/AgentSessionsTool.tsx:203
 msgid "正在查找 {source} 会话…"
 msgstr "Looking for {source} sessions…"
 
@@ -9906,7 +9906,7 @@ msgstr "Checking rsync environment…"
 msgid "正在检索…"
 msgstr "Searching…"
 
-#: src/features/agent-sessions/SessionResults.tsx:207
+#: src/features/agent-sessions/SessionResults.tsx:234
 msgid "正在检索会话"
 msgstr "Searching sessions"
 
@@ -9993,7 +9993,7 @@ msgstr "Previewing voice"
 msgid "正在读取"
 msgstr "Reading"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:183
+#: src/features/agent-sessions/AgentSessionsTool.tsx:205
 msgid "正在读取 {source} · 已处理 {processed} / {total} 条"
 msgstr "Reading {source} · {processed} of {total} processed"
 
@@ -10027,7 +10027,7 @@ msgstr "Loading note"
 msgid "正在读取对局存档…"
 msgstr "Reading saved game…"
 
-#: src/features/agent-sessions/SessionDetail.tsx:307
+#: src/features/agent-sessions/SessionDetail.tsx:328
 msgid "正在读取对话"
 msgstr "Reading conversation"
 
@@ -10096,7 +10096,7 @@ msgstr "Only a summary is available for this operation."
 msgid "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgstr "This will delete the save for this game. You will not be able to continue the previous match."
 
-#: src/features/agent-sessions/SessionDetail.tsx:317
+#: src/features/agent-sessions/SessionDetail.tsx:338
 msgid "此来源的用户与助手正文无法读取。"
 msgstr "User and assistant text cannot be read from this source."
 
@@ -10171,7 +10171,7 @@ msgstr "Score"
 msgid "汉 界"
 msgstr "汉 界"
 
-#: src/features/agent-sessions/SessionResults.tsx:209
+#: src/features/agent-sessions/SessionResults.tsx:236
 msgid "没有匹配的会话"
 msgstr "No matching sessions"
 
@@ -10608,9 +10608,9 @@ msgstr "Clear lyrics"
 #: src/features/activity/logs/LogFilters.tsx:163
 #: src/features/activity/logs/LogFilters.tsx:164
 #: src/features/activity/logs/LogFilters.tsx:215
-#: src/features/agent-sessions/SessionFilters.tsx:269
-#: src/features/agent-sessions/SessionFilters.tsx:286
-#: src/features/agent-sessions/SessionResults.tsx:226
+#: src/features/agent-sessions/SessionFilters.tsx:294
+#: src/features/agent-sessions/SessionFilters.tsx:311
+#: src/features/agent-sessions/SessionResults.tsx:253
 #: src/features/mcp/McpToolsTable.tsx:178
 #: src/features/music/library/LocalTrackFilter.tsx:46
 #: src/features/music/tracks/MusicNotice.tsx:121
@@ -10952,7 +10952,7 @@ msgstr "User {cpuUserPct} · Sys {cpuSysPct}"
 msgid "用户名"
 msgstr "Username"
 
-#: src/features/agent-sessions/SessionDetail.tsx:226
+#: src/features/agent-sessions/SessionDetail.tsx:243
 msgid "用户和助手正文已加密，仅能读取工具与记忆。"
 msgstr "User and assistant text is encrypted. Only tools and memories can be read."
 
@@ -11253,7 +11253,7 @@ msgstr "Confirm"
 msgid "确认修改"
 msgstr "Confirm change"
 
-#: src/features/agent-sessions/SessionDetail.tsx:405
+#: src/features/agent-sessions/SessionDetail.tsx:440
 #: src/features/ai-configuration/AiDeleteDialog.tsx:137
 msgid "确认删除"
 msgstr "Delete"
@@ -11729,7 +11729,7 @@ msgid "筛选任务"
 msgstr "Filter tasks"
 
 #. 搜索工具栏图标，打开 agent、日期与归档状态筛选面板
-#: src/features/agent-sessions/SessionFilters.tsx:36
+#: src/features/agent-sessions/SessionFilters.tsx:38
 msgid "筛选会话"
 msgstr "Filter sessions"
 
@@ -12409,7 +12409,7 @@ msgstr "Auto"
 msgid "自动选择"
 msgstr "Automatic"
 
-#: src/features/agent-sessions/SessionFilters.tsx:221
+#: src/features/agent-sessions/SessionFilters.tsx:241
 msgid "自定义日期"
 msgstr "Custom dates"
 
@@ -13392,7 +13392,7 @@ msgstr "Rotate MCP credential"
 msgid "轻量版"
 msgstr "Lightweight"
 
-#: src/features/agent-sessions/SessionDetail.tsx:371
+#: src/features/agent-sessions/SessionDetail.tsx:399
 msgid "较早记录"
 msgstr "Earlier records"
 
@@ -13512,7 +13512,7 @@ msgstr "Last 7 Days"
 msgid "返回"
 msgstr "Back"
 
-#: src/features/agent-sessions/SessionDetail.tsx:144
+#: src/features/agent-sessions/SessionDetail.tsx:157
 msgid "返回会话列表"
 msgstr "Back to sessions"
 
@@ -13878,7 +13878,7 @@ msgstr "Choose"
 msgid "选择 AI 服务配置"
 msgstr "Select AI service configuration"
 
-#: src/features/agent-sessions/SessionDetail.tsx:449
+#: src/features/agent-sessions/SessionDetail.tsx:490
 msgid "选择一个会话"
 msgstr "Select a session"
 
@@ -13967,7 +13967,7 @@ msgstr "Select Receive Directory"
 msgid "选择文件"
 msgstr "Choose file"
 
-#: src/features/agent-sessions/SessionDateFilter.tsx:109
+#: src/features/agent-sessions/SessionDateFilter.tsx:113
 #: src/features/todo/TodoSchedulePicker.tsx:96
 msgid "选择月份"
 msgstr "Choose month"
@@ -14092,7 +14092,7 @@ msgstr "Stalemate"
 msgid "道路与安全区"
 msgstr "Roads and protected spaces"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:167
+#: src/features/agent-sessions/AgentSessionsTool.tsx:189
 msgid "部分会话占用未能计量，已显示可确认的记录大小。"
 msgstr "Some session sizes could not be measured. Available sizes are shown."
 
@@ -14103,7 +14103,7 @@ msgstr "Some session sizes could not be measured. Available sizes are shown."
 msgid "部分内容已截断"
 msgstr "Some content was truncated"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:134
+#: src/features/agent-sessions/AgentSessionsTool.tsx:156
 msgid "部分来源无法读取"
 msgstr "Some sources could not be read"
 
@@ -14330,9 +14330,9 @@ msgstr "Reset cube?"
 #: src/features/about/AboutPanel.tsx:138
 #: src/features/activity/logs/ExecutionLogList.tsx:176
 #: src/features/activity/transfers/TransferActivity.tsx:63
-#: src/features/agent-sessions/AgentSessionsTool.tsx:99
-#: src/features/agent-sessions/AgentSessionsTool.tsx:115
-#: src/features/agent-sessions/SessionDetail.tsx:289
+#: src/features/agent-sessions/AgentSessionsTool.tsx:120
+#: src/features/agent-sessions/AgentSessionsTool.tsx:136
+#: src/features/agent-sessions/SessionDetail.tsx:309
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:148
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:62
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:60

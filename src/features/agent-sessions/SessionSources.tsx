@@ -8,6 +8,8 @@ import type {
   AgentSessionStorageSource,
   SessionAgent,
 } from "~/bindings";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import {
   Tooltip,
   TooltipContent,
@@ -30,6 +32,7 @@ export function SessionSources({
   storage?: AgentSessionStorageSource[];
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const agents = availableSessionAgents(snapshot.sources, !snapshot.complete);
   const totalBytes =
     snapshot.complete &&
@@ -41,10 +44,16 @@ export function SessionSources({
   const storageSize = totalBytes === undefined ? "—" : formatBytes(totalBytes);
 
   return (
-    <aside className="border-border bg-canvas/55 app-scroll-safe-end hidden min-h-0 flex-col overflow-y-auto border-r p-2 select-none @[56rem]/session:flex">
+    <aside
+      data-agent-sources=""
+      className="border-border bg-canvas/55 app-scroll-safe-end hidden min-h-0 flex-col overflow-y-auto border-r p-2 select-none @[56rem]/session:flex"
+    >
       <nav aria-label={t`代理来源`} className="flex flex-col gap-0.5">
         <button
           type="button"
+          data-agent-source=""
+          data-material-navigation-item=""
+          data-material-control={liquid && selected === "all" ? "" : undefined}
           onClick={() => onSelect("all")}
           aria-pressed={selected === "all"}
           className={cn(
@@ -54,8 +63,12 @@ export function SessionSources({
               : "text-foreground/80",
           )}
         >
+          {liquid && selected === "all" ? (
+            <MaterialLayer variant="selection" />
+          ) : null}
           {selected === "all" ? (
             <m.span
+              data-material-navigation-indicator=""
               layoutId="session-source-active-bar"
               transition={INDICATOR_SPRING}
               aria-hidden
@@ -105,6 +118,9 @@ export function SessionSources({
           return (
             <button
               key={agent.id}
+              data-agent-source=""
+              data-material-navigation-item=""
+              data-material-control={liquid && active ? "" : undefined}
               type="button"
               className={cn(
                 "agent-choice hover:bg-accent/70 focus-visible:ring-ring relative flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors outline-none focus-visible:ring-2",
@@ -115,8 +131,10 @@ export function SessionSources({
               onClick={() => onSelect(agent.id)}
               aria-pressed={active}
             >
+              {liquid && active ? <MaterialLayer variant="selection" /> : null}
               {active ? (
                 <m.span
+                  data-material-navigation-indicator=""
                   layoutId="session-source-active-bar"
                   transition={INDICATOR_SPRING}
                   aria-hidden
