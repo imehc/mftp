@@ -60,6 +60,7 @@ export default function McpToolsTable({
           />
           <div className="w-44 max-w-full">
             <SearchInput
+              size={liquid ? "sm" : "default"}
               materialVariant={liquid ? "field" : "control"}
               value={query}
               onValueChange={setQuery}

@@ -412,7 +412,7 @@
     .ui-density-adaptive
       :is(
         [data-slot="input"],
-        [data-ui-control="input-group"],
+        [data-ui-control="input-group"]:not([data-size="sm"]),
         [data-slot="select-trigger"]:not([data-size="sm"]),
         [data-slot="select-item"],
         [data-slot="dropdown-menu-item"],
@@ -423,7 +423,8 @@
       ):not([data-day]) {
       min-height: 2.75rem;
     }
-    .ui-density-adaptive [data-slot="select-trigger"][data-size="sm"] {
+    .ui-density-adaptive [data-slot="select-trigger"][data-size="sm"],
+    .ui-density-adaptive [data-slot="search-input"][data-size="sm"] {
       min-height: 2.5rem;
     }
     .ui-density-adaptive [data-slot="touch-label"]:not([data-day]) {

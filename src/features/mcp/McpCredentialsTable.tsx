@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 
 import type { McpCredential } from "~/bindings";
-import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -51,7 +50,6 @@ export default function McpCredentialsTable({
   onAction: (action: CredentialAction) => void;
 }) {
   const { t } = useLingui();
-  const liquid = useLiquidMaterialEffects();
   const clientCount = credentials.length;
   const titles = new Map(modules.map((module) => [module.id, module.title]));
   const moduleNames = (credential: McpCredential) =>
@@ -74,7 +72,7 @@ export default function McpCredentialsTable({
       action={
         <Button
           variant="soft"
-          size={liquid ? "lg" : "xs"}
+          size="xs"
           disabled={disabled || credentials.length >= 16}
           title={credentials.length >= 16 ? t`最多授权 16 个客户端` : undefined}
           onClick={onAdd}

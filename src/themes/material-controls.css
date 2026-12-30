@@ -228,6 +228,15 @@ html[data-material="liquid"] {
     font-size: var(--liquid-control-font-size);
   }
 
+  & [data-slot="search-input"]:where([data-size="sm"]) {
+    height: var(--liquid-control-height-sm);
+    font-size: var(--liquid-control-font-size-sm);
+
+    & > input {
+      font-size: var(--liquid-control-font-size-sm);
+    }
+  }
+
   /* 字段搜索沿用固定上游 md 的外侧留白，图标与文字仍由 SearchInput 排布。 */
   & [data-slot="search-input"][data-ui-control="input-group"] {
     padding-inline: 1rem;
@@ -556,6 +565,12 @@ html[data-material="liquid"] {
 }
 
 @media (width < 48rem), (pointer: coarse) {
+  html[data-material="liquid"]
+    [data-slot="search-input"]:where([data-size="sm"])
+    > input {
+    font-size: max(16px, 1rem);
+  }
+
   /* 紧凑动作组随实体触控项一起扩展，避免 40px 高按钮溢出 32px 外壳。 */
   html[data-material="liquid"]
     [data-material-actions][data-material-actions-size="sm"] {

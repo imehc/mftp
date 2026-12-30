@@ -15,13 +15,11 @@ html[data-material="liquid"] [data-settings-mcp] {
   }
 
   & [data-mcp-tool-filters] [data-slot="search-input"] {
-    height: var(--liquid-control-height);
     border-radius: 9999px;
     gap: 0.5rem;
 
     & > input {
       padding-inline: 0;
-      font-size: 0.875rem;
       font-weight: 400;
     }
   }

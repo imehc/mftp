@@ -20,13 +20,14 @@ export function SearchInput({
   clearable = true,
   clearLabel,
   materialVariant = "control",
+  size = "default",
   className,
   inputClassName,
   disabled,
   ref,
   onChange,
   ...props
-}: Omit<ComponentProps<"input">, "value" | "type"> & {
+}: Omit<ComponentProps<"input">, "value" | "type" | "size"> & {
   value: string;
   onValueChange?: (value: string) => void;
   onClear?: () => void;
@@ -36,6 +37,7 @@ export function SearchInput({
   clearLabel?: string;
   inputClassName?: string;
   materialVariant?: "control" | "field";
+  size?: "default" | "sm";
 }) {
   const { t } = useLingui();
   const clearText = clearLabel ?? t`清除搜索`;
@@ -51,10 +53,12 @@ export function SearchInput({
   return (
     <div
       data-slot="search-input"
+      data-size={size}
       data-ui-control={materialVariant === "field" ? "input-group" : undefined}
       data-disabled={disabled ? "true" : undefined}
       className={cn(
-        "border-border/80 bg-muted/35 hover:border-border hover:bg-muted/55 focus-within:border-primary/60 focus-within:bg-background focus-within:ring-primary/15 ui-touch:h-11 ui-touch:px-3 flex h-8 w-full min-w-0 items-center gap-2 rounded-lg border px-2.5 transition-[background-color,border-color,box-shadow] focus-within:ring-2 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
+        "border-border/80 bg-muted/35 hover:border-border hover:bg-muted/55 focus-within:border-primary/60 focus-within:bg-background focus-within:ring-primary/15 ui-touch:px-3 flex w-full min-w-0 items-center gap-2 rounded-lg border px-2.5 transition-[background-color,border-color,box-shadow] focus-within:ring-2 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
+        size === "sm" ? "ui-touch:h-10 h-7" : "ui-touch:h-11 h-8",
         className,
       )}
     >
