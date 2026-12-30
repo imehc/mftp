@@ -22,9 +22,11 @@ import { translate } from "~/i18n/translate";
 import { describeError } from "~/lib/errors";
 import { formatBytes, formatDuration } from "~/lib/format";
 import { TOUCH_TARGET_CLASS } from "~/lib/touch";
+import { useSettingsStore } from "~/store/settings";
 import type { LanTransferTask } from "~/types";
 
 import LanConfirmDialog from "./LanConfirmDialog";
+import { useLanDialogFocus } from "./use-lan-dialog-focus";
 
 function taskStatusLabel(value: string) {
   if (value === "running") return translate(msg`进行中`);
@@ -57,8 +59,10 @@ export default function LanTransferActivity({
   cancelTask: (id: string) => void;
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const [pending, setPending] = useState<LanTransferTask | null>(null);
   const pendingName = pending?.fileName ?? "";
+  const dialogFocus = useLanDialogFocus();
 
   return (
     <>
@@ -99,6 +103,7 @@ export default function LanTransferActivity({
               return (
                 <div
                   key={task.id}
+                  data-lan-record=""
                   className="flex flex-col gap-1.5 py-2.5 first:pt-0.5 last:pb-0.5"
                 >
                   <div className="flex items-center gap-2">
@@ -120,7 +125,10 @@ export default function LanTransferActivity({
                         <ArrowDown aria-hidden className="size-3.5" />
                       )}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                    <span
+                      data-lan-record-title=""
+                      className="min-w-0 flex-1 truncate text-[13px] font-medium"
+                    >
                       {task.fileName}
                     </span>
                     <span
@@ -137,12 +145,15 @@ export default function LanTransferActivity({
                     </span>
                     {isRunning ? (
                       <Button
-                        variant="ghost"
-                        size="icon-xs"
+                        variant={liquid ? "outline" : "ghost"}
+                        size={liquid ? "icon" : "icon-xs"}
                         title={t`取消传输`}
                         aria-label={t`取消传输`}
                         className={`${TOUCH_TARGET_CLASS} text-muted-foreground hover:text-destructive shrink-0`}
-                        onClick={() => setPending(task)}
+                        onClick={(event) => {
+                          dialogFocus.remember(event.currentTarget);
+                          setPending(task);
+                        }}
                       >
                         <XCircle />
                       </Button>
@@ -198,6 +209,7 @@ export default function LanTransferActivity({
 
       <LanConfirmDialog
         open={pending !== null}
+        onCloseAutoFocus={dialogFocus.restore}
         onOpenChange={(open) => !open && setPending(null)}
         title={t`取消传输`}
         description={

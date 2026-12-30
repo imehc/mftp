@@ -295,7 +295,7 @@ msgstr "{offender} has missed four consecutive times from the restored position.
 msgid "{offender}犯规：{reason}"
 msgstr "Foul by {offender}: {reason}"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:76
+#: src/features/lan-transfer/LanServiceCard.tsx:100
 msgid "{onlineConnections} 个在线连接"
 msgstr "{onlineConnections} active connections"
 
@@ -850,8 +850,8 @@ msgstr "Git commit"
 msgid "GitHub API 剩余请求次数不足，请稍后重试或改用桌面端下载"
 msgstr "The GitHub API rate limit is too low. Try again later or download using the desktop app."
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:106
-#: src/features/lan-transfer/LanTrustedDevices.tsx:113
+#: src/features/lan-transfer/LanTrustedDevices.tsx:109
+#: src/features/lan-transfer/LanTrustedDevices.tsx:116
 msgid "IP 地址"
 msgstr "IP address"
 
@@ -1597,10 +1597,6 @@ msgstr "Theme: Graphite (Default)"
 msgid "九颗球紧排成菱形，9 号在脚点。开球需落袋球数与越过开球线的球数合计不少于三颗，否则视为违规开球，由对手决定重摆或继续。"
 msgstr "The nine balls are racked in a tight diamond with the 9 on the foot spot. A break is legal when potted balls plus balls driven past the head string total at least three; otherwise it is an illegal break and the opponent chooses between a re-rack and playing on."
 
-#: src/features/lan-transfer/LanServiceCard.tsx:167
-msgid "二维码已附带确认码，扫码后自动授权"
-msgstr "QR code includes the confirmation code for automatic authorization"
-
 #: src/features/crypto/CryptoTool.tsx:286
 #: src/features/crypto/CryptoTool.tsx:463
 msgid "互换"
@@ -1666,8 +1662,8 @@ msgid "人机对弈、同屏双人与局域网房间"
 msgstr "AI matches, local 2-player, and LAN rooms"
 
 #: src/features/lan-transfer/labels.ts:7
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:70
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:387
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:76
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:402
 msgid "仅上传"
 msgstr "Upload Only"
 
@@ -1770,7 +1766,7 @@ msgstr "Code block"
 msgid "任务"
 msgstr "Tasks"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:207
+#: src/features/lan-transfer/LanTransferActivity.tsx:219
 msgid "任务会立即停止，之后需要重新发起。"
 msgstr "The task stops immediately and must be restarted afterward."
 
@@ -1863,8 +1859,8 @@ msgstr "Original transport error"
 msgid "传输已取消"
 msgstr "Transfer canceled"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:150
-#: src/features/lan-transfer/LanTransferTool.tsx:213
+#: src/features/lan-transfer/LanTransferTool.tsx:220
+#: src/features/lan-transfer/LanTransferTool.tsx:294
 msgid "传输活动"
 msgstr "Transfer activity"
 
@@ -1872,7 +1868,7 @@ msgstr "Transfer activity"
 msgid "传输设置、共享目录和信任设备"
 msgstr "Transfer settings, shared folders, and trusted devices"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:160
+#: src/features/lan-transfer/LanTransferActivity.tsx:171
 #: src/features/transfers/TransferProgress.tsx:72
 msgid "传输进度"
 msgstr "Transfer progress"
@@ -2001,7 +1997,7 @@ msgid "依次首碰台面最低号球，合法打进 9 号球获胜。"
 msgstr "Always contact the lowest-numbered ball first; pot the 9 legally to win."
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:422
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:467
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:485
 #: src/features/music/downloads/TrackMetadataDialog.tsx:583
 #: src/features/poetry/components/PoetryTranslationSection.tsx:376
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:592
@@ -2173,7 +2169,7 @@ msgstr "Stop MCP server"
 msgid "停止 MCP 服务？"
 msgstr "Stop the MCP service?"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:304
+#: src/features/lan-transfer/LanTransferTool.tsx:388
 msgid "停止后，进行中的传输会被中断，已连接设备会断开。"
 msgstr "Active transfers will be interrupted and connected devices disconnected."
 
@@ -2204,9 +2200,9 @@ msgstr "Stop and leave"
 msgid "停止当前处理？"
 msgstr "Stop the current process?"
 
-#: src/features/lan-transfer/LanHeaderActions.tsx:34
-#: src/features/lan-transfer/LanTransferTool.tsx:302
-#: src/features/lan-transfer/LanTransferTool.tsx:306
+#: src/features/lan-transfer/LanHeaderActions.tsx:42
+#: src/features/lan-transfer/LanTransferTool.tsx:386
+#: src/features/lan-transfer/LanTransferTool.tsx:390
 #: src/features/mcp/McpCredentialDialogs.tsx:70
 #: src/features/mcp/McpServiceBar.tsx:148
 msgid "停止服务"
@@ -2234,7 +2230,7 @@ msgstr "Stop preview"
 msgid "像素字体"
 msgstr "Pixel font"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:78
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:84
 msgid "允许"
 msgstr "Allow"
 
@@ -2428,9 +2424,9 @@ msgstr "Shared storage cannot be measured per session."
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:245
-#: src/features/lan-transfer/LanShareDialog.tsx:145
-#: src/features/lan-transfer/LanTransferTool.tsx:141
-#: src/features/lan-transfer/LanTransferTool.tsx:207
+#: src/features/lan-transfer/LanShareDialog.tsx:153
+#: src/features/lan-transfer/LanTransferTool.tsx:211
+#: src/features/lan-transfer/LanTransferTool.tsx:288
 msgid "共享目录"
 msgstr "Shared Folders"
 
@@ -2442,6 +2438,10 @@ msgstr "The shared folder does not exist or was removed: {share}"
 #: src/lib/errors/messages.ts:117
 msgid "共享目录不存在或无法访问，请检查共享设置"
 msgstr "The shared folder does not exist or cannot be accessed. Check the sharing settings."
+
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:102
+msgid "共享目录操作"
+msgstr "Shared folder actions"
 
 #: src/features/about/AboutPanel.tsx:98
 msgid "关于"
@@ -2974,8 +2974,8 @@ msgstr "Create party room"
 #: src/features/ai-configuration/RowActions.desktop.tsx:39
 #: src/features/ai-configuration/RowActions.desktop.tsx:40
 #: src/features/ai-configuration/RowActions.mobile.tsx:55
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:137
-#: src/features/lan-transfer/LanTrustedDevices.tsx:202
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:160
+#: src/features/lan-transfer/LanTrustedDevices.tsx:214
 #: src/features/mcp/McpCredentialEditor.tsx:81
 #: src/features/mcp/McpCredentialsTable.tsx:109
 #: src/features/mcp/McpToolsTable.tsx:137
@@ -3070,9 +3070,9 @@ msgstr "Remove trusted device"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:140
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:106
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:107
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:123
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:125
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:126
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:146
 msgid "删除共享目录"
 msgstr "Remove shared folder"
 
@@ -3185,9 +3185,9 @@ msgstr "Delete annotation pack?"
 msgid "删除注释库"
 msgstr "Delete annotation library"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:167
-#: src/features/lan-transfer/LanTrustedDevices.tsx:168
-#: src/features/lan-transfer/LanTrustedDevices.tsx:193
+#: src/features/lan-transfer/LanTrustedDevices.tsx:175
+#: src/features/lan-transfer/LanTrustedDevices.tsx:176
+#: src/features/lan-transfer/LanTrustedDevices.tsx:205
 msgid "删除白名单"
 msgstr "Remove from allowlist"
 
@@ -3230,11 +3230,11 @@ msgstr "Credits"
 
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:107
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:108
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:39
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:40
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:41
-#: src/features/lan-transfer/LanHeaderActions.tsx:45
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:112
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:113
+#: src/features/lan-transfer/LanHeaderActions.tsx:53
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:120
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:121
 #: src/features/poetry/LibraryManagePage.tsx:128
 #: src/features/poetry/LibraryManagePage.tsx:129
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:275
@@ -3304,7 +3304,7 @@ msgstr "Front F"
 msgid "剩余 {eta}"
 msgstr "Remaining {eta}"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:181
+#: src/features/lan-transfer/LanTransferActivity.tsx:192
 msgid "剩余 {taskEtaValue}"
 msgstr "Remaining {taskEtaValue}"
 
@@ -3379,7 +3379,7 @@ msgid "加解密"
 msgstr "Encode / Decode"
 
 #: src/components/ui/spinner.tsx:11
-#: src/features/lan-transfer/LanTransferTool.tsx:276
+#: src/features/lan-transfer/LanTransferTool.tsx:357
 msgid "加载中"
 msgstr "Loading"
 
@@ -3771,9 +3771,9 @@ msgstr "Send request"
 #: src/features/games/junqi/ui/JunqiUndoDialog.tsx:58
 #: src/features/games/magic-cube/MagicCubeGame.tsx:580
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:425
-#: src/features/lan-transfer/LanConfirmDialog.tsx:45
-#: src/features/lan-transfer/LanShareDialog.tsx:165
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:458
+#: src/features/lan-transfer/LanConfirmDialog.tsx:50
+#: src/features/lan-transfer/LanShareDialog.tsx:174
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:476
 #: src/features/mcp/McpCredentialDialogs.tsx:63
 #: src/features/mcp/McpCredentialDialogs.tsx:125
 #: src/features/mcp/McpCredentialEditor.tsx:291
@@ -3812,7 +3812,7 @@ msgstr "Send request"
 msgid "取消"
 msgstr "Cancel"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:205
+#: src/features/lan-transfer/LanTransferActivity.tsx:217
 msgid "取消“{pendingName}”的传输？"
 msgstr "Cancel the transfer of “{pendingName}”?"
 
@@ -3839,10 +3839,10 @@ msgstr "Cancel download ({downloadPercent}%)"
 #. Confirm discarding temporary transfer progress
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:76
-#: src/features/lan-transfer/LanTransferActivity.tsx:142
-#: src/features/lan-transfer/LanTransferActivity.tsx:143
-#: src/features/lan-transfer/LanTransferActivity.tsx:202
-#: src/features/lan-transfer/LanTransferActivity.tsx:211
+#: src/features/lan-transfer/LanTransferActivity.tsx:150
+#: src/features/lan-transfer/LanTransferActivity.tsx:151
+#: src/features/lan-transfer/LanTransferActivity.tsx:214
+#: src/features/lan-transfer/LanTransferActivity.tsx:223
 #: src/features/transfers/TransferControls.tsx:159
 msgid "取消传输"
 msgstr "Cancel transfer"
@@ -3954,8 +3954,8 @@ msgid "只能在桌面应用中检查更新"
 msgstr "Updates can only be checked in the desktop app"
 
 #: src/features/lan-transfer/labels.ts:6
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:64
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:381
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:70
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:396
 msgid "只读"
 msgstr "Read Only"
 
@@ -4084,7 +4084,7 @@ msgstr "Potting the 9 legally wins. A 9 potted on a foul, a push out, or an ille
 msgid "吊销 MCP 凭据"
 msgstr "Revoke MCP credential"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:346
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:360
 msgid "同一局域网内设备可直接访问。仅在可信网络中使用，并配合默认权限限制访问范围。"
 msgstr "Devices on the same LAN can access directly. Use only on trusted networks, and limit access with the default permission."
 
@@ -4115,7 +4115,7 @@ msgstr "Accepting returns to before your opponent’s last move and restores cas
 msgid "同意重摆"
 msgstr "Accept re-rack"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:404
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:419
 msgid "同时传输数"
 msgstr "Concurrent Transfers"
 
@@ -4164,10 +4164,10 @@ msgstr "The sync preview has expired. Preview again."
 
 #. MCP 工具的可读名称，而非协议调用名
 #: src/features/ai-configuration/AiEditorDialog.tsx:214
-#: src/features/lan-transfer/LanShareDialog.tsx:136
-#: src/features/lan-transfer/LanTrustedDevices.tsx:86
-#: src/features/lan-transfer/LanTrustedDevices.tsx:94
-#: src/features/lan-transfer/LanTrustedDevices.tsx:95
+#: src/features/lan-transfer/LanShareDialog.tsx:144
+#: src/features/lan-transfer/LanTrustedDevices.tsx:89
+#: src/features/lan-transfer/LanTrustedDevices.tsx:97
+#: src/features/lan-transfer/LanTrustedDevices.tsx:98
 #: src/features/mcp/McpToolsTable.tsx:77
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:173
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:264
@@ -4245,12 +4245,12 @@ msgstr "Startup & System"
 msgid "启动局域网传输"
 msgstr "Start LAN transfer"
 
-#: src/features/lan-transfer/LanHeaderActions.tsx:34
+#: src/features/lan-transfer/LanHeaderActions.tsx:42
 #: src/features/mcp/McpServiceBar.tsx:148
 msgid "启动服务"
 msgstr "Start service"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:86
+#: src/features/lan-transfer/LanServiceCard.tsx:61
 msgid "启动服务后自动生成局域网访问地址与二维码"
 msgstr "Start service to generate local URL and QR code"
 
@@ -4530,7 +4530,7 @@ msgstr "Drag behind the cue ball to aim and build power, then release to shoot. 
 msgid "在母球后方拖动可瞄准并蓄力，松手击球。在更多菜单开启「仅瞄准」后，球桌拖动只瞄准，松手不击球。也可拖动力度条后松手击球，拖回零力度取消。"
 msgstr "Drag behind the cue ball to aim and build power, then release to shoot. With Aim only enabled in the more menu, dragging on the table only aims and never shoots. You can also drag the power bar and release, or drag back to zero to cancel."
 
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:103
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:110
 msgid "在线"
 msgstr "Online"
 
@@ -4768,7 +4768,8 @@ msgid "复制图片到草稿"
 msgstr "Copy image into draft"
 
 #: src/features/games/engine/online/OnlineLobby.tsx:178
-#: src/features/lan-transfer/LanServiceCard.tsx:120
+#: src/features/lan-transfer/LanServiceCard.tsx:128
+#: src/features/lan-transfer/LanServiceCard.tsx:185
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:185
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:225
 msgid "复制地址"
@@ -4816,7 +4817,8 @@ msgstr "Copy log"
 msgid "复制环境信息"
 msgstr "Copy environment info"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:99
+#: src/features/lan-transfer/LanServiceCard.tsx:142
+#: src/features/lan-transfer/LanServiceCard.tsx:161
 msgid "复制确认码"
 msgstr "Copy confirmation code"
 
@@ -4845,8 +4847,8 @@ msgstr "Copy tool name {name}"
 msgid "复制账号"
 msgstr "Copy username"
 
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:92
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:93
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:111
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:112
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:98
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:196
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:250
@@ -4903,7 +4905,7 @@ msgstr "HQ"
 #: src/features/activity/logs/ExecutionLogStatus.tsx:40
 #: src/features/activity/logs/use-activity-logs.ts:23
 #: src/features/activity/transfers/TransferActivityToolbar.tsx:59
-#: src/features/lan-transfer/LanTransferActivity.tsx:32
+#: src/features/lan-transfer/LanTransferActivity.tsx:34
 #: src/features/music/downloads/DownloadsPanel.tsx:299
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:123
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:296
@@ -4962,8 +4964,8 @@ msgstr "Storage usage could not be measured."
 msgid "存储空间不足，请清理空间后重试"
 msgstr "Not enough storage space. Free up space and try again."
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:278
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:281
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:291
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:294
 msgid "安全模式"
 msgstr "Security Mode"
 
@@ -4998,7 +5000,7 @@ msgid "安装注释库"
 msgstr "Install annotation library"
 
 #. Status of a successfully completed transfer
-#: src/features/lan-transfer/LanTransferActivity.tsx:31
+#: src/features/lan-transfer/LanTransferActivity.tsx:33
 #: src/features/media-compress/image/ImageCompressPanel.tsx:198
 #: src/features/media-compress/video/use-video-compress.ts:191
 #: src/features/music/tracks/use-music-batch.tsx:415
@@ -5621,9 +5623,10 @@ msgid "局域网互传、二维码与共享目录"
 msgstr "LAN file sharing, QR & folders"
 
 #: src/features/home/entries.tsx:100
-#: src/features/lan-transfer/LanServiceCard.tsx:57
+#: src/features/lan-transfer/LanServiceCard.tsx:34
 #: src/features/lan-transfer/LanStatusBadge.tsx:24
-#: src/features/lan-transfer/LanTransferTool.tsx:51
+#: src/features/lan-transfer/LanTransferTool.tsx:79
+#: src/features/lan-transfer/LanTransferTool.tsx:93
 #: src/features/navigation/NavigationRail.desktop.tsx:97
 #: src/lib/errors/messages.ts:326
 msgid "局域网传输"
@@ -5648,8 +5651,8 @@ msgstr "LAN transfer service"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:237
-#: src/features/lan-transfer/LanHeaderActions.tsx:51
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:108
+#: src/features/lan-transfer/LanHeaderActions.tsx:59
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:121
 msgid "局域网传输设置"
 msgstr "LAN Transfer Settings"
 
@@ -5663,7 +5666,7 @@ msgstr "LAN service"
 msgid "局域网联机"
 msgstr "LAN multiplayer"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:72
+#: src/features/lan-transfer/LanTransferActivity.tsx:76
 msgid "局域网设备的上传与下载进度会实时显示在这里"
 msgstr "Uploads and downloads from LAN devices appear here in real time"
 
@@ -5844,7 +5847,9 @@ msgstr "Settings saved"
 msgid "已信任主机"
 msgstr "Trusted hosts"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:67
+#: src/features/lan-transfer/LanServiceCard.tsx:68
+#: src/features/lan-transfer/LanServiceCard.tsx:71
+#: src/features/lan-transfer/LanServiceCard.tsx:91
 msgid "已停止"
 msgstr "Stopped"
 
@@ -5907,7 +5912,7 @@ msgstr "Trusted device removed"
 
 #. File transfer execution stage
 #: src/features/activity/logs/use-activity-logs.ts:24
-#: src/features/lan-transfer/LanTransferActivity.tsx:33
+#: src/features/lan-transfer/LanTransferActivity.tsx:35
 #: src/features/transfers/transfer-phase.ts:69
 #: src/store/transfers.ts:178
 msgid "已取消"
@@ -5955,6 +5960,8 @@ msgstr "In playlist"
 #: src/components/CopyButton.tsx:71
 #: src/features/about/use-about.ts:250
 #: src/features/activity/logs/ExecutionLogDetailView.tsx:69
+#: src/features/lan-transfer/LanServiceCard.tsx:128
+#: src/features/lan-transfer/LanServiceCard.tsx:142
 #: src/features/poetry/components/PoemDetail.tsx:205
 #: src/features/ssh-sftp/components/hosts/use-host-actions.ts:162
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:89
@@ -6337,8 +6344,8 @@ msgstr "Application"
 msgid "应用主导航"
 msgstr "Main navigation"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:436
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:441
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:451
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:456
 msgid "应用启动后自动开启服务"
 msgstr "Start service automatically when the app launches"
 
@@ -6444,12 +6451,12 @@ msgstr "Start practice"
 #. Security mode that allows LAN access without authentication
 #. Security mode that allows LAN access without authentication
 #: src/features/lan-transfer/labels.ts:15
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:305
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:319
 msgctxt "LAN security mode"
 msgid "开放"
 msgstr "Open"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:343
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:357
 msgid "开放模式会跳过确认码"
 msgstr "Open mode skips confirmation codes"
 
@@ -6518,7 +6525,7 @@ msgstr "The current AI service address has changed. Reopen the model menu."
 msgid "当前 WebView 不支持音频转码"
 msgstr "Audio transcoding is not supported in this WebView"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:219
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:232
 msgid "当前不可用"
 msgstr "Currently unavailable"
 
@@ -6724,7 +6731,7 @@ msgstr "Current path"
 msgid "当前选择没有可用工具。"
 msgstr "No tools are available for this selection."
 
-#: src/features/lan-transfer/LanTransferTool.tsx:94
+#: src/features/lan-transfer/LanTransferTool.tsx:145
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 msgstr "The configured address {bindHost} is not on an available network interface. The access URL may not work."
 
@@ -6791,8 +6798,8 @@ msgstr "Task details"
 msgid "待处理"
 msgstr "Pending"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:96
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:103
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:111
 msgid "待授权请求"
 msgstr "Pending Authorization Requests"
 
@@ -7124,9 +7131,9 @@ msgstr "Scanning"
 msgid "扫描文件中"
 msgstr "Scanning files"
 
-#: src/features/lan-transfer/LanServiceCard.tsx:126
-#: src/features/lan-transfer/LanServiceCard.tsx:127
-#: src/features/lan-transfer/LanServiceCard.tsx:139
+#: src/features/lan-transfer/LanServiceCard.tsx:193
+#: src/features/lan-transfer/LanServiceCard.tsx:194
+#: src/features/lan-transfer/LanServiceCard.tsx:255
 msgid "扫码访问"
 msgstr "Scan to Access"
 
@@ -7155,8 +7162,8 @@ msgstr "Draw"
 msgid "拒绝"
 msgstr "Decline"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:147
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:148
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:155
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:156
 msgid "拒绝访问"
 msgstr "Deny access"
 
@@ -7356,8 +7363,8 @@ msgstr "Receiving"
 msgid "接收房间消息"
 msgstr "Receive room message"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:247
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:251
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:260
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:264
 msgid "接收目录"
 msgstr "Receive Directory"
 
@@ -7370,7 +7377,7 @@ msgstr "the touching ball was moved"
 msgid "推杆"
 msgstr "Follow"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:230
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:243
 #: src/features/poetry/components/CollectionManagement.tsx:42
 #: src/features/translation/ModelManager.tsx:367
 msgid "推荐"
@@ -7764,7 +7771,7 @@ msgstr "Dismiss notice"
 msgid "收起设置侧栏"
 msgstr "Collapse settings sidebar"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:90
+#: src/features/lan-transfer/LanTransferTool.tsx:141
 msgid "改为自动选择"
 msgstr "Use Automatic Selection"
 
@@ -7932,7 +7939,7 @@ msgstr "File preview"
 msgid "文库"
 msgstr "Library"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:87
+#: src/features/lan-transfer/LanConnectedDevices.tsx:107
 msgid "断开与“{pendingName}”的连接？"
 msgstr "Disconnect from “{pendingName}”?"
 
@@ -7943,10 +7950,10 @@ msgstr "Disconnect device"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:59
-#: src/features/lan-transfer/LanConnectedDevices.tsx:68
-#: src/features/lan-transfer/LanConnectedDevices.tsx:69
-#: src/features/lan-transfer/LanConnectedDevices.tsx:84
-#: src/features/lan-transfer/LanConnectedDevices.tsx:98
+#: src/features/lan-transfer/LanConnectedDevices.tsx:80
+#: src/features/lan-transfer/LanConnectedDevices.tsx:81
+#: src/features/lan-transfer/LanConnectedDevices.tsx:104
+#: src/features/lan-transfer/LanConnectedDevices.tsx:118
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:179
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:219
 msgid "断开连接"
@@ -8424,7 +8431,7 @@ msgstr "No hosts"
 
 #. 活动页传输中筛选的空状态
 #: src/features/activity/transfers/TransferActivity.tsx:170
-#: src/features/lan-transfer/LanTransferActivity.tsx:70
+#: src/features/lan-transfer/LanTransferActivity.tsx:74
 msgid "暂无任务"
 msgstr "No tasks"
 
@@ -8436,11 +8443,11 @@ msgstr "No sessions yet"
 msgid "暂无作者小传。"
 msgstr "No author biography yet."
 
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:58
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:64
 msgid "暂无共享目录"
 msgstr "No shared folders"
 
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:60
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:59
 msgid "暂无发现设备"
 msgstr "No discovered devices"
 
@@ -8522,7 +8529,7 @@ msgstr "No records for this game"
 msgid "暂无注释"
 msgstr "No annotations yet"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:147
+#: src/features/lan-transfer/LanTrustedDevices.tsx:150
 msgid "暂无白名单"
 msgstr "No trusted devices"
 
@@ -8535,7 +8542,7 @@ msgstr "No translations yet"
 msgid "暂无记录"
 msgstr "No records yet"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:36
+#: src/features/lan-transfer/LanConnectedDevices.tsx:41
 msgid "暂无设备"
 msgstr "No devices"
 
@@ -8598,7 +8605,8 @@ msgstr "More batch actions"
 #: src/features/formatter/FormatterActions.tsx:100
 #: src/features/games/engine/ui/GameActionsMenu.tsx:62
 #: src/features/games/engine/ui/GameActionsMenu.tsx:63
-#: src/features/lan-transfer/LanHeaderActions.tsx:96
+#: src/features/lan-transfer/LanHeaderActions.tsx:86
+#: src/features/lan-transfer/LanHeaderActions.tsx:118
 msgid "更多操作"
 msgstr "More actions"
 
@@ -8991,8 +8999,8 @@ msgstr "Abandoned time not recorded"
 msgid "未进球且首碰后无球碰库"
 msgstr "no ball potted and no cushion contact after the first contact"
 
-#: src/features/lan-transfer/LanShareDialog.tsx:107
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:254
+#: src/features/lan-transfer/LanShareDialog.tsx:115
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:267
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:232
 msgid "未选择"
 msgstr "Not selected"
@@ -9052,7 +9060,7 @@ msgstr "The local model failed to run. Check the model or try a smaller one."
 msgid "本地源路径不是文件夹"
 msgstr "The local source path is not a folder"
 
-#: src/features/lan-transfer/LanShareDialog.tsx:100
+#: src/features/lan-transfer/LanShareDialog.tsx:108
 msgid "本地目录"
 msgstr "Local Directory"
 
@@ -9679,7 +9687,7 @@ msgstr "Downloading"
 msgid "正在下载并缓存字体包…"
 msgstr "Downloading and caching font pack…"
 
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:132
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:155
 msgid "正在下载此目录文件的传输会被中断。"
 msgstr "Active downloads from this folder will be interrupted."
 
@@ -10039,7 +10047,7 @@ msgstr "Loading execution details…"
 msgid "正在读取进度"
 msgstr "Loading progress"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:93
+#: src/features/lan-transfer/LanConnectedDevices.tsx:113
 msgid "正在进行的操作会被中断。"
 msgstr "Operations in progress will be interrupted."
 
@@ -10368,10 +10376,10 @@ msgstr "Liquid Glass"
 msgid "深色"
 msgstr "Dark"
 
-#: src/features/lan-transfer/LanShareDialog.tsx:170
-#: src/features/lan-transfer/LanTransferTool.tsx:164
-#: src/features/lan-transfer/LanTransferTool.tsx:227
-#: src/features/lan-transfer/LanTrustedDevices.tsx:138
+#: src/features/lan-transfer/LanShareDialog.tsx:183
+#: src/features/lan-transfer/LanTransferTool.tsx:230
+#: src/features/lan-transfer/LanTransferTool.tsx:304
+#: src/features/lan-transfer/LanTrustedDevices.tsx:141
 #: src/features/todo/TodoTool.tsx:229
 msgid "添加"
 msgstr "Add"
@@ -10387,8 +10395,8 @@ msgstr "Add trusted device"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:139
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:65
-#: src/features/lan-transfer/LanShareDialog.tsx:82
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:71
+#: src/features/lan-transfer/LanShareDialog.tsx:89
 msgid "添加共享目录"
 msgstr "Add Shared Folder"
 
@@ -10431,7 +10439,7 @@ msgstr "Add client"
 msgid "添加服务商后，可在古诗词译文等 AI 能力中使用"
 msgstr "Add a provider to use AI features across the app"
 
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:60
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:66
 msgid "添加本机文件夹后，同局域网设备即可按权限浏览或传输"
 msgstr "Share local folders for LAN devices to browse or transfer by permission"
 
@@ -10718,7 +10726,8 @@ msgstr "Bomb"
 msgid "点击「打乱」开始计时挑战，每次转层（含 180°）记一步；重置会回到复原状态。"
 msgstr "Choose \"Scramble\" to start a timed challenge; each layer turn (including 180°) counts as one move. Reset returns to the solved state."
 
-#: src/features/lan-transfer/LanServiceCard.tsx:98
+#: src/features/lan-transfer/LanServiceCard.tsx:143
+#: src/features/lan-transfer/LanServiceCard.tsx:160
 msgid "点击复制确认码"
 msgstr "Click to copy confirmation code"
 
@@ -11090,8 +11099,8 @@ msgid "白"
 msgstr "W"
 
 #: src/features/lan-transfer/labels.ts:12
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:302
-#: src/features/lan-transfer/LanTrustedDevices.tsx:77
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:316
+#: src/features/lan-transfer/LanTrustedDevices.tsx:79
 msgid "白名单"
 msgstr "Trusted Devices"
 
@@ -11238,7 +11247,7 @@ msgstr "Delete \"{value}\"?"
 msgid "确定删除主机 “{value}”？此操作不可撤销。"
 msgstr "Delete host “{value}”? This action cannot be undone."
 
-#: src/features/lan-transfer/LanSharedDirsSection.tsx:126
+#: src/features/lan-transfer/LanSharedDirsSection.tsx:149
 msgid "确定删除共享目录“{pendingName}”？"
 msgstr "Delete shared directory “{pendingName}”?"
 
@@ -11301,9 +11310,8 @@ msgid "确认清除"
 msgstr "Clear"
 
 #: src/features/lan-transfer/labels.ts:22
-#: src/features/lan-transfer/LanServiceCard.tsx:103
-#: src/features/lan-transfer/LanServiceCard.tsx:160
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:299
+#: src/features/lan-transfer/LanServiceCard.tsx:171
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:313
 msgid "确认码"
 msgstr "Confirmation Code"
 
@@ -11362,7 +11370,7 @@ msgstr "Leaving stops the current media process. The original file will be kept.
 msgid "离开游戏房间"
 msgstr "Leave game room"
 
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:103
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:110
 msgid "离线"
 msgstr "Offline"
 
@@ -11454,7 +11462,7 @@ msgstr "Remove"
 msgid "移除 {name}"
 msgstr "Remove {name}"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:196
+#: src/features/lan-transfer/LanTrustedDevices.tsx:208
 msgid "移除“{pendingLabel}”？"
 msgstr "Remove “{pendingLabel}”?"
 
@@ -11470,7 +11478,7 @@ msgstr "Remove the “{modelName}” model. You can download it again later."
 msgid "移除信任"
 msgstr "Remove trust"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:198
+#: src/features/lan-transfer/LanTrustedDevices.tsx:210
 msgid "移除后，该设备将不再自动获得访问权限。"
 msgstr "After removal, this device will no longer be granted access automatically."
 
@@ -11569,7 +11577,7 @@ msgid "站酷快乐体"
 msgstr "ZCOOL KuaiLe"
 
 #. MCP HTTP 服务监听端口
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:158
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:171
 #: src/features/mcp/McpServiceBar.tsx:178
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:238
 msgid "端口"
@@ -11959,8 +11967,8 @@ msgstr "Invalid terminal input format"
 msgid "经典 8×8 翻转棋对局"
 msgstr "Classic 8x8 Reversi board"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:196
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:207
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:209
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:220
 msgid "绑定 IP"
 msgstr "Bind IP"
 
@@ -12339,7 +12347,7 @@ msgstr "Flip board"
 msgid "耗时"
 msgstr "Duration"
 
-#: src/features/lan-transfer/LanTransferActivity.tsx:182
+#: src/features/lan-transfer/LanTransferActivity.tsx:193
 msgid "耗时 {taskEtaValue}"
 msgstr "Elapsed {taskEtaValue}"
 
@@ -12404,8 +12412,8 @@ msgstr "Winning and draws"
 msgid "自动"
 msgstr "Auto"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:210
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:215
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:223
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:228
 msgid "自动选择"
 msgstr "Automatic"
 
@@ -12641,11 +12649,11 @@ msgstr "Conflicting session IDs were found. This record cannot be read."
 msgid "许可待确认，暂不开放下载"
 msgstr "Downloads are disabled pending license review"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:201
+#: src/features/lan-transfer/LanTransferTool.tsx:282
 msgid "设备"
 msgstr "Devices"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:138
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:151
 msgid "设备名"
 msgstr "Device Name"
 
@@ -12702,7 +12710,7 @@ msgstr "Access LAN service"
 msgid "访问时间"
 msgstr "Accessed Time"
 
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:62
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:65
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:124
 msgid "访问权限"
 msgstr "Access permission"
@@ -12884,7 +12892,7 @@ msgstr "This video only has 1 part"
 msgid "该私钥有口令"
 msgstr "This key has a passphrase"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:89
+#: src/features/lan-transfer/LanConnectedDevices.tsx:109
 msgid "该设备需要重新连接才能继续访问。"
 msgstr "The device must reconnect to continue accessing this share."
 
@@ -13090,8 +13098,8 @@ msgid "请选择静态 PNG、JPEG 或 WebP 图片"
 msgstr "Please choose a static PNG, JPEG, or WebP image"
 
 #: src/features/lan-transfer/labels.ts:8
-#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:67
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:384
+#: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:73
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:399
 msgid "读写"
 msgstr "Read/Write"
 
@@ -13475,7 +13483,9 @@ msgstr "Uptime {formatUptimeValue}"
 
 #: src/features/about/AboutPanel.tsx:183
 #: src/features/about/AboutPanel.tsx:193
-#: src/features/lan-transfer/LanServiceCard.tsx:67
+#: src/features/lan-transfer/LanServiceCard.tsx:68
+#: src/features/lan-transfer/LanServiceCard.tsx:71
+#: src/features/lan-transfer/LanServiceCard.tsx:91
 #: src/features/lan-transfer/LanStatusBadge.tsx:41
 #: src/features/mcp/McpServiceBar.tsx:86
 #: src/features/mcp/McpStatusEntry.tsx:37
@@ -13623,7 +13633,7 @@ msgstr "Attacking piece wins"
 #: src/features/activity/transfers/TransferActivityToolbar.tsx:54
 #: src/features/games/hub/GamesHubPage.tsx:157
 #: src/features/games/hub/GamesHubPage.tsx:286
-#: src/features/lan-transfer/LanTransferActivity.tsx:30
+#: src/features/lan-transfer/LanTransferActivity.tsx:32
 #: src/features/todo/TodoTool.tsx:149
 msgid "进行中"
 msgstr "In Progress"
@@ -13770,7 +13780,7 @@ msgstr "Connection view"
 msgid "连接终端"
 msgstr "Connect terminal"
 
-#: src/features/lan-transfer/LanConnectedDevices.tsx:27
+#: src/features/lan-transfer/LanConnectedDevices.tsx:32
 msgid "连接设备"
 msgstr "Connected Devices"
 
@@ -13866,8 +13876,8 @@ msgstr "The selection is too long. Select less text and try again."
 msgid "选彩"
 msgstr "Nominate colour"
 
-#: src/features/lan-transfer/LanShareDialog.tsx:120
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:264
+#: src/features/lan-transfer/LanShareDialog.tsx:128
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:277
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:245
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:134
 msgid "选择"
@@ -13913,7 +13923,7 @@ msgstr "Select two of your pieces to swap them"
 msgid "选择保存位置"
 msgstr "Select Save Location"
 
-#: src/features/lan-transfer/LanShareDialog.tsx:67
+#: src/features/lan-transfer/LanShareDialog.tsx:69
 msgid "选择共享目录"
 msgstr "Select Shared Folder"
 
@@ -14350,7 +14360,7 @@ msgstr "Reset cube?"
 #: src/features/games/replay/ui/ReplayHistoryAction.tsx:68
 #: src/features/games/reversi/ReversiStage.tsx:67
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:324
-#: src/features/lan-transfer/LanTransferTool.tsx:67
+#: src/features/lan-transfer/LanTransferTool.tsx:111
 #: src/features/music/downloads/DownloadsPanel.tsx:334
 #: src/features/music/downloads/DownloadTasksStrip.tsx:135
 #: src/features/music/downloads/DownloadTasksStrip.tsx:136
@@ -14456,7 +14466,7 @@ msgstr "Size"
 msgid "附近的房间"
 msgstr "Nearby Rooms"
 
-#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:35
+#: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:34
 msgid "附近设备"
 msgstr "Nearby devices"
 
@@ -14540,7 +14550,7 @@ msgid "难度"
 msgstr "Difficulty"
 
 #. 服务运行时受限字段需要停止服务才能改
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:125
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:138
 msgid "需停止服务后修改。"
 msgstr "Stop the service to change this."
 
@@ -14898,8 +14908,8 @@ msgstr "Black wins"
 msgid "默认"
 msgstr "Default"
 
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:360
-#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:363
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:374
+#: src/features/lan-transfer/LanTransferSettingsDialog.tsx:377
 msgid "默认权限"
 msgstr "Default Permission"
 

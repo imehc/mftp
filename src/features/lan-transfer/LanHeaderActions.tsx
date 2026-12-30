@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useRef } from "react";
 
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -16,20 +17,27 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useSettingsStore } from "~/store/settings";
 
 import type { useLanTransfer } from "./use-lan-transfer";
 
 export function LanHeaderActions({
   controller: lan,
   onStop,
+  onOpenDialog,
 }: {
   controller: ReturnType<typeof useLanTransfer>;
   onStop(): void;
+  onOpenDialog(element: HTMLElement | null): void;
 }) {
   const { t } = useLingui();
-  const desktop = useDesktopLayout();
+  const wide = useDesktopLayout();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+  const desktop = liquid ? isDesktopPlatform() : wide;
   const pendingAction = useRef<(() => void) | null>(null);
+  const moreTrigger = useRef<HTMLButtonElement>(null);
   const toggleAction = {
     label: lan.running ? t`停止服务` : t`启动服务`,
     icon: lan.busy ? (
@@ -60,7 +68,10 @@ export function LanHeaderActions({
       size="sm"
       aria-label={toggleAction.label}
       disabled={toggleAction.disabled}
-      onClick={toggleAction.onClick}
+      onClick={(event) => {
+        if (lan.running) onOpenDialog(event.currentTarget);
+        void toggleAction.onClick();
+      }}
     >
       {toggleAction.icon}
       {toggleAction.label}
@@ -71,19 +82,26 @@ export function LanHeaderActions({
     return (
       <>
         {toggleButton}
-        {secondaryActions.map((action) => (
-          <Button
-            key={action.label}
-            variant="ghost"
-            size="icon-sm"
-            aria-label={action.label}
-            title={action.label}
-            disabled={action.disabled}
-            onClick={action.onClick}
-          >
-            {action.icon}
-          </Button>
-        ))}
+        <ActionGroup
+          aria-label={t`更多操作`}
+          className={liquid ? undefined : "contents"}
+        >
+          {secondaryActions.map((action, index) => (
+            <ActionGroupItem
+              key={action.label}
+              size="icon-sm"
+              aria-label={action.label}
+              title={action.label}
+              disabled={action.disabled}
+              onClick={(event) => {
+                if (index === 1) onOpenDialog(event.currentTarget);
+                void action.onClick();
+              }}
+            >
+              {action.icon}
+            </ActionGroupItem>
+          ))}
+        </ActionGroup>
       </>
     );
   }
@@ -93,7 +111,12 @@ export function LanHeaderActions({
       {toggleButton}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label={t`更多操作`}>
+          <Button
+            ref={moreTrigger}
+            variant={liquid ? "outline" : "ghost"}
+            size="icon-sm"
+            aria-label={t`更多操作`}
+          >
             <Ellipsis />
           </Button>
         </DropdownMenuTrigger>
@@ -115,7 +138,10 @@ export function LanHeaderActions({
                 disabled={action.disabled}
                 onSelect={() => {
                   if (index === 1) {
-                    pendingAction.current = action.onClick;
+                    pendingAction.current = () => {
+                      onOpenDialog(moreTrigger.current);
+                      void action.onClick();
+                    };
                   } else {
                     void action.onClick();
                   }

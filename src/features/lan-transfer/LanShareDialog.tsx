@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
 import { FolderOpen } from "lucide-react";
-import { useEffect } from "react";
+import { type ComponentProps, useEffect } from "react";
 import { toast } from "sonner";
 
 import { Button } from "~/components/ui/button";
@@ -18,7 +18,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
+import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
 import {
   createLanSharedDirSchema,
   type LanSharedDirFormValues,
@@ -34,6 +34,7 @@ interface LanShareDialogProps {
   busy: boolean;
   onOpenChange: (open: boolean) => void;
   onAdd: (input: LanSharedDirInput) => Promise<boolean>;
+  onCloseAutoFocus?: ComponentProps<typeof DialogContent>["onCloseAutoFocus"];
 }
 
 const emptyShareFormValues: LanSharedDirFormValues = {
@@ -46,6 +47,7 @@ export default function LanShareDialog({
   busy,
   onOpenChange,
   onAdd,
+  onCloseAutoFocus,
 }: LanShareDialogProps) {
   const { t } = useLingui();
   const form = useForm({
@@ -76,13 +78,19 @@ export default function LanShareDialog({
 
   return (
     <Dialog open={dialogOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="md:max-w-lg" showCloseButton={false}>
+      <DialogContent
+        data-lan-share-dialog=""
+        onCloseAutoFocus={onCloseAutoFocus}
+        className="md:max-w-lg"
+        showCloseButton={false}
+      >
         <DialogLayoutHeader showCloseButton>
           <DialogTitle>
             <Trans>添加共享目录</Trans>
           </DialogTitle>
         </DialogLayoutHeader>
         <form
+          id="lan-share-form"
           autoComplete="off"
           onSubmit={(event) => {
             event.preventDefault();
@@ -90,7 +98,7 @@ export default function LanShareDialog({
           }}
           className="flex flex-col gap-4"
         >
-          <FieldGroup density="compact">
+          <FieldGroup data-lan-share-fields="" density="compact">
             <form.Field name="path">
               {(field) => {
                 const error = firstFormError(field.state.meta.errors);
@@ -156,23 +164,27 @@ export default function LanShareDialog({
               }}
             </form.Field>
           </FieldGroup>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              <Trans>取消</Trans>
-            </Button>
-            <form.Subscribe selector={(state) => state.isSubmitting}>
-              {(isSubmitting) => (
-                <Button type="submit" disabled={busy || isSubmitting}>
-                  <Trans>添加</Trans>
-                </Button>
-              )}
-            </form.Subscribe>
-          </DialogFooter>
         </form>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            <Trans>取消</Trans>
+          </Button>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button
+                form="lan-share-form"
+                type="submit"
+                disabled={busy || isSubmitting}
+              >
+                <Trans>添加</Trans>
+              </Button>
+            )}
+          </form.Subscribe>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

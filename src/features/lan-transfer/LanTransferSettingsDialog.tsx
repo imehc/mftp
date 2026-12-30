@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useForm } from "@tanstack/react-form";
 import { FolderOpen, Info, TriangleAlert } from "lucide-react";
-import { useEffect } from "react";
+import { type ComponentProps, useEffect } from "react";
 
 import ToggleGroup from "~/components/FixedToggleGroup";
 import { Badge } from "~/components/ui/badge";
@@ -12,7 +12,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -31,6 +30,8 @@ import {
 import { Switch } from "~/components/ui/switch";
 import { ToggleGroupItem } from "~/components/ui/toggle-group";
 import { PropertyRow } from "~/components/workbench";
+import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { createLanSettingsSchema } from "~/features/lan-transfer/lanTransferForms.schema";
 import { firstFormError } from "~/lib/form-errors";
 import type {
@@ -40,9 +41,11 @@ import type {
   LanTrustedDeviceInput,
 } from "~/types";
 
+import { useLanSettingsScroll } from "./LanTransferMaterial";
 import LanTrustedDevices from "./LanTrustedDevices";
 
 interface LanTransferSettingsDialogProps {
+  onCloseAutoFocus?: ComponentProps<typeof SheetContent>["onCloseAutoFocus"];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   settings: LanTransferSettings;
@@ -62,6 +65,7 @@ interface LanTransferSettingsDialogProps {
  * 固定项使用分段切换与 Switch 开关，消除旧式重弹窗与下拉堆叠。
  */
 export default function LanTransferSettingsDialog({
+  onCloseAutoFocus,
   open,
   onOpenChange,
   settings,
@@ -75,6 +79,7 @@ export default function LanTransferSettingsDialog({
   saveSettings,
 }: LanTransferSettingsDialogProps) {
   const { t } = useLingui();
+  const { ref } = useLanSettingsScroll(open);
   const form = useForm({
     defaultValues: settings,
     validators: {
@@ -98,12 +103,20 @@ export default function LanTransferSettingsDialog({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
+        onCloseAutoFocus={onCloseAutoFocus}
+        ref={ref}
+        data-lan-settings-panel=""
+        materialVariant="panel"
         side="right"
         showCloseButton={false}
         aria-describedby={undefined}
         className="flex w-full max-w-full flex-col gap-0 md:max-w-lg"
       >
-        <SheetHeader showCloseButton className="border-border/80 border-b">
+        <SheetHeader
+          data-lan-panel-fixed=""
+          showCloseButton
+          className="border-border/80 border-b"
+        >
           <SheetTitle>
             <Trans>局域网传输设置</Trans>
           </SheetTitle>
@@ -279,6 +292,7 @@ export default function LanTransferSettingsDialog({
                     </FieldLabel>
                     <ToggleGroup
                       aria-label={t`安全模式`}
+                      materialSize="md"
                       type="single"
                       value={field.state.value}
                       onValueChange={(value) => {
@@ -361,6 +375,7 @@ export default function LanTransferSettingsDialog({
                     </FieldLabel>
                     <ToggleGroup
                       aria-label={t`默认权限`}
+                      materialSize="md"
                       type="single"
                       value={field.state.value}
                       onValueChange={(value) => {
@@ -449,7 +464,10 @@ export default function LanTransferSettingsDialog({
           </div>
         </form>
 
-        <SheetFooter className="border-border/80 flex shrink-0 flex-row justify-end gap-2 border-t px-4 py-3">
+        <SheetFooter
+          data-lan-panel-footer=""
+          className="border-border/80 flex shrink-0 flex-row justify-end gap-2 border-t px-4 py-3"
+        >
           <Button
             type="button"
             variant="outline"
@@ -469,6 +487,7 @@ export default function LanTransferSettingsDialog({
             )}
           </form.Subscribe>
         </SheetFooter>
+        <MaterialScrollEdges namespace="lan-panel-scroll" bottom />
       </SheetContent>
     </Sheet>
   );

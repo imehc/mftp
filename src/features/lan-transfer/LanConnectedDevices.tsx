@@ -1,13 +1,17 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
 import { Monitor, Unplug } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
-import { HairlineList, SurfacePanel } from "~/components/workbench";
+import { HairlineList } from "~/components/workbench";
+import { useSettingsStore } from "~/store/settings";
 import type { LanConnectedDevice } from "~/types";
 
 import { lanPermissionLabel } from "./labels";
 import LanConfirmDialog from "./LanConfirmDialog";
+import { LanDeviceGroup } from "./LanTransferMaterial";
+import { useLanDialogFocus } from "./use-lan-dialog-focus";
 
 export default function LanConnectedDevices({
   devices,
@@ -17,13 +21,14 @@ export default function LanConnectedDevices({
   disconnectDevice: (id: string) => void;
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const [pending, setPending] = useState<LanConnectedDevice | null>(null);
   const pendingName = pending?.deviceName ?? "";
+  const dialogFocus = useLanDialogFocus();
 
   return (
     <>
-      <SurfacePanel
-        variant="inset"
+      <LanDeviceGroup
         title={<Trans>连接设备</Trans>}
         action={
           <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
@@ -40,7 +45,11 @@ export default function LanConnectedDevices({
             {devices.map((device) => (
               <div
                 key={device.id}
-                className="group/lan-dev flex items-center gap-2.5 py-2 first:pt-0.5 last:pb-0.5"
+                data-lan-record=""
+                className={cn(
+                  "group/lan-dev flex items-center gap-2.5 py-2",
+                  liquid ? "px-3.5" : "first:pt-0.5 last:pb-0.5",
+                )}
               >
                 <span className="bg-success/12 text-success relative flex size-7 shrink-0 items-center justify-center rounded-md">
                   <Monitor aria-hidden className="size-3.5" />
@@ -48,7 +57,10 @@ export default function LanConnectedDevices({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="truncate text-[13px] font-medium">
+                    <span
+                      data-lan-record-title=""
+                      className="truncate text-[13px] font-medium"
+                    >
                       {device.deviceName}
                     </span>
                     <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.25 text-[10.5px]">
@@ -63,12 +75,19 @@ export default function LanConnectedDevices({
                   </div>
                 </div>
                 <Button
-                  variant="ghost"
-                  size="icon-xs"
+                  variant={liquid ? "outline" : "ghost"}
+                  size={liquid ? "icon" : "icon-xs"}
                   title={t`断开连接`}
                   aria-label={t`断开连接`}
-                  className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/lan-dev:opacity-100 md:group-hover/lan-dev:opacity-100 pointer-coarse:opacity-100"
-                  onClick={() => setPending(device)}
+                  className={
+                    liquid
+                      ? "text-muted-foreground hover:text-destructive shrink-0"
+                      : "text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/lan-dev:opacity-100 md:group-hover/lan-dev:opacity-100 pointer-coarse:opacity-100"
+                  }
+                  onClick={(event) => {
+                    dialogFocus.remember(event.currentTarget);
+                    setPending(device);
+                  }}
                 >
                   <Unplug />
                 </Button>
@@ -76,10 +95,11 @@ export default function LanConnectedDevices({
             ))}
           </HairlineList>
         )}
-      </SurfacePanel>
+      </LanDeviceGroup>
 
       <LanConfirmDialog
         open={pending !== null}
+        onCloseAutoFocus={dialogFocus.restore}
         onOpenChange={(open) => !open && setPending(null)}
         title={t`断开连接`}
         description={
