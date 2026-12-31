@@ -1,6 +1,8 @@
+import "./todo-material.css";
+
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { ListTodo, Plus, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ListTodo, Plus, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
@@ -15,13 +17,16 @@ import {
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import {
-  CaptureLine,
-  InlineErrorBanner,
-  StateView,
-} from "~/components/workbench";
+import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
+import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
+import ActivityEntry from "~/features/activity/ActivityEntry";
+import { BackLink } from "~/features/navigation/BackLink";
 import { describeError } from "~/lib/errors";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useSettingsStore } from "~/store/settings";
 
 import { useTodo } from "./hooks/use-todo";
 import { TodoNoteImages } from "./notes/use-note-image";
@@ -46,7 +51,9 @@ export default function TodoTool() {
 function TodoWorkspace() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
-  const [quickTitle, setQuickTitle] = useState("");
+  const desktopPlatform = isDesktopPlatform();
+  const liquid =
+    useSettingsStore((state) => state.material === "liquid") && desktopPlatform;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const {
     items,
@@ -76,7 +83,6 @@ function TodoWorkspace() {
     deleting,
     setDeleting,
     pendingIds,
-    handleQuickCreate,
     handleSubmit,
     handleToggle,
     handleToggleAbandon,
@@ -99,51 +105,90 @@ function TodoWorkspace() {
     setPriority(ALL_TODO_PRIORITIES);
   }
 
-  async function submitQuickCapture() {
-    if (!quickTitle.trim() || saving) return;
-    const ok = await handleQuickCreate(quickTitle);
-    if (ok) setQuickTitle("");
-  }
-
   const showInspector =
     desktop && !loading && !loadError && filteredItems.length > 0;
 
-  return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
+  const { ref, topInset } = useMaterialScroll(liquid && !summaryError, {
+    namespace: "todo-list",
+    shellSelector: "[data-todo-page]",
+    scrollerSelector: "[data-todo-list]",
+    topSelector: "[data-todo-toolbar]",
+  });
+  const title = <Trans>待办事项</Trans>;
+  const createButton = (
+    <Button
+      variant={liquid || desktop ? "soft" : "ghost"}
+      className={liquid ? "ml-auto" : undefined}
+      size={
+        liquid ? (desktop ? "default" : "icon") : desktop ? "sm" : "icon-sm"
+      }
+      aria-label={t`新建待办`}
+      title={t`新建待办`}
+      disabled={loading || !!loadError || saving}
+      onClick={() => edit(null)}
     >
-      <ToolPageHeader
-        title={<Trans>待办事项</Trans>}
-        trailing={
-          <Button
-            variant={desktop ? "soft" : "ghost"}
-            size={desktop ? "sm" : "icon-sm"}
-            aria-label={t`新建待办`}
-            title={t`新建待办`}
-            disabled={loading || !!loadError || saving}
-            onClick={() => edit(null)}
-          >
-            <Plus data-icon={desktop ? "inline-start" : undefined} />
-            {desktop ? <Trans>新建</Trans> : null}
-          </Button>
-        }
-      />
+      <Plus data-icon={desktop ? "inline-start" : undefined} />
+      {desktop ? <Trans>新建</Trans> : null}
+    </Button>
+  );
+  const workspace = (
+    <main
+      ref={liquid ? ref : undefined}
+      data-todo-page={liquid ? "" : undefined}
+      data-material-paint-region={liquid ? "" : undefined}
+      data-bottom-inset="scroll"
+      className={cn(
+        "ui-density-adaptive text-foreground flex h-full min-h-0 flex-col overflow-hidden",
+        !liquid && "bg-background",
+      )}
+    >
+      {liquid && !desktop ? (
+        <h1 className="sr-only">{title}</h1>
+      ) : (
+        <ToolPageHeader
+          title={title}
+          desktopMode={liquid ? "title-only" : "default"}
+          trailing={liquid ? undefined : createButton}
+        />
+      )}
 
-      {/* 极细底线页签 + 紧凑同高（h-8）筛选带 */}
-      <div className="border-border/80 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 lg:flex-row lg:items-center lg:px-4 lg:py-0">
+      <div
+        data-todo-toolbar={liquid ? "" : undefined}
+        data-window-toolbar={liquid ? "" : undefined}
+        data-search-toolbar={liquid ? "" : undefined}
+        data-tauri-drag-region={liquid ? "deep" : undefined}
+        className={
+          liquid
+            ? "relative z-10 flex shrink-0 flex-wrap items-center px-(--liquid-page-gutter)"
+            : "border-border/80 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 lg:flex-row lg:items-center lg:px-4 lg:py-0"
+        }
+      >
+        {liquid && !desktop ? (
+          <Button asChild variant="outline" size="icon">
+            <BackLink to="/" aria-label={t`返回首页`} title={t`返回首页`}>
+              <ArrowLeft />
+            </BackLink>
+          </Button>
+        ) : null}
         <Tabs
           value={view}
           onValueChange={(value) => setView(value as TodoView)}
-          className="max-w-full min-w-0 gap-0"
+          className={
+            liquid ? "todo-tabs min-w-0 gap-0" : "max-w-full min-w-0 gap-0"
+          }
         >
           <TabsList
-            variant="line"
+            variant={liquid ? "default" : "line"}
+            size={liquid ? "md" : undefined}
             aria-label={t({
               message: "待办状态",
               comment: "切换进行中、逾期、已完成和已废弃待办的标签栏",
             })}
-            className="w-full max-w-full [scrollbar-width:none] justify-start overflow-x-auto md:h-10 md:w-auto md:justify-center"
+            className={
+              liquid
+                ? "shrink-0"
+                : "w-full max-w-full [scrollbar-width:none] justify-start overflow-x-auto md:h-10 md:w-auto md:justify-center"
+            }
           >
             <TabsTrigger value="active" className="gap-1.5 px-2.5 text-xs">
               <Trans>进行中</Trans>
@@ -180,6 +225,7 @@ function TodoWorkspace() {
         </Tabs>
 
         <TodoFilters
+          liquid={liquid}
           query={query}
           onQueryChange={setQuery}
           priority={priority}
@@ -191,49 +237,23 @@ function TodoWorkspace() {
           hasFilters={hasFilters}
           onClearFilters={clearFilters}
         />
+        {liquid ? createButton : null}
+        {liquid && !desktop ? <ActivityEntry variant="header" /> : null}
       </div>
 
       {/* 主从工作区：桌面端有数据时展示右侧常驻检视面板；空态单栏居中避免双重空面板。 */}
-      <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {desktop && !loading && !loadError ? (
-            <div className="border-border/60 shrink-0 border-b px-3 py-2 md:px-4">
-              <CaptureLine
-                value={quickTitle}
-                disabled={saving}
-                enterKeyHint="done"
-                onChange={(event) => setQuickTitle(event.target.value)}
-                onKeyDown={(event) => {
-                  if (
-                    event.nativeEvent.isComposing ||
-                    event.key === "Process"
-                  ) {
-                    return;
-                  }
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    void submitQuickCapture();
-                  }
-                }}
-                leading={<Plus className="size-3.5" />}
-                placeholder={t`快速添加待办，回车即建（支持 #分类 !高）`}
-                aria-label={t`快速添加待办`}
-                trailing={
-                  quickTitle.trim() ? (
-                    <Button
-                      variant="soft"
-                      size="xs"
-                      disabled={saving}
-                      onClick={() => void submitQuickCapture()}
-                    >
-                      <Trans>添加</Trans>
-                    </Button>
-                  ) : null
-                }
-              />
-            </div>
-          ) : null}
-
+      <div
+        className={cn(
+          "flex min-h-0 min-w-0 flex-1",
+          !liquid && "overflow-hidden",
+        )}
+      >
+        <div
+          className={cn(
+            "flex min-h-0 min-w-0 flex-1 flex-col",
+            liquid && "todo-master relative isolate",
+          )}
+        >
           {summaryError ? (
             <div className="shrink-0 px-3 pt-2 md:px-4">
               <InlineErrorBanner
@@ -303,6 +323,8 @@ function TodoWorkspace() {
             />
           ) : (
             <TodoList
+              liquid={liquid}
+              topInset={topInset}
               items={filteredItems}
               view={view}
               summaries={summaries}
@@ -315,14 +337,22 @@ function TodoWorkspace() {
               onDelete={setDeleting}
             />
           )}
+          {liquid && topInset > 0 ? (
+            <MaterialScrollEdges namespace="todo-list" />
+          ) : null}
         </div>
 
         {showInspector ? (
           <aside
             aria-label={t`待办详情`}
-            className="workbench-pane border-border bg-canvas/50 flex w-[42%] max-w-[30rem] min-w-64 shrink-0 flex-col border-l lg:min-w-84"
+            className={
+              liquid
+                ? "todo-inspector flex min-w-0 flex-col"
+                : "workbench-pane border-border bg-canvas/50 flex w-[42%] max-w-[30rem] min-w-64 shrink-0 flex-col border-l lg:min-w-84"
+            }
           >
             <TodoInspectorPane
+              liquid={liquid}
               item={selectedItem}
               pending={!!selectedItem && pendingIds.has(selectedItem.id)}
               onToggle={(item) => void handleToggle(item)}
@@ -335,6 +365,7 @@ function TodoWorkspace() {
       </div>
 
       <TodoItemDialog
+        liquid={liquid}
         open={dialogOpen}
         item={editing}
         categories={categories}
@@ -369,7 +400,7 @@ function TodoWorkspace() {
             </AlertDialogCancel>
             <Button
               disabled={!!deleting && pendingIds.has(deleting.id)}
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               onClick={() => void handleDelete()}
             >
               <Trans>删除</Trans>
@@ -378,5 +409,16 @@ function TodoWorkspace() {
         </AlertDialogContent>
       </AlertDialog>
     </main>
+  );
+
+  if (!desktopPlatform) return workspace;
+  return (
+    <MaterialPaintBoundary
+      generation="todo"
+      regionSelector="[data-material-paint-region]"
+      shellSelector="[data-todo-page]"
+    >
+      {workspace}
+    </MaterialPaintBoundary>
   );
 }

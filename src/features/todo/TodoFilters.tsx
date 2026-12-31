@@ -29,6 +29,7 @@ import {
 } from "./todo-utils";
 
 export interface TodoFiltersProps {
+  liquid: boolean;
   query: string;
   onQueryChange: (value: string) => void;
   priority: TodoPriorityFilter;
@@ -47,6 +48,7 @@ export interface TodoFiltersProps {
  * - 移动端（< md）：参考日志筛选范式，保留全宽搜索框并将多维下拉收纳为单个筛选按钮与底部弹层。
  */
 export default function TodoFilters({
+  liquid,
   query,
   onQueryChange,
   priority,
@@ -71,9 +73,13 @@ export default function TodoFilters({
       onValueChange={(value) => onPriorityChange(value as TodoPriorityFilter)}
     >
       <SelectTrigger
-        size={compact ? "sm" : "default"}
+        size={compact && !liquid ? "sm" : "default"}
         className={
-          compact ? "h-8 w-fit min-w-28 shrink-0 text-xs" : "w-full min-w-0"
+          compact && liquid
+            ? "min-w-0 *:data-[slot=select-value]:truncate"
+            : compact
+              ? "h-8 w-fit min-w-28 shrink-0 text-xs"
+              : "w-full min-w-0"
         }
         aria-label={t({
           message: "优先级",
@@ -106,11 +112,13 @@ export default function TodoFilters({
   const categorySelect = (compact: boolean) => (
     <Select value={category} onValueChange={onCategoryChange}>
       <SelectTrigger
-        size={compact ? "sm" : "default"}
+        size={compact && !liquid ? "sm" : "default"}
         className={
-          compact
-            ? "h-8 w-fit max-w-44 min-w-28 shrink-0 text-xs"
-            : "w-full min-w-0"
+          compact && liquid
+            ? "max-w-44 min-w-0 *:data-[slot=select-value]:truncate"
+            : compact
+              ? "h-8 w-fit max-w-44 min-w-28 shrink-0 text-xs"
+              : "w-full min-w-0"
         }
         aria-label={t`分类`}
       >
@@ -122,7 +130,11 @@ export default function TodoFilters({
             <Trans>全部分类</Trans>
           </SelectItem>
           {categories.map((item) => (
-            <SelectItem key={item} value={item}>
+            <SelectItem
+              key={item}
+              value={item}
+              className={liquid ? "wrap-anywhere" : undefined}
+            >
               {item}
             </SelectItem>
           ))}
@@ -132,9 +144,18 @@ export default function TodoFilters({
   );
 
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 lg:flex-nowrap lg:justify-end lg:py-1.5">
-      <div className="min-w-36 flex-1 lg:max-w-52">
+    <div
+      className={
+        liquid
+          ? "todo-filters flex min-w-0 items-center gap-2"
+          : "flex min-w-0 flex-1 flex-wrap items-center gap-1.5 lg:flex-nowrap lg:justify-end lg:py-1.5"
+      }
+    >
+      <div
+        className={liquid ? "min-w-0 flex-1" : "min-w-36 flex-1 lg:max-w-52"}
+      >
         <SearchInput
+          materialVariant={liquid ? "field" : "control"}
           value={query}
           onValueChange={onQueryChange}
           placeholder={t`搜索待办`}
@@ -148,8 +169,8 @@ export default function TodoFilters({
           {categorySelect(true)}
           {hasFilters ? (
             <Button
-              variant="ghost"
-              size="icon-sm"
+              variant={liquid ? "outline" : "ghost"}
+              size={liquid ? "icon" : "icon-sm"}
               aria-label={t`清除筛选`}
               title={t`清除筛选`}
               onClick={onClearFilters}
@@ -163,7 +184,7 @@ export default function TodoFilters({
           <Button
             type="button"
             variant={hasSheetFilters ? "soft" : "outline"}
-            size="icon-sm"
+            size={liquid ? "icon" : "icon-sm"}
             aria-label={t`筛选`}
             title={t`筛选`}
             onClick={() => setFilterOpen(true)}

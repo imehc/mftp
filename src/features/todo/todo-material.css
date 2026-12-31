@@ -1,0 +1,168 @@
+html[data-material="liquid"] [data-todo-page] {
+  & [data-todo-toolbar] {
+    container: todo-toolbar / inline-size;
+  }
+
+  /* 窄栏只横滚状态分段，外侧保留滑动透镜和键盘焦点的绘制空间。 */
+  & .todo-tabs {
+    flex: 0 1 auto;
+    max-width: calc(100% - 4.5rem);
+    overflow-y: hidden;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: calc(-1 * var(--liquid-control-draw-gutter));
+    padding: var(--liquid-control-draw-gutter);
+  }
+
+  & .todo-filters {
+    flex: 1 1 26rem;
+    justify-content: flex-end;
+    margin-inline-start: auto;
+
+    & > div:first-child {
+      max-width: 20rem;
+    }
+
+    & [data-slot="select-trigger"] {
+      min-width: 0;
+    }
+  }
+
+  @container todo-toolbar (width < 58rem) {
+    & .todo-filters {
+      order: 1;
+      flex-basis: 100%;
+
+      & > div:first-child {
+        max-width: none;
+      }
+    }
+  }
+
+  @container todo-toolbar (width < 30rem) {
+    & .todo-tabs [data-material-tabs] > [data-slot="tabs-trigger"] {
+      padding-inline: 0.5rem;
+      gap: 0.25rem;
+    }
+  }
+
+  @media (width < 48rem) {
+    & .todo-tabs {
+      order: 2;
+      max-width: none;
+      flex-basis: calc(100% + 2 * var(--liquid-control-draw-gutter));
+    }
+
+    & .todo-filters {
+      order: 0;
+      flex: 1 1 9rem;
+    }
+  }
+
+  /* 工具栏参与常规排版，只有列表滚进其后，空态与错误保持正常居中。 */
+  &[data-todo-list-active] .todo-master {
+    margin-top: calc(-1 * var(--todo-list-top-inset, 0px));
+  }
+
+  & [data-todo-list] {
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+    padding: var(--todo-list-top-inset, 0px) var(--liquid-page-gutter)
+      var(--liquid-page-gutter);
+    scroll-padding-top: var(--todo-list-top-inset, 0px);
+  }
+
+  & [data-todo-meta] {
+    max-width: 55%;
+    & > [title] {
+      min-width: 0;
+    }
+  }
+
+  /* 操作出现时文字仍保留自己的列，避免较长标题延伸到按钮下方。 */
+  @media (pointer: fine) {
+    & [data-selection-source]:is(:hover, :focus-within) {
+      padding-inline-end: 7.25rem;
+      & [data-todo-meta] {
+        display: none;
+      }
+    }
+  }
+
+  @media (pointer: coarse) {
+    & [data-selection-source] {
+      flex-wrap: wrap;
+      row-gap: 0.25rem;
+    }
+
+    & [data-todo-meta] {
+      order: 1;
+      flex-basis: 100%;
+      max-width: 100%;
+      margin-inline-start: 2rem;
+      opacity: 1;
+    }
+  }
+
+  & .todo-inspector {
+    flex: 0 0 min(42%, 30rem);
+    margin: 0 var(--liquid-page-gutter) var(--liquid-page-gutter) 0;
+    border-radius: 1.375rem;
+    border: 1px solid var(--settings-group-edge, var(--border));
+    background-color: var(
+      --settings-group-fill,
+      color-mix(in srgb, var(--card) 18%, transparent)
+    );
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  & [data-todo-detail] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  & [data-todo-content] {
+    position: absolute;
+    inset: 0;
+    padding-top: var(--todo-detail-top-inset, 0px);
+    scroll-padding-top: var(--todo-detail-top-inset, 0px);
+    overflow-x: hidden;
+  }
+}
+
+/* 极窄的桌面窗口为系统按钮单独留出拖动区。 */
+@media (width < 36rem) {
+  html[data-material="liquid"]
+    .app-shell[data-window-chrome]
+    [data-todo-page]
+    [data-todo-toolbar][data-window-toolbar] {
+    padding-top: var(--window-chrome-height);
+    padding-inline: var(--liquid-page-gutter);
+  }
+}
+
+html[data-material="liquid"] [data-todo-form] {
+  & fieldset {
+    min-width: 0;
+  }
+
+  & #todo-schedule {
+    height: var(--liquid-control-height);
+    padding-inline: 0.875rem;
+  }
+
+  & [data-ui-control="input-group"][data-todo-editor],
+  &
+    [data-ui-control="input-group"][data-todo-editor]:is(
+      :hover,
+      :focus-within
+    ) {
+    border-radius: 1rem;
+  }
+}
+
+html[data-material="liquid"] [data-todo-schedule] [data-slot="calendar"] {
+  background-color: transparent;
+}

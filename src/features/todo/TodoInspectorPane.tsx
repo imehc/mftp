@@ -1,24 +1,19 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
-import {
-  Archive,
-  ArchiveRestore,
-  CheckCircle2,
-  Circle,
-  ListTodo,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { CheckCircle2, Circle, ListTodo, Pencil } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
+import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
 import { describeError } from "~/lib/errors";
 import type { TodoItem } from "~/types";
 
 import TodoNoteContent from "./notes/TodoNoteContent";
 import { todoDetailsQuery } from "./queries";
+import TodoRowActionsDesktop from "./TodoRowActions.desktop";
 import TodoTimestamps from "./TodoTimestamps";
 
 /**
@@ -27,6 +22,7 @@ import TodoTimestamps from "./TodoTimestamps";
  * 无需每次弹出遮罩窗口即可阅读、切换完成态或进入编辑。
  */
 export default function TodoInspectorPane({
+  liquid,
   item,
   pending,
   onToggle,
@@ -34,6 +30,7 @@ export default function TodoInspectorPane({
   onEdit,
   onDelete,
 }: {
+  liquid: boolean;
   item: TodoItem | null;
   pending: boolean;
   onToggle: (item: TodoItem) => void;
@@ -42,6 +39,12 @@ export default function TodoInspectorPane({
   onDelete: (item: TodoItem) => void;
 }) {
   const { t } = useLingui();
+  const { ref } = useMaterialScroll(liquid, {
+    namespace: "todo-detail",
+    shellSelector: "[data-todo-detail]",
+    scrollerSelector: "[data-todo-content]",
+    topSelector: "[data-todo-actions]",
+  });
   const query = useQuery(todoDetailsQuery(item?.id, item?.updatedAt));
   const details = query.data ?? null;
   const error = query.error;
@@ -69,12 +72,21 @@ export default function TodoInspectorPane({
   return (
     <div
       key={item.id}
+      ref={liquid ? ref : undefined}
+      data-todo-detail={liquid ? "" : undefined}
       className="motion-safe:animate-in fade-in-0 flex min-h-0 flex-1 flex-col overflow-hidden duration-150 ease-(--ease-ui-out) motion-reduce:animate-none"
     >
-      <div className="border-border/80 flex min-h-11 shrink-0 items-center justify-between gap-2 border-b px-4 py-1">
+      <div
+        data-todo-actions={liquid ? "" : undefined}
+        className={
+          liquid
+            ? "relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-3"
+            : "border-border/80 flex min-h-11 shrink-0 items-center justify-between gap-2 border-b px-4 py-1"
+        }
+      >
         <Button
           variant={item.completed ? "outline" : "soft"}
-          size="sm"
+          size={liquid ? "default" : "sm"}
           disabled={pending || item.abandoned}
           onClick={() => onToggle(item)}
         >
@@ -85,46 +97,26 @@ export default function TodoInspectorPane({
           )}
           {item.completed ? <Trans>已完成</Trans> : <Trans>标记完成</Trans>}
         </Button>
-        <div className="flex items-center gap-0.5">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled={pending}
-            aria-label={t`编辑待办`}
-            title={t`编辑待办`}
-            onClick={() => onEdit(item)}
-          >
-            <Pencil />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled={pending}
-            aria-label={item.abandoned ? t`恢复待办` : t`标记为已废弃`}
-            title={item.abandoned ? t`恢复待办` : t`标记为已废弃`}
-            onClick={() => onToggleAbandon(item)}
-          >
-            {item.abandoned ? <ArchiveRestore /> : <Archive />}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            disabled={pending}
-            aria-label={t`删除待办`}
-            title={t`删除待办`}
-            className="text-muted-foreground hover:text-destructive"
-            onClick={() => onDelete(item)}
-          >
-            <Trash2 />
-          </Button>
-        </div>
+        <TodoRowActionsDesktop
+          inspector
+          liquid={liquid}
+          disabled={pending}
+          abandoned={item.abandoned ?? false}
+          onEdit={() => onEdit(item)}
+          onToggleAbandon={() => onToggleAbandon(item)}
+          onDelete={() => onDelete(item)}
+        />
       </div>
-
-      <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+      {liquid ? <MaterialScrollEdges namespace="todo-detail" /> : null}
+      <div
+        data-todo-content={liquid ? "" : undefined}
+        className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4"
+      >
         <div className="flex flex-col gap-2">
           <h2
             className={cn(
               "text-[15px] leading-snug font-semibold wrap-break-word",
+              liquid && "text-lg",
               (item.completed || item.abandoned) &&
                 "text-muted-foreground line-through",
             )}
@@ -200,8 +192,8 @@ export default function TodoInspectorPane({
                 <Trans>暂无备注</Trans>
               </span>
               <Button
-                variant="ghost"
-                size="xs"
+                variant={liquid ? "outline" : "ghost"}
+                size={liquid ? "sm" : "xs"}
                 disabled={pending}
                 onClick={() => onEdit(item)}
               >

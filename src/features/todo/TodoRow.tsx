@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { FileText, Image as ImageIcon, ImageOff } from "lucide-react";
 
 import type { TodoNoteSummary } from "~/bindings";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Spinner } from "~/components/ui/spinner";
 import { describeError } from "~/lib/errors";
@@ -73,6 +74,7 @@ function compactRowTime(item: TodoItem, view: TodoView): string | null {
 }
 
 export default function TodoRow({
+  liquid,
   item,
   view,
   summary,
@@ -85,6 +87,7 @@ export default function TodoRow({
   onDelete,
   onViewDetails,
 }: {
+  liquid: boolean;
   item: TodoItem;
   view: TodoView;
   summary?: TodoNoteSummary;
@@ -130,13 +133,24 @@ export default function TodoRow({
   if (!compactActions) {
     return (
       <div
+        data-selection-source={liquid ? "" : undefined}
         className={cn(
           "group/row border-border/60 relative flex h-10 cursor-pointer items-center gap-2.5 border-b px-4 transition-colors pointer-coarse:h-auto pointer-coarse:min-h-11",
-          selected ? "bg-accent/70" : "hover:bg-accent/45",
+          liquid
+            ? [
+                "isolate h-auto min-h-12 gap-3 border-0 px-3 py-1.5",
+                !selected && "hover:bg-surface/25 focus-within:bg-surface/25",
+              ]
+            : selected
+              ? "bg-accent/70"
+              : "hover:bg-accent/45",
         )}
         onClick={handleRowClick}
       >
-        {selected ? (
+        {liquid && selected ? (
+          // 选中背景保持整行，关闭其交互融合，让内部操作组保留独立轮廓。
+          <MaterialLayer variant="selection" interactive={false} />
+        ) : selected ? (
           <span
             aria-hidden
             className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"
@@ -174,6 +188,7 @@ export default function TodoRow({
           type="button"
           onClick={() => onViewDetails(item)}
           title={item.title}
+          aria-pressed={liquid ? selected : undefined}
           className="focus-visible:ring-ring min-w-0 flex-1 cursor-pointer text-left outline-none focus-visible:ring-2"
         >
           <span
@@ -189,7 +204,10 @@ export default function TodoRow({
 
         {/* 行尾轻量信号区：无内容时不占位；悬停时平滑让位给绝对定位的快捷操作。 */}
         {hasImages || hasNotes || item.category || rowTime ? (
-          <div className="flex shrink-0 items-center gap-2 transition-opacity group-focus-within/row:opacity-0 group-hover/row:opacity-0 motion-reduce:transition-none">
+          <div
+            data-todo-meta={liquid ? "" : undefined}
+            className="flex shrink-0 items-center gap-2 transition-opacity group-focus-within/row:opacity-0 group-hover/row:opacity-0 motion-reduce:transition-none"
+          >
             {hasImages ? (
               <span
                 className="text-muted-foreground/75 inline-flex items-center gap-0.5 text-[11px] tabular-nums"
@@ -231,6 +249,7 @@ export default function TodoRow({
         ) : null}
 
         <TodoRowActionsDesktop
+          liquid={liquid}
           disabled={pending}
           abandoned={item.abandoned ?? false}
           onEdit={() => onEdit(item)}
@@ -245,7 +264,11 @@ export default function TodoRow({
     <div
       className={cn(
         "group/row border-border/60 relative grid min-h-11 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5 border-b px-3 py-2 transition-colors",
-        selected ? "bg-accent/70" : "hover:bg-accent/45",
+        liquid
+          ? "hover:bg-surface/25 gap-x-3 rounded-2xl border-none py-3"
+          : selected
+            ? "bg-accent/70"
+            : "hover:bg-accent/45",
       )}
       onClick={handleRowClick}
     >
