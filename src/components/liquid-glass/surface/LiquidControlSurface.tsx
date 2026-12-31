@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { excludePageFromGlassSnapshot } from "../snapshot-privacy";
-import type { MaterialTone } from "./MaterialLayer";
+import type { MaterialBackdrop, MaterialTone } from "./MaterialLayer";
 
 // 固定上游 GlassInput 的 OPTICS；使用原版引擎，不叠加项目色带。
 const fieldOptics: GlassOptics = {
@@ -69,10 +69,12 @@ export default function LiquidControlSurface({
   variant,
   tone,
   disabled,
+  backdrop = "auto",
 }: {
   variant: "button" | "field";
   tone: MaterialTone;
   disabled: boolean;
+  backdrop?: MaterialBackdrop;
 }) {
   useLayoutEffect(excludePageFromGlassSnapshot, []);
   const field = variant === "field";
@@ -81,10 +83,14 @@ export default function LiquidControlSurface({
     <GlassLayer
       material={!field && tone === "primary" ? "tinted" : "clear"}
       surface={DEFAULT_SURFACE}
-      // 管理面板内只读取当前按钮的纯装饰底，避免穿透面板取样到整页色场。
-      backdrop="[data-material-panel] [data-material-backdrop]"
+      // 默认保留管理面板的局部中性底，清透面板可显式沿用页面的纯装饰色场。
+      backdrop={
+        backdrop === "scene"
+          ? undefined
+          : "[data-material-panel] [data-material-backdrop]"
+      }
       except=":not(body, [data-material-scene], [data-material-backdrop])"
-      trigger="button, a"
+      trigger="button, a, [role=slider]"
       pull={false}
       disabled={disabled}
     />

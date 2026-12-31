@@ -13,6 +13,8 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
+import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
 import { BackLink } from "~/features/navigation/BackLink";
 import PoetryLocalManagement from "~/features/poetry/components/PoetryLocalManagement";
 import { usePoetryLocalData } from "~/features/poetry/hooks/use-poetry-local-data";
@@ -26,6 +28,7 @@ import {
 } from "./components/CollectionManagement";
 import PoetrySyncStatus from "./components/PoetrySyncStatus";
 import { usePoetryCollectionsManage } from "./hooks/use-poetry-collections-manage";
+import PoetryPage, { useDesktopPoetryMaterial } from "./PoetryPage";
 import {
   poetryManageReturnLink,
   type PoetryManageSearch,
@@ -63,127 +66,172 @@ export default function LibraryManagePage({
   );
   const splitWorkspace = localDataAvailable && desktop;
 
+  const liquid = useDesktopPoetryMaterial();
+  const glass = liquid && desktop;
+  const { ref } = useMaterialScroll(liquid, {
+    namespace: "poetry-manage",
+    shellSelector: "[data-poetry-management]",
+    scrollerSelector: "[data-poetry-resources]",
+    topSelector: "[data-manage-bar]",
+  });
+  const backLink = (
+    <Button variant={glass ? "outline" : "ghost"} size="icon-sm" asChild>
+      <BackLink
+        aria-label={t`返回古诗词`}
+        title={t`返回古诗词`}
+        {...poetryManageReturnLink(search)}
+      >
+        <ArrowLeft data-icon="inline-start" />
+      </BackLink>
+    </Button>
+  );
+  const downloadButton = (
+    <CollectionDownloadButton
+      count={controller.selectedPendingIds.length}
+      disabled={
+        controller.busy ||
+        localData.busy ||
+        controller.loading ||
+        !!controller.error ||
+        controller.selectedPendingIds.length === 0
+      }
+      onDownload={() => void controller.startSync()}
+    />
+  );
   return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
-    >
+    <PoetryPage page="manage">
       <ToolPageHeader
+        desktopMode={glass ? "title-only" : "default"}
         showHome={false}
         title={<Trans>诗词数据管理</Trans>}
-        leading={
-          <Button variant="ghost" size="icon-sm" asChild>
-            <BackLink
-              aria-label={t`返回古诗词`}
-              title={t`返回古诗词`}
-              {...poetryManageReturnLink(search)}
-            >
-              <ArrowLeft data-icon="inline-start" />
-            </BackLink>
-          </Button>
-        }
-        trailing={
-          <CollectionDownloadButton
-            count={controller.selectedPendingIds.length}
-            disabled={
-              controller.busy ||
-              localData.busy ||
-              controller.loading ||
-              !!controller.error ||
-              controller.selectedPendingIds.length === 0
-            }
-            onDownload={() => void controller.startSync()}
-          />
-        }
+        leading={backLink}
+        trailing={downloadButton}
       />
 
-      {/* 顶部紧凑汇总指标带 */}
-      <div className="border-border/80 bg-canvas/35 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 text-xs md:px-4">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-muted-foreground flex items-baseline gap-1.5">
-            <Trans>已安装</Trans>
-            <span className="text-foreground font-mono font-medium tabular-nums">
-              {controller.installed.length}/{controller.collections.length}
-            </span>
-          </span>
-          <span aria-hidden className="bg-border/80 h-3 w-px" />
-          <span className="text-foreground font-mono font-medium tabular-nums">
-            <Plural value={count} one="# 篇" other="# 篇" />
-          </span>
-          {totalBytes > 0 ? (
-            <>
-              <span aria-hidden className="bg-border/80 h-3 w-px" />
-              <span className="text-muted-foreground font-mono tabular-nums">
-                {formatBytes(totalBytes)}
-              </span>
-            </>
-          ) : null}
-        </div>
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          disabled={controller.loading || controller.busy}
-          aria-label={t`刷新`}
-          title={t`刷新`}
-          onClick={() => {
-            controller.refresh();
-            localData.refreshExtras();
-          }}
+      <div
+        ref={liquid ? ref : undefined}
+        data-poetry-management={liquid ? "" : undefined}
+        className={
+          liquid ? "relative flex min-h-0 flex-1 flex-col" : "contents"
+        }
+      >
+        <div
+          data-manage-bar={liquid ? "" : undefined}
+          className={liquid ? "relative z-2 shrink-0" : "contents"}
         >
-          <RefreshCw aria-hidden />
-        </Button>
-      </div>
-
-      {/* 全宽非悬浮同步状态条；无同步或终态已读时返回 null，零占位间隙。 */}
-      <PoetrySyncStatus
-        progress={controller.progress}
-        collections={controller.collections}
-        starting={controller.starting}
-        className="shrink-0 rounded-none border-x-0 border-t-0"
-        onCancel={controller.cancelSync}
-      />
-
-      {splitWorkspace ? (
-        <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-          <div className="workbench-pane bg-background flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-            <CollectionCatalog
-              controller={controller}
-              extrasBusy={localData.busy}
-              onImportLocal={() => void localData.importLocal()}
-              scrollable
-            />
-          </div>
-          <aside className="workbench-pane border-border/80 bg-canvas/45 app-scroll-safe-end w-88 shrink-0 overflow-y-auto overscroll-y-contain border-l lg:w-96">
-            <PoetryLocalManagement
-              localData={localData}
-              syncBusy={controller.busy}
-            />
-          </aside>
-        </div>
-      ) : (
-        <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
-          <CollectionCatalog
-            controller={controller}
-            extrasBusy={localData.busy}
-            onImportLocal={
-              localDataAvailable
-                ? () => void localData.importLocal()
-                : undefined
+          <div
+            data-window-toolbar={glass ? "" : undefined}
+            data-tauri-drag-region={glass ? "deep" : undefined}
+            className={
+              liquid
+                ? "flex flex-wrap items-center gap-2 px-4 py-3 text-xs"
+                : "border-border/80 bg-canvas/35 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2 text-xs md:px-4"
             }
+          >
+            {glass ? backLink : null}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="text-muted-foreground flex items-baseline gap-1.5">
+                <Trans>已安装</Trans>
+                <span className="text-foreground font-mono font-medium tabular-nums">
+                  {controller.installed.length}/{controller.collections.length}
+                </span>
+              </span>
+              <span aria-hidden className="bg-border/80 h-3 w-px" />
+              <span className="text-foreground font-mono font-medium tabular-nums">
+                <Plural value={count} one="# 篇" other="# 篇" />
+              </span>
+              {totalBytes > 0 ? (
+                <>
+                  <span aria-hidden className="bg-border/80 h-3 w-px" />
+                  <span className="text-muted-foreground font-mono tabular-nums">
+                    {formatBytes(totalBytes)}
+                  </span>
+                </>
+              ) : null}
+            </div>
+
+            <Button
+              type="button"
+              variant={liquid ? "outline" : "ghost"}
+              className={liquid ? "ml-auto" : undefined}
+              size={liquid ? "icon-sm" : "icon-xs"}
+              disabled={controller.loading || controller.busy}
+              aria-label={t`刷新`}
+              title={t`刷新`}
+              onClick={() => {
+                controller.refresh();
+                localData.refreshExtras();
+              }}
+            >
+              <RefreshCw aria-hidden />
+            </Button>
+            {glass ? downloadButton : null}
+          </div>
+
+          {/* 全宽非悬浮同步状态条；无同步或终态已读时返回 null，零占位间隙。 */}
+          <PoetrySyncStatus
+            progress={controller.progress}
+            collections={controller.collections}
+            starting={controller.starting}
+            className={
+              liquid
+                ? "mx-4 mb-3 shrink-0"
+                : "shrink-0 rounded-none border-x-0 border-t-0"
+            }
+            onCancel={controller.cancelSync}
           />
-          {localDataAvailable ? (
-            <div className="border-border/80 bg-canvas/35 border-t">
+        </div>
+        {splitWorkspace ? (
+          <div
+            data-poetry-resources={liquid ? "" : undefined}
+            className={
+              liquid
+                ? "app-scroll-safe-end min-h-0 min-w-0 flex-1 overflow-y-auto"
+                : "flex min-h-0 min-w-0 flex-1 overflow-hidden"
+            }
+          >
+            <div className="workbench-pane bg-background flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+              <CollectionCatalog
+                controller={controller}
+                extrasBusy={localData.busy}
+                onImportLocal={() => void localData.importLocal()}
+                scrollable={!liquid}
+              />
+            </div>
+            <aside className="workbench-pane border-border/80 bg-canvas/45 app-scroll-safe-end w-88 shrink-0 overflow-y-auto overscroll-y-contain border-l lg:w-96">
               <PoetryLocalManagement
                 localData={localData}
                 syncBusy={controller.busy}
               />
-            </div>
-          ) : null}
-        </div>
-      )}
+            </aside>
+          </div>
+        ) : (
+          <div
+            data-poetry-resources={liquid ? "" : undefined}
+            className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto overscroll-y-contain"
+          >
+            <CollectionCatalog
+              controller={controller}
+              extrasBusy={localData.busy}
+              onImportLocal={
+                localDataAvailable
+                  ? () => void localData.importLocal()
+                  : undefined
+              }
+            />
+            {localDataAvailable ? (
+              <div className="border-border/80 bg-canvas/35 border-t">
+                <PoetryLocalManagement
+                  localData={localData}
+                  syncBusy={controller.busy}
+                />
+              </div>
+            ) : null}
+          </div>
+        )}
 
+        {liquid ? <MaterialScrollEdges namespace="poetry-manage" /> : null}
+      </div>
       <AlertDialog
         open={pendingDelete !== null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
@@ -200,7 +248,7 @@ export default function LibraryManagePage({
           <AlertDialogFooter>
             <AlertDialogCancel>{t`取消`}</AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               onClick={() => void handleDeleteConfirmed()}
             >
               {t`卸载`}
@@ -208,6 +256,6 @@ export default function LibraryManagePage({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </main>
+    </PoetryPage>
   );
 }

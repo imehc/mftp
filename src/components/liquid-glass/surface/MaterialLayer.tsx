@@ -12,6 +12,8 @@ const LiquidControlSurface = lazy(loadLiquidControl);
 export type MaterialTone =
   "neutral" | "primary" | "soft" | "destructive" | "secondary";
 
+export type MaterialBackdrop = "auto" | "scene";
+
 export type MaterialLayerVariant =
   "control" | "selection" | "search" | "button" | "field";
 
@@ -22,12 +24,14 @@ export function MaterialLayer({
   disabled = false,
   staticOnly = false,
   variant = "control",
+  backdrop = "auto",
 }: {
   tone?: MaterialTone;
   interactive?: boolean;
   disabled?: boolean;
   staticOnly?: boolean;
   variant?: MaterialLayerVariant;
+  backdrop?: MaterialBackdrop;
 } = {}) {
   const material = useSettingsStore((state) => state.material);
   const effects = useMaterialEffectsEnabled();
@@ -61,6 +65,7 @@ export function MaterialLayer({
                   variant={variant}
                   tone={tone}
                   disabled={disabled}
+                  backdrop={backdrop}
                 />
               ) : (
                 <LiquidSurface

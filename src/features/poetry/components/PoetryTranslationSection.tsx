@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect } from "react";
 
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,6 +31,7 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 
 import { usePoetryTranslations } from "../hooks/use-poetry-translations";
+import { usePoetryLiquid } from "../poetry-material";
 import PoetryReadError from "./PoetryReadError";
 
 interface Props {
@@ -55,6 +57,9 @@ export default function PoetryTranslationSection({
   returnPage = "detail",
 }: Props) {
   const { t } = useLingui();
+  const liquid = usePoetryLiquid();
+  const Controls = liquid ? ActionGroup : "div";
+  const Control = liquid ? ActionGroupItem : Button;
   const {
     current,
     currentPackTranslations,
@@ -112,8 +117,11 @@ export default function PoetryTranslationSection({
               >
                 {current.model}
               </span>
-              <div className="ml-auto flex shrink-0 items-center gap-0.5">
-                <Button
+              <Controls
+                aria-label={liquid ? t`译文` : undefined}
+                className="ml-auto flex shrink-0 items-center gap-0.5"
+              >
+                <Control
                   type="button"
                   variant="ghost"
                   size="icon-xs"
@@ -123,8 +131,8 @@ export default function PoetryTranslationSection({
                   onClick={startEdit}
                 >
                   <Pencil aria-hidden />
-                </Button>
-                <Button
+                </Control>
+                <Control
                   type="button"
                   variant="ghost"
                   size="icon-xs"
@@ -134,20 +142,25 @@ export default function PoetryTranslationSection({
                   onClick={requestGeneration}
                 >
                   <RefreshCw aria-hidden />
-                </Button>
-                <Button
+                </Control>
+                <Control
                   type="button"
                   variant="ghost"
                   size="icon-xs"
                   disabled={deleting}
                   aria-label={t`删除译文`}
                   title={t`删除译文`}
-                  className="text-muted-foreground hover:text-destructive"
+                  {...(liquid
+                    ? { destructive: true }
+                    : {
+                        className:
+                          "text-muted-foreground hover:text-destructive",
+                      })}
                   onClick={() => setDeleteOpen(true)}
                 >
                   <Trash2 aria-hidden />
-                </Button>
-              </div>
+                </Control>
+              </Controls>
             </>
           ) : null}
         </div>
@@ -228,7 +241,13 @@ export default function PoetryTranslationSection({
             </Button>
           </p>
         ) : (
-          <div className="flex flex-col items-start gap-3">
+          <div
+            className={
+              hasFallback && !current
+                ? "order-last flex flex-col items-start gap-3"
+                : "flex flex-col items-start gap-3"
+            }
+          >
             <Button
               type="button"
               variant="outline"
@@ -392,7 +411,7 @@ export default function PoetryTranslationSection({
           <AlertDialogFooter>
             <AlertDialogCancel>{t`取消`}</AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               disabled={deleting}
               onClick={() => void remove()}
             >

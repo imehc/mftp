@@ -166,6 +166,31 @@ html[data-material="liquid"] {
     }
   }
 
+  /* 全部选框复用待办的中性未选底色，避免极光在小面积控件中形成浓重色块。 */
+  &
+    [data-slot="checkbox"]:not([data-state="checked"])
+    > [data-material-backdrop] {
+    --material-tint: color-mix(in srgb, var(--surface) 88%, var(--foreground));
+    --material-start: color-mix(in srgb, var(--surface) 84%, var(--foreground));
+    --material-end: color-mix(in srgb, var(--surface) 92%, var(--foreground));
+  }
+
+  /* 需要玻璃滑块的宿主显式启用，尺寸参照固定上游 RangeSlider 的 sm 比例。 */
+  & [data-slot="slider"][data-material-slider] {
+    min-height: var(--liquid-control-height);
+
+    & [data-slot="slider-track"][data-orientation="horizontal"] {
+      height: 0.5rem;
+    }
+
+    & [data-slot="slider-thumb"] {
+      width: 2.0625rem;
+      height: 1.0625rem;
+      border: 0;
+      border-radius: 9999px;
+    }
+  }
+
   /* Button / Input 使用官方默认材质，移除旧控件色带和灰底叠加。 */
   & :is([data-material-variant="button"], [data-material-variant="field"]) {
     background: transparent;

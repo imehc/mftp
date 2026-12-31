@@ -1,9 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { cn } from "cn";
-import { ChevronRight, UserRound } from "lucide-react";
-import { useId } from "react";
+import { UserRound } from "lucide-react";
 
-import { CollapsibleMotion } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import {
   Sheet,
@@ -13,6 +10,8 @@ import {
   SheetTitle,
 } from "~/components/ui/sheet";
 import type { AuthorBio } from "~/types";
+
+import { usePoetryLiquid } from "../poetry-material";
 
 export function AnnotationSection({
   title,
@@ -28,71 +27,6 @@ export function AnnotationSection({
       <p className="text-foreground/90 text-sm leading-7 whitespace-pre-line">
         {body}
       </p>
-    </section>
-  );
-}
-
-/** 渲染单行平仄谱，平声柔淡、仄声略沉，便于直观感知格律节奏。 */
-function StrainLine({ line }: { line: string }) {
-  return (
-    <p className="tracking-widest">
-      {[...line].map((char, index) => (
-        <span
-          key={index}
-          className={cn(
-            char === "仄"
-              ? "text-foreground/85 font-medium"
-              : char === "平"
-                ? "text-muted-foreground"
-                : "text-muted-foreground/55",
-          )}
-        >
-          {char}
-        </span>
-      ))}
-    </p>
-  );
-}
-
-export function CollapsibleStrains({
-  strains,
-  open,
-  onOpenChange,
-}: {
-  strains: string[];
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const contentId = useId();
-  if (strains.length === 0) return null;
-  return (
-    <section className="flex flex-col items-center">
-      <Button
-        variant="ghost"
-        size="xs"
-        type="button"
-        className="text-muted-foreground hover:text-foreground"
-        onClick={() => onOpenChange(!open)}
-        aria-expanded={open}
-        aria-controls={contentId}
-      >
-        <ChevronRight
-          data-icon="inline-start"
-          className={cn(
-            "transition-transform motion-reduce:transition-none",
-            open && "rotate-90",
-          )}
-          aria-hidden
-        />
-        <Trans>平仄</Trans>
-      </Button>
-      <CollapsibleMotion open={open} id={contentId} className="w-full max-w-md">
-        <div className="border-border/70 bg-muted/35 mt-2 rounded-lg border px-4 py-2.5 text-center font-mono text-xs leading-6">
-          {strains.map((line, index) => (
-            <StrainLine key={index} line={line} />
-          ))}
-        </div>
-      </CollapsibleMotion>
     </section>
   );
 }
@@ -144,9 +78,11 @@ export function AuthorBioSheet({
   onClose: () => void;
   onBrowseAuthor?: (author: string) => void;
 }) {
+  const liquid = usePoetryLiquid();
   return (
     <Sheet open={bio !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
+        materialVariant={liquid ? "panel" : undefined}
         side="right"
         showCloseButton={false}
         className="max-md:max-h-[75dvh] md:w-90 md:max-w-[85vw]"

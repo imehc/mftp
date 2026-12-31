@@ -22,6 +22,8 @@ import {
   poetryTranslationPackImport,
 } from "~/lib/ipc";
 
+import { usePoetryLiquid } from "../poetry-material";
+
 export default function TranslationPackManager({
   packs,
   onChange,
@@ -32,6 +34,7 @@ export default function TranslationPackManager({
   onChange: () => void;
 }) {
   const { t } = useLingui();
+  const liquid = usePoetryLiquid();
   const [busy, setBusy] = useState(false);
   const [pendingDelete, setPendingDelete] =
     useState<PoetryTranslationPackSummary | null>(null);
@@ -106,7 +109,10 @@ export default function TranslationPackManager({
         </Button>
       </div>
 
-      <div className="border-border/80 bg-surface divide-border/60 divide-y overflow-hidden rounded-lg border">
+      <div
+        data-material-panel={liquid ? "" : undefined}
+        className="border-border/80 bg-surface divide-border/60 divide-y overflow-hidden rounded-lg border"
+      >
         {packs.length === 0 ? (
           <p className="text-muted-foreground px-3.5 py-3 text-xs leading-relaxed">
             <Trans>仅导入带作者、来源和许可证的本地 JSON</Trans>
@@ -143,12 +149,17 @@ export default function TranslationPackManager({
                 </div>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant={liquid ? "destructive" : "ghost"}
+                  materialBackdrop={liquid ? "scene" : undefined}
                   size="icon-xs"
                   disabled={busy || disabled}
                   aria-label={t`删除 ${packName}`}
                   title={t`删除 ${packName}`}
-                  className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity focus-visible:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"
+                  className={
+                    liquid
+                      ? "shrink-0"
+                      : "text-muted-foreground hover:text-destructive shrink-0 transition-opacity focus-visible:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"
+                  }
                   onClick={() => setPendingDelete(pack)}
                 >
                   <Trash2 aria-hidden />
@@ -177,7 +188,7 @@ export default function TranslationPackManager({
           <AlertDialogFooter>
             <AlertDialogCancel>{t`取消`}</AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               onClick={() => void confirmDeletePack()}
             >
               <Trans>删除</Trans>

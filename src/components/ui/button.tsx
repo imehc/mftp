@@ -5,6 +5,7 @@ import * as React from "react";
 
 import { useMaterialPopupTrigger } from "~/components/liquid-glass/popup/MaterialPopup";
 import {
+  type MaterialBackdrop,
   MaterialLayer,
   type MaterialTone,
 } from "~/components/liquid-glass/surface/MaterialLayer";
@@ -70,6 +71,7 @@ function Button({
   asChild = false,
   fullWidth = false,
   keepMaterialOnDisable = false,
+  materialBackdrop,
   density = "auto",
   children,
   ...props
@@ -79,6 +81,8 @@ function Button({
     fullWidth?: boolean;
     /** 高频更新时保留装饰画布，实际禁用与无障碍语义仍由按钮控制。 */
     keepMaterialOnDisable?: boolean;
+    /** 清透面板可与同页工具栏共用装饰色场，默认保留局部中性取样。 */
+    materialBackdrop?: MaterialBackdrop;
     /** auto/adaptive 在触控布局呈现实体触控高度，default 保持桌面紧凑尺寸，row 在窄屏覆盖整行。 */
     density?: "auto" | "default" | "adaptive" | "row";
   }) {
@@ -124,6 +128,7 @@ function Button({
         <MaterialLayer
           variant="button"
           tone={tone}
+          backdrop={materialBackdrop}
           disabled={
             !keepMaterialOnDisable &&
             (props.disabled ||

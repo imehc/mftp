@@ -2,15 +2,19 @@ import { Trans } from "@lingui/react/macro";
 
 import { TabsList, TabsTrigger } from "~/components/ui/tabs";
 
+import { usePoetryLiquid } from "../poetry-material";
+
 export default function ReadingModeTabs({
   desktop = false,
 }: {
   desktop?: boolean;
 }) {
+  const liquid = usePoetryLiquid();
   return (
     <TabsList
       density="adaptive"
-      variant="line"
+      variant={liquid ? "default" : "line"}
+      size={liquid ? "sm" : undefined}
       className={desktop ? undefined : "min-w-0 flex-1"}
     >
       {!desktop ? (

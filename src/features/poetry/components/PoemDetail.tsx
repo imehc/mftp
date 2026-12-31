@@ -1,33 +1,24 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import {
-  BookOpen,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Columns2,
-  Copy,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Rows2,
-  Shuffle,
-  Tag,
-} from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { BookOpen, Check, Copy, Shuffle, Tag } from "lucide-react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useStore } from "zustand";
 
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent } from "~/components/ui/tabs";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { AuthorBio, PoemDetail as PoemDetailModel } from "~/types";
 
+import { usePoetryReaderLayout } from "../hooks/use-poetry-reader-layout";
 import { usePoetryReadingPosition } from "../hooks/use-poetry-reading-position";
 import { usePoetrySpeech } from "../hooks/use-poetry-speech";
 import { usePoetrySpeechFollow } from "../hooks/use-poetry-speech-follow";
+import { usePoetryLiquid } from "../poetry-material";
 import { poetryReadingSession } from "../reading-session";
 import {
   type PoetryReadingView,
@@ -35,18 +26,17 @@ import {
 } from "../reading-view";
 import { createSpeechDocument } from "../speech-document";
 import { usePoetryStore } from "../store/poetry-store";
-import {
-  AuthorBioSheet,
-  CollapsibleStrains,
-  PoemAnnotationContent,
-} from "./PoemAnnotations";
+import { AuthorBioSheet, PoemAnnotationContent } from "./PoemAnnotations";
 import PoetrySpeech from "./PoetrySpeech";
 import PoetryTranslationSection from "./PoetryTranslationSection";
+import ReadingActions, { formatPoemForCopy } from "./ReadingActions";
 import ReadingControlsMobile from "./ReadingControls.mobile";
 import ReadingModeTabs from "./ReadingModeTabs";
 import ReadingSettingsPopover from "./ReadingSettingsPopover";
 
 interface PoemDetailViewProps {
+  manageLink?: ReactNode;
+  backLink?: ReactNode;
   settingsInHeader?: boolean;
   detail: PoemDetailModel | null;
   loading: boolean;
@@ -55,38 +45,25 @@ interface PoemDetailViewProps {
   onFontSizeChange: (size: number) => void;
   onLineHeightChange: (height: number) => void;
   onRandom?: () => void;
-  onPrev?: (() => void) | null;
-  onNext?: (() => void) | null;
   onBrowseAuthor?: (author: string) => void;
-  sidebarCollapsed?: boolean;
-  onToggleSidebar?: () => void;
   view?: PoetryReadingView;
   onViewChange?: (view: PoetryReadingView) => void;
   returnQuery?: string;
   returnPage?: "library" | "detail";
 }
 
-function formatPoemForCopy(detail: PoemDetailModel): string {
-  const byline = [detail.dynasty ? `[${detail.dynasty}]` : "", detail.author]
-    .filter(Boolean)
-    .join(" ");
-  return [detail.title, byline, "", ...detail.body].join("\n").trim();
-}
-
 export default function PoemDetail({
   detail,
   loading,
+  manageLink,
+  backLink,
   settingsInHeader = false,
   fontSize,
   lineHeight,
   onFontSizeChange,
   onLineHeightChange,
   onRandom,
-  onPrev,
-  onNext,
   onBrowseAuthor,
-  sidebarCollapsed = false,
-  onToggleSidebar,
   view: controlledView,
   onViewChange,
   returnQuery,
@@ -94,6 +71,8 @@ export default function PoemDetail({
 }: PoemDetailViewProps) {
   const { t } = useLingui();
   const narrow = !useDesktopLayout();
+  const liquid = usePoetryLiquid();
+  const glass = liquid && !narrow;
   const originalLabelId = useId();
   const preferredView = usePoetryStore((state) => state.readingView);
   const preferredReference = usePoetryStore((state) => state.referenceView);
@@ -109,17 +88,15 @@ export default function PoemDetail({
     (state) =>
       state.entries.find((entry) => entry.uid === detail?.uid)?.referenceView,
   );
-  const strainsOpen = useStore(
-    poetryReadingSession,
-    (state) =>
-      state.entries.find((entry) => entry.uid === detail?.uid)?.strainsOpen ??
-      false,
-  );
   const view = controlledView ?? savedView ?? preferredView;
   const referenceView =
     view === "original" ? (savedReference ?? preferredReference) : view;
   const activeView = narrow ? view : referenceView;
-  const splitMode = !narrow && readingLayout === "split";
+  const { reader, reference, compact, splitMode } = usePoetryReaderLayout(
+    glass,
+    narrow,
+    readingLayout,
+  );
   const [translationReadyUid, setTranslationReadyUid] = useState<string>();
   const [bio, setBio] = useState<AuthorBio | null>(null);
   const [speechSettingsOpen, setSpeechSettingsOpen] = useState(false);
@@ -212,6 +189,8 @@ export default function PoemDetail({
 
   return (
     <Tabs
+      ref={glass ? reader : undefined}
+      data-poetry-reader={glass ? (splitMode ? "split" : "stacked") : undefined}
       value={activeView}
       onValueChange={(value) => {
         const nextView = resolvePoetryReadingView(value);
@@ -232,70 +211,73 @@ export default function PoemDetail({
           settingsInHeader={settingsInHeader}
         />
       ) : (
-        <div className="workbench-pane border-border/80 bg-background flex h-11 shrink-0 items-center justify-between gap-3 border-b px-4">
+        <div
+          data-reading-bar={glass ? "" : undefined}
+          data-window-toolbar={glass ? "" : undefined}
+          data-reading-compact={compact ? "" : undefined}
+          data-tauri-drag-region={glass ? "deep" : undefined}
+          className={
+            glass
+              ? "poetry-reading-bar"
+              : "workbench-pane border-border/80 bg-background flex h-11 shrink-0 items-center justify-between gap-3 border-b px-4"
+          }
+        >
           <div className="flex min-w-0 items-center gap-2">
-            {onToggleSidebar ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label={sidebarCollapsed ? t`展开侧栏` : t`收起侧栏`}
-                title={sidebarCollapsed ? t`展开侧栏` : t`收起侧栏`}
-                onClick={onToggleSidebar}
-              >
-                {sidebarCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-              </Button>
-            ) : null}
+            {backLink}
             <span
               id={originalLabelId}
-              className="text-muted-foreground min-w-0 truncate text-xs font-medium"
+              className={
+                glass
+                  ? "sr-only"
+                  : "text-muted-foreground min-w-0 truncate text-xs font-medium"
+              }
               title={provenance || undefined}
             >
               {provenance || <Trans>原文</Trans>}
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1">
+          <div
+            className={
+              glass
+                ? "ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2"
+                : "flex shrink-0 items-center gap-1"
+            }
+          >
             <PoetrySpeech
               key={detail.uid}
               speech={speech}
               text={speechText}
               onSettingsOpenChange={setSpeechSettingsOpen}
             />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t`复制`}
-              title={t`复制`}
-              onClick={() => void handleCopy()}
-            >
-              {copied ? <Check className="text-primary" /> : <Copy />}
-            </Button>
-            <Button
-              type="button"
-              variant={splitMode ? "soft" : "ghost"}
-              size="icon-sm"
-              aria-label={splitMode ? t`切换为通读布局` : t`切换为对照布局`}
-              title={splitMode ? t`切换为通读布局` : t`切换为对照布局`}
-              onClick={() => setReadingLayout(splitMode ? "stacked" : "split")}
-            >
-              {splitMode ? <Columns2 /> : <Rows2 />}
-            </Button>
+            <ReadingActions
+              canSplit={!compact}
+              copied={copied}
+              splitMode={splitMode}
+              onCopy={() => void handleCopy()}
+              onLayoutChange={() =>
+                setReadingLayout(splitMode ? "stacked" : "split")
+              }
+            />
             {!settingsInHeader ? (
               <ReadingSettingsPopover
                 {...settings}
                 readingLayout={readingLayout}
+                canSplit={!compact}
                 onReadingLayoutChange={setReadingLayout}
               />
             ) : null}
+            {manageLink}
           </div>
         </div>
       )}
 
       {/* 朗读错误独立呈现在单行工具条之下，不撑破 h-11 顶栏并保留 role="alert"。 */}
       {!narrow && speech.error && !speechSettingsOpen ? (
-        <div className="border-border/75 shrink-0 border-b px-4 py-2">
+        <div
+          data-reading-bar={glass ? "" : undefined}
+          className="border-border/75 shrink-0 border-b px-4 py-2"
+        >
           <InlineErrorBanner
             action={
               <Button
@@ -317,6 +299,7 @@ export default function PoemDetail({
       {/* 单一 React 元素树在「左右独立滚动对照」与「上下通读」间无缝切换，绝不卸载译文与编辑草稿。 */}
       <div
         ref={outerViewport}
+        data-reading-area={glass ? "" : undefined}
         className={cn(
           "relative min-h-0 flex-1",
           splitMode
@@ -325,6 +308,7 @@ export default function PoemDetail({
         )}
       >
         <TabsContent
+          data-poetry-original={glass ? "" : undefined}
           value="original"
           forceMount
           hidden={narrow && view !== "original"}
@@ -441,10 +425,18 @@ export default function PoemDetail({
                     </span>
                   ) : null}
                 </div>
-                <span
-                  aria-hidden
-                  className="bg-border/90 mt-2 block h-px w-10"
-                />
+                {glass ? (
+                  provenance ? (
+                    <p className="text-muted-foreground font-sans text-xs wrap-anywhere">
+                      {provenance}
+                    </p>
+                  ) : null
+                ) : (
+                  <span
+                    aria-hidden
+                    className="bg-border/90 mt-2 block h-px w-10"
+                  />
+                )}
               </header>
 
               <div
@@ -457,92 +449,13 @@ export default function PoemDetail({
                   </p>
                 ))}
               </div>
-
-              <CollapsibleStrains
-                strains={detail.strains}
-                open={strainsOpen}
-                onOpenChange={(open) =>
-                  poetryReadingSession
-                    .getState()
-                    .update(detail.uid, { strainsOpen: open })
-                }
-              />
-
-              {onPrev || onNext || onRandom ? (
-                <footer className="border-border/60 mt-4 flex items-center justify-center gap-2 border-t pt-4 font-sans">
-                  {onPrev !== undefined ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size={narrow ? "icon-sm" : "xs"}
-                      aria-label={
-                        narrow
-                          ? t({ message: "上一首", context: "poetry" })
-                          : undefined
-                      }
-                      title={
-                        narrow
-                          ? t({ message: "上一首", context: "poetry" })
-                          : undefined
-                      }
-                      disabled={!onPrev}
-                      onClick={() => onPrev?.()}
-                    >
-                      <ChevronLeft
-                        data-icon={narrow ? undefined : "inline-start"}
-                        aria-hidden
-                      />
-                      {narrow ? null : <Trans context="poetry">上一首</Trans>}
-                    </Button>
-                  ) : null}
-                  {onRandom ? (
-                    <Button
-                      type="button"
-                      variant="soft"
-                      size={narrow ? "icon-sm" : "xs"}
-                      aria-label={narrow ? t`随机` : undefined}
-                      title={narrow ? t`随机` : undefined}
-                      onClick={onRandom}
-                    >
-                      <Shuffle
-                        data-icon={narrow ? undefined : "inline-start"}
-                        aria-hidden
-                      />
-                      {narrow ? null : <Trans>随机</Trans>}
-                    </Button>
-                  ) : null}
-                  {onNext !== undefined ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size={narrow ? "icon-sm" : "xs"}
-                      aria-label={
-                        narrow
-                          ? t({ message: "下一首", context: "poetry" })
-                          : undefined
-                      }
-                      title={
-                        narrow
-                          ? t({ message: "下一首", context: "poetry" })
-                          : undefined
-                      }
-                      disabled={!onNext}
-                      onClick={() => onNext?.()}
-                    >
-                      {narrow ? null : <Trans context="poetry">下一首</Trans>}
-                      <ChevronRight
-                        data-icon={narrow ? undefined : "inline-end"}
-                        aria-hidden
-                      />
-                    </Button>
-                  ) : null}
-                </footer>
-              ) : null}
             </article>
           </div>
         </TabsContent>
 
         <div
+          ref={glass && splitMode ? reference : undefined}
+          data-reading-reference={glass ? "" : undefined}
           hidden={narrow && activeView === "original"}
           className={cn(
             splitMode
@@ -552,6 +465,7 @@ export default function PoemDetail({
         >
           {!narrow ? (
             <div
+              data-reference-heading={glass ? "" : undefined}
               className={cn(
                 "border-border/75 shrink-0 border-b",
                 splitMode ? "flex h-10 items-center px-4" : "mb-4 pt-2",
@@ -562,6 +476,7 @@ export default function PoemDetail({
           ) : null}
 
           <div
+            data-reference-body={glass ? "" : undefined}
             className={cn(
               splitMode
                 ? "app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-5 py-5"
@@ -598,8 +513,17 @@ export default function PoemDetail({
               />
             </TabsContent>
           </div>
+          {glass && splitMode ? (
+            <MaterialScrollEdges namespace="poetry-ref" />
+          ) : null}
         </div>
+        {glass && splitMode ? (
+          <MaterialScrollEdges namespace="poetry-read" />
+        ) : null}
       </div>
+      {glass && !splitMode ? (
+        <MaterialScrollEdges namespace="poetry-read" />
+      ) : null}
 
       <AuthorBioSheet
         bio={bio}

@@ -4,6 +4,9 @@ import { cn } from "cn";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { isDesktopPlatform } from "~/lib/platform";
+import { useSettingsStore } from "~/store/settings";
+
 function TooltipProvider({
   delayDuration = 280,
   skipDelayDuration = 350,
@@ -22,6 +25,7 @@ function TooltipProvider({
 function Tooltip({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   // 工具提示是悬停时的辅助提示；在纯触摸设备上 Radix 会在点按时
   //（通过聚焦）弹出，反而碍事 —— 因此在那里保持关闭。
   const [isTouchOnly] = React.useState(
@@ -33,7 +37,9 @@ function Tooltip({
     <TooltipPrimitive.Root
       data-slot="tooltip"
       {...props}
-      {...(isTouchOnly ? { open: false } : {})}
+      {...(isTouchOnly || (liquid && isDesktopPlatform())
+        ? { open: false }
+        : {})}
     />
   );
 }

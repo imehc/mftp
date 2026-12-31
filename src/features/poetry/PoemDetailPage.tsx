@@ -6,11 +6,13 @@ import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { StateView } from "~/components/workbench";
 import { BackLink } from "~/features/navigation/BackLink";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import PoemDetail from "./components/PoemDetail";
 import PoetryReadError from "./components/PoetryReadError";
 import ReadingSettingsPopover from "./components/ReadingSettingsPopover";
 import { usePoemRead } from "./hooks/use-poem-read";
+import PoetryPage, { useDesktopPoetryMaterial } from "./PoetryPage";
 import type { PoetryReadingView } from "./reading-view";
 import { usePoetryStore } from "./store/poetry-store";
 
@@ -37,12 +39,39 @@ export default function PoemDetailPage({
   const setLineHeight = usePoetryStore((s) => s.setLineHeight);
   const setReadingLayout = usePoetryStore((s) => s.setReadingLayout);
   const { detail, error, loading, retry } = usePoemRead(uid);
+  const desktop = useDesktopLayout();
+  const glass = useDesktopPoetryMaterial() && desktop;
+  const backLink = (
+    <Button variant={glass ? "outline" : "ghost"} size="icon-sm" asChild>
+      <BackLink
+        aria-label={t`返回古诗词`}
+        title={t`返回古诗词`}
+        to="/library"
+        search={{
+          q: backQuery,
+          poem: undefined,
+        }}
+      >
+        <ArrowLeft data-icon="inline-start" />
+      </BackLink>
+    </Button>
+  );
+  const manageLink = (
+    <Button variant={glass ? "outline" : "ghost"} size="icon-sm" asChild>
+      <Link
+        to="/library/manage"
+        search={{ poem: uid, q: backQuery, view, from: "detail" }}
+        aria-label={t`数据管理`}
+        title={t`数据管理`}
+      >
+        <SlidersHorizontal aria-hidden />
+      </Link>
+    </Button>
+  );
   return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col"
-    >
+    <PoetryPage page="detail">
       <ToolPageHeader
+        desktopMode={glass ? "title-only" : "default"}
         showHome={false}
         title={detail?.title ?? <Trans>古诗词</Trans>}
         trailing={
@@ -55,34 +84,21 @@ export default function PoemDetailPage({
               onLineHeightChange={setLineHeight}
               onReadingLayoutChange={setReadingLayout}
             />
-            <Button variant="ghost" size="icon-sm" asChild>
-              <Link
-                to="/library/manage"
-                search={{ poem: uid, q: backQuery, view, from: "detail" }}
-                aria-label={t`数据管理`}
-                title={t`数据管理`}
-              >
-                <SlidersHorizontal aria-hidden />
-              </Link>
-            </Button>
+            {manageLink}
           </>
         }
-        leading={
-          <Button variant="ghost" size="icon-sm" asChild>
-            <BackLink
-              aria-label={t`返回古诗词`}
-              title={t`返回古诗词`}
-              to="/library"
-              search={{
-                q: backQuery,
-                poem: undefined,
-              }}
-            >
-              <ArrowLeft data-icon="inline-start" />
-            </BackLink>
-          </Button>
-        }
+        leading={backLink}
       />
+      {glass && (loading || !detail) ? (
+        <div
+          data-window-toolbar=""
+          data-tauri-drag-region="deep"
+          className="flex items-center justify-between px-4"
+        >
+          {backLink}
+          {manageLink}
+        </div>
+      ) : null}
       {error ? <PoetryReadError error={error} onRetry={retry} /> : null}
       {error && !detail ? null : !loading && !detail ? (
         <StateView
@@ -93,7 +109,9 @@ export default function PoemDetailPage({
         />
       ) : (
         <PoemDetail
-          settingsInHeader
+          settingsInHeader={!glass}
+          manageLink={glass ? manageLink : undefined}
+          backLink={glass ? backLink : undefined}
           detail={detail}
           loading={loading}
           fontSize={fontSize}
@@ -106,6 +124,6 @@ export default function PoemDetailPage({
           returnPage="detail"
         />
       )}
-    </main>
+    </PoetryPage>
   );
 }

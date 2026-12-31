@@ -1,3 +1,4 @@
+import { followGlass } from "@mftp/liquid-glass/glass-layer";
 import {
   GlassPopupAnchor,
   GlassPopupSurface,
@@ -82,6 +83,18 @@ export default function LiquidPopup({
   useLayoutEffect(() => {
     if (surface) return bindPopupPresence(anchor, surface);
   }, [anchor, surface]);
+  useLayoutEffect(() => {
+    if (!surface) return;
+    // 表单的玻璃子控件跟随面板原版位移与缩放，避免画布停留在上一帧的位置。
+    const follow = () => followGlass(surface);
+    follow();
+    const observer = new MutationObserver(follow);
+    observer.observe(surface, {
+      attributes: true,
+      attributeFilter: ["data-state", "data-glass-popup"],
+    });
+    return () => observer.disconnect();
+  }, [surface]);
   return (
     <>
       {createPortal(<GlassPopupAnchor popup={popup} />, anchor)}

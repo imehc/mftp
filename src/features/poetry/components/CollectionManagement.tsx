@@ -21,7 +21,11 @@ import {
   InputGroupInput,
 } from "~/components/ui/input-group";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import { InlineErrorBanner, StateView } from "~/components/workbench";
+import {
+  InlineErrorBanner,
+  SearchInput,
+  StateView,
+} from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import { isDesktopPlatform } from "~/lib/platform";
@@ -30,6 +34,7 @@ import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { PoetryCollectionStatus } from "~/types";
 
 import type { usePoetryCollectionsManage } from "../hooks/use-poetry-collections-manage";
+import { usePoetryLiquid } from "../poetry-material";
 
 type Controller = ReturnType<typeof usePoetryCollectionsManage>;
 
@@ -65,6 +70,7 @@ function CollectionRow({
   controller: Controller;
 }) {
   const { t } = useLingui();
+  const liquid = usePoetryLiquid();
   const name = item.name;
   const count = item.poemCount;
   const checked = !item.installed && controller.selected.has(item.id);
@@ -100,12 +106,17 @@ function CollectionRow({
         </span>
         <Button
           type="button"
-          variant="ghost"
+          variant={liquid ? "destructive" : "ghost"}
+          materialBackdrop={liquid ? "scene" : undefined}
           size="icon-xs"
           disabled={controller.busy}
           aria-label={t`卸载 ${name}`}
           title={t`卸载 ${name}`}
-          className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity focus-visible:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"
+          className={
+            liquid
+              ? "shrink-0"
+              : "text-muted-foreground hover:text-destructive shrink-0 transition-opacity focus-visible:opacity-100 motion-reduce:transition-none md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 pointer-coarse:opacity-100"
+          }
           onClick={() => controller.setPendingDelete(item)}
         >
           <Trash2 aria-hidden />
@@ -153,6 +164,7 @@ export function CollectionCatalog({
   scrollable?: boolean;
 }) {
   const { t } = useLingui();
+  const liquid = usePoetryLiquid();
   const [tab, setTab] = useState<CollectionTab>("all");
   const [query, setQuery] = useState("");
   const localDataAvailable = isDesktopPlatform();
@@ -196,13 +208,24 @@ export function CollectionCatalog({
       )}
     >
       {/* 极细底线筛选页签 + 同高搜索框 */}
-      <div className="border-border/80 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 md:flex-row md:items-center md:justify-between md:px-4 md:py-0">
+      <div
+        data-search-toolbar={liquid ? "" : undefined}
+        className={
+          liquid
+            ? "poetry-catalog-search flex flex-wrap items-center gap-2"
+            : "border-border/80 flex shrink-0 flex-col gap-2 border-b px-3 pt-1 pb-2 md:flex-row md:items-center md:justify-between md:px-4 md:py-0"
+        }
+      >
         <Tabs
           value={tab}
           onValueChange={(value) => setTab(value as CollectionTab)}
           className="gap-0"
         >
-          <TabsList variant="line" className="h-10 w-full md:w-auto">
+          <TabsList
+            variant={liquid ? "default" : "line"}
+            size={liquid ? "md" : undefined}
+            className={liquid ? undefined : "h-10 w-full md:w-auto"}
+          >
             <TabsTrigger value="all" className="gap-1.5 px-2.5 text-xs">
               <Trans>全部</Trans>
               <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
@@ -226,36 +249,53 @@ export function CollectionCatalog({
           </TabsList>
         </Tabs>
 
-        <div className="min-w-0 md:w-56 md:py-1.5">
-          <InputGroup className="border-border/80 bg-muted/35 h-10 md:h-8">
-            <InputGroupAddon>
-              <Search aria-hidden />
-            </InputGroupAddon>
-            <InputGroupInput
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t`搜索合集`}
-              aria-label={t`搜索合集`}
-              className="text-base md:text-xs"
-            />
-            {query ? (
-              <InputGroupAddon align="inline-end">
-                <InputGroupButton
-                  size="icon-xs"
-                  aria-label={t`清空搜索`}
-                  onClick={() => setQuery("")}
-                >
-                  <X />
-                </InputGroupButton>
+        {liquid ? (
+          <SearchInput
+            materialVariant="field"
+            className="flex-1 basis-40"
+            value={query}
+            onValueChange={setQuery}
+            placeholder={t`搜索合集`}
+            aria-label={t`搜索合集`}
+          />
+        ) : (
+          <div className="min-w-0 md:w-56 md:py-1.5">
+            <InputGroup className="border-border/80 bg-muted/35 h-10 md:h-8">
+              <InputGroupAddon>
+                <Search aria-hidden />
               </InputGroupAddon>
-            ) : null}
-          </InputGroup>
-        </div>
+              <InputGroupInput
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t`搜索合集`}
+                aria-label={t`搜索合集`}
+                className="text-base md:text-xs"
+              />
+              {query ? (
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton
+                    size="icon-xs"
+                    aria-label={t`清空搜索`}
+                    onClick={() => setQuery("")}
+                  >
+                    <X />
+                  </InputGroupButton>
+                </InputGroupAddon>
+              ) : null}
+            </InputGroup>
+          </div>
+        )}
       </div>
 
       {/* 上下文批量选择条：将本地 tar.gz 导入放回其真正依赖的待选合集语境中。 */}
       {showBatchBar ? (
-        <div className="border-border/70 bg-canvas/40 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 md:px-4">
+        <div
+          className={
+            liquid
+              ? "flex shrink-0 flex-wrap items-center justify-between gap-2 py-3"
+              : "border-border/70 bg-canvas/40 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-1.5 md:px-4"
+          }
+        >
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-muted-foreground text-xs tabular-nums">
               <Trans>已选 {selectedCount} 项</Trans>
@@ -317,6 +357,7 @@ export function CollectionCatalog({
       ) : null}
 
       <div
+        data-poetry-collections={liquid ? "" : undefined}
         className={cn(
           "flex flex-col",
           scrollable &&
@@ -398,7 +439,10 @@ export function CollectionCatalog({
         ) : (
           <>
             {showPendingSection && visiblePending.length > 0 ? (
-              <section aria-label={t`可下载合集`}>
+              <section
+                data-material-panel={liquid ? "" : undefined}
+                aria-label={t`可下载合集`}
+              >
                 {tab === "all" ? (
                   <div className="border-border/60 bg-canvas/55 text-muted-foreground flex h-7.5 items-center gap-1.5 border-b px-3.5 text-[11px] font-medium md:px-4">
                     <Trans>可下载合集</Trans>
@@ -418,7 +462,10 @@ export function CollectionCatalog({
             ) : null}
 
             {showInstalledSection && visibleInstalled.length > 0 ? (
-              <section aria-label={t`已安装`}>
+              <section
+                data-material-panel={liquid ? "" : undefined}
+                aria-label={t`已安装`}
+              >
                 {tab === "all" ? (
                   <div className="border-border/60 bg-canvas/55 text-muted-foreground flex h-7.5 items-center gap-1.5 border-b px-3.5 text-[11px] font-medium md:px-4">
                     <Trans>已安装</Trans>

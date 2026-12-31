@@ -2,19 +2,22 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { BookOpen } from "lucide-react";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { useVirtualScrollMargin } from "~/components/workbench/use-virtual-scroll-margin";
 import { describeError } from "~/lib/errors";
 import { useVirtualizerFontSize } from "~/lib/root-font-size";
 import type { PoemSummary } from "~/types";
 
+import { usePoetryLiquid } from "../poetry-material";
 import { browseQuery } from "../queries";
 import PoemCard from "./PoemCard";
 
 interface PoemListProps {
   /** 改变此 key 会重置列表（筛选 / 范围 / 查询发生变化）。 */
+  topInset?: number;
   resetKey: string;
   query?: string;
   collectionIds: string[];
@@ -32,6 +35,7 @@ interface PoemListProps {
  * 绝不一次拉取整库（25 万余首宋词必须保持惰性加载）。
  */
 export default function PoemList({
+  topInset = 0,
   resetKey,
   query,
   collectionIds,
@@ -43,7 +47,13 @@ export default function PoemList({
   scrollStorageKey,
 }: PoemListProps) {
   const { t } = useLingui();
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const liquid = usePoetryLiquid();
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+  const { ref: contentRef, margin } = useVirtualScrollMargin(
+    scroller,
+    liquid,
+    topInset,
+  );
   const browse = useInfiniteQuery(browseQuery(collectionIds, author));
   const state = {
     items: browse.data?.pages.flatMap((page) => page.items) ?? [],
@@ -66,39 +76,44 @@ export default function PoemList({
     notifyItems(browse.data?.pages.flatMap((page) => page.items) ?? []);
   }, [browse.data]);
   useEffect(() => {
-    scrollRef.current?.scrollTo({
+    scroller?.scrollTo({
       top: 0,
     });
     restoredScroll.current = false;
     notifyCountReset();
-  }, [resetKey]);
+  }, [resetKey, scroller]);
 
   useEffect(() => {
-    if (!scrollStorageKey || state.items.length === 0 || restoredScroll.current)
+    if (
+      !scroller ||
+      !scrollStorageKey ||
+      state.items.length === 0 ||
+      restoredScroll.current
+    )
       return;
     try {
       const saved = Number(sessionStorage.getItem(scrollStorageKey));
       if (Number.isFinite(saved) && saved > 0) {
-        requestAnimationFrame(() =>
-          scrollRef.current?.scrollTo({ top: saved }),
-        );
+        requestAnimationFrame(() => scroller?.scrollTo({ top: saved }));
       }
     } catch {
       // 存储不可用时仍保持列表可读。
     }
     restoredScroll.current = true;
-  }, [scrollStorageKey, state.items.length]);
+  }, [scroller, scrollStorageKey, state.items.length]);
 
   const virtualizer = useVirtualizer({
     count: state.items.length + (state.exhausted || error ? 0 : 1),
-    getScrollElement: () => scrollRef.current,
+    getScrollElement: () => scroller,
     estimateSize: () => 62,
     overscan: 8,
+    scrollMargin: margin,
+    scrollPaddingStart: topInset,
   });
   useVirtualizerFontSize(virtualizer);
   return (
     <div
-      ref={scrollRef}
+      ref={setScroller}
       role="list"
       aria-label={t`诗词列表`}
       className="app-scroll-safe-end relative h-full min-h-0 flex-1 overflow-y-auto overscroll-y-contain"
@@ -119,6 +134,7 @@ export default function PoemList({
       }}
     >
       <div
+        ref={liquid ? contentRef : undefined}
         style={{
           height: virtualizer.getTotalSize(),
           position: "relative",
@@ -137,7 +153,7 @@ export default function PoemList({
                 top: 0,
                 left: 0,
                 width: "100%",
-                transform: `translateY(${virtualRow.start}px)`,
+                transform: `translateY(${virtualRow.start - margin}px)`,
               }}
             >
               {poem ? (
