@@ -69,6 +69,7 @@ function Button({
   size = "default",
   asChild = false,
   fullWidth = false,
+  keepMaterialOnDisable = false,
   density = "auto",
   children,
   ...props
@@ -76,6 +77,8 @@ function Button({
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
     fullWidth?: boolean;
+    /** 高频更新时保留装饰画布，实际禁用与无障碍语义仍由按钮控制。 */
+    keepMaterialOnDisable?: boolean;
     /** auto/adaptive 在触控布局呈现实体触控高度，default 保持桌面紧凑尺寸，row 在窄屏覆盖整行。 */
     density?: "auto" | "default" | "adaptive" | "row";
   }) {
@@ -122,9 +125,10 @@ function Button({
           variant="button"
           tone={tone}
           disabled={
-            props.disabled ||
-            props["aria-disabled"] === true ||
-            props["aria-disabled"] === "true"
+            !keepMaterialOnDisable &&
+            (props.disabled ||
+              props["aria-disabled"] === true ||
+              props["aria-disabled"] === "true")
           }
         />
       ) : null}

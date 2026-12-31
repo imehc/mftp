@@ -93,7 +93,7 @@ msgstr "{ballName}, {points} pts"
 msgid "{characterCount, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{characterCount, plural, one {# character} other {# characters}}"
 
-#: src/features/crypto/CryptoTool.tsx:74
+#: src/features/crypto/CryptoTool.tsx:107
 msgid "{chars} 字符 / {size}"
 msgstr "{chars} chars / {size}"
 
@@ -861,7 +861,7 @@ msgstr "IP address"
 msgid "IP:端口 直连"
 msgstr "IP:port direct"
 
-#: src/features/crypto/use-crypto.ts:112
+#: src/features/crypto/use-crypto.ts:107
 msgid "JWT 格式无效，无法解析"
 msgstr "Invalid JWT format"
 
@@ -1033,13 +1033,11 @@ msgstr "Tauri version"
 msgid "Top 进程"
 msgstr "Top Processes"
 
-#: src/features/crypto/CryptoTool.tsx:251
-#: src/features/crypto/CryptoTool.tsx:434
+#: src/features/crypto/CryptoTool.tsx:382
 msgid "URL 安全"
 msgstr "URL-safe"
 
-#: src/features/crypto/CryptoTool.tsx:249
-#: src/features/crypto/CryptoTool.tsx:432
+#: src/features/crypto/CryptoTool.tsx:380
 msgid "URL 安全字符（-_ 替代 +/）"
 msgstr "URL-safe (-_ instead of +/)"
 
@@ -1604,8 +1602,7 @@ msgstr "Theme: Graphite (Default)"
 msgid "九颗球紧排成菱形，9 号在脚点。开球需落袋球数与越过开球线的球数合计不少于三颗，否则视为违规开球，由对手决定重摆或继续。"
 msgstr "The nine balls are racked in a tight diamond with the 9 on the foot spot. A break is legal when potted balls plus balls driven past the head string total at least three; otherwise it is an illegal break and the opponent chooses between a re-rack and playing on."
 
-#: src/features/crypto/CryptoTool.tsx:286
-#: src/features/crypto/CryptoTool.tsx:463
+#: src/features/crypto/CryptoTool.tsx:425
 msgid "互换"
 msgstr "Swap"
 
@@ -2645,9 +2642,9 @@ msgstr "Changed — click to re-translate"
 msgid "内容已截断"
 msgstr "Content truncated"
 
-#: src/features/crypto/use-crypto.ts:84
-#: src/features/crypto/use-crypto.ts:93
-#: src/features/crypto/use-crypto.ts:101
+#: src/features/crypto/use-crypto.ts:79
+#: src/features/crypto/use-crypto.ts:88
+#: src/features/crypto/use-crypto.ts:96
 msgid "内容无效，无法解码"
 msgstr "Invalid content, cannot decode"
 
@@ -2889,9 +2886,10 @@ msgstr "Switch to connection"
 msgid "切换剩余时长显示"
 msgstr "Toggle remaining time"
 
-#: src/features/crypto/CryptoTool.tsx:175
-#: src/features/crypto/CryptoTool.tsx:176
-#: src/features/crypto/CryptoTool.tsx:362
+#: src/features/crypto/CryptoTool.tsx:273
+#: src/features/crypto/CryptoTool.tsx:274
+#: src/features/crypto/CryptoTool.tsx:286
+#: src/features/crypto/CryptoTool.tsx:287
 msgid "切换编码与解码"
 msgstr "Toggle encode / decode"
 
@@ -3383,7 +3381,7 @@ msgstr "Encrypted backups are decrypted during import. Their contents cannot be 
 msgid "加密导出"
 msgstr "Encrypt export"
 
-#: src/features/crypto/CryptoTool.tsx:134
+#: src/features/crypto/CryptoTool.tsx:199
 #: src/features/home/entries.tsx:110
 #: src/features/navigation/NavigationRail.desktop.tsx:108
 msgid "加解密"
@@ -4742,11 +4740,11 @@ msgstr "The note editing session has closed. Please reopen it"
 msgid "备注首图"
 msgstr "First note image"
 
-#: src/components/CopyButton.tsx:70
+#: src/components/CopyButton.tsx:72
 #: src/features/activity/logs/ExecutionLogDetails.tsx:56
 #: src/features/agent-sessions/SessionConversation.tsx:256
 #: src/features/agent-sessions/SessionConversation.tsx:257
-#: src/features/crypto/CryptoResults.tsx:19
+#: src/features/crypto/CryptoTool.tsx:451
 #: src/features/poetry/components/PoemDetail.tsx:269
 #: src/features/poetry/components/PoemDetail.tsx:270
 #: src/features/poetry/components/PoemDetail.tsx:367
@@ -4759,15 +4757,15 @@ msgstr "First note image"
 msgid "复制"
 msgstr "Copy"
 
+#: src/features/crypto/CryptoResults.tsx:35
+#: src/features/crypto/CryptoTool.tsx:451
+msgid "复制 {name}"
+msgstr "Copy {name}"
+
 #: src/features/agent-sessions/SessionDetail.tsx:275
 #: src/features/agent-sessions/SessionDetail.tsx:276
 msgid "复制 session ID"
 msgstr "Copy session ID"
-
-#: src/features/crypto/CryptoTool.tsx:301
-#: src/features/crypto/CryptoTool.tsx:479
-msgid "复制 SHA-256"
-msgstr "Copy SHA-256"
 
 #: src/features/todo/notes/TodoNoteContent.tsx:53
 msgid "复制代码"
@@ -4844,8 +4842,6 @@ msgstr "Copy environment info"
 msgid "复制确认码"
 msgstr "Copy confirmation code"
 
-#: src/features/crypto/CryptoTool.tsx:301
-#: src/features/crypto/CryptoTool.tsx:479
 #: src/features/translation/TranslationCanvas.mobile.tsx:252
 msgid "复制结果"
 msgstr "Copy result"
@@ -4907,8 +4903,7 @@ msgstr "Multi-tab terminal, SFTP & monitor"
 msgid "多选"
 msgstr "Select"
 
-#: src/features/crypto/CryptoTool.tsx:261
-#: src/features/crypto/CryptoTool.tsx:444
+#: src/features/crypto/CryptoTool.tsx:391
 msgid "大写"
 msgstr "Uppercase"
 
@@ -5084,7 +5079,7 @@ msgstr "Jump to error"
 msgid "定时停止"
 msgstr "Sleep timer"
 
-#: src/features/crypto/CryptoResults.tsx:39
+#: src/features/crypto/CryptoResults.tsx:59
 msgid "实时计算 SHA-256、SHA-512、SHA-384 与 SHA-1 摘要"
 msgstr "Compute SHA-256, SHA-512, SHA-384, and SHA-1 digests live"
 
@@ -5571,8 +5566,7 @@ msgstr "Removes {count} selected history items. Favorites, playlists, and downlo
 msgid "将移除此队列条目，正在播放的条目移除后会切换到下一首。"
 msgstr "This song will be removed from the queue. If it is playing, playback will move to the next song."
 
-#: src/features/crypto/CryptoTool.tsx:287
-#: src/features/crypto/CryptoTool.tsx:464
+#: src/features/crypto/CryptoTool.tsx:426
 msgid "将结果写回输入并切换模式"
 msgstr "Write result back to input and switch mode"
 
@@ -5981,7 +5975,7 @@ msgstr "Filters are active"
 msgid "已在歌单"
 msgstr "In playlist"
 
-#: src/components/CopyButton.tsx:71
+#: src/components/CopyButton.tsx:73
 #: src/features/about/use-about.ts:250
 #: src/features/activity/logs/ExecutionLogDetailView.tsx:69
 #: src/features/lan-transfer/LanServiceCard.tsx:128
@@ -6271,7 +6265,7 @@ msgstr "Recorded"
 msgid "已读取 {processedFiles} / {totalFiles} 个文件"
 msgstr "Read {processedFiles} / {totalFiles} files"
 
-#: src/features/crypto/CryptoResults.tsx:117
+#: src/features/crypto/CryptoResults.tsx:163
 msgid "已过期"
 msgstr "Expired"
 
@@ -8358,10 +8352,8 @@ msgstr "Time"
 msgid "时间记录"
 msgstr "Timestamps"
 
-#: src/features/crypto/CryptoTool.tsx:156
-#: src/features/crypto/CryptoTool.tsx:238
-#: src/features/crypto/CryptoTool.tsx:341
-#: src/features/crypto/CryptoTool.tsx:421
+#: src/features/crypto/CryptoTool.tsx:258
+#: src/features/crypto/CryptoTool.tsx:369
 msgid "明文"
 msgstr "Plaintext"
 
@@ -8753,7 +8745,7 @@ msgstr "Replace trust and connect"
 msgid "月份"
 msgstr "Month"
 
-#: src/features/crypto/CryptoResults.tsx:119
+#: src/features/crypto/CryptoResults.tsx:165
 msgid "有效期内"
 msgstr "Active"
 
@@ -9096,7 +9088,7 @@ msgstr "The local destination is a folder and cannot be overwritten"
 msgid "本地解压中"
 msgstr "Extracting locally"
 
-#: src/features/crypto/CryptoResults.tsx:86
+#: src/features/crypto/CryptoResults.tsx:129
 msgid "本地解析 Header、Payload 与时间声明，不发送网络请求"
 msgstr "Decode Header, Payload, and time claims locally without network calls"
 
@@ -10013,6 +10005,10 @@ msgstr "Decrypting backup…"
 msgid "正在解析并校验备份…"
 msgstr "Parsing and verifying backup…"
 
+#: src/features/crypto/CryptoResults.tsx:95
+msgid "正在计算摘要"
+msgstr "Computing digests"
+
 #. 当前播放是音色样本
 #. 当前播放是音色样本
 #: src/features/poetry/components/PoetrySpeech.tsx:376
@@ -10522,10 +10518,8 @@ msgstr "Scope"
 #. 确认清空当前运行期日志的按钮
 #: src/features/about/AboutPanel.tsx:321
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:209
-#: src/features/crypto/CryptoTool.tsx:201
-#: src/features/crypto/CryptoTool.tsx:202
-#: src/features/crypto/CryptoTool.tsx:384
-#: src/features/crypto/CryptoTool.tsx:385
+#: src/features/crypto/CryptoTool.tsx:308
+#: src/features/crypto/CryptoTool.tsx:309
 #: src/features/formatter/FormatterActions.tsx:230
 #: src/features/media-compress/components/CompressDropzone.tsx:218
 #: src/features/music/downloads/DownloadsPanel.tsx:342
@@ -11562,8 +11556,7 @@ msgstr "Empty space, row {row}, column {column}"
 msgid "空格"
 msgstr "Empty square"
 
-#: src/features/crypto/CryptoTool.tsx:270
-#: src/features/crypto/CryptoTool.tsx:453
+#: src/features/crypto/CryptoTool.tsx:400
 msgid "空格分隔"
 msgstr "Spaced"
 
@@ -11732,11 +11725,11 @@ msgstr "Waiting for monitor data"
 msgid "等待确认"
 msgstr "Awaiting confirmation"
 
-#: src/features/crypto/CryptoResults.tsx:84
+#: src/features/crypto/CryptoResults.tsx:127
 msgid "等待输入 JWT"
 msgstr "Waiting for a JWT"
 
-#: src/features/crypto/CryptoResults.tsx:37
+#: src/features/crypto/CryptoResults.tsx:57
 msgid "等待输入文本"
 msgstr "Waiting for input"
 
@@ -11847,7 +11840,7 @@ msgstr "Pink"
 msgid "粘滞位"
 msgstr "Sticky bit"
 
-#: src/features/crypto/CryptoTool.tsx:97
+#: src/features/crypto/CryptoTool.tsx:156
 msgid "粘贴 JWT 令牌（支持含 Bearer 前缀）"
 msgstr "Paste a JWT token (Bearer prefix supported)"
 
@@ -12015,8 +12008,7 @@ msgstr "End frame"
 
 #: src/features/activity/logs/ExecutionLogList.tsx:223
 #: src/features/activity/logs/LogFilters.tsx:116
-#: src/features/crypto/CryptoTool.tsx:241
-#: src/features/crypto/CryptoTool.tsx:424
+#: src/features/crypto/CryptoTool.tsx:372
 msgid "结果"
 msgstr "Result"
 
@@ -12127,8 +12119,7 @@ msgstr "Cache media artwork"
 msgid "缓存文件已失效，请重新下载"
 msgstr "Cached file is no longer available. Please download again."
 
-#: src/features/crypto/CryptoTool.tsx:182
-#: src/features/crypto/CryptoTool.tsx:366
+#: src/features/crypto/CryptoTool.tsx:189
 msgid "编码"
 msgstr "Encode"
 
@@ -12136,7 +12127,7 @@ msgstr "Encode"
 msgid "编码中"
 msgstr "Encoding"
 
-#: src/features/crypto/use-crypto.ts:85
+#: src/features/crypto/use-crypto.ts:80
 msgid "编码失败"
 msgstr "Encoding failed"
 
@@ -12610,8 +12601,7 @@ msgstr "Demuxing"
 msgid "解析起始目录"
 msgstr "Resolve start directory"
 
-#: src/features/crypto/CryptoTool.tsx:184
-#: src/features/crypto/CryptoTool.tsx:368
+#: src/features/crypto/CryptoTool.tsx:189
 msgid "解码"
 msgstr "Decode"
 
@@ -12638,7 +12628,7 @@ msgstr "Timing and undo"
 msgid "计算"
 msgstr "Compute"
 
-#: src/features/crypto/use-crypto.ts:52
+#: src/features/crypto/use-crypto.ts:100
 msgid "计算摘要失败"
 msgstr "Failed to compute digest"
 
@@ -13402,8 +13392,7 @@ msgstr "Turn 180 degrees"
 msgid "转动开始计时"
 msgstr "Turn to start the timer"
 
-#: src/features/crypto/CryptoTool.tsx:322
-#: src/features/crypto/CryptoTool.tsx:500
+#: src/features/crypto/CryptoTool.tsx:475
 msgid "转换结果将实时显示在这里"
 msgstr "Converted output appears here live"
 
@@ -13450,8 +13439,7 @@ msgstr "Assistance"
 msgid "辅助功能权限已重置，请重新开启划词翻译并授权"
 msgstr "Accessibility permission was reset. Re-enable selection translation to grant it again."
 
-#: src/features/crypto/CryptoTool.tsx:163
-#: src/features/crypto/CryptoTool.tsx:348
+#: src/features/crypto/CryptoTool.tsx:265
 msgid "输入"
 msgstr "Input"
 
@@ -13479,7 +13467,7 @@ msgstr "Search for a song to find music you love"
 msgid "输入歌名与歌手后点击搜索，从候选结果中选用即可。"
 msgstr "Enter the song title and artist to search and pick a match."
 
-#: src/features/crypto/CryptoTool.tsx:99
+#: src/features/crypto/CryptoTool.tsx:158
 msgid "输入要编码的文本"
 msgstr "Enter text to encode"
 
@@ -13488,11 +13476,11 @@ msgstr "Enter text to encode"
 msgid "输入要翻译的文本"
 msgstr "Enter text to translate"
 
-#: src/features/crypto/CryptoTool.tsx:100
+#: src/features/crypto/CryptoTool.tsx:159
 msgid "输入要解码的内容"
 msgstr "Enter content to decode"
 
-#: src/features/crypto/CryptoTool.tsx:95
+#: src/features/crypto/CryptoTool.tsx:154
 msgid "输入要计算哈希摘要的文本"
 msgstr "Enter text to hash"
 
@@ -14061,7 +14049,7 @@ msgstr "Select Private Key File"
 msgid "选择移动位置"
 msgstr "Select Move Location"
 
-#: src/features/crypto/CryptoTool.tsx:118
+#: src/features/crypto/CryptoTool.tsx:176
 msgid "选择算法"
 msgstr "Select algorithm"
 

@@ -14,6 +14,7 @@ type CopyButtonProps = Omit<
   label?: string;
   writeText?: (value: string) => Promise<void>;
   showLabel?: boolean;
+  labelClassName?: string;
   /** 复制反馈保留可见标签，仅更新图标与无障碍说明，避免工具栏占位变化。 */
   preserveLabel?: boolean;
   onError?: (error: unknown) => void;
@@ -58,6 +59,7 @@ export function CopyButton({
   label,
   writeText,
   showLabel = false,
+  labelClassName,
   preserveLabel = false,
   onError,
   title,
@@ -72,6 +74,7 @@ export function CopyButton({
   const currentTitle = copied
     ? defaultCopiedLabel
     : (label ?? title ?? defaultLabel);
+  const text = preserveLabel ? (label ?? title ?? defaultLabel) : currentTitle;
 
   return (
     <Button
@@ -107,11 +110,12 @@ export function CopyButton({
           )}
         />
       </span>
-      {showLabel
-        ? preserveLabel
-          ? (label ?? title ?? defaultLabel)
-          : currentTitle
-        : null}
+      {showLabel &&
+        (labelClassName ? (
+          <span className={labelClassName}>{text}</span>
+        ) : (
+          text
+        ))}
     </Button>
   );
 }
