@@ -15,12 +15,14 @@ import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "~/components/CopyButton";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
-import { StateView } from "~/components/workbench";
+import { StateView, SurfacePanel } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import type { VaultEntry, VaultEntryInput } from "~/types";
 
 import VaultInlineEditor, { passwordStrength } from "./VaultInlineEditor";
+import VaultPane from "./VaultPane";
 
 function entryInitial(title: string): string {
   const trimmed = title.trim();
@@ -34,6 +36,7 @@ function entryInitial(title: string): string {
  */
 export default function VaultInspector({
   entry,
+  liquid = false,
   mode,
   categories,
   busy,
@@ -47,6 +50,7 @@ export default function VaultInspector({
   onDelete,
 }: {
   entry: VaultEntry | null;
+  liquid?: boolean;
   mode: "view" | "edit" | "create";
   categories: string[];
   busy: boolean;
@@ -67,6 +71,7 @@ export default function VaultInspector({
   if (mode === "edit" || mode === "create") {
     return (
       <VaultInlineEditor
+        liquid={liquid}
         key={mode === "create" ? "__create__" : (entry?.id ?? "__edit__")}
         entry={mode === "edit" ? entry : null}
         categories={categories}
@@ -80,6 +85,7 @@ export default function VaultInspector({
   }
 
   if (!entry) {
+    if (liquid) return null;
     return (
       <div className="flex flex-1 items-center justify-center p-6">
         <StateView
@@ -112,74 +118,114 @@ export default function VaultInspector({
     );
   }
 
-  return (
-    <div
-      key={entry.id}
-      className="motion-safe:animate-in fade-in-0 flex min-h-0 flex-1 flex-col overflow-hidden duration-150 ease-(--ease-ui-out) motion-reduce:animate-none"
-    >
-      <div className="border-border/80 flex min-h-13 shrink-0 items-center justify-between gap-2 border-b px-3 py-2 md:min-h-0 md:px-6 md:py-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          {showBack ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t`返回列表`}
-              onClick={onBack}
-            >
-              <ArrowLeft />
-            </Button>
-          ) : null}
-          <span className="bg-accent-soft text-primary flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold">
-            {entryInitial(entry.title)}
-          </span>
-          <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold" title={entry.title}>
-              {entry.title}
-            </h2>
-            {entry.category ? (
-              <span className="text-muted-foreground block truncate text-xs">
-                {entry.category}
-              </span>
-            ) : null}
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
+  const passwordActions = (
+    <>
+      <ActionGroupItem
+        variant="ghost"
+        size="icon-sm"
+        disabled={!entry.password}
+        aria-label={visible ? t`隐藏密码` : t`显示密码`}
+        onClick={() => setRevealedId(visible ? null : entry.id)}
+      >
+        {visible ? <EyeOff /> : <Eye />}
+      </ActionGroupItem>
+      <ActionGroupItem asChild size="icon-sm">
+        <CopyButton
+          variant="ghost"
+          size="icon-sm"
+          value={entry.password ?? ""}
+          disabled={!entry.password}
+          label={t`复制密码`}
+          onError={(error) => toast.error(describeError(error, t))}
+        />
+      </ActionGroupItem>
+    </>
+  );
+
+  const iconOnly = liquid || showBack;
+  const header = (
+    <>
+      <div
+        className={cn("flex min-w-0 items-center gap-2", liquid && "flex-1")}
+      >
+        {showBack ? (
           <Button
-            variant={showBack ? "ghost" : "outline"}
-            size={showBack ? "icon-sm" : "sm"}
-            aria-label={t`编辑`}
-            title={t`编辑`}
-            disabled={busy}
-            onClick={() => onStartEdit(entry)}
-          >
-            <Pencil data-icon={showBack ? undefined : "inline-start"} />
-            {!showBack ? <Trans>编辑</Trans> : null}
-          </Button>
-          <Button
-            variant="ghost"
+            variant={liquid ? "outline" : "ghost"}
             size="icon-sm"
-            disabled={busy}
-            aria-label={t`删除`}
-            title={t`删除`}
-            className="text-muted-foreground hover:text-destructive"
-            onClick={() => onDelete(entry)}
+            aria-label={t`返回列表`}
+            onClick={onBack}
           >
-            <Trash2 />
+            <ArrowLeft />
           </Button>
+        ) : null}
+        <span className="bg-accent-soft text-primary flex size-9 shrink-0 items-center justify-center rounded-xl text-sm font-semibold">
+          {entryInitial(entry.title)}
+        </span>
+        <div className="min-w-0">
+          <h2 className="truncate text-sm font-semibold" title={entry.title}>
+            {entry.title}
+          </h2>
+          {entry.category ? (
+            <span className="text-muted-foreground block truncate text-xs">
+              {entry.category}
+            </span>
+          ) : null}
         </div>
       </div>
+      <ActionGroup
+        material={liquid}
+        aria-label={liquid ? entry.title : undefined}
+        className={liquid ? undefined : "gap-1"}
+      >
+        <ActionGroupItem
+          variant={iconOnly ? "ghost" : "outline"}
+          size={iconOnly ? "icon-sm" : "sm"}
+          aria-label={t`编辑`}
+          title={t`编辑`}
+          disabled={busy}
+          onClick={() => onStartEdit(entry)}
+        >
+          <Pencil data-icon={iconOnly ? undefined : "inline-start"} />
+          {!iconOnly ? <Trans>编辑</Trans> : null}
+        </ActionGroupItem>
+        <ActionGroupItem
+          destructive={liquid}
+          size="icon-sm"
+          disabled={busy}
+          aria-label={t`删除`}
+          title={t`删除`}
+          className={
+            liquid ? undefined : "text-muted-foreground hover:text-destructive"
+          }
+          onClick={() => onDelete(entry)}
+        >
+          <Trash2 />
+        </ActionGroupItem>
+      </ActionGroup>
+    </>
+  );
 
-      <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
-        <div className="mx-auto flex max-w-2xl flex-col gap-4">
-          <div className="border-border/80 bg-surface divide-border/70 divide-y rounded-lg border">
-            <DetailRow
-              label={<Trans>账号</Trans>}
-              value={
-                <span className="text-sm break-all select-all">
-                  {entry.username || "—"}
-                </span>
-              }
-              actions={
+  return (
+    <VaultPane
+      key={entry.id}
+      liquid={liquid}
+      showBack={showBack}
+      header={header}
+    >
+      <div
+        className={cn("flex flex-col gap-4", !liquid && "mx-auto max-w-2xl")}
+      >
+        <VaultGroup liquid={liquid} className="divide-border/70 divide-y">
+          <DetailRow
+            liquid={liquid}
+            label={t`账号`}
+            value={
+              <span className="text-sm break-all select-all">
+                {entry.username || "—"}
+              </span>
+            }
+            actions={
+              <ActionGroupItem asChild size="icon-sm">
                 <CopyButton
                   variant="ghost"
                   size="icon-sm"
@@ -188,81 +234,78 @@ export default function VaultInspector({
                   label={t`复制账号`}
                   onError={(error) => toast.error(describeError(error, t))}
                 />
-              }
-            />
-            <DetailRow
-              label={<Trans>密码</Trans>}
-              value={
-                <div className="flex flex-col gap-1.5">
-                  <span className="font-mono text-sm break-all select-all">
-                    {entry.password
-                      ? visible
-                        ? entry.password
-                        : "••••••••••••"
-                      : "—"}
-                  </span>
-                  {entry.password ? (
-                    <div className="flex items-center gap-2">
-                      <div className="flex gap-1">
-                        {[1, 2, 3].map((step) => (
-                          <span
-                            key={step}
-                            className={cn(
-                              "h-1 w-6 rounded-full transition-colors motion-reduce:transition-none",
-                              strength.level >= step
-                                ? strength.barClass
-                                : "bg-muted",
-                            )}
-                          />
-                        ))}
-                      </div>
-                      <span className="text-muted-foreground text-[11px]">
-                        {strength.level === 3
-                          ? t`强密码`
-                          : strength.level === 2
-                            ? t`中等强度`
-                            : t`建议增强`}
-                      </span>
+              </ActionGroupItem>
+            }
+          />
+          <DetailRow
+            liquid={liquid}
+            label={t`密码`}
+            value={
+              <div className="flex flex-col gap-1.5">
+                <span className="font-mono text-sm break-all select-all">
+                  {entry.password
+                    ? visible
+                      ? entry.password
+                      : "••••••••••••"
+                    : "—"}
+                </span>
+                {entry.password ? (
+                  <div
+                    className={cn(
+                      "flex items-center gap-2",
+                      liquid && "flex-wrap",
+                    )}
+                  >
+                    <div className="flex gap-1">
+                      {[1, 2, 3].map((step) => (
+                        <span
+                          key={step}
+                          className={cn(
+                            "h-1 w-6 rounded-full transition-colors motion-reduce:transition-none",
+                            strength.level >= step
+                              ? strength.barClass
+                              : "bg-muted",
+                          )}
+                        />
+                      ))}
                     </div>
-                  ) : null}
+                    <span className="text-muted-foreground text-[11px]">
+                      {strength.level === 3
+                        ? t`强密码`
+                        : strength.level === 2
+                          ? t`中等强度`
+                          : t`建议增强`}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            }
+            actions={
+              liquid ? (
+                passwordActions
+              ) : (
+                <div className="flex items-center gap-0.5">
+                  {passwordActions}
                 </div>
+              )
+            }
+          />
+          {entry.url ? (
+            <DetailRow
+              liquid={liquid}
+              label={t`网址`}
+              value={
+                <button
+                  type="button"
+                  onClick={handleOpenUrl}
+                  className="text-primary inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1.5 py-1 text-left text-sm break-all hover:underline md:min-h-0 md:py-0"
+                >
+                  <span>{entry.url}</span>
+                  <ExternalLink aria-hidden className="size-3.5 shrink-0" />
+                </button>
               }
               actions={
-                <div className="flex items-center gap-0.5">
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    disabled={!entry.password}
-                    aria-label={visible ? t`隐藏密码` : t`显示密码`}
-                    onClick={() => setRevealedId(visible ? null : entry.id)}
-                  >
-                    {visible ? <EyeOff /> : <Eye />}
-                  </Button>
-                  <CopyButton
-                    variant="ghost"
-                    size="icon-sm"
-                    value={entry.password ?? ""}
-                    disabled={!entry.password}
-                    label={t`复制密码`}
-                    onError={(error) => toast.error(describeError(error, t))}
-                  />
-                </div>
-              }
-            />
-            {entry.url ? (
-              <DetailRow
-                label={<Trans>网址</Trans>}
-                value={
-                  <button
-                    type="button"
-                    onClick={handleOpenUrl}
-                    className="text-primary inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1.5 py-1 text-left text-sm break-all hover:underline md:min-h-0 md:py-0"
-                  >
-                    <span>{entry.url}</span>
-                    <ExternalLink aria-hidden className="size-3.5 shrink-0" />
-                  </button>
-                }
-                actions={
+                <ActionGroupItem asChild size="icon-sm">
                   <CopyButton
                     variant="ghost"
                     size="icon-sm"
@@ -270,33 +313,59 @@ export default function VaultInspector({
                     label={t`复制网址`}
                     onError={(error) => toast.error(describeError(error, t))}
                   />
-                }
-              />
-            ) : null}
-          </div>
-
-          {entry.notes ? (
-            <div className="border-border/80 bg-surface flex flex-col gap-1.5 rounded-lg border p-4">
-              <span className="text-muted-foreground text-xs font-medium">
-                <Trans>备注</Trans>
-              </span>
-              <p className="text-sm leading-relaxed break-words whitespace-pre-wrap select-text">
-                {entry.notes}
-              </p>
-            </div>
+                </ActionGroupItem>
+              }
+            />
           ) : null}
-        </div>
+        </VaultGroup>
+
+        {entry.notes ? (
+          <VaultGroup liquid={liquid} className="flex flex-col gap-1.5 p-4">
+            <span className="text-muted-foreground text-xs font-medium">
+              <Trans>备注</Trans>
+            </span>
+            <p className="text-sm leading-relaxed break-words whitespace-pre-wrap select-text">
+              {entry.notes}
+            </p>
+          </VaultGroup>
+        ) : null}
       </div>
+    </VaultPane>
+  );
+}
+
+function VaultGroup({
+  liquid,
+  className,
+  children,
+}: {
+  liquid: boolean;
+  className: string;
+  children: ReactNode;
+}) {
+  return liquid ? (
+    <div data-material-panel="">
+      <SurfacePanel variant="inset" className={cn("p-0", className)}>
+        {children}
+      </SurfacePanel>
+    </div>
+  ) : (
+    <div
+      className={cn("border-border/80 bg-surface rounded-lg border", className)}
+    >
+      {children}
     </div>
   );
 }
 
 function DetailRow({
+  liquid,
   label,
   value,
   actions,
 }: {
-  label: ReactNode;
+  liquid: boolean;
+  label: string;
   value: ReactNode;
   actions?: ReactNode;
 }) {
@@ -308,7 +377,15 @@ function DetailRow({
         </div>
         <div className="min-w-0">{value}</div>
       </div>
-      {actions ? <div className="shrink-0">{actions}</div> : null}
+      {actions ? (
+        <div className="shrink-0">
+          {liquid ? (
+            <ActionGroup aria-label={label}>{actions}</ActionGroup>
+          ) : (
+            actions
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

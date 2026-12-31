@@ -153,6 +153,7 @@ html[data-material="liquid"][data-theme="aurora"]:has(
     [data-crypto-liquid],
     [data-media-page],
     [data-formatter-page],
+    [data-vault-page],
     [data-ssh-page],
     [data-todo-page],
     [data-translation-page],

@@ -21,7 +21,10 @@ import { GripVertical } from "lucide-react";
 import { toast } from "sonner";
 
 import { CopyButton } from "~/components/CopyButton";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { describeError } from "~/lib/errors";
 import type { VaultEntry } from "~/types";
 
@@ -33,11 +36,13 @@ function entryInitial(title: string): string {
 function VaultMasterRow({
   entry,
   selected,
+  liquid,
   sortable,
   onSelect,
 }: {
   entry: VaultEntry;
   selected: boolean;
+  liquid: boolean;
   sortable: boolean;
   onSelect: () => void;
 }) {
@@ -46,13 +51,44 @@ function VaultMasterRow({
     attributes,
     listeners,
     setNodeRef,
+    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
   } = useSortable({ id: entry.id, disabled: !sortable });
 
+  const dragHandle = sortable ? (
+    <Button
+      ref={setActivatorNodeRef}
+      data-vault-drag={liquid ? "" : undefined}
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      className="cursor-grab touch-none active:cursor-grabbing"
+      {...attributes}
+      {...listeners}
+      aria-label={t`拖动排序`}
+    >
+      <GripVertical className={liquid ? "size-3.5" : undefined} />
+    </Button>
+  ) : null;
+  const copyButton = (
+    <ActionGroupItem asChild size="icon-sm">
+      <CopyButton
+        variant="ghost"
+        size="icon-sm"
+        value={entry.password ?? ""}
+        label={t`复制密码`}
+        onError={(error) => toast.error(describeError(error, t))}
+      />
+    </ActionGroupItem>
+  );
+
   return (
     <div
+      data-vault-row={liquid ? "" : undefined}
+      data-active={(liquid && selected) || undefined}
+      data-dragging={(liquid && isDragging) || undefined}
       ref={setNodeRef}
       style={{
         transform: CSS.Translate.toString(transform),
@@ -61,19 +97,26 @@ function VaultMasterRow({
       }}
       className={cn(
         "group/vault-row border-border/55 relative flex items-center gap-2.5 border-b px-3 py-2.5 transition-colors motion-reduce:transition-none",
-        selected
-          ? "bg-accent/70 text-foreground"
-          : "hover:bg-accent/45 text-foreground",
+        liquid
+          ? "text-foreground isolate shrink-0 rounded-[0.875rem] border-0 px-1.5"
+          : selected
+            ? "bg-accent/70 text-foreground"
+            : "hover:bg-accent/45 text-foreground",
       )}
     >
-      {selected ? (
+      {liquid && (selected || isDragging) ? (
+        // 选中层仅作表面，避免上游将行内复制按钮融合进整行玻璃。
+        <MaterialLayer variant="selection" interactive={false} />
+      ) : selected ? (
         <span
           aria-hidden
           className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"
         />
       ) : null}
+      {liquid && dragHandle}
       <button
         type="button"
+        aria-pressed={liquid ? selected : undefined}
         onClick={onSelect}
         className="focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md text-left outline-none focus-visible:ring-2"
       >
@@ -87,8 +130,18 @@ function VaultMasterRow({
         >
           {entryInitial(entry.title)}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium">
+        <span
+          data-vault-label={liquid ? "" : undefined}
+          className="min-w-0 flex-1"
+        >
+          <span
+            className={cn(
+              "block truncate font-medium",
+              liquid
+                ? "text-(length:--liquid-control-font-size-sm)"
+                : "text-[13px]",
+            )}
+          >
             {entry.title}
           </span>
           <span className="text-muted-foreground block truncate text-xs">
@@ -96,27 +149,22 @@ function VaultMasterRow({
           </span>
         </span>
       </button>
-      {sortable ? (
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="cursor-grab touch-none active:cursor-grabbing"
-          {...attributes}
-          {...listeners}
-          aria-label={t`拖动排序`}
+      {!liquid && dragHandle}
+      {!sortable && entry.password ? (
+        <div
+          data-vault-copy={liquid ? "" : undefined}
+          className={cn(
+            "motion-reduce:transition-none",
+            liquid
+              ? "shrink-0 transition-opacity"
+              : "bg-background/95 ring-border/70 md:pointer-events-none md:absolute md:top-1/2 md:right-2.5 md:z-10 md:-translate-y-1/2 md:rounded-md md:p-0.5 md:opacity-0 md:shadow-xs md:ring-1 md:backdrop-blur-xs md:transition-opacity md:group-focus-within/vault-row:pointer-events-auto md:group-focus-within/vault-row:opacity-100 md:group-hover/vault-row:pointer-events-auto md:group-hover/vault-row:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:static pointer-coarse:translate-y-0 pointer-coarse:bg-transparent pointer-coarse:opacity-100 pointer-coarse:shadow-none pointer-coarse:ring-0",
+          )}
         >
-          <GripVertical />
-        </Button>
-      ) : entry.password ? (
-        /* 桌面零占位悬停浮层胶囊，触控端直接内联可见，避免遮挡与不可发现。 */
-        <div className="bg-background/95 ring-border/70 motion-reduce:transition-none md:pointer-events-none md:absolute md:top-1/2 md:right-2.5 md:z-10 md:-translate-y-1/2 md:rounded-md md:p-0.5 md:opacity-0 md:shadow-xs md:ring-1 md:backdrop-blur-xs md:transition-opacity md:group-focus-within/vault-row:pointer-events-auto md:group-focus-within/vault-row:opacity-100 md:group-hover/vault-row:pointer-events-auto md:group-hover/vault-row:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:static pointer-coarse:translate-y-0 pointer-coarse:bg-transparent pointer-coarse:opacity-100 pointer-coarse:shadow-none pointer-coarse:ring-0">
-          <CopyButton
-            variant="ghost"
-            size="icon-sm"
-            value={entry.password}
-            label={t`复制密码`}
-            onError={(error) => toast.error(describeError(error, t))}
-          />
+          {liquid ? (
+            <ActionGroup aria-label={t`复制密码`}>{copyButton}</ActionGroup>
+          ) : (
+            copyButton
+          )}
         </div>
       ) : null}
     </div>
@@ -127,12 +175,14 @@ function VaultMasterRow({
 export default function VaultMasterList({
   entries,
   selectedId,
+  liquid,
   sortable,
   onSelect,
   onReorder,
 }: {
   entries: VaultEntry[];
   selectedId: string | null;
+  liquid: boolean;
   sortable: boolean;
   onSelect: (id: string) => void;
   onReorder: (activeId: string, overId: string) => Promise<void>;
@@ -162,16 +212,29 @@ export default function VaultMasterList({
         items={entries.map((entry) => entry.id)}
         strategy={verticalListSortingStrategy}
       >
-        <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-y-auto">
-          {entries.map((entry) => (
-            <VaultMasterRow
-              key={entry.id}
-              entry={entry}
-              selected={entry.id === selectedId}
-              sortable={sortable}
-              onSelect={() => onSelect(entry.id)}
-            />
-          ))}
+        <div
+          className={
+            liquid
+              ? "relative isolate flex min-h-0 flex-1 flex-col"
+              : "contents"
+          }
+        >
+          <div
+            data-vault-list={liquid ? "" : undefined}
+            className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-y-auto"
+          >
+            {entries.map((entry) => (
+              <VaultMasterRow
+                key={entry.id}
+                entry={entry}
+                selected={entry.id === selectedId}
+                liquid={liquid}
+                sortable={sortable}
+                onSelect={() => onSelect(entry.id)}
+              />
+            ))}
+          </div>
+          {liquid ? <MaterialScrollEdges namespace="vault-list" /> : null}
         </div>
       </SortableContext>
     </DndContext>

@@ -1510,8 +1510,8 @@ msgstr "中杆"
 msgid "中等"
 msgstr "中等"
 
-#: src/features/vault/VaultInlineEditor.tsx:343
-#: src/features/vault/VaultInspector.tsx:223
+#: src/features/vault/VaultInlineEditor.tsx:397
+#: src/features/vault/VaultInspector.tsx:276
 msgid "中等强度"
 msgstr "中等强度"
 
@@ -1984,7 +1984,7 @@ msgstr "使用密码加密备份文件，请妥善保管密码，导入时需要
 msgid "使用过撤销"
 msgstr "使用过撤销"
 
-#: src/features/vault/VaultInlineEditor.tsx:215
+#: src/features/vault/VaultInlineEditor.tsx:263
 msgid "例如：GitHub / 公司邮箱"
 msgstr "例如：GitHub / 公司邮箱"
 
@@ -2006,8 +2006,8 @@ msgstr "依次首碰台面最低号球，合法打进 9 号球获胜。"
 #: src/features/poetry/components/PoetryTranslationSection.tsx:376
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:584
 #: src/features/todo/TodoItemDialog.tsx:479
-#: src/features/vault/VaultInlineEditor.tsx:182
-#: src/features/vault/VaultInlineEditor.tsx:391
+#: src/features/vault/VaultInlineEditor.tsx:193
+#: src/features/vault/VaultInlineEditor.tsx:218
 msgid "保存"
 msgstr "保存"
 
@@ -2329,7 +2329,7 @@ msgstr "全选"
 #: src/features/ssh-sftp/components/Sidebar.tsx:312
 #: src/features/ssh-sftp/components/Sidebar.tsx:337
 #: src/features/ssh-sftp/components/Sidebar.tsx:361
-#: src/features/vault/VaultTool.tsx:234
+#: src/features/vault/VaultFilters.tsx:145
 msgid "全部"
 msgstr "全部"
 
@@ -2360,6 +2360,8 @@ msgid "全部作为新记录插入，保留原有数据。"
 msgstr "全部作为新记录插入，保留原有数据。"
 
 #: src/features/todo/TodoFilters.tsx:130
+#: src/features/vault/VaultFilters.tsx:84
+#: src/features/vault/VaultFilters.tsx:93
 msgid "全部分类"
 msgstr "全部分类"
 
@@ -2536,7 +2538,7 @@ msgstr "关闭同步失败提示"
 msgid "关闭后，客户端无法发现或调用该模块的工具。"
 msgstr "关闭后，客户端无法发现或调用该模块的工具。"
 
-#: src/features/vault/VaultInlineEditor.tsx:407
+#: src/features/vault/VaultInlineEditor.tsx:459
 msgid "关闭后，本次修改不会保存。"
 msgstr "关闭后，本次修改不会保存。"
 
@@ -2828,7 +2830,8 @@ msgstr "击球顺序"
 #: src/features/todo/TodoFilters.tsx:123
 #: src/features/todo/TodoFilters.tsx:216
 #: src/features/todo/TodoItemDialog.tsx:331
-#: src/features/vault/VaultInlineEditor.tsx:235
+#: src/features/vault/VaultFilters.tsx:80
+#: src/features/vault/VaultInlineEditor.tsx:281
 msgid "分类"
 msgstr "分类"
 
@@ -3007,9 +3010,9 @@ msgstr "创建联机房间"
 #: src/features/transfers/TransferStatusIcon.tsx:22
 #: src/features/translation/TranslationHistory.tsx:374
 #: src/features/translation/TranslationHistory.tsx:463
-#: src/features/vault/VaultInspector.tsx:162
-#: src/features/vault/VaultInspector.tsx:163
-#: src/features/vault/VaultTool.tsx:344
+#: src/features/vault/VaultInspector.tsx:195
+#: src/features/vault/VaultInspector.tsx:196
+#: src/features/vault/VaultTool.tsx:346
 msgid "删除"
 msgstr "删除"
 
@@ -3221,7 +3224,7 @@ msgstr "删除译文包？"
 msgid "删除诗词集"
 msgstr "删除诗词集"
 
-#: src/features/vault/VaultTool.tsx:328
+#: src/features/vault/VaultTool.tsx:330
 msgid "删除该账号？"
 msgstr "删除该账号？"
 
@@ -3418,7 +3421,7 @@ msgstr "加载中"
 #: src/features/translation/TranslationHistory.tsx:277
 #: src/features/translation/TranslationHistory.tsx:336
 #: src/features/translation/TranslationSettings.tsx:128
-#: src/features/vault/VaultTool.tsx:246
+#: src/features/vault/VaultTool.tsx:242
 msgid "加载中…"
 msgstr "加载中…"
 
@@ -3821,10 +3824,10 @@ msgstr "发送请求"
 #: src/features/transfers/TransferControls.tsx:41
 #: src/features/translation/ModelManager.tsx:513
 #: src/features/translation/TranslationHistory.tsx:364
-#: src/features/vault/VaultInlineEditor.tsx:153
-#: src/features/vault/VaultInlineEditor.tsx:172
-#: src/features/vault/VaultInlineEditor.tsx:382
-#: src/features/vault/VaultTool.tsx:334
+#: src/features/vault/VaultInlineEditor.tsx:160
+#: src/features/vault/VaultInlineEditor.tsx:183
+#: src/features/vault/VaultInlineEditor.tsx:209
+#: src/features/vault/VaultTool.tsx:336
 msgid "取消"
 msgstr "取消"
 
@@ -4703,8 +4706,8 @@ msgstr "备份文件解密失败：密码错误或文件已损坏"
 #: src/features/todo/TodoItemDialog.tsx:427
 #: src/features/todo/TodoRow.tsx:223
 #: src/features/todo/notes/TodoNoteEditor.tsx:84
-#: src/features/vault/VaultInlineEditor.tsx:357
-#: src/features/vault/VaultInspector.tsx:281
+#: src/features/vault/VaultInlineEditor.tsx:425
+#: src/features/vault/VaultInspector.tsx:325
 msgid "备注"
 msgstr "备注"
 
@@ -4803,8 +4806,9 @@ msgstr "复制失败"
 msgid "复制安装命令"
 msgstr "复制安装命令"
 
-#: src/features/vault/VaultInspector.tsx:246
-#: src/features/vault/VaultMasterList.tsx:117
+#: src/features/vault/VaultInspector.tsx:138
+#: src/features/vault/VaultMasterList.tsx:81
+#: src/features/vault/VaultMasterList.tsx:164
 msgid "复制密码"
 msgstr "复制密码"
 
@@ -4844,7 +4848,7 @@ msgstr "复制确认码"
 msgid "复制结果"
 msgstr "复制结果"
 
-#: src/features/vault/VaultInspector.tsx:270
+#: src/features/vault/VaultInspector.tsx:313
 msgid "复制网址"
 msgstr "复制网址"
 
@@ -4858,7 +4862,7 @@ msgstr "复制译文"
 msgid "复制调用名 {name}"
 msgstr "复制调用名 {name}"
 
-#: src/features/vault/VaultInspector.tsx:188
+#: src/features/vault/VaultInspector.tsx:234
 msgid "复制账号"
 msgstr "复制账号"
 
@@ -5032,7 +5036,7 @@ msgstr "完成"
 
 #: src/features/ssh-sftp/components/Sidebar.tsx:235
 #: src/features/ssh-sftp/components/Sidebar.tsx:236
-#: src/features/vault/VaultTool.tsx:142
+#: src/features/vault/VaultTool.tsx:156
 msgid "完成排序"
 msgstr "完成排序"
 
@@ -5113,8 +5117,8 @@ msgstr "宽高比例不同会拉伸变形"
 
 #: src/features/ssh-sftp/components/hosts/HostAuthTabs.tsx:27
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:333
-#: src/features/vault/VaultInlineEditor.tsx:303
-#: src/features/vault/VaultInspector.tsx:194
+#: src/features/vault/VaultInlineEditor.tsx:357
+#: src/features/vault/VaultInspector.tsx:242
 msgid "密码"
 msgstr "密码"
 
@@ -5130,7 +5134,7 @@ msgstr "密码库"
 #: src/features/navigation/NavigationRail.desktop.tsx:112
 #: src/features/settings/backup/sections.tsx:33
 #: src/features/settings/backup/use-backup.ts:153
-#: src/features/vault/VaultTool.tsx:133
+#: src/features/vault/VaultTool.tsx:188
 msgid "密码本"
 msgstr "密码本"
 
@@ -6419,8 +6423,8 @@ msgstr "废弃"
 msgid "废弃时间"
 msgstr "废弃时间"
 
-#: src/features/vault/VaultInlineEditor.tsx:344
-#: src/features/vault/VaultInspector.tsx:224
+#: src/features/vault/VaultInlineEditor.tsx:398
+#: src/features/vault/VaultInspector.tsx:277
 msgid "建议增强"
 msgstr "建议增强"
 
@@ -6507,8 +6511,8 @@ msgstr "开球结束后，第一颗合法落袋的球决定双方组别：一方
 msgid "异常"
 msgstr "异常"
 
-#: src/features/vault/VaultInlineEditor.tsx:341
-#: src/features/vault/VaultInspector.tsx:221
+#: src/features/vault/VaultInlineEditor.tsx:395
+#: src/features/vault/VaultInspector.tsx:274
 msgid "强密码"
 msgstr "强密码"
 
@@ -6724,7 +6728,7 @@ msgstr "当前筛选暂无待办"
 msgid "当前索引中没有该会话，请刷新后重试"
 msgstr "当前索引中没有该会话，请刷新后重试"
 
-#: src/features/vault/VaultTool.tsx:362
+#: src/features/vault/VaultTool.tsx:364
 msgid "当前表单内容尚未保存，离开后将丢失。"
 msgstr "当前表单内容尚未保存，离开后将丢失。"
 
@@ -7185,7 +7189,7 @@ msgstr "拖动力度条，松手击球。方向键调整力度，回车或空格
 #: src/features/settings/FeatureEntrySettings.tsx:94
 #: src/features/settings/FeatureEntrySettings.tsx:95
 #: src/features/ssh-sftp/components/hosts/SortableHostRow.tsx:56
-#: src/features/vault/VaultMasterList.tsx:106
+#: src/features/vault/VaultMasterList.tsx:70
 msgid "拖动排序"
 msgstr "拖动排序"
 
@@ -7434,7 +7438,7 @@ msgstr "插入图片"
 #: src/features/navigation/NavigationRail.desktop.tsx:209
 #: src/features/navigation/NavigationRail.desktop.tsx:220
 #: src/features/ssh-sftp/components/Sidebar.tsx:297
-#: src/features/vault/VaultTool.tsx:195
+#: src/features/vault/VaultFilters.tsx:72
 msgid "搜索"
 msgstr "搜索"
 
@@ -7511,7 +7515,7 @@ msgstr "搜索日志"
 msgid "搜索条件无效，请检查日期范围或缩短搜索内容"
 msgstr "搜索条件无效，请检查日期范围或缩短搜索内容"
 
-#: src/features/vault/VaultTool.tsx:194
+#: src/features/vault/VaultFilters.tsx:71
 msgid "搜索标题、账号、网址"
 msgstr "搜索标题、账号、网址"
 
@@ -7781,20 +7785,20 @@ msgctxt "zoom"
 msgid "放大"
 msgstr "放大"
 
-#: src/features/vault/VaultTool.tsx:378
+#: src/features/vault/VaultTool.tsx:380
 msgid "放弃"
 msgstr "放弃"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:450
 #: src/features/todo/TodoItemDialog.tsx:114
-#: src/features/vault/VaultInlineEditor.tsx:421
+#: src/features/vault/VaultInlineEditor.tsx:473
 msgid "放弃修改"
 msgstr "放弃修改"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:431
 #: src/features/todo/TodoItemDialog.tsx:97
-#: src/features/vault/VaultInlineEditor.tsx:404
-#: src/features/vault/VaultTool.tsx:359
+#: src/features/vault/VaultInlineEditor.tsx:456
+#: src/features/vault/VaultTool.tsx:361
 msgid "放弃未保存的修改？"
 msgstr "放弃未保存的修改？"
 
@@ -8050,12 +8054,12 @@ msgstr "新建文字待办"
 msgid "新建歌单"
 msgstr "新建歌单"
 
-#: src/features/vault/VaultInlineEditor.tsx:160
-#: src/features/vault/VaultInspector.tsx:92
-#: src/features/vault/VaultTool.tsx:148
-#: src/features/vault/VaultTool.tsx:149
-#: src/features/vault/VaultTool.tsx:154
-#: src/features/vault/VaultTool.tsx:283
+#: src/features/vault/VaultInlineEditor.tsx:167
+#: src/features/vault/VaultInspector.tsx:98
+#: src/features/vault/VaultTool.tsx:163
+#: src/features/vault/VaultTool.tsx:164
+#: src/features/vault/VaultTool.tsx:169
+#: src/features/vault/VaultTool.tsx:284
 msgid "新建账号"
 msgstr "新建账号"
 
@@ -8094,7 +8098,7 @@ msgstr "旅长"
 #: src/features/command-palette/CommandPalette.tsx:501
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:430
 #: src/features/ssh-sftp/components/Sidebar.tsx:407
-#: src/features/vault/VaultTool.tsx:270
+#: src/features/vault/VaultTool.tsx:271
 msgid "无匹配结果"
 msgstr "无匹配结果"
 
@@ -8362,7 +8366,7 @@ msgid "显示大小"
 msgstr "显示大小"
 
 #: src/components/ui/password-input.tsx:15
-#: src/features/vault/VaultInspector.tsx:236
+#: src/features/vault/VaultInspector.tsx:127
 msgid "显示密码"
 msgstr "显示密码"
 
@@ -8548,7 +8552,7 @@ msgstr "暂无设备"
 msgid "暂无译文"
 msgstr "暂无译文"
 
-#: src/features/vault/VaultTool.tsx:272
+#: src/features/vault/VaultTool.tsx:273
 msgid "暂无账号"
 msgstr "暂无账号"
 
@@ -9335,7 +9339,7 @@ msgstr "标记完成"
 
 #: src/features/poetry/components/SearchBar.tsx:38
 #: src/features/todo/TodoItemDialog.tsx:298
-#: src/features/vault/VaultInlineEditor.tsx:208
+#: src/features/vault/VaultInlineEditor.tsx:256
 msgid "标题"
 msgstr "标题"
 
@@ -10625,7 +10629,7 @@ msgstr "清除歌词"
 #: src/features/todo/TodoFilters.tsx:175
 #: src/features/todo/TodoFilters.tsx:233
 #: src/features/todo/TodoTool.tsx:314
-#: src/features/vault/VaultTool.tsx:278
+#: src/features/vault/VaultTool.tsx:279
 msgid "清除筛选"
 msgstr "清除筛选"
 
@@ -10925,7 +10929,7 @@ msgstr "生成"
 msgid "生成凭据"
 msgstr "生成凭据"
 
-#: src/features/vault/VaultInlineEditor.tsx:315
+#: src/features/vault/VaultInlineEditor.tsx:369
 msgid "生成强密码"
 msgstr "生成强密码"
 
@@ -12067,8 +12071,8 @@ msgstr "继续游戏"
 
 #: src/features/ai-configuration/AiEditorDialog.tsx:439
 #: src/features/todo/TodoItemDialog.tsx:105
-#: src/features/vault/VaultInlineEditor.tsx:412
-#: src/features/vault/VaultTool.tsx:367
+#: src/features/vault/VaultInlineEditor.tsx:464
+#: src/features/vault/VaultTool.tsx:369
 msgid "继续编辑"
 msgstr "继续编辑"
 
@@ -12123,9 +12127,9 @@ msgstr "编码转换、摘要计算与 JWT 解析"
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:196
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:236
 #: src/features/todo/TodoDetailsDialog.tsx:187
-#: src/features/vault/VaultInspector.tsx:150
-#: src/features/vault/VaultInspector.tsx:151
-#: src/features/vault/VaultInspector.tsx:156
+#: src/features/vault/VaultInspector.tsx:183
+#: src/features/vault/VaultInspector.tsx:184
+#: src/features/vault/VaultInspector.tsx:189
 msgid "编辑"
 msgstr "编辑"
 
@@ -12179,7 +12183,7 @@ msgstr "编辑歌曲信息"
 msgid "编辑译文"
 msgstr "编辑译文"
 
-#: src/features/vault/VaultInlineEditor.tsx:160
+#: src/features/vault/VaultInlineEditor.tsx:167
 msgid "编辑账号"
 msgstr "编辑账号"
 
@@ -12212,12 +12216,12 @@ msgstr "缩放方式"
 msgid "缩放比例"
 msgstr "缩放比例"
 
-#: src/features/vault/VaultInlineEditor.tsx:272
-#: src/features/vault/VaultInspector.tsx:254
+#: src/features/vault/VaultInlineEditor.tsx:323
+#: src/features/vault/VaultInspector.tsx:296
 msgid "网址"
 msgstr "网址"
 
-#: src/features/vault/VaultInlineEditor.tsx:100
+#: src/features/vault/VaultInlineEditor.tsx:107
 msgid "网址需以 http:// 或 https:// 开头"
 msgstr "网址需以 http:// 或 https:// 开头"
 
@@ -12994,7 +12998,7 @@ msgstr "请填写 AI 模型名称，或名称过长"
 msgid "请填写必填字段"
 msgstr "请填写必填字段"
 
-#: src/features/vault/VaultInlineEditor.tsx:92
+#: src/features/vault/VaultInlineEditor.tsx:99
 msgid "请填写标题"
 msgstr "请填写标题"
 
@@ -13257,8 +13261,8 @@ msgstr "调整母球"
 
 #: src/features/ssh-sftp/components/Sidebar.tsx:235
 #: src/features/ssh-sftp/components/Sidebar.tsx:236
-#: src/features/vault/VaultTool.tsx:202
-#: src/features/vault/VaultTool.tsx:203
+#: src/features/vault/VaultFilters.tsx:112
+#: src/features/vault/VaultFilters.tsx:114
 msgid "调整顺序"
 msgstr "调整顺序"
 
@@ -13297,8 +13301,8 @@ msgstr "负"
 msgid "负载 {load1} / {load5} / {load15}"
 msgstr "负载 {load1} / {load5} / {load15}"
 
-#: src/features/vault/VaultInlineEditor.tsx:255
-#: src/features/vault/VaultInspector.tsx:176
+#: src/features/vault/VaultInlineEditor.tsx:306
+#: src/features/vault/VaultInspector.tsx:221
 msgid "账号"
 msgstr "账号"
 
@@ -13532,7 +13536,7 @@ msgstr "返回会话列表"
 
 #: src/features/poetry/LibraryPage.tsx:483
 #: src/features/poetry/LibraryPage.tsx:484
-#: src/features/vault/VaultInspector.tsx:126
+#: src/features/vault/VaultInspector.tsx:155
 msgid "返回列表"
 msgstr "返回列表"
 
@@ -13601,6 +13605,8 @@ msgstr "返回音乐"
 #: src/features/formatter/FormatterActions.tsx:269
 #: src/features/todo/TodoTool.tsx:168
 #: src/features/todo/TodoTool.tsx:168
+#: src/features/vault/VaultFilters.tsx:55
+#: src/features/vault/VaultFilters.tsx:55
 msgid "返回首页"
 msgstr "返回首页"
 
@@ -14052,7 +14058,7 @@ msgstr "选择解压位置"
 msgid "选择计划时间"
 msgstr "选择计划时间"
 
-#: src/features/vault/VaultInspector.tsx:88
+#: src/features/vault/VaultInspector.tsx:94
 msgid "选择账号查看详情"
 msgstr "选择账号查看详情"
 
@@ -14407,7 +14413,7 @@ msgstr "重置魔方？"
 #: src/features/translation/TranslationHistory.tsx:322
 #: src/features/translation/TranslationSettings.tsx:120
 #: src/features/translation/selection/SelectionPanel.tsx:483
-#: src/features/vault/VaultTool.tsx:171
+#: src/features/vault/VaultTool.tsx:181
 msgid "重试"
 msgstr "重试"
 
@@ -14508,7 +14514,7 @@ msgid "降序"
 msgstr "降序"
 
 #: src/components/ui/password-input.tsx:15
-#: src/features/vault/VaultInspector.tsx:236
+#: src/features/vault/VaultInspector.tsx:127
 msgid "隐藏密码"
 msgstr "隐藏密码"
 
