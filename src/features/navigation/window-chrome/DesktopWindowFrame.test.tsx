@@ -73,22 +73,20 @@ describe("桌面顶部与导航协调", () => {
     await render();
     const shell = container.querySelector(".app-shell")!;
     const page = container.querySelector("h1");
-    const button = container.querySelector('[data-slot="sidebar-toggle"]');
+    expect(shell.getAttribute("data-window-sidebar")).toBe("collapsed");
     await act(async () => changed(true));
     expect(shell.hasAttribute("data-window-fullscreen")).toBe(true);
     await act(async () => changed(false));
     expect(shell.hasAttribute("data-window-fullscreen")).toBe(false);
     expect(container.querySelector("h1")).toBe(page);
-    expect(container.querySelector('[data-slot="sidebar-toggle"]')).toBe(
-      button,
-    );
+    expect(shell.getAttribute("data-window-sidebar")).toBe("collapsed");
     expect(native.maximized).not.toHaveBeenCalled();
     await act(async () => root.unmount());
     expect(dispose).toHaveBeenCalledOnce();
   });
 
   it.each(["windows", "linux"])(
-    "%s 固定保留左侧折叠入口和右侧窗口控制，不监听 macOS 全屏",
+    "%s 跟随侧栏折叠状态并保留右侧窗口控制，不监听 macOS 全屏",
     async (platform) => {
       native.platform.mockReturnValue(platform);
       await render();
@@ -97,16 +95,11 @@ describe("桌面顶部与导航协调", () => {
           .querySelector(".app-shell")
           ?.getAttribute("data-window-chrome"),
       ).toBe(platform);
-      const toggle = container.querySelector<HTMLButtonElement>(
-        '[data-slot="sidebar-toggle"]',
-      )!;
-      expect(toggle.getAttribute("aria-expanded")).toBe("false");
-      await act(async () => toggle.click());
-      expect(
-        container
-          .querySelector(".app-shell")
-          ?.getAttribute("data-window-sidebar"),
-      ).toBe("expanded");
+      const shell = container.querySelector(".app-shell")!;
+      expect(shell.getAttribute("data-window-sidebar")).toBe("collapsed");
+      // 侧栏分割线由导航渲染，窗口外壳同步它更新后的布局状态。
+      await act(async () => useSettingsStore.getState().setNavCollapsed(false));
+      expect(shell.getAttribute("data-window-sidebar")).toBe("expanded");
       const buttons = container.querySelectorAll<HTMLButtonElement>(
         '[data-slot="window-controls"] button',
       );
@@ -121,9 +114,7 @@ describe("桌面顶部与导航协调", () => {
     native.platform.mockReturnValue("linux");
     native.wide.mockReturnValue(false);
     await render();
-    expect(
-      container.querySelector('[data-slot="window-sidebar-toggle"]'),
-    ).toBeNull();
+    expect(container.querySelector("[data-window-sidebar]")).toBeNull();
     expect(
       container.querySelector('[data-slot="window-controls"]'),
     ).not.toBeNull();
