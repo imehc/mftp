@@ -77,7 +77,7 @@ function FilterSelect({
   );
 }
 
-/** 日志筛选带：与待办、MCP 工具目录共享紧凑 h-7.5 轻描边搜索框与同高筛选下拉。 */
+/** 日志搜索、筛选和行内动作共用工具栏密度，弹窗字段保留常规尺寸。 */
 export default function LogFilters({
   controller: c,
 }: {
@@ -129,6 +129,7 @@ export default function LogFilters({
     <Dialog open={open && !wide} onOpenChange={setOpen}>
       <div
         data-activity-log-filters=""
+        data-search-toolbar=""
         data-activity-scroll-fixed=""
         className="border-border/70 bg-canvas/40 flex shrink-0 flex-wrap items-center gap-1.5 border-b px-3 py-2 md:px-4"
       >
