@@ -46,7 +46,8 @@ html[data-material="liquid"] {
       [data-settings-mcp]
     )
     [data-slot="settings-group"],
-  & [data-material-panel] [data-slot="surface-panel"][data-variant="inset"] {
+  & [data-material-panel] [data-slot="surface-panel"][data-variant="inset"],
+  & [data-formatter-page] > [data-slot="surface-panel"][data-variant="inset"] {
     border-radius: 1.375rem;
     border-color: var(--settings-group-edge, var(--border));
     background-color: var(
@@ -149,6 +150,7 @@ html[data-material="liquid"][data-theme="aurora"]:has(
     [data-activity-page],
     [data-home-page],
     [data-agent-page],
+    [data-formatter-page],
     [data-ssh-page],
     [data-translation-page],
     [data-lan-page],

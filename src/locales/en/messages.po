@@ -89,7 +89,7 @@ msgstr "{action}: {title}"
 msgid "{ballName}，{points} 分"
 msgstr "{ballName}, {points} pts"
 
-#: src/features/formatter/FormatterTool.tsx:186
+#: src/features/formatter/FormatterTool.tsx:105
 msgid "{characterCount, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{characterCount, plural, one {# character} other {# characters}}"
 
@@ -206,11 +206,11 @@ msgstr "{incomingLabel} Name"
 msgid "{knownHostCount, plural, one {已信任 # 台主机} other {已信任 # 台主机}}"
 msgstr "{knownHostCount, plural, one {# trusted host} other {# trusted hosts}}"
 
-#: src/features/formatter/use-formatter.ts:145
+#: src/features/formatter/use-formatter.ts:152
 msgid "{languageLabel2} 格式有效"
 msgstr "{languageLabel2} format valid"
 
-#: src/features/formatter/FormatterTool.tsx:180
+#: src/features/formatter/FormatterTool.tsx:99
 msgid "{lineCount, plural, one {# 行} other {# 行}}"
 msgstr "{lineCount, plural, one {# line} other {# lines}}"
 
@@ -504,8 +504,7 @@ msgstr "{side} {pieceName}"
 msgid "{sideNameValue} 获胜"
 msgstr "{sideNameValue} wins"
 
-#: src/features/formatter/FormatterActions.tsx:175
-#: src/features/formatter/FormatterTool.tsx:214
+#: src/features/formatter/FormatterActions.tsx:56
 msgid "{spaces, plural, one {# 空格} other {# 空格}}"
 msgstr "{spaces, plural, one {# space} other {# spaces}}"
 
@@ -517,7 +516,7 @@ msgstr "{square}, {description}"
 msgid "{square}，{description}，可走位置"
 msgstr "{square}, {description}, legal destination"
 
-#: src/features/formatter/use-formatter.ts:211
+#: src/features/formatter/use-formatter.ts:218
 msgid "{statusLanguage} 格式有效"
 msgstr "Valid {statusLanguage}"
 
@@ -1059,7 +1058,7 @@ msgstr "Threefold repetition"
 msgid "三维魔方。拖拽面片转层，拖拽空白旋转视角，滚轮缩放。键盘 R、L、U、D、F、B 转面，Shift 反向，方向键旋转视角。"
 msgstr "3D cube. Drag a tile to turn a layer, drag empty space to orbit, and scroll to zoom. R, L, U, D, F, B turn faces; Shift reverses direction. Arrow keys orbit."
 
-#: src/features/formatter/use-formatter.ts:63
+#: src/features/formatter/use-formatter.ts:68
 msgid "上一个"
 msgstr "Previous"
 
@@ -1200,7 +1199,7 @@ msgstr "Parent Directory"
 msgid "上面 U"
 msgstr "Up U"
 
-#: src/features/formatter/use-formatter.ts:62
+#: src/features/formatter/use-formatter.ts:67
 msgid "下一个"
 msgstr "Next"
 
@@ -2283,7 +2282,7 @@ msgstr "Reveal first"
 msgid "全台手中球"
 msgstr "Ball in hand anywhere"
 
-#: src/features/formatter/use-formatter.ts:66
+#: src/features/formatter/use-formatter.ts:71
 msgid "全字匹配"
 msgstr "By word"
 
@@ -2324,7 +2323,7 @@ msgstr "Solids"
 msgid "全选"
 msgstr "Select all"
 
-#: src/features/formatter/use-formatter.ts:64
+#: src/features/formatter/use-formatter.ts:69
 #: src/features/music/downloads/DownloadsPanel.tsx:264
 #: src/features/poetry/components/CollectionManagement.tsx:207
 #: src/features/poetry/components/SearchBar.tsx:34
@@ -2380,7 +2379,7 @@ msgstr "All dates"
 msgid "全部时间"
 msgstr "All Time"
 
-#: src/features/formatter/use-formatter.ts:69
+#: src/features/formatter/use-formatter.ts:74
 msgid "全部替换"
 msgstr "Replace all"
 
@@ -2508,7 +2507,7 @@ msgid "关闭"
 msgstr "Close"
 
 #. Button that closes the CodeMirror search panel
-#: src/features/formatter/use-formatter.ts:70
+#: src/features/formatter/use-formatter.ts:75
 #: src/features/poetry/components/SearchBar.tsx:173
 msgctxt "action"
 msgid "关闭"
@@ -2624,11 +2623,11 @@ msgstr "Memory"
 msgid "内存占用较低，适合此设备"
 msgstr "Uses less memory on this device"
 
-#: src/features/formatter/use-formatter.ts:52
+#: src/features/formatter/use-formatter.ts:58
 msgid "内容不是有效的 {languageLabel}"
 msgstr "Content is not a valid {languageLabel}"
 
-#: src/features/formatter/use-formatter.ts:175
+#: src/features/formatter/use-formatter.ts:182
 msgid "内容不是有效的转义字符串"
 msgstr "Content is not a valid escaped string"
 
@@ -3460,7 +3459,7 @@ msgstr "Match cover"
 msgid "匹配歌词"
 msgstr "Match lyrics"
 
-#: src/features/formatter/use-formatter.ts:65
+#: src/features/formatter/use-formatter.ts:70
 msgid "区分大小写"
 msgstr "Match case"
 
@@ -3550,10 +3549,10 @@ msgstr "Uninstall collection"
 msgid "历史摘要"
 msgstr "Saved summary"
 
-#: src/features/formatter/FormatterActions.tsx:62
-#: src/features/formatter/FormatterActions.tsx:63
-#: src/features/formatter/FormatterActions.tsx:69
-#: src/features/formatter/FormatterActions.tsx:122
+#: src/features/formatter/FormatterActions.tsx:94
+#: src/features/formatter/FormatterActions.tsx:95
+#: src/features/formatter/FormatterActions.tsx:103
+#: src/features/formatter/FormatterActions.tsx:160
 msgid "压缩"
 msgstr "Compress"
 
@@ -5074,7 +5073,7 @@ msgstr "Official CLI timed out. Refresh and try again later."
 msgid "定位到当前播放"
 msgstr "Scroll to current song"
 
-#: src/features/formatter/FormatterTool.tsx:117
+#: src/features/formatter/FormatterTool.tsx:138
 msgid "定位错误"
 msgstr "Jump to error"
 
@@ -6187,12 +6186,12 @@ msgid "已暂停"
 msgstr "Paused"
 
 #. $ 由 CodeMirror 替换为匹配数量，须保留。
-#: src/features/formatter/use-formatter.ts:77
+#: src/features/formatter/use-formatter.ts:82
 msgid "已替换 $ 处匹配"
 msgstr "replaced $ matches"
 
 #. $ 由 CodeMirror 替换为行号，须保留。
-#: src/features/formatter/use-formatter.ts:81
+#: src/features/formatter/use-formatter.ts:86
 msgid "已替换第 $ 行的匹配"
 msgstr "replaced match on line $"
 
@@ -6582,7 +6581,7 @@ msgstr "No visible modules in this category"
 msgid "当前列表中未找到这条记录"
 msgstr "This record was not found in the current list"
 
-#: src/features/formatter/use-formatter.ts:75
+#: src/features/formatter/use-formatter.ts:80
 msgid "当前匹配"
 msgstr "Current match"
 
@@ -7005,7 +7004,7 @@ msgstr "Room code"
 msgid "房间码（可选）"
 msgstr "Room code (optional)"
 
-#: src/features/formatter/use-formatter.ts:76
+#: src/features/formatter/use-formatter.ts:81
 msgid "所在行"
 msgstr "on line"
 
@@ -7445,9 +7444,9 @@ msgid "插入图片"
 msgstr "Insert image"
 
 #: src/features/command-palette/CommandPalette.tsx:454
-#: src/features/formatter/FormatterActions.tsx:76
-#: src/features/formatter/FormatterActions.tsx:77
-#: src/features/formatter/FormatterActions.tsx:196
+#: src/features/formatter/FormatterActions.tsx:110
+#: src/features/formatter/FormatterActions.tsx:111
+#: src/features/formatter/FormatterActions.tsx:223
 #: src/features/home/HomePage.tsx:183
 #: src/features/mcp/McpToolsTable.tsx:68
 #: src/features/music/library/MusicSearch.tsx:120
@@ -8625,8 +8624,8 @@ msgstr "More batch actions"
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:341
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:342
 #: src/features/ai-configuration/RowActions.mobile.tsx:37
-#: src/features/formatter/FormatterActions.tsx:99
-#: src/features/formatter/FormatterActions.tsx:100
+#: src/features/formatter/FormatterActions.tsx:137
+#: src/features/formatter/FormatterActions.tsx:138
 #: src/features/games/engine/ui/GameActionsMenu.tsx:62
 #: src/features/games/engine/ui/GameActionsMenu.tsx:63
 #: src/features/lan-transfer/LanHeaderActions.tsx:86
@@ -8736,11 +8735,11 @@ msgstr "Update incomplete"
 msgid "替代项"
 msgstr "Replacement"
 
-#: src/features/formatter/use-formatter.ts:68
+#: src/features/formatter/use-formatter.ts:73
 msgid "替换"
 msgstr "Replace"
 
-#: src/features/formatter/use-formatter.ts:61
+#: src/features/formatter/use-formatter.ts:66
 msgid "替换为"
 msgstr "Replace with"
 
@@ -9209,7 +9208,7 @@ msgstr "Build date"
 msgid "构建编号"
 msgstr "Build number"
 
-#: src/features/formatter/use-formatter.ts:60
+#: src/features/formatter/use-formatter.ts:65
 msgid "查找"
 msgstr "Find"
 
@@ -9384,7 +9383,7 @@ msgstr "Title, URL, username, password, category, notes"
 msgid "标题栏右侧可悔棋：同屏撤回上一手，人机与联机退回你上次行动前，联机需对方同意。"
 msgstr "Undo from the header: reverts one move in local 2-player, or returns to your previous turn against AI or online (requires opponent approval)."
 
-#: src/features/formatter/FormatterActions.tsx:129
+#: src/features/formatter/FormatterActions.tsx:167
 msgid "校验"
 msgstr "Validate"
 
@@ -9401,10 +9400,10 @@ msgstr "Verify save result"
 msgid "核心指标"
 msgstr "Key metrics"
 
-#: src/features/formatter/FormatterActions.tsx:49
-#: src/features/formatter/FormatterActions.tsx:50
-#: src/features/formatter/FormatterActions.tsx:55
-#: src/features/formatter/FormatterTool.tsx:100
+#: src/features/formatter/FormatterActions.tsx:81
+#: src/features/formatter/FormatterActions.tsx:82
+#: src/features/formatter/FormatterActions.tsx:87
+#: src/features/formatter/FormatterActions.tsx:238
 #: src/features/home/entries.tsx:133
 #: src/features/navigation/NavigationRail.desktop.tsx:110
 msgid "格式化"
@@ -9414,8 +9413,8 @@ msgstr "Formatter"
 msgid "格式化、校验与整理文本"
 msgstr "Format, validate & inspect text"
 
-#: src/features/formatter/FormatterTool.tsx:138
-#: src/features/formatter/FormatterTool.tsx:145
+#: src/features/formatter/FormatterTool.tsx:162
+#: src/features/formatter/FormatterTool.tsx:169
 msgid "格式化内容编辑器"
 msgstr "Formatter content editor"
 
@@ -9697,7 +9696,7 @@ msgstr "Lyrics service returned invalid data. Please try again later."
 msgid "正上方俯视"
 msgstr "Top view"
 
-#: src/features/formatter/use-formatter.ts:67
+#: src/features/formatter/use-formatter.ts:72
 msgid "正则"
 msgstr "Regexp"
 
@@ -10476,7 +10475,7 @@ msgstr "Add model"
 msgid "添加第一台 SSH 主机，即可打开终端、管理文件与监控系统"
 msgstr "Add your first SSH host to use Terminal, SFTP, and System Monitor"
 
-#: src/features/formatter/FormatterActions.tsx:150
+#: src/features/formatter/FormatterActions.tsx:188
 msgid "添加转义"
 msgstr "Escape"
 
@@ -10527,7 +10526,7 @@ msgstr "Scope"
 #: src/features/crypto/CryptoTool.tsx:202
 #: src/features/crypto/CryptoTool.tsx:384
 #: src/features/crypto/CryptoTool.tsx:385
-#: src/features/formatter/FormatterActions.tsx:203
+#: src/features/formatter/FormatterActions.tsx:230
 #: src/features/media-compress/components/CompressDropzone.tsx:218
 #: src/features/music/downloads/DownloadsPanel.tsx:342
 #: src/features/music/library/MusicSearch.tsx:147
@@ -11530,7 +11529,7 @@ msgstr "Remove song"
 msgid "移除草稿图片"
 msgstr "Remove draft image"
 
-#: src/features/formatter/FormatterActions.tsx:157
+#: src/features/formatter/FormatterActions.tsx:195
 msgid "移除转义"
 msgstr "Unescape"
 
@@ -11647,7 +11646,7 @@ msgstr "Layer {layer}"
 msgid "第 {paragraph} / {paragraphCount} 段"
 msgstr "Paragraph {paragraph} / {paragraphCount}"
 
-#: src/features/formatter/use-formatter.ts:51
+#: src/features/formatter/use-formatter.ts:57
 msgid "第 {resultLine} 行第 {resultColumn} 列附近有语法错误"
 msgstr "Syntax error near line {resultLine}, column {resultColumn}"
 
@@ -11852,8 +11851,8 @@ msgstr "Sticky bit"
 msgid "粘贴 JWT 令牌（支持含 Bearer 前缀）"
 msgstr "Paste a JWT token (Bearer prefix supported)"
 
-#: src/features/formatter/FormatterTool.tsx:144
-#: src/features/formatter/FormatterTool.tsx:174
+#: src/features/formatter/FormatterTool.tsx:168
+#: src/features/formatter/FormatterTool.tsx:207
 msgid "粘贴或输入 {languageLabel} 内容"
 msgstr "Paste or type {languageLabel} content"
 
@@ -13377,11 +13376,11 @@ msgstr "Path actions"
 msgid "跳到终局"
 msgstr "Go to end"
 
-#: src/features/formatter/use-formatter.ts:86
+#: src/features/formatter/use-formatter.ts:91
 msgid "跳转"
 msgstr "Go"
 
-#: src/features/formatter/use-formatter.ts:85
+#: src/features/formatter/use-formatter.ts:90
 msgid "跳转到行"
 msgstr "Go to line"
 
@@ -13632,6 +13631,8 @@ msgstr "Back to Music"
 #: src/components/AppErrorBoundary.tsx:134
 #: src/components/ToolPageHeader.tsx:64
 #: src/components/ToolPageHeader.tsx:64
+#: src/features/formatter/FormatterActions.tsx:269
+#: src/features/formatter/FormatterActions.tsx:269
 msgid "返回首页"
 msgstr "Back to Home"
 
@@ -14068,8 +14069,9 @@ msgstr "Select algorithm"
 msgid "选择缩放比例"
 msgstr "Select scale"
 
-#: src/features/formatter/FormatterActions.tsx:162
-#: src/features/formatter/FormatterTool.tsx:195
+#: src/features/formatter/FormatterActions.tsx:200
+#: src/features/formatter/FormatterActions.tsx:295
+#: src/features/formatter/FormatterActions.tsx:313
 msgid "选择缩进"
 msgstr "Select indent"
 
@@ -14470,11 +14472,11 @@ msgstr "Reconnect to party room"
 msgid "链接"
 msgstr "Link"
 
-#: src/features/formatter/FormatterActions.tsx:136
+#: src/features/formatter/FormatterActions.tsx:174
 msgid "键升序"
 msgstr "Keys A→Z"
 
-#: src/features/formatter/FormatterActions.tsx:143
+#: src/features/formatter/FormatterActions.tsx:181
 msgid "键降序"
 msgstr "Keys Z→A"
 

@@ -1,0 +1,83 @@
+html[data-material="liquid"] [data-formatter-page] {
+  --formatter-page-gutter: var(--liquid-page-gutter, 1rem);
+  --formatter-toolbar-space: var(--liquid-toolbar-space, 0.75rem);
+  --formatter-toolbar-gap: var(--liquid-toolbar-gap, 0.5rem);
+}
+
+/* 代码与行号保持可读的普通内容面，玻璃只用于操作控件。 */
+html[data-material="liquid"]
+  [data-formatter-page]
+  > [data-slot="surface-panel"] {
+  --formatter-line: color-mix(in srgb, var(--primary) 8%, transparent);
+  /* 与加解密的编辑框一致。为右下角统计保留独立空间，避免遮住最后一行及滚动条。 */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 1.75rem;
+  margin-inline: var(--formatter-page-gutter);
+
+  & [data-formatter-stats] {
+    justify-self: end;
+    padding-inline: 1rem;
+    font-size: 11px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  &:focus-within {
+    border-color: color-mix(
+      in srgb,
+      var(--primary) 50%,
+      var(--settings-group-edge, var(--border))
+    );
+  }
+
+  & .cm-editor {
+    background-color: transparent;
+    font-size: var(--liquid-control-font-size);
+    outline: none;
+  }
+
+  & .cm-content {
+    padding-block: 1rem 0.25rem;
+  }
+
+  & .cm-line {
+    padding-inline: 1rem;
+  }
+
+  & .cm-gutters {
+    padding-left: 0.5rem;
+    /* 横向滚动时行号固定，底色须能完全遮挡下方经过的代码。 */
+    background-color: var(--canvas);
+    border-color: color-mix(in srgb, var(--border) 60%, transparent);
+  }
+
+  & :is(.cm-activeLine, .cm-activeLineGutter) {
+    background-color: var(--formatter-line);
+  }
+
+  & .cm-placeholder {
+    color: var(--muted-foreground);
+  }
+
+  /* 面板由 CodeMirror 管理。常规窗口完整展示，矮窗保留至少一半编辑区域。 */
+  & .cm-panels {
+    flex-shrink: 0;
+    max-height: 50%;
+    overflow-y: auto;
+    background-color: transparent;
+    border-color: var(--border);
+  }
+
+  & .cm-panel :is(.cm-button, .cm-textfield) {
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  & .cm-panel .cm-button:hover {
+    background: var(--accent);
+  }
+}
