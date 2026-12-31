@@ -15,6 +15,8 @@ import {
   type ResizeMethod,
 } from "~/features/media-compress/resize/resize";
 
+import { useMediaLiquid } from "../media-liquid";
+
 export const DIMENSION_MODES: readonly DimensionMode[] = [
   "exact",
   "width",
@@ -61,6 +63,7 @@ export function ResizeMethodTabs({
   disabled,
 }: ResizeMethodTabsProps) {
   const { t } = useLingui();
+  const liquid = useMediaLiquid();
   return (
     <Tabs
       value={value}
@@ -69,7 +72,11 @@ export function ResizeMethodTabs({
       }}
       className="gap-0"
     >
-      <TabsList aria-label={t`缩放方式`} className="h-8 w-full p-0.5">
+      <TabsList
+        size={liquid ? "md" : undefined}
+        aria-label={t`缩放方式`}
+        className="h-8 w-full p-0.5"
+      >
         <TabsTrigger
           value="ratio"
           disabled={disabled}

@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { cn } from "cn";
 import { ArrowRight, ImageIcon } from "lucide-react";
 import { useRef } from "react";
 
@@ -32,10 +31,14 @@ import {
 } from "~/features/media-compress/resize/ResizeControls";
 import { formatBytes } from "~/lib/format";
 
+import { MediaPresets } from "../components/MediaPresets";
 import MediaProgress from "../components/MediaProgress";
 import { useImageResize } from "./use-image-resize";
 
-const RATIO_PRESETS = [25, 50, 75, 150, 200] as const;
+const RATIO_PRESETS = [25, 50, 75, 150, 200].map((value) => ({
+  value,
+  label: String(value) + "%",
+}));
 
 export default function ImageResizePanel() {
   const { t } = useLingui();
@@ -82,7 +85,10 @@ export default function ImageResizePanel() {
   return processing ? (
     <MediaProgress fileName={file?.name ?? ""} onCancel={cancel} />
   ) : (
-    <div className="grid min-w-0 grid-cols-1 items-start gap-3 md:grid-cols-2">
+    <div
+      data-media-workspace=""
+      className="grid min-w-0 grid-cols-1 items-start gap-3 md:grid-cols-2"
+    >
       <CompressDropzone
         preview={
           previewUrl ? (
@@ -149,29 +155,22 @@ export default function ImageResizePanel() {
             >
               {method === "ratio" ? (
                 <Field className="min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div
+                    data-media-range=""
+                    className="flex flex-wrap items-center justify-between gap-2"
+                  >
                     <FieldLabel>
                       <Trans>缩放比例</Trans>
                     </FieldLabel>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <div className="flex flex-wrap items-center gap-1 md:gap-0.5">
-                        {RATIO_PRESETS.map((preset) => (
-                          <button
-                            key={preset}
-                            type="button"
-                            disabled={processing}
-                            onClick={() => setRatio(preset)}
-                            className={cn(
-                              "min-h-8 cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:rounded md:px-1.5 md:py-0.5 md:text-[11px]",
-                              ratio === preset
-                                ? "bg-accent-soft text-primary font-medium"
-                                : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                            )}
-                          >
-                            {preset}%
-                          </button>
-                        ))}
-                      </div>
+                      <MediaPresets
+                        presets={RATIO_PRESETS}
+                        value={ratio}
+                        onChange={setRatio}
+                        ariaLabel={t`选择缩放比例`}
+                        disabled={processing}
+                        numeric
+                      />
                       <span className="text-foreground min-w-10 text-right font-mono text-xs font-medium tabular-nums">
                         {ratio}%
                       </span>

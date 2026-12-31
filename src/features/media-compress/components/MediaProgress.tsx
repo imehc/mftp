@@ -2,6 +2,8 @@ import { Trans } from "@lingui/react/macro";
 import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { SurfacePanel } from "~/components/workbench";
+
 import { MediaCancelButton } from "../MediaProcessingGuard";
 
 export default function MediaProgress({
@@ -19,7 +21,10 @@ export default function MediaProgress({
     progress == null ? null : Math.round(Math.min(100, Math.max(0, progress)));
 
   return (
-    <section className="border-border bg-card mx-auto flex max-w-lg flex-col gap-4 rounded-xl border p-5">
+    <SurfacePanel
+      variant="plain"
+      className="border-border bg-card mx-auto flex max-w-lg flex-col gap-4 rounded-xl border p-5"
+    >
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <LoaderCircle className="text-primary size-4 motion-safe:animate-spin" />
@@ -67,6 +72,6 @@ export default function MediaProgress({
           <MediaCancelButton onConfirm={onCancel} />
         </div>
       </div>
-    </section>
+    </SurfacePanel>
   );
 }

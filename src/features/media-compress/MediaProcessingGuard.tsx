@@ -24,6 +24,8 @@ import {
 import { Button } from "~/components/ui/button";
 import { useNativeBackGuard } from "~/features/navigation/native-back-guard";
 
+import { useMediaLiquid } from "./media-liquid";
+
 const ProcessingContext = createContext<Dispatch<
   SetStateAction<Set<string>>
 > | null>(null);
@@ -88,6 +90,7 @@ export function MediaProcessingGuard({ children }: { children: ReactNode }) {
 }
 
 export function MediaCancelButton({ onConfirm }: { onConfirm: () => void }) {
+  const liquid = useMediaLiquid();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -108,7 +111,10 @@ export function MediaCancelButton({ onConfirm }: { onConfirm: () => void }) {
           <AlertDialogCancel>
             <Trans>继续处理</Trans>
           </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction
+            variant={liquid ? "default" : "destructive"}
+            onClick={onConfirm}
+          >
             <Trans>停止处理</Trans>
           </AlertDialogAction>
         </AlertDialogFooter>

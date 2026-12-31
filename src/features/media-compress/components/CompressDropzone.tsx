@@ -6,6 +6,7 @@ import type { ReactNode, RefObject } from "react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import { describeError } from "~/lib/errors";
 import { createSubscription } from "~/lib/event-subscription";
@@ -17,6 +18,8 @@ import {
   readFileNative,
 } from "~/lib/files";
 import { isMobilePlatform } from "~/lib/platform";
+
+import { useMediaLiquid } from "../media-liquid";
 
 // 移动产物在构建时裁掉拖放实现，开发浏览器再按实际平台限制。
 const fileDropBuild =
@@ -57,6 +60,7 @@ export function CompressDropzone({
   nativeFilter,
 }: CompressDropzoneProps) {
   const { t } = useLingui();
+  const liquid = useMediaLiquid();
   const dropzoneRef = useRef<HTMLElement>(null);
   const fileRequestRef = useRef(0);
   const [dragOver, setDragOver] = useState(false);
@@ -146,6 +150,8 @@ export function CompressDropzone({
   return (
     <section
       ref={dropzoneRef}
+      data-media-source={preview ? "preview" : "empty"}
+      data-drag-over={dragOver || undefined}
       className={cn(
         "rounded-xl border transition-colors",
         preview
@@ -197,17 +203,19 @@ export function CompressDropzone({
             <h2 className="text-muted-foreground text-xs font-medium tracking-wide">
               <Trans>源文件</Trans>
             </h2>
-            <div className="flex shrink-0 items-center gap-1">
-              <Button
-                variant="ghost"
+            <ActionGroup
+              aria-label={t`源文件`}
+              material={liquid}
+              className="gap-1"
+            >
+              <ActionGroupItem
                 size="xs"
                 disabled={disabled}
                 onClick={() => void onPick()}
               >
                 <Trans>更换</Trans>
-              </Button>
-              <Button
-                variant="ghost"
+              </ActionGroupItem>
+              <ActionGroupItem
                 size="xs"
                 disabled={disabled}
                 onClick={() => {
@@ -216,8 +224,8 @@ export function CompressDropzone({
                 }}
               >
                 <Trans>清空</Trans>
-              </Button>
-            </div>
+              </ActionGroupItem>
+            </ActionGroup>
           </div>
           <div className="bg-canvas/55 flex h-44 items-center justify-center overflow-hidden p-3 md:h-64">
             {preview}

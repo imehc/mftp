@@ -48,7 +48,10 @@ export function CompressResultCard({
   }
 
   return (
-    <section className="border-border bg-card overflow-hidden rounded-xl border">
+    <section
+      data-media-result=""
+      className="border-border bg-card overflow-hidden rounded-xl border"
+    >
       <div className="border-border/70 flex flex-wrap items-center justify-between gap-3 border-b px-3.5 py-2.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
           <span className="text-success inline-flex items-center gap-1.5 text-xs font-semibold">

@@ -1,0 +1,180 @@
+html[data-material="liquid"] [data-media-page] {
+  --media-fill: var(
+    --settings-group-fill,
+    color-mix(in srgb, var(--surface) 58%, transparent)
+  );
+  --media-edge: var(--settings-group-edge, var(--border));
+  position: relative;
+
+  & [data-slot="tool-page-header"],
+  & [data-media-toolbar] {
+    position: relative;
+    z-index: 2;
+    border-bottom-color: transparent;
+  }
+
+  & [data-slot="tool-page-header"] [data-slot="tool-page-header-leading"] {
+    flex-basis: 0;
+  }
+
+  /* 让正文从固定栏下方滚过，首行仍由页面边距和系统窗口安全区定位。 */
+  & div:has(> .media-page-content) {
+    margin-top: calc(0px - var(--media-scroll-top-inset, 0px));
+    padding-top: var(--media-scroll-top-inset, 0px);
+    scroll-padding-top: calc(
+      var(--media-scroll-top-inset, 0px) + var(--liquid-control-draw-gutter)
+    );
+  }
+
+  & .media-page-content {
+    padding-top: 0;
+    padding-inline: var(--liquid-page-gutter, 1rem);
+    padding-bottom: max(
+      var(--liquid-page-gutter, 1rem),
+      var(--safe-bottom, 0px)
+    );
+  }
+
+  /* 先为窗口按钮占位。实际文案放不下时，整组移到安全区下方。 */
+  & [data-media-toolbar][data-window-toolbar] {
+    flex-flow: row-reverse wrap;
+    gap: 0;
+    justify-content: flex-end;
+    align-items: flex-start;
+    padding-right: var(--liquid-page-gutter, 1rem);
+  }
+
+  & [data-media-toolbar][data-window-toolbar]::before {
+    content: "";
+    width: var(--window-controls-width, 0px);
+    height: min(var(--window-chrome-height, 0px), var(--liquid-control-height));
+    margin-left: auto;
+  }
+
+  & [data-media-toolbar] {
+    container: media-modes / inline-size;
+  }
+
+  & .media-mode-tabs {
+    width: max-content;
+    max-width: 100%;
+  }
+
+  & .media-mode-tabs [role="tablist"] {
+    max-width: 100%;
+  }
+
+  @container media-modes (width < 23rem) {
+    & .media-mode-tabs [data-material-tabs] > [role="tab"] {
+      padding-inline: clamp(0.25rem, 14cqi - 2.35rem, 0.875rem);
+      white-space: normal;
+      line-height: 1.1;
+      flex-basis: auto;
+    }
+  }
+
+  & [role="tabpanel"] {
+    container-type: inline-size;
+  }
+
+  & [data-media-workspace] {
+    align-items: stretch;
+    gap: var(--liquid-page-gutter, 1rem);
+  }
+
+  & :is([data-media-source], [data-media-result], [data-slot="surface-panel"]) {
+    min-width: 0;
+    overflow: visible;
+    border-radius: 1.375rem;
+    border-color: var(--media-edge);
+    background-color: var(--media-fill);
+  }
+
+  & [data-media-source="empty"] {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--foreground) 25%, transparent);
+
+    & > button {
+      border-radius: inherit;
+    }
+  }
+
+  & [data-media-source][data-drag-over] {
+    border-color: var(--primary);
+    background-color: var(--accent-soft);
+  }
+
+  & [data-media-source="preview"] > div {
+    height: 100%;
+
+    & > :nth-child(2) {
+      flex-grow: 1;
+    }
+  }
+
+  & [data-media-workspace] img,
+  & [data-media-workspace] video {
+    border-radius: var(--radius-md);
+  }
+
+  & [data-media-workspace] h2 {
+    font-size: var(--liquid-control-font-size-sm);
+    letter-spacing: normal;
+  }
+
+  & [data-media-workspace] > [data-slot="surface-panel"] {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+
+    & > :first-child {
+      margin-bottom: 1rem;
+    }
+
+    & > .grid {
+      flex: 1;
+      align-content: start;
+      gap: 1.25rem;
+    }
+  }
+
+  & [data-media-range] > div {
+    min-width: 0;
+    max-width: 100%;
+    gap: var(--liquid-toolbar-gap, 0.5rem);
+  }
+
+  @container (width < 21rem) {
+    &
+      [data-media-range]
+      [data-material-tabs]
+      > [data-slot="toggle-group-item"] {
+      padding-inline: 0.25rem;
+    }
+  }
+
+  & [data-media-range] > div > span {
+    font-size: var(--liquid-control-font-size-sm);
+  }
+
+  & [data-slot="slider"] {
+    min-height: 1.5rem;
+    margin-top: 0;
+  }
+
+  & [data-media-result] > :first-child,
+  & [data-media-source="preview"] > div > :first-child {
+    padding: 0.75rem 1rem;
+  }
+
+  /* 按工作区实际宽度判断，侧栏收展和显示比例变化均可触发布局切换。 */
+  @container (width < 50rem) {
+    & [data-media-workspace] {
+      grid-template-columns: minmax(0, 1fr);
+
+      & > * {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}

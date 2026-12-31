@@ -918,7 +918,7 @@ msgstr "MCP 服务连接失败，请检查端口和执行日志"
 msgid "MCP 端口、授权名称或模块权限无效"
 msgstr "MCP 端口、授权名称或模块权限无效"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:130
+#: src/features/media-compress/video/VideoCompressPanel.tsx:144
 msgid "MP4 · MOV · M4V，文件不会上传"
 msgstr "MP4 · MOV · M4V，文件不会上传"
 
@@ -927,15 +927,15 @@ msgstr "MP4 · MOV · M4V，文件不会上传"
 msgid "PID"
 msgstr "PID"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:88
+#: src/features/media-compress/image/ImageCompressPanel.tsx:93
 msgid "PNG · JPG · WebP"
 msgstr "PNG · JPG · WebP"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:108
+#: src/features/media-compress/resize/ImageResizePanel.tsx:114
 msgid "PNG · JPG · WebP，保持原格式输出"
 msgstr "PNG · JPG · WebP，保持原格式输出"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:183
+#: src/features/media-compress/image/ImageCompressPanel.tsx:189
 msgid "PNG 为无损格式，压缩程度影响有限"
 msgstr "PNG 为无损格式，压缩程度影响有限"
 
@@ -1245,7 +1245,7 @@ msgstr "下移"
 #. 传输图标的无障碍名称，表示下载方向
 #. 将歌曲下载到应用内
 #. 将歌曲下载到应用内
-#: src/features/media-compress/components/CompressResultCard.tsx:80
+#: src/features/media-compress/components/CompressResultCard.tsx:83
 #: src/features/music/PlayerPage.tsx:69
 #: src/features/music/tracks/TrackActions.tsx:151
 #: src/features/music/tracks/use-music-batch.tsx:319
@@ -2177,11 +2177,11 @@ msgstr "停止 MCP 服务？"
 msgid "停止后，进行中的传输会被中断，已连接设备会断开。"
 msgstr "停止后，进行中的传输会被中断，已连接设备会断开。"
 
-#: src/features/media-compress/MediaProcessingGuard.tsx:112
+#: src/features/media-compress/MediaProcessingGuard.tsx:118
 msgid "停止处理"
 msgstr "停止处理"
 
-#: src/features/media-compress/MediaProcessingGuard.tsx:67
+#: src/features/media-compress/MediaProcessingGuard.tsx:69
 msgid "停止处理并离开？"
 msgstr "停止处理并离开？"
 
@@ -2196,11 +2196,11 @@ msgstr "停止失败，等待任务退出"
 msgid "停止局域网传输"
 msgstr "停止局域网传输"
 
-#: src/features/media-compress/MediaProcessingGuard.tsx:81
+#: src/features/media-compress/MediaProcessingGuard.tsx:83
 msgid "停止并离开"
 msgstr "停止并离开"
 
-#: src/features/media-compress/MediaProcessingGuard.tsx:101
+#: src/features/media-compress/MediaProcessingGuard.tsx:104
 msgid "停止当前处理？"
 msgstr "停止当前处理？"
 
@@ -2680,7 +2680,7 @@ msgstr "最多授权 16 个客户端"
 msgid "最大化窗口"
 msgstr "最大化窗口"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:258
+#: src/features/media-compress/resize/ImageResizePanel.tsx:257
 msgid "最大边长"
 msgstr "最大边长"
 
@@ -2694,7 +2694,7 @@ msgstr "最小化窗口"
 msgid "最小占用"
 msgstr "最小占用"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:267
+#: src/features/media-compress/resize/ImageResizePanel.tsx:266
 msgid "最小边长"
 msgstr "最小边长"
 
@@ -2796,7 +2796,7 @@ msgstr "军长"
 #. File transfer execution stage
 #. 日志操作准备阶段的短状态
 #: src/features/activity/logs/ExecutionLogStatus.tsx:52
-#: src/features/media-compress/image/ImageCompressPanel.tsx:198
+#: src/features/media-compress/image/ImageCompressPanel.tsx:204
 #: src/features/media-compress/video/use-video-compress.ts:196
 #: src/features/transfers/transfer-phase.ts:6
 #: src/features/translation/ModelManager.tsx:136
@@ -2804,7 +2804,7 @@ msgstr "军长"
 msgid "准备中"
 msgstr "准备中"
 
-#: src/features/media-compress/components/CompressResultCard.tsx:67
+#: src/features/media-compress/components/CompressResultCard.tsx:70
 msgid "减小 {delta}%"
 msgstr "减小 {delta}%"
 
@@ -3595,15 +3595,15 @@ msgstr "压缩已取消"
 msgid "压缩未生成输出数据"
 msgstr "压缩未生成输出数据"
 
-#: src/features/media-compress/components/CompressQualityField.tsx:44
+#: src/features/media-compress/components/CompressQualityField.tsx:49
 msgid "压缩程度"
 msgstr "压缩程度"
 
-#: src/features/media-compress/components/CompressResultCard.tsx:56
+#: src/features/media-compress/components/CompressResultCard.tsx:59
 msgid "压缩结果"
 msgstr "压缩结果"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:230
+#: src/features/media-compress/image/ImageCompressPanel.tsx:236
 msgid "压缩结果预览"
 msgstr "压缩结果预览"
 
@@ -3616,12 +3616,13 @@ msgstr "原位重打"
 msgid "原信任指纹"
 msgstr "原信任指纹"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:71
-#: src/features/media-compress/resize/ImageResizePanel.tsx:91
+#: src/features/media-compress/image/ImageCompressPanel.tsx:76
+#: src/features/media-compress/resize/ImageResizePanel.tsx:97
 msgid "原图预览"
 msgstr "原图预览"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:187
+#: src/features/media-compress/video/VideoCompressPanel.tsx:188
+#: src/features/media-compress/video/VideoCompressPanel.tsx:213
 msgid "原始"
 msgstr "原始"
 
@@ -3878,7 +3879,7 @@ msgstr "取消全选"
 msgid "取消同步"
 msgstr "取消同步"
 
-#: src/features/media-compress/MediaProcessingGuard.tsx:104
+#: src/features/media-compress/MediaProcessingGuard.tsx:107
 msgid "取消后将丢弃本次处理进度，原文件会保留。"
 msgstr "取消后将丢弃本次处理进度，原文件会保留。"
 
@@ -3895,7 +3896,7 @@ msgstr "取消后无法继续本次传输。若要保留当前进度，请选择
 msgid "取消固定显示"
 msgstr "取消固定显示"
 
-#: src/features/media-compress/MediaProcessingGuard.tsx:95
+#: src/features/media-compress/MediaProcessingGuard.tsx:98
 msgid "取消处理"
 msgstr "取消处理"
 
@@ -4398,19 +4399,19 @@ msgstr "围棋房间"
 msgid "固定位置"
 msgstr "固定位置"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:39
+#: src/features/media-compress/resize/ResizeControls.tsx:41
 msgid "固定最大边"
 msgstr "固定最大边"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:41
+#: src/features/media-compress/resize/ResizeControls.tsx:43
 msgid "固定最小边"
 msgstr "固定最小边"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:35
+#: src/features/media-compress/resize/ResizeControls.tsx:37
 msgid "固定宽度"
 msgstr "固定宽度"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:33
+#: src/features/media-compress/resize/ResizeControls.tsx:35
 msgid "固定尺寸"
 msgstr "固定尺寸"
 
@@ -4419,7 +4420,7 @@ msgstr "固定尺寸"
 msgid "固定显示"
 msgstr "固定显示"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:37
+#: src/features/media-compress/resize/ResizeControls.tsx:39
 msgid "固定高度"
 msgstr "固定高度"
 
@@ -4455,8 +4456,8 @@ msgstr "图片不可用或格式不支持"
 msgid "图片单边超过 8192 像素限制，请先缩小后再添加"
 msgstr "图片单边超过 8192 像素限制，请先缩小后再添加"
 
-#: src/features/media-compress/components/CompressModeTabs.tsx:34
-#: src/features/media-compress/video/VideoCompressPanel.tsx:89
+#: src/features/media-compress/components/CompressModeTabs.tsx:40
+#: src/features/media-compress/video/VideoCompressPanel.tsx:100
 msgid "图片压缩"
 msgstr "图片压缩"
 
@@ -4486,8 +4487,8 @@ msgstr "图片损坏或无法处理，请重新选择"
 msgid "图片操作失败"
 msgstr "图片操作失败"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:81
-#: src/features/media-compress/resize/ImageResizePanel.tsx:101
+#: src/features/media-compress/image/ImageCompressPanel.tsx:86
+#: src/features/media-compress/resize/ImageResizePanel.tsx:107
 msgid "图片文件"
 msgstr "图片文件"
 
@@ -4599,8 +4600,8 @@ msgctxt "棋面简称"
 msgid "地雷"
 msgstr "地雷"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:53
-#: src/features/media-compress/video/VideoCompressPanel.tsx:65
+#: src/features/media-compress/image/ImageCompressPanel.tsx:55
+#: src/features/media-compress/video/VideoCompressPanel.tsx:76
 msgid "均衡"
 msgstr "均衡"
 
@@ -4637,7 +4638,7 @@ msgstr "声明推杆"
 msgid "处理 MCP 请求"
 msgstr "处理 MCP 请求"
 
-#: src/features/media-compress/components/MediaProgress.tsx:41
+#: src/features/media-compress/components/MediaProgress.tsx:46
 msgid "处理中"
 msgstr "处理中"
 
@@ -4649,11 +4650,11 @@ msgstr "处理完成"
 msgid "处理已取消"
 msgstr "处理已取消"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:339
+#: src/features/media-compress/resize/ImageResizePanel.tsx:338
 msgid "处理结果"
 msgstr "处理结果"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:356
+#: src/features/media-compress/resize/ImageResizePanel.tsx:355
 msgid "处理结果预览"
 msgstr "处理结果预览"
 
@@ -4944,12 +4945,12 @@ msgid "始终显示"
 msgstr "始终显示"
 
 #: src/features/home/entries.tsx:123
-#: src/features/media-compress/MediaCompressTool.tsx:62
+#: src/features/media-compress/MediaMaterial.tsx:37
 #: src/features/navigation/NavigationRail.desktop.tsx:109
 msgid "媒体处理"
 msgstr "媒体处理"
 
-#: src/features/media-compress/components/CompressModeTabs.tsx:26
+#: src/features/media-compress/components/CompressModeTabs.tsx:31
 msgid "媒体处理模式"
 msgstr "媒体处理模式"
 
@@ -5017,7 +5018,7 @@ msgstr "安装注释库"
 
 #. Status of a successfully completed transfer
 #: src/features/lan-transfer/LanTransferActivity.tsx:33
-#: src/features/media-compress/image/ImageCompressPanel.tsx:198
+#: src/features/media-compress/image/ImageCompressPanel.tsx:204
 #: src/features/media-compress/video/use-video-compress.ts:191
 #: src/features/music/tracks/use-music-batch.tsx:415
 #: src/features/transfers/transfer-phase.ts:64
@@ -5099,7 +5100,7 @@ msgstr "实际请求"
 msgid "客户端授权"
 msgstr "客户端授权"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:239
+#: src/features/media-compress/resize/ImageResizePanel.tsx:238
 msgid "宽度"
 msgstr "宽度"
 
@@ -5109,7 +5110,7 @@ msgid "宽松"
 msgstr "宽松"
 
 #. 固定宽高与原图比例不同时的后果
-#: src/features/media-compress/resize/ImageResizePanel.tsx:277
+#: src/features/media-compress/resize/ImageResizePanel.tsx:276
 msgid "宽高比例不同会拉伸变形"
 msgstr "宽高比例不同会拉伸变形"
 
@@ -5625,7 +5626,7 @@ msgstr "尚未配置 AI 服务"
 msgid "就绪"
 msgstr "就绪"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:206
+#: src/features/media-compress/resize/ImageResizePanel.tsx:205
 msgid "尺寸模式"
 msgstr "尺寸模式"
 
@@ -6443,7 +6444,7 @@ msgstr "开启后在侧栏与首页显示小游戏，并可单独控制每款游
 msgid "开启后在首页显示小游戏，并可单独控制每款游戏"
 msgstr "开启后在首页显示小游戏，并可单独控制每款游戏"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:207
+#: src/features/media-compress/image/ImageCompressPanel.tsx:213
 #: src/features/media-compress/video/VideoCompressPanel.tsx:280
 msgid "开始压缩"
 msgstr "开始压缩"
@@ -6452,7 +6453,7 @@ msgstr "开始压缩"
 msgid "开始同步"
 msgstr "开始同步"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:320
+#: src/features/media-compress/resize/ImageResizePanel.tsx:319
 msgid "开始处理"
 msgstr "开始处理"
 
@@ -6710,7 +6711,7 @@ msgid "当前环境不支持导出 AVIF，请改用 WebP 或 JPG"
 msgstr "当前环境不支持导出 AVIF，请改用 WebP 或 JPG"
 
 #. WebView 缺少视频编码能力
-#: src/features/media-compress/video/VideoCompressPanel.tsx:78
+#: src/features/media-compress/video/VideoCompressPanel.tsx:89
 msgid "当前环境缺少视频编码能力。"
 msgstr "当前环境缺少视频编码能力。"
 
@@ -6739,7 +6740,7 @@ msgstr "当前表单内容尚未保存，离开后将丢失。"
 msgid "当前设备不支持全屏播放"
 msgstr "当前设备不支持全屏播放"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:76
+#: src/features/media-compress/video/VideoCompressPanel.tsx:87
 msgid "当前设备不支持视频压缩"
 msgstr "当前设备不支持视频压缩"
 
@@ -7214,7 +7215,7 @@ msgstr "拖拽面片转层，拖拽空白旋转视角，双指缩放；「观察
 msgid "拖拽面片转层，拖拽空白旋转视角，滚轮或双指缩放；「观察模式」下拖拽魔方同样只旋转视角。"
 msgstr "拖拽面片转层，拖拽空白旋转视角，滚轮或双指缩放；「观察模式」下拖拽魔方同样只旋转视角。"
 
-#: src/features/media-compress/components/CompressDropzone.tsx:243
+#: src/features/media-compress/components/CompressDropzone.tsx:251
 msgid "拖放文件到此处或选择文件"
 msgstr "拖放文件到此处或选择文件"
 
@@ -7238,7 +7239,7 @@ msgstr "按最后活动日期筛选"
 msgid "按分类与优先级管理待办"
 msgstr "按分类与优先级管理待办"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:85
+#: src/features/media-compress/resize/ResizeControls.tsx:92
 msgid "按尺寸"
 msgstr "按尺寸"
 
@@ -7264,7 +7265,7 @@ msgstr "按月份"
 msgid "按模块分组的 MCP 工具目录"
 msgstr "按模块分组的 MCP 工具目录"
 
-#: src/features/media-compress/resize/ResizeControls.tsx:78
+#: src/features/media-compress/resize/ResizeControls.tsx:85
 msgid "按比例"
 msgstr "按比例"
 
@@ -7790,7 +7791,7 @@ msgstr "改为自动选择"
 msgid "放大"
 msgstr "放大"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:198
+#: src/features/media-compress/resize/ImageResizePanel.tsx:197
 #: src/features/preview/ImagePreview.tsx:274
 #: src/features/preview/ImagePreview.tsx:276
 #: src/features/preview/ImagePreview.tsx:287
@@ -8634,11 +8635,11 @@ msgstr "更多文件操作"
 msgid "更多菜单可翻转棋盘，仅改变显示方向。"
 msgstr "更多菜单可翻转棋盘，仅改变显示方向。"
 
-#: src/features/media-compress/components/CompressQualityField.tsx:86
+#: src/features/media-compress/components/CompressQualityField.tsx:80
 msgid "更小"
 msgstr "更小"
 
-#: src/features/media-compress/components/CompressDropzone.tsx:207
+#: src/features/media-compress/components/CompressDropzone.tsx:216
 msgid "更换"
 msgstr "更换"
 
@@ -9187,8 +9188,8 @@ msgstr "来源未记录 session ID"
 msgid "极光"
 msgstr "极光"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:52
-#: src/features/media-compress/video/VideoCompressPanel.tsx:64
+#: src/features/media-compress/image/ImageCompressPanel.tsx:54
+#: src/features/media-compress/video/VideoCompressPanel.tsx:75
 msgid "极限"
 msgstr "极限"
 
@@ -9778,7 +9779,7 @@ msgstr "正在加密备份…"
 msgid "正在加载"
 msgstr "正在加载"
 
-#: src/features/media-compress/MediaCompressTool.tsx:77
+#: src/features/media-compress/MediaCompressTool.tsx:64
 msgid "正在加载处理工具…"
 msgstr "正在加载处理工具…"
 
@@ -9816,7 +9817,7 @@ msgstr "正在同步对局…"
 msgid "正在启动"
 msgstr "正在启动"
 
-#: src/features/media-compress/components/MediaProgress.tsx:26
+#: src/features/media-compress/components/MediaProgress.tsx:31
 msgid "正在处理"
 msgstr "正在处理"
 
@@ -10521,7 +10522,7 @@ msgstr "清理范围"
 #: src/features/crypto/CryptoTool.tsx:308
 #: src/features/crypto/CryptoTool.tsx:309
 #: src/features/formatter/FormatterActions.tsx:230
-#: src/features/media-compress/components/CompressDropzone.tsx:218
+#: src/features/media-compress/components/CompressDropzone.tsx:226
 #: src/features/music/downloads/DownloadsPanel.tsx:342
 #: src/features/music/library/MusicSearch.tsx:147
 #: src/features/poetry/components/CollectionManagement.tsx:296
@@ -10708,7 +10709,8 @@ msgstr "游戏房间连接已结束，请重新加入"
 msgid "游戏音量"
 msgstr "游戏音量"
 
-#: src/features/media-compress/components/CompressDropzone.tsx:198
+#: src/features/media-compress/components/CompressDropzone.tsx:204
+#: src/features/media-compress/components/CompressDropzone.tsx:207
 msgid "源文件"
 msgstr "源文件"
 
@@ -11176,11 +11178,11 @@ msgstr "目录操作"
 msgid "目标"
 msgstr "目标"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:261
+#: src/features/media-compress/resize/ImageResizePanel.tsx:260
 msgid "目标最大边长"
 msgstr "目标最大边长"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:270
+#: src/features/media-compress/resize/ImageResizePanel.tsx:269
 msgid "目标最小边长"
 msgstr "目标最小边长"
 
@@ -11196,11 +11198,11 @@ msgstr "目标多余文件：保留"
 msgid "目标多余文件：删除"
 msgstr "目标多余文件：删除"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:242
+#: src/features/media-compress/resize/ImageResizePanel.tsx:241
 msgid "目标宽度"
 msgstr "目标宽度"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:327
+#: src/features/media-compress/resize/ImageResizePanel.tsx:326
 #: src/features/media-compress/resize/resize.ts:169
 #: src/features/media-compress/resize/use-image-resize.ts:144
 msgid "目标尺寸需在 1–10000 像素之间"
@@ -11224,7 +11226,7 @@ msgstr "目标排列"
 msgid "目标文件正在上传，请稍后重试"
 msgstr "目标文件正在上传，请稍后重试"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:252
+#: src/features/media-compress/resize/ImageResizePanel.tsx:251
 msgid "目标高度"
 msgstr "目标高度"
 
@@ -11371,15 +11373,15 @@ msgstr "磨砂玻璃"
 msgid "视频分集"
 msgstr "视频分集"
 
-#: src/features/media-compress/components/CompressModeTabs.tsx:43
+#: src/features/media-compress/components/CompressModeTabs.tsx:49
 msgid "视频压缩"
 msgstr "视频压缩"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:123
+#: src/features/media-compress/video/VideoCompressPanel.tsx:137
 msgid "视频文件"
 msgstr "视频文件"
 
-#: src/features/media-compress/MediaProcessingGuard.tsx:70
+#: src/features/media-compress/MediaProcessingGuard.tsx:72
 msgid "离开会停止当前媒体处理，原文件会保留。"
 msgstr "离开会停止当前媒体处理，原文件会保留。"
 
@@ -12057,8 +12059,8 @@ msgstr "继续传输"
 msgid "继续传输中"
 msgstr "继续传输中"
 
-#: src/features/media-compress/MediaProcessingGuard.tsx:75
-#: src/features/media-compress/MediaProcessingGuard.tsx:109
+#: src/features/media-compress/MediaProcessingGuard.tsx:77
+#: src/features/media-compress/MediaProcessingGuard.tsx:112
 msgid "继续处理"
 msgstr "继续处理"
 
@@ -12217,7 +12219,7 @@ msgstr "编辑路径"
 msgid "缩小"
 msgstr "缩小"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:195
+#: src/features/media-compress/resize/ImageResizePanel.tsx:194
 #: src/features/preview/ImagePreview.tsx:237
 #: src/features/preview/ImagePreview.tsx:239
 #: src/features/preview/ImagePreview.tsx:250
@@ -12225,12 +12227,12 @@ msgctxt "zoom"
 msgid "缩小"
 msgstr "缩小"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:137
-#: src/features/media-compress/resize/ResizeControls.tsx:72
+#: src/features/media-compress/resize/ImageResizePanel.tsx:143
+#: src/features/media-compress/resize/ResizeControls.tsx:77
 msgid "缩放方式"
 msgstr "缩放方式"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:154
+#: src/features/media-compress/resize/ImageResizePanel.tsx:163
 msgid "缩放比例"
 msgstr "缩放比例"
 
@@ -12995,7 +12997,7 @@ msgid "请先配置 AI 服务。"
 msgstr "请先配置 AI 服务。"
 
 #. 媒体处理进行中，关闭应用会中断处理
-#: src/features/media-compress/components/MediaProgress.tsx:62
+#: src/features/media-compress/components/MediaProgress.tsx:67
 msgid "请勿关闭应用"
 msgstr "请勿关闭应用"
 
@@ -13080,7 +13082,7 @@ msgstr "请输入或导入歌词内容"
 msgid "请输入有效文本并选择支持的语言"
 msgstr "请输入有效文本并选择支持的语言"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:309
+#: src/features/media-compress/resize/ImageResizePanel.tsx:308
 msgid "请输入有效的目标尺寸"
 msgstr "请输入有效的目标尺寸"
 
@@ -13258,7 +13260,7 @@ msgstr "调整双栏宽度"
 msgid "调整密码条目顺序"
 msgstr "调整密码条目顺序"
 
-#: src/features/media-compress/components/CompressModeTabs.tsx:52
+#: src/features/media-compress/components/CompressModeTabs.tsx:58
 msgid "调整尺寸"
 msgstr "调整尺寸"
 
@@ -13488,17 +13490,17 @@ msgstr "输入要计算哈希摘要的文本"
 msgid "输入远端路径"
 msgstr "输入远端路径"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:161
+#: src/features/media-compress/video/VideoCompressPanel.tsx:175
 msgid "输出分辨率"
 msgstr "输出分辨率"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:117
+#: src/features/media-compress/image/ImageCompressPanel.tsx:122
 msgid "输出格式"
 msgstr "输出格式"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:111
-#: src/features/media-compress/resize/ImageResizePanel.tsx:131
-#: src/features/media-compress/video/VideoCompressPanel.tsx:155
+#: src/features/media-compress/image/ImageCompressPanel.tsx:116
+#: src/features/media-compress/resize/ImageResizePanel.tsx:137
+#: src/features/media-compress/video/VideoCompressPanel.tsx:169
 msgid "输出设置"
 msgstr "输出设置"
 
@@ -13920,12 +13922,12 @@ msgstr "选择 AI 服务配置"
 msgid "选择一个会话"
 msgstr "选择一个会话"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:129
+#: src/features/media-compress/video/VideoCompressPanel.tsx:143
 msgid "选择一个视频"
 msgstr "选择一个视频"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:87
-#: src/features/media-compress/resize/ImageResizePanel.tsx:107
+#: src/features/media-compress/image/ImageCompressPanel.tsx:92
+#: src/features/media-compress/resize/ImageResizePanel.tsx:113
 msgid "选择一张图片"
 msgstr "选择一张图片"
 
@@ -13959,15 +13961,15 @@ msgstr "选择共享目录"
 msgid "选择升变棋子后完成这一步。"
 msgstr "选择升变棋子后完成这一步。"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:177
+#: src/features/media-compress/image/ImageCompressPanel.tsx:183
 #: src/features/media-compress/video/VideoCompressPanel.tsx:227
 msgid "选择压缩程度"
 msgstr "选择压缩程度"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:80
-#: src/features/media-compress/image/ImageCompressPanel.tsx:89
-#: src/features/media-compress/resize/ImageResizePanel.tsx:100
-#: src/features/media-compress/resize/ImageResizePanel.tsx:109
+#: src/features/media-compress/image/ImageCompressPanel.tsx:85
+#: src/features/media-compress/image/ImageCompressPanel.tsx:94
+#: src/features/media-compress/resize/ImageResizePanel.tsx:106
+#: src/features/media-compress/resize/ImageResizePanel.tsx:115
 msgid "选择图片"
 msgstr "选择图片"
 
@@ -13980,7 +13982,7 @@ msgstr "选择备份文件"
 msgid "选择导出数据"
 msgstr "选择导出数据"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:218
+#: src/features/media-compress/resize/ImageResizePanel.tsx:217
 msgid "选择尺寸模式"
 msgstr "选择尺寸模式"
 
@@ -14000,7 +14002,7 @@ msgstr "选择待办查看详情"
 msgid "选择接收目录"
 msgstr "选择接收目录"
 
-#: src/features/media-compress/components/CompressDropzone.tsx:265
+#: src/features/media-compress/components/CompressDropzone.tsx:273
 #: src/features/settings/backup/ImportPanel.tsx:84
 msgid "选择文件"
 msgstr "选择文件"
@@ -14032,8 +14034,8 @@ msgstr "选择目标球"
 msgid "选择目标语言"
 msgstr "选择目标语言"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:122
-#: src/features/media-compress/video/VideoCompressPanel.tsx:131
+#: src/features/media-compress/video/VideoCompressPanel.tsx:136
+#: src/features/media-compress/video/VideoCompressPanel.tsx:145
 msgid "选择视频"
 msgstr "选择视频"
 
@@ -14053,7 +14055,8 @@ msgstr "选择移动位置"
 msgid "选择算法"
 msgstr "选择算法"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:190
+#: src/features/media-compress/resize/ImageResizePanel.tsx:170
+#: src/features/media-compress/resize/ImageResizePanel.tsx:189
 msgid "选择缩放比例"
 msgstr "选择缩放比例"
 
@@ -14075,11 +14078,12 @@ msgstr "选择计划时间"
 msgid "选择账号查看详情"
 msgstr "选择账号查看详情"
 
-#: src/features/media-compress/video/VideoCompressPanel.tsx:179
+#: src/features/media-compress/video/VideoCompressPanel.tsx:182
+#: src/features/media-compress/video/VideoCompressPanel.tsx:199
 msgid "选择输出分辨率"
 msgstr "选择输出分辨率"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:134
+#: src/features/media-compress/image/ImageCompressPanel.tsx:140
 msgid "选择输出格式"
 msgstr "选择输出格式"
 
@@ -14805,17 +14809,17 @@ msgstr "高优先级"
 msgid "高对比"
 msgstr "高对比"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:249
+#: src/features/media-compress/resize/ImageResizePanel.tsx:248
 msgid "高度"
 msgstr "高度"
 
-#: src/features/media-compress/image/ImageCompressPanel.tsx:54
-#: src/features/media-compress/video/VideoCompressPanel.tsx:66
+#: src/features/media-compress/image/ImageCompressPanel.tsx:56
+#: src/features/media-compress/video/VideoCompressPanel.tsx:77
 msgid "高清"
 msgstr "高清"
 
 #. 系统标记为增强或优质的语音音色
-#: src/features/media-compress/components/CompressQualityField.tsx:90
+#: src/features/media-compress/components/CompressQualityField.tsx:84
 #: src/features/poetry/components/PoetrySpeechSettings.tsx:34
 msgid "高质量"
 msgstr "高质量"

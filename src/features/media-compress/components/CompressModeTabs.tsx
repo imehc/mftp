@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 
+import { useMediaLiquid } from "../media-liquid";
 import type { CompressModeId } from "../types";
 
 export function CompressModeTabs({
@@ -14,6 +15,7 @@ export function CompressModeTabs({
   disabled?: boolean;
 }) {
   const { t } = useLingui();
+  const liquid = useMediaLiquid();
   return (
     <Tabs
       value={value}
@@ -21,9 +23,13 @@ export function CompressModeTabs({
         if (next === "image" || next === "video" || next === "resize")
           onChange(next);
       }}
-      className="gap-0"
+      className={liquid ? "media-mode-tabs min-w-0 gap-0" : "gap-0"}
     >
-      <TabsList className="h-7.5 p-0.5" aria-label={t`媒体处理模式`}>
+      <TabsList
+        size={liquid ? "md" : undefined}
+        className="h-7.5 p-0.5"
+        aria-label={t`媒体处理模式`}
+      >
         <TabsTrigger
           className="px-2.5 text-xs"
           id="media-tab-image"
