@@ -3,6 +3,10 @@ pub(crate) struct WindowChromeFullscreen {
     pub fullscreen: bool,
 }
 
+// Keep the main window above the 48rem desktop breakpoint with the sidebar expanded.
+#[cfg(desktop)]
+pub(crate) const MAIN_MIN_SIZE: tauri::LogicalSize<f64> = tauri::LogicalSize::new(880.0, 560.0);
+
 #[cfg(desktop)]
 pub(super) fn prepare(config: &mut tauri::Config) {
     let Some(window) = config
@@ -13,7 +17,10 @@ pub(super) fn prepare(config: &mut tauri::Config) {
     else {
         return;
     };
-    // Apply after all config overlays, before Tauri creates the main window.
+    // Dev and QA overlays replace the entire windows array.
+    window.min_width = Some(MAIN_MIN_SIZE.width);
+    window.min_height = Some(MAIN_MIN_SIZE.height);
+
     #[cfg(target_os = "macos")]
     {
         window.decorations = true;

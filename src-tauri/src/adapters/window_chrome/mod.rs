@@ -1,6 +1,6 @@
 use std::ffi::c_void;
 
-use crate::app::desktop_window::WindowChromeFullscreen;
+use crate::app::desktop_window::{WindowChromeFullscreen, MAIN_MIN_SIZE};
 use tauri::{Emitter, Manager};
 
 unsafe extern "C" {
@@ -29,6 +29,8 @@ extern "C" fn release_context(context: *mut c_void) {
 
 pub(crate) fn install(app: &tauri::AppHandle) -> tauri::Result<()> {
     if let Some(window) = app.get_webview_window("main") {
+        // Reapply after window-state restores a potentially undersized AppKit frame.
+        window.set_min_size(Some(MAIN_MIN_SIZE))?;
         // Setup runs on the main thread. The adapter keeps only a weak NSWindow
         // reference and removes its observers when that window closes.
         let native = window.ns_window()?;
