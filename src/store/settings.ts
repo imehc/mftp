@@ -209,7 +209,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "mftp-settings",
-      // v14：材质与配色独立。当前版本的存储恢复也需要校验两个字段。
+      // v14：材质与配色独立。当前版本的存储恢复也需要校验外观字段。
       version: 14,
       merge: (persisted, current) => {
         const saved = persisted as Partial<SettingsState> | undefined;
@@ -218,6 +218,7 @@ export const useSettingsStore = create<SettingsState>()(
           ...saved,
           material: resolveMaterial(saved?.material),
           colorTheme: resolveColorTheme(saved?.colorTheme),
+          displaySize: resolveDisplaySize(saved?.displaySize),
         };
       },
       migrate: (persisted) => {

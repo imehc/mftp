@@ -1,21 +1,25 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { applyDisplaySize, resolveDisplaySize } from "./display-size";
+import {
+  applyDisplaySize,
+  displayScales,
+  resolveDisplaySize,
+} from "./display-size";
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("旧偏好与损坏倍率回退，不接受范围外或非数字比例", () => {
+it("缺失或损坏倍率跟随系统，不接受范围外或非数字比例", () => {
   expect(resolveDisplaySize(undefined)).toEqual({ mode: "system", scale: 1 });
   for (const scale of [NaN, Infinity, 0, 2, "1.25", null])
     expect(resolveDisplaySize({ mode: "manual", scale })).toEqual({
-      mode: "manual",
+      mode: "system",
       scale: 1,
     });
-  expect(resolveDisplaySize({ mode: "invalid", scale: 1.25 })).toEqual({
+  expect(resolveDisplaySize({ mode: "invalid", scale: 1.1 })).toEqual({
     mode: "system",
-    scale: 1.25,
+    scale: 1,
   });
 });
 
@@ -29,9 +33,11 @@ it("应用手动比例，恢复系统模式只清理应用倍率", () => {
       },
     },
   });
-  applyDisplaySize({ mode: "manual", scale: 1.25 });
-  expect(properties.get("--ui-scale")).toBe("1.25");
-  applyDisplaySize({ mode: "system", scale: 1.25 });
+  for (const scale of [0.9, 1.1]) {
+    applyDisplaySize({ mode: "manual", scale });
+    expect(properties.get("--ui-scale")).toBe(String(scale));
+  }
+  applyDisplaySize({ mode: "system", scale: 1.1 });
   expect(properties.has("--ui-scale")).toBe(false);
   expect(properties.get("--safe-top")).toBe("24px");
 });
@@ -67,26 +73,27 @@ it("设置迁移保留既有用户偏好，手动选择可持久化并重新读�
   expect(
     (migrated as unknown as Record<string, unknown>).fontPreset,
   ).toBeUndefined();
-  store.getState().setDisplaySize({ mode: "manual", scale: 1.125 });
+  store.getState().setDisplaySize({ mode: "manual", scale: 1.1 });
   const saved = storage.get("mftp-settings")!;
   expect(JSON.parse(saved).state.displaySize).toEqual({
     mode: "manual",
-    scale: 1.125,
+    scale: 1.1,
   });
   store.setState({ displaySize: { mode: "system", scale: 1 } });
   storage.set("mftp-settings", saved);
   await store.persist.rehydrate();
   expect(store.getState().displaySize).toEqual({
     mode: "manual",
-    scale: 1.125,
+    scale: 1.1,
   });
   store.getState().setLocale("en");
   store.getState().setColorTheme("nordic");
-  expect(store.getState().displaySize.scale).toBe(1.125);
+  expect(store.getState().displaySize.scale).toBe(1.1);
 });
 
-it("新增大小可应用，历史大小仍可读取，关闭恢复偏好可持久化", async () => {
-  for (const scale of [0.75, 1.25, 0.875, 1, 1.125]) {
+it("当前大小可读取，关闭恢复偏好可持久化", async () => {
+  expect(displayScales).toEqual([0.9, 1.1]);
+  for (const scale of [0.9, 1.1]) {
     expect(resolveDisplaySize({ mode: "manual", scale })).toEqual({
       mode: "manual",
       scale,
@@ -104,9 +111,11 @@ it("新增大小可应用，历史大小仍可读取，关闭恢复偏好可持�
   expect(store.getState().restoreLastTool).toBe(false);
 });
 
-it("移除的150%偏好回退到125%", () => {
-  expect(resolveDisplaySize({ mode: "manual", scale: 1.5 })).toEqual({
-    mode: "manual",
-    scale: 1.25,
-  });
+it("旧显示比例统一恢复跟随系统", () => {
+  for (const scale of [0.75, 0.875, 1, 1.125, 1.25, 1.5]) {
+    expect(resolveDisplaySize({ mode: "manual", scale })).toEqual({
+      mode: "system",
+      scale: 1,
+    });
+  }
 });

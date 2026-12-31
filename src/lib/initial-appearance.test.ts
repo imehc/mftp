@@ -70,12 +70,12 @@ it("外观快照同步主题、字体、字号倍率与明暗模式", () => {
     colorTheme: "nordic",
     material: "liquid",
     cjkFont: "wenkai",
-    displaySize: { mode: "manual", scale: 1.25 },
+    displaySize: { mode: "manual", scale: 0.9 },
   });
   expect(attrs.get("data-material")).toBe("liquid");
   expect(attrs.get("data-theme")).toBe("nordic");
   expect(attrs.get("data-cjk")).toBe("wenkai");
-  expect(styleProps.get("--ui-scale")).toBe("1.25");
+  expect(styleProps.get("--ui-scale")).toBe("0.9");
   expect([...classes]).toEqual(["other", "dark"]);
   expect(root.style.colorScheme).toBe("dark");
 
@@ -99,7 +99,7 @@ it("主窗与辅助窗首屏从同一份偏好恢复外观，存储损坏后清�
       colorTheme: "aurora",
       material: "frosted",
       cjkFont: "wenkai",
-      displaySize: { mode: "manual", scale: 1.25 },
+      displaySize: { mode: "manual", scale: 1.1 },
     },
   });
   const getItem = vi.fn((key: string) => (key === "theme" ? "dark" : raw));
@@ -109,7 +109,7 @@ it("主窗与辅助窗首屏从同一份偏好恢复外观，存储损坏后清�
   expect(attrs.get("data-material")).toBe("frosted");
   expect(attrs.get("data-theme")).toBe("aurora");
   expect(attrs.get("data-cjk")).toBe("wenkai");
-  expect(styleProps.get("--ui-scale")).toBe("1.25");
+  expect(styleProps.get("--ui-scale")).toBe("1.1");
   raw = "broken";
   restoreStoredAppearance();
   expect(root.style.colorScheme).toBe("dark");

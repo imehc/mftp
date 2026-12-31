@@ -12,7 +12,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it("旧设置迁移保留用户的配色、语言、显示比例与窗口偏好，默认标准材质", async () => {
+it("旧设置迁移保留其他外观偏好，旧显示比例恢复跟随系统", async () => {
   const state = {
     colorTheme: "paper",
     locale: "en",
@@ -23,10 +23,15 @@ it("旧设置迁移保留用户的配色、语言、显示比例与窗口偏好�
   };
   localStorage.setItem("mftp-settings", JSON.stringify({ version: 13, state }));
   await store.persist.rehydrate();
-  expect(store.getState()).toMatchObject({ ...state, material: "standard" });
+  const expected = {
+    ...state,
+    material: "standard",
+    displaySize: { mode: "system", scale: 1 },
+  };
+  expect(store.getState()).toMatchObject(expected);
   expect(JSON.parse(localStorage.getItem("mftp-settings")!)).toMatchObject({
     version: 14,
-    state: { ...state, material: "standard" },
+    state: expected,
   });
 });
 

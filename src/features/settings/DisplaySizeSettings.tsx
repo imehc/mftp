@@ -15,28 +15,12 @@ export default function DisplaySizeSettings() {
   );
   const setSize = useSettingsStore((state) => state.setDisplaySize);
   const selected = size.mode === "system" ? "system" : String(size.scale);
-  const legacy =
-    size.mode === "manual" &&
-    !displayScales.some((scale) => scale === size.scale);
-  const percent = new Intl.NumberFormat(locales, {
-    style: "percent",
-    maximumFractionDigits: 1,
-  }).format(size.scale);
   return (
     <SettingChoice
       id="settings-display"
       icon={Scaling}
       title={t`显示大小`}
       value={selected}
-      valueLabel={legacy ? percent : undefined}
-      description={
-        legacy
-          ? t({
-              message: `当前比例：${percent}`,
-              comment: "显示旧版本保存的界面比例；新选项不包含此历史值",
-            })
-          : undefined
-      }
       onChange={(value) => {
         if (value === "system") setSize({ mode: "system", scale: 1 });
         else {

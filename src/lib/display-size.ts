@@ -1,10 +1,8 @@
-export const displayScales = [0.75, 1.25] as const;
-// 旧倍率仍可读取，避免升级后悄悄改变用户字号；新控件只展示 displayScales。
-const supportedScales = [0.875, 1, 1.125, ...displayScales] as const;
+export const displayScales = [0.9, 1.1] as const;
 
 export type DisplaySize = {
   mode: "system" | "manual";
-  scale: (typeof supportedScales)[number];
+  scale: (typeof displayScales)[number] | 1;
 };
 
 export function resolveDisplaySize(value: unknown): DisplaySize {
@@ -12,14 +10,10 @@ export function resolveDisplaySize(value: unknown): DisplaySize {
     value && typeof value === "object"
       ? (value as { mode?: unknown; scale?: unknown })
       : {};
-  return {
-    mode: size.mode === "manual" ? "manual" : "system",
-    scale: supportedScales.includes(size.scale as DisplaySize["scale"])
-      ? (size.scale as DisplaySize["scale"])
-      : size.scale === 1.5
-        ? 1.25
-        : 1,
-  };
+  const scale = displayScales.find((scale) => scale === size.scale);
+  return size.mode === "manual" && scale !== undefined
+    ? { mode: "manual", scale }
+    : { mode: "system", scale: 1 };
 }
 
 export function applyDisplaySize(value: unknown) {

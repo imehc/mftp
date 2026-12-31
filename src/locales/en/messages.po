@@ -6654,11 +6654,6 @@ msgstr "The active model changed. Translate again."
 msgid "当前歌曲"
 msgstr "Current song"
 
-#. 显示旧版本保存的界面比例；新选项不包含此历史值
-#: src/features/settings/DisplaySizeSettings.tsx:34
-msgid "当前比例：{percent}"
-msgstr "Current scale: {percent}"
-
 #: src/features/settings/StartupPageSettings.tsx:59
 #: src/features/settings/StartupPageSettings.tsx:139
 #: src/features/settings/StartupPageSettings.tsx:225
@@ -8347,7 +8342,7 @@ msgstr "Show all"
 msgid "显示名称（可选）"
 msgstr "Display name (optional)"
 
-#: src/features/settings/DisplaySizeSettings.tsx:29
+#: src/features/settings/DisplaySizeSettings.tsx:22
 msgid "显示大小"
 msgstr "Display size"
 
@@ -13322,7 +13317,7 @@ msgid "跟随最新"
 msgstr "Follow latest"
 
 #: src/features/settings/AppearanceSettings.tsx:89
-#: src/features/settings/DisplaySizeSettings.tsx:48
+#: src/features/settings/DisplaySizeSettings.tsx:32
 #: src/i18n/locales.ts:7
 msgid "跟随系统"
 msgstr "Follow System"

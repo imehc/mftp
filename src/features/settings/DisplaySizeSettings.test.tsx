@@ -10,7 +10,7 @@ import { useSettingsStore } from "~/store/settings";
 
 import DisplaySizeSettings from "./DisplaySizeSettings";
 
-it("历史显示比例只在触发器中回显，切到当前选项后恢复正常标签", async () => {
+it("当前存储只恢复有效比例，旧比例显示跟随系统", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   i18n.loadAndActivate({ locale: "zh-CN", messages: {} });
   const container = document.createElement("div");
@@ -24,17 +24,24 @@ it("历史显示比例只在触发器中回显，切到当前选项后恢复正�
         </I18nProvider>,
       ),
     );
-    for (const scale of [0.875, 1, 1.125, 1.25] as const) {
-      await act(async () =>
-        useSettingsStore.getState().setDisplaySize({ mode: "manual", scale }),
+    for (const scale of [0.75, 0.875, 1, 1.125, 1.25, 0.9, 1.1] as const) {
+      localStorage.setItem(
+        "mftp-settings",
+        JSON.stringify({
+          version: useSettingsStore.persist.getOptions().version,
+          state: { displaySize: { mode: "manual", scale } },
+        }),
       );
+      await act(async () => useSettingsStore.persist.rehydrate());
       expect(container.querySelector("#settings-display")?.textContent).toBe(
-        `${scale * 100}%`,
+        scale === 0.9 ? "90%" : scale === 1.1 ? "110%" : "跟随系统",
       );
     }
   } finally {
     await act(async () => root.unmount());
     container.remove();
+    useSettingsStore.setState(useSettingsStore.getInitialState(), true);
+    localStorage.clear();
     vi.unstubAllGlobals();
   }
 });
