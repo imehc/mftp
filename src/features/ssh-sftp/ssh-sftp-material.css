@@ -29,34 +29,6 @@ html[data-material="liquid"] {
     flex: 1 1 10rem;
   }
 
-  & [data-ssh-sidebar-divider] {
-    & [data-slot="sidebar-divider"] {
-      right: -0.125rem;
-    }
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset-block: 0.75rem;
-      left: 50%;
-      width: 1px;
-      background: var(--ssh-content-edge);
-    }
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: calc(50% - 1rem);
-      left: calc(50% - 1px);
-      width: 3px;
-      height: 2rem;
-      border-radius: 9999px;
-      background: var(--muted-foreground);
-      opacity: 0.4;
-      pointer-events: none;
-    }
-  }
-
   @container ssh-workspace (width < 56rem) {
     & [data-ssh-monitor-os],
     & [data-ssh-monitor-uptime],

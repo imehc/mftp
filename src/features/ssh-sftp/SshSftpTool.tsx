@@ -35,7 +35,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
-import { SidebarDivider } from "~/components/workbench/SidebarDivider";
+import { SidebarDividerRail } from "~/components/workbench/SidebarDivider";
 import EmptyWorkspace from "~/features/ssh-sftp/components/EmptyWorkspace";
 import HostForm from "~/features/ssh-sftp/components/hosts/HostForm";
 import HostKeyPrompt, {
@@ -444,13 +444,11 @@ export default function SshSftpTool() {
             )}
           </Panel>
           {liquid && !compact ? (
-            <div data-ssh-sidebar-divider="" className="relative w-2 shrink-0">
-              <SidebarDivider
-                collapsed={sidebarCollapsed}
-                onToggle={toggleDesktopSidebar}
-                label={sidebarCollapsed ? t`展开主机列表` : t`收起主机列表`}
-              />
-            </div>
+            <SidebarDividerRail
+              collapsed={sidebarCollapsed}
+              onToggle={toggleDesktopSidebar}
+              label={sidebarCollapsed ? t`展开主机列表` : t`收起主机列表`}
+            />
           ) : (
             <Separator
               className={

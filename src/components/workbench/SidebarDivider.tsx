@@ -1,5 +1,13 @@
+import "./sidebar-divider.css";
+
 import { cn } from "cn";
-import { type MouseEvent, type PointerEvent, useEffect, useRef } from "react";
+import {
+  type ComponentProps,
+  type MouseEvent,
+  type PointerEvent,
+  useEffect,
+  useRef,
+} from "react";
 
 interface DividerDrag {
   id: number;
@@ -8,6 +16,17 @@ interface DividerDrag {
   startY: number;
   collapsed: boolean;
   moved: boolean;
+}
+
+/** 工作区分割轨道保留全高细线与中央握柄，交互统一交给 SidebarDivider。 */
+export function SidebarDividerRail(
+  props: ComponentProps<typeof SidebarDivider>,
+) {
+  return (
+    <div data-slot="sidebar-divider-rail" className="relative w-2 shrink-0">
+      <SidebarDivider {...props} />
+    </div>
+  );
 }
 
 /** 点击、键盘和横向拖动共用二态切换，不随拖动连续改变侧栏宽度。 */

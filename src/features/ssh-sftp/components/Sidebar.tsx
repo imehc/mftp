@@ -29,6 +29,7 @@ import { m, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
 import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import {
   Select,
@@ -196,26 +197,22 @@ export default function Sidebar({
           data-ssh-host-toolbar=""
           className="flex shrink-0 items-center gap-2 px-3 pt-3"
         >
-          <div className="ml-auto flex items-center gap-2">
-            <Button
-              variant="ghost"
+          <ActionGroup aria-label={t`主机操作`} className="ml-auto">
+            <ActionGroupItem
               size="icon-sm"
               aria-label={t`密钥管理`}
-              title={t`密钥管理`}
               onClick={onOpenKeys}
             >
               <KeyRound />
-            </Button>
-            <Button
-              variant="soft"
+            </ActionGroupItem>
+            <ActionGroupItem
               size="icon-sm"
               aria-label={t`新建主机`}
-              title={t`新建主机`}
               onClick={onCreateHost}
             >
               <Plus />
-            </Button>
-          </div>
+            </ActionGroupItem>
+          </ActionGroup>
         </div>
       ) : null}
       {overlay ? (
