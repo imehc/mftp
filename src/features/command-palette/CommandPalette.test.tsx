@@ -93,9 +93,7 @@ describe("全局命令面板搜索与键盘导航", () => {
 
   it("支持使用中文与英文别名检索模块与小游戏", async () => {
     await renderPalette();
-    const input = document.querySelector<HTMLInputElement>(
-      'input[data-slot="input"]',
-    );
+    const input = document.querySelector<HTMLInputElement>('[role="combobox"]');
     expect(input).not.toBeNull();
 
     await act(async () => {
@@ -141,9 +139,8 @@ describe("全局命令面板搜索与键盘导航", () => {
         material: keyword === "材质：标准" ? "liquid" : "standard",
       });
       await renderPalette();
-      const input = document.querySelector<HTMLInputElement>(
-        'input[data-slot="input"]',
-      )!;
+      const input =
+        document.querySelector<HTMLInputElement>('[role="combobox"]')!;
       await act(async () => setInputValue(input, keyword));
       expect(document.querySelectorAll('[role="option"]')).toHaveLength(1);
       await act(async () => {
@@ -169,9 +166,8 @@ describe("全局命令面板搜索与键盘导航", () => {
     document.body.append(previous, next);
     previous.focus();
     await renderPalette();
-    const input = document.querySelector<HTMLInputElement>(
-      'input[data-slot="input"]',
-    )!;
+    const input =
+      document.querySelector<HTMLInputElement>('[role="combobox"]')!;
     await act(async () => setInputValue(input, "aurora"));
     await act(async () =>
       document.querySelector<HTMLButtonElement>('[role="option"]')!.click(),
@@ -186,9 +182,7 @@ describe("全局命令面板搜索与键盘导航", () => {
     const scrollIntoView = vi.fn();
     Element.prototype.scrollIntoView = scrollIntoView;
     await renderPalette();
-    const input = document.querySelector<HTMLInputElement>(
-      'input[data-slot="input"]',
-    );
+    const input = document.querySelector<HTMLInputElement>('[role="combobox"]');
     expect(input).not.toBeNull();
 
     await act(async () => {
@@ -205,9 +199,7 @@ describe("全局命令面板搜索与键盘导航", () => {
       homeEntryVisibility: { music: false, todo: false, gomoku: false },
     });
     await renderPalette();
-    const input = document.querySelector<HTMLInputElement>(
-      'input[data-slot="input"]',
-    );
+    const input = document.querySelector<HTMLInputElement>('[role="combobox"]');
     expect(input).not.toBeNull();
 
     await act(async () => {
@@ -238,5 +230,77 @@ describe("全局命令面板搜索与键盘导航", () => {
   it("打开命令面板时不主动触发主机凭据加载，避免弹出系统钥匙串授权", async () => {
     await renderPalette();
     expect(ensureLoadedMock).not.toHaveBeenCalled();
+  });
+
+  it("材质往返保留同一个搜索节点、搜索词与清空后的输入焦点", async () => {
+    await renderPalette();
+    const input =
+      document.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    expect(input.placeholder).toBe("搜索");
+    await act(async () => setInputValue(input, "待办"));
+    input.focus();
+
+    for (const material of ["liquid", "frosted", "standard"] as const) {
+      await act(async () => useSettingsStore.setState({ material }));
+      expect(document.querySelector('[role="combobox"]')).toBe(input);
+      expect(input.value).toBe("待办");
+      expect(document.activeElement).toBe(input);
+    }
+
+    await act(async () => {
+      document
+        .querySelector<HTMLButtonElement>('button[aria-label="清除搜索"]')!
+        .click();
+    });
+    expect(input.value).toBe("");
+    expect(document.activeElement).toBe(input);
+    expect(ensureLoadedMock).not.toHaveBeenCalled();
+  });
+
+  it("共享搜索输入保留中文组词保护，确认后只执行一次命令", async () => {
+    await renderPalette();
+    const input =
+      document.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    await act(async () => setInputValue(input, "todo"));
+    await act(async () => {
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          isComposing: true,
+          bubbles: true,
+        }),
+      );
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Process", bubbles: true }),
+      );
+    });
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(useCommandPaletteStore.getState().open).toBe(true);
+    await act(async () => {
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+      );
+    });
+    expect(navigateMock).toHaveBeenCalledTimes(1);
+    expect(navigateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "/tools/todo" }),
+    );
+  });
+
+  it("从侧栏入口打开后按退出键归还焦点", async () => {
+    const trigger = document.createElement("button");
+    document.body.append(trigger);
+    trigger.focus();
+    await renderPalette();
+    const input =
+      document.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    await act(async () => {
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+    });
+    expect(useCommandPaletteStore.getState().open).toBe(false);
+    await act(async () => root.render(null));
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 });

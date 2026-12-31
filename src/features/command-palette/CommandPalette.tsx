@@ -31,6 +31,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { SearchInput } from "~/components/workbench";
 import {
   availableHomeEntries,
   currentHomePlatform,
@@ -367,7 +368,7 @@ export default function CommandPalette() {
       ?.scrollIntoView({ block: "nearest" });
   }, [open, activeItemId]);
 
-  function execute(item: CommandItem) {
+  function handleExecute(item: CommandItem) {
     setOpen(false);
     item.run();
   }
@@ -375,6 +376,7 @@ export default function CommandPalette() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
+        data-command-palette=""
         showCloseButton={false}
         origin="center"
         focusMode
@@ -384,7 +386,7 @@ export default function CommandPalette() {
             active instanceof HTMLElement && active !== document.body
               ? active
               : null;
-          restoreFocus.current = false;
+          restoreFocus.current = true;
         }}
         onCloseAutoFocus={(event) => {
           // 面板退场时若用户已移至其他控件，不抢回焦点。
@@ -409,91 +411,87 @@ export default function CommandPalette() {
         <DialogDescription className="sr-only">
           <Trans>搜索并跳转模块、主机、设置或执行快捷操作</Trans>
         </DialogDescription>
-        <div className="border-border flex shrink-0 items-center gap-2 border-b px-3 py-1.5 md:gap-2.5 md:px-3.5 md:py-2.5">
-          <Search
-            aria-hidden
-            className="text-muted-foreground size-4 shrink-0"
-          />
-          <input
-            ref={inputRef}
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            role="combobox"
-            aria-expanded={open}
-            aria-controls="command-palette-listbox"
-            aria-activedescendant={
-              filtered[clampedIndex]
-                ? `command-palette-option-${clampedIndex}`
-                : undefined
+        <SearchInput
+          ref={inputRef}
+          variant="command"
+          materialVariant="field"
+          clearable={false}
+          leading={<Search aria-hidden className="size-4 shrink-0" />}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls="command-palette-listbox"
+          aria-activedescendant={
+            filtered[clampedIndex]
+              ? `command-palette-option-${clampedIndex}`
+              : undefined
+          }
+          aria-label={t`搜索命令`}
+          value={query}
+          onValueChange={(value) => {
+            setQuery(value);
+            setActiveIndex(0);
+          }}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.key === "Process") {
+              return;
             }
-            aria-label={t`搜索命令`}
-            value={query}
-            data-slot="input"
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setActiveIndex(0);
-            }}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || event.key === "Process") {
-                return;
-              }
-              if (event.key === "ArrowDown" && filtered.length > 0) {
-                event.preventDefault();
-                keyboardNavigatingRef.current = true;
-                setActiveIndex((clampedIndex + 1) % filtered.length);
-              } else if (event.key === "ArrowUp" && filtered.length > 0) {
-                event.preventDefault();
-                keyboardNavigatingRef.current = true;
-                setActiveIndex(
-                  (clampedIndex - 1 + filtered.length) % filtered.length,
-                );
-              } else if (event.key === "Enter" && filtered[clampedIndex]) {
-                event.preventDefault();
-                execute(filtered[clampedIndex]);
-              }
-            }}
-            placeholder={t`搜索模块、SSH 主机、设置或快捷操作…`}
-            className="placeholder:text-muted-foreground/75 min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              aria-label={t`清除搜索`}
-              onClick={() => {
-                setQuery("");
-                setActiveIndex(0);
-                inputRef.current?.focus();
-              }}
-            >
-              <X aria-hidden />
-            </Button>
-          ) : null}
-          {!desktop || isMobilePlatform() ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground shrink-0"
-              onClick={() => setOpen(false)}
-            >
-              <Trans>取消</Trans>
-            </Button>
-          ) : (
-            <kbd className="text-muted-foreground/75 font-mono text-[11px]">
-              ESC
-            </kbd>
-          )}
-        </div>
+            if (event.key === "ArrowDown" && filtered.length > 0) {
+              event.preventDefault();
+              keyboardNavigatingRef.current = true;
+              setActiveIndex((clampedIndex + 1) % filtered.length);
+            } else if (event.key === "ArrowUp" && filtered.length > 0) {
+              event.preventDefault();
+              keyboardNavigatingRef.current = true;
+              setActiveIndex(
+                (clampedIndex - 1 + filtered.length) % filtered.length,
+              );
+            } else if (event.key === "Enter" && filtered[clampedIndex]) {
+              event.preventDefault();
+              restoreFocus.current = false;
+              handleExecute(filtered[clampedIndex]);
+            }
+          }}
+          placeholder={t`搜索`}
+          trailing={
+            <>
+              {query ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={t`清除搜索`}
+                  onClick={() => {
+                    setQuery("");
+                    setActiveIndex(0);
+                    inputRef.current?.focus();
+                  }}
+                >
+                  <X aria-hidden />
+                </Button>
+              ) : null}
+              {!desktop || isMobilePlatform() ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground shrink-0"
+                  onClick={() => setOpen(false)}
+                >
+                  <Trans>取消</Trans>
+                </Button>
+              ) : (
+                <kbd className="text-muted-foreground/75 font-mono text-[11px]">
+                  ESC
+                </kbd>
+              )}
+            </>
+          }
+        />
         <div
           id="command-palette-listbox"
           ref={listRef}
           role="listbox"
+          data-slot="command-list"
           aria-label={t`命令结果`}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 md:max-h-80"
         >
@@ -524,13 +522,17 @@ export default function CommandPalette() {
                 id={`command-palette-option-${index}`}
                 type="button"
                 role="option"
+                data-slot="command-item"
                 aria-selected={index === clampedIndex}
                 onMouseEnter={() => {
                   if (!desktop) return;
                   keyboardNavigatingRef.current = false;
                   setActiveIndex(index);
                 }}
-                onClick={() => execute(item)}
+                onClick={() => {
+                  restoreFocus.current = false;
+                  handleExecute(item);
+                }}
                 className={cn(
                   "active:bg-accent-soft flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none md:min-h-0 md:rounded-md md:px-2.5",
                   desktop && index === clampedIndex

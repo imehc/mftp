@@ -5,6 +5,7 @@ import { ChevronRight, Gamepad2, Home, Search, Settings } from "lucide-react";
 import { m } from "motion/react";
 import { lazy, type ReactNode, Suspense, useState } from "react";
 
+import { preloadLiquidDialogSurface } from "~/components/liquid-glass/dialog/MaterialDialogSurface";
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { warmLiquidMaterial } from "~/components/liquid-glass/preload";
 import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
@@ -89,6 +90,14 @@ export default function NavigationRailDesktop({
     setSidebarPlayerActivated(true);
   }
   const macos = isMacosPlatform();
+
+  function preloadSearchMaterial() {
+    if (!liquid) return;
+    warmLiquidMaterial();
+    void preloadLiquidDialogSurface().catch(() => {
+      // 预取失败沿用共享弹窗的静态材质，不阻止搜索入口。
+    });
+  }
 
   const domainLabels = moduleDomainLabels;
 
@@ -193,9 +202,11 @@ export default function NavigationRailDesktop({
           type="button"
           data-slot="sidebar-search"
           data-material-control=""
+          onPointerEnter={preloadSearchMaterial}
+          onFocus={preloadSearchMaterial}
           onClick={() => openPalette(true)}
-          aria-label={t`搜索或跳转`}
-          title={t`搜索或跳转`}
+          aria-label={t`搜索`}
+          title={t`搜索`}
           className={cn(
             "border-sidebar-border bg-background/70 text-muted-foreground hover:bg-background hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex h-8 w-full cursor-pointer items-center rounded-lg border px-2 text-xs transition-colors outline-none focus-visible:ring-2",
             navCollapsed ? "justify-center px-0" : "justify-between gap-2",
@@ -206,7 +217,7 @@ export default function NavigationRailDesktop({
             <Search aria-hidden className="size-3.5 shrink-0" />
             {!navCollapsed ? (
               <span className="truncate">
-                <Trans>搜索或跳转…</Trans>
+                <Trans>搜索</Trans>
               </span>
             ) : null}
           </span>

@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+import { useSettingsStore } from "~/store/settings";
 
 /**
  * 全站统一搜索输入条：
@@ -21,6 +22,7 @@ export function SearchInput({
   clearLabel,
   materialVariant = "control",
   size = "default",
+  variant = "default",
   className,
   inputClassName,
   disabled,
@@ -38,8 +40,13 @@ export function SearchInput({
   inputClassName?: string;
   materialVariant?: "control" | "field";
   size?: "default" | "sm";
+  /** 命令面板保留原紧凑搜索头，仅液态模式启用字段材质。 */
+  variant?: "default" | "command";
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+  const command = variant === "command";
+  const materialEnabled = !command || liquid;
   const clearText = clearLabel ?? t`清除搜索`;
 
   function handleClear() {
@@ -53,16 +60,28 @@ export function SearchInput({
   return (
     <div
       data-slot="search-input"
-      data-size={size}
-      data-ui-control={materialVariant === "field" ? "input-group" : undefined}
+      data-size={command ? undefined : size}
+      data-variant={command ? "command" : undefined}
+      data-ui-control={
+        materialEnabled && materialVariant === "field"
+          ? "input-group"
+          : undefined
+      }
       data-disabled={disabled ? "true" : undefined}
       className={cn(
-        "border-border/80 bg-muted/35 hover:border-border hover:bg-muted/55 focus-within:border-primary/60 focus-within:bg-background focus-within:ring-primary/15 ui-touch:px-3 flex w-full min-w-0 items-center gap-2 rounded-lg border px-2.5 transition-[background-color,border-color,box-shadow] focus-within:ring-2 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
-        size === "sm" ? "ui-touch:h-10 h-7" : "ui-touch:h-11 h-8",
+        "flex w-full min-w-0 items-center data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
+        command
+          ? "border-border shrink-0 gap-2 border-b px-3 py-1.5 md:gap-2.5 md:px-3.5 md:py-2.5"
+          : [
+              "border-border/80 bg-muted/35 hover:border-border hover:bg-muted/55 focus-within:border-primary/60 focus-within:bg-background focus-within:ring-primary/15 ui-touch:px-3 gap-2 rounded-lg border px-2.5 transition-[background-color,border-color,box-shadow] focus-within:ring-2",
+              size === "sm" ? "ui-touch:h-10 h-7" : "ui-touch:h-11 h-8",
+            ],
         className,
       )}
     >
-      <MaterialLayer variant={materialVariant} interactive={false} />
+      {materialEnabled ? (
+        <MaterialLayer variant={materialVariant} interactive={false} />
+      ) : null}
       <span className="text-muted-foreground flex shrink-0 items-center">
         {leading ?? <Search aria-hidden className="size-3.5" />}
       </span>
@@ -74,7 +93,7 @@ export function SearchInput({
         autoCapitalize="off"
         autoCorrect="off"
         spellCheck={false}
-        data-slot="search-input-control"
+        data-slot={command && !liquid ? "input" : "search-input-control"}
         value={value}
         disabled={disabled}
         onChange={(event) => {
@@ -82,7 +101,10 @@ export function SearchInput({
           onChange?.(event);
         }}
         className={cn(
-          "placeholder:text-muted-foreground/70 h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-xs [&::-webkit-search-cancel-button]:hidden",
+          "min-w-0 flex-1 bg-transparent text-base outline-none [&::-webkit-search-cancel-button]:hidden",
+          command
+            ? "placeholder:text-muted-foreground/75 md:text-sm"
+            : "placeholder:text-muted-foreground/70 h-full md:text-xs",
           inputClassName,
         )}
         {...props}
@@ -99,7 +121,11 @@ export function SearchInput({
         </button>
       ) : null}
       {trailing ? (
-        <span className="flex shrink-0 items-center gap-1">{trailing}</span>
+        <span
+          className={command ? "contents" : "flex shrink-0 items-center gap-1"}
+        >
+          {trailing}
+        </span>
       ) : null}
     </div>
   );
