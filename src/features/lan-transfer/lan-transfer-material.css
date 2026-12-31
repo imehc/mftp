@@ -64,7 +64,10 @@ html[data-material="liquid"] {
     }
 
     & [data-lan-master-scroller] {
-      padding-top: calc(var(--lan-page-scroll-top-inset, 0px) + 0.75rem);
+      padding-top: calc(
+        var(--lan-page-scroll-top-inset, 0px) +
+          var(--lan-workspace-offset, 0.75rem)
+      );
       scroll-padding-top: calc(var(--lan-page-scroll-top-inset, 0px) + 0.5rem);
     }
 
@@ -73,7 +76,10 @@ html[data-material="liquid"] {
       z-index: 2;
       height: auto;
       min-height: var(--liquid-control-height-sm);
-      margin-top: calc(var(--lan-page-scroll-top-inset, 0px) + 0.75rem);
+      margin-top: calc(
+        var(--lan-page-scroll-top-inset, 0px) +
+          var(--lan-workspace-offset, 0.75rem)
+      );
       padding-block: 0;
       column-gap: 0.5rem;
       border-bottom-width: 0;
@@ -127,6 +133,50 @@ html[data-material="liquid"] {
             color-mix(in srgb, var(--primary) 28%, transparent);
         }
       }
+    }
+  }
+
+  & [data-desktop-platform] [data-lan-page] {
+    /* 首行已包含下留白，左右滚动区从固定栏的实测底边开始。 */
+    --lan-workspace-offset: 0px;
+
+    & [data-lan-master-scroller] {
+      padding-right: calc(var(--liquid-page-gutter) / 2);
+    }
+
+    & [data-lan-pane-fixed] {
+      container: lan-toolbar / inline-size;
+      flex-wrap: wrap;
+      gap: var(--liquid-toolbar-gap);
+
+      & > button {
+        margin-inline-start: auto;
+      }
+    }
+
+    @container lan-toolbar (width < 18rem) {
+      & [data-slot="split-workbench"] [data-lan-pane-fixed] [role="tab"] {
+        padding-inline: 0.375rem;
+        white-space: normal;
+        line-height: 1.1;
+      }
+    }
+
+    & [data-lan-pane-fixed],
+    & [data-lan-pane-scroller] {
+      padding-inline: var(--liquid-page-gutter);
+    }
+
+    &
+      [data-slot="split-workbench"]
+      :is([data-lan-pane-fixed], [data-lan-pane-scroller]) {
+      padding-left: calc(var(--liquid-page-gutter) / 2);
+    }
+
+    & [data-lan-pane-scroller] {
+      padding-top: calc(
+        var(--lan-pane-scroll-top-inset, 0px) + var(--liquid-toolbar-space)
+      );
     }
   }
 

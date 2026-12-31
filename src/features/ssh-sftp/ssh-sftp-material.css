@@ -281,6 +281,84 @@ html[data-material="liquid"] {
     min-width: min(9rem, 100%);
   }
 
+  & [data-desktop-platform] [data-ssh-page] {
+    & [data-ssh-host-toolbar],
+    & [data-ssh-host-filters],
+    & [data-ssh-pane-footer] {
+      padding-inline: var(--liquid-page-gutter);
+    }
+
+    & [data-ssh-host-sidebar],
+    & [data-ssh-monitor] {
+      --ssh-pane-start-space: 0px;
+      --ssh-pane-end-space: 0px;
+    }
+
+    & [data-ssh-host-sidebar] > [data-ssh-pane-scroller] {
+      padding-inline: var(--liquid-page-gutter);
+    }
+
+    & [data-ssh-sftp-header],
+    & [data-ssh-sftp-records] {
+      margin-inline: var(--liquid-page-gutter);
+      margin-top: 0;
+    }
+
+    & [data-ssh-session-bar] {
+      padding-block: var(--liquid-toolbar-space);
+      padding-left: max(
+        var(--liquid-page-gutter),
+        calc(
+          var(--window-header-leading, 0px) - var(--window-sidebar-width, 0px)
+        )
+      );
+      padding-right: calc(
+        var(--liquid-page-gutter) + var(--window-controls-width, 0px)
+      );
+      gap: var(--liquid-toolbar-gap);
+      border-bottom: 0;
+    }
+
+    & [data-ssh-session-navigation] {
+      /* 抵消焦点外沿的绘制空间，让会话与视图切换对齐。 */
+      margin: -0.25rem;
+    }
+
+    & [data-ssh-sftp-toolbar-row],
+    & [data-ssh-monitor-toolbar] {
+      padding-inline: var(--liquid-page-gutter);
+      padding-top: 0;
+      padding-bottom: var(--liquid-toolbar-space);
+    }
+
+    & [data-ssh-monitor-content] {
+      max-width: none;
+    }
+  }
+
+  @container ssh-workspace (width < 32rem) {
+    &
+      [data-desktop-platform][data-window-chrome]:not(
+        [data-window-chrome="macos"]
+      )
+      [data-ssh-session-bar] {
+      padding-top: calc(
+        var(--window-chrome-height) + var(--liquid-toolbar-space)
+      );
+      padding-right: var(--liquid-page-gutter);
+    }
+  }
+
+  @container ssh-workspace (width < 21rem) {
+    & [data-desktop-platform] [data-ssh-session-views] [role="tab"] {
+      padding-inline: 0.5rem;
+
+      & > svg {
+        display: none;
+      }
+    }
+  }
+
   & [data-ssh-session-list] {
     gap: 0.5rem;
     padding: 0;

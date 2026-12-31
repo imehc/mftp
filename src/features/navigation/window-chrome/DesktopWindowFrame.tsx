@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { describeError } from "~/lib/errors";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
 
@@ -38,6 +39,7 @@ export function DesktopWindowFrame({
     <div
       className="app-shell"
       data-material-shell=""
+      data-desktop-platform={isDesktopPlatform() ? "" : undefined}
       data-window-chrome={platform ?? undefined}
       data-window-fullscreen={
         platform === "macos" && fullscreen ? "" : undefined

@@ -11,6 +11,40 @@ html[data-material="liquid"] {
   --liquid-option-height: 2.25rem;
   --liquid-control-draw-gutter: 0.75rem;
 
+  /* 桌面工作区以翻译页为基准，窗口安全区仍由窗口外壳提供。 */
+  & [data-desktop-platform] {
+    --liquid-page-gutter: 1rem;
+    --liquid-toolbar-space: 0.75rem;
+    --liquid-toolbar-gap: 0.5rem;
+
+    & [data-window-toolbar] {
+      padding-block: var(--liquid-toolbar-space);
+      gap: var(--liquid-toolbar-gap);
+    }
+
+    /* 搜索栏在正文内时，外层负责顶距，后续行用布局 gap 分隔。 */
+    & .app-page-gutter:has(> :is([data-home-page], [data-agent-filters])) {
+      padding-top: var(--liquid-toolbar-space);
+      padding-inline: var(--liquid-page-gutter);
+      padding-bottom: max(var(--liquid-page-gutter), var(--safe-bottom, 0px));
+
+      & [data-window-toolbar] {
+        min-height: max(
+          0px,
+          calc(
+            var(--window-chrome-height, 0px) - 2 * var(--liquid-toolbar-space)
+          )
+        );
+        padding-block: 0;
+        align-items: flex-start;
+      }
+    }
+
+    & [data-home-page] .grid:has(> :is([data-home-status], [data-home-entry])) {
+      column-gap: var(--liquid-page-gutter);
+    }
+  }
+
   /* 搜索工具栏使用共享紧凑高度，弹层与表单保留各自的常规密度。 */
   & [data-search-toolbar] {
     --liquid-control-height: var(--liquid-search-height);

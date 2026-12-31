@@ -42,6 +42,7 @@ src-tauri/src/
 
 ### 前端布局、UI 与跨端一致
 
+- 桌面液态玻璃的页面间距以翻译页为准，复用共享间距变量和窗口安全区，具体见 [DESIGN.md](DESIGN.md) 的“桌面液态玻璃页面间距”。
 - 液态玻璃下，删除记录、清空历史、移除已安装资源等删除类入口统一用 `Trash2` 警示色图标，复用 `destructive` 并与同排图标按钮等高，保留可访问名称和确认流程。清空临时输入与关闭不属于删除类，详见 [DESIGN.md](DESIGN.md) 的“动作图标与颜色”。
 - 液态玻璃的页面搜索与配套筛选工具栏复用 `SearchInput` 及 `data-search-toolbar` 共享密度：搜索、下拉、分段器与同排动作在桌面端统一 32px，窄屏／粗指针保留 44px 并随显示比例缩放；SSH/SFTP 仅左侧主机搜索与筛选参与统一，右侧工作区保留原有尺寸。仅液态生效，其他材质保持原样，具体约束见 [DESIGN.md](DESIGN.md) 的“搜索与筛选工具栏”。
 - UI 遵循 [DESIGN.md](DESIGN.md) 的**冷静工程风与紧凑克制**原则：优先复用 `components/workbench/`（`SurfacePanel`、`HairlineList`、`PropertyRow`、`CaptureLine`、`SplitWorkbench`、`StateView`、`InlineErrorBanner`）与 `Button variant="soft"`，行内轻编辑用 `Input/Textarea variant="quiet"`；弹窗、弹层与页面外壳（`DialogContent`、`AlertDialogContent`、`DialogLayoutContent`、`SheetContent`、`PopoverContent`、`SelectContent`、`DropdownMenuContent`、`ContextMenuContent`、`AppPageLayout`）默认启用 `adaptiveDensity = true`，`Button` 不写内联 `minWidth/minHeight`，表单校验错误只用 `FieldError`（由 `tests/checks/ui-guardrails.test.mjs` 与 `form-error-semantics.test.mjs` 守卫）。

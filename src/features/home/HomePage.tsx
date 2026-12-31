@@ -22,7 +22,11 @@ import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBound
 import { useCommandPaletteStore } from "~/features/command-palette/store";
 import GamesHubPage from "~/features/games/hub/GamesHubPage";
 import { type ModuleDomain, moduleMetadata } from "~/lib/module-metadata";
-import { isMacosPlatform, isMobilePlatform } from "~/lib/platform";
+import {
+  isDesktopPlatform,
+  isMacosPlatform,
+  isMobilePlatform,
+} from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSessionsStore } from "~/store/sessions";
 import { useSettingsStore } from "~/store/settings";
@@ -144,6 +148,7 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
       <AppPageLayout
         showHome={false}
         title={homeCategoryLabels[selected]}
+        width={liquid && isDesktopPlatform() ? "full" : "standard"}
         desktopHeaderMode={liquid && isToolsHub ? "title-only" : "default"}
         bottomInset="scroll"
         horizontalScroll={!liquid}

@@ -1016,7 +1016,7 @@ msgstr "SSH 终端尚未打开"
 msgid "SSH 终端已关闭"
 msgstr "SSH 终端已关闭"
 
-#: src/features/home/HomePage.tsx:214
+#: src/features/home/HomePage.tsx:219
 #: src/lib/errors/messages.ts:303
 msgid "SSH 连接"
 msgstr "SSH 连接"
@@ -2520,7 +2520,7 @@ msgctxt "state"
 msgid "关闭"
 msgstr "关闭"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:322
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:323
 msgid "关闭其他连接"
 msgstr "关闭其他连接"
 
@@ -2571,11 +2571,11 @@ msgstr "关闭窗口"
 msgid "关闭编辑草稿"
 msgstr "关闭编辑草稿"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:181
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:195
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:210
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:289
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:313
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:182
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:196
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:211
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:290
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:314
 msgid "关闭连接"
 msgstr "关闭连接"
 
@@ -3814,7 +3814,7 @@ msgstr "发送请求"
 #: src/features/ssh-sftp/components/sftp/DeleteConfirmDialog.tsx:47
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:142
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:305
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:201
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:202
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:221
 #: src/features/ssh-sftp/SshSftpTool.tsx:576
 #: src/features/todo/TodoItemDialog.tsx:175
@@ -3998,7 +3998,7 @@ msgid "可回放"
 msgstr "可回放"
 
 #: src/features/games/hub/GamesHubPage.tsx:115
-#: src/features/home/HomePage.tsx:239
+#: src/features/home/HomePage.tsx:244
 msgid "可在功能入口设置中重新开启需要的模块。"
 msgstr "可在功能入口设置中重新开启需要的模块。"
 
@@ -4924,7 +4924,7 @@ msgstr "大本营"
 #: src/features/lan-transfer/LanTransferActivity.tsx:34
 #: src/features/music/downloads/DownloadsPanel.tsx:299
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:126
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:356
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:357
 #: src/features/transfers/transfer-phase.ts:68
 #: src/store/transfers.ts:179
 msgid "失败"
@@ -5753,7 +5753,7 @@ msgstr "展开设置侧栏"
 msgid "峡湾"
 msgstr "峡湾"
 
-#: src/features/home/HomePage.tsx:158
+#: src/features/home/HomePage.tsx:163
 msgid "工作台快捷概览"
 msgstr "工作台快捷概览"
 
@@ -6081,7 +6081,7 @@ msgstr "已开始调整歌曲顺序"
 msgid "已归档"
 msgstr "已归档"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:251
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:252
 msgid "已打开的连接"
 msgstr "已打开的连接"
 
@@ -6142,7 +6142,7 @@ msgid "已改为自动绑定，重启服务后生效"
 msgstr "已改为自动绑定，重启服务后生效"
 
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:149
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:355
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:356
 msgid "已断开"
 msgstr "已断开"
 
@@ -6278,7 +6278,7 @@ msgstr "已还原"
 #: src/features/ssh-sftp/components/Sidebar.tsx:312
 #: src/features/ssh-sftp/components/Sidebar.tsx:344
 #: src/features/ssh-sftp/components/Sidebar.tsx:375
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:354
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:355
 #: src/features/ssh-sftp/SshSftpStatusBadge.tsx:33
 msgid "已连接"
 msgstr "已连接"
@@ -6566,7 +6566,7 @@ msgid "当前位置不可放置"
 msgstr "当前位置不可放置"
 
 #: src/features/games/hub/GamesHubPage.tsx:114
-#: src/features/home/HomePage.tsx:238
+#: src/features/home/HomePage.tsx:243
 msgid "当前分类暂无已显示的模块"
 msgstr "当前分类暂无已显示的模块"
 
@@ -7064,9 +7064,9 @@ msgstr "打开"
 msgid "打开 MFTP"
 msgstr "打开 MFTP"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:164
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:304
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:399
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:165
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:305
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:401
 #: src/features/ssh-sftp/SshSftpTool.tsx:326
 msgid "打开主机列表"
 msgstr "打开主机列表"
@@ -7441,7 +7441,7 @@ msgstr "插入图片"
 #: src/features/formatter/FormatterActions.tsx:110
 #: src/features/formatter/FormatterActions.tsx:111
 #: src/features/formatter/FormatterActions.tsx:223
-#: src/features/home/HomePage.tsx:183
+#: src/features/home/HomePage.tsx:188
 #: src/features/mcp/McpToolsTable.tsx:68
 #: src/features/music/library/MusicSearch.tsx:120
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:339
@@ -7894,7 +7894,7 @@ msgstr "整理本地账号与凭据"
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:70
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:80
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:369
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:117
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:118
 msgid "文件"
 msgstr "文件"
 
@@ -11148,7 +11148,7 @@ msgid "监听端口，范围 1024 至 65535"
 msgstr "监听端口，范围 1024 至 65535"
 
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:72
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:126
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:127
 msgid "监控"
 msgstr "监控"
 
@@ -11567,8 +11567,8 @@ msgstr "空目录"
 #: src/features/about/AboutPanel.tsx:162
 #: src/features/about/AboutPanel.tsx:167
 #: src/features/about/AboutPanel.tsx:193
-#: src/features/home/HomePage.tsx:215
-#: src/features/home/HomePage.tsx:225
+#: src/features/home/HomePage.tsx:220
+#: src/features/home/HomePage.tsx:230
 msgid "空闲"
 msgstr "空闲"
 
@@ -11810,7 +11810,7 @@ msgid "管理 AI 配置"
 msgstr "管理 AI 配置"
 
 #: src/features/games/hub/GamesHubPage.tsx:119
-#: src/features/home/HomePage.tsx:243
+#: src/features/home/HomePage.tsx:248
 msgid "管理功能入口"
 msgstr "管理功能入口"
 
@@ -11965,7 +11965,7 @@ msgstr "终局计分"
 
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:163
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:73
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:108
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:109
 msgid "终端"
 msgstr "终端"
 
@@ -12029,7 +12029,7 @@ msgstr "统计待办与分类"
 msgid "继续"
 msgstr "继续"
 
-#: src/features/home/HomePage.tsx:202
+#: src/features/home/HomePage.tsx:207
 msgid "继续：{lastTitle}"
 msgstr "继续：{lastTitle}"
 
@@ -13666,7 +13666,7 @@ msgstr "进攻方获胜"
 msgid "进行中"
 msgstr "进行中"
 
-#: src/features/home/HomePage.tsx:223
+#: src/features/home/HomePage.tsx:228
 msgid "进行中传输"
 msgstr "进行中传输"
 
@@ -13750,7 +13750,7 @@ msgstr "连接与传输"
 msgid "连接与模型设置"
 msgstr "连接与模型设置"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:353
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:354
 #: src/features/ssh-sftp/SshSftpStatusBadge.tsx:34
 #: src/features/updater/use-updater-label.ts:21
 msgid "连接中"
@@ -13785,8 +13785,8 @@ msgstr "连接已关闭"
 msgid "连接成功"
 msgstr "连接成功"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:113
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:122
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:114
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:123
 msgid "连接成功后可用"
 msgstr "连接成功后可用"
 
@@ -13799,7 +13799,7 @@ msgstr "连接服务"
 msgid "连接游戏房间"
 msgstr "连接游戏房间"
 
-#: src/features/ssh-sftp/components/terminal/TabBar.tsx:103
+#: src/features/ssh-sftp/components/terminal/TabBar.tsx:104
 msgid "连接视图"
 msgstr "连接视图"
 

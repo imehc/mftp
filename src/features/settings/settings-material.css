@@ -73,6 +73,11 @@ html[data-material="liquid"] {
     border-bottom-color: transparent;
   }
 
+  & [data-desktop-platform] [data-settings-backup-tabs] {
+    padding-inline: var(--liquid-page-gutter);
+    border-bottom: 0;
+  }
+
   & [data-settings-backup-footer] {
     background-color: transparent;
     border-top-color: var(--settings-group-edge, var(--border));
@@ -127,7 +132,11 @@ html[data-material="liquid"] {
         & > .app-page-gutter {
           padding-top: calc(
             var(--settings-scroll-top-inset, 0px) +
-              var(--settings-scroll-gutter)
+              var(--liquid-toolbar-space, var(--settings-scroll-gutter))
+          );
+          padding-inline: var(
+            --liquid-page-gutter,
+            var(--settings-scroll-gutter)
           );
         }
 

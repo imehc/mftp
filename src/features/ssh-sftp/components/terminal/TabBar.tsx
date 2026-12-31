@@ -33,6 +33,7 @@ import {
 } from "~/components/ui/context-menu";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { describeError } from "~/lib/errors";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSessionsStore } from "~/store/sessions";
 import { useSettingsStore } from "~/store/settings";
@@ -385,6 +386,7 @@ export default function TabBar({
   return (
     <div
       data-ssh-session-bar=""
+      data-window-toolbar={liquid && isDesktopPlatform() ? "" : undefined}
       data-desktop={desktop || undefined}
       data-material-paint-region=""
       className={cn(

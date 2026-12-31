@@ -221,3 +221,55 @@ html[data-material="liquid"] [data-activity-page] {
     }
   }
 }
+
+html[data-material="liquid"] [data-desktop-platform] [data-activity-page] {
+  & [data-activity-toolbar] {
+    padding-block: var(--liquid-toolbar-space);
+    border-bottom: 0;
+
+    &:not([data-window-toolbar]) {
+      padding-inline: var(--liquid-page-gutter);
+    }
+
+    & > div:not([role="tablist"]) {
+      padding-block: 0;
+    }
+  }
+
+  & [data-activity-log-filters] {
+    padding: 0 var(--liquid-page-gutter) var(--liquid-toolbar-space);
+    border-bottom: 0;
+  }
+
+  /* 只在记录之间留行距，首末记录不再叠加半个行距。 */
+  & [data-activity-record-item] {
+    padding: 0 var(--liquid-page-gutter);
+
+    &:not([data-index="0"]) {
+      padding-top: 0.625rem;
+    }
+  }
+
+  & [data-activity-scroller] {
+    padding-bottom: max(var(--liquid-page-gutter), var(--safe-bottom, 0px));
+  }
+
+  & [data-activity-transfer-list] {
+    padding-bottom: 0;
+  }
+
+  & [data-activity-task-scroll] > section:first-child {
+    margin-top: 0;
+  }
+
+  & > [data-slot="tool-page-header"]:has(+ [data-activity-scroller="detail"]) {
+    padding-block: var(--liquid-toolbar-space);
+    border-bottom: 0;
+  }
+
+  & [data-activity-scroller="detail"] > div {
+    max-width: none;
+    padding-block: 0;
+    padding-inline: var(--liquid-page-gutter);
+  }
+}
