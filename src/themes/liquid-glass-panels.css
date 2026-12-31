@@ -137,7 +137,7 @@ html[data-material="liquid"] [data-slot="sheet-content"][data-material-panel] {
   }
 }
 
-/* 设置与活动工作区共用已确认色场，分栏和控件取样保持同一坐标。 */
+/* 已适配页面共用已确认色场，分栏和控件取样保持同一坐标。 */
 html[data-material="liquid"][data-theme="aurora"]:has(
     [data-settings-general],
     [data-settings-features],
@@ -147,7 +147,9 @@ html[data-material="liquid"][data-theme="aurora"]:has(
     [data-settings-backup],
     [data-settings-mcp],
     [data-activity-page],
+    [data-home-page],
     [data-agent-page],
+    [data-ssh-page],
     [data-lan-page],
     [data-lan-settings-panel]
   ) {

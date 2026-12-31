@@ -1,3 +1,5 @@
+import "./home-material.css";
+
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { cn } from "cn";
@@ -12,12 +14,16 @@ import {
 import { type ReactNode, useEffect, useEffectEvent } from "react";
 
 import AppPageLayout from "~/components/AppPageLayout";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Button } from "~/components/ui/button";
-import { StateView } from "~/components/workbench";
+import { StateView, SurfacePanel } from "~/components/workbench";
+import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
 import GamesHubPage from "~/features/games/hub/GamesHubPage";
 import { type ModuleDomain, moduleMetadata } from "~/lib/module-metadata";
 import { isMacosPlatform, isMobilePlatform } from "~/lib/platform";
+import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSessionsStore } from "~/store/sessions";
 import { useSettingsStore } from "~/store/settings";
 import { useTransfersStore } from "~/store/transfers";
@@ -41,6 +47,8 @@ const HUB_DOMAINS: readonly ModuleDomain[] = ["connect", "dev", "personal"];
  */
 export default function HomePage({ category }: { category?: HomeCategory }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
+  const desktop = useDesktopLayout();
   const navigate = useNavigate();
   const showGames = useSettingsStore((s) => s.showGames);
   const homeEntryVisibility = useSettingsStore((s) => s.homeEntryVisibility);
@@ -128,121 +136,147 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
   if (selected === "games") return <GamesHubPage />;
 
   return (
-    <AppPageLayout
-      showHome={false}
-      title={homeCategoryLabels[selected]}
-      bottomInset="scroll"
+    <MaterialPaintBoundary
+      generation={`home:${selected}`}
+      regionSelector="[data-home-page]"
+      shellSelector="[data-home-page]"
     >
-      <div className="flex flex-col gap-5">
-        {isToolsHub ? (
-          <section
-            aria-label={t`工作台快捷概览`}
-            className="flex flex-col gap-3"
-          >
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2">
-              <button
-                type="button"
-                onClick={() => openPalette(true)}
-                className="border-border/80 bg-muted/35 text-muted-foreground hover:border-border hover:bg-muted/55 hover:text-foreground active:bg-muted/70 focus-visible:border-primary/60 focus-visible:ring-primary/15 flex h-11 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-sm transition-[background-color,border-color,box-shadow,color] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 sm:h-9 sm:flex-1 sm:text-xs"
+      <AppPageLayout
+        showHome={false}
+        title={homeCategoryLabels[selected]}
+        desktopHeaderMode={liquid && isToolsHub ? "title-only" : "default"}
+        bottomInset="scroll"
+        horizontalScroll={!liquid}
+      >
+        <div
+          data-home-page=""
+          data-material-paint-region=""
+          className="flex flex-col gap-5"
+        >
+          {isToolsHub ? (
+            <section
+              aria-label={t`工作台快捷概览`}
+              className="flex flex-col gap-3"
+            >
+              <div
+                data-search-toolbar=""
+                data-window-toolbar={liquid && desktop ? "" : undefined}
+                data-tauri-drag-region={liquid && desktop ? "deep" : undefined}
+                className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2"
               >
-                <span className="flex min-w-0 items-center gap-2">
-                  <Search aria-hidden className="size-4 shrink-0 sm:size-3.5" />
-                  <span className="truncate">
-                    <Trans>搜索模块、SSH 主机、设置或快捷操作…</Trans>
-                  </span>
-                </span>
-                {!isMobilePlatform() ? (
-                  <kbd className="text-muted-foreground/75 hidden shrink-0 font-mono text-[11px] md:inline">
-                    {macos ? "⌘K" : "Ctrl K"}
-                  </kbd>
-                ) : null}
-              </button>
-              {lastEntry ? (
-                <Button
-                  variant="soft"
-                  size="sm"
-                  asChild
-                  className="h-11 shrink-0 justify-between rounded-lg px-3.5 sm:h-9 sm:justify-center sm:px-2.5"
+                <button
+                  type="button"
+                  data-slot="home-search"
+                  data-material-control={liquid ? "" : undefined}
+                  onClick={() => openPalette(true)}
+                  className="border-border/80 bg-muted/35 text-muted-foreground hover:border-border hover:bg-muted/55 hover:text-foreground active:bg-muted/70 focus-visible:border-primary/60 focus-visible:ring-primary/15 flex h-11 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-sm transition-[background-color,border-color,box-shadow,color] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 sm:h-9 sm:flex-1 sm:text-xs"
                 >
-                  <Link {...lastEntry.link}>
-                    <span>
-                      <Trans>继续：{lastTitle}</Trans>
+                  {liquid ? (
+                    <MaterialLayer variant="search" interactive={false} />
+                  ) : null}
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Search
+                      aria-hidden
+                      className="size-4 shrink-0 sm:size-3.5"
+                    />
+                    <span className="truncate">
+                      <Trans>搜索</Trans>
                     </span>
-                    <ArrowUpRight data-icon="inline-end" />
+                  </span>
+                  {!isMobilePlatform() ? (
+                    <kbd className="text-muted-foreground/75 hidden shrink-0 font-mono text-[11px] md:inline">
+                      {macos ? "⌘K" : "Ctrl K"}
+                    </kbd>
+                  ) : null}
+                </button>
+                {lastEntry ? (
+                  <Button
+                    data-home-continue=""
+                    variant="soft"
+                    size={liquid ? "default" : "sm"}
+                    asChild
+                    className="h-11 shrink-0 justify-between rounded-lg px-3.5 sm:h-9 sm:justify-center sm:px-2.5"
+                  >
+                    <Link {...lastEntry.link}>
+                      <span>
+                        <Trans>继续：{lastTitle}</Trans>
+                      </span>
+                      <ArrowUpRight data-icon="inline-end" />
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <StatusTile
+                  to="/tools/ssh-sftp"
+                  icon={<TerminalSquare className="size-4" />}
+                  label={<Trans>SSH 连接</Trans>}
+                  value={activeSsh > 0 ? String(activeSsh) : t`空闲`}
+                  active={activeSsh > 0}
+                  tone="ok"
+                />
+                <StatusTile
+                  to="/activity"
+                  search={{ tab: "tasks" }}
+                  icon={<Activity className="size-4" />}
+                  label={<Trans>进行中传输</Trans>}
+                  value={
+                    runningTransfers > 0 ? String(runningTransfers) : t`空闲`
+                  }
+                  active={runningTransfers > 0}
+                  tone="primary"
+                />
+              </div>
+            </section>
+          ) : null}
+
+          {entries.length === 0 && leisureEntries.length === 0 ? (
+            <StateView
+              kind="empty"
+              icon={<SlidersHorizontal className="size-4" />}
+              title={<Trans>当前分类暂无已显示的模块</Trans>}
+              description={t`可在功能入口设置中重新开启需要的模块。`}
+              action={
+                <Button variant="soft" size="sm" asChild>
+                  <Link to="/settings" search={{ panel: "features" }}>
+                    <Trans>管理功能入口</Trans>
                   </Link>
                 </Button>
+              }
+            />
+          ) : isToolsHub && !hasCustomOrder ? (
+            <div className="flex flex-col gap-5">
+              {HUB_DOMAINS.map((domain) => {
+                const group = entries.filter(
+                  (entry) =>
+                    (moduleMetadata(entry.id)?.domain ?? "dev") === domain,
+                );
+                if (group.length === 0) return null;
+                return (
+                  <SurfacePanel key={domain} className="flex flex-col gap-2">
+                    <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide">
+                      {domainLabels[domain]}
+                    </h2>
+                    <EntryGrid entries={group} activeSsh={activeSsh} />
+                  </SurfacePanel>
+                );
+              })}
+              {leisureEntries.length > 0 ? (
+                <SurfacePanel className="hidden flex-col gap-2 md:flex">
+                  <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide">
+                    {domainLabels.leisure}
+                  </h2>
+                  <EntryGrid entries={leisureEntries} activeSsh={0} />
+                </SurfacePanel>
               ) : null}
             </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <StatusTile
-                to="/tools/ssh-sftp"
-                icon={<TerminalSquare className="size-4" />}
-                label={<Trans>SSH 连接</Trans>}
-                value={activeSsh > 0 ? String(activeSsh) : t`空闲`}
-                active={activeSsh > 0}
-                tone="ok"
-              />
-              <StatusTile
-                to="/activity"
-                search={{ tab: "tasks" }}
-                icon={<Activity className="size-4" />}
-                label={<Trans>进行中传输</Trans>}
-                value={
-                  runningTransfers > 0 ? String(runningTransfers) : t`空闲`
-                }
-                active={runningTransfers > 0}
-                tone="primary"
-              />
-            </div>
-          </section>
-        ) : null}
-
-        {entries.length === 0 && leisureEntries.length === 0 ? (
-          <StateView
-            kind="empty"
-            icon={<SlidersHorizontal className="size-4" />}
-            title={<Trans>当前分类暂无已显示的模块</Trans>}
-            description={t`可在功能入口设置中重新开启需要的模块。`}
-            action={
-              <Button variant="soft" size="sm" asChild>
-                <Link to="/settings" search={{ panel: "features" }}>
-                  <Trans>管理功能入口</Trans>
-                </Link>
-              </Button>
-            }
-          />
-        ) : isToolsHub && !hasCustomOrder ? (
-          <div className="flex flex-col gap-5">
-            {HUB_DOMAINS.map((domain) => {
-              const group = entries.filter(
-                (entry) =>
-                  (moduleMetadata(entry.id)?.domain ?? "dev") === domain,
-              );
-              if (group.length === 0) return null;
-              return (
-                <section key={domain} className="flex flex-col gap-2">
-                  <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide">
-                    {domainLabels[domain]}
-                  </h2>
-                  <EntryGrid entries={group} activeSsh={activeSsh} />
-                </section>
-              );
-            })}
-            {leisureEntries.length > 0 ? (
-              <section className="hidden flex-col gap-2 md:flex">
-                <h2 className="text-muted-foreground px-1 text-xs font-medium tracking-wide">
-                  {domainLabels.leisure}
-                </h2>
-                <EntryGrid entries={leisureEntries} activeSsh={0} />
-              </section>
-            ) : null}
-          </div>
-        ) : (
-          <EntryGrid entries={entries} activeSsh={activeSsh} />
-        )}
-      </div>
-    </AppPageLayout>
+          ) : (
+            <EntryGrid entries={entries} activeSsh={activeSsh} />
+          )}
+        </div>
+      </AppPageLayout>
+    </MaterialPaintBoundary>
   );
 }
 
@@ -267,6 +301,7 @@ function StatusTile({
     <Link
       to={to}
       search={search}
+      data-home-status=""
       className="border-border/80 bg-card/70 hover:border-border hover:bg-accent/55 active:bg-accent/75 focus-visible:ring-ring flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3 py-2.5 transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 sm:gap-3 sm:px-3.5"
     >
       <span className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
@@ -310,6 +345,7 @@ function EntryGrid({
           <Link
             key={entry.id}
             {...entry.link}
+            data-home-entry={entry.id}
             className="group border-border/80 bg-card/70 hover:border-border hover:bg-accent/55 active:bg-accent/75 focus-visible:ring-ring flex min-h-16 min-w-0 items-center gap-3 rounded-xl border px-3.5 py-3 transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2"
           >
             <Icon
