@@ -249,7 +249,7 @@ export function TranslationCanvasMobile({
               size="icon-xs"
               value={output}
               disabled={!output}
-              label={t`复制结果`}
+              label={t`复制`}
               onError={(error) => toast.error(describeError(error, t))}
             />
           </div>
