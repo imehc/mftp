@@ -94,6 +94,7 @@ export default function AgentSessionsTool() {
       >
         <div
           data-agent-filters=""
+          data-search-toolbar=""
           data-window-toolbar={desktop ? "" : undefined}
           data-tauri-drag-region={desktop ? "deep" : undefined}
           data-material-paint-region=""

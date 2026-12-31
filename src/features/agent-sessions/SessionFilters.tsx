@@ -53,7 +53,6 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
     >
       <div className="min-w-0 flex-1 md:max-w-80">
         <SearchInput
-          size={liquid ? "sm" : "default"}
           materialVariant="field"
           value={c.search}
           onValueChange={c.setSearch}
@@ -303,7 +302,7 @@ export function SessionFilters({ controller: c }: { controller: Controller }) {
       {c.filtered ? (
         <Button
           variant="ghost"
-          size="xs"
+          size={liquid ? "default" : "xs"}
           onClick={c.clearFilters}
           className="text-muted-foreground hover:text-foreground hidden shrink-0 sm:inline-flex"
         >
