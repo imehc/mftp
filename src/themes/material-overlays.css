@@ -107,6 +107,28 @@ html[data-material="liquid"] {
     max-width: 20rem;
   }
 
+  /* 命令面板沿用整面 Dialog，搜索复用共享字段，结果区独立滚动。 */
+  & [data-slot="dialog-content"][data-command-palette] {
+    gap: 0.5rem;
+  }
+
+  & [data-slot="search-input"][data-variant="command"] {
+    position: relative;
+    isolation: isolate;
+    gap: 0.5rem;
+    border-width: 1px;
+    padding-block: 0;
+
+    & > input {
+      height: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      backdrop-filter: none;
+    }
+  }
+
   /* 响应式抽屉在桌面同样是居中 Dialog，使用官方外层几何。 */
   @media (width >= 48rem) {
     & [data-slot="dialog-content"] {
@@ -117,6 +139,35 @@ html[data-material="liquid"] {
     & [data-slot="dialog-content"]:has(> [data-slot="dialog-layout-body"]) {
       overflow: visible;
     }
+  }
+
+  /* 桌面正文借用面板原有留白扩大滚动边界，控件占位与对齐保持不变。 */
+  & [data-material-scroll-gutter=""] {
+    margin: calc(-1 * var(--liquid-control-draw-gutter));
+    padding: var(--liquid-control-draw-gutter);
+    overflow-x: hidden;
+    scroll-padding: var(--liquid-control-draw-gutter);
+  }
+
+  /* 菜单的绘制边缘留在面板内，长列表滚动时文字不会越出玻璃。 */
+  &
+    :is(
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"]
+    ):has(
+      > [data-material-scroll-gutter="menu"]
+        [data-slot="dropdown-menu-sub-trigger"]
+    ) {
+    min-width: calc(11rem + var(--liquid-control-draw-gutter));
+    padding: 0;
+  }
+
+  &
+    [data-material-scroll-gutter="menu"]:has(
+      [data-slot="dropdown-menu-sub-trigger"]
+    ) {
+    padding: var(--liquid-control-draw-gutter);
+    scroll-padding: var(--liquid-control-draw-gutter);
   }
 
   &
@@ -243,7 +294,8 @@ html[data-material="liquid"] {
       [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"],
       [data-slot="dropdown-menu-sub-trigger"],
-      [data-candidate-list] > [role="option"]
+      [data-candidate-list] > [role="option"],
+      [data-slot="command-item"]
     ) {
     min-height: var(--liquid-option-height);
     height: auto;
@@ -307,6 +359,12 @@ html[data-material="liquid"] {
 
   & [data-candidate-list] > [role="option"] {
     border: 0;
+  }
+
+  @media (width < 48rem), (pointer: coarse) {
+    & [data-slot="command-item"][role="option"] {
+      min-height: var(--liquid-control-height);
+    }
   }
 
   & [data-material-surface]:has(> [data-material-dialog-surface]) {
@@ -390,6 +448,11 @@ html[data-material="liquid"] {
       padding-block: 0.25rem;
       font-size: var(--liquid-control-font-size-sm);
     }
+  }
+
+  & [data-search-toolbar] [data-slot="select-trigger"] {
+    min-height: var(--liquid-search-height);
+    padding-block: 0.25rem;
   }
 
   &.dark [data-slot="select-trigger"] {

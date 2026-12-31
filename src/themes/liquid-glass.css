@@ -2,12 +2,19 @@ html[data-material="liquid"] {
   /* 已确认的舒展比例：默认 40px，字号与尺寸共同跟随显示大小。 */
   --liquid-control-height: 2.5rem;
   --liquid-control-height-sm: 2rem;
+  --liquid-search-height: 2rem;
   --liquid-settings-row-min-height: calc(var(--liquid-control-height) + 1.5rem);
   --liquid-switch-height: 1.5rem;
   --liquid-checkbox-size: 1.375rem;
   --liquid-control-font-size: 0.875rem;
   --liquid-control-font-size-sm: 0.8125rem;
   --liquid-option-height: 2.25rem;
+  --liquid-control-draw-gutter: 0.75rem;
+
+  /* 搜索工具栏使用共享紧凑高度，弹层与表单保留各自的常规密度。 */
+  & [data-search-toolbar] {
+    --liquid-control-height: var(--liquid-search-height);
+  }
 
   & [data-material-control] {
     border-radius: 9999px;
@@ -22,6 +29,7 @@ html[data-material="liquid"] {
   html[data-material="liquid"] {
     --liquid-control-height: 2.75rem;
     --liquid-control-height-sm: 2.5rem;
+    --liquid-search-height: var(--liquid-control-height);
     --liquid-option-height: 2.5rem;
   }
 }

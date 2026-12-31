@@ -9,6 +9,7 @@ import {
   MaterialPopupSurface,
   MaterialPopupTriggerScope,
 } from "~/components/liquid-glass/popup/MaterialPopup";
+import { isDesktopPlatform } from "~/lib/platform";
 
 function DropdownMenu({
   ...props
@@ -71,7 +72,11 @@ function DropdownMenuContent({
         )}
         {...props}
       >
-        <div data-material-popup-viewport="" data-glass-list="">
+        <div
+          data-material-popup-viewport=""
+          data-material-scroll-gutter={isDesktopPlatform() ? "menu" : undefined}
+          data-glass-list=""
+        >
           {children}
         </div>
         <MaterialPopupSurface />
@@ -289,7 +294,11 @@ function DropdownMenuSubContent({
         )}
         {...props}
       >
-        <div data-material-popup-viewport="" data-glass-list="">
+        <div
+          data-material-popup-viewport=""
+          data-material-scroll-gutter={isDesktopPlatform() ? "menu" : undefined}
+          data-glass-list=""
+        >
           {children}
         </div>
         <MaterialPopupSurface />

@@ -8,7 +8,7 @@
       [data-slot="checkbox"],
       [data-slot="switch-thumb"],
       [data-slot="slider-thumb"],
-      [data-slot="search-input"],
+      [data-slot="search-input"]:not([data-variant="command"]),
       [data-ui-control="input-group"]
     ) {
     position: relative;
@@ -112,7 +112,7 @@ html:is([data-material="frosted"], [data-material="liquid"]) {
     textarea[data-slot="textarea"]:not([data-variant="quiet"]):not(
       :focus-visible
     ):not(:disabled),
-  & [data-slot="search-input"] {
+  & [data-slot="search-input"]:not([data-variant="command"]) {
     background-color: color-mix(in srgb, var(--surface) 64%, transparent);
     background-image: linear-gradient(
       140deg,
@@ -235,6 +235,10 @@ html[data-material="liquid"] {
     & > input {
       font-size: var(--liquid-control-font-size-sm);
     }
+  }
+
+  & [data-search-toolbar] [data-slot="search-input"] {
+    height: var(--liquid-search-height);
   }
 
   /* 字段搜索沿用固定上游 md 的外侧留白，图标与文字仍由 SearchInput 排布。 */

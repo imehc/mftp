@@ -42,6 +42,7 @@ src-tauri/src/
 
 ### 前端布局、UI 与跨端一致
 
+- 液态玻璃的页面搜索与配套筛选工具栏复用 `SearchInput` 及 `data-search-toolbar` 共享密度：搜索、下拉、分段器与同排动作在桌面端统一 32px，窄屏／粗指针保留 44px 并随显示比例缩放；SSH/SFTP 仅左侧主机搜索与筛选参与统一，右侧工作区保留原有尺寸。仅液态生效，其他材质保持原样，具体约束见 [DESIGN.md](DESIGN.md) 的“搜索与筛选工具栏”。
 - UI 遵循 [DESIGN.md](DESIGN.md) 的**冷静工程风与紧凑克制**原则：优先复用 `components/workbench/`（`SurfacePanel`、`HairlineList`、`PropertyRow`、`CaptureLine`、`SplitWorkbench`、`StateView`、`InlineErrorBanner`）与 `Button variant="soft"`，行内轻编辑用 `Input/Textarea variant="quiet"`；弹窗、弹层与页面外壳（`DialogContent`、`AlertDialogContent`、`DialogLayoutContent`、`SheetContent`、`PopoverContent`、`SelectContent`、`DropdownMenuContent`、`ContextMenuContent`、`AppPageLayout`）默认启用 `adaptiveDensity = true`，`Button` 不写内联 `minWidth/minHeight`，表单校验错误只用 `FieldError`（由 `tests/checks/ui-guardrails.test.mjs` 与 `form-error-semantics.test.mjs` 守卫）。
 - 页面标题栏统一复用 `ToolPageHeader`（全页仅保留此一处 `<h1>`），桌面侧栏可见时隐藏默认“返回首页”箭头；底部导航与全局浮层（`BottomNavigationMobile`、`MiniPlayer`、`TransferDock`、`Toaster`）统一通过 `src/store/dock-offset.ts`（`useDockOffsetStore`）协同避让，桌面端 `TransferDock` 与 `Toaster` 共用宽度与边距常量；自动保存等常规后台成功态默认静默。
 - 模块元数据统一在 `src/lib/module-metadata.ts` 声明 `domain`、`tool` 与 `platforms` 作为单一真相源，桌面侧栏、概览页、命令面板与平台守卫均从此推导；避免在多处重复维护模块或设置面板白名单。
@@ -56,6 +57,8 @@ src-tauri/src/
 - 媒体处理的文件拖放仅桌面端启用，提示统一为「拖放文件到此处或选择文件」；移动端只通过按钮选择文件，不注册拖放监听。
 - 连续浏览的分页列表复用 `ScrollLoadTrigger`，忙碌、末页和错误时停止自动加载，失败显式重试，筛选或数据代次变化丢弃旧响应。
 - 划词翻译只接受本次操作确认的有效文字选区；空白、非文字对象和残留选区不触发，不凭拖动手势、控件角色或剪贴板字符串兜底。
+
+- 液态控件的 hover、按压回弹与焦点外沿由容器预留绘制空间，弹窗正文与二级菜单复用共享绘制留白；固定工具栏、内容滚动及 Popup Portal 各守边界，避免逐控件关闭动效或按透明画布尺寸扩大布局，具体见 [DESIGN.md](DESIGN.md) 的“交互绘制空间”。
 
 ### 小游戏规范
 

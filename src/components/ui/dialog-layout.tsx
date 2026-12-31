@@ -11,6 +11,7 @@ import {
   DialogFooter,
   DialogHeader,
 } from "~/components/ui/dialog";
+import { isDesktopPlatform } from "~/lib/platform";
 
 /**
  * 通用对话框框架：标题栏和操作栏保持不动，仅主体区域滚动。
@@ -77,6 +78,7 @@ function DialogLayoutBody({
   return (
     <div
       data-slot="dialog-layout-body"
+      data-material-scroll-gutter={isDesktopPlatform() ? "" : undefined}
       className={cn(
         "min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]",
         className,
