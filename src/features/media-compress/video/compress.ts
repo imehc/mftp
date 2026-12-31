@@ -389,9 +389,12 @@ export async function compressVideoFile(
     width !== meta.width ||
     height !== meta.height
   ) {
-    // 像 MeTool 那样优先约束高度；mediabunny 会自动保持宽高比。
+    // 同时指定宽高时必须声明适配方式，偶数取整后仍完整保留画面。
     videoOptions.height = height;
-    if (width > 0) videoOptions.width = width;
+    if (width > 0) {
+      videoOptions.width = width;
+      videoOptions.fit = "contain";
+    }
   }
 
   let conversion: Conversion | null = null;

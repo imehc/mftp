@@ -3591,7 +3591,7 @@ msgstr "压缩完成"
 msgid "压缩已取消"
 msgstr "压缩已取消"
 
-#: src/features/media-compress/video/compress.ts:472
+#: src/features/media-compress/video/compress.ts:475
 msgid "压缩未生成输出数据"
 msgstr "压缩未生成输出数据"
 
@@ -8259,11 +8259,11 @@ msgstr "无法读取视频信息"
 msgid "无法读取重置记录，请保留应用数据并联系维护者"
 msgstr "无法读取重置记录，请保留应用数据并联系维护者"
 
-#: src/features/media-compress/video/compress.ts:458
+#: src/features/media-compress/video/compress.ts:461
 msgid "无法转换该视频，可能是不支持的编码"
 msgstr "无法转换该视频，可能是不支持的编码"
 
-#: src/features/media-compress/video/compress.ts:457
+#: src/features/media-compress/video/compress.ts:460
 msgid "无法转换该视频（{detail}）"
 msgstr "无法转换该视频（{detail}）"
 
