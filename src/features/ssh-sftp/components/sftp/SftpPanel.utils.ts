@@ -245,7 +245,26 @@ const sftpDefaultColumnSizing: Record<string, number> = {
 
 export function computeInitialSftpColumnSizing(
   width: number,
+  liquidScale?: number,
 ): ColumnSizingState {
+  if (liquidScale !== undefined) {
+    const scale = liquidScale;
+    const fixed = {
+      mtime: 176 * scale,
+      type: 80 * scale,
+      size: 96 * scale,
+      actions: 144 * scale,
+    };
+    return {
+      name: Math.max(
+        144 * scale,
+        width -
+          32 * scale -
+          Object.values(fixed).reduce((sum, value) => sum + value, 0),
+      ),
+      ...fixed,
+    };
+  }
   // ResizeObserver 可能报告带小数的 CSS 像素。保持分配运算为整数，
   // 使余数循环不会在零附近无限振荡（例如 0.33 → -0.67 → 0.33）。
   const available = Math.max(0, Math.round(width - sftpRowPaddingX));

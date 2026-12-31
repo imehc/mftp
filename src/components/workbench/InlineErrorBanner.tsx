@@ -1,3 +1,5 @@
+import "./notice-material.css";
+
 import { cn } from "cn";
 import { CircleAlert, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";

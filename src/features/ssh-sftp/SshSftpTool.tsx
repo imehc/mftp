@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { cn } from "cn";
 import {
   KeyRound,
   LoaderCircle,
@@ -34,6 +35,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import { SidebarDivider } from "~/components/workbench/SidebarDivider";
 import EmptyWorkspace from "~/features/ssh-sftp/components/EmptyWorkspace";
 import HostForm from "~/features/ssh-sftp/components/hosts/HostForm";
 import HostKeyPrompt, {
@@ -48,6 +50,7 @@ import Sidebar from "~/features/ssh-sftp/components/Sidebar";
 import TabBar from "~/features/ssh-sftp/components/terminal/TabBar";
 import Terminal from "~/features/ssh-sftp/components/terminal/Terminal";
 import { retryTerminalSession } from "~/features/ssh-sftp/runtime/terminalRuntime";
+import { SshSftpMaterial } from "~/features/ssh-sftp/SshSftpMaterial";
 import { describeError } from "~/lib/errors";
 import * as ipc from "~/lib/ipc";
 import { invalidateData } from "~/lib/query-client";
@@ -90,9 +93,15 @@ function Workspace({
     setFileSessions(nextFileSessions);
 
   return (
-    <main className="bg-background flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-      <TabBar onHosts={onHosts} />
-      <div className="relative flex-1 overflow-hidden">
+    <main
+      data-ssh-workspace=""
+      className="bg-background flex h-full min-w-0 flex-1 flex-col overflow-hidden"
+    >
+      <TabBar onHosts={onHosts} showOpenHostsAction={showOpenHostsAction} />
+      <div
+        data-ssh-workspace-content=""
+        className="relative flex-1 overflow-hidden"
+      >
         {sessions.length === 0 ? (
           <EmptyWorkspace
             showOpenHostsAction={showOpenHostsAction}
@@ -156,6 +165,7 @@ function Workspace({
 
 export default function SshSftpTool() {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const ensureHosts = useHostsStore((s) => s.ensureLoaded);
   useEffect(() => {
     void ensureHosts().catch(() => undefined);
@@ -296,243 +306,285 @@ export default function SshSftpTool() {
   const value = deleteTarget?.label;
 
   return (
-    <div className="workbench-pane ui-density-adaptive bg-background text-foreground flex h-full w-full flex-col overflow-hidden">
-      {/* 唯一顶栏：桌面端承接侧栏切换、密钥管理与新建主机，彻底消除多层叠头。 */}
-      <ToolPageHeader
-        title={t`SSH / SFTP`}
-        leading={
-          compact ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setDrawerOpen(true)}
-              aria-label={t`打开主机列表`}
-            >
-              <PanelLeft />
-            </Button>
-          ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>
+    <SshSftpMaterial compact={compact}>
+      <div
+        data-ssh-page=""
+        className="workbench-pane ui-density-adaptive bg-background text-foreground flex h-full w-full flex-col overflow-hidden"
+      >
+        {liquid ? (
+          <h1 className="sr-only">{t`SSH / SFTP`}</h1>
+        ) : (
+          <ToolPageHeader
+            title={t`SSH / SFTP`}
+            leading={
+              compact ? (
                 <Button
+                  data-material-paint-region=""
                   variant="ghost"
                   size="icon-sm"
-                  onClick={toggleDesktopSidebar}
-                  aria-label={
-                    sidebarCollapsed ? t`展开主机列表` : t`收起主机列表`
-                  }
+                  onClick={() => setDrawerOpen(true)}
+                  aria-label={t`打开主机列表`}
                 >
-                  {sidebarCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+                  <PanelLeft />
                 </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {sidebarCollapsed ? t`展开主机列表` : t`收起主机列表`}
-              </TooltipContent>
-            </Tooltip>
-          )
-        }
-        trailing={
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size={compact ? "icon-sm" : "sm"}
-              onClick={() => setKeysOpen(true)}
-              aria-label={t`密钥管理`}
-              title={t`密钥管理`}
-            >
-              <KeyRound data-icon={compact ? undefined : "inline-start"} />
-              {!compact ? <Trans>密钥</Trans> : null}
-            </Button>
-            <Button
-              variant="soft"
-              size={compact ? "icon-sm" : "sm"}
-              onClick={openCreateHost}
-              aria-label={t`新建主机`}
-              title={t`新建主机`}
-            >
-              <Plus data-icon={compact ? undefined : "inline-start"} />
-              {!compact ? <Trans>新建主机</Trans> : null}
-            </Button>
-          </div>
-        }
-      />
+              ) : (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      data-material-paint-region=""
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={toggleDesktopSidebar}
+                      aria-label={
+                        sidebarCollapsed ? t`展开主机列表` : t`收起主机列表`
+                      }
+                    >
+                      {sidebarCollapsed ? (
+                        <PanelLeftOpen />
+                      ) : (
+                        <PanelLeftClose />
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    {sidebarCollapsed ? t`展开主机列表` : t`收起主机列表`}
+                  </TooltipContent>
+                </Tooltip>
+              )
+            }
+            trailing={
+              <div
+                data-material-paint-region=""
+                className="flex items-center gap-1"
+              >
+                <Button
+                  data-material-paint-region=""
+                  variant="ghost"
+                  size={compact ? "icon-sm" : "sm"}
+                  onClick={() => setKeysOpen(true)}
+                  aria-label={t`密钥管理`}
+                  title={t`密钥管理`}
+                >
+                  <KeyRound data-icon={compact ? undefined : "inline-start"} />
+                  {!compact ? <Trans>密钥</Trans> : null}
+                </Button>
+                <Button
+                  data-material-paint-region=""
+                  variant="soft"
+                  size={compact ? "icon-sm" : "sm"}
+                  onClick={openCreateHost}
+                  aria-label={t`新建主机`}
+                  title={t`新建主机`}
+                >
+                  <Plus data-icon={compact ? undefined : "inline-start"} />
+                  {!compact ? <Trans>新建主机</Trans> : null}
+                </Button>
+              </div>
+            }
+          />
+        )}
 
-      <Group
-        orientation="horizontal"
-        defaultLayout={defaultLayout}
-        onLayoutChanged={(layout) => {
-          if (compact) return;
-          const sidebar = layout.sidebar;
-          if (typeof sidebar !== "number") return;
-          const collapsed =
-            sidebarPanelRef.current?.isCollapsed() ?? sidebar <= 1;
-          if (!collapsed && Math.abs(sidebar - sidebarSize) > 0.1) {
-            setSidebarSize(sidebar);
-          }
-        }}
-        className="panel-group min-h-0 flex-1 overflow-hidden"
-      >
-        <Panel
-          panelRef={sidebarPanelRef}
-          id="sidebar"
-          className="sidebar-panel h-full overflow-hidden"
-          onResize={(size, _id, previousSize) => {
-            if (compact || !previousSize) return;
+        <Group
+          orientation="horizontal"
+          disabled={liquid}
+          defaultLayout={defaultLayout}
+          onLayoutChanged={(layout) => {
+            if (compact) return;
+            const sidebar = layout.sidebar;
+            if (typeof sidebar !== "number") return;
             const collapsed =
-              sidebarPanelRef.current?.isCollapsed() ?? size.inPixels <= 1;
-            if (collapsed !== sidebarCollapsed) {
-              setSidebarCollapsed(collapsed);
+              sidebarPanelRef.current?.isCollapsed() ?? sidebar <= 1;
+            if (!collapsed && Math.abs(sidebar - sidebarSize) > 0.1) {
+              setSidebarSize(sidebar);
             }
           }}
-          minSize="15rem"
-          maxSize="26rem"
-          collapsedSize="0px"
-          collapsible
+          className="panel-group min-h-0 flex-1 overflow-hidden"
         >
-          {compact ? null : (
-            <div
-              inert={sidebarCollapsed || undefined}
-              aria-hidden={sidebarCollapsed || undefined}
-              className="h-full min-w-60 transition-opacity duration-200 motion-reduce:transition-none"
-              style={{ opacity: sidebarCollapsed ? 0 : 1 }}
-            >
+          <Panel
+            panelRef={sidebarPanelRef}
+            id="sidebar"
+            className="sidebar-panel h-full overflow-hidden"
+            onResize={(size, _id, previousSize) => {
+              if (compact || !previousSize) return;
+              const collapsed =
+                sidebarPanelRef.current?.isCollapsed() ?? size.inPixels <= 1;
+              if (collapsed !== sidebarCollapsed) {
+                setSidebarCollapsed(collapsed);
+              }
+            }}
+            minSize="15rem"
+            maxSize="26rem"
+            collapsedSize="0px"
+            collapsible
+          >
+            {compact ? null : (
+              <div
+                inert={sidebarCollapsed || undefined}
+                aria-hidden={sidebarCollapsed || undefined}
+                className={cn(
+                  "h-full transition-opacity duration-200 motion-reduce:transition-none",
+                  !liquid && "min-w-60",
+                )}
+                style={{ opacity: sidebarCollapsed ? 0 : 1 }}
+              >
+                <Sidebar
+                  activeId={activeId}
+                  sessionByHost={sessionByHost}
+                  disconnecting={disconnecting}
+                  onConnect={(host, view) => void connect(host, view)}
+                  onDisconnect={(host) => void disconnect(host)}
+                  onCopyAddress={(host) => void copyAddress(host)}
+                  onCreateHost={openCreateHost}
+                  onEditHost={openEditHost}
+                  onDeleteHost={setDeleteTarget}
+                  onOpenKeys={() => setKeysOpen(true)}
+                  onReorder={reorder}
+                />
+              </div>
+            )}
+          </Panel>
+          {liquid && !compact ? (
+            <div data-ssh-sidebar-divider="" className="relative w-2 shrink-0">
+              <SidebarDivider
+                collapsed={sidebarCollapsed}
+                onToggle={toggleDesktopSidebar}
+                label={sidebarCollapsed ? t`展开主机列表` : t`收起主机列表`}
+              />
+            </div>
+          ) : (
+            <Separator
+              className={
+                compact
+                  ? "hidden"
+                  : sidebarCollapsed
+                    ? "pointer-events-none w-0 shrink-0 opacity-0 transition-opacity duration-200"
+                    : "bg-border hover:bg-primary/40 data-[separator=active]:bg-primary/60 relative w-px shrink-0 transition-[background-color,opacity] duration-200 after:absolute after:inset-y-0 after:-left-1 after:w-2.5 after:content-['']"
+              }
+              aria-label={t`调整左侧面板宽度`}
+            />
+          )}
+          <Panel
+            id="workspace"
+            minSize={compact ? undefined : "18rem"}
+            className="h-full overflow-hidden"
+          >
+            <Workspace
+              showOpenHostsAction={compact || (!liquid && sidebarCollapsed)}
+              onHosts={() => {
+                if (compact) {
+                  setDrawerOpen(true);
+                } else {
+                  setSidebarCollapsed(false);
+                  sidebarPanelRef.current?.expand();
+                }
+              }}
+              onConnect={(host, view) => void connect(host, view)}
+              onCreateHost={openCreateHost}
+              onOpenKeys={() => setKeysOpen(true)}
+            />
+          </Panel>
+        </Group>
+
+        <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+          <SheetContent
+            materialVariant="panel"
+            data-ssh-panel=""
+            ref={drawerRef}
+            tabIndex={-1}
+            onOpenAutoFocus={(event) => {
+              event.preventDefault();
+              drawerOpenerRef.current = document.activeElement as HTMLElement;
+              drawerRef.current?.focus();
+            }}
+            onCloseAutoFocus={(event) => {
+              if (drawerOpenerRef.current?.isConnected) {
+                event.preventDefault();
+                drawerOpenerRef.current.focus();
+              }
+            }}
+            side="left"
+            showCloseButton={false}
+            className="w-full max-w-full gap-0 md:max-w-md"
+          >
+            <SheetTitle className="sr-only">
+              <Trans>主机列表</Trans>
+            </SheetTitle>
+            <div className="min-h-0 flex-1 overflow-hidden">
               <Sidebar
+                overlay
                 activeId={activeId}
                 sessionByHost={sessionByHost}
                 disconnecting={disconnecting}
+                onCloseOverlay={() => setDrawerOpen(false)}
                 onConnect={(host, view) => void connect(host, view)}
                 onDisconnect={(host) => void disconnect(host)}
                 onCopyAddress={(host) => void copyAddress(host)}
-                onCreateHost={openCreateHost}
-                onEditHost={openEditHost}
+                onCreateHost={() => {
+                  setDrawerOpen(false);
+                  openCreateHost();
+                }}
+                onEditHost={(host) => {
+                  setDrawerOpen(false);
+                  openEditHost(host);
+                }}
                 onDeleteHost={setDeleteTarget}
-                onOpenKeys={() => setKeysOpen(true)}
+                onOpenKeys={() => {
+                  setDrawerOpen(false);
+                  setKeysOpen(true);
+                }}
                 onReorder={reorder}
               />
             </div>
-          )}
-        </Panel>
-        <Separator
-          className={
-            compact
-              ? "hidden"
-              : sidebarCollapsed
-                ? "pointer-events-none w-0 shrink-0 opacity-0 transition-opacity duration-200"
-                : "bg-border hover:bg-primary/40 data-[separator=active]:bg-primary/60 relative w-px shrink-0 transition-[background-color,opacity] duration-200 after:absolute after:inset-y-0 after:-left-1 after:w-2.5 after:content-['']"
-          }
-          aria-label={t`调整左侧面板宽度`}
+          </SheetContent>
+        </Sheet>
+
+        <HostForm
+          open={formOpen}
+          onOpenChange={setFormOpen}
+          host={editingHost}
         />
-        <Panel
-          id="workspace"
-          minSize={compact ? undefined : "18rem"}
-          className="h-full overflow-hidden"
-        >
-          <Workspace
-            showOpenHostsAction={compact || sidebarCollapsed}
-            onHosts={() => {
-              if (compact) {
-                setDrawerOpen(true);
-              } else {
-                setSidebarCollapsed(false);
-                sidebarPanelRef.current?.expand();
-              }
-            }}
-            onConnect={(host, view) => void connect(host, view)}
-            onCreateHost={openCreateHost}
-            onOpenKeys={() => setKeysOpen(true)}
-          />
-        </Panel>
-      </Group>
-
-      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent
-          ref={drawerRef}
-          tabIndex={-1}
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            drawerOpenerRef.current = document.activeElement as HTMLElement;
-            drawerRef.current?.focus();
+        <KeyManager open={keysOpen} onOpenChange={setKeysOpen} />
+        <PassphrasePrompt
+          host={pendingHost}
+          onClose={() => setPendingHost(null)}
+          onSubmit={submitPassphrase}
+        />
+        <HostKeyPrompt
+          challenge={activeHostKeyChallenge}
+          busy={trustingHostKey}
+          onCancel={() => {
+            if (activeSession?.error) setDismissedError(activeSession.error);
           }}
-          onCloseAutoFocus={(event) => {
-            if (drawerOpenerRef.current?.isConnected) {
-              event.preventDefault();
-              drawerOpenerRef.current.focus();
-            }
-          }}
-          side="left"
-          showCloseButton={false}
-          className="w-full max-w-full gap-0 md:max-w-md"
+          onTrust={(challenge) => void handleTrustSessionHostKey(challenge)}
+        />
+
+        <AlertDialog
+          open={!!deleteTarget}
+          onOpenChange={(o) => !o && setDeleteTarget(null)}
         >
-          <SheetTitle className="sr-only">
-            <Trans>主机列表</Trans>
-          </SheetTitle>
-          <div className="min-h-0 flex-1 overflow-hidden">
-            <Sidebar
-              overlay
-              activeId={activeId}
-              sessionByHost={sessionByHost}
-              disconnecting={disconnecting}
-              onCloseOverlay={() => setDrawerOpen(false)}
-              onConnect={(host, view) => void connect(host, view)}
-              onDisconnect={(host) => void disconnect(host)}
-              onCopyAddress={(host) => void copyAddress(host)}
-              onCreateHost={() => {
-                setDrawerOpen(false);
-                openCreateHost();
-              }}
-              onEditHost={(host) => {
-                setDrawerOpen(false);
-                openEditHost(host);
-              }}
-              onDeleteHost={setDeleteTarget}
-              onOpenKeys={() => {
-                setDrawerOpen(false);
-                setKeysOpen(true);
-              }}
-              onReorder={reorder}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
-
-      <HostForm open={formOpen} onOpenChange={setFormOpen} host={editingHost} />
-      <KeyManager open={keysOpen} onOpenChange={setKeysOpen} />
-      <PassphrasePrompt
-        host={pendingHost}
-        onClose={() => setPendingHost(null)}
-        onSubmit={submitPassphrase}
-      />
-      <HostKeyPrompt
-        challenge={activeHostKeyChallenge}
-        busy={trustingHostKey}
-        onCancel={() => {
-          if (activeSession?.error) setDismissedError(activeSession.error);
-        }}
-        onTrust={(challenge) => void handleTrustSessionHostKey(challenge)}
-      />
-
-      <AlertDialog
-        open={!!deleteTarget}
-        onOpenChange={(o) => !o && setDeleteTarget(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              <Trans>删除主机</Trans>
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              <Trans>确定删除主机 “{value}”？此操作不可撤销。</Trans>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>
-              <Trans>取消</Trans>
-            </AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={confirmDelete}>
-              <Trans>删除</Trans>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                <Trans>删除主机</Trans>
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                <Trans>确定删除主机 “{value}”？此操作不可撤销。</Trans>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>
+                <Trans>取消</Trans>
+              </AlertDialogCancel>
+              <AlertDialogAction
+                variant={liquid ? "default" : "destructive"}
+                onClick={confirmDelete}
+              >
+                <Trans>删除</Trans>
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    </SshSftpMaterial>
   );
 }

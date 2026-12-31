@@ -27,6 +27,7 @@ import {
 import { describeError } from "~/lib/errors";
 import * as ipc from "~/lib/ipc";
 import { invalidateData } from "~/lib/query-client";
+import { useSettingsStore } from "~/store/settings";
 
 interface Props {
   enabled: boolean;
@@ -34,6 +35,7 @@ interface Props {
 
 export default function KnownHostsList({ enabled }: Props) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const [pendingDelete, setPendingDelete] = useState<SshKnownHost | null>(null);
   const {
     data: knownHosts = [],
@@ -166,7 +168,7 @@ export default function KnownHostsList({ enabled }: Props) {
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               onClick={() => {
                 if (pendingDelete) void remove(pendingDelete);
               }}

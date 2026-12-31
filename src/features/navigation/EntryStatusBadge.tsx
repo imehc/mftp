@@ -21,12 +21,14 @@ export default function EntryStatusBadge({
   status,
   variant = "trailing",
   count,
+  countFirst = false,
 }: {
   tone: EntryStatusTone;
   label: string;
   status: string;
   variant?: EntryStatusVariant;
   count?: number;
+  countFirst?: boolean;
 }) {
   if (variant === "overlay") {
     return (
@@ -58,7 +60,12 @@ export default function EntryStatusBadge({
     >
       <span aria-hidden className={cn("size-2 rounded-full", dotClass[tone])} />
       {count && count > 0 ? (
-        <span className="text-muted-foreground text-[11px] tabular-nums">
+        <span
+          className={cn(
+            "text-muted-foreground text-[11px] tabular-nums",
+            countFirst && "order-first",
+          )}
+        >
           {count}
         </span>
       ) : null}

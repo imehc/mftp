@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
   ArrowUp,
-  Check,
   ChevronDown,
   Copy,
   File,
@@ -16,6 +15,8 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -32,10 +33,12 @@ import {
   type SortKey,
   type SortState,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
+import SftpPathActions from "~/features/ssh-sftp/components/sftp/SftpPathActions";
 import SftpPathBreadcrumb from "~/features/ssh-sftp/components/sftp/SftpPathBreadcrumb";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import { isMobilePlatform } from "~/lib/platform";
+import { useSettingsStore } from "~/store/settings";
 
 export default function SftpToolbar({
   cwd,
@@ -71,6 +74,7 @@ export default function SftpToolbar({
   trailingPrefix?: ReactNode;
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const [editingPath, setEditingPath] = useState(false);
   const [draftPath, setDraftPath] = useState("");
   const [mobilePathOpen, setMobilePathOpen] = useState(false);
@@ -121,11 +125,28 @@ export default function SftpToolbar({
     }
   }
 
+  const pathActions = (
+    <SftpPathActions
+      liquid={liquid}
+      copied={copiedPath}
+      loading={loading}
+      onCopy={() => void copyCwd()}
+      onEdit={onNavigate ? startEditPath : undefined}
+    />
+  );
+
   return (
-    <div className="border-border/80 bg-background flex min-w-0 shrink-0 flex-col border-b">
-      <div className="flex min-h-11 min-w-0 items-center gap-1.5 px-2.5">
-        <div className="flex shrink-0 items-center gap-0.5">
-          <Button
+    <div
+      data-ssh-pane-fixed=""
+      data-material-paint-region=""
+      className="border-border/80 bg-background flex min-w-0 shrink-0 flex-col border-b"
+    >
+      <div
+        data-ssh-sftp-toolbar-row=""
+        className="flex min-h-11 min-w-0 items-center gap-1.5 px-2.5"
+      >
+        <ActionGroup aria-label={t`目录导航`} size="md">
+          <ActionGroupItem
             variant="ghost"
             size="icon-sm"
             aria-label={t`上级目录`}
@@ -134,8 +155,8 @@ export default function SftpToolbar({
             disabled={loading || !cwd || cwd === "/"}
           >
             <ArrowUp />
-          </Button>
-          <Button
+          </ActionGroupItem>
+          <ActionGroupItem
             variant="ghost"
             size="icon-sm"
             className="hidden md:inline-flex"
@@ -145,8 +166,8 @@ export default function SftpToolbar({
             disabled={loading}
           >
             <Home />
-          </Button>
-          <Button
+          </ActionGroupItem>
+          <ActionGroupItem
             variant="ghost"
             size="icon-sm"
             aria-label={t`刷新`}
@@ -157,8 +178,8 @@ export default function SftpToolbar({
             <RefreshCw
               className={loading ? "motion-safe:animate-spin" : undefined}
             />
-          </Button>
-        </div>
+          </ActionGroupItem>
+        </ActionGroup>
 
         {/* 移动端：紧凑路径下拉菜单 */}
         <DropdownMenu>
@@ -211,75 +232,69 @@ export default function SftpToolbar({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* 桌面端：一体式轻描边路径栏（可点击面包屑 + 原位输入 + 一键复制） */}
-        <div className="border-border/80 bg-muted/35 focus-within:border-primary/60 focus-within:bg-background hidden h-8 min-w-0 flex-1 items-center gap-1 rounded-lg border px-2 transition-colors md:flex pointer-coarse:h-11">
-          {editingPath ? (
-            <input
-              data-slot="input"
-              autoFocus
-              value={draftPath}
-              aria-label={t`输入远端路径`}
-              onChange={(event) => setDraftPath(event.target.value)}
-              onBlur={commitPath}
-              onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing || event.key === "Process") {
-                  return;
-                }
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  commitPath();
-                } else if (event.key === "Escape") {
-                  event.preventDefault();
-                  setEditingPath(false);
-                }
-              }}
-              className="min-w-0 flex-1 bg-transparent font-mono text-base outline-none md:text-xs"
-            />
-          ) : cwd ? (
-            <>
-              <SftpPathBreadcrumb
-                cwd={cwd}
-                loading={loading}
-                onNavigate={onNavigate}
-                onStartEdit={startEditPath}
+        {/* 复制与编辑位于路径字段右端，复用共享动作组。 */}
+        <div data-ssh-sftp-path-group="" className="contents">
+          <div
+            data-ssh-sftp-path=""
+            data-ui-control={liquid ? "input-group" : undefined}
+            className="border-border/80 bg-muted/35 focus-within:border-primary/60 focus-within:bg-background hidden h-8 min-w-0 flex-1 items-center gap-1 rounded-lg border px-2 transition-colors md:flex pointer-coarse:h-11"
+          >
+            {liquid ? (
+              <MaterialLayer
+                variant="field"
+                interactive={false}
+                disabled={!cwd || loading}
               />
-              <div className="flex shrink-0 items-center gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => void copyCwd()}
-                  aria-label={t`复制路径`}
-                  title={t`复制路径`}
-                  className="text-muted-foreground/75 hover:bg-accent hover:text-foreground cursor-pointer rounded p-1 transition-colors"
-                >
-                  {copiedPath ? (
-                    <Check className="text-success size-3" />
-                  ) : (
-                    <Copy className="size-3" />
-                  )}
-                </button>
-                {onNavigate ? (
-                  <button
-                    type="button"
-                    onClick={startEditPath}
-                    disabled={loading}
-                    aria-label={t`编辑路径`}
-                    title={t`编辑路径`}
-                    className="text-muted-foreground/75 hover:bg-accent hover:text-foreground cursor-pointer rounded p-1 transition-colors"
-                  >
-                    <Pencil className="size-3" />
-                  </button>
-                ) : null}
-              </div>
-            </>
-          ) : (
-            <span className="text-muted-foreground font-mono text-xs">…</span>
-          )}
+            ) : null}
+            {editingPath ? (
+              <input
+                data-slot="input"
+                autoFocus
+                value={draftPath}
+                aria-label={t`输入远端路径`}
+                onChange={(event) => setDraftPath(event.target.value)}
+                onBlur={commitPath}
+                onKeyDown={(event) => {
+                  if (
+                    event.nativeEvent.isComposing ||
+                    event.key === "Process"
+                  ) {
+                    return;
+                  }
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    commitPath();
+                  } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    setEditingPath(false);
+                  }
+                }}
+                className="min-w-0 flex-1 bg-transparent font-mono text-base outline-none md:text-xs"
+              />
+            ) : cwd ? (
+              <>
+                <SftpPathBreadcrumb
+                  cwd={cwd}
+                  loading={loading}
+                  onNavigate={onNavigate}
+                  onStartEdit={startEditPath}
+                />
+                {pathActions}
+              </>
+            ) : (
+              <span className="text-muted-foreground font-mono text-xs">…</span>
+            )}
+          </div>
         </div>
 
         {/* 目录内实时筛选：与路径栏同高、同圆角、同轻描边。 */}
         {onFilterChange ? (
-          <div className="hidden w-36 shrink-0 md:block lg:w-44">
+          <div
+            data-ssh-sftp-filter=""
+            className="hidden w-36 shrink-0 md:block lg:w-44"
+          >
             <SearchInput
+              materialVariant={liquid ? "field" : "control"}
               value={filter}
               disabled={!cwd}
               onValueChange={onFilterChange}
@@ -312,57 +327,60 @@ export default function SftpToolbar({
               <Search />
             </Button>
           ) : null}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t`新建`}
-            title={t`新建文件夹`}
-            onClick={onCreate}
-            disabled={!cwd || busy}
-          >
-            <FolderPlus />
-          </Button>
-          {mobile ? (
-            <Button
+          <ActionGroup aria-label={t`文件操作`} size="md">
+            <ActionGroupItem
               variant="ghost"
               size="icon-sm"
-              aria-label={t`上传文件`}
-              title={t`上传文件`}
-              onClick={onUpload}
+              aria-label={t`新建`}
+              title={t`新建文件夹`}
+              onClick={onCreate}
               disabled={!cwd || busy}
             >
-              <Upload />
-            </Button>
-          ) : (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t`上传`}
-                  title={t`上传`}
-                  disabled={!cwd || busy}
-                >
-                  <Upload />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={onUpload}>
-                  <File />
-                  <Trans>上传文件</Trans>
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={onUploadDir}>
-                  <FolderUp />
-                  <Trans>上传文件夹</Trans>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
+              <FolderPlus />
+            </ActionGroupItem>
+            {mobile ? (
+              <ActionGroupItem
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t`上传文件`}
+                title={t`上传文件`}
+                onClick={onUpload}
+                disabled={!cwd || busy}
+              >
+                <Upload />
+              </ActionGroupItem>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <ActionGroupItem
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t`上传`}
+                    title={t`上传`}
+                    disabled={!cwd || busy}
+                  >
+                    <Upload />
+                  </ActionGroupItem>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={onUpload}>
+                    <File />
+                    <Trans>上传文件</Trans>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={onUploadDir}>
+                    <FolderUp />
+                    <Trans>上传文件夹</Trans>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </ActionGroup>
         </div>
       </div>
       {showMobileFilter && onFilterChange ? (
         <div className="border-border/60 border-t px-2.5 py-2 md:hidden">
           <SearchInput
+            materialVariant={liquid ? "field" : "control"}
             value={filter}
             disabled={!cwd}
             onValueChange={onFilterChange}

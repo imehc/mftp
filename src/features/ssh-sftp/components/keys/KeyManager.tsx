@@ -22,7 +22,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -31,6 +30,7 @@ import {
 } from "~/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { HairlineList, StateView, SurfacePanel } from "~/components/workbench";
+import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
 import {
   createKeyImportSchema,
   emptyKeyImportFormValues,
@@ -40,6 +40,7 @@ import { describeError } from "~/lib/errors";
 import { baseName, pickFilePathNative } from "~/lib/files";
 import { firstFormError } from "~/lib/form-errors";
 import { useHostsStore } from "~/store/hosts";
+import { useSettingsStore } from "~/store/settings";
 import type { SshKey } from "~/types";
 
 interface Props {
@@ -53,6 +54,7 @@ interface Props {
  */
 export default function KeyManager({ open, onOpenChange }: Props) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const keys = useHostsStore((s) => s.keys);
   const importKey = useHostsStore((s) => s.importKey);
   const deleteKey = useHostsStore((s) => s.deleteKey);
@@ -115,6 +117,8 @@ export default function KeyManager({ open, onOpenChange }: Props) {
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
+          materialVariant="panel"
+          data-ssh-panel=""
           side="right"
           showCloseButton={false}
           aria-describedby={undefined}
@@ -346,7 +350,7 @@ export default function KeyManager({ open, onOpenChange }: Props) {
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               onClick={() => {
                 if (pendingDelete) {
                   void remove(pendingDelete.id, pendingDelete.label);

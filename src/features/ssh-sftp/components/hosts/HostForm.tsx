@@ -27,7 +27,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
 import { PasswordInput } from "~/components/ui/password-input";
 import {
   Select,
@@ -37,8 +36,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
+import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
 import {
   createHostFormSchema,
   hostFormValuesToInput,
@@ -52,6 +51,8 @@ import { firstFormError } from "~/lib/form-errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useHostsStore } from "~/store/hosts";
 import type { Host } from "~/types";
+
+import { HostAuthTabs } from "./HostAuthTabs";
 
 interface Props {
   open: boolean;
@@ -144,6 +145,7 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogLayoutContent
+          data-ssh-panel=""
           placement="responsive-sheet"
           className="md:max-w-lg"
           showCloseButton={false}
@@ -297,23 +299,10 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
                         <FieldLabel>
                           <Trans>认证方式</Trans>
                         </FieldLabel>
-                        <Tabs
+                        <HostAuthTabs
                           value={field.state.value}
-                          onValueChange={(v) => {
-                            if (v === "password" || v === "key")
-                              field.handleChange(v);
-                          }}
-                          className="gap-0"
-                        >
-                          <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="password">
-                              <Trans>密码</Trans>
-                            </TabsTrigger>
-                            <TabsTrigger value="key">
-                              <Trans>密钥</Trans>
-                            </TabsTrigger>
-                          </TabsList>
-                        </Tabs>
+                          onChange={field.handleChange}
+                        />
                       </UiField>
                     )}
                   </form.Field>
@@ -556,7 +545,10 @@ export default function HostForm({ open, onOpenChange, host }: Props) {
             </form>
           </DialogLayoutBody>
 
-          <DialogLayoutFooter className="max-md:flex-wrap">
+          <DialogLayoutFooter
+            data-ssh-host-footer=""
+            className="max-md:flex-wrap"
+          >
             <Button
               type="button"
               variant="ghost"

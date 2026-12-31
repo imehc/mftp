@@ -17,6 +17,7 @@ import { SearchInput, SurfacePanel } from "~/components/workbench";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
+import { useSettingsStore } from "~/store/settings";
 import type { SystemStats } from "~/types";
 
 function Section({
@@ -187,20 +188,33 @@ function ProcessSortHeader({
 
 function ProcessRow({
   proc,
+  cpuCores,
   expanded,
   copied,
   onToggleExpand,
   onCopyCommand,
 }: {
   proc: SystemStats["topProcesses"][number];
+  cpuCores: SystemStats["cpuCores"];
   expanded: boolean;
   copied: boolean;
   onToggleExpand: () => void;
   onCopyCommand: () => void;
 }) {
   const { t } = useLingui();
+  const cpuText = `${proc.cpu.toFixed(1)}%`;
+  const coreUsage = (proc.cpu / 100).toFixed(2);
+  const machineCpu =
+    cpuCores != null && cpuCores > 0 ? proc.cpu / cpuCores : null;
+  const machinePercent = machineCpu?.toFixed(1);
+  const cpuDescription =
+    machineCpu != null
+      ? t`占用约 ${coreUsage} 个逻辑核，整机占比 ${machinePercent}%；100% 表示占满 1 个逻辑核`
+      : t`占用约 ${coreUsage} 个逻辑核；100% 表示占满 1 个逻辑核`;
+
   return (
     <div
+      data-ssh-process-row=""
       className={cn(
         "group/proc flex flex-col rounded-md px-1.5 py-2 transition-colors md:py-1.5",
         expanded ? "bg-muted/50" : "hover:bg-muted/40",
@@ -235,8 +249,8 @@ function ProcessRow({
         <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums">
           <span>PID {proc.pid}</span>
           <span className="max-w-28 truncate font-sans">{proc.user}</span>
-          <span className="text-foreground ml-auto">
-            CPU {proc.cpu.toFixed(1)}%
+          <span className="text-foreground ml-auto" title={cpuDescription}>
+            CPU {cpuText}
           </span>
           <span className="text-foreground">MEM {proc.memory.toFixed(1)}%</span>
         </div>
@@ -248,24 +262,33 @@ function ProcessRow({
           {proc.pid}
         </span>
         <span className="truncate">{proc.user}</span>
-        <span className="flex items-center gap-1.5 tabular-nums">
-          <span className="w-9 text-right font-mono">
-            {proc.cpu.toFixed(1)}%
+        <span
+          data-ssh-process-cpu=""
+          title={cpuDescription}
+          className="flex min-w-0 items-center gap-1.5 tabular-nums"
+        >
+          <span className="min-w-[7ch] shrink-0 text-right font-mono">
+            {cpuText}
           </span>
-          <span className="bg-muted h-1 flex-1 overflow-hidden rounded-full">
+          {machineCpu != null ? (
             <span
-              className="block h-full rounded-full bg-(--viz-1)"
-              style={{
-                width: `${Math.min(100, proc.cpu)}%`,
-              }}
-            />
-          </span>
+              aria-hidden
+              className="bg-muted h-1 min-w-0 flex-1 overflow-hidden rounded-full"
+            >
+              <span
+                className="block h-full rounded-full bg-(--viz-1)"
+                style={{
+                  width: `${Math.max(0, Math.min(100, machineCpu))}%`,
+                }}
+              />
+            </span>
+          ) : null}
         </span>
-        <span className="flex items-center gap-1.5 tabular-nums">
-          <span className="w-9 text-right font-mono">
+        <span className="flex min-w-0 items-center gap-1.5 tabular-nums">
+          <span className="min-w-[6ch] shrink-0 text-right font-mono">
             {proc.memory.toFixed(1)}%
           </span>
-          <span className="bg-muted h-1 flex-1 overflow-hidden rounded-full">
+          <span className="bg-muted h-1 min-w-0 flex-1 overflow-hidden rounded-full">
             <span
               className="block h-full rounded-full bg-(--viz-3)"
               style={{
@@ -308,10 +331,13 @@ function ProcessRow({
 
 export function ProcessesSection({
   processes,
+  cpuCores,
 }: {
   processes: SystemStats["topProcesses"];
+  cpuCores: SystemStats["cpuCores"];
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<ProcessSortKey>("cpu");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
@@ -373,11 +399,13 @@ export function ProcessesSection({
         processes.length > 0 ? (
           <div className="hidden w-44 md:block">
             <SearchInput
+              materialVariant={liquid ? "field" : "control"}
+              size={liquid ? "sm" : "default"}
               value={query}
               onValueChange={setQuery}
               placeholder={t`筛选进程…`}
               aria-label={t`筛选进程`}
-              className="md:h-7"
+              className={cn(!liquid && "md:h-7")}
             />
           </div>
         ) : null
@@ -386,6 +414,7 @@ export function ProcessesSection({
       {processes.length > 0 ? (
         <div className="mb-2.5 md:hidden">
           <SearchInput
+            materialVariant={liquid ? "field" : "control"}
             value={query}
             onValueChange={setQuery}
             placeholder={t`筛选进程…`}
@@ -446,7 +475,7 @@ export function ProcessesSection({
             </span>
             <ProcessSortHeader
               column="cpu"
-              label={<Trans>CPU</Trans>}
+              label={<Trans>CPU · 单核</Trans>}
               sortKey={sortKey}
               sortDir={sortDir}
               onToggle={toggleSort}
@@ -468,6 +497,7 @@ export function ProcessesSection({
               <ProcessRow
                 key={proc.pid}
                 proc={proc}
+                cpuCores={cpuCores}
                 expanded={expandedPid === proc.pid}
                 copied={copiedPid === proc.pid}
                 onToggleExpand={() =>

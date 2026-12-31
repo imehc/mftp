@@ -16,17 +16,39 @@ import {
 } from "@dnd-kit/sortable";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { ArrowUpDown, Check, KeyRound, Plus, Server, X } from "lucide-react";
+import {
+  ArrowUpDown,
+  Check,
+  KeyRound,
+  ListFilter,
+  Plus,
+  Server,
+  X,
+} from "lucide-react";
+import { m, useReducedMotion } from "motion/react";
 import { useState } from "react";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Button } from "~/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 import {
   InlineErrorBanner,
   SearchInput,
   StateView,
 } from "~/components/workbench";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
+import { useSshPaneScroll } from "~/features/ssh-sftp/SshSftpMaterial";
 import { describeError } from "~/lib/errors";
+import { COLLAPSE_TRANSITION } from "~/lib/motion";
 import { useHostsStore } from "~/store/hosts";
+import { useSettingsStore } from "~/store/settings";
 import type { Host, Session } from "~/types";
 
 import HostRow from "./hosts/HostRow";
@@ -70,12 +92,17 @@ export default function Sidebar({
   onReorder,
 }: SidebarProps) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+  const { ref: scrollRef } = useSshPaneScroll(overlay ? "overlay" : "sidebar");
   const hosts = useHostsStore((s) => s.hosts);
   const loadError = useHostsStore((s) => s.loadError);
   const loading = useHostsStore((s) => s.loading);
   const retryLoad = useHostsStore((s) => s.ensureLoaded);
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<"all" | "connected">("all");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [scopeOpen, setScopeOpen] = useState(false);
+  const reducedMotion = useReducedMotion();
   const [mobileSortMode, setMobileSortMode] = useState(false);
 
   const sensors = useSensors(
@@ -156,9 +183,46 @@ export default function Sidebar({
   }
 
   return (
-    <aside className="workbench-pane bg-canvas/55 flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
+    <aside
+      ref={scrollRef}
+      data-ssh-scroll-pane=""
+      data-ssh-host-sidebar=""
+      data-material-paint-region=""
+      className="workbench-pane bg-canvas/55 flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
+    >
+      {liquid && !overlay ? (
+        <div
+          data-ssh-pane-fixed=""
+          data-ssh-host-toolbar=""
+          className="flex shrink-0 items-center gap-2 px-3 pt-3"
+        >
+          <div className="ml-auto flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t`密钥管理`}
+              title={t`密钥管理`}
+              onClick={onOpenKeys}
+            >
+              <KeyRound />
+            </Button>
+            <Button
+              variant="soft"
+              size="icon-sm"
+              aria-label={t`新建主机`}
+              title={t`新建主机`}
+              onClick={onCreateHost}
+            >
+              <Plus />
+            </Button>
+          </div>
+        </div>
+      ) : null}
       {overlay ? (
-        <div className="border-border/70 flex min-h-13 shrink-0 items-center justify-between gap-2 border-b px-3 py-1.5">
+        <div
+          data-ssh-pane-fixed=""
+          className="border-border/70 flex min-h-13 shrink-0 items-center justify-between gap-2 border-b px-3 py-1.5"
+        >
           <span className="flex items-center gap-2 text-sm font-semibold">
             <Server aria-hidden className="text-muted-foreground size-4" />
             <Trans>主机列表</Trans>
@@ -204,15 +268,85 @@ export default function Sidebar({
         </div>
       ) : null}
 
-      {/* 搜索 + 活跃状态筛选：与 VaultTool 侧栏保持同一紧凑轻描边样式。 */}
-      <div className="border-border/70 flex shrink-0 flex-col gap-2 border-b p-2.5">
+      {/* 液态模式将搜索与状态筛选并排，减少固定区占用。 */}
+      <div
+        data-ssh-pane-fixed=""
+        data-ssh-host-filters=""
+        data-search-toolbar=""
+        className="border-border/70 flex shrink-0 flex-col gap-2 border-b p-2.5"
+        onFocusCapture={(event) => {
+          if (event.target.closest('[data-slot="search-input"]')) {
+            setSearchFocused(true);
+          }
+        }}
+        onBlurCapture={(event) => {
+          if (
+            !scopeOpen &&
+            event.currentTarget.contains(event.target) &&
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            setSearchFocused(false);
+          }
+        }}
+      >
         <SearchInput
+          materialVariant={liquid ? "field" : "control"}
+          size={liquid ? "sm" : "default"}
           value={query}
           onValueChange={setQuery}
-          placeholder={t`搜索…`}
+          placeholder={t`搜索`}
           aria-label={t`搜索主机`}
         />
-        {connectedCount > 0 ? (
+        {connectedCount > 0 && liquid ? (
+          <Select
+            value={effectiveScope}
+            open={scopeOpen}
+            onOpenChange={setScopeOpen}
+            onValueChange={(value) => {
+              if (value === "all" || value === "connected") setScope(value);
+            }}
+          >
+            <SelectTrigger
+              size="sm"
+              aria-label={t`主机筛选`}
+              title={`${effectiveScope === "all" ? t`全部` : t`已连接`} ${effectiveScope === "all" ? hosts.length : connectedCount}`}
+              data-ssh-host-scope=""
+              data-collapsed={searchFocused || undefined}
+              className="shrink-0"
+            >
+              <m.span
+                initial={false}
+                animate={{
+                  width: searchFocused ? 0 : "auto",
+                  opacity: searchFocused ? 0 : 1,
+                }}
+                transition={
+                  reducedMotion ? { duration: 0 } : COLLAPSE_TRANSITION
+                }
+                className="flex shrink-0 overflow-hidden"
+              >
+                <SelectValue />
+              </m.span>
+              <span data-ssh-host-scope-icon="">
+                <ListFilter aria-hidden className="size-4" />
+              </span>
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectGroup>
+                <SelectItem value="all">
+                  <Trans>全部</Trans> <span>{hosts.length}</span>
+                </SelectItem>
+                <SelectItem value="connected">
+                  <span
+                    aria-hidden
+                    className="bg-success size-1.5 shrink-0 rounded-full"
+                  />
+                  <Trans>已连接</Trans> <span>{connectedCount}</span>
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        ) : connectedCount > 0 ? (
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -245,7 +379,10 @@ export default function Sidebar({
         ) : null}
       </div>
 
-      <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-2 py-2">
+      <div
+        data-ssh-pane-scroller=""
+        className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-2 py-2"
+      >
         {loadError ? (
           <InlineErrorBanner
             action={
@@ -305,7 +442,11 @@ export default function Sidebar({
             >
               <ul className="flex flex-col gap-0.5">
                 {filtered.map((host) => (
-                  <SortableHostRow key={host.id} id={host.id}>
+                  <SortableHostRow
+                    key={host.id}
+                    id={host.id}
+                    active={sessionByHost.get(host.id)?.id === activeId}
+                  >
                     {renderHostRow(host)}
                   </SortableHostRow>
                 ))}
@@ -315,13 +456,24 @@ export default function Sidebar({
         ) : (
           <ul className="flex flex-col gap-0.5">
             {filtered.map((host) => (
-              <li key={host.id} className="group">
+              <li
+                key={host.id}
+                data-ssh-host-item=""
+                data-active={
+                  sessionByHost.get(host.id)?.id === activeId || undefined
+                }
+                className="group relative"
+              >
+                {liquid && sessionByHost.get(host.id)?.id === activeId ? (
+                  <MaterialLayer variant="selection" />
+                ) : null}
                 {renderHostRow(host)}
               </li>
             ))}
           </ul>
         )}
       </div>
+      <MaterialScrollEdges namespace="ssh-pane-scroll" />
     </aside>
   );
 }

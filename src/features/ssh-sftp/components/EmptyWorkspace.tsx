@@ -9,6 +9,7 @@ import {
   TerminalSquare,
 } from "lucide-react";
 
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import { HairlineList, StateView, SurfacePanel } from "~/components/workbench";
 import { formatHostTarget } from "~/features/ssh-sftp/components/hosts/use-host-actions";
@@ -52,7 +53,10 @@ export default function EmptyWorkspace({
 
   if (hosts.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center p-6">
+      <div
+        data-material-paint-region=""
+        className="flex h-full items-center justify-center p-6"
+      >
         <StateView
           kind="empty"
           icon={<TerminalSquare className="size-4" />}
@@ -85,7 +89,10 @@ export default function EmptyWorkspace({
   const shortcut = macos ? "⌘K" : "Ctrl K";
 
   return (
-    <div className="app-scroll-safe-end flex h-full overflow-y-auto overscroll-contain p-4 md:p-6">
+    <div
+      data-material-paint-region=""
+      className="app-scroll-safe-end flex h-full overflow-y-auto overscroll-contain p-4 md:p-6"
+    >
       <div className="m-auto flex w-full max-w-lg flex-col gap-4">
         <div className="flex flex-col items-center gap-1.5 text-center">
           <span className="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-lg">
@@ -107,7 +114,6 @@ export default function EmptyWorkspace({
 
         <SurfacePanel
           variant="inset"
-          title={<Trans>快速连接</Trans>}
           action={
             showOpenHostsAction ? (
               <Button variant="ghost" size="xs" onClick={onHosts}>
@@ -140,9 +146,14 @@ export default function EmptyWorkspace({
                     </span>
                   </span>
                 </button>
-                <div className="flex shrink-0 items-center gap-1">
+                <ActionGroup
+                  material={desktop}
+                  size="sm"
+                  className="gap-1"
+                  aria-label={t`快速连接`}
+                >
                   {desktop ? (
-                    <Button
+                    <ActionGroupItem
                       variant="ghost"
                       size="xs"
                       onClick={() => onConnect(host, "terminal")}
@@ -150,9 +161,9 @@ export default function EmptyWorkspace({
                     >
                       <TerminalIcon data-icon="inline-start" aria-hidden />
                       <Trans>终端</Trans>
-                    </Button>
+                    </ActionGroupItem>
                   ) : null}
-                  <Button
+                  <ActionGroupItem
                     variant="ghost"
                     size={desktop ? "xs" : "icon-xs"}
                     onClick={() => onConnect(host, "sftp")}
@@ -164,8 +175,8 @@ export default function EmptyWorkspace({
                       aria-hidden
                     />
                     {desktop ? <Trans>文件</Trans> : null}
-                  </Button>
-                </div>
+                  </ActionGroupItem>
+                </ActionGroup>
               </div>
             ))}
           </HairlineList>

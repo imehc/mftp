@@ -42,6 +42,7 @@ export default function SshSftpStatusBadge({
       status={status}
       label={label}
       count={connected}
+      countFirst
     />
   );
 }

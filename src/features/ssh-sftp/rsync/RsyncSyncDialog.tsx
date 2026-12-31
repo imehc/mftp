@@ -167,6 +167,7 @@ export default function RsyncSyncDialog({
                   {changes === 0 ? (
                     <div
                       role="status"
+                      data-slot="inline-notice"
                       className="bg-muted/50 text-muted-foreground rounded-md px-2.5 py-2 text-xs"
                     >
                       <Trans comment="rsync 预览结果为空">目标已是最新</Trans>

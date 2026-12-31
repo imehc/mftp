@@ -145,6 +145,9 @@ export default function RsyncCapabilityNotice({
   return (
     <div
       role="alert"
+      data-slot="inline-notice"
+      data-tone="warning"
+      data-ssh-rsync-notice=""
       className="border-warning/30 bg-warning/8 flex min-w-0 shrink-0 flex-col gap-2 border-b px-3 py-2 text-xs"
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">

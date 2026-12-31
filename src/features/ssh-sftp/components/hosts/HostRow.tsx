@@ -75,6 +75,8 @@ export default function HostRow({
 
   const row = (
     <div
+      data-ssh-host-row=""
+      data-active={active || undefined}
       className={cn(
         "group/host relative flex items-center gap-1.5 rounded-lg px-2.5 py-2 transition-colors",
         active
@@ -84,6 +86,7 @@ export default function HostRow({
     >
       {active ? (
         <span
+          data-ssh-host-indicator=""
           aria-hidden
           className="bg-primary absolute top-2 bottom-2 left-0 w-0.5 rounded-r-full"
         />
@@ -126,7 +129,7 @@ export default function HostRow({
           ) : null}
         </span>
 
-        <span className="min-w-0 flex-1">
+        <span data-ssh-host-copy="" className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="min-w-0 truncate text-[13px] font-medium">
               {host.label}
@@ -147,7 +150,10 @@ export default function HostRow({
               </span>
             ) : null}
           </span>
-          <span className="text-muted-foreground mt-0.5 block truncate font-mono text-[11px]">
+          <span
+            data-ssh-host-target=""
+            className="text-muted-foreground mt-0.5 block truncate font-mono text-[11px]"
+          >
             {target}
           </span>
         </span>
@@ -156,6 +162,7 @@ export default function HostRow({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
+            data-ssh-host-actions=""
             variant="ghost"
             size="icon-xs"
             aria-label={t`主机操作`}

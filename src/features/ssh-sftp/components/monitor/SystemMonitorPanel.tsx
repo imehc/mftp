@@ -5,7 +5,6 @@ import {
   Activity,
   ArrowDown,
   ArrowUp,
-  ChevronDown,
   Cpu,
   MemoryStick,
   Network,
@@ -15,34 +14,29 @@ import {
 import { useState } from "react";
 
 import { Button } from "~/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
-import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { TimeSeriesCard } from "~/features/ssh-sftp/components/monitor/MonitorCharts";
 import {
   DisksSection,
   ProcessesSection,
 } from "~/features/ssh-sftp/components/monitor/MonitorSections";
-import {
-  type RefreshIntervalMs,
-  useSystemMonitor,
-} from "~/features/ssh-sftp/components/monitor/useSystemMonitor";
+import { useSystemMonitor } from "~/features/ssh-sftp/components/monitor/useSystemMonitor";
+import { useSshPaneScroll } from "~/features/ssh-sftp/SshSftpMaterial";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { Session, SystemStats } from "~/types";
 
+import { type ChartFocus, MonitorChartFocus } from "./MonitorChartFocus";
+import {
+  MonitorRefreshButton,
+  MonitorRefreshControls,
+} from "./MonitorRefreshControls";
+
 interface Props {
   session: Session;
 }
-
-type ChartFocus = "all" | "compute" | "io";
 
 const pct = (value: number) => `${value.toFixed(1)}%`;
 
@@ -75,8 +69,6 @@ const PLACEHOLDER: SystemStats = {
   topProcesses: [],
 };
 
-const INTERVAL_OPTIONS: readonly RefreshIntervalMs[] = [0, 2000, 5000, 10000];
-
 function usageToneClass(percent: number): string {
   if (percent >= 90) return "text-destructive";
   if (percent >= 75) return "text-warning";
@@ -86,19 +78,6 @@ function usageToneClass(percent: number): string {
 export default function SystemMonitorPanel({ session }: Props) {
   const { t } = useLingui();
   const [chartFocus, setChartFocus] = useState<ChartFocus>("all");
-  const formatSeconds = (seconds: number) =>
-    t({
-      comment: "Refresh interval duration in seconds",
-      message: plural(
-        {
-          seconds,
-        },
-        {
-          one: "# 秒",
-          other: "# 秒",
-        },
-      ),
-    });
   const {
     data,
     history,
@@ -113,13 +92,11 @@ export default function SystemMonitorPanel({ session }: Props) {
   } = useSystemMonitor(session);
   const ready = !!data;
   const desktop = useDesktopLayout();
+  const { ref: scrollRef, liquid } = useSshPaneScroll(session.id);
   const stats = data ?? PLACEHOLDER;
   const memPct =
     stats.memory.total > 0 ? (stats.memory.used / stats.memory.total) * 100 : 0;
   const last = history.length > 0 ? history[history.length - 1] : null;
-  const updatedLabel = lastUpdated
-    ? new Date(lastUpdated).toLocaleTimeString()
-    : "…";
   const formatUptimeValue = formatUptime(t, stats.uptimeSecs ?? 0);
   const load1 = stats.load?.load1.toFixed(2);
   const load5 = stats.load?.load5.toFixed(2);
@@ -134,10 +111,23 @@ export default function SystemMonitorPanel({ session }: Props) {
   const tallCharts = chartFocus !== "all";
 
   return (
-    <div className="workbench-pane bg-background flex h-full flex-col [--viz-1:var(--chart-1)] [--viz-2:var(--chart-2)] [--viz-3:var(--chart-3)]">
-      {/* 一体化单行顶栏：固定高度防换行抖动，刷新态由状态灯与旋转图标传达，时间戳保持等宽占位。 */}
-      <div className="border-border/80 flex min-h-11 shrink-0 items-center gap-x-2 border-b px-3 py-1 md:h-11 md:gap-x-3 md:py-0">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-xs">
+    <div
+      ref={scrollRef}
+      data-ssh-scroll-pane=""
+      data-ssh-monitor=""
+      className="workbench-pane bg-background flex h-full flex-col [--viz-1:var(--chart-1)] [--viz-2:var(--chart-2)] [--viz-3:var(--chart-3)]"
+    >
+      {/* 刷新紧邻主机名称；频率与时间保持稳定占位，窄容器按可用空间折行。 */}
+      <div
+        data-ssh-pane-fixed=""
+        data-material-paint-region=""
+        data-ssh-monitor-toolbar=""
+        className="border-border/80 flex min-h-11 shrink-0 items-center gap-x-2 border-b px-3 py-1 md:h-11 md:gap-x-3 md:py-0"
+      >
+        <div
+          data-ssh-monitor-identity=""
+          className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-xs"
+        >
           <span className="text-foreground inline-flex min-w-0 items-center gap-1.5 font-medium">
             <span
               aria-hidden
@@ -160,8 +150,14 @@ export default function SystemMonitorPanel({ session }: Props) {
               {ready ? (stats.hostname ?? stats.os) : session.title}
             </span>
           </span>
+          {liquid ? (
+            <MonitorRefreshButton loading={loading} refresh={refresh} />
+          ) : null}
           {ready && stats.os ? (
-            <span className="text-muted-foreground hidden shrink truncate sm:inline">
+            <span
+              data-ssh-monitor-os=""
+              className="text-muted-foreground hidden shrink truncate sm:inline"
+            >
               {stats.os}
             </span>
           ) : null}
@@ -175,12 +171,18 @@ export default function SystemMonitorPanel({ session }: Props) {
             </span>
           ) : null}
           {ready && stats.uptimeSecs != null ? (
-            <span className="text-muted-foreground hidden shrink-0 whitespace-nowrap tabular-nums lg:inline">
+            <span
+              data-ssh-monitor-uptime=""
+              className="text-muted-foreground hidden shrink-0 whitespace-nowrap tabular-nums lg:inline"
+            >
               <Trans>运行 {formatUptimeValue}</Trans>
             </span>
           ) : null}
           {ready && stats.load ? (
-            <span className="text-muted-foreground hidden shrink-0 font-mono whitespace-nowrap tabular-nums xl:inline">
+            <span
+              data-ssh-monitor-load=""
+              className="text-muted-foreground hidden shrink-0 font-mono whitespace-nowrap tabular-nums xl:inline"
+            >
               <Trans>
                 负载 {load1} / {load5} / {load15}
               </Trans>
@@ -188,100 +190,14 @@ export default function SystemMonitorPanel({ session }: Props) {
           ) : null}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 text-xs">
-          <span
-            aria-live="off"
-            title={loading ? t`采集数据…` : updatedLabel}
-            className="text-muted-foreground hidden w-16 shrink-0 text-right font-mono text-[11px] whitespace-nowrap tabular-nums md:inline"
-          >
-            {lastUpdated ? updatedLabel : "—"}
-          </span>
-          {desktop ? (
-            <Tabs
-              value={String(intervalMs)}
-              onValueChange={(value) => {
-                if (!value) return;
-                setIntervalMs(Number(value) as RefreshIntervalMs);
-              }}
-              className="gap-0"
-            >
-              <TabsList aria-label={t`刷新间隔`} className="h-7.5 p-0.5">
-                {INTERVAL_OPTIONS.map((ms) => (
-                  <TabsTrigger
-                    key={ms}
-                    value={String(ms)}
-                    className="px-2 text-xs whitespace-nowrap tabular-nums"
-                  >
-                    {ms === 0
-                      ? t({
-                          context: "state",
-                          comment:
-                            "Option that turns automatic monitor refresh off",
-                          message: "关闭",
-                        })
-                      : formatSeconds(ms / 1000)}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          ) : (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  aria-label={t`刷新间隔`}
-                  className="text-muted-foreground gap-1 px-2 font-mono text-xs tabular-nums"
-                >
-                  <span>
-                    {intervalMs === 0
-                      ? t({
-                          context: "state",
-                          comment:
-                            "Option that turns automatic monitor refresh off",
-                          message: "关闭",
-                        })
-                      : formatSeconds(intervalMs / 1000)}
-                  </span>
-                  <ChevronDown aria-hidden className="size-3" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuRadioGroup
-                  value={String(intervalMs)}
-                  onValueChange={(value) =>
-                    setIntervalMs(Number(value) as RefreshIntervalMs)
-                  }
-                >
-                  {INTERVAL_OPTIONS.map((ms) => (
-                    <DropdownMenuRadioItem key={ms} value={String(ms)}>
-                      {ms === 0
-                        ? t({
-                            context: "state",
-                            comment:
-                              "Option that turns automatic monitor refresh off",
-                            message: "关闭",
-                          })
-                        : formatSeconds(ms / 1000)}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            title={t`刷新`}
-            aria-label={t`刷新`}
-            onClick={() => void refresh()}
-            disabled={loading}
-          >
-            <RefreshCw
-              className={loading ? "motion-safe:animate-spin" : undefined}
-            />
-          </Button>
-        </div>
+        <MonitorRefreshControls
+          showManualRefresh={!liquid}
+          lastUpdated={lastUpdated}
+          loading={loading}
+          intervalMs={intervalMs}
+          setIntervalMs={setIntervalMs}
+          refresh={refresh}
+        />
       </div>
 
       {!desktop &&
@@ -290,7 +206,10 @@ export default function SystemMonitorPanel({ session }: Props) {
         stats.cpuCores != null ||
         stats.uptimeSecs != null ||
         stats.load) ? (
-        <div className="border-border/60 bg-canvas/35 text-muted-foreground flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 border-b px-3 py-1.5 text-[11px] tabular-nums">
+        <div
+          data-ssh-pane-fixed=""
+          className="border-border/60 bg-canvas/35 text-muted-foreground flex shrink-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 border-b px-3 py-1.5 text-[11px] tabular-nums"
+        >
           {stats.os ? <span className="truncate">{stats.os}</span> : null}
           {stats.cpuCores != null ? (
             <span className="shrink-0 whitespace-nowrap">
@@ -317,7 +236,10 @@ export default function SystemMonitorPanel({ session }: Props) {
       ) : null}
 
       {error ? (
-        <div className="border-border/70 shrink-0 border-b px-3 py-2">
+        <div
+          data-ssh-pane-fixed=""
+          className="border-border/70 shrink-0 border-b px-3 py-2"
+        >
           <InlineErrorBanner
             action={
               <Button
@@ -346,10 +268,17 @@ export default function SystemMonitorPanel({ session }: Props) {
         </div>
       ) : null}
 
-      <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-3 py-3 md:px-4">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4">
+      <div
+        data-ssh-pane-scroller=""
+        className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-3 py-3 md:px-4"
+      >
+        <div
+          data-ssh-monitor-content=""
+          className="mx-auto flex max-w-6xl flex-col gap-4"
+        >
           {/* 单一外框内的 4 格核心 KPI 速览条：0.5 秒掌握整机 CPU / 内存 / 网络 / 磁盘吞吐。 */}
           <section
+            data-ssh-monitor-summary=""
             aria-label={t`核心指标`}
             className="border-border bg-card divide-border/70 grid grid-cols-2 overflow-hidden rounded-xl border lg:grid-cols-4 lg:divide-x"
           >
@@ -503,32 +432,13 @@ export default function SystemMonitorPanel({ session }: Props) {
               <h2 className="text-muted-foreground text-xs font-medium tracking-wide">
                 <Trans>实时趋势</Trans>
               </h2>
-              <div className="flex items-center gap-1">
-                {(
-                  [
-                    { id: "all", label: <Trans>全部</Trans> },
-                    { id: "compute", label: <Trans>计算</Trans> },
-                    { id: "io", label: <Trans>吞吐</Trans> },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setChartFocus(item.id)}
-                    className={cn(
-                      "min-h-9 cursor-pointer rounded-md px-3 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
-                      chartFocus === item.id
-                        ? "bg-accent-soft text-primary font-medium"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+              <MonitorChartFocus value={chartFocus} onChange={setChartFocus} />
             </div>
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div
+              data-ssh-monitor-charts=""
+              className="grid grid-cols-1 gap-3 md:grid-cols-2"
+            >
               {showCompute ? (
                 <>
                   <TimeSeriesCard
@@ -624,13 +534,20 @@ export default function SystemMonitorPanel({ session }: Props) {
 
           {/* 宽屏双栏：左磁盘挂载、右可排序可筛选的 Top 进程表。 */}
           {ready ? (
-            <div className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <div
+              data-ssh-monitor-details=""
+              className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+            >
               <DisksSection disks={stats.disks} />
-              <ProcessesSection processes={stats.topProcesses} />
+              <ProcessesSection
+                processes={stats.topProcesses}
+                cpuCores={stats.cpuCores}
+              />
             </div>
           ) : null}
         </div>
       </div>
+      <MaterialScrollEdges namespace="ssh-pane-scroll" />
     </div>
   );
 }
