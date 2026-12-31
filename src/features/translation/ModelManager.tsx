@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import type {
   TranslationModel,
@@ -100,11 +100,13 @@ export function ModelManager({
   controller: ReturnType<typeof useTranslation>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** 传 null 时仅保留受控抽屉，例如未安装模型时通过「去下载」打开。 */
   trigger?: ReactNode;
 }) {
   const { t } = useLingui();
   const desktopActions = useDesktopLayout();
   const liquid = useSettingsStore((state) => state.material === "liquid");
+  const opener = useRef<HTMLElement | null>(null);
   const [removing, setRemoving] = useState<TranslationModel | null>(null);
   const [lastDownloadId, setLastDownloadId] = useState<string | null>(null);
   const { snapshot, busy, error } = controller;
@@ -196,26 +198,43 @@ export function ModelManager({
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetTrigger asChild>
-          {trigger ?? (
-            <Button
-              variant="ghost"
-              size={desktopActions ? "sm" : "icon-sm"}
-              aria-label={t`管理模型`}
-              title={t`管理模型`}
-              className="shrink-0"
-            >
-              <Settings2
-                data-icon={desktopActions ? "inline-start" : undefined}
-              />
-              {desktopActions ? <Trans>管理模型</Trans> : null}
-            </Button>
-          )}
-        </SheetTrigger>
+        {trigger !== null ? (
+          <SheetTrigger asChild>
+            {trigger ?? (
+              <Button
+                variant="ghost"
+                size={desktopActions ? "sm" : "icon-sm"}
+                aria-label={t`管理模型`}
+                title={t`管理模型`}
+                className="shrink-0"
+              >
+                <Settings2
+                  data-icon={desktopActions ? "inline-start" : undefined}
+                />
+                {desktopActions ? <Trans>管理模型</Trans> : null}
+              </Button>
+            )}
+          </SheetTrigger>
+        ) : null}
 
         <SheetContent
           side="right"
           materialVariant="panel"
+          onOpenAutoFocus={() => {
+            if (
+              trigger === null &&
+              document.activeElement instanceof HTMLElement
+            )
+              opener.current = document.activeElement;
+          }}
+          onCloseAutoFocus={(event) => {
+            // 无顶部触发器时，关闭抽屉后回到仍在页面上的「去下载」。
+            const target = opener.current;
+            opener.current = null;
+            if (trigger !== null || !target?.isConnected) return;
+            event.preventDefault();
+            target.focus({ preventScroll: true });
+          }}
           showCloseButton={false}
           aria-describedby={undefined}
           className="flex w-full max-w-full flex-col gap-0 overflow-hidden md:max-w-lg"

@@ -23,8 +23,8 @@ msgstr "[00:12.00] Paste or import lyrics…"
 #. placeholder {0}: input.length
 #. placeholder {0}: output.length
 #: src/features/translation/TranslationCanvas.mobile.tsx:173
-#: src/features/translation/TranslationTool.tsx:261
-#: src/features/translation/TranslationTool.tsx:388
+#: src/features/translation/TranslationTool.tsx:176
+#: src/features/translation/TranslationTool.tsx:186
 msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# character} other {# characters}}"
 
@@ -1258,7 +1258,7 @@ msgstr "Move down"
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:182
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:183
 #: src/features/transfers/TransferStatusIcon.tsx:17
-#: src/features/translation/ModelManager.tsx:190
+#: src/features/translation/ModelManager.tsx:192
 msgid "下载"
 msgstr "Download"
 
@@ -1612,8 +1612,8 @@ msgstr "Swap"
 
 #: src/features/translation/TranslationCanvas.mobile.tsx:118
 #: src/features/translation/TranslationCanvas.mobile.tsx:119
-#: src/features/translation/TranslationTool.tsx:244
-#: src/features/translation/TranslationTool.tsx:245
+#: src/features/translation/TranslationToolbar.tsx:103
+#: src/features/translation/TranslationToolbar.tsx:104
 msgid "互换语言"
 msgstr "Swap languages"
 
@@ -1963,7 +1963,7 @@ msgstr "You win"
 msgid "你输了"
 msgstr "You lose"
 
-#: src/features/translation/ModelManager.tsx:429
+#: src/features/translation/ModelManager.tsx:448
 msgid "使用"
 msgstr "Use"
 
@@ -2164,7 +2164,7 @@ msgid "停手与悔棋"
 msgstr "Pass & Undo"
 
 #: src/features/translation/TranslationCanvas.mobile.tsx:209
-#: src/features/translation/TranslationTool.tsx:323
+#: src/features/translation/TranslationTool.tsx:326
 msgid "停止"
 msgstr "Stop"
 
@@ -2498,10 +2498,12 @@ msgstr "Correlation ID"
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:207
 #: src/features/todo/TodoDetailsDialog.tsx:207
 #: src/features/transfers/TransferControls.tsx:45
-#: src/features/translation/ModelManager.tsx:243
-#: src/features/translation/ModelManager.tsx:244
+#: src/features/translation/ModelManager.tsx:262
+#: src/features/translation/ModelManager.tsx:263
 #: src/features/translation/selection/SelectionPanel.tsx:405
 #: src/features/translation/selection/SelectionPanel.tsx:406
+#: src/features/translation/TranslationHistory.tsx:218
+#: src/features/translation/TranslationHistory.tsx:219
 msgid "关闭"
 msgstr "Close"
 
@@ -2635,7 +2637,8 @@ msgid "内容与休闲"
 msgstr "Media & Leisure"
 
 #: src/features/translation/TranslationCanvas.mobile.tsx:243
-#: src/features/translation/TranslationTool.tsx:380
+#: src/features/translation/TranslationTool.tsx:382
+#: src/features/translation/TranslationToolbar.tsx:222
 msgid "内容已变动，点此重译"
 msgstr "Changed — click to re-translate"
 
@@ -2728,7 +2731,7 @@ msgid "最近活动优先"
 msgstr "Most recent activity"
 
 #. 翻译历史默认列表的标题，记录按时间倒序
-#: src/features/translation/TranslationHistory.tsx:225
+#: src/features/translation/TranslationHistory.tsx:256
 msgid "最近记录"
 msgstr "Recent records"
 
@@ -2800,7 +2803,7 @@ msgstr "Army"
 #: src/features/media-compress/image/ImageCompressPanel.tsx:198
 #: src/features/media-compress/video/use-video-compress.ts:196
 #: src/features/transfers/transfer-phase.ts:6
-#: src/features/translation/ModelManager.tsx:134
+#: src/features/translation/ModelManager.tsx:136
 #: src/store/transfers.ts:326
 msgid "准备中"
 msgstr "Preparing"
@@ -2905,7 +2908,7 @@ msgstr "Change cube size?"
 #. 翻译历史来源标签，表示从系统划词入口发起
 #: src/features/translation/selection/integration.tsx:185
 #: src/features/translation/selection/SelectionPanel.tsx:310
-#: src/features/translation/TranslationHistory.tsx:447
+#: src/features/translation/TranslationHistory.tsx:490
 #: src/features/translation/TranslationSettings.tsx:134
 msgid "划词翻译"
 msgstr "Selection translation"
@@ -2980,8 +2983,6 @@ msgstr "Create party room"
 #. 传输图标的无障碍名称，表示删除任务
 #. 增量同步删除策略：删除目标多余文件（--delete）
 #. 打开单条翻译历史的删除确认
-#. 打开单条翻译历史的删除确认
-#. 打开单条翻译历史的删除确认
 #. 确认永久删除翻译历史的按钮
 #: src/features/agent-sessions/SessionDetail.tsx:471
 #: src/features/ai-configuration/RowActions.desktop.tsx:39
@@ -3008,10 +3009,8 @@ msgstr "Create party room"
 #: src/features/todo/TodoDetailsDialog.tsx:197
 #: src/features/todo/TodoTool.tsx:375
 #: src/features/transfers/TransferStatusIcon.tsx:22
-#: src/features/translation/TranslationHistory.tsx:341
-#: src/features/translation/TranslationHistory.tsx:537
-#: src/features/translation/TranslationHistory.tsx:545
-#: src/features/translation/TranslationHistory.tsx:558
+#: src/features/translation/TranslationHistory.tsx:374
+#: src/features/translation/TranslationHistory.tsx:463
 #: src/features/vault/VaultInspector.tsx:162
 #: src/features/vault/VaultInspector.tsx:163
 #: src/features/vault/VaultTool.tsx:344
@@ -3094,7 +3093,7 @@ msgid "删除后将移除本地译文与赏析，可随时重新安装。"
 msgstr "Removes local translations and analyses. You can reinstall it anytime."
 
 #: src/features/todo/TodoTool.tsx:356
-#: src/features/translation/TranslationHistory.tsx:326
+#: src/features/translation/TranslationHistory.tsx:359
 msgid "删除后无法恢复。"
 msgstr "This cannot be undone."
 
@@ -3232,7 +3231,7 @@ msgstr "Delete poetry collection"
 msgid "删除该账号？"
 msgstr "Delete this account?"
 
-#: src/features/translation/TranslationHistory.tsx:323
+#: src/features/translation/TranslationHistory.tsx:356
 msgid "删除这条翻译？"
 msgstr "Delete this translation?"
 
@@ -3256,8 +3255,8 @@ msgstr "Credits"
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:216
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:173
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:174
-#: src/features/translation/ModelManager.tsx:231
-#: src/features/translation/ModelManager.tsx:232
+#: src/features/translation/ModelManager.tsx:250
+#: src/features/translation/ModelManager.tsx:251
 msgid "刷新"
 msgstr "Refresh"
 
@@ -3422,8 +3421,8 @@ msgstr "Loading"
 #: src/features/todo/TodoDetailsDialog.tsx:138
 #: src/features/todo/TodoInspectorPane.tsx:195
 #: src/features/todo/TodoTool.tsx:273
-#: src/features/translation/TranslationHistory.tsx:245
-#: src/features/translation/TranslationHistory.tsx:303
+#: src/features/translation/TranslationHistory.tsx:277
+#: src/features/translation/TranslationHistory.tsx:336
 #: src/features/translation/TranslationSettings.tsx:128
 #: src/features/vault/VaultTool.tsx:246
 msgid "加载中…"
@@ -3645,7 +3644,8 @@ msgstr "Raw bytes (hex)"
 #: src/features/poetry/components/PoemDetail.tsx:254
 #: src/features/poetry/components/PoemDetail.tsx:354
 #: src/features/poetry/components/ReadingModeTabs.tsx:19
-#: src/features/translation/TranslationHistory.tsx:491
+#: src/features/translation/TranslationHistory.tsx:534
+#: src/features/translation/TranslationTool.tsx:249
 msgid "原文"
 msgstr "Original"
 
@@ -3655,7 +3655,7 @@ msgstr "The input exceeds the model context limit. Shorten the text and try agai
 
 #: src/features/translation/selection/SelectionPanel.tsx:457
 #: src/features/translation/TranslationCanvas.mobile.tsx:313
-#: src/features/translation/TranslationTool.tsx:465
+#: src/features/translation/TranslationTool.tsx:468
 msgid "去下载"
 msgstr "Download it"
 
@@ -3824,8 +3824,8 @@ msgstr "Send request"
 #: src/features/todo/TodoItemDialog.tsx:455
 #: src/features/todo/TodoTool.tsx:368
 #: src/features/transfers/TransferControls.tsx:41
-#: src/features/translation/ModelManager.tsx:494
-#: src/features/translation/TranslationHistory.tsx:331
+#: src/features/translation/ModelManager.tsx:513
+#: src/features/translation/TranslationHistory.tsx:364
 #: src/features/vault/VaultInlineEditor.tsx:153
 #: src/features/vault/VaultInlineEditor.tsx:172
 #: src/features/vault/VaultInlineEditor.tsx:382
@@ -4607,8 +4607,8 @@ msgstr "Mine"
 msgid "均衡"
 msgstr "Balanced"
 
-#: src/features/translation/ModelManager.tsx:287
-#: src/features/translation/ModelManager.tsx:362
+#: src/features/translation/ModelManager.tsx:306
+#: src/features/translation/ModelManager.tsx:381
 msgid "均衡版"
 msgstr "Balanced"
 
@@ -4617,7 +4617,7 @@ msgstr "Balanced"
 msgid "基本信息"
 msgstr "General"
 
-#: src/features/translation/TranslationHistory.tsx:517
+#: src/features/translation/TranslationHistory.tsx:563
 msgid "填入翻译"
 msgstr "Use in translator"
 
@@ -4756,6 +4756,7 @@ msgstr "First note image"
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:238
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:311
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:312
+#: src/features/translation/TranslationTool.tsx:396
 msgid "复制"
 msgstr "Copy"
 
@@ -4847,7 +4848,6 @@ msgstr "Copy confirmation code"
 #: src/features/crypto/CryptoTool.tsx:301
 #: src/features/crypto/CryptoTool.tsx:479
 #: src/features/translation/TranslationCanvas.mobile.tsx:252
-#: src/features/translation/TranslationTool.tsx:402
 msgid "复制结果"
 msgstr "Copy result"
 
@@ -4856,7 +4856,7 @@ msgid "复制网址"
 msgstr "Copy URL"
 
 #. 复制当前历史记录的译文
-#: src/features/translation/TranslationHistory.tsx:525
+#: src/features/translation/TranslationHistory.tsx:572
 msgid "复制译文"
 msgstr "Copy translation"
 
@@ -6004,7 +6004,7 @@ msgstr "The same label or model already exists."
 #: src/features/poetry/components/CollectionManagement.tsx:424
 #: src/features/poetry/components/LibraryWelcomePane.tsx:133
 #: src/features/poetry/LibraryManagePage.tsx:104
-#: src/features/translation/ModelManager.tsx:373
+#: src/features/translation/ModelManager.tsx:392
 msgid "已安装"
 msgstr "Installed"
 
@@ -6540,7 +6540,7 @@ msgstr "Archive status"
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:258
 #: src/features/ai-configuration/ProviderDetails.tsx:138
 #: src/features/ai-configuration/ProviderDetails.tsx:188
-#: src/features/translation/ModelManager.tsx:378
+#: src/features/translation/ModelManager.tsx:397
 msgid "当前"
 msgstr "Current"
 
@@ -6667,8 +6667,8 @@ msgstr "This action is not supported by the session source or installed CLI"
 msgid "当前棋盘进度和移动记录将被替换，无法恢复。"
 msgstr "Your current board and move history will be replaced. This cannot be undone."
 
-#: src/features/translation/ModelManager.tsx:264
-#: src/features/translation/ModelManager.tsx:274
+#: src/features/translation/ModelManager.tsx:283
+#: src/features/translation/ModelManager.tsx:293
 msgid "当前模型"
 msgstr "Current model"
 
@@ -7229,7 +7229,7 @@ msgstr "Drop a file here or choose a file"
 msgid "按 <0>{shortcut}</0> 可在任意页面直连已保存主机"
 msgstr "Press <0>{shortcut}</0> from anywhere to connect to a saved host"
 
-#: src/features/translation/TranslationTool.tsx:298
+#: src/features/translation/TranslationTool.tsx:300
 msgid "按 <0>{shortcut}</0> 立即翻译"
 msgstr "Press <0>{shortcut}</0> to translate"
 
@@ -7407,7 +7407,7 @@ msgstr "Follow"
 
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:243
 #: src/features/poetry/components/CollectionManagement.tsx:42
-#: src/features/translation/ModelManager.tsx:367
+#: src/features/translation/ModelManager.tsx:386
 msgid "推荐"
 msgstr "Recommended"
 
@@ -7490,7 +7490,7 @@ msgid "搜索历史"
 msgstr "Search history"
 
 #. 翻译历史的搜索框标签
-#: src/features/translation/TranslationHistory.tsx:106
+#: src/features/translation/TranslationHistory.tsx:131
 msgid "搜索原文或译文"
 msgstr "Search original text or translations"
 
@@ -7561,7 +7561,7 @@ msgstr "Search lyrics"
 
 #. 翻译历史搜索命中列表的标题
 #: src/features/music/MusicPage.tsx:335
-#: src/features/translation/TranslationHistory.tsx:223
+#: src/features/translation/TranslationHistory.tsx:254
 msgid "搜索结果"
 msgstr "Search results"
 
@@ -8420,7 +8420,7 @@ msgstr "Show face labels"
 #: src/features/preview/MediaPlayer.tsx:148
 #: src/features/preview/MediaPlayer.tsx:149
 #: src/features/transfers/TransferControls.tsx:37
-#: src/features/translation/ModelManager.tsx:155
+#: src/features/translation/ModelManager.tsx:157
 msgid "暂停"
 msgstr "Pause"
 
@@ -8558,7 +8558,7 @@ msgid "暂无白名单"
 msgstr "No trusted devices"
 
 #. 本机没有翻译历史时的标题
-#: src/features/translation/TranslationHistory.tsx:258
+#: src/features/translation/TranslationHistory.tsx:290
 msgid "暂无翻译记录"
 msgstr "No translations yet"
 
@@ -9033,12 +9033,12 @@ msgstr "Not selected"
 msgid "未选择页面时将进入首页。"
 msgstr "If no page is selected, the app will open the home page."
 
-#: src/features/translation/TranslationTool.tsx:202
+#: src/features/translation/TranslationToolbar.tsx:195
 msgid "未配置模型"
 msgstr "No model installed"
 
 #: src/features/translation/TranslationCanvas.mobile.tsx:307
-#: src/features/translation/TranslationTool.tsx:459
+#: src/features/translation/TranslationTool.tsx:462
 msgid "未配置驱动模型，"
 msgstr "No driver model configured,"
 
@@ -9388,7 +9388,7 @@ msgstr "Undo from the header: reverts one move in local 2-player, or returns to 
 msgid "校验"
 msgstr "Validate"
 
-#: src/features/translation/ModelManager.tsx:130
+#: src/features/translation/ModelManager.tsx:132
 #: src/features/updater/use-updater-label.ts:22
 msgid "校验中"
 msgstr "Verifying"
@@ -9572,7 +9572,7 @@ msgstr "Model"
 msgid "模型下载失败，请检查网络后重试"
 msgstr "The model download failed. Check your connection and try again."
 
-#: src/features/translation/ModelManager.tsx:463
+#: src/features/translation/ModelManager.tsx:482
 msgid "模型下载进度"
 msgstr "Model download progress"
 
@@ -9584,7 +9584,7 @@ msgstr "Models and keys"
 msgid "模型与密钥操作"
 msgstr "Model and key actions"
 
-#: src/features/translation/ModelManager.tsx:313
+#: src/features/translation/ModelManager.tsx:332
 msgid "模型列表加载失败"
 msgstr "Couldn't load the model list"
 
@@ -9728,9 +9728,9 @@ msgstr "Saving backup file…"
 msgid "正在停止"
 msgstr "Stopping"
 
-#: src/features/translation/ModelManager.tsx:132
+#: src/features/translation/ModelManager.tsx:134
 #: src/features/translation/TranslationCanvas.mobile.tsx:209
-#: src/features/translation/TranslationTool.tsx:323
+#: src/features/translation/TranslationTool.tsx:326
 msgid "正在停止…"
 msgstr "Stopping…"
 
@@ -9993,7 +9993,7 @@ msgid "正在继续"
 msgstr "Resuming"
 
 #: src/features/translation/TranslationCanvas.mobile.tsx:264
-#: src/features/translation/TranslationTool.tsx:415
+#: src/features/translation/TranslationTool.tsx:416
 msgid "正在翻译…"
 msgstr "Translating…"
 
@@ -10212,7 +10212,7 @@ msgid "没有匹配的工具"
 msgstr "No matching tools"
 
 #. 原文和译文均无搜索命中时的标题
-#: src/features/translation/TranslationHistory.tsx:254
+#: src/features/translation/TranslationHistory.tsx:286
 msgid "没有匹配的翻译"
 msgstr "No matching translations"
 
@@ -10370,7 +10370,7 @@ msgstr "Test connection"
 msgid "测试通过"
 msgstr "Test passed"
 
-#: src/features/translation/TranslationHistory.tsx:205
+#: src/features/translation/TranslationHistory.tsx:232
 msgid "浏览、搜索或清空本机翻译历史记录"
 msgstr "Browse, search, or clear local translation history"
 
@@ -10535,8 +10535,8 @@ msgstr "Scope"
 #: src/features/poetry/components/SearchBar.tsx:166
 #: src/features/translation/TranslationCanvas.mobile.tsx:183
 #: src/features/translation/TranslationCanvas.mobile.tsx:184
-#: src/features/translation/TranslationTool.tsx:271
-#: src/features/translation/TranslationTool.tsx:272
+#: src/features/translation/TranslationTool.tsx:266
+#: src/features/translation/TranslationTool.tsx:267
 msgid "清空"
 msgstr "Clear"
 
@@ -10544,16 +10544,12 @@ msgstr "Clear"
 msgid "清空全部游戏的历史记录？"
 msgstr "Clear history for all games?"
 
-#: src/features/translation/TranslationHistory.tsx:323
+#: src/features/translation/TranslationHistory.tsx:356
 msgid "清空全部翻译历史？"
 msgstr "Clear all translation history?"
 
 #. 打开全部翻译历史的清空确认
-#. 打开全部翻译历史的清空确认
-#. 打开全部翻译历史的清空确认
-#: src/features/translation/TranslationHistory.tsx:174
-#: src/features/translation/TranslationHistory.tsx:182
-#: src/features/translation/TranslationHistory.tsx:196
+#: src/features/translation/TranslationHistory.tsx:141
 msgid "清空历史"
 msgstr "Clear history"
 
@@ -10628,7 +10624,7 @@ msgstr "Clear lyrics for this song?"
 #: src/features/music/MusicPage.tsx:322
 #: src/features/music/tracks/MusicNotice.tsx:121
 #: src/features/poetry/components/AuthorDirectory.tsx:83
-#: src/features/translation/TranslationHistory.tsx:110
+#: src/features/translation/TranslationHistory.tsx:135
 msgid "清除搜索"
 msgstr "Clear search"
 
@@ -11020,7 +11016,7 @@ msgstr "Decision for {player}: play next or ask {offender} to play from the posi
 #. 翻译区域下方的模型来源说明；链接文字是当前所选模型名称
 #. 翻译区域下方的模型来源说明；链接文字是当前所选模型名称
 #: src/features/translation/TranslationCanvas.mobile.tsx:284
-#: src/features/translation/TranslationTool.tsx:433
+#: src/features/translation/TranslationTool.tsx:436
 msgid "由 <0>{modelName}<1/></0> 驱动"
 msgstr "Powered by <0>{modelName}<1/></0>"
 
@@ -11419,7 +11415,7 @@ msgid "离线翻译文本"
 msgstr "Translate text offline"
 
 #: src/features/about/ResetBoundary.tsx:61
-#: src/features/translation/ModelManager.tsx:254
+#: src/features/translation/ModelManager.tsx:273
 #: src/features/translation/TranslationSettings.tsx:148
 msgid "离线翻译模型"
 msgstr "Offline translation models"
@@ -11482,12 +11478,12 @@ msgstr "Importing local translation packages is not supported on mobile"
 #: src/features/music/downloads/DownloadTasksStrip.tsx:151
 #: src/features/music/tracks/use-music-batch.tsx:279
 #: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:176
-#: src/features/translation/ModelManager.tsx:436
-#: src/features/translation/ModelManager.tsx:504
+#: src/features/translation/ModelManager.tsx:455
+#: src/features/translation/ModelManager.tsx:523
 msgid "移除"
 msgstr "Remove"
 
-#: src/features/translation/ModelManager.tsx:435
+#: src/features/translation/ModelManager.tsx:454
 msgid "移除 {name}"
 msgstr "Remove {name}"
 
@@ -11499,7 +11495,7 @@ msgstr "Remove “{pendingLabel}”?"
 msgid "移除“{pendingTarget}”的信任记录？下次连接该服务器时将重新核对主机密钥指纹。"
 msgstr "Remove the trusted record for \"{pendingTarget}\"? You will be asked to verify its host key fingerprint next time you connect."
 
-#: src/features/translation/ModelManager.tsx:489
+#: src/features/translation/ModelManager.tsx:508
 msgid "移除「{modelName}」模型，之后可重新下载。"
 msgstr "Remove the “{modelName}” model. You can download it again later."
 
@@ -11520,7 +11516,7 @@ msgstr "Remove known host"
 msgid "移除播放历史"
 msgstr "Remove playback history"
 
-#: src/features/translation/ModelManager.tsx:486
+#: src/features/translation/ModelManager.tsx:505
 msgid "移除模型"
 msgstr "Remove model"
 
@@ -11831,9 +11827,11 @@ msgstr "Manage Entries"
 msgid "管理授权 {name}"
 msgstr "Manage access for {name}"
 
-#: src/features/translation/ModelManager.tsx:204
-#: src/features/translation/ModelManager.tsx:205
-#: src/features/translation/ModelManager.tsx:211
+#: src/features/translation/ModelManager.tsx:207
+#: src/features/translation/ModelManager.tsx:208
+#: src/features/translation/ModelManager.tsx:214
+#: src/features/translation/TranslationToolbar.tsx:148
+#: src/features/translation/TranslationToolbar.tsx:149
 msgid "管理模型"
 msgstr "Manage models"
 
@@ -12036,7 +12034,7 @@ msgstr "Count todos and categories"
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:527
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:540
 #: src/features/transfers/TransferControls.tsx:36
-#: src/features/translation/ModelManager.tsx:183
+#: src/features/translation/ModelManager.tsx:185
 msgid "继续"
 msgstr "Continue"
 
@@ -12288,8 +12286,9 @@ msgstr "Flip Junqi"
 #: src/features/settings/SettingsPage.tsx:115
 #: src/features/settings/SettingsPage.tsx:163
 #: src/features/translation/TranslationCanvas.mobile.tsx:222
-#: src/features/translation/TranslationTool.tsx:162
-#: src/features/translation/TranslationTool.tsx:333
+#: src/features/translation/TranslationTool.tsx:337
+#: src/features/translation/TranslationToolbar.tsx:175
+#: src/features/translation/TranslationToolbar.tsx:185
 msgid "翻译"
 msgstr "Translate"
 
@@ -12323,8 +12322,8 @@ msgid "翻译内容过长"
 msgstr "The translation is too long"
 
 #. 翻译工具标题栏打开历史的按钮
-#: src/features/translation/TranslationHistory.tsx:64
-#: src/features/translation/TranslationHistory.tsx:202
+#: src/features/translation/TranslationHistory.tsx:70
+#: src/features/translation/TranslationHistory.tsx:229
 msgid "翻译历史"
 msgstr "Translation history"
 
@@ -12345,8 +12344,8 @@ msgid "翻译模型"
 msgstr "Translation models"
 
 #: src/features/command-palette/CommandPalette.tsx:253
-#: src/features/translation/TranslationTool.tsx:186
-#: src/features/translation/TranslationTool.tsx:187
+#: src/features/translation/TranslationToolbar.tsx:166
+#: src/features/translation/TranslationToolbar.tsx:167
 msgid "翻译设置"
 msgstr "Translation Settings"
 
@@ -12356,7 +12355,7 @@ msgid "翻译输入"
 msgstr "Translation input"
 
 #: src/features/translation/TranslationCanvas.mobile.tsx:273
-#: src/features/translation/TranslationTool.tsx:424
+#: src/features/translation/TranslationTool.tsx:426
 msgid "翻译输出"
 msgstr "Translation output"
 
@@ -12759,7 +12758,8 @@ msgstr "Accessing device"
 #. 翻译历史详情中的翻译结果标签
 #: src/features/poetry/components/PoetryTranslationSection.tsx:101
 #: src/features/poetry/components/ReadingModeTabs.tsx:30
-#: src/features/translation/TranslationHistory.tsx:502
+#: src/features/translation/TranslationHistory.tsx:545
+#: src/features/translation/TranslationTool.tsx:360
 msgid "译文"
 msgstr "Translation"
 
@@ -12785,7 +12785,7 @@ msgid "译文包已导入"
 msgstr "Translation pack imported"
 
 #: src/features/translation/TranslationCanvas.mobile.tsx:272
-#: src/features/translation/TranslationTool.tsx:423
+#: src/features/translation/TranslationTool.tsx:425
 msgid "译文将显示在这里"
 msgstr "Translation appears here"
 
@@ -12948,7 +12948,7 @@ msgstr "Release notes truncated"
 msgid "请为主机选择认证密钥"
 msgstr "Select an authentication key for the host"
 
-#: src/features/translation/ModelManager.tsx:277
+#: src/features/translation/ModelManager.tsx:296
 msgid "请先下载模型"
 msgstr "Download a model first"
 
@@ -13277,7 +13277,7 @@ msgstr "Resize"
 msgid "调整左侧面板宽度"
 msgstr "Resize left panel"
 
-#: src/features/translation/TranslationHistory.tsx:261
+#: src/features/translation/TranslationHistory.tsx:293
 msgid "调整搜索内容后重试"
 msgstr "Adjust your search and try again."
 
@@ -13434,8 +13434,8 @@ msgstr "You can concede on your turn"
 msgid "轮换 MCP 凭据"
 msgstr "Rotate MCP credential"
 
-#: src/features/translation/ModelManager.tsx:285
-#: src/features/translation/ModelManager.tsx:360
+#: src/features/translation/ModelManager.tsx:304
+#: src/features/translation/ModelManager.tsx:379
 msgid "轻量版"
 msgstr "Lightweight"
 
@@ -14026,7 +14026,7 @@ msgid "选择游戏"
 msgstr "Choose a game"
 
 #: src/features/translation/TranslationCanvas.mobile.tsx:98
-#: src/features/translation/TranslationTool.tsx:224
+#: src/features/translation/TranslationTool.tsx:153
 msgid "选择源语言"
 msgstr "Choose source language"
 
@@ -14039,7 +14039,7 @@ msgstr "Choose target ball"
 
 #: src/features/translation/selection/SelectionPanel.tsx:321
 #: src/features/translation/TranslationCanvas.mobile.tsx:136
-#: src/features/translation/TranslationTool.tsx:354
+#: src/features/translation/TranslationTool.tsx:162
 msgid "选择目标语言"
 msgstr "Choose target language"
 
@@ -14430,10 +14430,10 @@ msgstr "Reset cube?"
 #: src/features/todo/TodoTool.tsx:247
 #: src/features/todo/TodoTool.tsx:265
 #: src/features/transfers/TransferControls.tsx:49
-#: src/features/translation/ModelManager.tsx:175
-#: src/features/translation/ModelManager.tsx:309
+#: src/features/translation/ModelManager.tsx:177
+#: src/features/translation/ModelManager.tsx:328
 #: src/features/translation/selection/SelectionPanel.tsx:483
-#: src/features/translation/TranslationHistory.tsx:289
+#: src/features/translation/TranslationHistory.tsx:322
 #: src/features/translation/TranslationSettings.tsx:120
 #: src/features/vault/VaultTool.tsx:171
 msgid "重试"

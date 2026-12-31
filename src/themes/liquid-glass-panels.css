@@ -150,6 +150,7 @@ html[data-material="liquid"][data-theme="aurora"]:has(
     [data-home-page],
     [data-agent-page],
     [data-ssh-page],
+    [data-translation-page],
     [data-lan-page],
     [data-lan-settings-panel]
   ) {
