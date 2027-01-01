@@ -60,6 +60,7 @@ export default function LibraryWelcomePane({
       >
         <div
           data-window-toolbar=""
+          data-liquid-toolbar=""
           data-tauri-drag-region="deep"
           className="relative z-2 flex shrink-0 flex-wrap items-center gap-2 px-4"
         >

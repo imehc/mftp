@@ -21,6 +21,7 @@ import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { SplitWorkbench } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { SidebarDivider } from "~/components/workbench/SidebarDivider";
 import AboutPanel from "~/features/about/AboutPanel";
 import AiConfigurationSettings from "~/features/ai-configuration/AiConfigurationSettings";
@@ -56,7 +57,7 @@ import TransferSetting from "./TransferSetting";
 
 type SettingsSectionId = "general" | SettingsPanelId;
 
-export default function SettingsPage({ returnContext }: SettingsPageProps) {
+function SettingsPage({ returnContext }: SettingsPageProps) {
   const desktop = useDesktopLayout();
   const section =
     returnContext?.panel ?? (returnContext?.returnUid ? "ai" : "general");
@@ -233,6 +234,7 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
         className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
       >
         <ToolPageHeader
+          liquidToolbar
           showHome={false}
           title={sectionTitles[activeSection]}
           leading={
@@ -285,6 +287,7 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
       <ToolPageHeader
+        liquidToolbar
         showHome={false}
         desktopMode="title-only"
         title={sectionTitles[activeSection]}
@@ -408,6 +411,7 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
                 poetryBackButton) ? (
                 <div
                   data-settings-actions=""
+                  data-liquid-toolbar=""
                   className="flex shrink-0 flex-wrap items-center justify-center gap-1"
                 >
                   {activeSection === "ai" ? <AiWorkspaceMenu /> : null}
@@ -471,3 +475,5 @@ function SettingsPageContent({ returnContext }: SettingsPageProps) {
     </main>
   );
 }
+
+export default withLiquidPage(SettingsPage);

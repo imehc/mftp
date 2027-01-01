@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
 import { Button } from "~/components/ui/button";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
 import { BackLink } from "~/features/navigation/BackLink";
@@ -34,7 +35,7 @@ import {
   type PoetryManageSearch,
 } from "./reading-navigation";
 
-export default function LibraryManagePage({
+function LibraryManagePage({
   search,
 }: {
   /** 来源列表的查询上下文，返回时带回。 */
@@ -101,6 +102,7 @@ export default function LibraryManagePage({
   return (
     <PoetryPage page="manage">
       <ToolPageHeader
+        liquidToolbar
         desktopMode={glass ? "title-only" : "default"}
         showHome={false}
         title={<Trans>诗词数据管理</Trans>}
@@ -121,6 +123,7 @@ export default function LibraryManagePage({
         >
           <div
             data-window-toolbar={glass ? "" : undefined}
+            data-liquid-toolbar=""
             data-tauri-drag-region={glass ? "deep" : undefined}
             className={
               liquid
@@ -259,3 +262,5 @@ export default function LibraryManagePage({
     </PoetryPage>
   );
 }
+
+export default withLiquidPage(LibraryManagePage);

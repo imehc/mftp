@@ -9,6 +9,7 @@ import {
   MaterialPopupSurface,
   MaterialPopupTriggerScope,
 } from "~/components/liquid-glass/popup/MaterialPopup";
+import { useLiquidPageScope } from "~/components/workbench/LiquidPageScope";
 import { isDesktopPlatform } from "~/lib/platform";
 
 function DropdownMenu({
@@ -56,10 +57,13 @@ function DropdownMenuContent({
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content> & {
   adaptiveDensity?: boolean;
 }) {
+  const liquidPage = useLiquidPageScope();
+
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
+        data-liquid-page={liquidPage ? "" : undefined}
         data-material-surface=""
         sideOffset={sideOffset}
         align={align}
@@ -283,10 +287,13 @@ function DropdownMenuSubContent({
   children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  const liquidPage = useLiquidPageScope();
+
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.SubContent
         data-slot="dropdown-menu-sub-content"
+        data-liquid-page={liquidPage ? "" : undefined}
         data-material-surface=""
         className={cn(
           "bg-popover text-popover-foreground ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 motion-safe:data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 motion-safe:data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 z-50 min-w-[96px] origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-lg p-1 shadow-lg ring-1 data-closed:duration-130 data-closed:ease-(--ease-ui-out) data-open:duration-180 data-open:ease-(--ease-ui-out) motion-reduce:animate-none",

@@ -45,7 +45,7 @@ html[data-material="liquid"] {
     }
   }
 
-  /* 搜索工具栏使用共享紧凑高度，弹层与表单保留各自的常规密度。 */
+  /* 搜索工具栏复用搜索高度；桌面宿主在 density 样式中跟随常规 Token。 */
   & [data-search-toolbar] {
     --liquid-control-height: var(--liquid-search-height);
   }

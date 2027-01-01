@@ -21,6 +21,8 @@ interface ToolPageHeaderProps {
   status?: ReactNode;
   /** 一级工作区在桌面仅保留读屏标题，不创建空标题栏。 */
   desktopMode?: "default" | "title-only";
+  /** 主操作栏在桌面液态模式采用常规密度，正文小操作不接入。 */
+  liquidToolbar?: boolean;
 }
 
 export function ToolPageHeader({
@@ -34,6 +36,7 @@ export function ToolPageHeader({
   showActivity = true,
   status,
   desktopMode = "default",
+  liquidToolbar = false,
 }: ToolPageHeaderProps) {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
@@ -42,6 +45,7 @@ export function ToolPageHeader({
   return (
     <header
       data-slot="tool-page-header"
+      data-liquid-toolbar={liquidToolbar ? "" : undefined}
       data-tauri-drag-region="deep"
       className={cn(
         "border-border flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b px-3 max-md:min-h-13 sm:gap-x-3 md:px-4 pointer-coarse:min-h-13",

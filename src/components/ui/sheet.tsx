@@ -17,6 +17,12 @@ import {
 import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Button } from "~/components/ui/button";
 import {
+  useLiquidPageActive,
+  useLiquidPageScope,
+} from "~/components/workbench/LiquidPageScope";
+import { MaterialEntrance } from "~/components/workbench/MaterialEntrance";
+import { MaterialPortalBoundary } from "~/components/workbench/MaterialPortalBoundary";
+import {
   LIQUID_OVERLAY_ENTER_TRANSITION,
   LIQUID_OVERLAY_EXIT_TRANSITION,
   UI_EASE_DRAWER,
@@ -77,9 +83,14 @@ function SheetClose({
 }
 
 function SheetPortal({
+  children,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
+  return (
+    <SheetPrimitive.Portal data-slot="sheet-portal" {...props}>
+      <MaterialPortalBoundary>{children}</MaterialPortalBoundary>
+    </SheetPrimitive.Portal>
+  );
 }
 
 function SheetOverlay({
@@ -122,11 +133,20 @@ const LiquidSheetSurface = React.lazy(async () => {
 function SheetContent(props: SheetContentProps) {
   const liquid = useSettingsStore((state) => state.material === "liquid");
   const { open } = React.useContext(SheetContext);
+  const page = useLiquidPageScope();
   React.useEffect(() => {
     if (liquid && props.materialVariant === "panel") {
       void preloadLiquidDialogSurface().catch(() => {});
     }
   }, [liquid, props.materialVariant]);
+  // 已接入面板始终使用同一宿主，材质往返不重挂输入与草稿。
+  if (page && props.materialVariant === "panel") {
+    return (
+      <AnimatePresence>
+        {open ? <SheetSurface key="sheet-panel" {...props} animated /> : null}
+      </AnimatePresence>
+    );
+  }
   if (liquid && props.materialVariant === "panel") {
     return (
       <React.Suspense fallback={null}>
@@ -156,8 +176,10 @@ function SheetSurface({
 }: SheetContentProps & { animated?: boolean }) {
   const desktop = useDesktopLayout();
   const present = useIsPresent();
+  const liquidPageActive = useLiquidPageActive();
   const reduced = useReducedMotion();
   const liquid = useSettingsStore((state) => state.material === "liquid");
+  const motionPanel = animated && liquid;
   const { close } = React.useContext(SheetContext);
   const effectiveSide = !desktop
     ? (mobileSide ?? (side === "right" ? "bottom" : side))
@@ -227,7 +249,9 @@ function SheetSurface({
       {showCloseButton && (
         <SheetPrimitive.Close data-slot="sheet-close" asChild>
           <Button
-            variant="ghost"
+            data-panel-close=""
+            variant={liquidPageActive ? "outline" : "ghost"}
+            materialBackdrop={liquidPageActive ? "scene" : undefined}
             className={cn(
               "absolute right-[calc(0.75rem+var(--safe-right,0px))]",
               effectiveSide === "bottom"
@@ -266,9 +290,11 @@ function SheetSurface({
   };
   const horizontal = effectiveSide === "right" || effectiveSide === "left";
 
+  const liquidPage = useLiquidPageScope();
+
   return (
     <SheetPortal forceMount={animated ? true : undefined}>
-      {animated ? (
+      {motionPanel ? (
         <SheetPrimitive.Overlay forceMount asChild>
           <m.div
             data-slot="sheet-overlay"
@@ -289,9 +315,11 @@ function SheetSurface({
         forceMount={animated ? true : undefined}
         asChild={animated || props.asChild}
         data-slot="sheet-content"
+        data-material-portal-region={animated ? undefined : ""}
+        data-liquid-page={liquidPage ? "" : undefined}
         data-material-surface=""
         data-material-panel={materialVariant === "panel" ? "" : undefined}
-        data-material-panel-motion={animated ? "" : undefined}
+        data-material-panel-motion={motionPanel ? "" : undefined}
         data-side={effectiveSide}
         style={{
           ...style,
@@ -324,10 +352,12 @@ function SheetSurface({
         {...props}
       >
         {animated ? (
-          <m.div
+          <MaterialEntrance
+            data-material-portal-region=""
             ref={panelRef}
-            initial={hidden}
+            initial={motionPanel ? hidden : false}
             onAnimationStart={() => {
+              if (!motionPanel) return;
               const panel = panelRef.current;
               if (!panel) return;
               // 官方跟随器在滑轨停止后自行休眠，不持续重绘长面板。
@@ -337,12 +367,16 @@ function SheetSurface({
                 },
               );
             }}
-            animate={{
-              x: horizontal && !reduced ? "0%" : 0,
-              y: !horizontal && !reduced && !dragY ? "0%" : dragY,
-              opacity: 1,
-            }}
-            exit={hidden}
+            animate={
+              motionPanel
+                ? {
+                    x: horizontal && !reduced ? "0%" : 0,
+                    y: !horizontal && !reduced && !dragY ? "0%" : dragY,
+                    opacity: 1,
+                  }
+                : { x: 0, y: 0, opacity: 1 }
+            }
+            exit={motionPanel ? hidden : undefined}
             transition={
               dragging
                 ? { duration: 0 }
@@ -353,7 +387,7 @@ function SheetSurface({
             }
           >
             {contents}
-          </m.div>
+          </MaterialEntrance>
         ) : (
           contents
         )}
@@ -374,6 +408,7 @@ function SheetHeader({
   /** 在标题栏内同行渲染关闭按钮；使用时应在 SheetContent 上关闭默认绝对定位关闭键。 */
   showCloseButton?: boolean;
 }) {
+  const liquid = useLiquidPageActive();
   if (showCloseButton || actions) {
     return (
       <div
@@ -392,7 +427,12 @@ function SheetHeader({
           {actions}
           {showCloseButton ? (
             <SheetPrimitive.Close data-slot="sheet-close" asChild>
-              <Button variant="ghost" size="icon-sm" className="-mr-1 shrink-0">
+              <Button
+                variant={liquid ? "outline" : "ghost"}
+                materialBackdrop={liquid ? "scene" : undefined}
+                size="icon-sm"
+                className="-mr-1 shrink-0"
+              >
                 <XIcon />
                 <span className="sr-only">
                   <Trans>关闭</Trans>

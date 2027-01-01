@@ -24,6 +24,7 @@ const platform = vi.hoisted(() => ({ android: false }));
 
 vi.mock("~/lib/platform", () => ({
   isAndroidPlatform: () => platform.android,
+  isDesktopPlatform: () => !platform.android,
   isUpdaterPlatform: () => true,
 }));
 vi.mock("@tauri-apps/plugin-opener", () => ({ openUrl: vi.fn() }));

@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen, SlidersHorizontal } from "lucide-react";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { StateView } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { BackLink } from "~/features/navigation/BackLink";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
@@ -20,7 +21,7 @@ import { usePoetryStore } from "./store/poetry-store";
  * 直接访问 `/library/$id` 时的整页详情。桌面端的常规
  * 流程是在 `/library` 内部展示详情面板。
  */
-export default function PoemDetailPage({
+function PoemDetailPage({
   uid,
   backQuery,
   view,
@@ -71,6 +72,7 @@ export default function PoemDetailPage({
   return (
     <PoetryPage page="detail">
       <ToolPageHeader
+        liquidToolbar
         desktopMode={glass ? "title-only" : "default"}
         showHome={false}
         title={detail?.title ?? <Trans>古诗词</Trans>}
@@ -92,6 +94,7 @@ export default function PoemDetailPage({
       {glass && (loading || !detail) ? (
         <div
           data-window-toolbar=""
+          data-liquid-toolbar=""
           data-tauri-drag-region="deep"
           className="flex items-center justify-between px-4"
         >
@@ -127,3 +130,5 @@ export default function PoemDetailPage({
     </PoetryPage>
   );
 }
+
+export default withLiquidPage(PoemDetailPage);

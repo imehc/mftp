@@ -53,6 +53,7 @@ export function ActivityCenter({
     >
       <div
         data-activity-toolbar
+        data-liquid-toolbar=""
         data-window-toolbar={desktop ? "" : undefined}
         data-tauri-drag-region="deep"
         data-activity-scroll-fixed=""

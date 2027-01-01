@@ -43,6 +43,7 @@ export default function VaultFilters({
       data-vault-toolbar={liquid ? "" : undefined}
       data-window-toolbar={liquid ? "" : undefined}
       data-search-toolbar={liquid ? "" : undefined}
+      data-liquid-toolbar=""
       data-tauri-drag-region={liquid ? "deep" : undefined}
       className={
         liquid

@@ -32,6 +32,7 @@ import {
 } from "~/components/ui/popover";
 import { Spinner } from "~/components/ui/spinner";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { describeError } from "~/lib/errors";
 import { customErrorMessages } from "~/lib/errors/messages";
@@ -44,16 +45,18 @@ import { useSessionDetail } from "./use-session-detail";
 
 function CopyableMetaRow({ label, value }: { label: string; value: string }) {
   const { t } = useLingui();
+  const liquid = useLiquidPageActive();
 
   return (
     <div className="flex flex-col gap-0.5 py-1.5 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-2">
         <span className="text-muted-foreground text-[11px]">{label}</span>
         <CopyButton
-          variant="ghost"
+          variant={liquid ? "outline" : "ghost"}
+          materialBackdrop={liquid ? "scene" : undefined}
           size="icon-xs"
           value={value}
-          className="size-5 shrink-0 [&_svg]:size-3"
+          className={liquid ? "shrink-0" : "size-5 shrink-0 [&_svg]:size-3"}
           onError={(error) => toast.error(describeError(error, t))}
         />
       </div>
@@ -391,7 +394,7 @@ export function SessionDetail({
             >
               {c.firstOffset > 0 ? (
                 <Button
-                  variant="ghost"
+                  variant={liquid ? "outline" : "ghost"}
                   size="xs"
                   disabled={c.loadingMore}
                   onClick={() => void c.loadEarlier()}

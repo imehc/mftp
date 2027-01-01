@@ -11,6 +11,7 @@ import {
   FieldLabel,
 } from "~/components/ui/field";
 import { HairlineList, SurfacePanel } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
 import { firstFormError } from "~/lib/form-errors";
 import { useSettingsStore } from "~/store/settings";
@@ -48,6 +49,7 @@ export default function LanTrustedDevices({
   deleteTrustedDevice: (id: string) => void;
 }) {
   const { t } = useLingui();
+  const liquidPage = useLiquidPageActive();
   const liquid = useSettingsStore((state) => state.material === "liquid");
   const removeTrigger = useRef<HTMLButtonElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
@@ -170,14 +172,19 @@ export default function LanTrustedDevices({
                   </div>
                   <Button
                     type="button"
-                    variant={liquid ? "outline" : "ghost"}
-                    size={liquid ? "icon" : "icon-xs"}
-                    title={t`删除白名单`}
+                    variant={
+                      liquidPage ? "destructive" : liquid ? "outline" : "ghost"
+                    }
+                    size={liquidPage ? "icon-sm" : liquid ? "icon" : "icon-xs"}
+                    title={liquidPage ? undefined : t`删除白名单`}
                     aria-label={t`删除白名单`}
+                    materialBackdrop={liquidPage ? "scene" : undefined}
                     className={
-                      liquid
-                        ? "text-muted-foreground hover:text-destructive shrink-0"
-                        : "text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/trusted:opacity-100 md:group-hover/trusted:opacity-100 pointer-coarse:opacity-100"
+                      liquidPage
+                        ? "shrink-0"
+                        : liquid
+                          ? "text-muted-foreground hover:text-destructive shrink-0"
+                          : "text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/trusted:opacity-100 md:group-hover/trusted:opacity-100 pointer-coarse:opacity-100"
                     }
                     onClick={(event) => {
                       removeTrigger.current = event.currentTarget;

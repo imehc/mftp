@@ -44,6 +44,7 @@ import {
   SearchInput,
   StateView,
 } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { useSshPaneScroll } from "~/features/ssh-sftp/SshSftpMaterial";
 import { describeError } from "~/lib/errors";
@@ -53,6 +54,7 @@ import { useSettingsStore } from "~/store/settings";
 import type { Host, Session } from "~/types";
 
 import HostRow from "./hosts/HostRow";
+import { HostToolbarActions } from "./hosts/HostToolbarActions";
 import SortableHostRow from "./hosts/SortableHostRow";
 
 interface SidebarProps {
@@ -94,6 +96,8 @@ export default function Sidebar({
 }: SidebarProps) {
   const { t } = useLingui();
   const liquid = useSettingsStore((state) => state.material === "liquid");
+  const liquidPage = useLiquidPageActive();
+  const singleRowToolbar = liquidPage && !overlay;
   const { ref: scrollRef } = useSshPaneScroll(overlay ? "overlay" : "sidebar");
   const hosts = useHostsStore((s) => s.hosts);
   const loadError = useHostsStore((s) => s.loadError);
@@ -191,10 +195,11 @@ export default function Sidebar({
       data-material-paint-region=""
       className="workbench-pane bg-canvas/55 flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
     >
-      {liquid && !overlay ? (
+      {liquid && !overlay && !liquidPage ? (
         <div
           data-ssh-pane-fixed=""
           data-ssh-host-toolbar=""
+          data-liquid-toolbar=""
           className="flex shrink-0 items-center gap-2 px-3 pt-3"
         >
           <ActionGroup aria-label={t`主机操作`} className="ml-auto">
@@ -218,6 +223,7 @@ export default function Sidebar({
       {overlay ? (
         <div
           data-ssh-pane-fixed=""
+          data-liquid-toolbar=""
           className="border-border/70 flex min-h-13 shrink-0 items-center justify-between gap-2 border-b px-3 py-1.5"
         >
           <span className="flex items-center gap-2 text-sm font-semibold">
@@ -265,14 +271,19 @@ export default function Sidebar({
         </div>
       ) : null}
 
-      {/* 液态模式将搜索与状态筛选并排，减少固定区占用。 */}
+      {/* 搜索节点持续挂载，桌面液态模式在右侧补充固定操作组。 */}
       <div
         data-ssh-pane-fixed=""
+        data-ssh-host-toolbar={singleRowToolbar ? "" : undefined}
         data-ssh-host-filters=""
         data-search-toolbar=""
+        data-liquid-toolbar=""
         className="border-border/70 flex shrink-0 flex-col gap-2 border-b p-2.5"
         onFocusCapture={(event) => {
-          if (event.target.closest('[data-slot="search-input"]')) {
+          if (
+            !singleRowToolbar &&
+            event.target.closest('[data-slot="search-input"]')
+          ) {
             setSearchFocused(true);
           }
         }}
@@ -294,7 +305,16 @@ export default function Sidebar({
           placeholder={t`搜索`}
           aria-label={t`搜索主机`}
         />
-        {connectedCount > 0 && liquid ? (
+        {singleRowToolbar ? (
+          <HostToolbarActions
+            scope={effectiveScope}
+            hostCount={hosts.length}
+            connectedCount={connectedCount}
+            onScopeChange={setScope}
+            onCreateHost={onCreateHost}
+            onOpenKeys={onOpenKeys}
+          />
+        ) : connectedCount > 0 && liquid ? (
           <Select
             value={effectiveScope}
             open={scopeOpen}

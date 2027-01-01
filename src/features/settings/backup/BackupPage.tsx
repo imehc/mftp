@@ -19,6 +19,7 @@ import {
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { BackLink } from "~/features/navigation/BackLink";
 import { useNativeBackGuard } from "~/features/navigation/native-back-guard";
 import { describeError } from "~/lib/errors";
@@ -34,11 +35,7 @@ import { useBackup } from "./use-backup";
  * 与其余设置子页共用 max-w-2xl 单列和 SettingsGroup，
  * 液态模式复用共享分段页签，操作条与正文保持同一视觉轴线。
  */
-export default function BackupPage({
-  embedded = false,
-}: {
-  embedded?: boolean;
-} = {}) {
+function BackupPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useLingui();
   const liquid = useLiquidMaterialEffects();
   const scrollRef = useSettingsScroll(liquid);
@@ -57,6 +54,7 @@ export default function BackupPage({
     <>
       {!embedded ? (
         <ToolPageHeader
+          liquidToolbar
           showHome={false}
           title={<Trans>数据导入与导出</Trans>}
           leading={
@@ -86,6 +84,7 @@ export default function BackupPage({
       >
         <div
           data-settings-backup-tabs=""
+          data-liquid-toolbar=""
           data-settings-scroll-tabs=""
           className="border-border/80 shrink-0 border-b px-3 md:px-4"
         >
@@ -309,3 +308,5 @@ export default function BackupPage({
     </main>
   );
 }
+
+export default withLiquidPage(BackupPage);

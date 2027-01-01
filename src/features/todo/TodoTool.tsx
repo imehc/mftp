@@ -18,6 +18,7 @@ import {
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
@@ -40,7 +41,7 @@ import TodoInspectorPane from "./TodoInspectorPane";
 import TodoItemDialog from "./TodoItemDialog";
 import TodoList from "./TodoList";
 
-export default function TodoTool() {
+function TodoTool() {
   return (
     <TodoNoteImages>
       <TodoWorkspace />
@@ -146,6 +147,7 @@ function TodoWorkspace() {
         <h1 className="sr-only">{title}</h1>
       ) : (
         <ToolPageHeader
+          liquidToolbar
           title={title}
           desktopMode={liquid ? "title-only" : "default"}
           trailing={liquid ? undefined : createButton}
@@ -156,6 +158,7 @@ function TodoWorkspace() {
         data-todo-toolbar={liquid ? "" : undefined}
         data-window-toolbar={liquid ? "" : undefined}
         data-search-toolbar={liquid ? "" : undefined}
+        data-liquid-toolbar=""
         data-tauri-drag-region={liquid ? "deep" : undefined}
         className={
           liquid
@@ -422,3 +425,5 @@ function TodoWorkspace() {
     </MaterialPaintBoundary>
   );
 }
+
+export default withLiquidPage(TodoTool);

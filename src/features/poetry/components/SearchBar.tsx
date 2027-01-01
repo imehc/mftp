@@ -87,6 +87,7 @@ export default function SearchBar({
     <div
       data-directory-bar={liquid ? "" : undefined}
       data-search-toolbar={liquid ? "" : undefined}
+      data-liquid-toolbar=""
       className={
         liquid
           ? "poetry-search flex items-center"

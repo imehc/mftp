@@ -22,14 +22,14 @@ msgstr "[00:12.00] 粘贴或导入歌词内容…"
 #. 翻译输入文本的字符数
 #. placeholder {0}: input.length
 #. placeholder {0}: output.length
-#: src/features/translation/TranslationCanvas.mobile.tsx:173
-#: src/features/translation/TranslationTool.tsx:176
-#: src/features/translation/TranslationTool.tsx:186
+#: src/features/translation/TranslationCanvas.mobile.tsx:176
+#: src/features/translation/TranslationTool.tsx:177
+#: src/features/translation/TranslationTool.tsx:187
 msgid "{0, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{0, plural, one {# 个字符} other {# 个字符}}"
 
 #. placeholder {0}: session.messageCount
-#: src/features/agent-sessions/SessionDetail.tsx:292
+#: src/features/agent-sessions/SessionDetail.tsx:295
 msgid "{0, plural, one {# 条对话} other {# 条对话}}"
 msgstr "{0, plural, one {# 条对话} other {# 条对话}}"
 
@@ -89,11 +89,11 @@ msgstr "{action}：{title}"
 msgid "{ballName}，{points} 分"
 msgstr "{ballName}，{points} 分"
 
-#: src/features/formatter/FormatterTool.tsx:105
+#: src/features/formatter/FormatterTool.tsx:106
 msgid "{characterCount, plural, one {# 个字符} other {# 个字符}}"
 msgstr "{characterCount, plural, one {# 个字符} other {# 个字符}}"
 
-#: src/features/crypto/CryptoTool.tsx:107
+#: src/features/crypto/CryptoTool.tsx:108
 msgid "{chars} 字符 / {size}"
 msgstr "{chars} 字符 / {size}"
 
@@ -116,13 +116,13 @@ msgstr "{consecutiveFouls, plural, one {连续犯规 # 次} other {连续犯规 
 msgid "{coordinate}，{contents}"
 msgstr "{coordinate}，{contents}"
 
-#: src/features/poetry/components/AuthorDirectory.tsx:145
+#: src/features/poetry/components/AuthorDirectory.tsx:146
 #: src/features/poetry/components/CollectionManagement.tsx:99
 #: src/features/poetry/components/CollectionManagement.tsx:104
-#: src/features/poetry/components/LibraryWelcomePane.tsx:231
-#: src/features/poetry/components/LibraryWelcomePane.tsx:263
+#: src/features/poetry/components/LibraryWelcomePane.tsx:232
+#: src/features/poetry/components/LibraryWelcomePane.tsx:264
 #: src/features/poetry/components/TranslationPackManager.tsx:138
-#: src/features/poetry/LibraryManagePage.tsx:141
+#: src/features/poetry/LibraryManagePage.tsx:144
 msgid "{count, plural, one {# 篇} other {# 篇}}"
 msgstr "{count, plural, one {# 篇} other {# 篇}}"
 
@@ -194,7 +194,7 @@ msgstr "{id} 号球，已进球"
 msgid "{id} 号球，未进球"
 msgstr "{id} 号球，未进球"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:156
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:219
 msgid "{importedKeyCount, plural, one {已导入 # 个密钥} other {已导入 # 个密钥}}"
 msgstr "{importedKeyCount, plural, one {已导入 # 个密钥} other {已导入 # 个密钥}}"
 
@@ -202,7 +202,7 @@ msgstr "{importedKeyCount, plural, one {已导入 # 个密钥} other {已导入 
 msgid "{incomingLabel}名称"
 msgstr "{incomingLabel}名称"
 
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:75
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:129
 msgid "{knownHostCount, plural, one {已信任 # 台主机} other {已信任 # 台主机}}"
 msgstr "{knownHostCount, plural, one {已信任 # 台主机} other {已信任 # 台主机}}"
 
@@ -210,7 +210,7 @@ msgstr "{knownHostCount, plural, one {已信任 # 台主机} other {已信任 # 
 msgid "{languageLabel2} 格式有效"
 msgstr "{languageLabel2} 格式有效"
 
-#: src/features/formatter/FormatterTool.tsx:99
+#: src/features/formatter/FormatterTool.tsx:100
 msgid "{lineCount, plural, one {# 行} other {# 行}}"
 msgstr "{lineCount, plural, one {# 行} other {# 行}}"
 
@@ -504,7 +504,7 @@ msgstr "{side}的{pieceName}"
 msgid "{sideNameValue} 获胜"
 msgstr "{sideNameValue} 获胜"
 
-#: src/features/formatter/FormatterActions.tsx:56
+#: src/features/formatter/FormatterActions.tsx:62
 msgid "{spaces, plural, one {# 空格} other {# 空格}}"
 msgstr "{spaces, plural, one {# 空格} other {# 空格}}"
 
@@ -624,7 +624,7 @@ msgstr "9 号球已复位"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:226
 #: src/features/activity/logs/log-source.ts:25
-#: src/features/agent-sessions/AgentSessionsTool.tsx:86
+#: src/features/agent-sessions/AgentSessionsTool.tsx:88
 #: src/features/home/entries.tsx:81
 #: src/features/navigation/NavigationRail.desktop.tsx:107
 msgid "Agent 会话"
@@ -673,8 +673,8 @@ msgstr "AI 数据库版本高于当前应用版本，请升级应用"
 #: src/features/activity/logs/log-labels.ts:178
 #: src/features/activity/logs/log-source.ts:29
 #: src/features/settings/SettingsOverview.tsx:34
-#: src/features/settings/SettingsPage.tsx:114
-#: src/features/settings/SettingsPage.tsx:158
+#: src/features/settings/SettingsPage.tsx:115
+#: src/features/settings/SettingsPage.tsx:159
 msgid "AI 服务"
 msgstr "AI 服务"
 
@@ -852,8 +852,8 @@ msgstr "Git Commit"
 msgid "GitHub API 剩余请求次数不足，请稍后重试或改用桌面端下载"
 msgstr "GitHub API 剩余请求次数不足，请稍后重试或改用桌面端下载"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:109
-#: src/features/lan-transfer/LanTrustedDevices.tsx:116
+#: src/features/lan-transfer/LanTrustedDevices.tsx:111
+#: src/features/lan-transfer/LanTrustedDevices.tsx:118
 msgid "IP 地址"
 msgstr "IP 地址"
 
@@ -889,8 +889,8 @@ msgstr "MCP 授权已撤销或不可用，请检查连接凭据"
 #: src/features/command-palette/CommandPalette.tsx:196
 #: src/features/mcp/integration.tsx:17
 #: src/features/mcp/McpStatusEntry.tsx:47
-#: src/features/settings/SettingsPage.tsx:116
-#: src/features/settings/SettingsPage.tsx:170
+#: src/features/settings/SettingsPage.tsx:117
+#: src/features/settings/SettingsPage.tsx:171
 #: src/lib/errors/messages.ts:312
 msgid "MCP 服务"
 msgstr "MCP 服务"
@@ -931,7 +931,7 @@ msgstr "PID"
 msgid "PNG · JPG · WebP"
 msgstr "PNG · JPG · WebP"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:114
+#: src/features/media-compress/resize/ImageResizePanel.tsx:118
 msgid "PNG · JPG · WebP，保持原格式输出"
 msgstr "PNG · JPG · WebP，保持原格式输出"
 
@@ -973,8 +973,8 @@ msgstr "SFTP 会话"
 msgid "SFTP 写入长时间没有进展，请重试"
 msgstr "SFTP 写入长时间没有进展，请重试"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:315
-#: src/features/ssh-sftp/SshSftpTool.tsx:318
+#: src/features/ssh-sftp/SshSftpTool.tsx:316
+#: src/features/ssh-sftp/SshSftpTool.tsx:319
 msgid "SSH / SFTP"
 msgstr "SSH / SFTP"
 
@@ -1016,7 +1016,7 @@ msgstr "SSH 终端尚未打开"
 msgid "SSH 终端已关闭"
 msgstr "SSH 终端已关闭"
 
-#: src/features/home/HomePage.tsx:219
+#: src/features/home/HomePage.tsx:222
 #: src/lib/errors/messages.ts:303
 msgid "SSH 连接"
 msgstr "SSH 连接"
@@ -1033,11 +1033,11 @@ msgstr "Tauri 版本"
 msgid "Top 进程"
 msgstr "Top 进程"
 
-#: src/features/crypto/CryptoTool.tsx:382
+#: src/features/crypto/CryptoTool.tsx:385
 msgid "URL 安全"
 msgstr "URL 安全"
 
-#: src/features/crypto/CryptoTool.tsx:380
+#: src/features/crypto/CryptoTool.tsx:383
 msgid "URL 安全字符（-_ 替代 +/）"
 msgstr "URL 安全字符（-_ 替代 +/）"
 
@@ -1241,7 +1241,7 @@ msgstr "下移"
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:182
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:183
 #: src/features/transfers/TransferStatusIcon.tsx:17
-#: src/features/translation/ModelManager.tsx:192
+#: src/features/translation/ModelManager.tsx:196
 msgid "下载"
 msgstr "下载"
 
@@ -1278,9 +1278,9 @@ msgstr "下载响应的范围、长度或版本不匹配，请重新下载"
 msgid "下载失败"
 msgstr "下载失败"
 
-#: src/features/poetry/components/CollectionManagement.tsx:511
 #: src/features/poetry/components/CollectionManagement.tsx:512
-#: src/features/poetry/components/CollectionManagement.tsx:518
+#: src/features/poetry/components/CollectionManagement.tsx:513
+#: src/features/poetry/components/CollectionManagement.tsx:519
 msgid "下载所选"
 msgstr "下载所选"
 
@@ -1302,8 +1302,8 @@ msgstr "下载文件夹"
 msgid "下载文件夹中"
 msgstr "下载文件夹中"
 
-#: src/features/updater/UpdaterDialog.tsx:145
-#: src/features/updater/UpdaterDialog.tsx:174
+#: src/features/updater/UpdaterDialog.tsx:146
+#: src/features/updater/UpdaterDialog.tsx:175
 msgid "下载更新"
 msgstr "下载更新"
 
@@ -1427,7 +1427,7 @@ msgid "丢弃魔方存档？"
 msgstr "丢弃魔方存档？"
 
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:82
-#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:189
+#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:191
 msgid "两个名称不能相同。"
 msgstr "两个名称不能相同。"
 
@@ -1530,8 +1530,8 @@ msgstr "主机"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:183
-#: src/features/ssh-sftp/components/Sidebar.tsx:225
-#: src/features/ssh-sftp/SshSftpTool.tsx:508
+#: src/features/ssh-sftp/components/Sidebar.tsx:231
+#: src/features/ssh-sftp/SshSftpTool.tsx:509
 msgid "主机列表"
 msgstr "主机列表"
 
@@ -1544,11 +1544,15 @@ msgid "主机密钥指纹已变更"
 msgstr "主机密钥指纹已变更"
 
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:168
-#: src/features/ssh-sftp/components/Sidebar.tsx:200
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:46
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:56
+#: src/features/ssh-sftp/components/Sidebar.tsx:205
 msgid "主机操作"
 msgstr "主机操作"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:308
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:92
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:95
+#: src/features/ssh-sftp/components/Sidebar.tsx:328
 msgid "主机筛选"
 msgstr "主机筛选"
 
@@ -1589,14 +1593,15 @@ msgstr "主题：默认 Graphite"
 msgid "九颗球紧排成菱形，9 号在脚点。开球需落袋球数与越过开球线的球数合计不少于三颗，否则视为违规开球，由对手决定重摆或继续。"
 msgstr "九颗球紧排成菱形，9 号在脚点。开球需落袋球数与越过开球线的球数合计不少于三颗，否则视为违规开球，由对手决定重摆或继续。"
 
-#: src/features/crypto/CryptoTool.tsx:425
+#: src/features/crypto/CryptoTool.tsx:428
 msgid "互换"
 msgstr "互换"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:118
-#: src/features/translation/TranslationCanvas.mobile.tsx:119
-#: src/features/translation/TranslationToolbar.tsx:103
-#: src/features/translation/TranslationToolbar.tsx:104
+#: src/features/translation/TranslationCanvas.mobile.tsx:121
+#: src/features/translation/TranslationCanvas.mobile.tsx:122
+#: src/features/translation/TranslationToolbar.tsx:115
+#: src/features/translation/TranslationToolbar.tsx:116
+#: src/features/translation/TranslationToolbar.tsx:123
 msgid "互换语言"
 msgstr "互换语言"
 
@@ -1728,13 +1733,13 @@ msgstr "仍有数据未清理，暂时无法完成重置"
 
 #. 诗词详情页未选中作品时的引导，列表在左侧
 #. 诗词详情页未选中作品时的引导，列表在左侧
-#: src/features/poetry/components/LibraryWelcomePane.tsx:140
+#: src/features/poetry/components/LibraryWelcomePane.tsx:141
 #: src/features/poetry/components/PoemDetail.tsx:150
 msgid "从左侧选择"
 msgstr "从左侧选择"
 
-#: src/features/poetry/components/CollectionManagement.tsx:348
-#: src/features/poetry/components/CollectionManagement.tsx:353
+#: src/features/poetry/components/CollectionManagement.tsx:349
+#: src/features/poetry/components/CollectionManagement.tsx:354
 msgid "从本地 tar.gz 导入…"
 msgstr "从本地 tar.gz 导入…"
 
@@ -1752,7 +1757,7 @@ msgstr "代理来源"
 msgid "代码块"
 msgstr "代码块"
 
-#: src/features/activity/ActivityCenter.tsx:67
+#: src/features/activity/ActivityCenter.tsx:68
 #: src/features/todo/TodoItemDialog.tsx:252
 msgid "任务"
 msgstr "任务"
@@ -1786,8 +1791,8 @@ msgstr "会删除备份涉及模块中的现有记录，再写入新数据。"
 msgid "会话"
 msgstr "会话"
 
-#: src/features/agent-sessions/SessionDetail.tsx:207
-#: src/features/agent-sessions/SessionDetail.tsx:208
+#: src/features/agent-sessions/SessionDetail.tsx:210
+#: src/features/agent-sessions/SessionDetail.tsx:211
 msgid "会话信息"
 msgstr "会话信息"
 
@@ -1824,7 +1829,7 @@ msgid "会话读取已取消"
 msgstr "会话读取已取消"
 
 #. 传输图标的无障碍名称，表示其他传输任务
-#: src/features/settings/SettingsPage.tsx:462
+#: src/features/settings/SettingsPage.tsx:466
 #: src/features/transfers/TransferStatusIcon.tsx:26
 msgid "传输"
 msgstr "传输"
@@ -1850,8 +1855,8 @@ msgstr "传输原始错误"
 msgid "传输已取消"
 msgstr "传输已取消"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:220
-#: src/features/lan-transfer/LanTransferTool.tsx:294
+#: src/features/lan-transfer/LanTransferTool.tsx:223
+#: src/features/lan-transfer/LanTransferTool.tsx:297
 msgid "传输活动"
 msgstr "传输活动"
 
@@ -1868,9 +1873,9 @@ msgstr "传输进度"
 msgid "传输进行中，暂不可修改。"
 msgstr "传输进行中，暂不可修改。"
 
-#: src/features/agent-sessions/SessionDetail.tsx:238
-#: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:123
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:126
+#: src/features/agent-sessions/SessionDetail.tsx:241
+#: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:124
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:129
 msgid "位置"
 msgstr "位置"
 
@@ -1886,19 +1891,19 @@ msgstr "低"
 msgid "低优先级"
 msgstr "低优先级"
 
-#: src/features/poetry/LibraryPage.tsx:260
+#: src/features/poetry/LibraryPage.tsx:262
 msgid "作品"
 msgstr "作品"
 
-#: src/features/poetry/components/AuthorDirectory.tsx:103
+#: src/features/poetry/components/AuthorDirectory.tsx:104
 #: src/features/poetry/components/SearchBar.tsx:46
-#: src/features/poetry/LibraryPage.tsx:263
+#: src/features/poetry/LibraryPage.tsx:265
 msgid "作者"
 msgstr "作者"
 
 #. 历史会话中的本机用户身份标签
 #. 对局状态栏的本地玩家身份。
-#: src/features/agent-sessions/SessionConversation.tsx:31
+#: src/features/agent-sessions/SessionConversation.tsx:32
 #: src/features/games/billiards/ui/BilliardsScore.tsx:13
 #: src/features/games/chess/ChessMatch.tsx:227
 #: src/features/games/engine/ui/black-white-labels.tsx:33
@@ -1946,7 +1951,7 @@ msgstr "你赢了"
 msgid "你输了"
 msgstr "你输了"
 
-#: src/features/translation/ModelManager.tsx:448
+#: src/features/translation/ModelManager.tsx:467
 msgid "使用"
 msgstr "使用"
 
@@ -2120,7 +2125,7 @@ msgstr "修改授权权限？"
 msgid "修改日期"
 msgstr "修改日期"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:150
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:153
 msgid "修改时间"
 msgstr "修改时间"
 
@@ -2133,7 +2138,7 @@ msgstr "修改歌名与歌手后会自动匹配封面，也可上传本地图片
 msgid "倒计时暂停"
 msgstr "倒计时暂停"
 
-#: src/features/settings/SettingsPage.tsx:139
+#: src/features/settings/SettingsPage.tsx:140
 msgid "偏好"
 msgstr "偏好"
 
@@ -2145,8 +2150,8 @@ msgstr "停一手"
 msgid "停手与悔棋"
 msgstr "停手与悔棋"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:209
-#: src/features/translation/TranslationTool.tsx:326
+#: src/features/translation/TranslationCanvas.mobile.tsx:212
+#: src/features/translation/TranslationTool.tsx:327
 msgid "停止"
 msgstr "停止"
 
@@ -2159,7 +2164,7 @@ msgstr "停止 MCP 服务"
 msgid "停止 MCP 服务？"
 msgstr "停止 MCP 服务？"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:388
+#: src/features/lan-transfer/LanTransferTool.tsx:391
 msgid "停止后，进行中的传输会被中断，已连接设备会断开。"
 msgstr "停止后，进行中的传输会被中断，已连接设备会断开。"
 
@@ -2191,8 +2196,8 @@ msgid "停止当前处理？"
 msgstr "停止当前处理？"
 
 #: src/features/lan-transfer/LanHeaderActions.tsx:42
-#: src/features/lan-transfer/LanTransferTool.tsx:386
-#: src/features/lan-transfer/LanTransferTool.tsx:390
+#: src/features/lan-transfer/LanTransferTool.tsx:389
+#: src/features/lan-transfer/LanTransferTool.tsx:393
 #: src/features/mcp/McpCredentialDialogs.tsx:70
 #: src/features/mcp/McpServiceBar.tsx:148
 msgid "停止服务"
@@ -2228,7 +2233,7 @@ msgstr "允许"
 #. 日志详情菜单，按需显示操作ID和统计
 #: src/features/activity/logs/ExecutionLogDetailView.tsx:200
 #: src/features/activity/logs/HistoryLogDetailView.tsx:127
-#: src/features/activity/logs/LogDetailShell.tsx:125
+#: src/features/activity/logs/LogDetailShell.tsx:127
 msgid "元信息"
 msgstr "元信息"
 
@@ -2301,7 +2306,7 @@ msgstr "全色球"
 #. 全选当前列表歌曲
 #: src/features/music/tracks/use-music-batch.tsx:374
 #: src/features/music/tracks/use-music-batch.tsx:377
-#: src/features/poetry/components/CollectionManagement.tsx:326
+#: src/features/poetry/components/CollectionManagement.tsx:327
 #: src/features/settings/backup/ExportPanel.tsx:37
 msgid "全选"
 msgstr "全选"
@@ -2309,14 +2314,15 @@ msgstr "全选"
 #: src/features/formatter/use-formatter.ts:69
 #: src/features/music/downloads/DownloadsPanel.tsx:264
 #: src/features/poetry/components/CollectionFilter.tsx:85
-#: src/features/poetry/components/CollectionManagement.tsx:230
+#: src/features/poetry/components/CollectionManagement.tsx:231
 #: src/features/poetry/components/SearchBar.tsx:38
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:104
 #: src/features/ssh-sftp/components/monitor/MonitorChartFocus.tsx:28
 #: src/features/ssh-sftp/components/monitor/MonitorChartFocus.tsx:43
-#: src/features/ssh-sftp/components/Sidebar.tsx:309
-#: src/features/ssh-sftp/components/Sidebar.tsx:334
-#: src/features/ssh-sftp/components/Sidebar.tsx:358
-#: src/features/vault/VaultFilters.tsx:145
+#: src/features/ssh-sftp/components/Sidebar.tsx:329
+#: src/features/ssh-sftp/components/Sidebar.tsx:354
+#: src/features/ssh-sftp/components/Sidebar.tsx:378
+#: src/features/vault/VaultFilters.tsx:146
 msgid "全部"
 msgstr "全部"
 
@@ -2347,12 +2353,12 @@ msgid "全部作为新记录插入，保留原有数据。"
 msgstr "全部作为新记录插入，保留原有数据。"
 
 #: src/features/todo/TodoFilters.tsx:130
-#: src/features/vault/VaultFilters.tsx:84
-#: src/features/vault/VaultFilters.tsx:93
+#: src/features/vault/VaultFilters.tsx:85
+#: src/features/vault/VaultFilters.tsx:94
 msgid "全部分类"
 msgstr "全部分类"
 
-#: src/features/poetry/components/CollectionManagement.tsx:410
+#: src/features/poetry/components/CollectionManagement.tsx:411
 msgid "全部合集均已安装。"
 msgstr "全部合集均已安装。"
 
@@ -2420,8 +2426,8 @@ msgstr "共享存储无法独立计量"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:245
 #: src/features/lan-transfer/LanShareDialog.tsx:153
-#: src/features/lan-transfer/LanTransferTool.tsx:211
-#: src/features/lan-transfer/LanTransferTool.tsx:288
+#: src/features/lan-transfer/LanTransferTool.tsx:214
+#: src/features/lan-transfer/LanTransferTool.tsx:291
 msgid "共享目录"
 msgstr "共享目录"
 
@@ -2442,8 +2448,8 @@ msgstr "共享目录操作"
 msgid "关于"
 msgstr "关于"
 
-#: src/features/settings/SettingsPage.tsx:119
-#: src/features/settings/SettingsPage.tsx:187
+#: src/features/settings/SettingsPage.tsx:120
+#: src/features/settings/SettingsPage.tsx:188
 msgid "关于与存储"
 msgstr "关于与存储"
 
@@ -2467,34 +2473,35 @@ msgstr "关联 ID"
 #. Dismiss a completed transfer notification
 #: src/app/platform/without-rsync.tsx:40
 #: src/app/platform/without-rsync.tsx:41
-#: src/components/ui/dialog-layout.tsx:62
-#: src/components/ui/dialog.tsx:403
-#: src/components/ui/dialog.tsx:493
-#: src/components/ui/sheet.tsx:243
-#: src/components/ui/sheet.tsx:398
+#: src/components/ui/dialog-layout.tsx:66
+#: src/components/ui/dialog.tsx:422
+#: src/components/ui/dialog.tsx:512
+#: src/components/ui/sheet.tsx:267
+#: src/components/ui/sheet.tsx:438
 #: src/features/games/engine/ui/GameRestoreDialog.tsx:132
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:532
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:65
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:66
-#: src/features/ssh-sftp/components/Sidebar.tsx:259
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:196
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:68
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:69
+#: src/features/ssh-sftp/components/Sidebar.tsx:265
 #: src/features/ssh-sftp/components/terminal/MobileTerminalKeyBar.tsx:156
 #: src/features/ssh-sftp/components/terminal/MobileTerminalKeyBar.tsx:157
 #: src/features/ssh-sftp/rsync/RsyncCapabilityNotice.tsx:207
 #: src/features/todo/TodoDetailsDialog.tsx:207
 #: src/features/transfers/TransferControls.tsx:45
-#: src/features/translation/ModelManager.tsx:262
-#: src/features/translation/ModelManager.tsx:263
+#: src/features/translation/ModelManager.tsx:268
+#: src/features/translation/ModelManager.tsx:269
 #: src/features/translation/selection/SelectionPanel.tsx:405
 #: src/features/translation/selection/SelectionPanel.tsx:406
-#: src/features/translation/TranslationHistory.tsx:218
-#: src/features/translation/TranslationHistory.tsx:219
+#: src/features/translation/TranslationHistory.tsx:206
+#: src/features/translation/TranslationHistory.tsx:207
 msgid "关闭"
 msgstr "关闭"
 
 #. Button that closes the CodeMirror search panel
 #: src/features/formatter/use-formatter.ts:75
-#: src/features/poetry/components/SearchBar.tsx:200
-#: src/features/poetry/components/SearchBar.tsx:223
+#: src/features/poetry/components/SearchBar.tsx:201
+#: src/features/poetry/components/SearchBar.tsx:224
 msgctxt "action"
 msgid "关闭"
 msgstr "关闭"
@@ -2584,7 +2591,7 @@ msgstr "兵的升变"
 msgid "其他游戏"
 msgstr "其他游戏"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:212
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:215
 msgid "其他用户"
 msgstr "其他用户"
 
@@ -2621,9 +2628,9 @@ msgstr "内容不是有效的转义字符串"
 msgid "内容与休闲"
 msgstr "内容与休闲"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:243
-#: src/features/translation/TranslationTool.tsx:382
-#: src/features/translation/TranslationToolbar.tsx:222
+#: src/features/translation/TranslationCanvas.mobile.tsx:246
+#: src/features/translation/TranslationTool.tsx:383
+#: src/features/translation/TranslationToolbar.tsx:297
 msgid "内容已变动，点此重译"
 msgstr "内容已变动，点此重译"
 
@@ -2669,7 +2676,7 @@ msgstr "最多授权 16 个客户端"
 msgid "最大化窗口"
 msgstr "最大化窗口"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:257
+#: src/features/media-compress/resize/ImageResizePanel.tsx:262
 msgid "最大边长"
 msgstr "最大边长"
 
@@ -2683,7 +2690,7 @@ msgstr "最小化窗口"
 msgid "最小占用"
 msgstr "最小占用"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:266
+#: src/features/media-compress/resize/ImageResizePanel.tsx:271
 msgid "最小边长"
 msgstr "最小边长"
 
@@ -2716,7 +2723,7 @@ msgid "最近活动优先"
 msgstr "最近活动优先"
 
 #. 翻译历史默认列表的标题，记录按时间倒序
-#: src/features/translation/TranslationHistory.tsx:256
+#: src/features/translation/TranslationHistory.tsx:245
 msgid "最近记录"
 msgstr "最近记录"
 
@@ -2735,11 +2742,11 @@ msgstr "最高单杆 {highestBreak}"
 #: src/features/mcp/McpCredentialsTable.tsx:102
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:419
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:520
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:194
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:197
 msgid "写入"
 msgstr "写入"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:196
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:199
 msgid "写入、执行"
 msgstr "写入、执行"
 
@@ -2788,7 +2795,7 @@ msgstr "军长"
 #: src/features/media-compress/image/ImageCompressPanel.tsx:204
 #: src/features/media-compress/video/use-video-compress.ts:196
 #: src/features/transfers/transfer-phase.ts:6
-#: src/features/translation/ModelManager.tsx:136
+#: src/features/translation/ModelManager.tsx:140
 #: src/store/transfers.ts:326
 msgid "准备中"
 msgstr "准备中"
@@ -2818,7 +2825,7 @@ msgstr "击球顺序"
 #: src/features/todo/TodoFilters.tsx:123
 #: src/features/todo/TodoFilters.tsx:216
 #: src/features/todo/TodoItemDialog.tsx:331
-#: src/features/vault/VaultFilters.tsx:80
+#: src/features/vault/VaultFilters.tsx:81
 #: src/features/vault/VaultInlineEditor.tsx:281
 msgid "分类"
 msgstr "分类"
@@ -2874,10 +2881,10 @@ msgstr "切换到连接"
 msgid "切换剩余时长显示"
 msgstr "切换剩余时长显示"
 
-#: src/features/crypto/CryptoTool.tsx:273
-#: src/features/crypto/CryptoTool.tsx:274
-#: src/features/crypto/CryptoTool.tsx:286
-#: src/features/crypto/CryptoTool.tsx:287
+#: src/features/crypto/CryptoTool.tsx:276
+#: src/features/crypto/CryptoTool.tsx:277
+#: src/features/crypto/CryptoTool.tsx:289
+#: src/features/crypto/CryptoTool.tsx:290
 msgid "切换编码与解码"
 msgstr "切换编码与解码"
 
@@ -2893,7 +2900,7 @@ msgstr "切换魔方阶数？"
 #. 翻译历史来源标签，表示从系统划词入口发起
 #: src/features/translation/selection/integration.tsx:185
 #: src/features/translation/selection/SelectionPanel.tsx:310
-#: src/features/translation/TranslationHistory.tsx:490
+#: src/features/translation/TranslationHistoryRow.tsx:76
 #: src/features/translation/TranslationSettings.tsx:134
 msgid "划词翻译"
 msgstr "划词翻译"
@@ -2942,7 +2949,7 @@ msgstr "创建或加入房间"
 msgid "创建房间"
 msgstr "创建房间"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:145
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:148
 #: src/features/todo/TodoTimestamps.tsx:38
 msgid "创建时间"
 msgstr "创建时间"
@@ -2969,12 +2976,12 @@ msgstr "创建联机房间"
 #. 增量同步删除策略：删除目标多余文件（--delete）
 #. 打开单条翻译历史的删除确认
 #. 确认永久删除翻译历史的按钮
-#: src/features/agent-sessions/SessionDetail.tsx:471
+#: src/features/agent-sessions/SessionDetail.tsx:474
 #: src/features/ai-configuration/RowActions.desktop.tsx:39
 #: src/features/ai-configuration/RowActions.desktop.tsx:40
 #: src/features/ai-configuration/RowActions.mobile.tsx:55
 #: src/features/lan-transfer/LanSharedDirsSection.tsx:160
-#: src/features/lan-transfer/LanTrustedDevices.tsx:214
+#: src/features/lan-transfer/LanTrustedDevices.tsx:221
 #: src/features/mcp/McpCredentialEditor.tsx:81
 #: src/features/mcp/McpCredentialsTable.tsx:107
 #: src/features/mcp/McpToolsTable.tsx:138
@@ -2984,27 +2991,27 @@ msgstr "创建联机房间"
 #: src/features/settings/TransferSetting.tsx:57
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:201
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:241
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:202
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:360
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:267
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:434
 #: src/features/ssh-sftp/components/sftp/DeleteConfirmDialog.tsx:53
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:112
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:78
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:140
-#: src/features/ssh-sftp/SshSftpTool.tsx:580
+#: src/features/ssh-sftp/SshSftpTool.tsx:581
 #: src/features/todo/TodoDetailsDialog.tsx:197
-#: src/features/todo/TodoTool.tsx:406
+#: src/features/todo/TodoTool.tsx:409
 #: src/features/transfers/TransferStatusIcon.tsx:22
-#: src/features/translation/TranslationHistory.tsx:374
-#: src/features/translation/TranslationHistory.tsx:463
+#: src/features/translation/TranslationHistory.tsx:363
+#: src/features/translation/TranslationHistoryRow.tsx:49
 #: src/features/vault/VaultInspector.tsx:195
 #: src/features/vault/VaultInspector.tsx:196
-#: src/features/vault/VaultTool.tsx:346
+#: src/features/vault/VaultTool.tsx:348
 msgid "删除"
 msgstr "删除"
 
 #: src/features/music/library/MusicSearch.tsx:164
-#: src/features/poetry/components/SearchBar.tsx:245
-#: src/features/poetry/components/SearchBar.tsx:254
+#: src/features/poetry/components/SearchBar.tsx:246
+#: src/features/poetry/components/SearchBar.tsx:255
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:353
 msgid "删除 {name}"
 msgstr "删除 {name}"
@@ -3050,14 +3057,14 @@ msgstr "删除下载"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:48
-#: src/features/ssh-sftp/SshSftpTool.tsx:566
+#: src/features/ssh-sftp/SshSftpTool.tsx:567
 msgid "删除主机"
 msgstr "删除主机"
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 通过官方 CLI 永久删除当前会话
 #: src/features/activity/logs/log-labels.ts:154
-#: src/features/agent-sessions/SessionDetail.tsx:124
+#: src/features/agent-sessions/SessionDetail.tsx:127
 msgid "删除会话"
 msgstr "删除会话"
 
@@ -3078,8 +3085,8 @@ msgstr "删除共享目录"
 msgid "删除后将移除本地译文与赏析，可随时重新安装。"
 msgstr "删除后将移除本地译文与赏析，可随时重新安装。"
 
-#: src/features/todo/TodoTool.tsx:387
-#: src/features/translation/TranslationHistory.tsx:359
+#: src/features/todo/TodoTool.tsx:390
+#: src/features/translation/TranslationHistory.tsx:348
 msgid "删除后无法恢复。"
 msgstr "删除后无法恢复。"
 
@@ -3092,7 +3099,7 @@ msgstr "删除后无法撤销。删除当前项时，需要选择同地址下的
 msgid "删除密码条目"
 msgstr "删除密码条目"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:342
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:416
 msgid "删除密钥"
 msgstr "删除密钥"
 
@@ -3100,7 +3107,7 @@ msgstr "删除密钥"
 msgid "删除密钥？"
 msgstr "删除密钥？"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:345
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:419
 msgid "删除密钥“{pendingLabel}”？使用该密钥的主机将无法连接，需重新导入。"
 msgstr "删除密钥“{pendingLabel}”？使用该密钥的主机将无法连接，需重新导入。"
 
@@ -3128,7 +3135,7 @@ msgstr "删除当前密钥或模型前，请选择此地址下的其他项作为
 msgid "删除待办"
 msgstr "删除待办"
 
-#: src/features/todo/TodoTool.tsx:384
+#: src/features/todo/TodoTool.tsx:387
 msgid "删除待办？"
 msgstr "删除待办？"
 
@@ -3181,9 +3188,9 @@ msgstr "删除注释包？"
 msgid "删除注释库"
 msgstr "删除注释库"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:175
-#: src/features/lan-transfer/LanTrustedDevices.tsx:176
-#: src/features/lan-transfer/LanTrustedDevices.tsx:205
+#: src/features/lan-transfer/LanTrustedDevices.tsx:179
+#: src/features/lan-transfer/LanTrustedDevices.tsx:180
+#: src/features/lan-transfer/LanTrustedDevices.tsx:212
 msgid "删除白名单"
 msgstr "删除白名单"
 
@@ -3211,11 +3218,11 @@ msgstr "删除译文包？"
 msgid "删除诗词集"
 msgstr "删除诗词集"
 
-#: src/features/vault/VaultTool.tsx:330
+#: src/features/vault/VaultTool.tsx:332
 msgid "删除该账号？"
 msgstr "删除该账号？"
 
-#: src/features/translation/TranslationHistory.tsx:356
+#: src/features/translation/TranslationHistory.tsx:345
 msgid "删除这条翻译？"
 msgstr "删除这条翻译？"
 
@@ -3231,16 +3238,16 @@ msgstr "制作信息"
 #: src/features/lan-transfer/LanHeaderActions.tsx:53
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:120
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:121
-#: src/features/poetry/LibraryManagePage.tsx:159
-#: src/features/poetry/LibraryManagePage.tsx:160
+#: src/features/poetry/LibraryManagePage.tsx:162
+#: src/features/poetry/LibraryManagePage.tsx:163
 #: src/features/ssh-sftp/components/monitor/MonitorRefreshControls.tsx:33
 #: src/features/ssh-sftp/components/monitor/MonitorRefreshControls.tsx:34
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:215
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:216
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:173
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:174
-#: src/features/translation/ModelManager.tsx:250
-#: src/features/translation/ModelManager.tsx:251
+#: src/features/translation/ModelManager.tsx:255
+#: src/features/translation/ModelManager.tsx:256
 msgid "刷新"
 msgstr "刷新"
 
@@ -3271,8 +3278,8 @@ msgstr "刷新状态"
 
 #. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
 #. 搜索工具栏刷新按钮，重新读取本机 agent 会话目录
-#: src/features/agent-sessions/AgentSessionsTool.tsx:48
-#: src/features/agent-sessions/AgentSessionsTool.tsx:52
+#: src/features/agent-sessions/AgentSessionsTool.tsx:49
+#: src/features/agent-sessions/AgentSessionsTool.tsx:53
 msgid "刷新记录"
 msgstr "刷新记录"
 
@@ -3286,7 +3293,7 @@ msgstr "刷新间隔"
 msgid "刷新音色"
 msgstr "刷新音色"
 
-#: src/features/poetry/LibraryPage.tsx:224
+#: src/features/poetry/LibraryPage.tsx:225
 msgid "前往下载合集"
 msgstr "前往下载合集"
 
@@ -3319,8 +3326,8 @@ msgid "功能"
 msgstr "功能"
 
 #: src/features/settings/SettingsOverview.tsx:40
-#: src/features/settings/SettingsPage.tsx:117
-#: src/features/settings/SettingsPage.tsx:148
+#: src/features/settings/SettingsPage.tsx:118
+#: src/features/settings/SettingsPage.tsx:149
 msgid "功能入口"
 msgstr "功能入口"
 
@@ -3368,14 +3375,14 @@ msgstr "加密备份将在导入时解密，当前无法预览数据范围。"
 msgid "加密导出"
 msgstr "加密导出"
 
-#: src/features/crypto/CryptoTool.tsx:199
+#: src/features/crypto/CryptoTool.tsx:201
 #: src/features/home/entries.tsx:110
 #: src/features/navigation/NavigationRail.desktop.tsx:108
 msgid "加解密"
 msgstr "加解密"
 
 #: src/components/ui/spinner.tsx:11
-#: src/features/lan-transfer/LanTransferTool.tsx:357
+#: src/features/lan-transfer/LanTransferTool.tsx:360
 msgid "加载中"
 msgstr "加载中"
 
@@ -3385,8 +3392,8 @@ msgstr "加载中"
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:47
 #: src/features/music/library/PlaylistPickerDialog.tsx:132
 #: src/features/music/PlayerPage.tsx:250
-#: src/features/poetry/components/AuthorDirectory.tsx:80
-#: src/features/poetry/components/CollectionManagement.tsx:399
+#: src/features/poetry/components/AuthorDirectory.tsx:81
+#: src/features/poetry/components/CollectionManagement.tsx:400
 #: src/features/poetry/components/PoemDetail.tsx:139
 #: src/features/poetry/components/PoemList.tsx:168
 #: src/features/poetry/components/PoetryLocalManagement.tsx:94
@@ -3395,20 +3402,20 @@ msgstr "加载中"
 #: src/features/preview/PreviewScreen.tsx:87
 #: src/features/preview/PreviewSurface.tsx:144
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:49
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:89
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:271
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:143
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:272
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:371
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:353
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:358
-#: src/features/ssh-sftp/components/Sidebar.tsx:398
-#: src/features/ssh-sftp/SshSftpTool.tsx:152
+#: src/features/ssh-sftp/components/Sidebar.tsx:418
+#: src/features/ssh-sftp/SshSftpTool.tsx:153
 #: src/features/todo/TodoDetailsDialog.tsx:138
 #: src/features/todo/TodoInspectorPane.tsx:187
-#: src/features/todo/TodoTool.tsx:293
-#: src/features/translation/TranslationHistory.tsx:277
-#: src/features/translation/TranslationHistory.tsx:336
+#: src/features/todo/TodoTool.tsx:296
+#: src/features/translation/TranslationHistory.tsx:266
+#: src/features/translation/TranslationHistory.tsx:325
 #: src/features/translation/TranslationSettings.tsx:128
-#: src/features/vault/VaultTool.tsx:242
+#: src/features/vault/VaultTool.tsx:244
 msgid "加载中…"
 msgstr "加载中…"
 
@@ -3417,7 +3424,7 @@ msgid "加载失败"
 msgstr "加载失败"
 
 #. 历史会话中的 AI 回复身份标签
-#: src/features/agent-sessions/SessionConversation.tsx:32
+#: src/features/agent-sessions/SessionConversation.tsx:33
 msgid "助手"
 msgstr "助手"
 
@@ -3516,7 +3523,7 @@ msgstr "占用约 {coreUsage} 个逻辑核，整机占比 {machinePercent}%；10
 msgid "占用约 {coreUsage} 个逻辑核；100% 表示占满 1 个逻辑核"
 msgstr "占用约 {coreUsage} 个逻辑核；100% 表示占满 1 个逻辑核"
 
-#: src/features/poetry/LibraryManagePage.tsx:254
+#: src/features/poetry/LibraryManagePage.tsx:257
 msgid "卸载"
 msgstr "卸载"
 
@@ -3525,19 +3532,20 @@ msgstr "卸载"
 msgid "卸载 {name}"
 msgstr "卸载 {name}"
 
-#: src/features/poetry/LibraryManagePage.tsx:241
+#: src/features/poetry/LibraryManagePage.tsx:244
 msgid "卸载合集"
 msgstr "卸载合集"
 
 #. 日志详情中已持久保存的业务信息或错误
-#: src/features/activity/logs/LogDetailShell.tsx:58
+#: src/features/activity/logs/LogDetailShell.tsx:59
 msgid "历史摘要"
 msgstr "历史摘要"
 
-#: src/features/formatter/FormatterActions.tsx:94
-#: src/features/formatter/FormatterActions.tsx:95
-#: src/features/formatter/FormatterActions.tsx:103
-#: src/features/formatter/FormatterActions.tsx:160
+#: src/features/formatter/FormatterActions.tsx:116
+#: src/features/formatter/FormatterActions.tsx:117
+#: src/features/formatter/FormatterActions.tsx:125
+#: src/features/formatter/FormatterActions.tsx:128
+#: src/features/formatter/FormatterActions.tsx:197
 msgid "压缩"
 msgstr "压缩"
 
@@ -3582,7 +3590,7 @@ msgstr "压缩已取消"
 msgid "压缩未生成输出数据"
 msgstr "压缩未生成输出数据"
 
-#: src/features/media-compress/components/CompressQualityField.tsx:49
+#: src/features/media-compress/components/CompressQualityField.tsx:53
 msgid "压缩程度"
 msgstr "压缩程度"
 
@@ -3604,7 +3612,7 @@ msgid "原信任指纹"
 msgstr "原信任指纹"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:76
-#: src/features/media-compress/resize/ImageResizePanel.tsx:97
+#: src/features/media-compress/resize/ImageResizePanel.tsx:101
 msgid "原图预览"
 msgstr "原图预览"
 
@@ -3613,7 +3621,7 @@ msgstr "原图预览"
 msgid "原始"
 msgstr "原始"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:221
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:224
 msgid "原始值"
 msgstr "原始值"
 
@@ -3626,11 +3634,11 @@ msgid "原始字节（十六进制）"
 msgstr "原始字节（十六进制）"
 
 #. 翻译历史详情中的源文本标签
-#: src/features/poetry/components/PoemDetail.tsx:236
-#: src/features/poetry/components/PoemDetail.tsx:338
+#: src/features/poetry/components/PoemDetail.tsx:237
+#: src/features/poetry/components/PoemDetail.tsx:339
 #: src/features/poetry/components/ReadingModeTabs.tsx:23
-#: src/features/translation/TranslationHistory.tsx:534
-#: src/features/translation/TranslationTool.tsx:249
+#: src/features/translation/TranslationHistoryRow.tsx:120
+#: src/features/translation/TranslationTool.tsx:250
 msgid "原文"
 msgstr "原文"
 
@@ -3639,8 +3647,8 @@ msgid "原文超出模型上下文限制，请缩短文本后重试"
 msgstr "原文超出模型上下文限制，请缩短文本后重试"
 
 #: src/features/translation/selection/SelectionPanel.tsx:457
-#: src/features/translation/TranslationCanvas.mobile.tsx:313
-#: src/features/translation/TranslationTool.tsx:468
+#: src/features/translation/TranslationCanvas.mobile.tsx:316
+#: src/features/translation/TranslationTool.tsx:469
 msgid "去下载"
 msgstr "去下载"
 
@@ -3760,7 +3768,7 @@ msgstr "发送请求"
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:199
 #: src/features/activity/transfers/TransferActivityToolbar.tsx:158
 #: src/features/agent-sessions/AgentCacheSetting.tsx:137
-#: src/features/agent-sessions/SessionDetail.tsx:463
+#: src/features/agent-sessions/SessionDetail.tsx:466
 #: src/features/ai-configuration/AiDeleteDialog.tsx:125
 #: src/features/ai-configuration/AiEditorDialog.tsx:415
 #: src/features/command-palette/CommandPalette.tsx:480
@@ -3791,30 +3799,30 @@ msgstr "发送请求"
 #: src/features/poetry/components/PoetryTranslationSection.tsx:412
 #: src/features/poetry/components/PoetryTranslationSection.tsx:445
 #: src/features/poetry/components/TranslationPackManager.tsx:189
-#: src/features/poetry/LibraryManagePage.tsx:249
-#: src/features/settings/backup/BackupPage.tsx:266
+#: src/features/poetry/LibraryManagePage.tsx:252
+#: src/features/settings/backup/BackupPage.tsx:265
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:575
 #: src/features/ssh-sftp/components/hosts/HostKeyPrompt.tsx:177
 #: src/features/ssh-sftp/components/hosts/PassphrasePrompt.tsx:99
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:350
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:168
-#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:211
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:424
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:242
+#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:213
 #: src/features/ssh-sftp/components/sftp/DeleteConfirmDialog.tsx:47
-#: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:142
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:305
+#: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:143
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:306
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:202
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:221
-#: src/features/ssh-sftp/SshSftpTool.tsx:574
+#: src/features/ssh-sftp/SshSftpTool.tsx:575
 #: src/features/todo/TodoItemDialog.tsx:178
 #: src/features/todo/TodoItemDialog.tsx:470
-#: src/features/todo/TodoTool.tsx:399
+#: src/features/todo/TodoTool.tsx:402
 #: src/features/transfers/TransferControls.tsx:41
-#: src/features/translation/ModelManager.tsx:513
-#: src/features/translation/TranslationHistory.tsx:364
+#: src/features/translation/ModelManager.tsx:535
+#: src/features/translation/TranslationHistory.tsx:353
 #: src/features/vault/VaultInlineEditor.tsx:160
 #: src/features/vault/VaultInlineEditor.tsx:183
 #: src/features/vault/VaultInlineEditor.tsx:209
-#: src/features/vault/VaultTool.tsx:336
+#: src/features/vault/VaultTool.tsx:338
 msgid "取消"
 msgstr "取消"
 
@@ -3890,7 +3898,7 @@ msgstr "取消处理"
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 通过官方 CLI 将已归档会话恢复为活跃状态
 #: src/features/activity/logs/log-labels.ts:153
-#: src/features/agent-sessions/SessionDetail.tsx:120
+#: src/features/agent-sessions/SessionDetail.tsx:123
 msgid "取消归档"
 msgstr "取消归档"
 
@@ -3936,17 +3944,17 @@ msgstr "取消连接"
 msgid "取消静音"
 msgstr "取消静音"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:192
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:256
 msgid "口令保护"
 msgstr "口令保护"
 
 #. MCP 工具目录和授权矩阵中的模块名称
 #: src/features/home/entries.tsx:174
 #: src/features/navigation/NavigationRail.desktop.tsx:114
-#: src/features/poetry/LibraryPage.tsx:204
-#: src/features/poetry/LibraryPage.tsx:499
+#: src/features/poetry/LibraryPage.tsx:205
+#: src/features/poetry/LibraryPage.tsx:506
 #: src/features/poetry/mcp-presentation.ts:4
-#: src/features/poetry/PoemDetailPage.tsx:76
+#: src/features/poetry/PoemDetailPage.tsx:78
 msgid "古诗词"
 msgstr "古诗词"
 
@@ -3967,13 +3975,13 @@ msgstr "只读"
 
 #. 诗词数据管理页中尚未安装的合集筛选标签
 #. 诗词数据管理页中尚未安装的合集筛选标签
-#: src/features/poetry/components/CollectionManagement.tsx:236
-#: src/features/poetry/components/CollectionManagement.tsx:432
+#: src/features/poetry/components/CollectionManagement.tsx:237
+#: src/features/poetry/components/CollectionManagement.tsx:433
 msgid "可下载"
 msgstr "可下载"
 
-#: src/features/poetry/components/CollectionManagement.tsx:444
-#: src/features/poetry/components/CollectionManagement.tsx:448
+#: src/features/poetry/components/CollectionManagement.tsx:445
+#: src/features/poetry/components/CollectionManagement.tsx:449
 msgid "可下载合集"
 msgstr "可下载合集"
 
@@ -3986,7 +3994,7 @@ msgid "可回放"
 msgstr "可回放"
 
 #: src/features/games/hub/GamesHubPage.tsx:115
-#: src/features/home/HomePage.tsx:244
+#: src/features/home/HomePage.tsx:247
 msgid "可在功能入口设置中重新开启需要的模块。"
 msgstr "可在功能入口设置中重新开启需要的模块。"
 
@@ -4171,13 +4179,13 @@ msgstr "同步预览已过期，请重新预览"
 #. MCP 工具的可读名称，而非协议调用名
 #: src/features/ai-configuration/AiEditorDialog.tsx:214
 #: src/features/lan-transfer/LanShareDialog.tsx:144
-#: src/features/lan-transfer/LanTrustedDevices.tsx:89
-#: src/features/lan-transfer/LanTrustedDevices.tsx:97
-#: src/features/lan-transfer/LanTrustedDevices.tsx:98
+#: src/features/lan-transfer/LanTrustedDevices.tsx:91
+#: src/features/lan-transfer/LanTrustedDevices.tsx:99
+#: src/features/lan-transfer/LanTrustedDevices.tsx:100
 #: src/features/mcp/McpToolsTable.tsx:78
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:175
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:268
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:122
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:340
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:125
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:228
 msgid "名称"
 msgstr "名称"
@@ -4188,7 +4196,7 @@ msgstr "名称不能为空"
 
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:68
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:75
-#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:191
+#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:193
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:66
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:79
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:309
@@ -4243,7 +4251,7 @@ msgstr "吞吐"
 msgid "启动 MCP 服务"
 msgstr "启动 MCP 服务"
 
-#: src/features/settings/SettingsPage.tsx:457
+#: src/features/settings/SettingsPage.tsx:461
 msgid "启动与系统"
 msgstr "启动与系统"
 
@@ -4294,7 +4302,7 @@ msgstr "命令结果"
 msgid "和棋"
 msgstr "和棋"
 
-#: src/features/poetry/components/LibraryWelcomePane.tsx:213
+#: src/features/poetry/components/LibraryWelcomePane.tsx:214
 msgid "品读全文"
 msgstr "品读全文"
 
@@ -4475,7 +4483,7 @@ msgid "图片操作失败"
 msgstr "图片操作失败"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:86
-#: src/features/media-compress/resize/ImageResizePanel.tsx:107
+#: src/features/media-compress/resize/ImageResizePanel.tsx:111
 msgid "图片文件"
 msgstr "图片文件"
 
@@ -4491,7 +4499,7 @@ msgstr "图片超过 1200 万像素限制，请先缩小后再添加"
 msgid "图片预览区域"
 msgstr "图片预览区域"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:172
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:235
 msgid "在下方选择本机私钥文件导入"
 msgstr "在下方选择本机私钥文件导入"
 
@@ -4500,7 +4508,7 @@ msgstr "在下方选择本机私钥文件导入"
 msgid "在全台合法位置摆放母球，由 {player} 击球。"
 msgstr "在全台合法位置摆放母球，由 {player} 击球。"
 
-#: src/features/agent-sessions/SessionDetail.tsx:491
+#: src/features/agent-sessions/SessionDetail.tsx:494
 msgid "在左侧列表选择任意会话以浏览对话记录"
 msgstr "在左侧列表选择任意会话以浏览对话记录"
 
@@ -4509,7 +4517,7 @@ msgid "在左侧或下方选择主机，一键进入终端或文件管理"
 msgstr "在左侧或下方选择主机，一键进入终端或文件管理"
 
 #. 指向标题栏的数据管理入口
-#: src/features/poetry/LibraryPage.tsx:217
+#: src/features/poetry/LibraryPage.tsx:218
 msgid "在数据管理页下载合集。"
 msgstr "在数据管理页下载合集。"
 
@@ -4592,17 +4600,17 @@ msgstr "地雷"
 msgid "均衡"
 msgstr "均衡"
 
-#: src/features/translation/ModelManager.tsx:306
-#: src/features/translation/ModelManager.tsx:381
+#: src/features/translation/ModelManager.tsx:316
+#: src/features/translation/ModelManager.tsx:391
 msgid "均衡版"
 msgstr "均衡版"
 
 #: src/features/music/downloads/TrackMetadataDialog.tsx:319
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:118
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:121
 msgid "基本信息"
 msgstr "基本信息"
 
-#: src/features/translation/TranslationHistory.tsx:563
+#: src/features/translation/TranslationHistoryRow.tsx:158
 msgid "填入翻译"
 msgstr "填入翻译"
 
@@ -4637,11 +4645,11 @@ msgstr "处理完成"
 msgid "处理已取消"
 msgstr "处理已取消"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:338
+#: src/features/media-compress/resize/ImageResizePanel.tsx:343
 msgid "处理结果"
 msgstr "处理结果"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:355
+#: src/features/media-compress/resize/ImageResizePanel.tsx:360
 msgid "处理结果预览"
 msgstr "处理结果预览"
 
@@ -4650,7 +4658,7 @@ msgstr "处理结果预览"
 msgid "备份密码"
 msgstr "备份密码"
 
-#: src/features/settings/backup/BackupPage.tsx:171
+#: src/features/settings/backup/BackupPage.tsx:170
 msgid "备份数据已写入本机"
 msgstr "备份数据已写入本机"
 
@@ -4728,31 +4736,31 @@ msgstr "备注编辑会话已关闭，请重新打开"
 msgid "备注首图"
 msgstr "备注首图"
 
-#: src/components/CopyButton.tsx:72
-#: src/features/activity/logs/ExecutionLogDetails.tsx:56
-#: src/features/agent-sessions/SessionConversation.tsx:256
-#: src/features/agent-sessions/SessionConversation.tsx:257
-#: src/features/crypto/CryptoTool.tsx:451
-#: src/features/poetry/components/PoemDetail.tsx:351
+#: src/components/CopyButton.tsx:74
+#: src/features/activity/logs/ExecutionLogDetails.tsx:59
+#: src/features/agent-sessions/SessionConversation.tsx:259
+#: src/features/agent-sessions/SessionConversation.tsx:260
+#: src/features/crypto/CryptoTool.tsx:454
 #: src/features/poetry/components/PoemDetail.tsx:352
+#: src/features/poetry/components/PoemDetail.tsx:353
 #: src/features/poetry/components/ReadingActions.tsx:33
 #: src/features/poetry/components/ReadingActions.tsx:34
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:237
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:238
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:311
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:312
-#: src/features/translation/TranslationCanvas.mobile.tsx:252
-#: src/features/translation/TranslationTool.tsx:396
+#: src/features/translation/TranslationCanvas.mobile.tsx:255
+#: src/features/translation/TranslationTool.tsx:397
 msgid "复制"
 msgstr "复制"
 
-#: src/features/crypto/CryptoResults.tsx:35
-#: src/features/crypto/CryptoTool.tsx:451
+#: src/features/crypto/CryptoResults.tsx:38
+#: src/features/crypto/CryptoTool.tsx:454
 msgid "复制 {name}"
 msgstr "复制 {name}"
 
-#: src/features/agent-sessions/SessionDetail.tsx:275
-#: src/features/agent-sessions/SessionDetail.tsx:276
+#: src/features/agent-sessions/SessionDetail.tsx:278
+#: src/features/agent-sessions/SessionDetail.tsx:279
 msgid "复制 session ID"
 msgstr "复制 session ID"
 
@@ -4805,7 +4813,8 @@ msgid "复制房间码"
 msgstr "复制房间码"
 
 #: src/features/ssh-sftp/components/hosts/HostKeyPrompt.tsx:164
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:134
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:54
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:207
 msgid "复制指纹"
 msgstr "复制指纹"
 
@@ -4837,7 +4846,7 @@ msgid "复制网址"
 msgstr "复制网址"
 
 #. 复制当前历史记录的译文
-#: src/features/translation/TranslationHistory.tsx:572
+#: src/features/translation/TranslationHistoryRow.tsx:168
 msgid "复制译文"
 msgstr "复制译文"
 
@@ -4889,11 +4898,11 @@ msgstr "多标签终端、远端文件与系统监控"
 msgid "多选"
 msgstr "多选"
 
-#: src/features/crypto/CryptoTool.tsx:391
+#: src/features/crypto/CryptoTool.tsx:394
 msgid "大写"
 msgstr "大写"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:124
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:127
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:231
 msgid "大小"
 msgstr "大小"
@@ -4930,7 +4939,7 @@ msgid "始终显示"
 msgstr "始终显示"
 
 #: src/features/home/entries.tsx:123
-#: src/features/media-compress/MediaMaterial.tsx:37
+#: src/features/media-compress/MediaMaterial.tsx:38
 #: src/features/navigation/NavigationRail.desktop.tsx:109
 msgid "媒体处理"
 msgstr "媒体处理"
@@ -4954,11 +4963,11 @@ msgstr "字体"
 msgid "字体包下载失败，请检查网络后重试"
 msgstr "字体包下载失败，请检查网络后重试"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:179
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:195
 msgid "字号"
 msgstr "字号"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:141
+#: src/features/agent-sessions/AgentSessionsTool.tsx:144
 msgid "存储占用统计失败"
 msgstr "存储占用统计失败"
 
@@ -5007,7 +5016,7 @@ msgstr "安装注释库"
 #: src/features/media-compress/video/use-video-compress.ts:191
 #: src/features/music/tracks/use-music-batch.tsx:415
 #: src/features/transfers/transfer-phase.ts:64
-#: src/features/updater/UpdaterDialog.tsx:128
+#: src/features/updater/UpdaterDialog.tsx:129
 #: src/store/transfers.ts:176
 msgid "完成"
 msgstr "完成"
@@ -5018,9 +5027,9 @@ msgctxt "timestamp label"
 msgid "完成"
 msgstr "完成"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:232
-#: src/features/ssh-sftp/components/Sidebar.tsx:233
-#: src/features/vault/VaultTool.tsx:156
+#: src/features/ssh-sftp/components/Sidebar.tsx:238
+#: src/features/ssh-sftp/components/Sidebar.tsx:239
+#: src/features/vault/VaultTool.tsx:157
 msgid "完成排序"
 msgstr "完成排序"
 
@@ -5036,8 +5045,8 @@ msgstr "完成时间"
 msgid "完成次数"
 msgstr "完成次数"
 
-#: src/features/agent-sessions/SessionDetail.tsx:240
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:131
+#: src/features/agent-sessions/SessionDetail.tsx:243
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:134
 msgid "完整路径"
 msgstr "完整路径"
 
@@ -5054,7 +5063,7 @@ msgstr "官方 CLI 执行超时，请稍后刷新重试"
 msgid "定位到当前播放"
 msgstr "定位到当前播放"
 
-#: src/features/formatter/FormatterTool.tsx:138
+#: src/features/formatter/FormatterTool.tsx:139
 msgid "定位错误"
 msgstr "定位错误"
 
@@ -5065,7 +5074,7 @@ msgstr "定位错误"
 msgid "定时停止"
 msgstr "定时停止"
 
-#: src/features/crypto/CryptoResults.tsx:59
+#: src/features/crypto/CryptoResults.tsx:62
 msgid "实时计算 SHA-256、SHA-512、SHA-384 与 SHA-1 摘要"
 msgstr "实时计算 SHA-256、SHA-512、SHA-384 与 SHA-1 摘要"
 
@@ -5085,18 +5094,18 @@ msgstr "实际请求"
 msgid "客户端授权"
 msgstr "客户端授权"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:238
+#: src/features/media-compress/resize/ImageResizePanel.tsx:243
 msgid "宽度"
 msgstr "宽度"
 
 #. 诗词阅读行距预设：宽松 2.3
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:257
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:298
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:281
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:322
 msgid "宽松"
 msgstr "宽松"
 
 #. 固定宽高与原图比例不同时的后果
-#: src/features/media-compress/resize/ImageResizePanel.tsx:276
+#: src/features/media-compress/resize/ImageResizePanel.tsx:281
 msgid "宽高比例不同会拉伸变形"
 msgstr "宽高比例不同会拉伸变形"
 
@@ -5119,7 +5128,7 @@ msgstr "密码库"
 #: src/features/navigation/NavigationRail.desktop.tsx:112
 #: src/features/settings/backup/sections.tsx:33
 #: src/features/settings/backup/use-backup.ts:153
-#: src/features/vault/VaultTool.tsx:188
+#: src/features/vault/VaultTool.tsx:189
 msgid "密码本"
 msgstr "密码本"
 
@@ -5132,7 +5141,7 @@ msgstr "密码条目"
 #: src/features/ai-configuration/ProviderDetails.tsx:106
 #: src/features/ssh-sftp/components/hosts/HostAuthTabs.tsx:30
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:362
-#: src/features/ssh-sftp/SshSftpTool.tsx:369
+#: src/features/ssh-sftp/SshSftpTool.tsx:370
 msgid "密钥"
 msgstr "密钥"
 
@@ -5155,11 +5164,13 @@ msgid "密钥标签须为 1–80 个字符，且不能包含控制字符"
 msgstr "密钥标签须为 1–80 个字符，且不能包含控制字符"
 
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:79
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:129
-#: src/features/ssh-sftp/components/Sidebar.tsx:203
-#: src/features/ssh-sftp/components/Sidebar.tsx:243
-#: src/features/ssh-sftp/SshSftpTool.tsx:365
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:86
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:90
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:205
+#: src/features/ssh-sftp/components/Sidebar.tsx:208
+#: src/features/ssh-sftp/components/Sidebar.tsx:249
 #: src/features/ssh-sftp/SshSftpTool.tsx:366
+#: src/features/ssh-sftp/SshSftpTool.tsx:367
 msgid "密钥管理"
 msgstr "密钥管理"
 
@@ -5258,8 +5269,8 @@ msgid "对方长时间未回应协商，对局已结束。"
 msgstr "对方长时间未回应协商，对局已结束。"
 
 #. 桌面端诗词左原文右注译分栏布局
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:345
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:377
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:369
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:401
 msgid "对照"
 msgstr "对照"
 
@@ -5269,11 +5280,11 @@ msgstr "对照"
 msgid "对话图片"
 msgstr "对话图片"
 
-#: src/features/agent-sessions/SessionDetail.tsx:337
+#: src/features/agent-sessions/SessionDetail.tsx:340
 msgid "对话正文已加密"
 msgstr "对话正文已加密"
 
-#: src/features/agent-sessions/SessionConversation.tsx:143
+#: src/features/agent-sessions/SessionConversation.tsx:145
 msgid "对话记录"
 msgstr "对话记录"
 
@@ -5297,7 +5308,7 @@ msgid "寻找喜欢的声音"
 msgstr "寻找喜欢的声音"
 
 #: src/features/poetry/components/TranslationPackManager.tsx:108
-#: src/features/settings/backup/BackupPage.tsx:102
+#: src/features/settings/backup/BackupPage.tsx:101
 msgid "导入"
 msgstr "导入"
 
@@ -5306,16 +5317,16 @@ msgstr "导入"
 msgid "导入 SSH 密钥"
 msgstr "导入 SSH 密钥"
 
-#: src/features/settings/SettingsPage.tsx:118
-#: src/features/settings/SettingsPage.tsx:182
+#: src/features/settings/SettingsPage.tsx:119
+#: src/features/settings/SettingsPage.tsx:183
 msgid "导入与导出"
 msgstr "导入与导出"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:318
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:391
 msgid "导入中…"
 msgstr "导入中…"
 
-#: src/features/settings/backup/BackupPage.tsx:179
+#: src/features/settings/backup/BackupPage.tsx:178
 msgid "导入其他文件"
 msgstr "导入其他文件"
 
@@ -5331,8 +5342,8 @@ msgstr "导入失败"
 msgid "导入完成"
 msgstr "导入完成"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:214
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:318
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:283
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:391
 msgid "导入密钥"
 msgstr "导入密钥"
 
@@ -5364,7 +5375,7 @@ msgstr "导入诗词库"
 msgid "导入选项"
 msgstr "导入选项"
 
-#: src/features/settings/backup/BackupPage.tsx:99
+#: src/features/settings/backup/BackupPage.tsx:98
 msgid "导出"
 msgstr "导出"
 
@@ -5377,7 +5388,7 @@ msgstr "导出为明文 JSON 文件，请妥善保管。"
 msgid "导出应用数据"
 msgstr "导出应用数据"
 
-#: src/features/settings/backup/BackupPage.tsx:164
+#: src/features/settings/backup/BackupPage.tsx:163
 msgid "导出所选数据"
 msgstr "导出所选数据"
 
@@ -5438,7 +5449,7 @@ msgstr "将军 · 轮到 {player}"
 msgid "将删除「{deletingName}」的应用内音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。"
 msgstr "将删除「{deletingName}」的应用内音频文件，此操作无法撤销。收藏、歌单和播放历史不受影响。"
 
-#: src/features/poetry/LibraryManagePage.tsx:244
+#: src/features/poetry/LibraryManagePage.tsx:247
 msgid "将删除「{pendingDeleteName}」的全部本地数据（{toLocaleStringValue4} 篇）。此操作不可撤销。"
 msgstr "将删除「{pendingDeleteName}」的全部本地数据（{toLocaleStringValue4} 篇）。此操作不可撤销。"
 
@@ -5446,7 +5457,7 @@ msgstr "将删除「{pendingDeleteName}」的全部本地数据（{toLocaleStrin
 msgid "将删除最近播放缓存（最多 50 首），不影响已下载歌曲、收藏、歌单和播放历史。"
 msgstr "将删除最近播放缓存（最多 50 首），不影响已下载歌曲、收藏、歌单和播放历史。"
 
-#: src/features/settings/backup/BackupPage.tsx:244
+#: src/features/settings/backup/BackupPage.tsx:243
 msgid "将删除备份所涉及模块中的现有记录，再写入备份内容。此操作无法撤销，请确认已保留需要的数据。"
 msgstr "将删除备份所涉及模块中的现有记录，再写入备份内容。此操作无法撤销，请确认已保留需要的数据。"
 
@@ -5553,11 +5564,11 @@ msgstr "将移除已选的 {count} 条播放历史，收藏、歌单和已下载
 msgid "将移除此队列条目，正在播放的条目移除后会切换到下一首。"
 msgstr "将移除此队列条目，正在播放的条目移除后会切换到下一首。"
 
-#: src/features/crypto/CryptoTool.tsx:426
+#: src/features/crypto/CryptoTool.tsx:429
 msgid "将结果写回输入并切换模式"
 msgstr "将结果写回输入并切换模式"
 
-#: src/features/agent-sessions/SessionDetail.tsx:443
+#: src/features/agent-sessions/SessionDetail.tsx:446
 msgid "将通过 {agentLabel} 官方 CLI 永久删除此会话，删除后无法恢复。"
 msgstr "将通过 {agentLabel} 官方 CLI 永久删除此会话，删除后无法恢复。"
 
@@ -5583,7 +5594,7 @@ msgstr "尚未信任该主机的 SSH 密钥指纹，请确认指纹后再连接"
 msgid "尚未启用任何服务地址"
 msgstr "尚未启用任何服务地址"
 
-#: src/features/poetry/components/CollectionManagement.tsx:412
+#: src/features/poetry/components/CollectionManagement.tsx:413
 msgid "尚未安装合集"
 msgstr "尚未安装合集"
 
@@ -5595,12 +5606,12 @@ msgstr "尚未授权客户端，添加授权后可连接服务。"
 msgid "尚未注册工具"
 msgstr "尚未注册工具"
 
-#: src/features/poetry/components/LibraryWelcomePane.tsx:138
+#: src/features/poetry/components/LibraryWelcomePane.tsx:139
 #: src/features/poetry/components/PoemDetail.tsx:148
 msgid "尚未选择作品"
 msgstr "尚未选择作品"
 
-#: src/features/settings/backup/BackupPage.tsx:197
+#: src/features/settings/backup/BackupPage.tsx:196
 msgid "尚未选择备份文件"
 msgstr "尚未选择备份文件"
 
@@ -5612,7 +5623,7 @@ msgstr "尚未配置 AI 服务"
 msgid "就绪"
 msgstr "就绪"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:205
+#: src/features/media-compress/resize/ImageResizePanel.tsx:210
 msgid "尺寸模式"
 msgstr "尺寸模式"
 
@@ -5629,8 +5640,8 @@ msgstr "局域网互传、二维码与共享目录"
 #: src/features/home/entries.tsx:100
 #: src/features/lan-transfer/LanServiceCard.tsx:34
 #: src/features/lan-transfer/LanStatusBadge.tsx:24
-#: src/features/lan-transfer/LanTransferTool.tsx:79
-#: src/features/lan-transfer/LanTransferTool.tsx:93
+#: src/features/lan-transfer/LanTransferTool.tsx:80
+#: src/features/lan-transfer/LanTransferTool.tsx:96
 #: src/features/navigation/NavigationRail.desktop.tsx:106
 #: src/lib/errors/messages.ts:326
 msgid "局域网传输"
@@ -5701,13 +5712,13 @@ msgstr "层"
 msgid "展开上级目录"
 msgstr "展开上级目录"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:339
-#: src/features/ssh-sftp/SshSftpTool.tsx:350
-#: src/features/ssh-sftp/SshSftpTool.tsx:450
+#: src/features/ssh-sftp/SshSftpTool.tsx:340
+#: src/features/ssh-sftp/SshSftpTool.tsx:351
+#: src/features/ssh-sftp/SshSftpTool.tsx:451
 msgid "展开主机列表"
 msgstr "展开主机列表"
 
-#: src/features/poetry/LibraryPage.tsx:578
+#: src/features/poetry/LibraryPage.tsx:585
 msgid "展开作品列表"
 msgstr "展开作品列表"
 
@@ -5733,7 +5744,7 @@ msgstr "展开播放条"
 msgid "展开桌面侧栏"
 msgstr "展开桌面侧栏"
 
-#: src/features/settings/SettingsPage.tsx:329
+#: src/features/settings/SettingsPage.tsx:332
 msgid "展开设置侧栏"
 msgstr "展开设置侧栏"
 
@@ -5742,7 +5753,7 @@ msgstr "展开设置侧栏"
 msgid "峡湾"
 msgstr "峡湾"
 
-#: src/features/home/HomePage.tsx:163
+#: src/features/home/HomePage.tsx:165
 msgid "工作台快捷概览"
 msgstr "工作台快捷概览"
 
@@ -5761,7 +5772,7 @@ msgstr "工兵"
 msgid "工兵可排雷并存活；其他普通棋子碰地雷时阵亡，地雷保留。炸弹与任何非军旗棋子交战均同归于尽。炸弹也可夺旗，无须先排光地雷。"
 msgstr "工兵可排雷并存活；其他普通棋子碰地雷时阵亡，地雷保留。炸弹与任何非军旗棋子交战均同归于尽。炸弹也可夺旗，无须先排光地雷。"
 
-#: src/features/agent-sessions/SessionConversation.tsx:33
+#: src/features/agent-sessions/SessionConversation.tsx:34
 #: src/features/home/entries.tsx:54
 msgid "工具"
 msgstr "工具"
@@ -5850,7 +5861,7 @@ msgstr "已保存的密钥不会回显，只能输入新值覆盖。"
 msgid "已保存配置"
 msgstr "已保存配置"
 
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:81
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:135
 msgid "已信任主机"
 msgstr "已信任主机"
 
@@ -5900,7 +5911,7 @@ msgstr "已删除"
 msgid "已删除 {itemName}"
 msgstr "已删除 {itemName}"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:110
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:168
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:363
 msgid "已删除 {name}"
 msgstr "已删除 {name}"
@@ -5926,7 +5937,7 @@ msgid "已取消"
 msgstr "已取消"
 
 #. 统一日志结果筛选，包含主动取消和执行中断
-#: src/features/activity/ActivityCenter.tsx:108
+#: src/features/activity/ActivityCenter.tsx:109
 msgid "已取消 / 中断"
 msgstr "已取消 / 中断"
 
@@ -5955,7 +5966,7 @@ msgstr "已取消排序"
 msgid "已取消生成"
 msgstr "已取消生成"
 
-#: src/features/activity/logs/LogFilters.tsx:178
+#: src/features/activity/logs/LogFilters.tsx:179
 msgid "已启用筛选条件"
 msgstr "已启用筛选条件"
 
@@ -5964,13 +5975,14 @@ msgstr "已启用筛选条件"
 msgid "已在歌单"
 msgstr "已在歌单"
 
-#: src/components/CopyButton.tsx:73
+#: src/components/CopyButton.tsx:75
 #: src/features/about/use-about.ts:250
 #: src/features/activity/logs/ExecutionLogDetailView.tsx:69
 #: src/features/lan-transfer/LanServiceCard.tsx:128
 #: src/features/lan-transfer/LanServiceCard.tsx:142
 #: src/features/poetry/components/PoemDetail.tsx:182
 #: src/features/ssh-sftp/components/hosts/use-host-actions.ts:162
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:54
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:96
 #: src/features/todo/notes/TodoNoteImage.tsx:171
 msgid "已复制"
@@ -5981,12 +5993,12 @@ msgstr "已复制"
 msgid "已存在相同的标签或模型。"
 msgstr "已存在相同的标签或模型。"
 
-#: src/features/poetry/components/CollectionManagement.tsx:244
-#: src/features/poetry/components/CollectionManagement.tsx:467
-#: src/features/poetry/components/CollectionManagement.tsx:471
-#: src/features/poetry/components/LibraryWelcomePane.tsx:228
-#: src/features/poetry/LibraryManagePage.tsx:134
-#: src/features/translation/ModelManager.tsx:392
+#: src/features/poetry/components/CollectionManagement.tsx:245
+#: src/features/poetry/components/CollectionManagement.tsx:468
+#: src/features/poetry/components/CollectionManagement.tsx:472
+#: src/features/poetry/components/LibraryWelcomePane.tsx:229
+#: src/features/poetry/LibraryManagePage.tsx:137
+#: src/features/translation/ModelManager.tsx:408
 msgid "已安装"
 msgstr "已安装"
 
@@ -6003,7 +6015,7 @@ msgstr "已安装 {toLocaleStringValue3} 条，约 14MB"
 #: src/features/music/downloads/DownloadsPanel.tsx:289
 #: src/features/todo/TodoDetailsDialog.tsx:173
 #: src/features/todo/TodoInspectorPane.tsx:98
-#: src/features/todo/TodoTool.tsx:213
+#: src/features/todo/TodoTool.tsx:216
 #: src/features/transfers/TransferDock.tsx:249
 msgid "已完成"
 msgstr "已完成"
@@ -6016,11 +6028,11 @@ msgstr "已完成挑战的阶数、有效用时和步数。"
 msgid "已完成棋盘的大小、有效用时与步数。"
 msgstr "已完成棋盘的大小、有效用时与步数。"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:162
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:225
 msgid "已导入密钥"
 msgstr "已导入密钥"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:79
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:137
 msgid "已导入密钥 {trimValue}"
 msgstr "已导入密钥 {trimValue}"
 
@@ -6041,7 +6053,7 @@ msgstr "已将 {count} 首歌曲添加到歌单"
 #: src/features/todo/TodoDetailsDialog.tsx:109
 #: src/features/todo/TodoInspectorPane.tsx:159
 #: src/features/todo/TodoRow.tsx:347
-#: src/features/todo/TodoTool.tsx:219
+#: src/features/todo/TodoTool.tsx:222
 msgid "已废弃"
 msgstr "已废弃"
 
@@ -6064,7 +6076,7 @@ msgstr "已开始下载 {total} 首歌曲"
 msgid "已开始调整歌曲顺序"
 msgstr "已开始调整歌曲顺序"
 
-#: src/features/agent-sessions/SessionDetail.tsx:268
+#: src/features/agent-sessions/SessionDetail.tsx:271
 #: src/features/agent-sessions/SessionFilters.tsx:172
 #: src/features/agent-sessions/SessionResults.tsx:178
 msgid "已归档"
@@ -6157,7 +6169,7 @@ msgstr "已新建歌单并添加歌曲"
 msgid "已是最新版本"
 msgstr "已是最新版本"
 
-#: src/features/agent-sessions/SessionDetail.tsx:361
+#: src/features/agent-sessions/SessionDetail.tsx:364
 msgid "已显示命中的工具、思考或系统记录。"
 msgstr "已显示命中的工具、思考或系统记录。"
 
@@ -6208,7 +6220,7 @@ msgstr "已生成"
 
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:191
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:143
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:99
 msgid "已知主机"
 msgstr "已知主机"
 
@@ -6216,7 +6228,7 @@ msgstr "已知主机"
 msgid "已移动 {name}"
 msgstr "已移动 {name}"
 
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:58
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:112
 msgid "已移除已知主机 {target}"
 msgstr "已移除已知主机 {target}"
 
@@ -6249,7 +6261,7 @@ msgstr "已记录"
 msgid "已读取 {processedFiles} / {totalFiles} 个文件"
 msgstr "已读取 {processedFiles} / {totalFiles} 个文件"
 
-#: src/features/crypto/CryptoResults.tsx:163
+#: src/features/crypto/CryptoResults.tsx:166
 msgid "已过期"
 msgstr "已过期"
 
@@ -6259,9 +6271,10 @@ msgid "已还原"
 msgstr "已还原"
 
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:121
-#: src/features/ssh-sftp/components/Sidebar.tsx:309
-#: src/features/ssh-sftp/components/Sidebar.tsx:341
-#: src/features/ssh-sftp/components/Sidebar.tsx:372
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:108
+#: src/features/ssh-sftp/components/Sidebar.tsx:329
+#: src/features/ssh-sftp/components/Sidebar.tsx:361
+#: src/features/ssh-sftp/components/Sidebar.tsx:392
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:355
 #: src/features/ssh-sftp/SshSftpStatusBadge.tsx:33
 msgid "已连接"
@@ -6279,11 +6292,11 @@ msgstr "已选 {count} 首"
 msgid "已选 {count} 首歌曲"
 msgstr "已选 {count} 首歌曲"
 
-#: src/features/poetry/components/CollectionManagement.tsx:301
+#: src/features/poetry/components/CollectionManagement.tsx:302
 msgid "已选 {selectedCount} 项"
 msgstr "已选 {selectedCount} 项"
 
-#: src/features/settings/backup/BackupPage.tsx:152
+#: src/features/settings/backup/BackupPage.tsx:151
 msgid "已选 {selectedCount} 项模块"
 msgstr "已选 {selectedCount} 项模块"
 
@@ -6292,7 +6305,7 @@ msgstr "已选 {selectedCount} 项模块"
 msgid "已选择"
 msgstr "已选择"
 
-#: src/features/todo/TodoTool.tsx:200
+#: src/features/todo/TodoTool.tsx:203
 msgid "已逾期"
 msgstr "已逾期"
 
@@ -6432,7 +6445,7 @@ msgstr "开始压缩"
 msgid "开始同步"
 msgstr "开始同步"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:319
+#: src/features/media-compress/resize/ImageResizePanel.tsx:324
 msgid "开始处理"
 msgstr "开始处理"
 
@@ -6502,7 +6515,7 @@ msgstr "强密码"
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #. 通过官方 CLI 将当前会话归档
 #: src/features/activity/logs/log-labels.ts:152
-#: src/features/agent-sessions/SessionDetail.tsx:116
+#: src/features/agent-sessions/SessionDetail.tsx:119
 msgid "归档会话"
 msgstr "归档会话"
 
@@ -6513,7 +6526,7 @@ msgstr "归档状态"
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:258
 #: src/features/ai-configuration/ProviderDetails.tsx:138
 #: src/features/ai-configuration/ProviderDetails.tsx:188
-#: src/features/translation/ModelManager.tsx:397
+#: src/features/translation/ModelManager.tsx:416
 msgid "当前"
 msgstr "当前"
 
@@ -6546,12 +6559,12 @@ msgid "当前位置不可放置"
 msgstr "当前位置不可放置"
 
 #: src/features/games/hub/GamesHubPage.tsx:114
-#: src/features/home/HomePage.tsx:243
+#: src/features/home/HomePage.tsx:246
 msgid "当前分类暂无已显示的模块"
 msgstr "当前分类暂无已显示的模块"
 
 #. 日志链接不在当前有界列表或内存记录中，不能断言数据库中也已删除
-#: src/features/activity/ActivityPage.tsx:107
+#: src/features/activity/ActivityPage.tsx:108
 msgid "当前列表中未找到这条记录"
 msgstr "当前列表中未找到这条记录"
 
@@ -6640,8 +6653,8 @@ msgstr "当前来源或本机 CLI 不支持此操作"
 msgid "当前棋盘进度和移动记录将被替换，无法恢复。"
 msgstr "当前棋盘进度和移动记录将被替换，无法恢复。"
 
-#: src/features/translation/ModelManager.tsx:283
 #: src/features/translation/ModelManager.tsx:293
+#: src/features/translation/ModelManager.tsx:303
 msgid "当前模型"
 msgstr "当前模型"
 
@@ -6698,7 +6711,7 @@ msgid "当前筛选无匹配文件"
 msgstr "当前筛选无匹配文件"
 
 #. 待办在分类、优先级或状态筛选下无结果
-#: src/features/todo/TodoTool.tsx:306
+#: src/features/todo/TodoTool.tsx:309
 msgid "当前筛选暂无待办"
 msgstr "当前筛选暂无待办"
 
@@ -6706,7 +6719,7 @@ msgstr "当前筛选暂无待办"
 msgid "当前索引中没有该会话，请刷新后重试"
 msgstr "当前索引中没有该会话，请刷新后重试"
 
-#: src/features/vault/VaultTool.tsx:364
+#: src/features/vault/VaultTool.tsx:366
 msgid "当前表单内容尚未保存，离开后将丢失。"
 msgstr "当前表单内容尚未保存，离开后将丢失。"
 
@@ -6726,7 +6739,7 @@ msgstr "当前路径"
 msgid "当前选择没有可用工具。"
 msgstr "当前选择没有可用工具。"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:145
+#: src/features/lan-transfer/LanTransferTool.tsx:148
 msgid "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 msgstr "当前配置的 {bindHost} 不在可用网卡列表中，访问地址可能失效。"
 
@@ -6748,7 +6761,7 @@ msgstr "待办"
 #: src/features/home/entries.tsx:163
 #: src/features/navigation/NavigationRail.desktop.tsx:113
 #: src/features/todo/mcp-presentation.ts:4
-#: src/features/todo/TodoTool.tsx:117
+#: src/features/todo/TodoTool.tsx:118
 msgid "待办事项"
 msgstr "待办事项"
 
@@ -6771,7 +6784,7 @@ msgid "待办标题不能为空"
 msgstr "待办标题不能为空"
 
 #. 切换进行中、逾期、已完成和已废弃待办的标签栏
-#: src/features/todo/TodoTool.tsx:183
+#: src/features/todo/TodoTool.tsx:186
 msgid "待办状态"
 msgstr "待办状态"
 
@@ -6780,7 +6793,7 @@ msgid "待办计划时间无效"
 msgstr "待办计划时间无效"
 
 #: src/features/todo/TodoDetailsDialog.tsx:54
-#: src/features/todo/TodoTool.tsx:347
+#: src/features/todo/TodoTool.tsx:350
 msgid "待办详情"
 msgstr "待办详情"
 
@@ -6829,7 +6842,7 @@ msgstr "快速连接"
 msgid "快速预设"
 msgstr "快速预设"
 
-#: src/features/agent-sessions/SessionConversation.tsx:34
+#: src/features/agent-sessions/SessionConversation.tsx:35
 msgid "思考"
 msgstr "思考"
 
@@ -6975,8 +6988,8 @@ msgstr "所有客户端将断开，未完成的操作会被中断。已保存的
 msgid "所有小游戏在本机的已完成记录将被清空，无法恢复。"
 msgstr "所有小游戏在本机的已完成记录将被清空，无法恢复。"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:133
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:210
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:136
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:213
 msgid "所有者"
 msgstr "所有者"
 
@@ -7020,7 +7033,7 @@ msgstr "打乱"
 msgid "打乱魔方并完成还原后，成绩会显示在这里。"
 msgstr "打乱魔方并完成还原后，成绩会显示在这里。"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:261
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:262
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:248
 msgid "打开"
 msgstr "打开"
@@ -7032,7 +7045,7 @@ msgstr "打开 MFTP"
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:165
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:305
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:401
-#: src/features/ssh-sftp/SshSftpTool.tsx:326
+#: src/features/ssh-sftp/SshSftpTool.tsx:327
 msgid "打开主机列表"
 msgstr "打开主机列表"
 
@@ -7083,7 +7096,7 @@ msgstr "打开编辑草稿"
 msgid "打进非目标球"
 msgstr "打进非目标球"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:192
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:195
 msgid "执行"
 msgstr "执行"
 
@@ -7093,7 +7106,7 @@ msgid "执行 rsync 同步"
 msgstr "执行 rsync 同步"
 
 #. 日志操作正在 worker 中执行的短状态
-#: src/features/activity/ActivityCenter.tsx:112
+#: src/features/activity/ActivityCenter.tsx:113
 #: src/features/activity/logs/ExecutionLogStatus.tsx:60
 msgid "执行中"
 msgstr "执行中"
@@ -7119,7 +7132,7 @@ msgstr "扫描文件中"
 
 #: src/features/lan-transfer/LanServiceCard.tsx:193
 #: src/features/lan-transfer/LanServiceCard.tsx:194
-#: src/features/lan-transfer/LanServiceCard.tsx:255
+#: src/features/lan-transfer/LanServiceCard.tsx:256
 msgid "扫码访问"
 msgstr "扫码访问"
 
@@ -7187,7 +7200,7 @@ msgstr "拖放文件到此处或选择文件"
 msgid "按 <0>{shortcut}</0> 可在任意页面直连已保存主机"
 msgstr "按 <0>{shortcut}</0> 可在任意页面直连已保存主机"
 
-#: src/features/translation/TranslationTool.tsx:300
+#: src/features/translation/TranslationTool.tsx:301
 msgid "按 <0>{shortcut}</0> 立即翻译"
 msgstr "按 <0>{shortcut}</0> 立即翻译"
 
@@ -7263,7 +7276,7 @@ msgid "换个关键词或清除筛选后再试"
 msgstr "换个关键词或清除筛选后再试"
 
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:387
-#: src/features/ssh-sftp/components/Sidebar.tsx:408
+#: src/features/ssh-sftp/components/Sidebar.tsx:428
 msgid "换个关键词试试"
 msgstr "换个关键词试试"
 
@@ -7365,7 +7378,7 @@ msgstr "推杆"
 
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:243
 #: src/features/poetry/components/CollectionManagement.tsx:47
-#: src/features/translation/ModelManager.tsx:386
+#: src/features/translation/ModelManager.tsx:399
 msgid "推荐"
 msgstr "推荐"
 
@@ -7403,10 +7416,11 @@ msgid "插入图片"
 msgstr "插入图片"
 
 #: src/features/command-palette/CommandPalette.tsx:454
-#: src/features/formatter/FormatterActions.tsx:110
-#: src/features/formatter/FormatterActions.tsx:111
-#: src/features/formatter/FormatterActions.tsx:223
-#: src/features/home/HomePage.tsx:188
+#: src/features/formatter/FormatterActions.tsx:138
+#: src/features/formatter/FormatterActions.tsx:139
+#: src/features/formatter/FormatterActions.tsx:149
+#: src/features/formatter/FormatterActions.tsx:260
+#: src/features/home/HomePage.tsx:191
 #: src/features/mcp/McpToolsTable.tsx:68
 #: src/features/music/library/MusicSearch.tsx:120
 #: src/features/music/lyrics/LyricsMatchDialog.tsx:339
@@ -7415,8 +7429,8 @@ msgstr "插入图片"
 #: src/features/navigation/NavigationRail.desktop.tsx:208
 #: src/features/navigation/NavigationRail.desktop.tsx:209
 #: src/features/navigation/NavigationRail.desktop.tsx:220
-#: src/features/ssh-sftp/components/Sidebar.tsx:294
-#: src/features/vault/VaultFilters.tsx:72
+#: src/features/ssh-sftp/components/Sidebar.tsx:305
+#: src/features/vault/VaultFilters.tsx:73
 msgid "搜索"
 msgstr "搜索"
 
@@ -7433,29 +7447,29 @@ msgstr "搜索中"
 msgid "搜索中…"
 msgstr "搜索中…"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:295
+#: src/features/ssh-sftp/components/Sidebar.tsx:306
 msgid "搜索主机"
 msgstr "搜索主机"
 
-#: src/features/poetry/components/AuthorDirectory.tsx:55
 #: src/features/poetry/components/AuthorDirectory.tsx:56
+#: src/features/poetry/components/AuthorDirectory.tsx:57
 msgid "搜索作者"
 msgstr "搜索作者"
 
 #: src/features/music/library/MusicSearch.tsx:137
-#: src/features/poetry/components/SearchBar.tsx:181
+#: src/features/poetry/components/SearchBar.tsx:182
 msgid "搜索历史"
 msgstr "搜索历史"
 
 #. 翻译历史的搜索框标签
-#: src/features/translation/TranslationHistory.tsx:131
+#: src/features/translation/TranslationHistory.tsx:117
 msgid "搜索原文或译文"
 msgstr "搜索原文或译文"
 
-#: src/features/poetry/components/CollectionManagement.tsx:258
 #: src/features/poetry/components/CollectionManagement.tsx:259
-#: src/features/poetry/components/CollectionManagement.tsx:270
+#: src/features/poetry/components/CollectionManagement.tsx:260
 #: src/features/poetry/components/CollectionManagement.tsx:271
+#: src/features/poetry/components/CollectionManagement.tsx:272
 msgid "搜索合集"
 msgstr "搜索合集"
 
@@ -7482,12 +7496,12 @@ msgstr "搜索并跳转模块、主机、设置或执行快捷操作"
 msgid "搜索待办"
 msgstr "搜索待办"
 
-#: src/features/activity/logs/LogFilters.tsx:139
+#: src/features/activity/logs/LogFilters.tsx:140
 msgid "搜索操作、对象或摘要…"
 msgstr "搜索操作、对象或摘要…"
 
-#: src/features/activity/logs/LogFilters.tsx:138
 #: src/features/activity/logs/LogFilters.tsx:139
+#: src/features/activity/logs/LogFilters.tsx:140
 msgid "搜索日志"
 msgstr "搜索日志"
 
@@ -7495,7 +7509,7 @@ msgstr "搜索日志"
 msgid "搜索条件无效，请检查日期范围或缩短搜索内容"
 msgstr "搜索条件无效，请检查日期范围或缩短搜索内容"
 
-#: src/features/vault/VaultFilters.tsx:71
+#: src/features/vault/VaultFilters.tsx:72
 msgid "搜索标题、账号、网址"
 msgstr "搜索标题、账号、网址"
 
@@ -7521,15 +7535,15 @@ msgstr "搜索歌词"
 
 #. 翻译历史搜索命中列表的标题
 #: src/features/music/MusicPage.tsx:335
-#: src/features/translation/TranslationHistory.tsx:254
+#: src/features/translation/TranslationHistory.tsx:243
 msgid "搜索结果"
 msgstr "搜索结果"
 
-#: src/features/poetry/components/SearchBar.tsx:135
+#: src/features/poetry/components/SearchBar.tsx:136
 msgid "搜索范围"
 msgstr "搜索范围"
 
-#: src/features/poetry/components/SearchBar.tsx:129
+#: src/features/poetry/components/SearchBar.tsx:130
 #: src/features/poetry/mcp-presentation.ts:9
 msgid "搜索诗词"
 msgstr "搜索诗词"
@@ -7719,17 +7733,17 @@ msgstr "收藏"
 #. 关闭更新弹窗并继续后台任务，不取消下载
 #: src/features/music/lyrics/LyricsView.tsx:338
 #: src/features/transfers/TransferDock.tsx:194
-#: src/features/updater/UpdaterDialog.tsx:134
+#: src/features/updater/UpdaterDialog.tsx:135
 msgid "收起"
 msgstr "收起"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:339
-#: src/features/ssh-sftp/SshSftpTool.tsx:350
-#: src/features/ssh-sftp/SshSftpTool.tsx:450
+#: src/features/ssh-sftp/SshSftpTool.tsx:340
+#: src/features/ssh-sftp/SshSftpTool.tsx:351
+#: src/features/ssh-sftp/SshSftpTool.tsx:451
 msgid "收起主机列表"
 msgstr "收起主机列表"
 
-#: src/features/poetry/LibraryPage.tsx:578
+#: src/features/poetry/LibraryPage.tsx:585
 msgid "收起作品列表"
 msgstr "收起作品列表"
 
@@ -7746,20 +7760,20 @@ msgstr "收起到侧栏"
 msgid "收起提示"
 msgstr "收起提示"
 
-#: src/features/settings/SettingsPage.tsx:329
+#: src/features/settings/SettingsPage.tsx:332
 msgid "收起设置侧栏"
 msgstr "收起设置侧栏"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:141
+#: src/features/lan-transfer/LanTransferTool.tsx:144
 msgid "改为自动选择"
 msgstr "改为自动选择"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:214
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:215
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:234
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:235
 msgid "放大"
 msgstr "放大"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:197
+#: src/features/media-compress/resize/ImageResizePanel.tsx:202
 #: src/features/preview/ImagePreview.tsx:274
 #: src/features/preview/ImagePreview.tsx:276
 #: src/features/preview/ImagePreview.tsx:287
@@ -7767,7 +7781,7 @@ msgctxt "zoom"
 msgid "放大"
 msgstr "放大"
 
-#: src/features/vault/VaultTool.tsx:380
+#: src/features/vault/VaultTool.tsx:382
 msgid "放弃"
 msgstr "放弃"
 
@@ -7780,7 +7794,7 @@ msgstr "放弃修改"
 #: src/features/ai-configuration/AiEditorDialog.tsx:431
 #: src/features/todo/TodoItemDialog.tsx:97
 #: src/features/vault/VaultInlineEditor.tsx:456
-#: src/features/vault/VaultTool.tsx:361
+#: src/features/vault/VaultTool.tsx:363
 msgid "放弃未保存的修改？"
 msgstr "放弃未保存的修改？"
 
@@ -7822,7 +7836,7 @@ msgstr "数字华容道棋盘"
 msgid "数据"
 msgstr "数据"
 
-#: src/features/settings/SettingsPage.tsx:178
+#: src/features/settings/SettingsPage.tsx:179
 msgid "数据与系统"
 msgstr "数据与系统"
 
@@ -7838,7 +7852,7 @@ msgstr "数据与隐私"
 msgid "数据备份与导入导出"
 msgstr "数据备份与导入导出"
 
-#: src/features/settings/backup/BackupPage.tsx:61
+#: src/features/settings/backup/BackupPage.tsx:59
 #: src/features/settings/SettingsOverview.tsx:60
 msgid "数据导入与导出"
 msgstr "数据导入与导出"
@@ -7847,11 +7861,11 @@ msgstr "数据导入与导出"
 msgid "数据库"
 msgstr "数据库"
 
-#: src/features/poetry/components/LibraryWelcomePane.tsx:237
+#: src/features/poetry/components/LibraryWelcomePane.tsx:238
 #: src/features/poetry/LibraryPage.tsx:188
 #: src/features/poetry/LibraryPage.tsx:189
-#: src/features/poetry/PoemDetailPage.tsx:64
 #: src/features/poetry/PoemDetailPage.tsx:65
+#: src/features/poetry/PoemDetailPage.tsx:66
 msgid "数据管理"
 msgstr "数据管理"
 
@@ -7877,7 +7891,7 @@ msgstr "文件传输"
 msgid "文件传输校验失败：实际大小为 {actual} 字节，预期为 {expected} 字节"
 msgstr "文件传输校验失败：实际大小为 {actual} 字节，预期为 {expected} 字节"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:75
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:78
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:104
 msgid "文件信息"
 msgstr "文件信息"
@@ -7981,7 +7995,7 @@ msgid "新增待办"
 msgstr "新增待办"
 
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:334
-#: src/features/todo/TodoTool.tsx:131
+#: src/features/todo/TodoTool.tsx:132
 msgid "新建"
 msgstr "新建"
 
@@ -7991,20 +8005,22 @@ msgstr "新建一个歌单后，即可保存喜欢的歌曲"
 
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:75
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:155
-#: src/features/ssh-sftp/components/Sidebar.tsx:210
-#: src/features/ssh-sftp/components/Sidebar.tsx:251
-#: src/features/ssh-sftp/components/Sidebar.tsx:414
-#: src/features/ssh-sftp/SshSftpTool.tsx:376
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:51
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:58
+#: src/features/ssh-sftp/components/Sidebar.tsx:215
+#: src/features/ssh-sftp/components/Sidebar.tsx:257
+#: src/features/ssh-sftp/components/Sidebar.tsx:434
 #: src/features/ssh-sftp/SshSftpTool.tsx:377
-#: src/features/ssh-sftp/SshSftpTool.tsx:380
+#: src/features/ssh-sftp/SshSftpTool.tsx:378
+#: src/features/ssh-sftp/SshSftpTool.tsx:381
 msgid "新建主机"
 msgstr "新建主机"
 
 #: src/features/todo/TodoItemDialog.tsx:152
 #: src/features/todo/TodoItemDialog.tsx:235
-#: src/features/todo/TodoTool.tsx:125
 #: src/features/todo/TodoTool.tsx:126
-#: src/features/todo/TodoTool.tsx:319
+#: src/features/todo/TodoTool.tsx:127
+#: src/features/todo/TodoTool.tsx:322
 msgid "新建待办"
 msgstr "新建待办"
 
@@ -8037,10 +8053,10 @@ msgstr "新建歌单"
 
 #: src/features/vault/VaultInlineEditor.tsx:167
 #: src/features/vault/VaultInspector.tsx:98
-#: src/features/vault/VaultTool.tsx:163
 #: src/features/vault/VaultTool.tsx:164
-#: src/features/vault/VaultTool.tsx:169
-#: src/features/vault/VaultTool.tsx:284
+#: src/features/vault/VaultTool.tsx:165
+#: src/features/vault/VaultTool.tsx:170
+#: src/features/vault/VaultTool.tsx:286
 msgid "新建账号"
 msgstr "新建账号"
 
@@ -8078,12 +8094,12 @@ msgstr "旅长"
 #: src/features/activity/logs/ExecutionLogList.tsx:302
 #: src/features/command-palette/CommandPalette.tsx:501
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:430
-#: src/features/ssh-sftp/components/Sidebar.tsx:404
-#: src/features/vault/VaultTool.tsx:271
+#: src/features/ssh-sftp/components/Sidebar.tsx:424
+#: src/features/vault/VaultTool.tsx:273
 msgid "无匹配结果"
 msgstr "无匹配结果"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:195
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:259
 msgid "无口令"
 msgstr "无口令"
 
@@ -8096,12 +8112,12 @@ msgstr "无合法落点时自动跳过；双方都无法落子时终局，子多
 msgid "无效的 IP 地址：{ip}"
 msgstr "无效的 IP 地址：{ip}"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:190
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:193
 msgid "无权限"
 msgstr "无权限"
 
-#: src/features/agent-sessions/SessionDetail.tsx:163
-#: src/features/agent-sessions/SessionDetail.tsx:453
+#: src/features/agent-sessions/SessionDetail.tsx:166
+#: src/features/agent-sessions/SessionDetail.tsx:456
 #: src/features/agent-sessions/SessionResults.tsx:189
 msgid "无标题会话"
 msgstr "无标题会话"
@@ -8246,7 +8262,7 @@ msgid "无法连接音源，请检查网络后重试"
 msgstr "无法连接音源，请检查网络后重试"
 
 #. 活动中心页签，统一展示历史操作摘要与当前执行详情
-#: src/features/activity/ActivityCenter.tsx:75
+#: src/features/activity/ActivityCenter.tsx:76
 #: src/features/settings/SettingsOverview.tsx:72
 msgid "日志"
 msgstr "日志"
@@ -8291,12 +8307,12 @@ msgid "日志记录"
 msgstr "日志记录"
 
 #. 单条日志详情的无障碍名称
-#: src/features/activity/logs/LogDetailShell.tsx:142
+#: src/features/activity/logs/LogDetailShell.tsx:144
 msgid "日志详情"
 msgstr "日志详情"
 
 #. 单条日志详情的复制与元信息菜单
-#: src/features/activity/logs/LogDetailShell.tsx:111
+#: src/features/activity/logs/LogDetailShell.tsx:113
 msgid "日志详情操作"
 msgstr "日志详情操作"
 
@@ -8316,12 +8332,12 @@ msgstr "日语"
 msgid "时间"
 msgstr "时间"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:140
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:143
 msgid "时间记录"
 msgstr "时间记录"
 
-#: src/features/crypto/CryptoTool.tsx:258
-#: src/features/crypto/CryptoTool.tsx:369
+#: src/features/crypto/CryptoTool.tsx:261
+#: src/features/crypto/CryptoTool.tsx:372
 msgid "明文"
 msgstr "明文"
 
@@ -8379,7 +8395,7 @@ msgstr "显示面标识"
 #: src/features/preview/MediaPlayer.tsx:148
 #: src/features/preview/MediaPlayer.tsx:149
 #: src/features/transfers/TransferControls.tsx:37
-#: src/features/translation/ModelManager.tsx:157
+#: src/features/translation/ModelManager.tsx:161
 msgid "暂停"
 msgstr "暂停"
 
@@ -8408,7 +8424,7 @@ msgstr "暂停超时，未能安全停止传输。任务退出后可重试。"
 
 #. SSH/SFTP 工具在无主机时的空状态标题
 #: src/features/ssh-sftp/components/EmptyWorkspace.tsx:64
-#: src/features/ssh-sftp/components/Sidebar.tsx:404
+#: src/features/ssh-sftp/components/Sidebar.tsx:424
 msgid "暂无主机"
 msgstr "暂无主机"
 
@@ -8434,7 +8450,7 @@ msgstr "暂无共享目录"
 msgid "暂无发现设备"
 msgstr "暂无发现设备"
 
-#: src/features/agent-sessions/SessionDetail.tsx:369
+#: src/features/agent-sessions/SessionDetail.tsx:372
 msgid "暂无可读记录"
 msgstr "暂无可读记录"
 
@@ -8452,7 +8468,7 @@ msgstr "暂无备注"
 msgid "暂无失败任务"
 msgstr "暂无失败任务"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:171
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:234
 msgid "暂无密钥"
 msgstr "暂无密钥"
 
@@ -8461,11 +8477,11 @@ msgid "暂无密钥，请先导入"
 msgstr "暂无密钥，请先导入"
 
 #. 诗词库在未下载任何语料合集时的空状态
-#: src/features/poetry/LibraryPage.tsx:212
+#: src/features/poetry/LibraryPage.tsx:213
 msgid "暂无已下载语料"
 msgstr "暂无已下载语料"
 
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:96
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:150
 msgid "暂无已知主机"
 msgstr "暂无已知主机"
 
@@ -8474,7 +8490,7 @@ msgstr "暂无已知主机"
 msgid "暂无已结束任务"
 msgstr "暂无已结束任务"
 
-#: src/features/todo/TodoTool.tsx:304
+#: src/features/todo/TodoTool.tsx:307
 msgid "暂无待办"
 msgstr "暂无待办"
 
@@ -8512,12 +8528,12 @@ msgstr "暂无此游戏记录"
 msgid "暂无注释"
 msgstr "暂无注释"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:150
+#: src/features/lan-transfer/LanTrustedDevices.tsx:152
 msgid "暂无白名单"
 msgstr "暂无白名单"
 
 #. 本机没有翻译历史时的标题
-#: src/features/translation/TranslationHistory.tsx:290
+#: src/features/translation/TranslationHistory.tsx:279
 msgid "暂无翻译记录"
 msgstr "暂无翻译记录"
 
@@ -8533,7 +8549,7 @@ msgstr "暂无设备"
 msgid "暂无译文"
 msgstr "暂无译文"
 
-#: src/features/vault/VaultTool.tsx:273
+#: src/features/vault/VaultTool.tsx:275
 msgid "暂无账号"
 msgstr "暂无账号"
 
@@ -8576,6 +8592,14 @@ msgstr "更多"
 msgid "更多 AI 设置"
 msgstr "更多 AI 设置"
 
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:42
+msgid "更多主机操作"
+msgstr "更多主机操作"
+
+#: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:41
+msgid "更多主机操作，当前仅显示已连接主机"
+msgstr "更多主机操作，当前仅显示已连接主机"
+
 #. 打开移动端其余批量歌曲操作
 #: src/features/music/tracks/use-music-batch.tsx:453
 msgid "更多批量操作"
@@ -8584,8 +8608,9 @@ msgstr "更多批量操作"
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:341
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:342
 #: src/features/ai-configuration/RowActions.mobile.tsx:37
-#: src/features/formatter/FormatterActions.tsx:137
-#: src/features/formatter/FormatterActions.tsx:138
+#: src/features/formatter/FormatterActions.tsx:171
+#: src/features/formatter/FormatterActions.tsx:172
+#: src/features/formatter/FormatterActions.tsx:178
 #: src/features/games/engine/ui/GameActionsMenu.tsx:62
 #: src/features/games/engine/ui/GameActionsMenu.tsx:63
 #: src/features/lan-transfer/LanHeaderActions.tsx:86
@@ -8602,7 +8627,7 @@ msgstr "更多文件操作"
 msgid "更多菜单可翻转棋盘，仅改变显示方向。"
 msgstr "更多菜单可翻转棋盘，仅改变显示方向。"
 
-#: src/features/media-compress/components/CompressQualityField.tsx:80
+#: src/features/media-compress/components/CompressQualityField.tsx:85
 msgid "更小"
 msgstr "更小"
 
@@ -8621,7 +8646,7 @@ msgstr "更改过多，预览不完整，执行仍处理全部"
 #: src/features/activity/logs/log-source.ts:17
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:77
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:139
-#: src/features/updater/UpdaterDialog.tsx:85
+#: src/features/updater/UpdaterDialog.tsx:86
 msgid "更新"
 msgstr "更新"
 
@@ -8668,7 +8693,7 @@ msgstr "更新密码条目"
 msgid "更新已准备好"
 msgstr "更新已准备好"
 
-#: src/features/updater/UpdaterDialog.tsx:108
+#: src/features/updater/UpdaterDialog.tsx:109
 #: src/features/updater/use-updater-label.ts:67
 #: src/features/updater/use-updater-label.ts:73
 msgid "更新已安装"
@@ -8713,7 +8738,7 @@ msgstr "替换信任并连接"
 msgid "月份"
 msgstr "月份"
 
-#: src/features/crypto/CryptoResults.tsx:165
+#: src/features/crypto/CryptoResults.tsx:168
 msgid "有效期内"
 msgstr "有效期内"
 
@@ -8726,11 +8751,11 @@ msgstr "有效用时"
 msgid "有效范围 1024 – 65535"
 msgstr "有效范围 1024 – 65535"
 
-#: src/features/poetry/components/PoemDetail.tsx:424
+#: src/features/poetry/components/PoemDetail.tsx:425
 msgid "有朗诵"
 msgstr "有朗诵"
 
-#: src/features/settings/SettingsPage.tsx:154
+#: src/features/settings/SettingsPage.tsx:155
 msgid "服务与能力"
 msgstr "服务与能力"
 
@@ -8984,7 +9009,7 @@ msgstr "未进球且首碰后无球碰库"
 
 #: src/features/lan-transfer/LanShareDialog.tsx:115
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:267
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:236
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:305
 msgid "未选择"
 msgstr "未选择"
 
@@ -8992,17 +9017,17 @@ msgstr "未选择"
 msgid "未选择页面时将进入首页。"
 msgstr "未选择页面时将进入首页。"
 
-#: src/features/translation/TranslationToolbar.tsx:195
+#: src/features/translation/TranslationToolbar.tsx:254
 msgid "未配置模型"
 msgstr "未配置模型"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:307
-#: src/features/translation/TranslationTool.tsx:462
+#: src/features/translation/TranslationCanvas.mobile.tsx:310
+#: src/features/translation/TranslationTool.tsx:463
 msgid "未配置驱动模型，"
 msgstr "未配置驱动模型，"
 
 #. 日志操作已完成但内容增量未验证
-#: src/features/activity/ActivityCenter.tsx:113
+#: src/features/activity/ActivityCenter.tsx:114
 #: src/features/activity/logs/ExecutionLogStatus.tsx:47
 msgid "未验证"
 msgstr "未验证"
@@ -9056,7 +9081,7 @@ msgstr "本地目标已是文件夹，无法覆盖"
 msgid "本地解压中"
 msgstr "本地解压中"
 
-#: src/features/crypto/CryptoResults.tsx:129
+#: src/features/crypto/CryptoResults.tsx:132
 msgid "本地解析 Header、Payload 与时间声明，不发送网络请求"
 msgstr "本地解析 Header、Payload 与时间声明，不发送网络请求"
 
@@ -9147,7 +9172,7 @@ msgstr "材质：磨砂玻璃"
 msgid "来源"
 msgstr "来源"
 
-#: src/features/agent-sessions/SessionDetail.tsx:288
+#: src/features/agent-sessions/SessionDetail.tsx:291
 msgid "来源未记录 session ID"
 msgstr "来源未记录 session ID"
 
@@ -9210,12 +9235,12 @@ msgid "查看分集"
 msgstr "查看分集"
 
 #. 查看会话扫描失败或超限的来源文件
-#: src/features/agent-sessions/AgentSessionsTool.tsx:161
+#: src/features/agent-sessions/AgentSessionsTool.tsx:164
 msgid "查看原因"
 msgstr "查看原因"
 
 #. 关闭只看对话，展示此加密会话中可读的工具和记忆
-#: src/features/agent-sessions/SessionDetail.tsx:346
+#: src/features/agent-sessions/SessionDetail.tsx:349
 msgid "查看可读记录"
 msgstr "查看可读记录"
 
@@ -9324,7 +9349,7 @@ msgstr "标记完成"
 msgid "标题"
 msgstr "标题"
 
-#: src/features/poetry/components/SearchBar.tsx:128
+#: src/features/poetry/components/SearchBar.tsx:129
 msgid "标题、作者、正文"
 msgstr "标题、作者、正文"
 
@@ -9340,11 +9365,11 @@ msgstr "标题、网址、账号、密码、分类、备注"
 msgid "标题栏右侧可悔棋：同屏撤回上一手，人机与联机退回你上次行动前，联机需对方同意。"
 msgstr "标题栏右侧可悔棋：同屏撤回上一手，人机与联机退回你上次行动前，联机需对方同意。"
 
-#: src/features/formatter/FormatterActions.tsx:167
+#: src/features/formatter/FormatterActions.tsx:204
 msgid "校验"
 msgstr "校验"
 
-#: src/features/translation/ModelManager.tsx:132
+#: src/features/translation/ModelManager.tsx:136
 #: src/features/updater/use-updater-label.ts:22
 msgid "校验中"
 msgstr "校验中"
@@ -9357,10 +9382,11 @@ msgstr "核实保存结果"
 msgid "核心指标"
 msgstr "核心指标"
 
-#: src/features/formatter/FormatterActions.tsx:81
-#: src/features/formatter/FormatterActions.tsx:82
-#: src/features/formatter/FormatterActions.tsx:87
-#: src/features/formatter/FormatterActions.tsx:238
+#: src/features/formatter/FormatterActions.tsx:94
+#: src/features/formatter/FormatterActions.tsx:95
+#: src/features/formatter/FormatterActions.tsx:100
+#: src/features/formatter/FormatterActions.tsx:103
+#: src/features/formatter/FormatterActions.tsx:275
 #: src/features/home/entries.tsx:133
 #: src/features/navigation/NavigationRail.desktop.tsx:110
 msgid "格式化"
@@ -9370,8 +9396,8 @@ msgstr "格式化"
 msgid "格式化、校验与整理文本"
 msgstr "格式化、校验与整理文本"
 
-#: src/features/formatter/FormatterTool.tsx:162
-#: src/features/formatter/FormatterTool.tsx:169
+#: src/features/formatter/FormatterTool.tsx:163
+#: src/features/formatter/FormatterTool.tsx:170
 msgid "格式化内容编辑器"
 msgstr "格式化内容编辑器"
 
@@ -9517,7 +9543,7 @@ msgstr "概览工作台"
 msgid "模块"
 msgstr "模块"
 
-#: src/features/agent-sessions/SessionDetail.tsx:229
+#: src/features/agent-sessions/SessionDetail.tsx:232
 #: src/features/ai-configuration/AiEditorDialog.tsx:329
 #: src/features/ai-configuration/ProviderDetails.tsx:100
 #: src/features/translation/TranslationSettings.tsx:140
@@ -9528,7 +9554,7 @@ msgstr "模型"
 msgid "模型下载失败，请检查网络后重试"
 msgstr "模型下载失败，请检查网络后重试"
 
-#: src/features/translation/ModelManager.tsx:482
+#: src/features/translation/ModelManager.tsx:504
 msgid "模型下载进度"
 msgstr "模型下载进度"
 
@@ -9540,7 +9566,7 @@ msgstr "模型与密钥"
 msgid "模型与密钥操作"
 msgstr "模型与密钥操作"
 
-#: src/features/translation/ModelManager.tsx:332
+#: src/features/translation/ModelManager.tsx:342
 msgid "模型列表加载失败"
 msgstr "模型列表加载失败"
 
@@ -9684,9 +9710,9 @@ msgstr "正在保存备份文件…"
 msgid "正在停止"
 msgstr "正在停止"
 
-#: src/features/translation/ModelManager.tsx:134
-#: src/features/translation/TranslationCanvas.mobile.tsx:209
-#: src/features/translation/TranslationTool.tsx:326
+#: src/features/translation/ModelManager.tsx:138
+#: src/features/translation/TranslationCanvas.mobile.tsx:212
+#: src/features/translation/TranslationTool.tsx:327
 msgid "正在停止…"
 msgstr "正在停止…"
 
@@ -9743,7 +9769,7 @@ msgstr "正在加密备份…"
 msgid "正在加载"
 msgstr "正在加载"
 
-#: src/features/media-compress/MediaCompressTool.tsx:64
+#: src/features/media-compress/MediaCompressTool.tsx:65
 msgid "正在加载处理工具…"
 msgstr "正在加载处理工具…"
 
@@ -9789,7 +9815,7 @@ msgstr "正在处理"
 msgid "正在处理图片"
 msgstr "正在处理图片"
 
-#: src/features/settings/backup/BackupPage.tsx:50
+#: src/features/settings/backup/BackupPage.tsx:47
 msgid "正在处理备份，请稍候"
 msgstr "正在处理备份，请稍候"
 
@@ -9801,12 +9827,12 @@ msgstr "正在安装并重启…"
 msgid "正在导入"
 msgstr "正在导入"
 
-#: src/features/settings/backup/BackupPage.tsx:222
+#: src/features/settings/backup/BackupPage.tsx:221
 #: src/features/settings/backup/use-backup.ts:196
 msgid "正在导入…"
 msgstr "正在导入…"
 
-#: src/features/settings/backup/BackupPage.tsx:162
+#: src/features/settings/backup/BackupPage.tsx:161
 #: src/features/settings/backup/use-backup.ts:196
 msgid "正在导出…"
 msgstr "正在导出…"
@@ -9831,7 +9857,7 @@ msgstr "正在打开文件夹…"
 msgid "正在打开终端…"
 msgstr "正在打开终端…"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:199
+#: src/features/agent-sessions/AgentSessionsTool.tsx:202
 msgid "正在扫描本机会话"
 msgstr "正在扫描本机会话"
 
@@ -9860,7 +9886,7 @@ msgstr "正在暂停"
 msgid "正在更新…"
 msgstr "正在更新…"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:204
+#: src/features/agent-sessions/AgentSessionsTool.tsx:207
 msgid "正在查找 {source} 会话…"
 msgstr "正在查找 {source} 会话…"
 
@@ -9890,7 +9916,7 @@ msgstr "正在检查重置状态"
 msgid "正在检测 rsync 环境…"
 msgstr "正在检测 rsync 环境…"
 
-#: src/features/poetry/LibraryPage.tsx:382
+#: src/features/poetry/LibraryPage.tsx:384
 msgid "正在检索…"
 msgstr "正在检索…"
 
@@ -9948,8 +9974,8 @@ msgstr "正在统计本地存储…"
 msgid "正在继续"
 msgstr "正在继续"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:264
-#: src/features/translation/TranslationTool.tsx:416
+#: src/features/translation/TranslationCanvas.mobile.tsx:267
+#: src/features/translation/TranslationTool.tsx:417
 msgid "正在翻译…"
 msgstr "正在翻译…"
 
@@ -9970,7 +9996,7 @@ msgstr "正在解密备份…"
 msgid "正在解析并校验备份…"
 msgstr "正在解析并校验备份…"
 
-#: src/features/crypto/CryptoResults.tsx:95
+#: src/features/crypto/CryptoResults.tsx:98
 msgid "正在计算摘要"
 msgstr "正在计算摘要"
 
@@ -9985,7 +10011,7 @@ msgstr "正在试听"
 msgid "正在读取"
 msgstr "正在读取"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:206
+#: src/features/agent-sessions/AgentSessionsTool.tsx:209
 msgid "正在读取 {source} · 已处理 {processed} / {total} 条"
 msgstr "正在读取 {source} · 已处理 {processed} / {total} 条"
 
@@ -9998,7 +10024,7 @@ msgstr "正在读取…"
 msgid "正在读取{section}{step}…"
 msgstr "正在读取{section}{step}…"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:112
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:115
 msgid "正在读取最新信息…"
 msgstr "正在读取最新信息…"
 
@@ -10019,7 +10045,7 @@ msgstr "正在读取备注"
 msgid "正在读取对局存档…"
 msgstr "正在读取对局存档…"
 
-#: src/features/agent-sessions/SessionDetail.tsx:328
+#: src/features/agent-sessions/SessionDetail.tsx:331
 msgid "正在读取对话"
 msgstr "正在读取对话"
 
@@ -10088,7 +10114,7 @@ msgstr "此操作仅保留摘要。"
 msgid "此操作会删除该游戏的存档，无法继续上次的对局。"
 msgstr "此操作会删除该游戏的存档，无法继续上次的对局。"
 
-#: src/features/agent-sessions/SessionDetail.tsx:338
+#: src/features/agent-sessions/SessionDetail.tsx:341
 msgid "此来源的用户与助手正文无法读取。"
 msgstr "此来源的用户与助手正文无法读取。"
 
@@ -10151,8 +10177,8 @@ msgid "每方 25 枚棋子。军旗放大本营，地雷放最后两排，炸弹
 msgstr "每方 25 枚棋子。军旗放大本营，地雷放最后两排，炸弹不能放第一排，行营初始为空。点击两枚己方棋子交换位置，或随机布阵；双方确认后红方先行。"
 
 #: src/features/poetry/components/DailyPoemLink.tsx:39
-#: src/features/poetry/components/LibraryWelcomePane.tsx:69
-#: src/features/poetry/components/LibraryWelcomePane.tsx:165
+#: src/features/poetry/components/LibraryWelcomePane.tsx:70
+#: src/features/poetry/components/LibraryWelcomePane.tsx:166
 msgid "每日一诗"
 msgstr "每日一诗"
 
@@ -10173,7 +10199,7 @@ msgid "没有匹配的工具"
 msgstr "没有匹配的工具"
 
 #. 原文和译文均无搜索命中时的标题
-#: src/features/translation/TranslationHistory.tsx:286
+#: src/features/translation/TranslationHistory.tsx:275
 msgid "没有匹配的翻译"
 msgstr "没有匹配的翻译"
 
@@ -10186,23 +10212,23 @@ msgstr "没有可用的中文音色"
 msgid "没有可预览的文件，请返回来源重新打开"
 msgstr "没有可预览的文件，请返回来源重新打开"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:278
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:279
 msgid "没有子文件夹"
 msgstr "没有子文件夹"
 
-#: src/features/poetry/components/CollectionManagement.tsx:408
+#: src/features/poetry/components/CollectionManagement.tsx:409
 #: src/features/poetry/components/PoemList.tsx:196
-#: src/features/poetry/LibraryPage.tsx:398
-#: src/features/poetry/LibraryPage.tsx:471
-#: src/features/poetry/PoemDetailPage.tsx:108
+#: src/features/poetry/LibraryPage.tsx:400
+#: src/features/poetry/LibraryPage.tsx:477
+#: src/features/poetry/PoemDetailPage.tsx:111
 msgid "没有找到作品"
 msgstr "没有找到作品"
 
-#: src/features/poetry/components/AuthorDirectory.tsx:87
+#: src/features/poetry/components/AuthorDirectory.tsx:88
 msgid "没有找到作者"
 msgstr "没有找到作者"
 
-#: src/features/todo/TodoTool.tsx:302
+#: src/features/todo/TodoTool.tsx:305
 msgid "没有找到相关待办"
 msgstr "没有找到相关待办"
 
@@ -10239,7 +10265,7 @@ msgstr "注释包译文"
 
 #: src/features/activity/ActivityEntry.tsx:66
 #: src/features/activity/ActivityEntry.tsx:143
-#: src/features/activity/ActivityPage.tsx:151
+#: src/features/activity/ActivityPage.tsx:153
 msgid "活动"
 msgstr "活动"
 
@@ -10331,7 +10357,7 @@ msgstr "测试连接"
 msgid "测试通过"
 msgstr "测试通过"
 
-#: src/features/translation/TranslationHistory.tsx:232
+#: src/features/translation/TranslationHistory.tsx:220
 msgid "浏览、搜索或清空本机翻译历史记录"
 msgstr "浏览、搜索或清空本机翻译历史记录"
 
@@ -10362,13 +10388,13 @@ msgid "深色"
 msgstr "深色"
 
 #: src/features/lan-transfer/LanShareDialog.tsx:183
-#: src/features/lan-transfer/LanTransferTool.tsx:230
-#: src/features/lan-transfer/LanTransferTool.tsx:304
-#: src/features/lan-transfer/LanTrustedDevices.tsx:141
+#: src/features/lan-transfer/LanTransferTool.tsx:233
+#: src/features/lan-transfer/LanTransferTool.tsx:307
+#: src/features/lan-transfer/LanTrustedDevices.tsx:143
 msgid "添加"
 msgstr "添加"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:407
+#: src/features/ssh-sftp/components/Sidebar.tsx:427
 msgid "添加 SSH 主机以开始连接"
 msgstr "添加 SSH 主机以开始连接"
 
@@ -10436,7 +10462,7 @@ msgstr "添加模型"
 msgid "添加第一台 SSH 主机，即可打开终端、管理文件与监控系统"
 msgstr "添加第一台 SSH 主机，即可打开终端、管理文件与监控系统"
 
-#: src/features/formatter/FormatterActions.tsx:188
+#: src/features/formatter/FormatterActions.tsx:225
 msgid "添加转义"
 msgstr "添加转义"
 
@@ -10483,20 +10509,20 @@ msgstr "清理范围"
 #. 确认清空当前运行期日志的按钮
 #: src/features/about/AboutPanel.tsx:321
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:209
-#: src/features/crypto/CryptoTool.tsx:308
-#: src/features/crypto/CryptoTool.tsx:309
-#: src/features/formatter/FormatterActions.tsx:230
+#: src/features/crypto/CryptoTool.tsx:311
+#: src/features/crypto/CryptoTool.tsx:312
+#: src/features/formatter/FormatterActions.tsx:267
 #: src/features/media-compress/components/CompressDropzone.tsx:226
 #: src/features/music/downloads/DownloadsPanel.tsx:342
 #: src/features/music/library/MusicSearch.tsx:147
-#: src/features/poetry/components/CollectionManagement.tsx:336
-#: src/features/poetry/components/SearchBar.tsx:188
+#: src/features/poetry/components/CollectionManagement.tsx:337
 #: src/features/poetry/components/SearchBar.tsx:189
-#: src/features/poetry/components/SearchBar.tsx:216
-#: src/features/translation/TranslationCanvas.mobile.tsx:183
-#: src/features/translation/TranslationCanvas.mobile.tsx:184
-#: src/features/translation/TranslationTool.tsx:266
+#: src/features/poetry/components/SearchBar.tsx:190
+#: src/features/poetry/components/SearchBar.tsx:217
+#: src/features/translation/TranslationCanvas.mobile.tsx:186
+#: src/features/translation/TranslationCanvas.mobile.tsx:187
 #: src/features/translation/TranslationTool.tsx:267
+#: src/features/translation/TranslationTool.tsx:268
 msgid "清空"
 msgstr "清空"
 
@@ -10504,12 +10530,12 @@ msgstr "清空"
 msgid "清空全部游戏的历史记录？"
 msgstr "清空全部游戏的历史记录？"
 
-#: src/features/translation/TranslationHistory.tsx:356
+#: src/features/translation/TranslationHistory.tsx:345
 msgid "清空全部翻译历史？"
 msgstr "清空全部翻译历史？"
 
 #. 打开全部翻译历史的清空确认
-#: src/features/translation/TranslationHistory.tsx:141
+#: src/features/translation/TranslationHistory.tsx:127
 msgid "清空历史"
 msgstr "清空历史"
 
@@ -10521,7 +10547,7 @@ msgstr "清空所有数据"
 msgid "清空所有数据？"
 msgstr "清空所有数据？"
 
-#: src/features/poetry/components/CollectionManagement.tsx:278
+#: src/features/poetry/components/CollectionManagement.tsx:279
 msgid "清空搜索"
 msgstr "清空搜索"
 
@@ -10557,8 +10583,8 @@ msgstr "清空记录"
 msgid "清空队列"
 msgstr "清空队列"
 
-#: src/features/activity/logs/LogFilters.tsx:168
-#: src/features/settings/backup/BackupPage.tsx:208
+#: src/features/activity/logs/LogFilters.tsx:169
+#: src/features/settings/backup/BackupPage.tsx:207
 msgid "清除"
 msgstr "清除"
 
@@ -10583,9 +10609,9 @@ msgstr "清除当前歌曲歌词？"
 #: src/features/music/MusicPage.tsx:321
 #: src/features/music/MusicPage.tsx:322
 #: src/features/music/tracks/MusicNotice.tsx:121
-#: src/features/poetry/components/AuthorDirectory.tsx:95
-#: src/features/poetry/LibraryPage.tsx:406
-#: src/features/translation/TranslationHistory.tsx:135
+#: src/features/poetry/components/AuthorDirectory.tsx:96
+#: src/features/poetry/LibraryPage.tsx:408
+#: src/features/translation/TranslationHistory.tsx:121
 msgid "清除搜索"
 msgstr "清除搜索"
 
@@ -10594,9 +10620,9 @@ msgid "清除歌词"
 msgstr "清除歌词"
 
 #. 清除面板中的来源、日期、归档条件与搜索词
-#: src/features/activity/logs/LogFilters.tsx:164
 #: src/features/activity/logs/LogFilters.tsx:165
-#: src/features/activity/logs/LogFilters.tsx:216
+#: src/features/activity/logs/LogFilters.tsx:166
+#: src/features/activity/logs/LogFilters.tsx:217
 #: src/features/agent-sessions/SessionFilters.tsx:293
 #: src/features/agent-sessions/SessionFilters.tsx:310
 #: src/features/agent-sessions/SessionResults.tsx:253
@@ -10604,18 +10630,18 @@ msgstr "清除歌词"
 #: src/features/music/library/LocalTrackFilter.tsx:46
 #: src/features/music/tracks/MusicNotice.tsx:121
 #: src/features/poetry/components/CollectionFilter.tsx:46
-#: src/features/poetry/components/CollectionManagement.tsx:423
-#: src/features/poetry/LibraryPage.tsx:276
-#: src/features/poetry/LibraryPage.tsx:361
-#: src/features/poetry/LibraryPage.tsx:362
+#: src/features/poetry/components/CollectionManagement.tsx:424
+#: src/features/poetry/LibraryPage.tsx:278
+#: src/features/poetry/LibraryPage.tsx:363
+#: src/features/poetry/LibraryPage.tsx:364
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:433
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:399
-#: src/features/ssh-sftp/components/Sidebar.tsx:425
+#: src/features/ssh-sftp/components/Sidebar.tsx:445
 #: src/features/todo/TodoFilters.tsx:174
 #: src/features/todo/TodoFilters.tsx:175
 #: src/features/todo/TodoFilters.tsx:233
-#: src/features/todo/TodoTool.tsx:314
-#: src/features/vault/VaultTool.tsx:279
+#: src/features/todo/TodoTool.tsx:317
+#: src/features/vault/VaultTool.tsx:281
 msgid "清除筛选"
 msgstr "清除筛选"
 
@@ -10782,7 +10808,7 @@ msgstr "热门歌曲"
 msgid "版本不受支持（需要 3.1 或更高版本）"
 msgstr "版本不受支持（需要 3.1 或更高版本）"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:215
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:218
 msgid "特殊权限"
 msgstr "特殊权限"
 
@@ -10944,11 +10970,11 @@ msgstr "用户 {cpuUserPct} · 系统 {cpuSysPct}"
 msgid "用户名"
 msgstr "用户名"
 
-#: src/features/agent-sessions/SessionDetail.tsx:243
+#: src/features/agent-sessions/SessionDetail.tsx:246
 msgid "用户和助手正文已加密，仅能读取工具与记忆。"
 msgstr "用户和助手正文已加密，仅能读取工具与记忆。"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:211
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:214
 msgid "用户组"
 msgstr "用户组"
 
@@ -10978,8 +11004,8 @@ msgstr "由 {player} 选择接打，或要求 {offender} 从留下位置重打�
 
 #. 翻译区域下方的模型来源说明；链接文字是当前所选模型名称
 #. 翻译区域下方的模型来源说明；链接文字是当前所选模型名称
-#: src/features/translation/TranslationCanvas.mobile.tsx:284
-#: src/features/translation/TranslationTool.tsx:436
+#: src/features/translation/TranslationCanvas.mobile.tsx:287
+#: src/features/translation/TranslationTool.tsx:437
 msgid "由 <0>{modelName}<1/></0> 驱动"
 msgstr "由 <0>{modelName}<1/></0> 驱动"
 
@@ -11083,7 +11109,7 @@ msgstr "白"
 
 #: src/features/lan-transfer/labels.ts:12
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:316
-#: src/features/lan-transfer/LanTrustedDevices.tsx:79
+#: src/features/lan-transfer/LanTrustedDevices.tsx:81
 msgid "白名单"
 msgstr "白名单"
 
@@ -11146,11 +11172,11 @@ msgstr "目录操作"
 msgid "目标"
 msgstr "目标"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:260
+#: src/features/media-compress/resize/ImageResizePanel.tsx:265
 msgid "目标最大边长"
 msgstr "目标最大边长"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:269
+#: src/features/media-compress/resize/ImageResizePanel.tsx:274
 msgid "目标最小边长"
 msgstr "目标最小边长"
 
@@ -11166,11 +11192,11 @@ msgstr "目标多余文件：保留"
 msgid "目标多余文件：删除"
 msgstr "目标多余文件：删除"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:241
+#: src/features/media-compress/resize/ImageResizePanel.tsx:246
 msgid "目标宽度"
 msgstr "目标宽度"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:326
+#: src/features/media-compress/resize/ImageResizePanel.tsx:331
 #: src/features/media-compress/resize/resize.ts:169
 #: src/features/media-compress/resize/use-image-resize.ts:144
 msgid "目标尺寸需在 1–10000 像素之间"
@@ -11194,7 +11220,7 @@ msgstr "目标排列"
 msgid "目标文件正在上传，请稍后重试"
 msgstr "目标文件正在上传，请稍后重试"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:251
+#: src/features/media-compress/resize/ImageResizePanel.tsx:256
 msgid "目标高度"
 msgstr "目标高度"
 
@@ -11231,7 +11257,7 @@ msgstr "确定"
 msgid "确定删除 “{value}”？"
 msgstr "确定删除 “{value}”？"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:569
+#: src/features/ssh-sftp/SshSftpTool.tsx:570
 msgid "确定删除主机 “{value}”？此操作不可撤销。"
 msgstr "确定删除主机 “{value}”？此操作不可撤销。"
 
@@ -11242,7 +11268,7 @@ msgstr "确定删除共享目录“{pendingName}”？"
 #: src/features/games/engine/ui/GameRestoreDialog.tsx:125
 #: src/features/games/magic-cube/MagicCubeGame.tsx:590
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:435
-#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:232
+#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:234
 msgid "确认"
 msgstr "确认"
 
@@ -11250,7 +11276,7 @@ msgstr "确认"
 msgid "确认修改"
 msgstr "确认修改"
 
-#: src/features/agent-sessions/SessionDetail.tsx:440
+#: src/features/agent-sessions/SessionDetail.tsx:443
 #: src/features/ai-configuration/AiDeleteDialog.tsx:137
 msgid "确认删除"
 msgstr "确认删除"
@@ -11275,7 +11301,7 @@ msgstr "确认后将删除远端目标中源端不存在的 {deletedCount} 项�
 msgid "确认密码"
 msgstr "确认密码"
 
-#: src/features/settings/backup/BackupPage.tsx:222
+#: src/features/settings/backup/BackupPage.tsx:221
 msgid "确认导入"
 msgstr "确认导入"
 
@@ -11303,7 +11329,7 @@ msgstr "确认清除"
 msgid "确认码"
 msgstr "确认码"
 
-#: src/features/settings/backup/BackupPage.tsx:276
+#: src/features/settings/backup/BackupPage.tsx:275
 msgid "确认覆盖"
 msgstr "确认覆盖"
 
@@ -11378,7 +11404,7 @@ msgid "离线翻译文本"
 msgstr "离线翻译文本"
 
 #: src/features/about/ResetBoundary.tsx:61
-#: src/features/translation/ModelManager.tsx:273
+#: src/features/translation/ModelManager.tsx:279
 #: src/features/translation/TranslationSettings.tsx:148
 msgid "离线翻译模型"
 msgstr "离线翻译模型"
@@ -11387,16 +11413,16 @@ msgstr "离线翻译模型"
 msgid "离线阅读、收藏与 AI 译文"
 msgstr "离线阅读、收藏与 AI 译文"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:140
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:96
 msgid "私钥"
 msgstr "私钥"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:93
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:229
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:151
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:298
 msgid "私钥文件"
 msgstr "私钥文件"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:123
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:126
 msgid "种类"
 msgstr "种类"
 
@@ -11440,37 +11466,39 @@ msgstr "移动端不支持导入本地译文包"
 #: src/features/music/downloads/DownloadTasksStrip.tsx:150
 #: src/features/music/downloads/DownloadTasksStrip.tsx:151
 #: src/features/music/tracks/use-music-batch.tsx:279
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:176
-#: src/features/translation/ModelManager.tsx:455
-#: src/features/translation/ModelManager.tsx:523
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:250
+#: src/features/translation/ModelManager.tsx:474
+#: src/features/translation/ModelManager.tsx:545
 msgid "移除"
 msgstr "移除"
 
-#: src/features/translation/ModelManager.tsx:454
+#: src/features/translation/ModelManager.tsx:473
 msgid "移除 {name}"
 msgstr "移除 {name}"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:208
+#: src/features/lan-transfer/LanTrustedDevices.tsx:215
 msgid "移除“{pendingLabel}”？"
 msgstr "移除“{pendingLabel}”？"
 
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:163
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:237
 msgid "移除“{pendingTarget}”的信任记录？下次连接该服务器时将重新核对主机密钥指纹。"
 msgstr "移除“{pendingTarget}”的信任记录？下次连接该服务器时将重新核对主机密钥指纹。"
 
-#: src/features/translation/ModelManager.tsx:508
+#: src/features/translation/ModelManager.tsx:530
 msgid "移除「{modelName}」模型，之后可重新下载。"
 msgstr "移除「{modelName}」模型，之后可重新下载。"
 
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:139
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:75
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:82
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:212
 msgid "移除信任"
 msgstr "移除信任"
 
-#: src/features/lan-transfer/LanTrustedDevices.tsx:210
+#: src/features/lan-transfer/LanTrustedDevices.tsx:217
 msgid "移除后，该设备将不再自动获得访问权限。"
 msgstr "移除后，该设备将不再自动获得访问权限。"
 
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:160
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:234
 msgid "移除已知主机"
 msgstr "移除已知主机"
 
@@ -11479,7 +11507,7 @@ msgstr "移除已知主机"
 msgid "移除播放历史"
 msgstr "移除播放历史"
 
-#: src/features/translation/ModelManager.tsx:505
+#: src/features/translation/ModelManager.tsx:527
 msgid "移除模型"
 msgstr "移除模型"
 
@@ -11493,11 +11521,11 @@ msgstr "移除歌曲"
 msgid "移除草稿图片"
 msgstr "移除草稿图片"
 
-#: src/features/formatter/FormatterActions.tsx:195
+#: src/features/formatter/FormatterActions.tsx:232
 msgid "移除转义"
 msgstr "移除转义"
 
-#: src/features/updater/UpdaterDialog.tsx:138
+#: src/features/updater/UpdaterDialog.tsx:139
 msgid "稍后"
 msgstr "稍后"
 
@@ -11505,11 +11533,11 @@ msgstr "稍后"
 msgid "稍后刷新再试"
 msgstr "稍后刷新再试"
 
-#: src/features/updater/UpdaterDialog.tsx:131
+#: src/features/updater/UpdaterDialog.tsx:132
 msgid "稍后安装"
 msgstr "稍后安装"
 
-#: src/features/updater/UpdaterDialog.tsx:132
+#: src/features/updater/UpdaterDialog.tsx:133
 msgid "稍后重启"
 msgstr "稍后重启"
 
@@ -11526,7 +11554,7 @@ msgstr "空位，第 {row} 行，第 {column} 列"
 msgid "空格"
 msgstr "空格"
 
-#: src/features/crypto/CryptoTool.tsx:400
+#: src/features/crypto/CryptoTool.tsx:403
 msgid "空格分隔"
 msgstr "空格分隔"
 
@@ -11537,8 +11565,8 @@ msgstr "空目录"
 #: src/features/about/AboutPanel.tsx:162
 #: src/features/about/AboutPanel.tsx:167
 #: src/features/about/AboutPanel.tsx:193
-#: src/features/home/HomePage.tsx:220
-#: src/features/home/HomePage.tsx:230
+#: src/features/home/HomePage.tsx:223
+#: src/features/home/HomePage.tsx:233
 msgid "空闲"
 msgstr "空闲"
 
@@ -11550,7 +11578,7 @@ msgstr "窗口控制"
 msgid "立体视角"
 msgstr "立体视角"
 
-#: src/features/updater/UpdaterDialog.tsx:156
+#: src/features/updater/UpdaterDialog.tsx:157
 msgid "立即安装"
 msgstr "立即安装"
 
@@ -11695,11 +11723,11 @@ msgstr "等待监控数据"
 msgid "等待确认"
 msgstr "等待确认"
 
-#: src/features/crypto/CryptoResults.tsx:127
+#: src/features/crypto/CryptoResults.tsx:130
 msgid "等待输入 JWT"
 msgstr "等待输入 JWT"
 
-#: src/features/crypto/CryptoResults.tsx:57
+#: src/features/crypto/CryptoResults.tsx:60
 msgid "等待输入文本"
 msgstr "等待输入文本"
 
@@ -11749,8 +11777,8 @@ msgstr "筛选当前列表"
 msgid "筛选当前目录"
 msgstr "筛选当前目录"
 
-#: src/features/activity/logs/LogFilters.tsx:177
-#: src/features/activity/logs/LogFilters.tsx:191
+#: src/features/activity/logs/LogFilters.tsx:178
+#: src/features/activity/logs/LogFilters.tsx:192
 msgid "筛选日志"
 msgstr "筛选日志"
 
@@ -11785,7 +11813,7 @@ msgid "管理 AI 配置"
 msgstr "管理 AI 配置"
 
 #: src/features/games/hub/GamesHubPage.tsx:119
-#: src/features/home/HomePage.tsx:248
+#: src/features/home/HomePage.tsx:251
 msgid "管理功能入口"
 msgstr "管理功能入口"
 
@@ -11794,11 +11822,13 @@ msgstr "管理功能入口"
 msgid "管理授权 {name}"
 msgstr "管理授权 {name}"
 
-#: src/features/translation/ModelManager.tsx:207
-#: src/features/translation/ModelManager.tsx:208
-#: src/features/translation/ModelManager.tsx:214
-#: src/features/translation/TranslationToolbar.tsx:148
-#: src/features/translation/TranslationToolbar.tsx:149
+#: src/features/translation/ModelManager.tsx:211
+#: src/features/translation/ModelManager.tsx:212
+#: src/features/translation/ModelManager.tsx:218
+#: src/features/translation/TranslationToolbar.tsx:191
+#: src/features/translation/TranslationToolbar.tsx:192
+#: src/features/translation/TranslationToolbar.tsx:202
+#: src/features/translation/TranslationToolbar.tsx:205
 msgid "管理模型"
 msgstr "管理模型"
 
@@ -11811,16 +11841,16 @@ msgstr "类型"
 msgid "粉球"
 msgstr "粉球"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:184
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:187
 msgid "粘滞位"
 msgstr "粘滞位"
 
-#: src/features/crypto/CryptoTool.tsx:156
+#: src/features/crypto/CryptoTool.tsx:157
 msgid "粘贴 JWT 令牌（支持含 Bearer 前缀）"
 msgstr "粘贴 JWT 令牌（支持含 Bearer 前缀）"
 
-#: src/features/formatter/FormatterTool.tsx:168
-#: src/features/formatter/FormatterTool.tsx:207
+#: src/features/formatter/FormatterTool.tsx:169
+#: src/features/formatter/FormatterTool.tsx:208
 msgid "粘贴或输入 {languageLabel} 内容"
 msgstr "粘贴或输入 {languageLabel} 内容"
 
@@ -11830,7 +11860,7 @@ msgstr "粘贴或输入 {languageLabel} 内容"
 msgid "精确转动"
 msgstr "精确转动"
 
-#: src/features/agent-sessions/SessionConversation.tsx:35
+#: src/features/agent-sessions/SessionConversation.tsx:36
 msgid "系统"
 msgstr "系统"
 
@@ -11911,8 +11941,8 @@ msgid "约原体积的 {ratioPercent}%"
 msgstr "约原体积的 {ratioPercent}%"
 
 #. 诗词阅读行距预设：紧凑 1.6
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:253
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:292
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:277
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:316
 msgid "紧凑"
 msgstr "紧凑"
 
@@ -11984,7 +12014,7 @@ msgstr "结束本局"
 
 #: src/features/activity/logs/ExecutionLogList.tsx:223
 #: src/features/activity/logs/LogFilters.tsx:116
-#: src/features/crypto/CryptoTool.tsx:372
+#: src/features/crypto/CryptoTool.tsx:375
 msgid "结果"
 msgstr "结果"
 
@@ -12001,11 +12031,11 @@ msgstr "统计待办与分类"
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:527
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:540
 #: src/features/transfers/TransferControls.tsx:36
-#: src/features/translation/ModelManager.tsx:185
+#: src/features/translation/ModelManager.tsx:189
 msgid "继续"
 msgstr "继续"
 
-#: src/features/home/HomePage.tsx:207
+#: src/features/home/HomePage.tsx:210
 msgid "继续：{lastTitle}"
 msgstr "继续：{lastTitle}"
 
@@ -12018,7 +12048,7 @@ msgstr "继续上次"
 msgid "继续上次游戏？"
 msgstr "继续上次游戏？"
 
-#: src/features/updater/UpdaterDialog.tsx:174
+#: src/features/updater/UpdaterDialog.tsx:175
 msgid "继续下载"
 msgstr "继续下载"
 
@@ -12064,7 +12094,7 @@ msgstr "继续游戏"
 #: src/features/ai-configuration/AiEditorDialog.tsx:439
 #: src/features/todo/TodoItemDialog.tsx:105
 #: src/features/vault/VaultInlineEditor.tsx:464
-#: src/features/vault/VaultTool.tsx:369
+#: src/features/vault/VaultTool.tsx:371
 msgid "继续编辑"
 msgstr "继续编辑"
 
@@ -12095,7 +12125,7 @@ msgstr "缓存媒体封面"
 msgid "缓存文件已失效，请重新下载"
 msgstr "缓存文件已失效，请重新下载"
 
-#: src/features/crypto/CryptoTool.tsx:189
+#: src/features/crypto/CryptoTool.tsx:190
 msgid "编码"
 msgstr "编码"
 
@@ -12186,12 +12216,12 @@ msgstr "编辑账号"
 msgid "编辑路径"
 msgstr "编辑路径"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:191
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:192
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:207
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:208
 msgid "缩小"
 msgstr "缩小"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:194
+#: src/features/media-compress/resize/ImageResizePanel.tsx:199
 #: src/features/preview/ImagePreview.tsx:237
 #: src/features/preview/ImagePreview.tsx:239
 #: src/features/preview/ImagePreview.tsx:250
@@ -12199,12 +12229,12 @@ msgctxt "zoom"
 msgid "缩小"
 msgstr "缩小"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:143
+#: src/features/media-compress/resize/ImageResizePanel.tsx:147
 #: src/features/media-compress/resize/ResizeControls.tsx:77
 msgid "缩放方式"
 msgstr "缩放方式"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:163
+#: src/features/media-compress/resize/ImageResizePanel.tsx:167
 msgid "缩放比例"
 msgstr "缩放比例"
 
@@ -12247,17 +12277,17 @@ msgstr "翻棋"
 #: src/features/home/entries.tsx:143
 #: src/features/navigation/NavigationRail.desktop.tsx:111
 #: src/features/settings/SettingsOverview.tsx:48
-#: src/features/settings/SettingsPage.tsx:115
-#: src/features/settings/SettingsPage.tsx:163
-#: src/features/translation/TranslationCanvas.mobile.tsx:222
-#: src/features/translation/TranslationTool.tsx:337
-#: src/features/translation/TranslationToolbar.tsx:175
-#: src/features/translation/TranslationToolbar.tsx:185
+#: src/features/settings/SettingsPage.tsx:116
+#: src/features/settings/SettingsPage.tsx:164
+#: src/features/translation/TranslationCanvas.mobile.tsx:225
+#: src/features/translation/TranslationTool.tsx:338
+#: src/features/translation/TranslationToolbar.tsx:233
+#: src/features/translation/TranslationToolbar.tsx:244
 msgid "翻译"
 msgstr "翻译"
 
-#: src/features/settings/SettingsPage.tsx:115
-#: src/features/settings/SettingsPage.tsx:163
+#: src/features/settings/SettingsPage.tsx:116
+#: src/features/settings/SettingsPage.tsx:164
 msgid "翻译与划词"
 msgstr "翻译与划词"
 
@@ -12286,8 +12316,8 @@ msgid "翻译内容过长"
 msgstr "翻译内容过长"
 
 #. 翻译工具标题栏打开历史的按钮
-#: src/features/translation/TranslationHistory.tsx:70
-#: src/features/translation/TranslationHistory.tsx:229
+#: src/features/translation/TranslationHistory.tsx:217
+#: src/features/translation/TranslationToolbar.tsx:157
 msgid "翻译历史"
 msgstr "翻译历史"
 
@@ -12308,18 +12338,19 @@ msgid "翻译模型"
 msgstr "翻译模型"
 
 #: src/features/command-palette/CommandPalette.tsx:253
-#: src/features/translation/TranslationToolbar.tsx:166
-#: src/features/translation/TranslationToolbar.tsx:167
+#: src/features/translation/TranslationToolbar.tsx:221
+#: src/features/translation/TranslationToolbar.tsx:222
+#: src/features/translation/TranslationToolbar.tsx:228
 msgid "翻译设置"
 msgstr "翻译设置"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:165
-#: src/features/translation/TranslationTool.tsx:291
+#: src/features/translation/TranslationCanvas.mobile.tsx:168
+#: src/features/translation/TranslationTool.tsx:292
 msgid "翻译输入"
 msgstr "翻译输入"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:273
-#: src/features/translation/TranslationTool.tsx:426
+#: src/features/translation/TranslationCanvas.mobile.tsx:276
+#: src/features/translation/TranslationTool.tsx:427
 msgid "翻译输出"
 msgstr "翻译输出"
 
@@ -12445,7 +12476,7 @@ msgid "至少保留一项"
 msgstr "至少保留一项"
 
 #: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:89
-#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:187
+#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:189
 msgid "至少修改其中一个名称。"
 msgstr "至少修改其中一个名称。"
 
@@ -12515,7 +12546,7 @@ msgstr "行营内棋子不能被攻击，但可以走出。翻棋中大本营视
 msgid "行营内的棋子不能被攻击，但可以主动走出。棋子进入大本营后不能再移动。地雷和军旗始终不能移动。"
 msgstr "行营内的棋子不能被攻击，但可以主动走出。棋子进入大本营后不能再移动。地雷和军旗始终不能移动。"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:230
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:254
 msgid "行距"
 msgstr "行距"
 
@@ -12531,7 +12562,7 @@ msgstr "要移动的文件夹"
 msgid "覆盖"
 msgstr "覆盖"
 
-#: src/features/settings/backup/BackupPage.tsx:241
+#: src/features/settings/backup/BackupPage.tsx:240
 msgid "覆盖已有数据？"
 msgstr "覆盖已有数据？"
 
@@ -12550,7 +12581,7 @@ msgid "规则操作"
 msgstr "规则操作"
 
 #: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:76
-#: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:145
+#: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:146
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:107
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:192
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:193
@@ -12575,7 +12606,7 @@ msgstr "解析中"
 msgid "解析起始目录"
 msgstr "解析起始目录"
 
-#: src/features/crypto/CryptoTool.tsx:189
+#: src/features/crypto/CryptoTool.tsx:190
 msgid "解码"
 msgstr "解码"
 
@@ -12641,7 +12672,7 @@ msgstr "记录中的 session ID 冲突，暂时无法读取"
 msgid "许可待确认，暂不开放下载"
 msgstr "许可待确认，暂不开放下载"
 
-#: src/features/lan-transfer/LanTransferTool.tsx:282
+#: src/features/lan-transfer/LanTransferTool.tsx:285
 msgid "设备"
 msgstr "设备"
 
@@ -12660,7 +12691,7 @@ msgstr "设备名"
 #: src/features/navigation/NavigationRail.desktop.tsx:379
 #: src/features/navigation/NavigationRail.desktop.tsx:380
 #: src/features/navigation/NavigationRail.desktop.tsx:414
-#: src/features/settings/SettingsPage.tsx:113
+#: src/features/settings/SettingsPage.tsx:114
 msgid "设置"
 msgstr "设置"
 
@@ -12669,7 +12700,7 @@ msgstr "设置"
 msgid "设置 Android 安装权限"
 msgstr "设置 Android 安装权限"
 
-#: src/features/settings/SettingsPage.tsx:333
+#: src/features/settings/SettingsPage.tsx:336
 msgid "设置分类"
 msgstr "设置分类"
 
@@ -12681,11 +12712,11 @@ msgstr "设置完成状态"
 msgid "设置放弃状态"
 msgstr "设置放弃状态"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:182
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:185
 msgid "设置用户 ID"
 msgstr "设置用户 ID"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:183
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:186
 msgid "设置用户组 ID"
 msgstr "设置用户组 ID"
 
@@ -12698,12 +12729,12 @@ msgstr "访问与权限"
 msgid "访问局域网服务"
 msgstr "访问局域网服务"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:155
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:158
 msgid "访问时间"
 msgstr "访问时间"
 
 #: src/features/lan-transfer/LanPendingAuthRequestsPanel.tsx:65
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:165
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:168
 msgid "访问权限"
 msgstr "访问权限"
 
@@ -12722,8 +12753,8 @@ msgstr "访问设备"
 #: src/features/poetry/components/PoetryTranslationSection.tsx:106
 #: src/features/poetry/components/PoetryTranslationSection.tsx:121
 #: src/features/poetry/components/ReadingModeTabs.tsx:34
-#: src/features/translation/TranslationHistory.tsx:545
-#: src/features/translation/TranslationTool.tsx:360
+#: src/features/translation/TranslationHistoryRow.tsx:131
+#: src/features/translation/TranslationTool.tsx:361
 msgid "译文"
 msgstr "译文"
 
@@ -12748,8 +12779,8 @@ msgstr "译文包内容无效"
 msgid "译文包已导入"
 msgstr "译文包已导入"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:272
-#: src/features/translation/TranslationTool.tsx:425
+#: src/features/translation/TranslationCanvas.mobile.tsx:275
+#: src/features/translation/TranslationTool.tsx:426
 msgid "译文将显示在这里"
 msgstr "译文将显示在这里"
 
@@ -12810,7 +12841,7 @@ msgstr "诗词库同步已取消"
 msgid "诗词数据库"
 msgstr "诗词数据库"
 
-#: src/features/poetry/LibraryManagePage.tsx:106
+#: src/features/poetry/LibraryManagePage.tsx:108
 msgid "诗词数据管理"
 msgstr "诗词数据管理"
 
@@ -12882,7 +12913,7 @@ msgid "该视频仅包含 1 个分集"
 msgstr "该视频仅包含 1 个分集"
 
 #. 导入密钥表单：勾选表示该私钥需要口令
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:304
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:376
 msgid "该私钥有口令"
 msgstr "该私钥有口令"
 
@@ -12912,7 +12943,7 @@ msgstr "说明已截断"
 msgid "请为主机选择认证密钥"
 msgstr "请为主机选择认证密钥"
 
-#: src/features/translation/ModelManager.tsx:296
+#: src/features/translation/ModelManager.tsx:306
 msgid "请先下载模型"
 msgstr "请先下载模型"
 
@@ -12949,7 +12980,7 @@ msgstr "请先安装离线翻译模型。"
 msgid "请先导入私钥"
 msgstr "请先导入私钥"
 
-#: src/features/poetry/components/CollectionManagement.tsx:348
+#: src/features/poetry/components/CollectionManagement.tsx:349
 #: src/features/poetry/hooks/use-poetry-collections-manage.ts:102
 #: src/features/poetry/hooks/use-poetry-local-data.ts:65
 msgid "请先选择合集"
@@ -13055,7 +13086,7 @@ msgstr "请输入或导入歌词内容"
 msgid "请输入有效文本并选择支持的语言"
 msgstr "请输入有效文本并选择支持的语言"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:308
+#: src/features/media-compress/resize/ImageResizePanel.tsx:313
 msgid "请输入有效的目标尺寸"
 msgstr "请输入有效的目标尺寸"
 
@@ -13105,7 +13136,7 @@ msgstr "读写"
 #: src/features/mcp/McpToolsTable.tsx:148
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:407
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:512
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:198
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:201
 msgid "读取"
 msgstr "读取"
 
@@ -13114,15 +13145,15 @@ msgstr "读取"
 msgid "读取 Android 更新清单"
 msgstr "读取 Android 更新清单"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:202
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:205
 msgid "读取、写入"
 msgstr "读取、写入"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:204
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:207
 msgid "读取、写入、执行"
 msgstr "读取、写入、执行"
 
-#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:200
+#: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:203
 msgid "读取、执行"
 msgstr "读取、执行"
 
@@ -13143,7 +13174,7 @@ msgstr "读取历史摘要失败"
 msgid "读取图片"
 msgstr "读取图片"
 
-#: src/features/poetry/components/CollectionManagement.tsx:383
+#: src/features/poetry/components/CollectionManagement.tsx:384
 #: src/features/poetry/components/PoetryReadError.tsx:26
 msgid "读取失败"
 msgstr "读取失败"
@@ -13156,7 +13187,7 @@ msgstr "读取完整图文"
 msgid "读取封面图片失败"
 msgstr "读取封面图片失败"
 
-#: src/features/todo/TodoTool.tsx:281
+#: src/features/todo/TodoTool.tsx:284
 msgid "读取待办失败"
 msgstr "读取待办失败"
 
@@ -13233,11 +13264,11 @@ msgstr "调整密码条目顺序"
 msgid "调整尺寸"
 msgstr "调整尺寸"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:461
+#: src/features/ssh-sftp/SshSftpTool.tsx:462
 msgid "调整左侧面板宽度"
 msgstr "调整左侧面板宽度"
 
-#: src/features/translation/TranslationHistory.tsx:293
+#: src/features/translation/TranslationHistory.tsx:282
 msgid "调整搜索内容后重试"
 msgstr "调整搜索内容后重试"
 
@@ -13248,10 +13279,10 @@ msgstr "调整搜索内容后重试"
 msgid "调整母球"
 msgstr "调整母球"
 
-#: src/features/ssh-sftp/components/Sidebar.tsx:232
-#: src/features/ssh-sftp/components/Sidebar.tsx:233
-#: src/features/vault/VaultFilters.tsx:112
-#: src/features/vault/VaultFilters.tsx:114
+#: src/features/ssh-sftp/components/Sidebar.tsx:238
+#: src/features/ssh-sftp/components/Sidebar.tsx:239
+#: src/features/vault/VaultFilters.tsx:113
+#: src/features/vault/VaultFilters.tsx:115
 msgid "调整顺序"
 msgstr "调整顺序"
 
@@ -13363,7 +13394,7 @@ msgstr "转动 180 度"
 msgid "转动开始计时"
 msgstr "转动开始计时"
 
-#: src/features/crypto/CryptoTool.tsx:475
+#: src/features/crypto/CryptoTool.tsx:478
 msgid "转换结果将实时显示在这里"
 msgstr "转换结果将实时显示在这里"
 
@@ -13393,12 +13424,12 @@ msgstr "轮到你时可以认输"
 msgid "轮换 MCP 凭据"
 msgstr "轮换 MCP 凭据"
 
-#: src/features/translation/ModelManager.tsx:304
-#: src/features/translation/ModelManager.tsx:379
+#: src/features/translation/ModelManager.tsx:314
+#: src/features/translation/ModelManager.tsx:389
 msgid "轻量版"
 msgstr "轻量版"
 
-#: src/features/agent-sessions/SessionDetail.tsx:399
+#: src/features/agent-sessions/SessionDetail.tsx:402
 msgid "较早记录"
 msgstr "较早记录"
 
@@ -13410,7 +13441,7 @@ msgstr "辅助"
 msgid "辅助功能权限已重置，请重新开启划词翻译并授权"
 msgstr "辅助功能权限已重置，请重新开启划词翻译并授权"
 
-#: src/features/crypto/CryptoTool.tsx:265
+#: src/features/crypto/CryptoTool.tsx:268
 msgid "输入"
 msgstr "输入"
 
@@ -13438,20 +13469,20 @@ msgstr "输入歌名，找到喜欢的音乐"
 msgid "输入歌名与歌手后点击搜索，从候选结果中选用即可。"
 msgstr "输入歌名与歌手后点击搜索，从候选结果中选用即可。"
 
-#: src/features/crypto/CryptoTool.tsx:158
+#: src/features/crypto/CryptoTool.tsx:159
 msgid "输入要编码的文本"
 msgstr "输入要编码的文本"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:164
-#: src/features/translation/TranslationTool.tsx:290
+#: src/features/translation/TranslationCanvas.mobile.tsx:167
+#: src/features/translation/TranslationTool.tsx:291
 msgid "输入要翻译的文本"
 msgstr "输入要翻译的文本"
 
-#: src/features/crypto/CryptoTool.tsx:159
+#: src/features/crypto/CryptoTool.tsx:160
 msgid "输入要解码的内容"
 msgstr "输入要解码的内容"
 
-#: src/features/crypto/CryptoTool.tsx:154
+#: src/features/crypto/CryptoTool.tsx:155
 msgid "输入要计算哈希摘要的文本"
 msgstr "输入要计算哈希摘要的文本"
 
@@ -13468,7 +13499,7 @@ msgid "输出格式"
 msgstr "输出格式"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:116
-#: src/features/media-compress/resize/ImageResizePanel.tsx:137
+#: src/features/media-compress/resize/ImageResizePanel.tsx:141
 #: src/features/media-compress/video/VideoCompressPanel.tsx:169
 msgid "输出设置"
 msgstr "输出设置"
@@ -13512,19 +13543,19 @@ msgstr "运行状态"
 msgid "近 7 天"
 msgstr "近 7 天"
 
-#: src/features/activity/ActivityPage.tsx:158
+#: src/features/activity/ActivityPage.tsx:160
 #: src/features/games/history/GameHistoryPage.tsx:66
 #: src/features/music/library/PartsDialog.tsx:150
 #: src/features/music/library/PlaylistPickerDialog.tsx:259
 msgid "返回"
 msgstr "返回"
 
-#: src/features/agent-sessions/SessionDetail.tsx:157
+#: src/features/agent-sessions/SessionDetail.tsx:160
 msgid "返回会话列表"
 msgstr "返回会话列表"
 
-#: src/features/poetry/LibraryPage.tsx:506
-#: src/features/poetry/LibraryPage.tsx:507
+#: src/features/poetry/LibraryPage.tsx:513
+#: src/features/poetry/LibraryPage.tsx:514
 #: src/features/vault/VaultInspector.tsx:155
 msgid "返回列表"
 msgstr "返回列表"
@@ -13534,10 +13565,10 @@ msgstr "返回列表"
 msgid "返回历史记录"
 msgstr "返回历史记录"
 
-#: src/features/poetry/LibraryManagePage.tsx:80
 #: src/features/poetry/LibraryManagePage.tsx:81
-#: src/features/poetry/PoemDetailPage.tsx:47
+#: src/features/poetry/LibraryManagePage.tsx:82
 #: src/features/poetry/PoemDetailPage.tsx:48
+#: src/features/poetry/PoemDetailPage.tsx:49
 msgid "返回古诗词"
 msgstr "返回古诗词"
 
@@ -13555,7 +13586,7 @@ msgid "返回应用"
 msgstr "返回应用"
 
 #. 单条日志详情返回摘要列表
-#: src/features/activity/logs/LogDetailShell.tsx:89
+#: src/features/activity/logs/LogDetailShell.tsx:91
 msgid "返回日志列表"
 msgstr "返回日志列表"
 
@@ -13569,15 +13600,15 @@ msgid "返回模式选择"
 msgstr "返回模式选择"
 
 #: src/features/about/AboutPanel.tsx:101
-#: src/features/settings/backup/BackupPage.tsx:67
-#: src/features/settings/SettingsPage.tsx:241
-#: src/features/settings/SettingsPage.tsx:294
+#: src/features/settings/backup/BackupPage.tsx:65
+#: src/features/settings/SettingsPage.tsx:243
+#: src/features/settings/SettingsPage.tsx:297
 msgid "返回设置"
 msgstr "返回设置"
 
-#: src/features/settings/SettingsPage.tsx:207
 #: src/features/settings/SettingsPage.tsx:208
-#: src/features/settings/SettingsPage.tsx:210
+#: src/features/settings/SettingsPage.tsx:209
+#: src/features/settings/SettingsPage.tsx:211
 msgid "返回诗词"
 msgstr "返回诗词"
 
@@ -13588,14 +13619,14 @@ msgstr "返回音乐"
 
 #: src/components/AppErrorBoundary.tsx:111
 #: src/components/AppErrorBoundary.tsx:134
-#: src/components/ToolPageHeader.tsx:64
-#: src/components/ToolPageHeader.tsx:64
-#: src/features/formatter/FormatterActions.tsx:269
-#: src/features/formatter/FormatterActions.tsx:269
-#: src/features/todo/TodoTool.tsx:168
-#: src/features/todo/TodoTool.tsx:168
-#: src/features/vault/VaultFilters.tsx:55
-#: src/features/vault/VaultFilters.tsx:55
+#: src/components/ToolPageHeader.tsx:68
+#: src/components/ToolPageHeader.tsx:68
+#: src/features/formatter/FormatterActions.tsx:308
+#: src/features/formatter/FormatterActions.tsx:308
+#: src/features/todo/TodoTool.tsx:171
+#: src/features/todo/TodoTool.tsx:171
+#: src/features/vault/VaultFilters.tsx:56
+#: src/features/vault/VaultFilters.tsx:56
 msgid "返回首页"
 msgstr "返回首页"
 
@@ -13628,7 +13659,7 @@ msgstr "这里还没有音乐"
 msgid "这首歌曲暂时无法播放"
 msgstr "这首歌曲暂时无法播放"
 
-#: src/features/poetry/components/LibraryWelcomePane.tsx:111
+#: src/features/poetry/components/LibraryWelcomePane.tsx:112
 msgid "进入阅读"
 msgstr "进入阅读"
 
@@ -13641,11 +13672,11 @@ msgstr "进攻方获胜"
 #: src/features/games/hub/GamesHubPage.tsx:157
 #: src/features/games/hub/GamesHubPage.tsx:286
 #: src/features/lan-transfer/LanTransferActivity.tsx:32
-#: src/features/todo/TodoTool.tsx:194
+#: src/features/todo/TodoTool.tsx:197
 msgid "进行中"
 msgstr "进行中"
 
-#: src/features/home/HomePage.tsx:228
+#: src/features/home/HomePage.tsx:231
 msgid "进行中传输"
 msgstr "进行中传输"
 
@@ -13683,7 +13714,7 @@ msgstr "远端已存在 “{existingName}”，请重新命名"
 msgid "远端已存在 “{name}”"
 msgstr "远端已存在 “{name}”"
 
-#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:164
+#: src/features/ssh-sftp/components/sftp/ConflictDialog.tsx:165
 msgid "远端已有名称"
 msgstr "远端已有名称"
 
@@ -13885,8 +13916,8 @@ msgstr "选彩"
 
 #: src/features/lan-transfer/LanShareDialog.tsx:128
 #: src/features/lan-transfer/LanTransferSettingsDialog.tsx:277
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:249
-#: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:134
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:321
+#: src/features/ssh-sftp/components/sftp/ExtractDialog.tsx:135
 msgid "选择"
 msgstr "选择"
 
@@ -13895,7 +13926,7 @@ msgstr "选择"
 msgid "选择 AI 服务配置"
 msgstr "选择 AI 服务配置"
 
-#: src/features/agent-sessions/SessionDetail.tsx:490
+#: src/features/agent-sessions/SessionDetail.tsx:493
 msgid "选择一个会话"
 msgstr "选择一个会话"
 
@@ -13904,7 +13935,7 @@ msgid "选择一个视频"
 msgstr "选择一个视频"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:92
-#: src/features/media-compress/resize/ImageResizePanel.tsx:113
+#: src/features/media-compress/resize/ImageResizePanel.tsx:117
 msgid "选择一张图片"
 msgstr "选择一张图片"
 
@@ -13945,8 +13976,8 @@ msgstr "选择压缩程度"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:85
 #: src/features/media-compress/image/ImageCompressPanel.tsx:94
-#: src/features/media-compress/resize/ImageResizePanel.tsx:106
-#: src/features/media-compress/resize/ImageResizePanel.tsx:115
+#: src/features/media-compress/resize/ImageResizePanel.tsx:110
+#: src/features/media-compress/resize/ImageResizePanel.tsx:119
 msgid "选择图片"
 msgstr "选择图片"
 
@@ -13959,7 +13990,7 @@ msgstr "选择备份文件"
 msgid "选择导出数据"
 msgstr "选择导出数据"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:217
+#: src/features/media-compress/resize/ImageResizePanel.tsx:222
 msgid "选择尺寸模式"
 msgstr "选择尺寸模式"
 
@@ -13967,7 +13998,7 @@ msgstr "选择尺寸模式"
 msgid "选择已保存的候选"
 msgstr "选择已保存的候选"
 
-#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:308
+#: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:309
 msgid "选择当前文件夹"
 msgstr "选择当前文件夹"
 
@@ -13993,8 +14024,8 @@ msgstr "选择月份"
 msgid "选择游戏"
 msgstr "选择游戏"
 
-#: src/features/translation/TranslationCanvas.mobile.tsx:98
-#: src/features/translation/TranslationTool.tsx:153
+#: src/features/translation/TranslationCanvas.mobile.tsx:101
+#: src/features/translation/TranslationTool.tsx:154
 msgid "选择源语言"
 msgstr "选择源语言"
 
@@ -14006,8 +14037,8 @@ msgid "选择目标球"
 msgstr "选择目标球"
 
 #: src/features/translation/selection/SelectionPanel.tsx:321
-#: src/features/translation/TranslationCanvas.mobile.tsx:136
-#: src/features/translation/TranslationTool.tsx:162
+#: src/features/translation/TranslationCanvas.mobile.tsx:139
+#: src/features/translation/TranslationTool.tsx:163
 msgid "选择目标语言"
 msgstr "选择目标语言"
 
@@ -14020,7 +14051,7 @@ msgstr "选择视频"
 msgid "选择私钥"
 msgstr "选择私钥"
 
-#: src/features/ssh-sftp/components/keys/KeyManager.tsx:92
+#: src/features/ssh-sftp/components/keys/KeyManager.tsx:150
 msgid "选择私钥文件"
 msgstr "选择私钥文件"
 
@@ -14028,18 +14059,18 @@ msgstr "选择私钥文件"
 msgid "选择移动位置"
 msgstr "选择移动位置"
 
-#: src/features/crypto/CryptoTool.tsx:176
+#: src/features/crypto/CryptoTool.tsx:177
 msgid "选择算法"
 msgstr "选择算法"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:170
-#: src/features/media-compress/resize/ImageResizePanel.tsx:189
+#: src/features/media-compress/resize/ImageResizePanel.tsx:174
+#: src/features/media-compress/resize/ImageResizePanel.tsx:194
 msgid "选择缩放比例"
 msgstr "选择缩放比例"
 
-#: src/features/formatter/FormatterActions.tsx:200
-#: src/features/formatter/FormatterActions.tsx:295
-#: src/features/formatter/FormatterActions.tsx:313
+#: src/features/formatter/FormatterActions.tsx:237
+#: src/features/formatter/FormatterActions.tsx:334
+#: src/features/formatter/FormatterActions.tsx:352
 msgid "选择缩进"
 msgstr "选择缩进"
 
@@ -14069,7 +14100,7 @@ msgid "选择面和层，再转动选中层。"
 msgstr "选择面和层，再转动选中层。"
 
 #. 一键勾选推荐的诗词合集
-#: src/features/poetry/components/CollectionManagement.tsx:312
+#: src/features/poetry/components/CollectionManagement.tsx:313
 msgid "选推荐"
 msgstr "选推荐"
 
@@ -14089,14 +14120,14 @@ msgstr "选用封面：{candidateTitle}"
 msgid "逐行同步"
 msgstr "逐行同步"
 
-#: src/features/settings/SettingsPage.tsx:113
-#: src/features/settings/SettingsPage.tsx:143
+#: src/features/settings/SettingsPage.tsx:114
+#: src/features/settings/SettingsPage.tsx:144
 msgid "通用与外观"
 msgstr "通用与外观"
 
 #. 桌面端诗词上下单栏通读布局
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:348
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:401
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:372
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:425
 msgid "通读"
 msgstr "通读"
 
@@ -14113,7 +14144,7 @@ msgstr "逼和"
 msgid "道路与安全区"
 msgstr "道路与安全区"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:190
+#: src/features/agent-sessions/AgentSessionsTool.tsx:193
 msgid "部分会话占用未能计量，已显示可确认的记录大小。"
 msgstr "部分会话占用未能计量，已显示可确认的记录大小。"
 
@@ -14124,7 +14155,7 @@ msgstr "部分会话占用未能计量，已显示可确认的记录大小。"
 msgid "部分内容已截断"
 msgstr "部分内容已截断"
 
-#: src/features/agent-sessions/AgentSessionsTool.tsx:157
+#: src/features/agent-sessions/AgentSessionsTool.tsx:160
 msgid "部分来源无法读取"
 msgstr "部分来源无法读取"
 
@@ -14170,7 +14201,7 @@ msgstr "重启中"
 msgid "重启失败，请重试或手动重新打开应用。"
 msgstr "重启失败，请重试或手动重新打开应用。"
 
-#: src/features/updater/UpdaterDialog.tsx:157
+#: src/features/updater/UpdaterDialog.tsx:158
 msgid "重启并更新"
 msgstr "重启并更新"
 
@@ -14252,7 +14283,7 @@ msgid "重新播放"
 msgstr "重新播放"
 
 #: src/features/updater/integration.tsx:50
-#: src/features/updater/UpdaterDialog.tsx:162
+#: src/features/updater/UpdaterDialog.tsx:163
 msgid "重新检查"
 msgstr "重新检查"
 
@@ -14306,7 +14337,7 @@ msgid "重新预览"
 msgstr "重新预览"
 
 #: src/features/about/AboutPanel.tsx:299
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:153
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:169
 msgid "重置"
 msgstr "重置"
 
@@ -14351,9 +14382,9 @@ msgstr "重置魔方？"
 #: src/features/about/AboutPanel.tsx:138
 #: src/features/activity/logs/ExecutionLogList.tsx:176
 #: src/features/activity/transfers/TransferActivity.tsx:63
-#: src/features/agent-sessions/AgentSessionsTool.tsx:121
-#: src/features/agent-sessions/AgentSessionsTool.tsx:137
-#: src/features/agent-sessions/SessionDetail.tsx:309
+#: src/features/agent-sessions/AgentSessionsTool.tsx:124
+#: src/features/agent-sessions/AgentSessionsTool.tsx:140
+#: src/features/agent-sessions/SessionDetail.tsx:312
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:148
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:62
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:60
@@ -14371,7 +14402,7 @@ msgstr "重置魔方？"
 #: src/features/games/replay/ui/ReplayHistoryAction.tsx:68
 #: src/features/games/reversi/ReversiStage.tsx:67
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:324
-#: src/features/lan-transfer/LanTransferTool.tsx:111
+#: src/features/lan-transfer/LanTransferTool.tsx:114
 #: src/features/music/downloads/DownloadsPanel.tsx:334
 #: src/features/music/downloads/DownloadTasksStrip.tsx:135
 #: src/features/music/downloads/DownloadTasksStrip.tsx:136
@@ -14380,10 +14411,10 @@ msgstr "重置魔方？"
 #: src/features/music/lyrics/LyricsView.tsx:277
 #: src/features/music/tracks/MusicNotice.tsx:46
 #: src/features/music/tracks/MusicNotice.tsx:60
-#: src/features/poetry/components/AuthorDirectory.tsx:69
-#: src/features/poetry/components/CollectionManagement.tsx:378
-#: src/features/poetry/components/PoemDetail.tsx:290
-#: src/features/poetry/components/PoemDetail.tsx:371
+#: src/features/poetry/components/AuthorDirectory.tsx:70
+#: src/features/poetry/components/CollectionManagement.tsx:379
+#: src/features/poetry/components/PoemDetail.tsx:291
+#: src/features/poetry/components/PoemDetail.tsx:372
 #: src/features/poetry/components/PoemList.tsx:184
 #: src/features/poetry/components/PoetryLocalManagement.tsx:72
 #: src/features/poetry/components/PoetryReadError.tsx:21
@@ -14393,21 +14424,21 @@ msgstr "重置魔方？"
 #: src/features/settings/AutostartSetting.desktop.tsx:31
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:252
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:346
-#: src/features/ssh-sftp/components/Sidebar.tsx:391
+#: src/features/ssh-sftp/components/Sidebar.tsx:411
 #: src/features/todo/notes/NoteEditorNodes.tsx:97
 #: src/features/todo/notes/TodoNoteImage.tsx:115
 #: src/features/todo/TodoDetailsDialog.tsx:126
 #: src/features/todo/TodoInspectorPane.tsx:175
 #: src/features/todo/TodoItemDialog.tsx:160
-#: src/features/todo/TodoTool.tsx:267
-#: src/features/todo/TodoTool.tsx:285
+#: src/features/todo/TodoTool.tsx:270
+#: src/features/todo/TodoTool.tsx:288
 #: src/features/transfers/TransferControls.tsx:49
-#: src/features/translation/ModelManager.tsx:177
-#: src/features/translation/ModelManager.tsx:328
+#: src/features/translation/ModelManager.tsx:181
+#: src/features/translation/ModelManager.tsx:338
 #: src/features/translation/selection/SelectionPanel.tsx:483
-#: src/features/translation/TranslationHistory.tsx:322
+#: src/features/translation/TranslationHistory.tsx:311
 #: src/features/translation/TranslationSettings.tsx:120
-#: src/features/vault/VaultTool.tsx:181
+#: src/features/vault/VaultTool.tsx:182
 msgid "重试"
 msgstr "重试"
 
@@ -14415,7 +14446,7 @@ msgstr "重试"
 msgid "重试启动"
 msgstr "重试启动"
 
-#: src/features/updater/UpdaterDialog.tsx:154
+#: src/features/updater/UpdaterDialog.tsx:155
 msgid "重试安装"
 msgstr "重试安装"
 
@@ -14429,7 +14460,7 @@ msgstr "重试播放"
 msgid "重试播放：{title}"
 msgstr "重试播放：{title}"
 
-#: src/features/updater/UpdaterDialog.tsx:153
+#: src/features/updater/UpdaterDialog.tsx:154
 msgid "重试重启"
 msgstr "重试重启"
 
@@ -14442,16 +14473,16 @@ msgstr "重连联机房间"
 msgid "链接"
 msgstr "链接"
 
-#: src/features/formatter/FormatterActions.tsx:174
+#: src/features/formatter/FormatterActions.tsx:211
 msgid "键升序"
 msgstr "键升序"
 
-#: src/features/formatter/FormatterActions.tsx:181
+#: src/features/formatter/FormatterActions.tsx:218
 msgid "键降序"
 msgstr "键降序"
 
 #. 桌面端诗词阅读的分栏或单栏布局选项
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:329
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:353
 msgid "阅读布局"
 msgstr "阅读布局"
 
@@ -14459,9 +14490,10 @@ msgstr "阅读布局"
 msgid "阅读操作"
 msgstr "阅读操作"
 
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:102
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:103
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:140
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:111
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:112
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:118
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:152
 msgid "阅读设置"
 msgstr "阅读设置"
 
@@ -14528,13 +14560,13 @@ msgstr "隐藏身份"
 msgid "隐藏面标识"
 msgstr "隐藏面标识"
 
-#: src/features/poetry/components/LibraryWelcomePane.tsx:75
-#: src/features/poetry/components/LibraryWelcomePane.tsx:147
-#: src/features/poetry/components/LibraryWelcomePane.tsx:217
+#: src/features/poetry/components/LibraryWelcomePane.tsx:76
+#: src/features/poetry/components/LibraryWelcomePane.tsx:148
+#: src/features/poetry/components/LibraryWelcomePane.tsx:218
 #: src/features/poetry/components/PoemDetail.tsx:158
-#: src/features/poetry/LibraryPage.tsx:521
-#: src/features/poetry/LibraryPage.tsx:522
-#: src/features/poetry/LibraryPage.tsx:525
+#: src/features/poetry/LibraryPage.tsx:528
+#: src/features/poetry/LibraryPage.tsx:529
+#: src/features/poetry/LibraryPage.tsx:532
 msgid "随机"
 msgstr "随机"
 
@@ -14744,7 +14776,7 @@ msgstr "预览备注图片"
 msgid "首次操作开始计时，切页或后台自动暂停；最多撤销 500 步，使用撤销的成绩会单独标记。离开页面自动保存进度。"
 msgstr "首次操作开始计时，切页或后台自动暂停；最多撤销 500 步，使用撤销的成绩会单独标记。离开页面自动保存进度。"
 
-#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:98
+#: src/features/ssh-sftp/components/keys/KnownHostsList.tsx:152
 msgid "首次连接 SSH 服务器并确认指纹后，信任记录会保存在这里"
 msgstr "首次连接 SSH 服务器并确认指纹后，信任记录会保存在这里"
 
@@ -14756,7 +14788,7 @@ msgstr "首次连接此主机"
 msgid "首碰与犯规"
 msgstr "首碰与犯规"
 
-#: src/components/ToolPageHeader.tsx:67
+#: src/components/ToolPageHeader.tsx:71
 #: src/features/settings/StartupPageSettings.tsx:45
 msgid "首页"
 msgstr "首页"
@@ -14789,7 +14821,7 @@ msgstr "高优先级"
 msgid "高对比"
 msgstr "高对比"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:248
+#: src/features/media-compress/resize/ImageResizePanel.tsx:253
 msgid "高度"
 msgstr "高度"
 
@@ -14799,7 +14831,7 @@ msgid "高清"
 msgstr "高清"
 
 #. 系统标记为增强或优质的语音音色
-#: src/features/media-compress/components/CompressQualityField.tsx:84
+#: src/features/media-compress/components/CompressQualityField.tsx:89
 #: src/features/poetry/components/PoetrySpeechSettings.tsx:37
 msgid "高质量"
 msgstr "高质量"
@@ -14916,8 +14948,8 @@ msgid "黑胜"
 msgstr "黑胜"
 
 #: src/features/poetry/components/CollectionManagement.tsx:54
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:255
-#: src/features/poetry/components/ReadingSettingsPopover.tsx:296
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:279
+#: src/features/poetry/components/ReadingSettingsPopover.tsx:320
 #: src/features/settings/appearance-options.ts:15
 msgid "默认"
 msgstr "默认"

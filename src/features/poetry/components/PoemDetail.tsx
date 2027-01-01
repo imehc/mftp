@@ -214,6 +214,7 @@ export default function PoemDetail({
         <div
           data-reading-bar={glass ? "" : undefined}
           data-window-toolbar={glass ? "" : undefined}
+          data-liquid-toolbar=""
           data-reading-compact={compact ? "" : undefined}
           data-tauri-drag-region={glass ? "deep" : undefined}
           className={

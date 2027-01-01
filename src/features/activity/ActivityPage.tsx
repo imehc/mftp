@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { previousAppLocation } from "~/features/navigation/back-history";
 import { runMobileBackTransition } from "~/features/navigation/mobile-back-transition";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
@@ -25,7 +26,7 @@ import ExecutionLogDetailView from "./logs/ExecutionLogDetailView";
 import HistoryLogDetailView from "./logs/HistoryLogDetailView";
 import { useActivityLogs } from "./logs/use-activity-logs";
 
-export default function ActivityPage() {
+function ActivityPage() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
   const liquid = useSettingsStore((state) => state.material === "liquid");
@@ -145,6 +146,7 @@ export default function ActivityPage() {
       ) : (
         <>
           <ToolPageHeader
+            liquidToolbar
             desktopMode="title-only"
             showHome={false}
             showActivity={false}
@@ -195,3 +197,5 @@ export default function ActivityPage() {
     </ActivityMaterial>
   );
 }
+
+export default withLiquidPage(ActivityPage);

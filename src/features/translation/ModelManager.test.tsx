@@ -7,11 +7,20 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import QueryProvider from "~/app/QueryProvider";
 import type { TranslationModel, TranslationSnapshot } from "~/bindings";
+import { StaticMaterialProvider } from "~/components/liquid-glass/MaterialEffects";
+import { TooltipProvider } from "~/components/ui/tooltip";
+import { LiquidPageScope } from "~/components/workbench/LiquidPageScope";
 import * as ipc from "~/lib/ipc";
 import { createAppQueryClient } from "~/lib/query-client";
+import { useSettingsStore } from "~/store/settings";
 
 import { ModelManager } from "./ModelManager";
 import { useTranslation } from "./use-translation";
+
+vi.mock(import("~/lib/platform"), async (original) => ({
+  ...(await original()),
+  isDesktopPlatform: () => true,
+}));
 
 const event = vi.hoisted(() => ({ changed: () => {}, stop: vi.fn() }));
 vi.mock("@tauri-apps/api/core", async (original) => ({
@@ -86,13 +95,23 @@ async function flush() {
   });
 }
 
-async function mount() {
+async function mount(scoped = false) {
   const client = createAppQueryClient();
   await act(async () =>
     root.render(
       <I18nProvider i18n={i18n}>
         <QueryProvider client={client}>
-          <Manager />
+          <StaticMaterialProvider>
+            <TooltipProvider>
+              {scoped ? (
+                <LiquidPageScope>
+                  <Manager />
+                </LiquidPageScope>
+              ) : (
+                <Manager />
+              )}
+            </TooltipProvider>
+          </StaticMaterialProvider>
         </QueryProvider>
       </I18nProvider>,
     ),
@@ -176,4 +195,46 @@ it("确认移除当前模型后交由后端选择回退模型", async () => {
   await act(async () => button("移除").click());
   expect(ipc.translationRemove).toHaveBeenCalledWith(first.id);
   expect(ipc.translationSelect).not.toHaveBeenCalled();
+});
+
+it("已接入液态页的下载各状态保留同一紧凑按钮，标题关闭与刷新声明一致", async () => {
+  const previous = useSettingsStore.getState().material;
+  useSettingsStore.setState({ material: "liquid" });
+  snapshot = { ...snapshot, models: [{ ...second, installed: false }, first] };
+  try {
+    await mount(true);
+    expect(button("刷新").dataset.size).toBe("icon");
+    expect(button("关闭").dataset.size).toBe("icon");
+    expect(button("关闭").dataset.slot).toBe("sheet-close");
+    expect(button("刷新").hasAttribute("title")).toBe(false);
+    const download = button("下载");
+    for (const phase of [
+      "preparing",
+      "downloading",
+      "verifying",
+      "stopping",
+    ] as const) {
+      snapshot = {
+        ...snapshot,
+        task: {
+          modelId: second.id,
+          requestId: "isolated",
+          phase,
+          completedBytes: 10,
+          totalBytes: 100,
+        },
+      };
+      await act(async () => event.changed());
+      await flush();
+      expect(download.isConnected).toBe(true);
+      expect(download.dataset.size).toBe(
+        phase === "downloading" ? "icon-sm" : "xs",
+      );
+      expect(download.getAttribute("aria-label")).toBeTruthy();
+      expect(download.hasAttribute("title")).toBe(false);
+      expect(download.disabled).toBe(phase !== "downloading");
+    }
+  } finally {
+    await act(async () => useSettingsStore.setState({ material: previous }));
+  }
 });

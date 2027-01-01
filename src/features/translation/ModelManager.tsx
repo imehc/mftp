@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import type {
@@ -28,7 +28,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
-import { Button } from "~/components/ui/button";
 import { Progress } from "~/components/ui/progress";
 import {
   Select,
@@ -52,12 +51,13 @@ import {
   PropertyRow,
   SurfacePanel,
 } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
-import { useSettingsStore } from "~/store/settings";
 
 import { isModelManagementError } from "./error-scope";
+import { ModelManagerButton as Button } from "./ModelManagerButton";
 import type { useTranslation } from "./use-translation";
 
 function ModelNote({ model }: { model: TranslationModel }) {
@@ -96,16 +96,20 @@ export function ModelManager({
   open,
   onOpenChange,
   trigger,
+  returnFocusRef,
+  id,
 }: {
   controller: ReturnType<typeof useTranslation>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** 传 null 时仅保留受控抽屉，例如未安装模型时通过「去下载」打开。 */
   trigger?: ReactNode;
+  returnFocusRef?: RefObject<HTMLButtonElement | null>;
+  id?: string;
 }) {
   const { t } = useLingui();
   const desktopActions = useDesktopLayout();
-  const liquid = useSettingsStore((state) => state.material === "liquid");
+  const liquid = useLiquidPageActive();
   const opener = useRef<HTMLElement | null>(null);
   const [removing, setRemoving] = useState<TranslationModel | null>(null);
   const [lastDownloadId, setLastDownloadId] = useState<string | null>(null);
@@ -218,6 +222,7 @@ export function ModelManager({
         ) : null}
 
         <SheetContent
+          id={id}
           side="right"
           materialVariant="panel"
           onOpenAutoFocus={() => {
@@ -229,7 +234,7 @@ export function ModelManager({
           }}
           onCloseAutoFocus={(event) => {
             // 无顶部触发器时，关闭抽屉后回到仍在页面上的「去下载」。
-            const target = opener.current;
+            const target = returnFocusRef?.current ?? opener.current;
             opener.current = null;
             if (trigger !== null || !target?.isConnected) return;
             event.preventDefault();
@@ -258,6 +263,7 @@ export function ModelManager({
                   <SheetClose asChild>
                     <Button
                       variant="outline"
+                      hint={false}
                       size="icon"
                       aria-label={t`关闭`}
                       title={t`关闭`}
@@ -276,9 +282,13 @@ export function ModelManager({
 
           <div
             data-slot="sheet-body"
+            data-model-manager={liquid ? "" : undefined}
             className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4"
           >
-            <SurfacePanel variant="inset">
+            <SurfacePanel
+              variant="inset"
+              data-model-manager={liquid ? "" : undefined}
+            >
               <PropertyRow
                 label={<Trans>当前模型</Trans>}
                 className="min-h-0 py-0.5"
@@ -382,18 +392,27 @@ export function ModelManager({
                                   )}
                                 </h3>
                                 {model.recommendation ? (
-                                  <span className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.25 text-[10.5px] font-medium">
+                                  <span
+                                    data-model-status=""
+                                    className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.25 text-[10.5px] font-medium"
+                                  >
                                     <Trans>推荐</Trans>
                                   </span>
                                 ) : null}
                                 {model.installed ? (
-                                  <span className="bg-success/12 text-success inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.25 text-[10.5px] font-medium">
+                                  <span
+                                    data-model-status=""
+                                    className="bg-success/12 text-success inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.25 text-[10.5px] font-medium"
+                                  >
                                     <Check aria-hidden className="size-2.5" />
                                     <Trans>已安装</Trans>
                                   </span>
                                 ) : null}
                                 {isSelected && model.installed ? (
-                                  <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.25 text-[10.5px]">
+                                  <span
+                                    data-model-status=""
+                                    className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-0.25 text-[10.5px]"
+                                  >
                                     <Trans>当前</Trans>
                                   </span>
                                 ) : null}
@@ -419,7 +438,7 @@ export function ModelManager({
                               {!model.installed ? (
                                 <Button
                                   variant={liquid ? "outline" : "soft"}
-                                  size={iconAction ? "icon" : "xs"}
+                                  size={iconAction ? "icon-sm" : "xs"}
                                   aria-label={action.label}
                                   disabled={
                                     action.disabled ||
@@ -450,7 +469,7 @@ export function ModelManager({
                                   ) : null}
                                   <Button
                                     variant={liquid ? "destructive" : "ghost"}
-                                    size={liquid ? "icon" : "icon-xs"}
+                                    size={liquid ? "icon-sm" : "icon-xs"}
                                     aria-label={t`移除 ${name}`}
                                     title={t`移除`}
                                     className={
@@ -470,7 +489,10 @@ export function ModelManager({
 
                           {downloading || hasPartialDownload ? (
                             <div className="flex flex-col gap-1">
-                              <div className="text-muted-foreground flex justify-between gap-3 font-mono text-[11px] tabular-nums">
+                              <div
+                                data-model-meta=""
+                                className="text-muted-foreground flex justify-between gap-3 font-mono text-[11px] tabular-nums"
+                              >
                                 <span>
                                   {formatBytes(progressBytes)} / {size}
                                 </span>

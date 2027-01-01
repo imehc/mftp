@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 
 import { Field, FieldLabel } from "~/components/ui/field";
 import { Slider } from "~/components/ui/slider";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
+import { useMediaLiquid } from "~/features/media-compress/media-liquid";
 
 import { MediaPresets } from "./MediaPresets";
 
@@ -39,6 +41,8 @@ export function CompressQualityField({
   rightHint,
   className,
 }: CompressQualityFieldProps) {
+  const liquid = useMediaLiquid();
+  const active = useLiquidPageActive();
   return (
     <Field className={cn("min-w-0", className)}>
       <div
@@ -63,6 +67,7 @@ export function CompressQualityField({
         </div>
       </div>
       <Slider
+        materialVariant={liquid && active ? "glass" : undefined}
         min={min}
         max={max}
         step={step}

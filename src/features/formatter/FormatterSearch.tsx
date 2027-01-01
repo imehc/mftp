@@ -151,6 +151,7 @@ function FormatterSearch({ view, query, dom }: SearchPanel) {
       data-formatter-search=""
       data-material-panel=""
       data-search-toolbar=""
+      data-liquid-toolbar=""
       className="relative overflow-clip px-(--formatter-page-gutter) py-(--formatter-toolbar-space) font-sans text-sm"
       onKeyDown={handleKeyDown}
     >

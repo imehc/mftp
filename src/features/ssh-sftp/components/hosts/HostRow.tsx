@@ -211,7 +211,7 @@ export default function HostRow({
     <ContextMenu>
       <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
 
-      <ContextMenuContent className="min-w-36">
+      <ContextMenuContent data-ssh-host-menu="" className="min-w-36">
         <ContextMenuItem disabled={busy} onSelect={onConnect}>
           <Terminal />
           {connected ? t`打开终端` : t`连接终端`}

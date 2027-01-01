@@ -10,6 +10,7 @@ import {
   MaterialPopupProvider,
   MaterialPopupSurface,
 } from "~/components/liquid-glass/popup/MaterialPopup";
+import { useLiquidPageScope } from "~/components/workbench/LiquidPageScope";
 import { useSettingsStore } from "~/store/settings";
 
 function Select({
@@ -89,10 +90,13 @@ function SelectContent({
   const liquid = useSettingsStore((state) => state.material === "liquid");
   // 液态面板从触发器下方展开，避免 item-aligned 的底边定位参与融合画布测量。
   const position = requestedPosition ?? (liquid ? "popper" : "item-aligned");
+  const liquidPage = useLiquidPageScope();
+
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         data-slot="select-content"
+        data-liquid-page={liquidPage ? "" : undefined}
         data-material-surface=""
         data-align-trigger={position === "item-aligned"}
         className={cn(

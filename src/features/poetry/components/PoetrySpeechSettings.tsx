@@ -82,15 +82,15 @@ export function SpeechSettingsBody({
           <FieldLabel id={voiceLabel} className="text-muted-foreground text-xs">
             <Trans comment="系统语音合成使用的发声音色">音色</Trans>
           </FieldLabel>
-          <Tooltip>
+          <Tooltip liquidMode="essential">
             <TooltipTrigger asChild>
               <Button
                 type="button"
-                variant="ghost"
+                variant={liquid ? "outline" : "ghost"}
                 size="icon-xs"
                 disabled={busy}
                 aria-label={refreshLabel}
-                title={refreshLabel}
+                title={liquid ? undefined : refreshLabel}
                 onClick={onRefresh}
                 className="text-muted-foreground hover:text-foreground"
               >

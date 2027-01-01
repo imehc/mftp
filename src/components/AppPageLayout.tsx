@@ -13,6 +13,7 @@ interface Props {
   actions?: ReactNode;
   headerActionsClassName?: string;
   desktopHeaderMode?: "default" | "title-only";
+  liquidToolbar?: boolean;
   subHeader?: ReactNode;
   children: ReactNode;
   width?: "standard" | "full";
@@ -35,6 +36,7 @@ export default function AppPageLayout({
   actions,
   headerActionsClassName,
   desktopHeaderMode,
+  liquidToolbar = false,
   subHeader,
   children,
   width = "standard",
@@ -56,6 +58,7 @@ export default function AppPageLayout({
     >
       <ToolPageHeader
         desktopMode={desktopHeaderMode}
+        liquidToolbar={liquidToolbar}
         title={title}
         description={description}
         leading={leading}

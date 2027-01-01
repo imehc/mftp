@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { copyPlainText } from "~/lib/clipboard";
 
 type CopyButtonProps = Omit<
@@ -67,6 +68,7 @@ export function CopyButton({
   ...props
 }: CopyButtonProps) {
   const { t } = useLingui();
+  const liquid = useLiquidPageActive();
   const { copied, copy } = useCopyFeedback({ writeText, onError });
 
   const defaultLabel = t`复制`;
@@ -80,12 +82,13 @@ export function CopyButton({
     <Button
       {...props}
       className={cn(className, copied && "text-success")}
-      title={currentTitle}
+      title={liquid ? undefined : currentTitle}
       aria-label={currentTitle}
       onClick={() => void copy(value)}
     >
       <span
         data-icon="inline-start"
+        data-copy-icon=""
         className={cn(
           "relative inline-flex shrink-0 items-center justify-center",
           props.size === "xs" || props.size === "icon-xs"

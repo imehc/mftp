@@ -208,7 +208,7 @@ export default function PoetrySpeech({
               )
         }
       >
-        <Tooltip>
+        <Tooltip liquidMode="essential">
           <TooltipTrigger asChild>
             <Control
               type="button"
@@ -262,7 +262,7 @@ export default function PoetrySpeech({
         ) : null}
 
         {active ? (
-          <Tooltip>
+          <Tooltip liquidMode="essential">
             <TooltipTrigger asChild>
               <Control
                 type="button"
@@ -282,7 +282,7 @@ export default function PoetrySpeech({
         ) : null}
 
         {speech.error && !settingsOpen ? (
-          <Tooltip>
+          <Tooltip liquidMode="essential">
             <TooltipTrigger asChild>
               <Control
                 type="button"
@@ -307,7 +307,7 @@ export default function PoetrySpeech({
             open={settingsOpen}
             onOpenChange={handleSettingsOpenChange}
           >
-            <Tooltip>
+            <Tooltip liquidMode="essential">
               <TooltipTrigger asChild>
                 <PopoverTrigger asChild>{settingsTriggerButton}</PopoverTrigger>
               </TooltipTrigger>
@@ -376,7 +376,7 @@ export default function PoetrySpeech({
           </Popover>
         ) : (
           <Dialog open={settingsOpen} onOpenChange={handleSettingsOpenChange}>
-            <Tooltip>
+            <Tooltip liquidMode="essential">
               <TooltipTrigger asChild>
                 <DialogTrigger asChild>{settingsTriggerButton}</DialogTrigger>
               </TooltipTrigger>

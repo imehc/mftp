@@ -12,6 +12,7 @@ import { useRef } from "react";
 
 import { Button } from "~/components/ui/button";
 import { InlineErrorBanner, SurfacePanel } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
@@ -81,7 +82,7 @@ const editorLayout = EditorView.theme({
 });
 
 /** 材质切换只替换周边控件，保留编辑实例、选区和撤销栈。 */
-export default function FormatterTool() {
+function FormatterTool() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
   const material = useSettingsStore((state) => state.material);
@@ -236,3 +237,5 @@ export default function FormatterTool() {
     </MaterialPaintBoundary>
   );
 }
+
+export default withLiquidPage(FormatterTool);

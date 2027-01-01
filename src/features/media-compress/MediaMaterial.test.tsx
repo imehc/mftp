@@ -7,12 +7,15 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { MotionProvider } from "~/components/motion";
+import { LiquidPageScope } from "~/components/workbench/LiquidPageScope";
 import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
 
 import { CompressModeTabs } from "./components/CompressModeTabs";
+import { CompressQualityField } from "./components/CompressQualityField";
 import { MediaPresets } from "./components/MediaPresets";
+import { MediaLiquid } from "./media-liquid";
 import { MediaPage } from "./MediaMaterial";
 
 vi.mock("~/features/activity/ActivityEntry", () => ({ default: () => null }));
@@ -63,22 +66,32 @@ async function render(material: "standard" | "frosted" | "liquid", value = 70) {
     root.render(
       <I18nProvider i18n={i18n}>
         <MotionProvider>
-          <MediaPage
-            tabs={<CompressModeTabs value="image" onChange={vi.fn()} />}
-          >
-            <div data-material-paint-region="" id="media-panel-image">
-              <input type="file" />
-              <MediaPresets
-                ariaLabel="压缩程度"
-                presets={[
-                  { label: "均衡", value: 80 },
-                  { label: "高清", value: 90 },
-                ]}
-                value={value}
-                onChange={change}
-              />
-            </div>
-          </MediaPage>
+          <LiquidPageScope>
+            <MediaPage
+              tabs={<CompressModeTabs value="image" onChange={vi.fn()} />}
+            >
+              <div data-material-paint-region="" id="media-panel-image">
+                <input type="file" />
+                <CompressQualityField
+                  value={value}
+                  min={1}
+                  max={100}
+                  step={1}
+                  ariaLabel="压缩质量"
+                  onChange={change}
+                />
+                <MediaPresets
+                  ariaLabel="压缩程度"
+                  presets={[
+                    { label: "均衡", value: 80 },
+                    { label: "高清", value: 90 },
+                  ]}
+                  value={value}
+                  onChange={change}
+                />
+              </div>
+            </MediaPage>
+          </LiquidPageScope>
         </MotionProvider>
       </I18nProvider>,
     );
@@ -134,4 +147,42 @@ it("自定义数值不误选预设，重复点击选中项不清空数值", asyn
   expect(preset.getAttribute("aria-checked")).toBe("true");
   await act(async () => preset.click());
   expect(change).toHaveBeenCalledTimes(1);
+});
+
+it("压缩滑块受所属桌面液态页约束且保留原值与标签语义", async () => {
+  for (const desktop of [true, false]) {
+    vi.mocked(isDesktopPlatform).mockReturnValue(desktop);
+    for (const material of ["standard", "liquid", "frosted"] as const) {
+      await render(material, 63);
+      const slider = host.querySelector('[data-slot="slider"]')!;
+      expect(slider.getAttribute("data-material-slider")).toBe(
+        desktop && material === "liquid" ? "glass" : null,
+      );
+      const thumb = slider.querySelector('[role="slider"]')!;
+      expect(thumb.getAttribute("aria-valuenow")).toBe("63");
+      expect(thumb.getAttribute("aria-label")).toBe("压缩质量");
+    }
+  }
+  await act(async () => {
+    useSettingsStore.setState({ material: "liquid" });
+    root.render(
+      <I18nProvider i18n={i18n}>
+        <MediaLiquid value={true}>
+          <CompressQualityField
+            value={63}
+            min={1}
+            max={100}
+            step={1}
+            ariaLabel="压缩质量"
+            onChange={change}
+          />
+        </MediaLiquid>
+      </I18nProvider>,
+    );
+  });
+  expect(
+    host
+      .querySelector('[data-slot="slider"]')
+      ?.hasAttribute("data-material-slider"),
+  ).toBe(false);
 });

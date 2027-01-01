@@ -19,7 +19,11 @@ export function MaterialDialogSurface() {
   const liquid = useLiquidMaterialEffects();
   if (material !== "liquid") return <MaterialLayer interactive={false} />;
   return (
-    <div aria-hidden="true" data-material-dialog-surface="">
+    <div
+      aria-hidden="true"
+      data-material-dialog-surface=""
+      data-material-paint={liquid ? "dialog" : undefined}
+    >
       {liquid ? (
         <SurfaceBoundary>
           <Suspense fallback={null}>

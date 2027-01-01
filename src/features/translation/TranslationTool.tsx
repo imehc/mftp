@@ -23,6 +23,7 @@ import { CopyButton } from "~/components/CopyButton";
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import { SurfacePanel } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { useTranslationSelection } from "~/features/translation/selection/integration";
 import { describeError, toIpcError } from "~/lib/errors";
@@ -49,7 +50,7 @@ function isLanguage(value: string): value is Language {
 }
 
 /** 工作区复用同一份输入、结果和翻译控制器，材质切换只调整控件及内容表面。 */
-export default function TranslationTool({
+function TranslationTool({
   modelManagerOpen = false,
   setModelManagerOpen,
 }: {
@@ -511,3 +512,5 @@ export default function TranslationTool({
     </MaterialPaintBoundary>
   );
 }
+
+export default withLiquidPage(TranslationTool);

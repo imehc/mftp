@@ -9,6 +9,12 @@ import { MaterialDialogSurface } from "~/components/liquid-glass/dialog/Material
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import {
+  useLiquidPageActive,
+  useLiquidPageScope,
+} from "~/components/workbench/LiquidPageScope";
+import { MaterialEntrance } from "~/components/workbench/MaterialEntrance";
+import { MaterialPortalBoundary } from "~/components/workbench/MaterialPortalBoundary";
+import {
   computeDialogOriginOffset,
   DIALOG_EXIT_TRANSITION,
   DIALOG_FOCUS_ENTER_TRANSITION,
@@ -91,10 +97,13 @@ function AlertDialogTrigger({
 }
 
 function AlertDialogPortal({
+  children,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Portal>) {
   return (
-    <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
+    <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props}>
+      <MaterialPortalBoundary>{children}</MaterialPortalBoundary>
+    </AlertDialogPrimitive.Portal>
   );
 }
 
@@ -174,6 +183,8 @@ function AlertDialogAnimatedSurface({
   const isPresent = useIsPresent();
   const desktop = useDesktopLayout();
   const liquid = useLiquidMaterialEffects();
+  const active = useLiquidPageActive();
+  const paneLiquid = liquid || active;
   const centered = !desktop || isMobilePlatform();
   const [capturedOrigin] = React.useState<RectBox | null>(() => {
     const recent = consumeRecentTriggerOrigin();
@@ -186,10 +197,12 @@ function AlertDialogAnimatedSurface({
     : computeDialogOriginOffset(capturedOrigin, estimatedAlertPanelRect());
   const hidden = {
     opacity: 0,
-    x: liquid ? 0 : (offset?.offsetX ?? 0),
-    y: liquid ? 0 : (offset?.offsetY ?? 0),
-    scale: liquid ? 0.92 : (offset?.scale ?? 1),
+    x: paneLiquid ? 0 : (offset?.offsetX ?? 0),
+    y: paneLiquid ? 0 : (offset?.offsetY ?? 0),
+    scale: paneLiquid ? 0.92 : (offset?.scale ?? 1),
   };
+
+  const liquidPage = useLiquidPageScope();
 
   return (
     <AlertDialogPortal forceMount>
@@ -197,12 +210,14 @@ function AlertDialogAnimatedSurface({
       <div className="app-viewport pointer-events-none fixed inset-0 z-50 grid grid-rows-[minmax(0,1fr)] place-items-center p-4 pt-[calc(1rem+var(--safe-top,0px))] pr-[calc(1rem+var(--safe-right,0px))] pb-[calc(1rem+var(--safe-bottom,0px))] pl-[calc(1rem+var(--safe-left,0px))]">
         <AlertDialogPrimitive.Content
           data-slot="alert-dialog-content"
+          data-liquid-page={liquidPage ? "" : undefined}
           data-material-surface=""
           data-size={size}
           asChild
           {...props}
         >
-          <m.div
+          <MaterialEntrance
+            data-material-portal-region=""
             initial={hidden}
             animate={{
               opacity: 1,
@@ -242,7 +257,7 @@ function AlertDialogAnimatedSurface({
           >
             <MaterialDialogSurface />
             {children}
-          </m.div>
+          </MaterialEntrance>
         </AlertDialogPrimitive.Content>
       </div>
     </AlertDialogPortal>

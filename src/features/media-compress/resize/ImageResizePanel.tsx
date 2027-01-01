@@ -15,8 +15,10 @@ import {
 } from "~/components/ui/select";
 import { Slider } from "~/components/ui/slider";
 import { InlineErrorBanner, SurfacePanel } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { CompressDropzone } from "~/features/media-compress/components/CompressDropzone";
 import { CompressResultCard } from "~/features/media-compress/components/CompressResultCard";
+import { useMediaLiquid } from "~/features/media-compress/media-liquid";
 import {
   RATIO_MAX,
   RATIO_MIN,
@@ -41,6 +43,8 @@ const RATIO_PRESETS = [25, 50, 75, 150, 200].map((value) => ({
 }));
 
 export default function ImageResizePanel() {
+  const liquid = useMediaLiquid();
+  const active = useLiquidPageActive();
   const { t } = useLingui();
   const inputRef = useRef<HTMLInputElement>(null);
   const {
@@ -177,6 +181,7 @@ export default function ImageResizePanel() {
                     </div>
                   </div>
                   <Slider
+                    materialVariant={liquid && active ? "glass" : undefined}
                     min={RATIO_MIN}
                     max={RATIO_MAX}
                     step={RATIO_STEP}

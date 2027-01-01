@@ -1,6 +1,13 @@
 import "./material-paint.css";
 
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   isMaterialPaintDisplayed,
@@ -18,6 +25,12 @@ import {
 
 type PaintStatus = "pending" | "ready" | "fallback";
 
+const MaterialPaintStatusContext = createContext<PaintStatus | null>(null);
+
+export function useMaterialPaintStatus() {
+  return useContext(MaterialPaintStatusContext);
+}
+
 // 这是准备失败的上界，超出后卸载装饰并保持静态，不冒充绘制就绪。
 const PREPARATION_LIMIT = 4000;
 
@@ -27,13 +40,19 @@ export function MaterialPaintBoundary({
   children,
   regionSelector,
   shellSelector,
+  enabled = true,
+  focusOnRelease = false,
 }: {
   generation: string;
   children: ReactNode;
   regionSelector: string;
   shellSelector: string;
+  enabled?: boolean;
+  focusOnRelease?: boolean;
 }) {
-  const liquid = useLiquidMaterialEffects();
+  const inheritedFallback = useContext(MaterialPaintFallbackContext);
+  const effects = useLiquidMaterialEffects();
+  const liquid = enabled && effects;
   const root = useRef<HTMLDivElement>(null);
   const [paint, setPaint] = useState({
     generation,
@@ -72,6 +91,13 @@ export function MaterialPaintBoundary({
         document.activeElement === document.body
       ) {
         focused.focus({ preventScroll: true });
+      } else if (focusOnRelease && !scope.contains(document.activeElement)) {
+        // Portal 准备时保持焦点陷阱；解除 inert 后恢复首个可用入口。
+        const region = regions.find((node) => node.isConnected);
+        const target = region?.querySelector<HTMLElement>(
+          'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), [href], [tabindex="0"]',
+        );
+        (target ?? region)?.focus({ preventScroll: true });
       }
     };
 
@@ -230,26 +256,30 @@ export function MaterialPaintBoundary({
       clearTimeout(limit);
       release();
     };
-  }, [generation, liquid, regionSelector, shellSelector]);
+  }, [generation, liquid, regionSelector, shellSelector, focusOnRelease]);
 
   function preload() {
     if (liquid) warmLiquidMaterial();
   }
 
   return (
-    <MaterialPaintFallbackContext value={liquid && status === "fallback"}>
-      <div
-        ref={root}
-        className="contents"
-        data-material-paint-generation={generation}
-        data-material-first-paint={liquid ? status : undefined}
-        onPointerEnter={preload}
-        onFocusCapture={preload}
-        onPointerDownCapture={preload}
-        onClickCapture={preload}
+    <MaterialPaintStatusContext value={liquid ? status : null}>
+      <MaterialPaintFallbackContext
+        value={inheritedFallback || (liquid && status === "fallback")}
       >
-        {children}
-      </div>
-    </MaterialPaintFallbackContext>
+        <div
+          ref={root}
+          className="contents"
+          data-material-paint-generation={generation}
+          data-material-first-paint={liquid ? status : undefined}
+          onPointerEnter={preload}
+          onFocusCapture={preload}
+          onPointerDownCapture={preload}
+          onClickCapture={preload}
+        >
+          {children}
+        </div>
+      </MaterialPaintFallbackContext>
+    </MaterialPaintStatusContext>
   );
 }

@@ -13,6 +13,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MotionProvider } from "~/components/motion";
+import { TooltipProvider } from "~/components/ui/tooltip";
 import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
@@ -60,9 +61,11 @@ async function render(material: "standard" | "frosted" | "liquid") {
     useSettingsStore.setState({ material });
     root.render(
       <I18nProvider i18n={i18n}>
-        <MotionProvider>
-          <FormatterTool />
-        </MotionProvider>
+        <TooltipProvider>
+          <MotionProvider>
+            <FormatterTool />
+          </MotionProvider>
+        </TooltipProvider>
       </I18nProvider>,
     );
   });

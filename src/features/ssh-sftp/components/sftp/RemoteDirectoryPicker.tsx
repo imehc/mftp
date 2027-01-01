@@ -22,8 +22,8 @@ import {
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
 import { FieldError } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
 import { StateView } from "~/components/workbench";
+import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
 import {
   isSameOrChildPath,
   nameCollator,
@@ -236,6 +236,7 @@ export default function RemoteDirectoryPicker({
                   return (
                     <div className="min-w-0 flex-1">
                       <Input
+                        desktopOnly
                         id="remote-dir-path"
                         className="font-mono text-base md:text-xs"
                         value={field.state.value}

@@ -17,10 +17,11 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { SurfacePanel } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { useSettingsStore } from "~/store/settings";
 
 /** 历史摘要与执行日志详情共用的标题栏、上下文带、元信息开关和可聚焦滚动外壳。 */
-export function LogDetailShell({
+function LogDetailShellContent({
   focusKey,
   title,
   description,
@@ -77,6 +78,7 @@ export function LogDetailShell({
   return (
     <>
       <ToolPageHeader
+        liquidToolbar
         showHome={false}
         showActivity={false}
         title={title}
@@ -189,3 +191,5 @@ export function LogDetailShell({
     </>
   );
 }
+
+export const LogDetailShell = withLiquidPage(LogDetailShellContent);

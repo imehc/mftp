@@ -18,6 +18,7 @@ import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffe
 import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Button } from "~/components/ui/button";
 import { StateView, SurfacePanel } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
 import GamesHubPage from "~/features/games/hub/GamesHubPage";
@@ -49,7 +50,7 @@ const HUB_DOMAINS: readonly ModuleDomain[] = ["connect", "dev", "personal"];
  * 与侧栏及设置中心保持统一的细描边表面（bg-card/70 border-border/80）与线性图标语言，
  * 提供快捷命令搜索、活态连接/传输状态、上次访问继续入口与清晰分组模块网格。
  */
-export default function HomePage({ category }: { category?: HomeCategory }) {
+function HomePage({ category }: { category?: HomeCategory }) {
   const { t } = useLingui();
   const liquid = useLiquidMaterialEffects();
   const desktop = useDesktopLayout();
@@ -146,6 +147,7 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
       shellSelector="[data-home-page]"
     >
       <AppPageLayout
+        liquidToolbar
         showHome={false}
         title={homeCategoryLabels[selected]}
         width={liquid && isDesktopPlatform() ? "full" : "standard"}
@@ -165,6 +167,7 @@ export default function HomePage({ category }: { category?: HomeCategory }) {
             >
               <div
                 data-search-toolbar=""
+                data-liquid-toolbar=""
                 data-window-toolbar={liquid && desktop ? "" : undefined}
                 data-tauri-drag-region={liquid && desktop ? "deep" : undefined}
                 className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2"
@@ -385,3 +388,5 @@ function EntryGrid({
     </div>
   );
 }
+
+export default withLiquidPage(HomePage);

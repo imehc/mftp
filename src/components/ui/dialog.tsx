@@ -9,6 +9,12 @@ import { MaterialDialogSurface } from "~/components/liquid-glass/dialog/Material
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import {
+  useLiquidPageActive,
+  useLiquidPageScope,
+} from "~/components/workbench/LiquidPageScope";
+import { MaterialEntrance } from "~/components/workbench/MaterialEntrance";
+import { MaterialPortalBoundary } from "~/components/workbench/MaterialPortalBoundary";
+import {
   computeDialogOriginOffset,
   DIALOG_EXIT_TRANSITION,
   DIALOG_FOCUS_ENTER_TRANSITION,
@@ -98,9 +104,14 @@ function DialogTrigger({
 }
 
 function DialogPortal({
+  children,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+  return (
+    <DialogPrimitive.Portal data-slot="dialog-portal" {...props}>
+      <MaterialPortalBoundary>{children}</MaterialPortalBoundary>
+    </DialogPrimitive.Portal>
+  );
 }
 
 function DialogClose({
@@ -206,7 +217,9 @@ function DialogAnimatedSurface({
   ...props
 }: DialogAnimatedSurfaceProps) {
   const desktop = useDesktopLayout();
-  const liquid = useLiquidMaterialEffects();
+  const liquidPageActive = useLiquidPageActive();
+  const effects = useLiquidMaterialEffects();
+  const liquid = liquidPageActive || effects;
   const { close } = React.useContext(DialogMotionContext);
   const isPresent = useIsPresent();
   const [capturedOrigin] = React.useState<RectBox | null>(() => {
@@ -322,6 +335,8 @@ function DialogAnimatedSurface({
                 transition: DIALOG_EXIT_TRANSITION,
               };
 
+  const liquidPage = useLiquidPageScope();
+
   return (
     <DialogPortal forceMount>
       <DialogOverlay animate={animate} />
@@ -340,12 +355,14 @@ function DialogAnimatedSurface({
       >
         <DialogPrimitive.Content
           data-slot="dialog-content"
+          data-liquid-page={liquidPage ? "" : undefined}
           data-material-surface=""
           data-placement={placement}
           asChild
           {...props}
         >
-          <m.div
+          <MaterialEntrance
+            data-material-portal-region=""
             initial={initialState}
             animate={{
               opacity: 1,
@@ -394,7 +411,9 @@ function DialogAnimatedSurface({
             {showCloseButton && (
               <DialogPrimitive.Close data-slot="dialog-close" asChild>
                 <Button
-                  variant="ghost"
+                  data-panel-close=""
+                  variant={liquidPageActive ? "outline" : "ghost"}
+                  materialBackdrop={liquidPageActive ? "scene" : undefined}
                   className="absolute top-2 right-2"
                   size="icon-sm"
                 >
@@ -405,7 +424,7 @@ function DialogAnimatedSurface({
                 </Button>
               </DialogPrimitive.Close>
             )}
-          </m.div>
+          </MaterialEntrance>
         </DialogPrimitive.Content>
       </div>
     </DialogPortal>

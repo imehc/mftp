@@ -8,6 +8,7 @@ import {
   MaterialPopupSurface,
   MaterialPopupTriggerScope,
 } from "~/components/liquid-glass/popup/MaterialPopup";
+import { useLiquidPageScope } from "~/components/workbench/LiquidPageScope";
 
 function Popover({
   ...props
@@ -43,10 +44,13 @@ function PopoverContent({
 }: React.ComponentProps<typeof PopoverPrimitive.Content> & {
   adaptiveDensity?: boolean;
 }) {
+  const liquidPage = useLiquidPageScope();
+
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
         data-slot="popover-content"
+        data-liquid-page={liquidPage ? "" : undefined}
         data-material-surface=""
         align={align}
         sideOffset={sideOffset}

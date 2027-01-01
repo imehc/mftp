@@ -42,17 +42,18 @@ src-tauri/src/
 
 ### 前端布局、UI 与跨端一致
 
-- 桌面液态玻璃的页面间距以翻译页为准，复用共享间距变量和窗口安全区，具体见 [DESIGN.md](DESIGN.md) 的“桌面液态玻璃页面间距”。
+- 已适配桌面液态页面的新增密度、间距和组件修正必须同时满足桌面平台、液态材质及显式 `data-liquid-page`；页面入口复用 `LiquidPageScope`，Portal 通过所属页面上下文显式接入，不向未适配入口扩散。间距复用 16/12/8px 的 rem Token，组合栏不重复叠加纵向留白，具体见 [DESIGN.md](DESIGN.md) 的“桌面液态玻璃页面间距”。
 - 液态玻璃下，删除记录、清空历史、移除已安装资源等删除类入口统一用 `Trash2` 警示色图标，复用 `destructive` 并与同排图标按钮等高，保留可访问名称和确认流程。清空临时输入与关闭不属于删除类，详见 [DESIGN.md](DESIGN.md) 的“动作图标与颜色”。
-- 液态玻璃的页面搜索与配套筛选工具栏复用 `SearchInput` 及 `data-search-toolbar` 共享密度：搜索、下拉、分段器与同排动作在桌面端统一 32px，窄屏／粗指针保留 44px 并随显示比例缩放；SSH/SFTP 仅左侧主机搜索与筛选参与统一，右侧工作区保留原有尺寸。仅液态生效，其他材质保持原样，具体约束见 [DESIGN.md](DESIGN.md) 的“搜索与筛选工具栏”。
+- 已接入页面的主工具栏通过 `data-liquid-toolbar`（共享标题的 `liquidToolbar` 默认关闭）接入：40px/14px，独立图标等宽高；正文小操作 32px。主栏动作组 40/32px、留白 4px，正文紧凑组 32/28px、留白 2px，仅一层玻璃。精细指针窄桌面仍 40px，粗指针主栏 2.75rem；显示比例按系统/90%/110% 检查。搜索内部动作和 Portal 不继承主栏密度；SSH/SFTP 右侧保留专用密度，移动端、其他材质与未适配页面保持原样。
 - UI 遵循 [DESIGN.md](DESIGN.md) 的**冷静工程风与紧凑克制**原则：优先复用 `components/workbench/`（`SurfacePanel`、`HairlineList`、`PropertyRow`、`CaptureLine`、`SplitWorkbench`、`StateView`、`InlineErrorBanner`）与 `Button variant="soft"`，行内轻编辑用 `Input/Textarea variant="quiet"`；弹窗、弹层与页面外壳（`DialogContent`、`AlertDialogContent`、`DialogLayoutContent`、`SheetContent`、`PopoverContent`、`SelectContent`、`DropdownMenuContent`、`ContextMenuContent`、`AppPageLayout`）默认启用 `adaptiveDensity = true`，`Button` 不写内联 `minWidth/minHeight`，表单校验错误只用 `FieldError`（由 `tests/checks/ui-guardrails.test.mjs` 与 `form-error-semantics.test.mjs` 守卫）。
 - 页面标题栏统一复用 `ToolPageHeader`（全页仅保留此一处 `<h1>`），桌面侧栏可见时隐藏默认“返回首页”箭头；底部导航与全局浮层（`BottomNavigationMobile`、`MiniPlayer`、`TransferDock`、`Toaster`）统一通过 `src/store/dock-offset.ts`（`useDockOffsetStore`）协同避让，桌面端 `TransferDock` 与 `Toaster` 共用宽度与边距常量；自动保存等常规后台成功态默认静默。
 - 模块元数据统一在 `src/lib/module-metadata.ts` 声明 `domain`、`tool` 与 `platforms` 作为单一真相源，桌面侧栏、概览页、命令面板与平台守卫均从此推导；避免在多处重复维护模块或设置面板白名单。
 - 性能与按需加载：`src/App.css` 仅静态 `@import` Geist / Geist Mono，可选中文字体经 `@font-face` 按需触发；路由启用 `defaultPreload: "intent"`，非首屏浮层（`MiniPlayer`、`SidebarMiniPlayer`、`TransferDock`、`CommandPalette`）保持懒加载；动效统一处理 `prefers-reduced-motion`（`MotionProvider` 全局启用 `<MotionConfig reducedMotion="user">`，JS 侧复用 `src/lib/motion.ts`，`vendor-motion` 不进入划词辅助窗）。
 - 外观单一真相源与多窗口同步：主窗口与辅助桌面 WebView（如划词翻译浮窗）统一经 `src/lib/initial-appearance.ts` 恢复与应用明暗模式、主题、材质、中文字体和显示比例；辅助窗口须同时监听跨窗口外观事件（`listenSelectionAppearance`）、`storage` 与 `prefers-color-scheme`。
 - 组件与材质扩展优先复用现有组件、变体及共享材质桥接；确有缺口再按固定版本的上游 skill 组合视觉原语，新增组件同样遵守 [DESIGN.md](DESIGN.md) 的组件约束。玻璃模式下侧栏、应用内标题与各页主区域共用主窗口背景。桌面液态页接入共享极光色场，同排同级按钮统一材质和取样范围，面板标记只放在实际面板上。专属样式与动效仅在对应模式生效，其他主题原有的 UI、布局与交互不得受影响，切换材质须完整还原并对照改动前基线验证；按钮、Tooltip 等交互调整仅限用户明确指定的范围。
-- 液态玻璃当前只适配桌面端（macOS、Windows、Linux），移动端暂不新增适配；重点处理 Windows／Linux 右上角窗口控制区的避让，首行工具栏复用 `data-window-toolbar` 与共享窗口安全区，覆盖窄窗口和显示比例变化，详见 [DESIGN.md](DESIGN.md) 的液态玻璃材质规范。
-- 桌面液态玻璃页面统一关闭悬浮 Tooltip，保留按钮可访问名称及必要的行内说明，其他材质维持原有提示行为。
+- 液态玻璃当前只适配桌面端（macOS、Windows、Linux）。窄桌面以原生最小 880×560 逻辑像素为界；Windows/Linux 首行复用 `data-window-toolbar` 和外壳 138×44 逻辑像素安全区，不随应用比例缩小、不在页面复制常量。必要时搜索收缩、动作换行或整组移至控制区下方，保留拖动和焦点绘制空间。系统 DPI 与应用比例分开验收，未实测原生窗口不标记通过。
+- Tooltip 的 `liquidMode` 默认 `off`；已适配桌面液态页中含义不直观的纯图标操作可显式 `essential`，首次悬停 500ms，保留键盘打开、Esc 与可访问名称，移除本范围重复原生 `title`。有文字动作不重复提示；其他材质及未接入页面保持原有提示行为。
+- 液态控件按语义统一圆角与比例，单行胶囊、菜单、选框、内容面板、居中弹窗与贴边抽屉保留各自层级；图标、文字行高与宿主圆角随 rem 缩放，边框、状态和焦点反馈复用共享材质，具体刻度见 [DESIGN.md](DESIGN.md) 的“形态与比例”。
 - 液态首帧以实际绘制就绪为准，复用共享预加载与就绪协议；设置页复用 `SettingsMaterialBoundary`，不在业务页重复实现定时显隐。准备、降级与连续帧验收遵循 [DESIGN.md](DESIGN.md) 的“首帧与稳定展示”，适配器信号与生命周期见 [UPSTREAM.md](src/components/liquid-glass/UPSTREAM.md)。
 - 设置页滚动材质复用 `SettingsScrollArea` / `useSettingsScroll`，正文实际延伸到固定栏后方；仅对应固定栏存在时启用该侧透明渐变模糊，无固定底栏不加底部模糊。外页负责纵滚，表格只承接必要横滚，避免玻璃画布引入内层纵滚；强度、留白与清理规则见 [DESIGN.md](DESIGN.md) 的“滚动边缘与固定栏”。
 - 纯文本剪贴板读写统一复用 `src/lib/clipboard.ts`（`copyPlainText` / `CopyButton` / `useCopyFeedback`）。所有主题下，复制目标唯一且无歧义时统一写「复制」，多个目标需区分时在文案或图标的可访问名称中标明对象。中文输入法回车/快捷键处理须守卫 `event.nativeEvent.isComposing || event.key === "Process"`。
@@ -61,6 +62,8 @@ src-tauri/src/
 - 连续浏览的分页列表复用 `ScrollLoadTrigger`，忙碌、末页和错误时停止自动加载，失败显式重试，筛选或数据代次变化丢弃旧响应。
 - 划词翻译只接受本次操作确认的有效文字选区；空白、非文字对象和残留选区不触发，不凭拖动手势、控件角色或剪贴板字符串兜底。
 
+- 已接入桌面液态页的按钮尺寸依据稳定 data-ui-control、data-size 和区域归属，不能依赖 data-slot、画布存在或绘制状态；asChild、Tooltip、关闭、禁用及加载必须同高。管理标题动作 40px/14px/16px 图标，正文小动作 32px/13px/14px 图标；字号行高和圆角使用 rem。管理面板同级动作共用装饰色场，按钮和 Select 不叠加不透明白色底板。
+- 已接入页面的 Dialog/AlertDialog/Sheet Portal 复用共享实际绘制交接；在最终布局位置准备后播放原入场，模块装载完成不等于绘制就绪。准备及降级不重挂业务字段，失败保持静态，不接受迟到材质；Portal 安全区复用外壳发布的变量，不复制系统尺寸。
 - 液态控件的 hover、按压回弹与焦点外沿由容器预留绘制空间，弹窗正文与二级菜单复用共享绘制留白；固定工具栏、内容滚动及 Popup Portal 各守边界，避免逐控件关闭动效或按透明画布尺寸扩大布局，具体见 [DESIGN.md](DESIGN.md) 的“交互绘制空间”。
 
 ### 小游戏规范

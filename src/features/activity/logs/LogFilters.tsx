@@ -130,6 +130,7 @@ export default function LogFilters({
       <div
         data-activity-log-filters=""
         data-search-toolbar=""
+        data-liquid-toolbar=""
         data-activity-scroll-fixed=""
         className="border-border/70 bg-canvas/40 flex shrink-0 flex-wrap items-center gap-1.5 border-b px-3 py-2 md:px-4"
       >

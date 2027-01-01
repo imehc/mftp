@@ -1,8 +1,15 @@
-.app-shell[data-window-chrome] {
-  /* 与 AppKit 使用相同逻辑像素；字号缩放不缩小原生按钮的安全区。 */
+/* 外壳提供单一尺寸源，body 下的已接入 Portal 也能复用，比例不缩小系统安全区。 */
+:root:has(.app-shell[data-window-chrome]) {
   --window-chrome-height: 44px;
-  --window-header-leading: 0px;
   --window-controls-width: 138px;
+
+  &:has(.app-shell[data-window-chrome="macos"]) {
+    --window-controls-width: 0px;
+  }
+}
+
+.app-shell[data-window-chrome] {
+  --window-header-leading: 0px;
   --window-sidebar-width: 0px;
 
   &[data-window-chrome="macos"] {

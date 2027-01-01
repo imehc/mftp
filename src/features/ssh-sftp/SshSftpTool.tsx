@@ -35,6 +35,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { SidebarDividerRail } from "~/components/workbench/SidebarDivider";
 import EmptyWorkspace from "~/features/ssh-sftp/components/EmptyWorkspace";
 import HostForm from "~/features/ssh-sftp/components/hosts/HostForm";
@@ -163,7 +164,7 @@ function Workspace({
   );
 }
 
-export default function SshSftpTool() {
+function SshSftpTool() {
   const { t } = useLingui();
   const liquid = useSettingsStore((state) => state.material === "liquid");
   const ensureHosts = useHostsStore((s) => s.ensureLoaded);
@@ -328,7 +329,7 @@ export default function SshSftpTool() {
                   <PanelLeft />
                 </Button>
               ) : (
-                <Tooltip>
+                <Tooltip liquidMode="essential">
                   <TooltipTrigger asChild>
                     <Button
                       data-material-paint-region=""
@@ -586,3 +587,5 @@ export default function SshSftpTool() {
     </SshSftpMaterial>
   );
 }
+
+export default withLiquidPage(SshSftpTool);

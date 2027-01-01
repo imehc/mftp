@@ -37,6 +37,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { BackLink } from "~/features/navigation/BackLink";
 import { describeError } from "~/lib/errors";
@@ -64,6 +70,7 @@ export function FormatterActions({
   liquid,
 }: FormatterControlsProps) {
   const { t } = useLingui();
+  const active = useLiquidPageActive();
   const desktop = useDesktopLayout();
   const wide = useMediaQuery("(min-width: 64rem)");
   const showLabels = liquid ? wide : desktop;
@@ -75,48 +82,72 @@ export function FormatterActions({
 
   const actions = (
     <>
-      <Button
-        variant="soft"
-        size={actionSize}
-        aria-label={t`格式化`}
-        title={t`格式化`}
-        onClick={c.handleFormat}
-        disabled={empty || !c.isDocValid}
+      <Tooltip
+        liquidMode="essential"
+        open={active && !showLabels ? undefined : false}
       >
-        <Braces data-icon={showLabels ? "inline-start" : undefined} />
-        {showLabels ? <Trans>格式化</Trans> : null}
-      </Button>
+        <TooltipTrigger asChild>
+          <Button
+            data-slot="button"
+            variant="soft"
+            size={actionSize}
+            aria-label={t`格式化`}
+            title={active ? undefined : t`格式化`}
+            onClick={c.handleFormat}
+            disabled={empty || !c.isDocValid}
+          >
+            <Braces data-icon={showLabels ? "inline-start" : undefined} />
+            {showLabels ? <Trans>格式化</Trans> : null}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t`格式化`}</TooltipContent>
+      </Tooltip>
 
       {c.language.minify ? (
-        <Button
-          variant={secondary}
-          size={liquid ? actionSize : "sm"}
-          aria-label={t`压缩`}
-          title={t`压缩`}
-          className="hidden md:inline-flex"
-          onClick={c.handleMinify}
-          disabled={empty || !c.isDocValid}
+        <Tooltip
+          liquidMode="essential"
+          open={active && !showLabels ? undefined : false}
         >
-          <Minimize2
-            data-icon={!liquid || showLabels ? "inline-start" : undefined}
-          />
-          {!liquid || showLabels ? <Trans>压缩</Trans> : null}
-        </Button>
+          <TooltipTrigger asChild>
+            <Button
+              data-slot="button"
+              variant={secondary}
+              size={liquid ? actionSize : "sm"}
+              aria-label={t`压缩`}
+              title={active ? undefined : t`压缩`}
+              className="hidden md:inline-flex"
+              onClick={c.handleMinify}
+              disabled={empty || !c.isDocValid}
+            >
+              <Minimize2
+                data-icon={!liquid || showLabels ? "inline-start" : undefined}
+              />
+              {!liquid || showLabels ? <Trans>压缩</Trans> : null}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t`压缩`}</TooltipContent>
+        </Tooltip>
       ) : null}
 
-      <Button
-        variant={secondary}
-        size={iconSize}
-        aria-label={t`搜索`}
-        title={t`搜索`}
-        className={
-          liquid ? "ml-auto hidden md:inline-flex" : "hidden md:inline-flex"
-        }
-        onClick={c.handleSearch}
-        disabled={!c.value}
-      >
-        <Search />
-      </Button>
+      <Tooltip liquidMode="essential" open={active ? undefined : false}>
+        <TooltipTrigger asChild>
+          <Button
+            data-slot="button"
+            variant={secondary}
+            size={iconSize}
+            aria-label={t`搜索`}
+            title={active ? undefined : t`搜索`}
+            className={
+              liquid ? "ml-auto hidden md:inline-flex" : "hidden md:inline-flex"
+            }
+            onClick={c.handleSearch}
+            disabled={!c.value}
+          >
+            <Search />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{t`搜索`}</TooltipContent>
+      </Tooltip>
 
       <CopyButton
         variant={secondary}
@@ -130,16 +161,22 @@ export function FormatterActions({
       />
 
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant={secondary}
-            size={iconSize}
-            aria-label={t`更多操作`}
-            title={t`更多操作`}
-          >
-            <Ellipsis />
-          </Button>
-        </DropdownMenuTrigger>
+        <Tooltip liquidMode="essential" open={active ? undefined : false}>
+          <TooltipTrigger asChild>
+            <DropdownMenuTrigger asChild data-slot="dropdown-menu-trigger">
+              <Button
+                data-slot="dropdown-menu-trigger"
+                variant={secondary}
+                size={iconSize}
+                aria-label={t`更多操作`}
+                title={active ? undefined : t`更多操作`}
+              >
+                <Ellipsis />
+              </Button>
+            </DropdownMenuTrigger>
+          </TooltipTrigger>
+          <TooltipContent>{t`更多操作`}</TooltipContent>
+        </Tooltip>
         <DropdownMenuContent
           align="end"
           className="min-w-40"
@@ -239,6 +276,7 @@ export function FormatterActions({
   if (!liquid) {
     return (
       <ToolPageHeader
+        liquidToolbar
         title={title}
         trailing={<div className="flex items-center gap-1">{actions}</div>}
       >
@@ -261,6 +299,7 @@ export function FormatterActions({
       <div
         data-window-toolbar=""
         data-search-toolbar=""
+        data-liquid-toolbar=""
         data-tauri-drag-region="deep"
         className="flex shrink-0 flex-wrap items-center gap-(--formatter-toolbar-gap) px-(--formatter-page-gutter) py-(--formatter-toolbar-space)"
       >

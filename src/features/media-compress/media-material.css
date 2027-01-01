@@ -178,3 +178,12 @@ html[data-material="liquid"] [data-media-page] {
     }
   }
 }
+
+/* 新玻璃滑块只在已接入的桌面页面启用，保留手柄与焦点的绘制空间。 */
+html[data-material="liquid"]
+  [data-liquid-page]
+  [data-media-page]
+  [data-material-slider="glass"] {
+  min-height: var(--liquid-control-height);
+  overflow: visible;
+}

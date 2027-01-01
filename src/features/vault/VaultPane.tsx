@@ -39,6 +39,7 @@ export default function VaultPane({
     >
       <div
         data-vault-heading={liquid ? "" : undefined}
+        data-liquid-toolbar=""
         data-window-toolbar={liquid && showBack ? "" : undefined}
         data-tauri-drag-region={liquid && showBack ? "deep" : undefined}
         className={

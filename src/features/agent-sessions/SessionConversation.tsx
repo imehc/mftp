@@ -20,6 +20,7 @@ import type {
 } from "~/bindings";
 import ScrollLoadTrigger from "~/components/ScrollLoadTrigger";
 import { Button } from "~/components/ui/button";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { copyPlainText } from "~/lib/clipboard";
 import { describeError } from "~/lib/errors";
 
@@ -63,6 +64,7 @@ export function SessionConversation({
   onLoadMore: () => Promise<void>;
 }) {
   const { t, i18n } = useLingui();
+  const liquid = useLiquidPageActive();
   const scroll = useRef<HTMLDivElement>(null);
   const jumped = useRef(false);
   const first = useRef(messages[0]?.index);
@@ -251,10 +253,11 @@ export function SessionConversation({
                         ) : null}
                         {message.text ? (
                           <Button
-                            variant="ghost"
+                            variant={liquid ? "outline" : "ghost"}
+                            materialBackdrop={liquid ? "scene" : undefined}
                             size="icon-xs"
                             aria-label={t`复制`}
-                            title={t`复制`}
+                            title={liquid ? undefined : t`复制`}
                             className="text-muted-foreground hover:text-foreground size-5 shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/msg:opacity-100 md:group-hover/msg:opacity-100 pointer-coarse:opacity-100"
                             onClick={() =>
                               void copyMessage(message.index, message.text)

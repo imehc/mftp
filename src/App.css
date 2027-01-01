@@ -10,6 +10,7 @@
 @import "./themes/liquid-glass-buttons.css";
 @import "./themes/liquid-glass-panels.css";
 @import "./themes/material-overlays.css";
+@import "./themes/liquid-glass-density.css";
 @import "./features/navigation/mobile-back-transition.css";
 
 /* 固定上游位于依赖包内，显式生成 GlassCard 自带的首帧与无 WebGL 样式。 */
@@ -301,6 +302,7 @@
 
   /* 页面或导航壳显式把底部避让交给内部滚动/底栏时，归零外壳底边距，避免双叠加。 */
   .app-shell:has(> [data-bottom-inset="scroll"]),
+  .app-shell:has(> [data-liquid-page] > [data-bottom-inset="scroll"]),
   .app-shell:has(
     > [data-slot="module-navigation-frame"] [data-bottom-inset="scroll"]
   ) {

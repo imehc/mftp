@@ -14,6 +14,12 @@ import {
 } from "~/components/ui/popover";
 import { Slider } from "~/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { INDICATOR_SPRING } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
@@ -57,6 +63,7 @@ export default function ReadingSettingsPopover({
   onReset,
 }: Props) {
   const { t } = useLingui();
+  const active = useLiquidPageActive();
   const liquid = usePoetryLiquid();
   const desktop = useDesktopLayout();
   const titleId = useId();
@@ -94,17 +101,22 @@ export default function ReadingSettingsPopover({
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant={liquid ? "outline" : "ghost"}
-          size="icon-sm"
-          aria-label={t`阅读设置`}
-          title={t`阅读设置`}
-        >
-          <Type aria-hidden />
-        </Button>
-      </PopoverTrigger>
+      <Tooltip liquidMode="essential" open={active ? undefined : false}>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild data-slot="popover-trigger">
+            <Button
+              type="button"
+              variant={liquid ? "outline" : "ghost"}
+              size="icon-sm"
+              aria-label={t`阅读设置`}
+              title={active ? undefined : t`阅读设置`}
+            >
+              <Type aria-hidden />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{t`阅读设置`}</TooltipContent>
+      </Tooltip>
       <PopoverContent
         align="end"
         sideOffset={6}
@@ -142,10 +154,14 @@ export default function ReadingSettingsPopover({
               {modified ? (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant={active ? "outline" : "ghost"}
                   size="xs"
                   onClick={handleReset}
-                  className="text-muted-foreground hover:text-foreground px-1.5 text-[11px] md:h-6"
+                  className={
+                    active
+                      ? "text-muted-foreground hover:text-foreground"
+                      : "text-muted-foreground hover:text-foreground px-1.5 text-[11px] md:h-6"
+                  }
                 >
                   {desktop ? (
                     <RotateCcw className="size-3" aria-hidden />
@@ -189,9 +205,13 @@ export default function ReadingSettingsPopover({
                     size="xs"
                     disabled={fontSize <= POETRY_FONT_SIZE_MIN}
                     aria-label={t`缩小`}
-                    title={t`缩小`}
+                    title={active ? undefined : t`缩小`}
                     onClick={() => stepFontSize(-1)}
-                    className="border-border/80 bg-muted/35 shrink-0 font-mono text-xs md:w-8"
+                    className={
+                      active
+                        ? "w-8 shrink-0 p-0 font-mono"
+                        : "border-border/80 bg-muted/35 shrink-0 font-mono text-xs md:w-8"
+                    }
                   >
                     A-
                   </Button>
@@ -212,9 +232,13 @@ export default function ReadingSettingsPopover({
                     size="xs"
                     disabled={fontSize >= POETRY_FONT_SIZE_MAX}
                     aria-label={t`放大`}
-                    title={t`放大`}
+                    title={active ? undefined : t`放大`}
                     onClick={() => stepFontSize(1)}
-                    className="border-border/80 bg-muted/35 shrink-0 font-mono text-xs md:w-8"
+                    className={
+                      active
+                        ? "w-8 shrink-0 p-0 font-mono"
+                        : "border-border/80 bg-muted/35 shrink-0 font-mono text-xs md:w-8"
+                    }
                   >
                     A+
                   </Button>

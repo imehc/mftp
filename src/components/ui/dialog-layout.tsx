@@ -11,6 +11,7 @@ import {
   DialogFooter,
   DialogHeader,
 } from "~/components/ui/dialog";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { isDesktopPlatform } from "~/lib/platform";
 
 /**
@@ -37,7 +38,9 @@ function DialogLayoutHeader({
   showCloseButton = false,
   ...props
 }: React.ComponentProps<typeof DialogHeader> & { showCloseButton?: boolean }) {
-  const liquid = useLiquidMaterialEffects();
+  const effects = useLiquidMaterialEffects();
+  const liquidPage = useLiquidPageActive();
+  const liquid = liquidPage || effects;
   return (
     <DialogHeader
       className={cn(
@@ -54,6 +57,7 @@ function DialogLayoutHeader({
           <DialogClose asChild>
             <Button
               variant={liquid ? "outline" : "ghost"}
+              materialBackdrop={liquidPage ? "scene" : undefined}
               size="icon-sm"
               className={cn("-my-2 -mr-2 shrink-0", liquid && "size-10")}
             >

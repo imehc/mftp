@@ -79,3 +79,20 @@ html[data-material="liquid"] [data-updater-dialog] {
     transform: translateX(90%);
   }
 }
+
+/* 系统安全区独立保留，项目自有尺寸随显示比例变化。 */
+html[data-material="liquid"] [data-liquid-page][data-updater-dialog] {
+  & > [data-slot="dialog-header"] {
+    min-height: 3rem;
+  }
+  & [data-slot="inline-error-banner"] {
+    border-radius: 1rem;
+    padding: 0.75rem;
+  }
+  & [data-slot="updater-progress"][data-variant="footer"] {
+    padding: 0 0.5rem 0.25rem;
+  }
+  & [data-slot="progress"] {
+    height: 0.25rem;
+  }
+}

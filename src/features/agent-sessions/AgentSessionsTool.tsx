@@ -6,6 +6,7 @@ import { useState } from "react";
 import AppPageLayout from "~/components/AppPageLayout";
 import { Button } from "~/components/ui/button";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
@@ -19,7 +20,7 @@ import { SessionSources } from "./SessionSources";
 import { SessionViewControls } from "./SessionViewControls";
 import { useAgentSessions } from "./use-agent-sessions";
 
-export default function AgentSessionsTool() {
+function AgentSessionsTool() {
   const { t } = useLingui();
   const c = useAgentSessions();
   const desktop = useDesktopLayout();
@@ -83,6 +84,7 @@ export default function AgentSessionsTool() {
   return (
     <AgentSessionsMaterial>
       <AppPageLayout
+        liquidToolbar
         title={<Trans>Agent 会话</Trans>}
         width="full"
         scroll="content"
@@ -95,6 +97,7 @@ export default function AgentSessionsTool() {
         <div
           data-agent-filters=""
           data-search-toolbar=""
+          data-liquid-toolbar=""
           data-window-toolbar={desktop ? "" : undefined}
           data-tauri-drag-region={desktop ? "deep" : undefined}
           data-material-paint-region=""
@@ -273,3 +276,5 @@ export default function AgentSessionsTool() {
     </AgentSessionsMaterial>
   );
 }
+
+export default withLiquidPage(AgentSessionsTool);

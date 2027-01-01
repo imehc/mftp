@@ -209,6 +209,7 @@ export default function LanServiceCard({
       data-material-paint-region=""
       data-tauri-drag-region={actions ? "deep" : undefined}
       data-window-toolbar={actions ? "" : undefined}
+      data-liquid-toolbar={actions ? "" : undefined}
       className={cn(
         "border-border/80 bg-canvas/55 shrink-0 border-b px-3 py-2.5 md:px-4",
         actions

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { CopyButton } from "~/components/CopyButton";
 import { HairlineList, StateView, SurfacePanel } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { describeError } from "~/lib/errors";
 
 import { type JwtDecoded, SHA_VARIANTS, type ShaVariant } from "./algorithms";
@@ -25,9 +26,11 @@ function InlineCopyButton({
   name: string;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidPageActive();
   return (
     <CopyButton
-      variant="ghost"
+      variant={liquid ? "outline" : "ghost"}
+      materialBackdrop={liquid ? "scene" : undefined}
       size="icon-xs"
       value={value ?? ""}
       disabled={value === undefined}

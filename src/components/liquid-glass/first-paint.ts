@@ -69,6 +69,10 @@ export function isMaterialPaintVisible(host: HTMLElement) {
 export function isMaterialPaintReady(marker: HTMLElement) {
   const host = materialPaintHost(marker);
   switch (marker.dataset.materialPaint) {
+    case "dialog":
+      return !!host.querySelector(
+        ":scope > [data-glass-host][data-glass-ready]",
+      );
     case "switch":
       return !!host.querySelector(
         ":scope > [data-material-switch][data-ready]",

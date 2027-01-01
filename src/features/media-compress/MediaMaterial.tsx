@@ -34,6 +34,7 @@ export function MediaPage({
 
   const layout = (
     <AppPageLayout
+      liquidToolbar
       title={<Trans>媒体处理</Trans>}
       desktopHeaderMode={liquid ? "title-only" : "default"}
       width={liquid ? "full" : "standard"}
@@ -51,6 +52,7 @@ export function MediaPage({
         liquid ? (
           <div
             data-media-toolbar=""
+            data-liquid-toolbar=""
             data-material-paint-region=""
             data-window-toolbar={desktop ? "" : undefined}
             data-tauri-drag-region={desktop ? "deep" : undefined}

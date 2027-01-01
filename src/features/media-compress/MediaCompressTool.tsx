@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 
 import { StateView } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { CompressModeTabs } from "~/features/media-compress/components/CompressModeTabs";
 import type { CompressModeId } from "~/features/media-compress/types";
 
@@ -24,7 +25,7 @@ interface MediaCompressToolProps {
 }
 
 /** 已访问的面板在切换页签及材质时保持挂载，保留文件、参数和在途任务。 */
-export default function MediaCompressTool({ mode }: MediaCompressToolProps) {
+function MediaCompressTool({ mode }: MediaCompressToolProps) {
   const navigate = useNavigate();
   const [visitedModes, setVisitedModes] = useState<Set<CompressModeId>>(
     () => new Set([mode]),
@@ -104,3 +105,5 @@ export default function MediaCompressTool({ mode }: MediaCompressToolProps) {
     </MediaProcessingGuard>
   );
 }
+
+export default withLiquidPage(MediaCompressTool);

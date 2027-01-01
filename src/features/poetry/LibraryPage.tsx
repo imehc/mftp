@@ -17,6 +17,7 @@ import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { StateView } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { SidebarDividerRail } from "~/components/workbench/SidebarDivider";
 import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
@@ -81,7 +82,7 @@ function SearchResultList({
   );
 }
 
-export default function LibraryPage({
+function LibraryPage({
   search,
   onViewChange,
   onSearchChange,
@@ -108,12 +109,11 @@ export default function LibraryPage({
   const sidebarPanelRef = usePanelRef();
 
   // 分割线驱动二态折叠，阅读区与译文草稿保持挂载。
-  const effectiveCollapsed = sidebarCollapsed;
   useEffect(() => {
     if (narrow) return;
-    if (effectiveCollapsed) sidebarPanelRef.current?.collapse();
+    if (sidebarCollapsed) sidebarPanelRef.current?.collapse();
     else sidebarPanelRef.current?.expand();
-  }, [effectiveCollapsed, narrow, sidebarPanelRef]);
+  }, [sidebarCollapsed, narrow, sidebarPanelRef]);
 
   const setActiveCollectionIds = usePoetryStore(
     (s) => s.setActiveCollectionIds,
@@ -199,6 +199,7 @@ export default function LibraryPage({
     return (
       <PoetryPage page="library">
         <ToolPageHeader
+          liquidToolbar
           desktopMode={liquid ? "title-only" : "default"}
           showHome={false}
           title={<Trans>古诗词</Trans>}
@@ -238,6 +239,7 @@ export default function LibraryPage({
     >
       <div
         data-search-toolbar={liquid ? "" : undefined}
+        data-liquid-toolbar=""
         data-directory-bar={liquid ? "" : undefined}
         data-tauri-drag-region={wideLiquid ? "deep" : undefined}
         className={
@@ -447,7 +449,11 @@ export default function LibraryPage({
       className="workbench-pane bg-background motion-safe:animate-in fade-in h-full duration-150 motion-reduce:animate-none"
     >
       {wideLiquid && search.poem && (!detail || detailLoading) ? (
-        <div data-window-toolbar="" className="flex justify-end px-4">
+        <div
+          data-window-toolbar=""
+          data-liquid-toolbar=""
+          className="flex justify-end px-4"
+        >
           {manageLink}
         </div>
       ) : null}
@@ -494,6 +500,7 @@ export default function LibraryPage({
   return (
     <PoetryPage page="library">
       <ToolPageHeader
+        liquidToolbar
         desktopMode={liquid ? "title-only" : "default"}
         showHome={false}
         title={<Trans>古诗词</Trans>}
@@ -564,18 +571,18 @@ export default function LibraryPage({
             className="h-full overflow-hidden"
           >
             <div
-              inert={effectiveCollapsed || undefined}
-              aria-hidden={effectiveCollapsed || undefined}
+              inert={sidebarCollapsed || undefined}
+              aria-hidden={sidebarCollapsed || undefined}
               className="h-full min-w-56 transition-opacity duration-200 motion-reduce:transition-none"
-              style={{ opacity: effectiveCollapsed ? 0 : 1 }}
+              style={{ opacity: sidebarCollapsed ? 0 : 1 }}
             >
               {listPane}
             </div>
           </Panel>
           <SidebarDividerRail
-            collapsed={effectiveCollapsed}
+            collapsed={sidebarCollapsed}
             onToggle={() => setSidebarCollapsed((value) => !value)}
-            label={effectiveCollapsed ? t`展开作品列表` : t`收起作品列表`}
+            label={sidebarCollapsed ? t`展开作品列表` : t`收起作品列表`}
           />
           <Panel
             id="library-detail"
@@ -589,3 +596,5 @@ export default function LibraryPage({
     </PoetryPage>
   );
 }
+
+export default withLiquidPage(LibraryPage);

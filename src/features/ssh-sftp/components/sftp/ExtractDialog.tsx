@@ -20,7 +20,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
+import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
 import type { ExtractState } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
 import { firstFormError } from "~/lib/form-errors";
 
@@ -90,6 +90,7 @@ export default function ExtractDialog({
                       <Trans>文件夹名称</Trans>
                     </FieldLabel>
                     <Input
+                      desktopOnly
                       id="extract-folder-name"
                       value={field.state.value}
                       onBlur={field.handleBlur}

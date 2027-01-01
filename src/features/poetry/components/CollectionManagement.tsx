@@ -210,6 +210,7 @@ export function CollectionCatalog({
       {/* 极细底线筛选页签 + 同高搜索框 */}
       <div
         data-search-toolbar={liquid ? "" : undefined}
+        data-liquid-toolbar=""
         className={
           liquid
             ? "poetry-catalog-search flex flex-wrap items-center gap-2"
@@ -304,7 +305,7 @@ export function CollectionCatalog({
             {recommendedPendingCount > 0 ? (
               <Button
                 type="button"
-                variant="ghost"
+                variant={liquid ? "outline" : "ghost"}
                 size="xs"
                 disabled={controller.busy}
                 onClick={() => controller.selectRecommended()}
@@ -314,7 +315,7 @@ export function CollectionCatalog({
             ) : null}
             <Button
               type="button"
-              variant="ghost"
+              variant={liquid ? "outline" : "ghost"}
               size="xs"
               disabled={controller.busy || visiblePending.length === 0}
               onClick={() =>
@@ -328,7 +329,7 @@ export function CollectionCatalog({
             {selectedCount > 0 ? (
               <Button
                 type="button"
-                variant="ghost"
+                variant={liquid ? "outline" : "ghost"}
                 size="xs"
                 disabled={controller.busy}
                 onClick={() => controller.clearSelection()}

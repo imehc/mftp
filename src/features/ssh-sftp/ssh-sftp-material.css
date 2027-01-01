@@ -58,6 +58,60 @@ html[data-material="liquid"] {
     container: ssh-hosts / inline-size;
   }
 
+  & [data-liquid-page] [data-ssh-host-toolbar] {
+    gap: var(--liquid-toolbar-gap);
+    padding-block: var(--liquid-toolbar-space);
+    border-bottom: 0;
+
+    & [data-slot="search-input"] {
+      flex: 1 1 0;
+    }
+  }
+
+  /* 密钥管理的按钮与字段共享页面装饰色场，避免面板局部取样变成白色实心底。 */
+  & [data-ssh-key-manager][data-liquid-page] [data-material-variant="button"] {
+    background-color: transparent;
+  }
+
+  & [data-ssh-key-manager][data-liquid-page] {
+    overflow: hidden;
+
+    & [data-ssh-key-tabs] {
+      padding: var(--liquid-toolbar-space) var(--liquid-page-gutter);
+    }
+
+    & [data-slot="tabs-content"] {
+      overflow-x: hidden;
+      gap: var(--liquid-page-gutter);
+      padding: 0 var(--liquid-page-gutter) var(--liquid-page-gutter);
+
+      & > section {
+        flex-shrink: 0;
+      }
+    }
+
+    & [data-slot="settings-group"] {
+      border-radius: 1.375rem;
+      border-color: var(--ssh-content-edge);
+      background-color: var(--ssh-content-fill);
+
+      & > form {
+        padding: var(--liquid-page-gutter);
+      }
+    }
+
+    & [data-ssh-key-row] {
+      align-items: center;
+      gap: var(--liquid-toolbar-space);
+      padding: var(--liquid-toolbar-space) var(--liquid-page-gutter);
+
+      & > span:first-child {
+        margin-top: 0;
+        background-color: transparent;
+      }
+    }
+  }
+
   @container ssh-hosts (width < 14.5rem) {
     & [data-ssh-host-scope] > span:has(> [data-slot="select-value"]) {
       display: none;
@@ -227,7 +281,7 @@ html[data-material="liquid"] {
   }
 
   & [data-ssh-workspace] {
-    /* 右侧工作区保留原有密度，不跟随左侧主机搜索的紧凑尺寸。 */
+    /* 右侧工作区沿用专用密度，不接入左侧主机的主工具栏标记。 */
     --liquid-search-height: var(--liquid-control-height);
     container-type: inline-size;
     container-name: ssh-workspace;

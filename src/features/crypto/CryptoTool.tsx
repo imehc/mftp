@@ -17,6 +17,7 @@ import { ToolPageHeader } from "~/components/ToolPageHeader";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
@@ -135,7 +136,7 @@ function TextEditor({
   );
 }
 
-export default function CryptoTool() {
+function CryptoTool() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
   const liquid = useLiquidMaterialEffects() && isDesktopPlatform();
@@ -195,6 +196,7 @@ export default function CryptoTool() {
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
       <ToolPageHeader
+        liquidToolbar
         desktopMode={liquid ? "title-only" : "default"}
         title={<Trans>加解密</Trans>}
         trailing={
@@ -211,6 +213,7 @@ export default function CryptoTool() {
         desktop && (
           <div
             data-window-toolbar=""
+            data-liquid-toolbar=""
             data-tauri-drag-region="deep"
             data-material-paint-region=""
             className="flex shrink-0 items-center px-4 py-2"
@@ -495,3 +498,5 @@ export default function CryptoTool() {
     </MaterialPaintBoundary>
   );
 }
+
+export default withLiquidPage(CryptoTool);

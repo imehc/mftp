@@ -22,6 +22,7 @@ import {
   SplitWorkbench,
   StateView,
 } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
 import { useNativeBackGuard } from "~/features/navigation/native-back-guard";
@@ -41,7 +42,7 @@ import VaultMasterList from "./VaultMasterList";
  * 密码本（主从分栏工作台）：
  * 桌面端左栏高密度账号列表 + 右栏详情/原位编辑；移动端列表与详情自然切换。
  */
-export default function VaultTool() {
+function VaultTool() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
   const desktopPlatform = isDesktopPlatform();
@@ -201,6 +202,7 @@ export default function VaultTool() {
         <h1 className="sr-only">{title}</h1>
       ) : desktop || !mobileDetail ? (
         <ToolPageHeader
+          liquidToolbar
           title={title}
           desktopMode={liquid ? "title-only" : "default"}
           trailing={liquid ? undefined : action}
@@ -396,3 +398,5 @@ export default function VaultTool() {
     </MaterialPaintBoundary>
   );
 }
+
+export default withLiquidPage(VaultTool);

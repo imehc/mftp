@@ -3,14 +3,22 @@ import type { ComponentProps } from "react";
 
 import { Input } from "~/components/ui/input";
 import { InputGroup } from "~/components/ui/input-group";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useSettingsStore } from "~/store/settings";
+
+import { useLiquidPageScope } from "./LiquidPageScope";
 
 /** 组合已有字段材质，并在材质往返时保留同一个输入节点、焦点与草稿。 */
 export function MaterialInput({
   className,
+  desktopOnly = false,
   ...props
-}: ComponentProps<typeof Input>) {
+}: ComponentProps<typeof Input> & { desktopOnly?: boolean }) {
   const liquid = useSettingsStore((state) => state.material === "liquid");
+  const page = useLiquidPageScope();
+  // 新接入字段由页面声明资格，避免独立复用时把材质扩散到未适配入口。
+  if (desktopOnly && (!isDesktopPlatform() || !page))
+    return <Input {...props} className={className} />;
   return (
     <InputGroup
       className={liquid ? className : undefined}

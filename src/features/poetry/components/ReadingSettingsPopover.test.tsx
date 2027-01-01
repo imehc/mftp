@@ -6,6 +6,7 @@ import { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { TooltipProvider } from "~/components/ui/tooltip";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import {
@@ -48,13 +49,15 @@ async function renderPopover(
   await act(async () => {
     root.render(
       <I18nProvider i18n={i18n}>
-        <ReadingSettingsPopover
-          fontSize={DEFAULT_POETRY_FONT_SIZE}
-          lineHeight={DEFAULT_POETRY_LINE_HEIGHT}
-          onFontSizeChange={onFontSizeChange}
-          onLineHeightChange={onLineHeightChange}
-          {...props}
-        />
+        <TooltipProvider>
+          <ReadingSettingsPopover
+            fontSize={DEFAULT_POETRY_FONT_SIZE}
+            lineHeight={DEFAULT_POETRY_LINE_HEIGHT}
+            onFontSizeChange={onFontSizeChange}
+            onLineHeightChange={onLineHeightChange}
+            {...props}
+          />
+        </TooltipProvider>
       </I18nProvider>,
     );
   });

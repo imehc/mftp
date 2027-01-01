@@ -10,6 +10,7 @@ import {
   SplitWorkbench,
   StateView,
 } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { describeError } from "~/lib/errors";
 import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
@@ -37,7 +38,7 @@ import { useLanTransfer } from "./use-lan-transfer";
  * 局域网传输（一体化控制台布局）：
  * 顶部单行实时状态横幅 + 下方主从工作区（左：待授权与设备雷达，右：共享目录 / 传输活动）。
  */
-export default function LanTransferTool() {
+function LanTransferTool() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
   const liquid = useSettingsStore((state) => state.material === "liquid");
@@ -82,6 +83,7 @@ export default function LanTransferTool() {
             <div
               data-lan-fixed=""
               data-window-toolbar=""
+              data-liquid-toolbar=""
               className="flex shrink-0 items-center justify-end gap-2 px-4 py-2.5"
             >
               {pageActions}
@@ -90,6 +92,7 @@ export default function LanTransferTool() {
         </>
       ) : (
         <ToolPageHeader
+          liquidToolbar
           title={<Trans>局域网传输</Trans>}
           trailing={pageActions}
         />
@@ -393,3 +396,5 @@ export default function LanTransferTool() {
     </LanTransferMaterial>
   );
 }
+
+export default withLiquidPage(LanTransferTool);

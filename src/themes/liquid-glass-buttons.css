@@ -1,6 +1,11 @@
 /* 保留上游材质，常规与大号按钮按已确认的 40px 基准协调比例。 */
 html[data-material="liquid"] {
-  & [data-slot="button"][data-material-button]:has(> [data-material-backdrop]) {
+  & [data-slot="button"][data-material-button]:has(> [data-material-backdrop]),
+  &
+    [data-liquid-page]
+    [data-ui-control="button"][data-material-button]:has(
+      > [data-material-backdrop]
+    ) {
     background-color: transparent;
 
     & > [data-material-tone="soft"] {

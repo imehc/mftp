@@ -14,6 +14,7 @@ import {
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
 import { InlineErrorBanner } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import {
   checkForUpdateManually,
   closeUpdaterDialog,
@@ -29,7 +30,7 @@ import UpdaterReleaseNotes from "./UpdaterReleaseNotes";
 import { useUpdaterDialogHeight } from "./use-updater-dialog-height";
 import { useUpdaterLabel, useUpdaterSummary } from "./use-updater-label";
 
-export default function UpdaterDialog() {
+function UpdaterDialog() {
   const { t } = useLingui();
   const summary = useUpdaterSummary();
   const label = useUpdaterLabel();
@@ -173,3 +174,5 @@ function AndroidDownloadLabel() {
   const hasProgress = useUpdaterStore((state) => state.downloaded > 0);
   return hasProgress ? <Trans>继续下载</Trans> : <Trans>下载更新</Trans>;
 }
+
+export default withLiquidPage(UpdaterDialog);

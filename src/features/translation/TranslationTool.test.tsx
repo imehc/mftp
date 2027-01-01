@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import QueryProvider from "~/app/QueryProvider";
 import type { TranslationModel, TranslationSnapshot } from "~/bindings";
 import { MotionProvider } from "~/components/motion";
+import { TooltipProvider } from "~/components/ui/tooltip";
 import {
   translationHistory,
   translationHistoryClear,
@@ -116,11 +117,13 @@ async function render(material: "liquid" | "standard" | "frosted") {
     useSettingsStore.setState({ material });
     root.render(
       <I18nProvider i18n={i18n}>
-        <QueryProvider client={client}>
-          <MotionProvider>
-            <Page />
-          </MotionProvider>
-        </QueryProvider>
+        <TooltipProvider>
+          <QueryProvider client={client}>
+            <MotionProvider>
+              <Page />
+            </MotionProvider>
+          </QueryProvider>
+        </TooltipProvider>
       </I18nProvider>,
     );
   });
@@ -248,6 +251,38 @@ describe("翻译页材质隔离", () => {
     }
   });
 
+  it("历史面板不随工具栏材质布局重挂，搜索草稿选区和关闭焦点保留", async () => {
+    await render("standard");
+    await act(async () => button("翻译历史")!.click());
+    await flush();
+    const input = document.querySelector<HTMLInputElement>(
+      '[data-slot="sheet-content"] input',
+    )!;
+    expect(input).not.toBeNull();
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!.set!.call(input, "隔离搜索草稿");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    input.focus();
+    input.setSelectionRange(1, 4);
+    for (const material of ["frosted", "liquid", "standard"] as const) {
+      await render(material);
+      expect(document.querySelector('[data-slot="sheet-content"] input')).toBe(
+        input,
+      );
+      expect(input.value).toBe("隔离搜索草稿");
+      expect([input.selectionStart, input.selectionEnd]).toEqual([1, 4]);
+      expect(document.activeElement).toBe(input);
+    }
+    await act(async () => button("关闭")!.click());
+    await flush();
+    expect(button("翻译历史")?.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button("翻译历史"));
+  });
+
   it("移动平台维持独立标题与语言栏", async () => {
     vi.mocked(useDesktopLayout).mockReturnValue(false);
     vi.mocked(isDesktopPlatform).mockReturnValue(false);
@@ -266,7 +301,8 @@ describe("翻译页材质隔离", () => {
     await flush();
     const clear = button("清空历史")!;
     expect(clear.textContent).toBe("");
-    expect(clear.title).toBe("清空历史");
+    expect(clear.title).toBe("");
+    expect(clear.getAttribute("aria-label")).toBe("清空历史");
     expect(clear.querySelector("svg.lucide-trash-2")).not.toBeNull();
     expect(clear.dataset.variant).toBe("destructive");
     expect(clear.dataset.size).toBe(button("关闭")!.dataset.size);

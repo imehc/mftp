@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { useSettingsStore } from "~/store/settings";
 
 import { MaterialDialogSurface } from "../dialog/MaterialDialogSurface";
@@ -107,6 +108,25 @@ export function MaterialPopupSurface() {
   const register = context?.setPanel;
   const marker = useRef<HTMLSpanElement>(null);
   const liquid = useLiquidMaterialEffects();
+  const scoped = useLiquidPageActive();
+  useLayoutEffect(() => {
+    const panel = marker.current?.parentElement;
+    const anchor = context?.anchor;
+    if (!scoped || !panel || !anchor) return;
+    const property = "--material-popup-anchor-width";
+    const original = panel.style.getPropertyValue(property);
+    // 布局宽度不含玻璃入场缩放，避免 Radix 将动画后的宽度反复写回菜单。
+    const measure = () =>
+      panel.style.setProperty(property, getComputedStyle(anchor).width);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(anchor);
+    return () => {
+      observer.disconnect();
+      if (original) panel.style.setProperty(property, original);
+      else panel.style.removeProperty(property);
+    };
+  }, [scoped, context?.anchor, material]);
   useLayoutEffect(() => {
     if (!register) return;
     register(marker.current?.parentElement ?? null);

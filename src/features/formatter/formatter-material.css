@@ -81,3 +81,11 @@ html[data-material="liquid"]
     background: var(--accent);
   }
 }
+
+html[data-material="liquid"]
+  [data-liquid-page]
+  [data-formatter-page]
+  > [data-slot="surface-panel"]
+  [data-formatter-stats] {
+  font-size: 0.6875rem;
+}

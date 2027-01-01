@@ -14,6 +14,7 @@ import {
   SheetTitle,
 } from "~/components/ui/sheet";
 import { SurfacePanel } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import type { InfoState } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
 import {
   entryType,
@@ -41,6 +42,7 @@ export default function FileInfoDialog({
 }: FileInfoDialogProps) {
   const { t } = useLingui();
   const liquid = useSettingsStore((state) => state.material === "liquid");
+  const liquidPage = useLiquidPageActive();
 
   return (
     <Sheet open={!!info} onOpenChange={onOpenChange}>
@@ -61,9 +63,10 @@ export default function FileInfoDialog({
               <SheetClose asChild>
                 <Button
                   variant="outline"
+                  materialBackdrop={liquidPage ? "scene" : undefined}
                   size="icon"
                   aria-label={t`关闭`}
-                  title={t`关闭`}
+                  title={liquidPage ? undefined : t`关闭`}
                 >
                   <X />
                 </Button>
@@ -237,6 +240,7 @@ function InfoItem({
   copyable?: boolean;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidPageActive();
 
   return (
     <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-start gap-x-3 py-2 first:pt-0.5 last:pb-0.5">
@@ -253,10 +257,13 @@ function InfoItem({
         </span>
         {copyable ? (
           <CopyButton
-            variant="ghost"
+            variant={liquid ? "outline" : "ghost"}
+            materialBackdrop={liquid ? "scene" : undefined}
             size="icon-xs"
             value={value}
-            className="shrink-0 md:size-5 md:[&_svg]:size-3"
+            className={
+              liquid ? "shrink-0" : "shrink-0 md:size-5 md:[&_svg]:size-3"
+            }
             onError={(error) => toast.error(describeError(error, t))}
           />
         ) : null}
