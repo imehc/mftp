@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
-import type { Plugin } from "vite";
+import { parseSync, type Plugin } from "vite";
 
 import {
   ignoredRoutes,
@@ -12,6 +12,45 @@ import {
 } from "./platforms.mjs";
 
 const slash = (value: string) => value.replaceAll("\\", "/");
+const bindingsPath = slash(resolve(projectRoot, "src/bindings.ts"));
+
+// Specta 将全部命令放进同一个对象。构建时按属性导出原函数，
+// 让打包器按实际调用裁剪命令，开发环境仍使用完整的生成文件。
+function splitBindingCommands(source: string) {
+  const { program, errors } = parseSync("bindings.ts", source);
+  if (errors.length) throw new Error(errors[0].message);
+  for (const statement of program.body) {
+    if (
+      statement.type !== "ExportNamedDeclaration" ||
+      statement.declaration?.type !== "VariableDeclaration"
+    )
+      continue;
+    const [declaration] = statement.declaration.declarations;
+    if (
+      declaration.id.type !== "Identifier" ||
+      declaration.id.name !== "commands" ||
+      declaration.init?.type !== "ObjectExpression"
+    )
+      continue;
+    const exports = declaration.init.properties.map((property) => {
+      if (
+        property.type !== "Property" ||
+        property.computed ||
+        property.key.type !== "Identifier" ||
+        property.value.type !== "ArrowFunctionExpression"
+      )
+        throw new Error("Unexpected Specta command definition");
+      const { start, end } = property.value;
+      return `export const ${property.key.name} = ${source.slice(start, end)};`;
+    });
+    return (
+      source.slice(0, statement.start) +
+      exports.join("\n") +
+      source.slice(statement.end)
+    );
+  }
+  throw new Error("Missing Specta commands export");
+}
 
 export function platformAliases(target: string | null) {
   const replacements: Record<string, string> = {};
@@ -98,6 +137,16 @@ export function platformBuildPlugin(target: string | null): Plugin {
   return {
     name: "mftp-platform-build",
     enforce: "pre",
+    transform: {
+      filter: { id: /[/\\]src[/\\]bindings\.ts(?:\?commands)?$/ },
+      handler(source, id) {
+        if (!target || slash(id.split("?")[0]) !== bindingsPath) return;
+        // 保持现有 commands.xxx 调用方式，ES 模块命名空间支持静态引用分析。
+        return id.endsWith("?commands")
+          ? splitBindingCommands(source)
+          : 'export * as commands from "./bindings.ts?commands";';
+      },
+    },
     config() {
       if (!target) return;
       const publicDir = join(
@@ -128,15 +177,12 @@ export function platformBuildPlugin(target: string | null): Plugin {
             this.error("vendor-react must not import the shared vendor chunk");
         }
       }
-      const modules = [
-        ...new Set(
-          Object.values(bundle).flatMap((item) =>
-            item.type === "chunk" ? Object.keys(item.modules) : [],
-          ),
-        ),
-      ]
-        .map((id) => slash(relative(projectRoot, id.split("?")[0])))
-        .sort();
+      const modulePaths = Object.values(bundle)
+        .flatMap((item) =>
+          item.type === "chunk" ? Object.keys(item.modules) : [],
+        )
+        .map((id) => slash(relative(projectRoot, id.split("?")[0])));
+      const modules = [...new Set(modulePaths)].sort();
       const forbidden = modules.filter(
         (name) => !sourceIncluded(target, name) || excluded.includes(name),
       );
