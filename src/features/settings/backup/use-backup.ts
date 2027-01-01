@@ -148,8 +148,7 @@ export function useBackup() {
   const passwordInvalid =
     encrypted && (!password || password !== confirmPassword);
 
-  const sectionLabels: Record<ExportSection, string> = {
-    music: t`音乐资料`,
+  const sectionLabels: Partial<Record<ExportSection, string>> = {
     vault: t`密码本`,
     hosts: t`主机`,
     todo: t`待办`,
@@ -161,7 +160,9 @@ export function useBackup() {
     if (!busy) return null;
     if (saving) return t`正在保存备份文件…`;
     if (progress) {
-      const section = progress.section ? sectionLabels[progress.section] : "";
+      const section = progress.section
+        ? (sectionLabels[progress.section] ?? t`其他应用数据`)
+        : "";
       const step =
         progress.completedSections != null &&
         progress.totalSections != null &&

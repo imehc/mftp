@@ -18,7 +18,6 @@ import { CSS } from "@dnd-kit/utilities";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { Gamepad2, GripVertical, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
 
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { CollapsibleMotion } from "~/components/motion";
@@ -31,13 +30,6 @@ import {
   orderedHomeEntries,
 } from "~/features/home/entries";
 import { homeDescriptions } from "~/features/home/home-descriptions";
-import {
-  controlMusic,
-  dismissMiniPlayer,
-  isMusicAudible,
-  useMusicSession,
-} from "~/features/music/session";
-import { describeError } from "~/lib/errors";
 import { prefersReducedMotion } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
@@ -198,7 +190,7 @@ export default function FeatureEntrySettings() {
   const setOrder = useSettingsStore((state) => state.setHomeEntryOrder);
 
   const standaloneEntries = availableHomeEntries.filter(
-    (entry) => entry.category === "library" || entry.category === "music",
+    (entry) => entry.category === "library",
   );
   const gameEntries = availableHomeEntries.filter(
     (entry) => entry.category === "games",
@@ -213,21 +205,6 @@ export default function FeatureEntrySettings() {
   function toggleStandalone(entry: HomeEntry, next: boolean) {
     setEntryVisible(entry.id, next);
     setCategoryVisible(entry.category, next);
-    if (entry.id !== "music" || next) return;
-    const status = useMusicSession.getState().snapshot.status;
-    if (!isMusicAudible(status)) {
-      dismissMiniPlayer();
-      return;
-    }
-    // 隐藏音乐入口时同步暂停播放，避免界面无控制入口却仍在发声；暂停失败则保留兜底播放条。
-    void controlMusic({ type: "pause" })
-      .then(() => {
-        dismissMiniPlayer();
-        toast.info(t`已隐藏音乐入口并暂停播放`);
-      })
-      .catch((error) => {
-        toast.error(describeError(error, t));
-      });
   }
 
   function toggleGamesCategory(next: boolean) {

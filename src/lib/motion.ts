@@ -96,7 +96,7 @@ export const COLLAPSE_TRANSITION: Transition = {
   ease: UI_EASE_OUT,
 };
 
-/** 全局浮层（传输坞、迷你播放器、停靠队列）入退场过渡。 */
+/** 全局浮层入退场过渡。 */
 export const SURFACE_ENTER_TRANSITION: Transition = {
   duration: 0.22,
   ease: UI_EASE_OUT,

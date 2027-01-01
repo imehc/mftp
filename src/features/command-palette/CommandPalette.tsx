@@ -75,7 +75,6 @@ const MODULE_SEARCH_KEYWORDS: Record<ModuleId, string> = {
     "agent sessions claude codex opencode history ai 会话 对话 历史",
   mcp: "mcp agent server token model context protocol 本机 服务",
   library: "library poetry poem chinese tang song 古诗词 文库 诗词 古诗",
-  music: "music audio song playlist lyrics bilibili 音乐 歌曲 播放 歌单 歌词",
   billiards: "billiards pool snooker 8ball 9ball 台球 斯诺克 桌球",
   gomoku: "gomoku five in a row gobang 五子棋 棋类",
   reversi: "reversi othello 黑白棋 翻转棋 棋类",

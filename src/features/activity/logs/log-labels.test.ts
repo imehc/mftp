@@ -153,22 +153,14 @@ it("语言切换后操作、对象与搜索使用当前语言", () => {
 
 it("新增模块来源、操作与对象说明完整覆盖", () => {
   const labels = logSourceLabels();
-  expect(labels.music).toBe("音乐");
   expect(labels.mcp).toBe("MCP");
   expect(labels.updater).toBe("更新");
   expect(labels.agent_sessions).toBe("Agent 会话");
-  expect(logSource("music")).toBe("音乐");
   expect(logSource("mcp")).toBe("MCP");
   expect(logSource("translation")).toBe("离线翻译");
   expect(logSource("agent_sessions")).toBe("Agent 会话");
   expect(logSource("runtime")).toBe("运行时");
 
-  expect(logAction({ source: "music", requestType: "bilibili" })).toBe(
-    "请求 Bilibili 接口",
-  );
-  expect(logAction({ source: "music", requestType: "cover_cache" })).toBe(
-    "缓存媒体封面",
-  );
   expect(logAction({ source: "mcp", requestType: "http" })).toBe(
     "处理 MCP 请求",
   );
@@ -247,12 +239,4 @@ it("新增模块来源、操作与对象说明完整覆盖", () => {
       ip: "codex:019a20cb",
     }),
   ).toBe("Agent 会话 · codex:019a20cb");
-  expect(
-    logObject({
-      ...log,
-      source: "music",
-      requestType: "lyrics_search",
-      ip: "lrclib.net",
-    }),
-  ).toBe("歌词 · lrclib.net");
 });

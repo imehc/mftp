@@ -94,7 +94,7 @@ export default function ImportPanel({
                 <SettingsInfoRow
                   key={id}
                   icon={Icon}
-                  title={section?.title ?? id}
+                  title={section?.title ?? t`其他应用数据`}
                   value={t`包含`}
                 />
               );
@@ -165,7 +165,7 @@ export default function ImportPanel({
               <SettingsInfoRow
                 key={section}
                 icon={meta?.icon ?? CheckCircle2}
-                title={meta?.title ?? section}
+                title={meta?.title ?? t`其他应用数据`}
                 value={t({
                   comment: "导入结果行的新增和更新数量",
                   message: `新增 ${inserted}，更新 ${updated}`,

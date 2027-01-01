@@ -195,20 +195,20 @@ describe("全局命令面板搜索与键盘导航", () => {
 
   it("在功能入口中隐藏模块后同步从命令面板过滤", async () => {
     useSettingsStore.setState({
-      hiddenHomeCategories: ["music"],
-      homeEntryVisibility: { music: false, todo: false, gomoku: false },
+      hiddenHomeCategories: ["library"],
+      homeEntryVisibility: { todo: false, gomoku: false },
     });
     await renderPalette();
     const input = document.querySelector<HTMLInputElement>('[role="combobox"]');
     expect(input).not.toBeNull();
 
     await act(async () => {
-      setInputValue(input!, "音乐");
+      setInputValue(input!, "古诗词");
     });
-    const musicOptions = [...document.querySelectorAll('[role="option"]')].map(
-      (node) => node.textContent ?? "",
-    );
-    expect(musicOptions.some((text) => text.includes("音乐"))).toBe(false);
+    const libraryOptions = [
+      ...document.querySelectorAll('[role="option"]'),
+    ].map((node) => node.textContent ?? "");
+    expect(libraryOptions.some((text) => text.includes("古诗词"))).toBe(false);
 
     await act(async () => {
       setInputValue(input!, "待办");

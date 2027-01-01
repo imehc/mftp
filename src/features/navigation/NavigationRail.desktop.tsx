@@ -3,7 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { cn } from "cn";
 import { ChevronRight, Gamepad2, Home, Search, Settings } from "lucide-react";
 import { m } from "motion/react";
-import { lazy, type ReactNode, Suspense, useState } from "react";
+import type { ReactNode } from "react";
 
 import { preloadLiquidDialogSurface } from "~/components/liquid-glass/dialog/MaterialDialogSurface";
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
@@ -20,7 +20,6 @@ import {
 } from "~/features/home/entries";
 import LanStatusBadge from "~/features/lan-transfer/LanStatusBadge";
 import McpStatusBadge from "~/features/mcp/McpStatusEntry";
-import { useMiniPlayerSurface } from "~/features/music/player/visibility";
 import type { EntryStatusVariant } from "~/features/navigation/EntryStatusBadge";
 import SshSftpStatusBadge from "~/features/ssh-sftp/SshSftpStatusBadge";
 import {
@@ -33,10 +32,6 @@ import { isMacosPlatform } from "~/lib/platform";
 import { useSettingsStore } from "~/store/settings";
 
 import type { NavigationSection } from "./NavigationItems";
-
-const SidebarMiniPlayer = lazy(
-  () => import("~/features/music/player/SidebarMiniPlayer"),
-);
 
 interface SidebarEntry {
   id: string;
@@ -82,13 +77,6 @@ export default function NavigationRailDesktop({
   );
   const visibility = useSettingsStore((state) => state.homeEntryVisibility);
   const openPalette = useCommandPaletteStore((state) => state.setOpen);
-  const miniPlayerSurface = useMiniPlayerSurface();
-  const [sidebarPlayerActivated, setSidebarPlayerActivated] = useState(
-    miniPlayerSurface === "sidebar",
-  );
-  if (miniPlayerSurface === "sidebar" && !sidebarPlayerActivated) {
-    setSidebarPlayerActivated(true);
-  }
   const macos = isMacosPlatform();
 
   function preloadSearchMaterial() {
@@ -112,7 +100,6 @@ export default function NavigationRailDesktop({
     vault: t`密码本`,
     todo: t`待办事项`,
     library: t`古诗词`,
-    music: t`音乐`,
   };
 
   const visibleEntries = availableHomeEntries.filter(
@@ -356,13 +343,6 @@ export default function NavigationRailDesktop({
           );
         })}
       </nav>
-
-      {/* 底部播放条收纳进侧栏时的轻量微胶囊（按需懒加载，激活后保持挂载以完整播放退场动画） */}
-      {sidebarPlayerActivated ? (
-        <Suspense fallback={null}>
-          <SidebarMiniPlayer collapsed={navCollapsed} />
-        </Suspense>
-      ) : null}
 
       {/* 底部常驻：统一活动/任务入口与设置；MCP 运行状态只作为设置行的状态点徽标 */}
       <div className="border-sidebar-border flex shrink-0 flex-col gap-0.5 border-t px-2 pt-2 pb-[max(0.5rem,var(--safe-bottom,0px))]">

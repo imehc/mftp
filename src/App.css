@@ -560,8 +560,7 @@
   }
 }
 
-/* 固定底部导航或迷你播放器已经避让系统区，正文末尾只保留普通间距；Sheet 同理。 */
-[data-bottom-chrome="visible"] .app-scroll-safe-end,
+/* 固定底部导航已经避让系统区，正文末尾只保留普通间距。 */
 [data-bottom-navigation="visible"] .app-scroll-safe-end {
   padding-bottom: 0.75rem;
   scroll-padding-bottom: 0.75rem;
@@ -572,9 +571,8 @@
   scroll-padding-bottom: 1rem;
 }
 
-/* 软键盘弹起时同时收起底部导航与迷你播放器，释放最大输入可视区。 */
-:root[data-ime-visible="true"] [data-slot="bottom-navigation"],
-:root[data-ime-visible="true"] [data-slot="mini-player"] {
+/* 软键盘弹起时收起底部导航，增加输入可视区。 */
+:root[data-ime-visible="true"] [data-slot="bottom-navigation"] {
   display: none;
 }
 

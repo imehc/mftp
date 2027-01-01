@@ -6,6 +6,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { AppDataResetStep } from "~/bindings";
 import { messages as enMessages } from "~/locales/en/messages";
 import { messages as zhMessages } from "~/locales/zh-CN/messages";
 
@@ -124,6 +125,31 @@ describe("启动重置检查边界", () => {
     );
     await act(async () => resume?.click());
     expect(startReset).toHaveBeenCalledWith(true);
+  });
+
+  it("未单列的旧清理步骤仍展示待处理状态与失败原因", async () => {
+    const step = "legacy" as AppDataResetStep;
+    useResetStore.setState({
+      phase: "pending",
+      progress: { id: "old-reset", pending: [step], recordsDeleted: 0 },
+      failures: [
+        {
+          step,
+          error: {
+            kind: "external",
+            code: "io:operation",
+            message: "Cleanup failed",
+            args: {},
+          },
+        },
+      ],
+    });
+    await renderBoundary();
+    expect(container.textContent).toContain("其他应用数据待处理");
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+      "其他应用数据：Cleanup failed",
+    );
+    expect(container.textContent).toContain("继续完成重置");
   });
 
   it.each(["io:operation", "app:reset_state_invalid"])(

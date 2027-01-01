@@ -10,7 +10,7 @@ import { useSettingsStore } from "~/store/settings";
  * 全站统一搜索输入条：
  * - 与常规 Input / SelectTrigger 共享同一轻描边、淡底色（bg-muted/35 border-border/80）与聚焦高亮；
  * - Flex 排布彻底避免搜索图标与占位文字重叠，内置清空按钮与移动端 16px 字号下限；
- * - 支持自定义左侧图标与右侧扩展插槽（如音乐 BV 标与提交键、诗词范围下拉）。
+ * - 支持自定义左侧图标与右侧扩展插槽。
  */
 export function SearchInput({
   value,

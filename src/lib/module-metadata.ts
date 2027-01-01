@@ -51,7 +51,6 @@ export const modules = [
     platforms: platformManifest.capabilities.mcp.platforms as ModulePlatform[],
   },
   { id: "library", domain: "leisure", tool: "library" },
-  { id: "music", domain: "leisure", tool: "music" },
   { id: "billiards", domain: "leisure", tool: null },
   { id: "gomoku", domain: "leisure", tool: null },
   { id: "reversi", domain: "leisure", tool: null },

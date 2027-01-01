@@ -795,9 +795,7 @@ html[data-material="liquid"] {
     }
   }
 
-  &[data-bottom-chrome="visible"] [data-ssh-pane-scroller],
   &[data-bottom-navigation="visible"] [data-ssh-pane-scroller],
-  & [data-bottom-chrome="visible"] [data-ssh-pane-scroller],
   & [data-bottom-navigation="visible"] [data-ssh-pane-scroller] {
     --ssh-pane-safe-end: 0.75rem;
   }

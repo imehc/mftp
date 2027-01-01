@@ -8,7 +8,6 @@ import { lazy, Suspense, useState } from "react";
 
 import { ActivityProvider } from "~/features/activity/ActivityProvider";
 import { ActiveCommandPalette } from "~/features/command-palette/ActiveCommandPalette";
-import MusicRuntime from "~/features/music/MusicRuntime";
 import { MobileBackNavigation } from "~/features/navigation/MobileBackNavigation";
 import ModuleNavigationFrame from "~/features/navigation/ModuleNavigationFrame";
 import { navigationContext } from "~/features/navigation/navigation-context";
@@ -54,7 +53,6 @@ function RootLayout() {
   return (
     <ActivityProvider>
       <SelectionRuntime />
-      <MusicRuntime />
       <MobileBackNavigation />
       <DesktopWindowFrame hasNavigation={!!navigation}>
         {navigation ? (

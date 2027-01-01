@@ -18,7 +18,7 @@ it("旧设置迁移保留其他外观偏好，旧显示比例恢复跟随系统"
     locale: "en",
     navCollapsed: true,
     cjkFont: "pixel",
-    musicMiniPlayerMinimized: true,
+    sidebarCollapsed: true,
     displaySize: { mode: "manual", scale: 1.125 },
   };
   localStorage.setItem("mftp-settings", JSON.stringify({ version: 13, state }));
@@ -30,7 +30,7 @@ it("旧设置迁移保留其他外观偏好，旧显示比例恢复跟随系统"
   };
   expect(store.getState()).toMatchObject(expected);
   expect(JSON.parse(localStorage.getItem("mftp-settings")!)).toMatchObject({
-    version: 14,
+    version: store.persist.getOptions().version,
     state: expected,
   });
 });

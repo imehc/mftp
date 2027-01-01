@@ -16,14 +16,14 @@ import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { formatBytes } from "~/lib/format";
 import { isDesktopPlatform } from "~/lib/platform";
-import type { AppDataModule } from "~/types";
 
+import type { ClearableModule } from "./query-cleanup";
 import type { AboutController } from "./use-about";
 
 /** 文件类模块没有记录数，确认文案要说清代价与保留范围。 */
 function targetDescription(
-  target: AppDataModule | "all",
-  fileDescriptions: Partial<Record<AppDataModule, string>>,
+  target: ClearableModule | "all",
+  fileDescriptions: Partial<Record<ClearableModule, string>>,
 ) {
   const desktop = isDesktopPlatform();
   if (target === "all")
@@ -60,9 +60,8 @@ export default function DataManagementDialogs({
   const { t } = useLingui();
   const liquid = useLiquidMaterialEffects();
   const title = c.target && c.target !== "all" ? c.moduleTitles[c.target] : "";
-  const fileDescriptions: Partial<Record<AppDataModule, string>> = {
+  const fileDescriptions: Partial<Record<ClearableModule, string>> = {
     translationModels: t`将删除已下载的翻译模型，之后需要重新下载。`,
-    musicCache: t`将删除最近播放缓存（最多 50 首），不影响已下载歌曲、收藏、歌单和播放历史。`,
     cache: t`将删除诗词同步产生的临时文件，不影响已导入的诗词数据。`,
   };
   const description: ReactNode = c.target

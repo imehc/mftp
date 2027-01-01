@@ -94,13 +94,6 @@ const actionMessages: Record<string, MessageDescriptor> = {
   "games:discover_connections": msg`探测局域网房间`,
   "games:send_frame": msg`发送房间消息`,
   "games:receive_frame": msg`接收房间消息`,
-  "music:bilibili": msg`请求 Bilibili 接口`,
-  "music:audioRange": msg`读取音频分段`,
-  "music:audioDownload": msg`下载音频`,
-  "music:artwork_search": msg`搜索专辑封面`,
-  "music:artwork_fetch": msg`获取专辑封面`,
-  "music:lyrics_search": msg`搜索歌词`,
-  "music:cover_cache": msg`缓存媒体封面`,
   "mcp:http": msg`处理 MCP 请求`,
   "mcp:tools_list": msg`查看 MCP 工具目录`,
   "mcp:tools_call": msg`调用 MCP 工具`,
@@ -204,16 +197,6 @@ function objectKind(log: ActivityLog): MessageDescriptor | null {
       return msg`应用数据`;
     case "games":
       return msg`游戏房间`;
-    case "music":
-      if (log.requestType === "lyrics_search") return msg`歌词`;
-      if (
-        log.requestType === "artwork_search" ||
-        log.requestType === "artwork_fetch" ||
-        log.requestType === "cover_cache"
-      ) {
-        return msg`封面`;
-      }
-      return msg`音乐`;
     case "mcp":
       return log.requestType.startsWith("credential_")
         ? msg`MCP 凭据`

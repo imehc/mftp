@@ -18,24 +18,10 @@ vi.mock("~/lib/events", () => ({
 
 import { usageQuery } from "./queries";
 
-function sampleUsage(): AppDataUsage {
-  return {
-    musicBytes: 0,
-    musicDownloadsBytes: 0,
-    musicCacheBytes: 0,
-    vaultBytes: 0,
-    hostsBytes: 0,
-    todoBytes: 0,
-    mainDatabaseBytes: 4096,
-    poetryDatabaseBytes: 0,
-    activityLogsBytes: 0,
-    translationModelBytes: 0,
-    keysBytes: 0,
-    cacheBytes: 0,
-    agentSessionCacheBytes: 0,
-    totalBytes: 4096,
-  };
-}
+const sampleUsage = {
+  mainDatabaseBytes: 4096,
+  totalBytes: 4096,
+} satisfies Partial<AppDataUsage>;
 
 describe("存储占用查询进度监听", () => {
   beforeEach(() => {
@@ -51,7 +37,7 @@ describe("存储占用查询进度监听", () => {
     const order: string[] = [];
     const unlisten = vi.fn();
     let emit!: (progress: AppDataUsageProgress) => void;
-    let resolveUsage!: (value: AppDataUsage) => void;
+    let resolveUsage!: (value: typeof sampleUsage) => void;
 
     mocks.listenAppDataUsage.mockImplementation(
       async (
@@ -65,7 +51,7 @@ describe("存储占用查询进度监听", () => {
     );
     mocks.appDataUsage.mockImplementation(() => {
       order.push("ipc");
-      return new Promise<AppDataUsage>((resolve) => {
+      return new Promise<typeof sampleUsage>((resolve) => {
         resolveUsage = resolve;
       });
     });
@@ -80,18 +66,18 @@ describe("存储占用查询进度监听", () => {
       mocks.appDataUsage.mock.calls[0][0],
     );
 
-    emit({ stage: "music", scannedFiles: 12 });
+    emit({ stage: "keys", scannedFiles: 12 });
     emit({ stage: "cache", scannedFiles: 30 });
     emit({ stage: "logs", scannedFiles: 45 });
-    expect(reported).toEqual([{ stage: "music", scannedFiles: 12 }]);
+    expect(reported).toEqual([{ stage: "keys", scannedFiles: 12 }]);
 
     await vi.advanceTimersByTimeAsync(160);
     expect(reported).toEqual([
-      { stage: "music", scannedFiles: 12 },
+      { stage: "keys", scannedFiles: 12 },
       { stage: "logs", scannedFiles: 45 },
     ]);
 
-    resolveUsage(sampleUsage());
+    resolveUsage(sampleUsage);
     const result = await pending;
     expect(result.totalBytes).toBe(4096);
     expect(unlisten).toHaveBeenCalledTimes(1);
@@ -103,7 +89,7 @@ describe("存储占用查询进度监听", () => {
 
   it("监听失败时仍正常读取存储占用", async () => {
     mocks.listenAppDataUsage.mockRejectedValueOnce(new Error("no event"));
-    mocks.appDataUsage.mockResolvedValueOnce(sampleUsage());
+    mocks.appDataUsage.mockResolvedValueOnce(sampleUsage);
 
     const client = createAppQueryClient();
     const result = await client.query(usageQuery(() => {}));

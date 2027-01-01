@@ -128,11 +128,10 @@ function HomePage({ category }: { category?: HomeCategory }) {
   const hasCustomOrder = (homeEntryOrder[selected]?.length ?? 0) > 0;
   const macos = isMacosPlatform();
 
-  // 桌面概览同时聚合已开启的内容模块（音乐 / 古诗词），让首页名副其实呈现完整工作台。
   const leisureEntries = isToolsHub
     ? availableHomeEntries.filter(
         (entry) =>
-          (entry.category === "library" || entry.category === "music") &&
+          entry.category === "library" &&
           !hiddenHomeCategories.includes(entry.category) &&
           homeEntryVisibility[entry.id] !== false,
       )

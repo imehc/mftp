@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ActivityRouteImport } from './routes/activity'
 import { Route as LogsRouteImport } from './routes/logs'
-import { Route as MusicRouteImport } from './routes/music'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as GamesBilliardsRouteImport } from './routes/games/billiards'
@@ -29,8 +28,6 @@ import { Route as GamesXiangqiRouteImport } from './routes/games/xiangqi'
 import { Route as LibraryIndexRouteImport } from './routes/library/index'
 import { Route as LibraryIdRouteImport } from './routes/library/$id'
 import { Route as LibraryManageRouteImport } from './routes/library/manage'
-import { Route as MusicIndexRouteImport } from './routes/music/index'
-import { Route as MusicPlayerRouteImport } from './routes/music/player'
 import { Route as ToolsAgentSessionsRouteImport } from './routes/tools/agent-sessions'
 import { Route as ToolsCryptoRouteImport } from './routes/tools/crypto'
 import { Route as ToolsFormatterRouteImport } from './routes/tools/formatter'
@@ -62,11 +59,6 @@ const ActivityRoute = ActivityRouteImport.update({
 const LogsRoute = LogsRouteImport.update({
   id: '/logs',
   path: '/logs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MusicRoute = MusicRouteImport.update({
-  id: '/music',
-  path: '/music',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PreviewRoute = PreviewRouteImport.update({
@@ -144,16 +136,6 @@ const LibraryManageRoute = LibraryManageRouteImport.update({
   path: '/library/manage',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MusicIndexRoute = MusicIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => MusicRoute,
-} as any)
-const MusicPlayerRoute = MusicPlayerRouteImport.update({
-  id: '/player',
-  path: '/player',
-  getParentRoute: () => MusicRoute,
-} as any)
 const ToolsAgentSessionsRoute = ToolsAgentSessionsRouteImport.update({
   id: '/tools/agent-sessions',
   path: '/tools/agent-sessions',
@@ -220,7 +202,6 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/activity': typeof ActivityRoute
   '/logs': typeof LogsRoute
-  '/music': typeof MusicRouteWithChildren
   '/preview': typeof PreviewRoute
   '/settings': typeof SettingsRoute
   '/games/billiards': typeof GamesBilliardsRoute
@@ -235,7 +216,6 @@ export interface FileRoutesByFullPath {
   '/games/xiangqi': typeof GamesXiangqiRoute
   '/library/$id': typeof LibraryIdRoute
   '/library/manage': typeof LibraryManageRoute
-  '/music/player': typeof MusicPlayerRoute
   '/tools/agent-sessions': typeof ToolsAgentSessionsRoute
   '/tools/crypto': typeof ToolsCryptoRoute
   '/tools/formatter': typeof ToolsFormatterRoute
@@ -248,7 +228,6 @@ export interface FileRoutesByFullPath {
   '/tools/vault': typeof ToolsVaultRoute
   '/tools/video-compress': typeof ToolsVideoCompressRoute
   '/library/': typeof LibraryIndexRoute
-  '/music/': typeof MusicIndexRoute
   '/games/replay/$recordId': typeof GamesReplayRecordIdRoute
 }
 export interface FileRoutesByTo {
@@ -270,7 +249,6 @@ export interface FileRoutesByTo {
   '/games/xiangqi': typeof GamesXiangqiRoute
   '/library/$id': typeof LibraryIdRoute
   '/library/manage': typeof LibraryManageRoute
-  '/music/player': typeof MusicPlayerRoute
   '/tools/agent-sessions': typeof ToolsAgentSessionsRoute
   '/tools/crypto': typeof ToolsCryptoRoute
   '/tools/formatter': typeof ToolsFormatterRoute
@@ -283,7 +261,6 @@ export interface FileRoutesByTo {
   '/tools/vault': typeof ToolsVaultRoute
   '/tools/video-compress': typeof ToolsVideoCompressRoute
   '/library': typeof LibraryIndexRoute
-  '/music': typeof MusicIndexRoute
   '/games/replay/$recordId': typeof GamesReplayRecordIdRoute
 }
 export interface FileRoutesById {
@@ -292,7 +269,6 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/activity': typeof ActivityRoute
   '/logs': typeof LogsRoute
-  '/music': typeof MusicRouteWithChildren
   '/preview': typeof PreviewRoute
   '/settings': typeof SettingsRoute
   '/games/billiards': typeof GamesBilliardsRoute
@@ -307,7 +283,6 @@ export interface FileRoutesById {
   '/games/xiangqi': typeof GamesXiangqiRoute
   '/library/$id': typeof LibraryIdRoute
   '/library/manage': typeof LibraryManageRoute
-  '/music/player': typeof MusicPlayerRoute
   '/tools/agent-sessions': typeof ToolsAgentSessionsRoute
   '/tools/crypto': typeof ToolsCryptoRoute
   '/tools/formatter': typeof ToolsFormatterRoute
@@ -320,7 +295,6 @@ export interface FileRoutesById {
   '/tools/vault': typeof ToolsVaultRoute
   '/tools/video-compress': typeof ToolsVideoCompressRoute
   '/library/': typeof LibraryIndexRoute
-  '/music/': typeof MusicIndexRoute
   '/games/replay/$recordId': typeof GamesReplayRecordIdRoute
 }
 export interface FileRouteTypes {
@@ -330,7 +304,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/activity'
     | '/logs'
-    | '/music'
     | '/preview'
     | '/settings'
     | '/games/billiards'
@@ -345,7 +318,6 @@ export interface FileRouteTypes {
     | '/games/xiangqi'
     | '/library/$id'
     | '/library/manage'
-    | '/music/player'
     | '/tools/agent-sessions'
     | '/tools/crypto'
     | '/tools/formatter'
@@ -358,7 +330,6 @@ export interface FileRouteTypes {
     | '/tools/vault'
     | '/tools/video-compress'
     | '/library/'
-    | '/music/'
     | '/games/replay/$recordId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -380,7 +351,6 @@ export interface FileRouteTypes {
     | '/games/xiangqi'
     | '/library/$id'
     | '/library/manage'
-    | '/music/player'
     | '/tools/agent-sessions'
     | '/tools/crypto'
     | '/tools/formatter'
@@ -393,7 +363,6 @@ export interface FileRouteTypes {
     | '/tools/vault'
     | '/tools/video-compress'
     | '/library'
-    | '/music'
     | '/games/replay/$recordId'
   id:
     | '__root__'
@@ -401,7 +370,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/activity'
     | '/logs'
-    | '/music'
     | '/preview'
     | '/settings'
     | '/games/billiards'
@@ -416,7 +384,6 @@ export interface FileRouteTypes {
     | '/games/xiangqi'
     | '/library/$id'
     | '/library/manage'
-    | '/music/player'
     | '/tools/agent-sessions'
     | '/tools/crypto'
     | '/tools/formatter'
@@ -429,7 +396,6 @@ export interface FileRouteTypes {
     | '/tools/vault'
     | '/tools/video-compress'
     | '/library/'
-    | '/music/'
     | '/games/replay/$recordId'
   fileRoutesById: FileRoutesById
 }
@@ -438,7 +404,6 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   ActivityRoute: typeof ActivityRoute
   LogsRoute: typeof LogsRoute
-  MusicRoute: typeof MusicRouteWithChildren
   PreviewRoute: typeof PreviewRoute
   SettingsRoute: typeof SettingsRoute
   GamesBilliardsRoute: typeof GamesBilliardsRoute
@@ -496,13 +461,6 @@ declare module '@tanstack/react-router' {
       path: '/logs'
       fullPath: '/logs'
       preLoaderRoute: typeof LogsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/music': {
-      id: '/music'
-      path: '/music'
-      fullPath: '/music'
-      preLoaderRoute: typeof MusicRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/preview': {
@@ -610,20 +568,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryManageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/music/': {
-      id: '/music/'
-      path: '/'
-      fullPath: '/music/'
-      preLoaderRoute: typeof MusicIndexRouteImport
-      parentRoute: typeof MusicRoute
-    }
-    '/music/player': {
-      id: '/music/player'
-      path: '/player'
-      fullPath: '/music/player'
-      preLoaderRoute: typeof MusicPlayerRouteImport
-      parentRoute: typeof MusicRoute
-    }
     '/tools/agent-sessions': {
       id: '/tools/agent-sessions'
       path: '/tools/agent-sessions'
@@ -711,24 +655,11 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface MusicRouteChildren {
-  MusicPlayerRoute: typeof MusicPlayerRoute
-  MusicIndexRoute: typeof MusicIndexRoute
-}
-
-const MusicRouteChildren: MusicRouteChildren = {
-  MusicPlayerRoute: MusicPlayerRoute,
-  MusicIndexRoute: MusicIndexRoute,
-}
-
-const MusicRouteWithChildren = MusicRoute._addFileChildren(MusicRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ActivityRoute: ActivityRoute,
   LogsRoute: LogsRoute,
-  MusicRoute: MusicRouteWithChildren,
   PreviewRoute: PreviewRoute,
   SettingsRoute: SettingsRoute,
   GamesBilliardsRoute: GamesBilliardsRoute,

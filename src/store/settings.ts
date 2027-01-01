@@ -33,7 +33,13 @@ const isToolRoute = (value: string): value is ToolRoute =>
 
 export type AppLocale = "system" | "zh-CN" | "en";
 
-export type HomeCategoryId = "tools" | "library" | "music" | "games";
+export const HOME_CATEGORIES = ["tools", "library", "games"] as const;
+
+export type HomeCategoryId = (typeof HOME_CATEGORIES)[number];
+
+export function isHomeCategory(value: unknown): value is HomeCategoryId {
+  return HOME_CATEGORIES.some((category) => category === value);
+}
 
 export type HomeEntryOrder = Partial<Record<HomeCategoryId, string[]>>;
 
@@ -43,25 +49,28 @@ export type StartupMode = "home" | "manual" | "last";
 
 export type SelectionPositionMode = "follow" | "fixed";
 
-export type MusicMiniPlayerMode = "active" | "always" | "music-only";
-
-function resolveMusicMiniPlayerMode(value: unknown): MusicMiniPlayerMode {
-  return value === "always" || value === "music-only" ? value : "active";
-}
-
 function resolveHomeEntryOrder(value: unknown): HomeEntryOrder {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   const source = value as Record<string, unknown>;
   const result: HomeEntryOrder = {};
-  for (const category of ["tools", "library", "music", "games"] as const) {
+  for (const category of HOME_CATEGORIES) {
     const order = source[category];
-    if (Array.isArray(order) && order.every((id) => typeof id === "string"))
-      result[category] = [...new Set(order)];
+    if (Array.isArray(order))
+      result[category] = [...new Set(order.filter(isModuleId))];
   }
   return result;
 }
 
-interface SettingsState {
+function resolveHomeEntryVisibility(value: unknown): HomeEntryVisibility {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      ([id, visible]) => isModuleId(id) && typeof visible === "boolean",
+    ),
+  );
+}
+
+interface SettingsPreferences {
   directoryTransferMode: DirectoryTransferMode;
   /** rsync 专属：删除目标目录中源目录不存在的文件。 */
   rsyncDeleteExtraneous: boolean;
@@ -86,11 +95,12 @@ interface SettingsState {
   /** 游戏音效主音量，取值范围 0..1。 */
   gamesVolume: number;
   selectionPositionMode: SelectionPositionMode;
-  musicMiniPlayerMode: MusicMiniPlayerMode;
-  musicMiniPlayerMinimized: boolean;
   homeEntryOrder: HomeEntryOrder;
   homeEntryVisibility: HomeEntryVisibility;
   hiddenHomeCategories: HomeCategoryId[];
+}
+
+interface SettingsState extends SettingsPreferences {
   setDirectoryTransferMode: (mode: DirectoryTransferMode) => void;
   setRsyncDeleteExtraneous: (value: boolean) => void;
   setLocale: (locale: AppLocale) => void;
@@ -110,8 +120,6 @@ interface SettingsState {
   setShowGames: (show: boolean) => void;
   setGamesVolume: (volume: number) => void;
   setSelectionPositionMode: (mode: SelectionPositionMode) => void;
-  setMusicMiniPlayerMode: (mode: MusicMiniPlayerMode) => void;
-  setMusicMiniPlayerMinimized: (minimized: boolean) => void;
   setHomeEntryOrder: (category: HomeCategoryId, order: string[]) => void;
   setHomeEntryVisible: (id: string, visible: boolean) => void;
   setHomeCategoryVisible: (category: HomeCategoryId, visible: boolean) => void;
@@ -139,8 +147,6 @@ export const useSettingsStore = create<SettingsState>()(
       showGames: false,
       gamesVolume: 0.7,
       selectionPositionMode: "follow",
-      musicMiniPlayerMode: "active",
-      musicMiniPlayerMinimized: false,
       homeEntryOrder: {},
       homeEntryVisibility: {},
       hiddenHomeCategories: ["games"],
@@ -187,10 +193,6 @@ export const useSettingsStore = create<SettingsState>()(
       setGamesVolume: (gamesVolume) => set({ gamesVolume }),
       setSelectionPositionMode: (selectionPositionMode) =>
         set({ selectionPositionMode }),
-      setMusicMiniPlayerMode: (musicMiniPlayerMode) =>
-        set({ musicMiniPlayerMode }),
-      setMusicMiniPlayerMinimized: (musicMiniPlayerMinimized) =>
-        set({ musicMiniPlayerMinimized }),
       setHomeEntryOrder: (category, order) =>
         set((state) => ({
           homeEntryOrder: { ...state.homeEntryOrder, [category]: order },
@@ -209,10 +211,10 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "mftp-settings",
-      // v14：材质与配色独立。当前版本的存储恢复也需要校验外观字段。
-      version: 14,
+      // v15 仅恢复当前偏好字段和已注册的入口，清除已下线模块留下的设置。
+      version: 15,
       merge: (persisted, current) => {
-        const saved = persisted as Partial<SettingsState> | undefined;
+        const saved = persisted as Partial<SettingsPreferences> | undefined;
         return {
           ...current,
           ...saved,
@@ -221,11 +223,10 @@ export const useSettingsStore = create<SettingsState>()(
           displaySize: resolveDisplaySize(saved?.displaySize),
         };
       },
-      migrate: (persisted) => {
-        const state = (persisted ?? {}) as Record<string, unknown>;
-        delete state.webBrowserDefaultUrl;
-        // 纯西文字体预设已废弃：字体选项改为只提供含中文字形的预设。
-        delete state.fontPreset;
+      migrate: (persisted): SettingsPreferences => {
+        const state = (
+          persisted && typeof persisted === "object" ? persisted : {}
+        ) as Record<string, unknown>;
         const legacyTool =
           typeof state.lastTool === "string" ? state.lastTool : null;
         // 两个压缩工具已合并为同一个路由；其余工具只有在
@@ -237,7 +238,16 @@ export const useSettingsStore = create<SettingsState>()(
               ? legacyTool
               : null;
         return {
-          ...state,
+          locale:
+            state.locale === "zh-CN" || state.locale === "en"
+              ? state.locale
+              : "system",
+          sidebarSize:
+            typeof state.sidebarSize === "number" ? state.sidebarSize : 20,
+          sidebarCollapsed: state.sidebarCollapsed === true,
+          showGames: state.showGames === true,
+          gamesVolume:
+            typeof state.gamesVolume === "number" ? state.gamesVolume : 0.7,
           directoryTransferMode:
             state.directoryTransferMode === "archive" ||
             state.directoryTransferMode === "direct" ||
@@ -250,13 +260,6 @@ export const useSettingsStore = create<SettingsState>()(
               : false,
           selectionPositionMode:
             state.selectionPositionMode === "fixed" ? "fixed" : "follow",
-          musicMiniPlayerMode: resolveMusicMiniPlayerMode(
-            state.musicMiniPlayerMode,
-          ),
-          musicMiniPlayerMinimized:
-            typeof state.musicMiniPlayerMinimized === "boolean"
-              ? state.musicMiniPlayerMinimized
-              : false,
           lastTool,
           lastPage:
             "lastPage" in state
@@ -294,23 +297,15 @@ export const useSettingsStore = create<SettingsState>()(
               ? (state.collapsedDomains as Record<string, boolean>)
               : {},
           homeEntryOrder: resolveHomeEntryOrder(state.homeEntryOrder),
-          homeEntryVisibility:
-            state.homeEntryVisibility &&
-            typeof state.homeEntryVisibility === "object"
-              ? state.homeEntryVisibility
-              : {},
+          homeEntryVisibility: resolveHomeEntryVisibility(
+            state.homeEntryVisibility,
+          ),
           hiddenHomeCategories: Array.isArray(state.hiddenHomeCategories)
-            ? state.hiddenHomeCategories.filter(
-                (item): item is HomeCategoryId =>
-                  item === "tools" ||
-                  item === "library" ||
-                  item === "music" ||
-                  item === "games",
-              )
+            ? state.hiddenHomeCategories.filter(isHomeCategory)
             : state.showGames === false
               ? ["games"]
               : [],
-        } as SettingsState;
+        };
       },
     },
   ),

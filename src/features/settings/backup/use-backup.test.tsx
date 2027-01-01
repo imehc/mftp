@@ -6,7 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { BackupProgress } from "~/bindings";
-import type { ImportPreview, ImportReport } from "~/types";
+import type { ExportSection, ImportPreview, ImportReport } from "~/types";
 
 const mocks = vi.hoisted(() => ({
   readTextFile: vi.fn(),
@@ -230,13 +230,14 @@ describe("数据备份默认加密策略与阶段反馈", () => {
     });
     expect(latest?.pickStage).toBe("reading");
 
-    pendingRead.resolve('{"app":"mftp","sections":{"todo":[]}}');
+    const legacy = "legacy" as ExportSection;
+    pendingRead.resolve('{"app":"mftp","sections":{"todo":[],"legacy":[]}}');
     await act(async () => {
       await flush();
     });
     expect(latest?.pickStage).toBe("inspecting");
 
-    pendingInspect.resolve({ encrypted: false, sections: ["todo"] });
+    pendingInspect.resolve({ encrypted: false, sections: ["todo", legacy] });
     await act(async () => {
       await pickDone;
     });
@@ -269,10 +270,22 @@ describe("数据备份默认加密策略与阶段反馈", () => {
         stage: "importingSection",
         section: "todo",
         completedSections: 1,
-        totalSections: 1,
+        totalSections: 2,
       });
     });
-    expect(latest?.statusLabel).toBe("正在写入待办 (1/1)…");
+    expect(latest?.statusLabel).toBe("正在写入待办 (1/2)…");
+    expect(latest?.report).toBeNull();
+
+    await act(async () => {
+      emit({
+        operation: "import",
+        stage: "importingSection",
+        section: legacy,
+        completedSections: 2,
+        totalSections: 2,
+      });
+    });
+    expect(latest?.statusLabel).toBe("正在写入其他应用数据 (2/2)…");
     expect(latest?.report).toBeNull();
 
     await act(async () => {
@@ -282,17 +295,19 @@ describe("数据备份默认加密策略与阶段反馈", () => {
     expect(latest?.report).toBeNull();
 
     pendingImport.resolve({
-      sections: [{ section: "todo", inserted: 1, updated: 0 }],
+      sections: [
+        { section: "todo", inserted: 1, updated: 0 },
+        { section: legacy, inserted: 0, updated: 1 },
+      ],
     });
     await act(async () => {
       await importDone;
     });
     expect(unlisten).toHaveBeenCalledTimes(1);
     expect(latest?.busy).toBe(false);
-    expect(latest?.report?.sections[0]).toEqual({
-      section: "todo",
-      inserted: 1,
-      updated: 0,
-    });
+    expect(latest?.report?.sections).toEqual([
+      { section: "todo", inserted: 1, updated: 0 },
+      { section: legacy, inserted: 0, updated: 1 },
+    ]);
   });
 });

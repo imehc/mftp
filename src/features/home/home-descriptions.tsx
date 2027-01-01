@@ -20,6 +20,5 @@ export const homeDescriptions: Partial<Record<ModuleId, ReactNode>> = {
   vault: <Trans>整理本地账号与凭据</Trans>,
   todo: <Trans>按分类与优先级管理待办</Trans>,
   library: <Trans>离线阅读、收藏与 AI 译文</Trans>,
-  music: <Trans>在线发现、离线缓存与歌单播放</Trans>,
   ...gameDescriptions,
 };

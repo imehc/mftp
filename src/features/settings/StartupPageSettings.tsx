@@ -23,7 +23,11 @@ import {
 } from "~/features/home/entries";
 import { startupPages } from "~/features/navigation/startup";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
-import { type StartupMode, useSettingsStore } from "~/store/settings";
+import {
+  HOME_CATEGORIES,
+  type StartupMode,
+  useSettingsStore,
+} from "~/store/settings";
 
 import SettingMenuTrigger from "./SettingMenuTrigger";
 import SettingsControl from "./SettingsControl";
@@ -73,16 +77,14 @@ export default function StartupPageSettings() {
     const timer = window.setTimeout(() => setCustomPagesOpen(true), 0);
     return () => window.clearTimeout(timer);
   }, [menuOpen, settings.startupMode]);
-  const groupedPages = (["tools", "library", "music", "games"] as const)
-    .map((category) => ({
+  const groupedPages = HOME_CATEGORIES.map((category) => ({
+    category,
+    entries: orderedHomeEntries(
       category,
-      entries: orderedHomeEntries(
-        category,
-        settings.homeEntryOrder[category],
-        pages,
-      ),
-    }))
-    .filter((group) => group.entries.length > 0);
+      settings.homeEntryOrder[category],
+      pages,
+    ),
+  })).filter((group) => group.entries.length > 0);
 
   return (
     <SettingsControl

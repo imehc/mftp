@@ -9,7 +9,11 @@ import {
   SURFACE_ENTER_TRANSITION,
   SURFACE_EXIT_TRANSITION,
 } from "~/lib/motion";
-import { useDockOffsetStore } from "~/store/dock-offset";
+import {
+  FLOATING_DOCK_EDGE_PX,
+  FLOATING_DOCK_WIDTH,
+  useDockOffsetStore,
+} from "~/store/dock-offset";
 import { type TransferState, useTransfersStore } from "~/store/transfers";
 
 import { createTransferActions } from "./transfer-actions";
@@ -63,11 +67,7 @@ export default function TransferDock({
   const transfers = useTransfersStore((state) => state.transfers);
   const dismiss = useTransfersStore((state) => state.dismiss);
   const setOffset = useDockOffsetStore((state) => state.setOffset);
-  const miniPlayerHeight = useDockOffsetStore(
-    (state) => state.miniPlayerHeight,
-  );
   const bottomNavHeight = useDockOffsetStore((state) => state.bottomNavHeight);
-  const bottomChrome = bottomNavHeight + miniPlayerHeight;
   const containerRef = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(() => performance.now());
   const [expanded, setExpanded] = useState(false);
@@ -99,7 +99,7 @@ export default function TransferDock({
       return;
     }
 
-    // 上报"坞顶边到视口底的距离 + 间距"：自动包含坞自身的 bottom、迷你播放器与安全区，
+    // 上报坞顶边到视口底的距离与间距，已包含底部导航和安全区。
     // Android 软键盘可见时同时对齐 `--native-viewport-height`，避免 toast 偏移错位。
     const report = () => {
       const rect = element.getBoundingClientRect();
@@ -122,7 +122,7 @@ export default function TransferDock({
       observer.disconnect();
       setOffset(0);
     };
-  }, [hasVisible, bottomChrome, setOffset]);
+  }, [hasVisible, bottomNavHeight, setOffset]);
 
   const shown = expanded ? visible : visible.slice(0, COLLAPSED_COUNT);
   const hiddenCount = visible.length - shown.length;
@@ -151,13 +151,14 @@ export default function TransferDock({
           style={
             {
               "--dock-mobile-bottom":
-                bottomChrome > 0
-                  ? `calc(${bottomChrome}px + 0.75rem)`
+                bottomNavHeight > 0
+                  ? `calc(${bottomNavHeight}px + 0.75rem)`
                   : "max(0.75rem, var(--safe-bottom, 0px))",
-              "--mini-offset": `${miniPlayerHeight}px`,
+              "--dock-edge": `${FLOATING_DOCK_EDGE_PX}px`,
+              "--dock-width": FLOATING_DOCK_WIDTH,
             } as React.CSSProperties
           }
-          className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-(--dock-mobile-bottom) z-40 flex flex-col md:inset-x-auto md:right-4 md:bottom-[calc(max(1rem,var(--safe-bottom,0px))+var(--mini-offset,0px))] md:w-88"
+          className="ui-density-adaptive pointer-events-none fixed inset-x-3 bottom-(--dock-mobile-bottom) z-40 flex flex-col md:inset-x-auto md:right-(--dock-edge) md:bottom-[max(var(--dock-edge),var(--safe-bottom,0px))] md:w-(--dock-width)"
         >
           <div className="border-border/80 bg-popover text-popover-foreground pointer-events-auto overflow-hidden rounded-xl border shadow-lg">
             {visible.length > 1 || onOpenActivity ? (
