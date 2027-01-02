@@ -1,6 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { Ellipsis } from "lucide-react";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
 import { ActionListSheetContent } from "~/components/ui/dialog-layout";
@@ -19,10 +20,15 @@ export default function SftpActionsMobile({
   actions: SftpAction[];
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={t`更多文件操作`}>
+        <Button
+          variant="ghost"
+          size={liquid ? "icon" : "icon-sm"}
+          aria-label={t`更多文件操作`}
+        >
           <Ellipsis />
         </Button>
       </DialogTrigger>

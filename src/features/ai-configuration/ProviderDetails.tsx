@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Plus } from "lucide-react";
 
 import type { AiProviderView } from "~/bindings";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { AnimatedHeight } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
@@ -23,7 +24,7 @@ interface Props {
   onSelect: (keyId: string, modelId: string) => void;
 }
 
-/** 当前选中 AI 服务商的模型与密钥管理：沿用 SettingsGroup + 极细下划线页签 + 紧凑分割线行。 */
+/** 模型与密钥沿用设置分组和紧凑行；液态模式复用共享滑动页签。 */
 export default function ProviderDetails({
   provider,
   busy,
@@ -35,6 +36,7 @@ export default function ProviderDetails({
   onSelect,
 }: Props) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const RowActions = wide ? RowActionsDesktop : RowActionsMobile;
   const activeKind = tab === "keys" ? "keys" : "models";
   const providerName = provider.name;
@@ -87,8 +89,13 @@ export default function ProviderDetails({
         }
       >
         <Tabs value={activeKind} onValueChange={onTab} className="gap-0">
-          <div className="border-border/70 border-b px-2">
-            <TabsList variant="line" className="h-9">
+          <div className="border-border/70 border-b px-2 [[data-material=liquid]_&]:px-3.5 [[data-material=liquid]_&]:py-2">
+            <TabsList
+              aria-label={t`模型与密钥`}
+              variant={liquid ? "default" : "line"}
+              size={liquid ? "md" : undefined}
+              className={liquid ? undefined : "h-9"}
+            >
               <TabsTrigger value="models" className="gap-1.5 text-xs">
                 <Trans>模型</Trans>
                 <span className="text-muted-foreground tabular-nums">
@@ -111,6 +118,8 @@ export default function ProviderDetails({
                 return (
                   <div
                     key={item.id}
+                    data-settings-row=""
+                    data-settings-ai-item=""
                     className="flex min-h-12 items-center gap-3 px-3.5 py-2.5"
                   >
                     <div className="min-w-0 flex-1">
@@ -122,7 +131,10 @@ export default function ProviderDetails({
                           {item.modelId}
                         </span>
                         {current ? (
-                          <span className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium">
+                          <span
+                            data-settings-ai-status=""
+                            className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium"
+                          >
                             <Trans>当前</Trans>
                           </span>
                         ) : null}
@@ -156,6 +168,8 @@ export default function ProviderDetails({
                 return (
                   <div
                     key={item.id}
+                    data-settings-row=""
+                    data-settings-ai-item=""
                     className="flex min-h-12 items-center gap-3 px-3.5 py-2.5"
                   >
                     <div className="min-w-0 flex-1">
@@ -167,7 +181,10 @@ export default function ProviderDetails({
                           {item.label}
                         </span>
                         {current ? (
-                          <span className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium">
+                          <span
+                            data-settings-ai-status=""
+                            className="bg-accent-soft text-primary shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium"
+                          >
                             <Trans>当前</Trans>
                           </span>
                         ) : null}

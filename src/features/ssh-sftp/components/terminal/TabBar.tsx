@@ -8,9 +8,11 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { useState } from "react";
+import { Tabs as TabsPrimitive } from "radix-ui";
+import { useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,8 +33,10 @@ import {
 } from "~/components/ui/context-menu";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { describeError } from "~/lib/errors";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSessionsStore } from "~/store/sessions";
+import { useSettingsStore } from "~/store/settings";
 import type { Session } from "~/types";
 
 const statusClassNames: Record<Session["status"], string> = {
@@ -54,6 +58,31 @@ function SessionStatus({ session }: { session: Session }) {
   );
 }
 
+function SessionTitle({ title }: { title: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const measure = () => {
+      element.toggleAttribute(
+        "data-overflow",
+        element.scrollWidth > element.clientWidth + 1,
+      );
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [title]);
+  return (
+    <span ref={ref} data-ssh-session-title="" className="min-w-0 truncate">
+      {title}
+    </span>
+  );
+}
+
 function ViewTabs({
   active,
   onViewChange,
@@ -62,6 +91,7 @@ function ViewTabs({
   onViewChange: (view: Session["view"]) => void;
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const ready = active.status === "connected";
   return (
     <Tabs
@@ -69,7 +99,11 @@ function ViewTabs({
       onValueChange={(view) => onViewChange(view as Session["view"])}
       className="min-w-0"
     >
-      <TabsList aria-label={t`连接视图`} className="h-7.5 p-0.5">
+      <TabsList
+        size={liquid ? "md" : undefined}
+        aria-label={t`连接视图`}
+        className="h-7.5 p-0.5"
+      >
         <TabsTrigger value="terminal" className="gap-1.5 px-2 text-xs">
           <Terminal aria-hidden className="hidden size-3.5 md:inline" />
           <Trans>终端</Trans>
@@ -113,6 +147,8 @@ function MobileSessionLabel({
   onClose: () => void;
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+
   const [confirmClose, setConfirmClose] = useState(false);
   const needsConfirm =
     active.status === "connected" || active.status === "connecting";
@@ -166,7 +202,7 @@ function MobileSessionLabel({
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               onClick={() => {
                 setConfirmClose(false);
                 onClose();
@@ -201,9 +237,18 @@ function DesktopSessionTabs({
   onCloseOthers: (keepId: string) => void;
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+  const SessionTrigger = liquid ? TabsPrimitive.Trigger : TabsTrigger;
   return (
-    <Tabs value={activeId} onValueChange={onSelect} className="min-w-0 flex-1">
+    <Tabs
+      data-ssh-session-navigation=""
+      value={activeId}
+      onValueChange={onSelect}
+      className="min-w-0 flex-1"
+    >
       <TabsList
+        data-ssh-session-list=""
+        variant={liquid ? "line" : "default"}
         aria-label={t`已打开的连接`}
         className="h-7.5 w-full min-w-0 justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 pointer-coarse:h-auto"
       >
@@ -211,6 +256,7 @@ function DesktopSessionTabs({
           <ContextMenu key={session.id}>
             <ContextMenuTrigger asChild>
               <div
+                data-ssh-session-item=""
                 data-active={session.id === activeId || undefined}
                 onAuxClick={(event) => {
                   if (event.button === 1 && closingId === null) {
@@ -220,14 +266,22 @@ function DesktopSessionTabs({
                 }}
                 className="group/session data-active:border-border/80 data-active:bg-background hover:bg-accent/60 flex h-7.5 w-fit max-w-56 min-w-32 flex-none items-center rounded-md border border-transparent transition-colors data-active:shadow-xs pointer-coarse:h-10"
               >
-                <TabsTrigger
+                {liquid && session.id === activeId ? (
+                  <MaterialLayer variant="selection" />
+                ) : null}
+                <SessionTrigger
+                  data-slot="tabs-trigger"
                   value={session.id}
                   title={`${session.title} · ${statusLabels[session.status]}`}
                   className="text-muted-foreground data-[state=active]:text-foreground h-7.5 min-w-0 flex-auto justify-start gap-1.5 bg-transparent px-2 pr-0.5 text-xs data-[state=active]:bg-transparent data-[state=active]:shadow-none pointer-coarse:h-10"
                 >
                   <SessionStatus session={session} />
-                  <span className="min-w-0 truncate">{session.title}</span>
-                </TabsTrigger>
+                  {liquid ? (
+                    <SessionTitle title={session.title} />
+                  ) : (
+                    <span className="min-w-0 truncate">{session.title}</span>
+                  )}
+                </SessionTrigger>
                 <Button
                   variant="ghost"
                   size="icon-xs"
@@ -277,8 +331,15 @@ function DesktopSessionTabs({
   );
 }
 
-export default function TabBar({ onHosts }: { onHosts: () => void }) {
+export default function TabBar({
+  onHosts,
+  showOpenHostsAction = false,
+}: {
+  onHosts: () => void;
+  showOpenHostsAction?: boolean;
+}) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const desktop = useDesktopLayout();
   const sessions = useSessionsStore((s) => s.sessions);
   const activeId = useSessionsStore((s) => s.activeId);
@@ -324,11 +385,25 @@ export default function TabBar({ onHosts }: { onHosts: () => void }) {
 
   return (
     <div
+      data-ssh-session-bar=""
+      data-window-toolbar={liquid && isDesktopPlatform() ? "" : undefined}
+      data-desktop={desktop || undefined}
+      data-material-paint-region=""
       className={cn(
         "border-border/80 flex min-h-10 min-w-0 shrink-0 items-center gap-2 border-b px-2.5 py-1 md:py-0",
         desktop && "bg-canvas/45",
       )}
     >
+      {liquid && showOpenHostsAction ? (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t`打开主机列表`}
+          onClick={onHosts}
+        >
+          <PanelLeft />
+        </Button>
+      ) : null}
       {desktop ? (
         <DesktopSessionTabs
           sessions={sessions}
@@ -350,7 +425,10 @@ export default function TabBar({ onHosts }: { onHosts: () => void }) {
           onClose={() => void handleClose(active.id)}
         />
       )}
-      <div className="ml-auto flex shrink-0 items-center gap-1">
+      <div
+        data-ssh-session-views=""
+        className="ml-auto flex shrink-0 items-center gap-1"
+      >
         <ViewTabs
           active={active}
           onViewChange={(view) => setView(active.id, view)}

@@ -78,20 +78,15 @@ void activateAppLocale(useSettingsStore.getState().locale).finally(mountApp);
  */
 function AppToaster() {
   const offset = useDockOffsetStore((state) => state.offset);
-  const miniPlayerHeight = useDockOffsetStore(
-    (state) => state.miniPlayerHeight,
-  );
   const bottomNavHeight = useDockOffsetStore((state) => state.bottomNavHeight);
   const wide = useDesktopLayout();
-  const bottomChrome = bottomNavHeight + miniPlayerHeight;
-  const desktopBottom =
-    offset > 0 ? offset : miniPlayerHeight + FLOATING_DOCK_EDGE_PX;
-  // 移动端底栏（BottomNavigationMobile / MiniPlayer）已自带 --safe-bottom，无底栏时补齐安全区。
+  const desktopBottom = offset > 0 ? offset : FLOATING_DOCK_EDGE_PX;
+  // 移动端底部导航已含安全区，无底栏时单独补齐。
   const mobileBottom =
     offset > 0
       ? offset
-      : bottomChrome > 0
-        ? bottomChrome + 12
+      : bottomNavHeight > 0
+        ? bottomNavHeight + 12
         : "calc(max(12px, var(--safe-bottom, 0px)))";
   return (
     <Toaster
@@ -101,7 +96,7 @@ function AppToaster() {
       style={
         {
           "--border-radius": "0.75rem",
-          // 与传输坞（md:w-88 = 22rem）严格同宽；移动端交给 sonner 自适应，坞本身也是满宽。
+          // 桌面与传输坞同宽，移动端交给 sonner 自适应。
           ...(wide ? { "--width": FLOATING_DOCK_WIDTH } : {}),
         } as React.CSSProperties
       }

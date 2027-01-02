@@ -96,6 +96,7 @@ export default function MobileTerminalKeyBar({
 
   return (
     <div
+      data-ssh-terminal-keys=""
       role="toolbar"
       aria-label={t`终端快捷按键`}
       className="border-border/80 bg-canvas/95 hidden shrink-0 items-center border-t pt-1.5 pb-[max(0.5rem,var(--safe-bottom,0px))] select-none max-md:flex pointer-coarse:flex"

@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 
 import { McpSettingsEntry } from "~/features/mcp/integration";
-import { MusicMiniPlayerSetting } from "~/features/music/MusicMiniPlayerSetting";
 import {
   DesktopAutostartSettings,
   DesktopStartupSettings,
@@ -26,7 +25,7 @@ export default function SettingsOverview({ onAi }: { onAi: () => void }) {
   const { t } = useLingui();
   const navigate = useNavigate();
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div data-settings-general="" className="grid gap-4 md:grid-cols-2">
       <AppearanceSettings />
       <SettingsGroup title={t`功能`}>
         <SettingsEntry
@@ -50,7 +49,6 @@ export default function SettingsOverview({ onAi }: { onAi: () => void }) {
             void navigate({ to: "/settings", search: { panel: "translation" } })
           }
         />
-        <MusicMiniPlayerSetting />
         <DesktopStartupSettings />
         <McpSettingsEntry />
       </SettingsGroup>

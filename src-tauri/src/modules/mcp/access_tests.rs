@@ -6,11 +6,11 @@ use std::{
 };
 
 #[test]
-fn global_permission_applies_to_current_and_future_modules_without_implying_delete() {
+fn explicit_module_permissions_apply_only_to_selected_modules() {
     let caller = Caller::new(
-        "global-client".into(),
+        "scoped-client".into(),
         BTreeMap::from([(
-            ALL_MODULES.into(),
+            "todo".into(),
             ModuleGrant {
                 read: true,
                 write: true,
@@ -18,28 +18,26 @@ fn global_permission_applies_to_current_and_future_modules_without_implying_dele
             },
         )]),
     );
-    for module in ["todo", "future_module"] {
-        assert!(caller.allows(module, Permission::Read));
-        assert!(caller.allows(module, Permission::Write));
-        assert!(!caller.allows(module, Permission::Delete));
-    }
+    assert!(caller.allows("todo", Permission::Read));
+    assert!(caller.allows("todo", Permission::Write));
+    assert!(!caller.allows("todo", Permission::Delete));
+    assert!(!caller.allows("future_module", Permission::Read));
 }
 
 #[test]
-fn legacy_module_permissions_are_not_silently_widened() {
+fn wildcard_grants_are_no_longer_resolved_for_new_callers() {
     let caller = Caller::new(
-        "legacy-client".into(),
+        "wildcard-client".into(),
         BTreeMap::from([(
-            "todo".into(),
+            ALL_MODULES.into(),
             ModuleGrant {
                 read: true,
-                write: false,
-                delete: false,
+                write: true,
+                delete: true,
             },
         )]),
     );
-    assert!(caller.allows("todo", Permission::Read));
-    assert!(!caller.allows("future_module", Permission::Read));
+    assert!(!caller.allows("todo", Permission::Read));
 }
 
 #[test]

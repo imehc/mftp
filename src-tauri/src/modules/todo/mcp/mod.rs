@@ -99,8 +99,10 @@ where
 
 pub(crate) fn registration(context: Arc<TodoContext>) -> AppResult<ModuleRegistration> {
     let mut tools = vec![
-        register(&context, "todo_list", "List todos with stable pagination. Default status is active; timestamps are UTC milliseconds. Notes are omitted; use todo_get for the full document.", Permission::Read,
+        register(&context, "todo_list", "List todos with stable pagination. Default status is active and default sort is createdDesc. Optional dueDateFrom/dueDateTo are inclusive YYYY-MM-DD bounds on due_date; dueAtFrom/dueAtTo are inclusive UTC millisecond bounds on due_at. Timestamps are UTC milliseconds. Notes are omitted; use todo_get for the full document.", Permission::Read,
             |context, _, input: ListInput| context.repository.mcp_list(input))?,
+        register(&context, "todo_stats", "Count todos and categories under the same filters as todo_list. Default status is all; categories are capped at 100 and categoriesTruncated reports omissions.", Permission::Read,
+            |context, _, input: StatsInput| context.repository.mcp_stats(input))?,
         register(&context, "todo_get", "Read a todo's complete version-2 document, metadata and revision. Read each image separately with todo_note_image_read.", Permission::Read,
             |context, _, input: ItemInput| context.repository.mcp_details(&input.id))?,
         register(&context, "todo_create", "Create a plain-text todo. For image-and-text creation, open a new draft, import images, then save its full document. Never retry creation automatically.", Permission::Write,

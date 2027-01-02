@@ -1,8 +1,10 @@
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use rusqlite::{params, OptionalExtension, TransactionBehavior};
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 use zeroize::Zeroizing;
 
+use super::access::{ModuleGrant, ALL_MODULES};
 use super::model::{McpCredential, McpCredentialInput, McpIssuedCredential};
 use crate::{
     error::{AppError, AppResult, CustomErrorCode},
@@ -13,6 +15,10 @@ use crate::{
 pub(crate) struct Repository(pub(crate) Storage);
 
 pub(crate) const DEFAULT_PORT: u16 = 6021;
+const SCHEMA_VERSION: &str = "3";
+/// Modules that existed before module-level scope and per-module grants were
+/// introduced. Wildcard grants freeze to exactly these modules on upgrade.
+const LEGACY_MODULES: &[&str] = &["todo"];
 
 pub(crate) fn invalid() -> AppError {
     AppError::custom(CustomErrorCode::McpConfigurationInvalid)
@@ -30,7 +36,7 @@ pub(crate) fn init(connection: &mut rusqlite::Connection) -> AppResult<()> {
             |row| row.get(0),
         )
         .optional()?;
-    if existing_version.as_deref() == Some("2") {
+    if existing_version.as_deref() == Some(SCHEMA_VERSION) {
         return Ok(());
     }
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -41,12 +47,12 @@ pub(crate) fn init(connection: &mut rusqlite::Connection) -> AppResult<()> {
             |row| row.get(0),
         )
         .optional()?;
-    if version.as_deref() == Some("2") {
+    if version.as_deref() == Some(SCHEMA_VERSION) {
         return Ok(());
     }
     if version
         .as_deref()
-        .is_some_and(|version| version != "1" && version != "2")
+        .is_some_and(|version| !matches!(version, "1" | "2"))
     {
         return Err(invalid());
     }
@@ -56,6 +62,8 @@ pub(crate) fn init(connection: &mut rusqlite::Connection) -> AppResult<()> {
     ); CREATE TABLE IF NOT EXISTS mcp_credentials (
         id TEXT PRIMARY KEY, name TEXT NOT NULL, digest TEXT NOT NULL UNIQUE,
         grants TEXT NOT NULL, created_at INTEGER NOT NULL
+    ); CREATE TABLE IF NOT EXISTS mcp_enabled_modules (
+        module_id TEXT PRIMARY KEY
     );",
     )?;
     transaction.execute(
@@ -68,7 +76,40 @@ pub(crate) fn init(connection: &mut rusqlite::Connection) -> AppResult<()> {
             [DEFAULT_PORT],
         )?;
     }
-    transaction.execute("INSERT INTO app_meta(key,value) VALUES('mcp_schema_version','2') ON CONFLICT(key) DO UPDATE SET value=excluded.value", [])?;
+    // Existing and fresh installations start with the modules they already
+    // exposed; later modules stay disabled until explicitly opened.
+    for module in LEGACY_MODULES {
+        transaction.execute(
+            "INSERT OR IGNORE INTO mcp_enabled_modules(module_id) VALUES(?1)",
+            [module],
+        )?;
+    }
+    let legacy_grants = {
+        let mut statement = transaction.prepare("SELECT id,grants FROM mcp_credentials")?;
+        let rows = statement
+            .query_map([], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        rows
+    };
+    for (id, grants) in legacy_grants {
+        let mut parsed: BTreeMap<String, ModuleGrant> = serde_json::from_str(&grants)?;
+        let Some(global) = parsed.remove(ALL_MODULES) else {
+            continue;
+        };
+        for module in LEGACY_MODULES {
+            parsed.entry((*module).into()).or_insert(global);
+        }
+        transaction.execute(
+            "UPDATE mcp_credentials SET grants=?2 WHERE id=?1",
+            params![id, serde_json::to_string(&parsed)?],
+        )?;
+    }
+    transaction.execute(
+        "INSERT INTO app_meta(key,value) VALUES('mcp_schema_version',?1) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        [SCHEMA_VERSION],
+    )?;
     transaction.commit()?;
     Ok(())
 }
@@ -90,6 +131,32 @@ impl Repository {
         self.0
             .conn()?
             .execute("UPDATE mcp_settings SET port=?1 WHERE id=1", [port])?;
+        Ok(())
+    }
+
+    pub(crate) fn enabled_modules(&self) -> AppResult<Vec<String>> {
+        let connection = self.0.conn()?;
+        let mut statement =
+            connection.prepare("SELECT module_id FROM mcp_enabled_modules ORDER BY module_id")?;
+        let rows = statement
+            .query_map([], |row| row.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(rows)
+    }
+
+    pub(crate) fn set_module_enabled(&self, module_id: &str, enabled: bool) -> AppResult<()> {
+        let connection = self.0.conn()?;
+        if enabled {
+            connection.execute(
+                "INSERT OR IGNORE INTO mcp_enabled_modules(module_id) VALUES(?1)",
+                [module_id],
+            )?;
+        } else {
+            connection.execute(
+                "DELETE FROM mcp_enabled_modules WHERE module_id=?1",
+                [module_id],
+            )?;
+        }
         Ok(())
     }
 

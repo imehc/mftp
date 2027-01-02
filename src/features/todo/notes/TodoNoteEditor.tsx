@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { useStore } from "zustand";
 
 import type { TodoNoteDocument, TodoNoteDraft } from "~/bindings";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import { describeError } from "~/lib/errors";
 
@@ -56,6 +58,7 @@ export interface NoteEditorHandle {
 }
 
 interface Props {
+  liquid?: boolean;
   draft: TodoNoteDraft;
   disabled: boolean;
   onChange: (document: TodoNoteDocument) => void;
@@ -91,6 +94,7 @@ export default function TodoNoteEditor(props: Props) {
 }
 
 function EditorSurface({
+  liquid,
   editor,
   draft,
   disabled,
@@ -318,15 +322,56 @@ function EditorSurface({
     };
   }, [editor, draft.id, draft.item?.id, imports, disabled]);
 
+  const Toolbar = liquid ? ActionGroup : "div";
+  const ToolButton = liquid ? ActionGroupItem : Button;
+  const historyTools = (
+    <>
+      <ToolButton
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        disabled={disabled || !state.undo}
+        onClick={() => editor.chain().focus().undo().run()}
+        aria-label={t({
+          message: "撤销",
+          comment: "待办备注编辑器：撤销上一步内容修改",
+        })}
+      >
+        <Undo2 />
+      </ToolButton>
+      <ToolButton
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        disabled={disabled || !state.redo}
+        onClick={() => editor.chain().focus().redo().run()}
+        aria-label={t({
+          message: "重做",
+          comment: "待办备注编辑器：恢复刚刚撤销的内容修改",
+        })}
+      >
+        <Redo2 />
+      </ToolButton>
+    </>
+  );
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className="border-input focus-within:border-ring focus-within:ring-ring/50 min-w-0 rounded-md border focus-within:ring-2">
-        <div
-          className="border-border flex flex-wrap items-center gap-1 border-b px-1.5 py-1"
-          role="group"
+      <div
+        data-todo-editor={liquid ? "" : undefined}
+        data-ui-control={liquid ? "input-group" : undefined}
+        className="border-input focus-within:border-ring focus-within:ring-ring/50 min-w-0 rounded-md border focus-within:ring-2"
+      >
+        {liquid ? <MaterialLayer variant="field" interactive={false} /> : null}
+        <Toolbar
+          className={
+            liquid
+              ? "m-2 flex w-fit max-w-full"
+              : "border-border flex flex-wrap items-center gap-1 border-b px-1.5 py-1"
+          }
+          role={liquid ? "toolbar" : "group"}
           aria-label={t`备注插入工具`}
         >
-          <Button
+          <ToolButton
             type="button"
             variant="ghost"
             size="icon-sm"
@@ -336,8 +381,8 @@ function EditorSurface({
             title={t`插入图片`}
           >
             <ImagePlus />
-          </Button>
-          <Button
+          </ToolButton>
+          <ToolButton
             type="button"
             variant="ghost"
             size="icon-sm"
@@ -348,9 +393,9 @@ function EditorSurface({
             title={t`代码块`}
           >
             <Code />
-          </Button>
+          </ToolButton>
           {state.code ? (
-            <Button
+            <ToolButton
               type="button"
               variant="ghost"
               size="icon-sm"
@@ -360,37 +405,14 @@ function EditorSurface({
               title={t`退出代码块`}
             >
               <CornerDownLeft />
-            </Button>
+            </ToolButton>
           ) : null}
-          <div className="ml-auto flex gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              disabled={disabled || !state.undo}
-              onClick={() => editor.chain().focus().undo().run()}
-              aria-label={t({
-                message: "撤销",
-                comment: "待办备注编辑器：撤销上一步内容修改",
-              })}
-            >
-              <Undo2 />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              disabled={disabled || !state.redo}
-              onClick={() => editor.chain().focus().redo().run()}
-              aria-label={t({
-                message: "重做",
-                comment: "待办备注编辑器：恢复刚刚撤销的内容修改",
-              })}
-            >
-              <Redo2 />
-            </Button>
-          </div>
-        </div>
+          {liquid ? (
+            historyTools
+          ) : (
+            <div className="ml-auto flex gap-1">{historyTools}</div>
+          )}
+        </Toolbar>
         <NoteEditorContext
           value={{
             scope: { itemId: draft.item?.id ?? null, draftId: draft.id },

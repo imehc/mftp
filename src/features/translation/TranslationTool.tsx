@@ -1,16 +1,14 @@
+import "./translation-material.css";
+
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import { Link } from "@tanstack/react-router";
 import { isTauri } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import {
-  ArrowLeftRight,
   Eraser,
   ExternalLink,
   Languages,
   LoaderCircle,
-  Settings,
   Square,
-  TriangleAlert,
 } from "lucide-react";
 import {
   type ClipboardEvent,
@@ -22,46 +20,46 @@ import {
 import { toast } from "sonner";
 
 import { CopyButton } from "~/components/CopyButton";
-import { ToolPageHeader } from "~/components/ToolPageHeader";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
+import { SurfacePanel } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
+import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { useTranslationSelection } from "~/features/translation/selection/integration";
 import { describeError, toIpcError } from "~/lib/errors";
 import { triggerHaptic } from "~/lib/haptics";
-import { isMacosPlatform, isMobilePlatform } from "~/lib/platform";
+import {
+  isDesktopPlatform,
+  isMacosPlatform,
+  isMobilePlatform,
+} from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import { type Language, languages } from "./languages";
-import { ModelManager } from "./ModelManager";
 import { TranslationCanvasMobile } from "./TranslationCanvas.mobile";
-import { TranslationHistory } from "./TranslationHistory";
+import {
+  LanguageSelect,
+  RetranslateButton,
+  SwapLanguages,
+  TranslationToolbar,
+} from "./TranslationToolbar";
 import { useTranslation } from "./use-translation";
 
 function isLanguage(value: string): value is Language {
   return languages.some((item) => item.value === value);
 }
 
-/**
- * 翻译（全画布无缝双栏工作台）：
- * 与加解密、格式化保持同一冷静工程风——唯一顶栏承载模型/历史/设置入口，
- * 下方满高双栏就近承接语言选择、互换、快捷键翻译（⌘/Ctrl+Enter）与流式译文复制。
- */
-export default function TranslationTool({
+/** 工作区复用同一份输入、结果和翻译控制器，材质切换只调整控件及内容表面。 */
+function TranslationTool({
   modelManagerOpen = false,
   setModelManagerOpen,
 }: {
   modelManagerOpen?: boolean;
   setModelManagerOpen: (open: boolean) => void;
 }) {
-  const { i18n, t } = useLingui();
+  const { t } = useLingui();
   const desktop = useDesktopLayout();
+  const liquid = useLiquidMaterialEffects() && desktop && isDesktopPlatform();
   const [sourceLanguage, setSourceLanguage] = useState<Language>("auto");
   const [targetLanguage, setTargetLanguage] = useState<Language>("auto");
   const [input, setInput] = useState("");
@@ -87,12 +85,6 @@ export default function TranslationTool({
   };
   const stale =
     output.length > 0 && controller.resultKey !== JSON.stringify(request);
-  const sourceLabel = languages.find(
-    (language) => language.value === sourceLanguage,
-  )?.label;
-  const targetLabel = languages.find(
-    (language) => language.value === targetLanguage,
-  )?.label;
 
   useEffect(() => {
     if (error == null) {
@@ -101,11 +93,13 @@ export default function TranslationTool({
     }
     const { kind, code, message } = toIpcError(error).payload;
     // 轮询失败会重复产生相同错误，只在错误内容变化时提示一次。
-    const key = `${kind}:${code}:${message}`;
+    const key = `${controller.errorSource}:${kind}:${code}:${message}`;
     if (notifiedError.current === key) return;
     notifiedError.current = key;
+    // 模型操作的错误留在管理面板，不与全局 toast 重复提示。
+    if (controller.errorSource === "model") return;
     toast.error(describeError(error, t));
-  }, [error, t]);
+  }, [error, controller.errorSource, t]);
 
   function swapLanguages() {
     triggerHaptic("selection");
@@ -151,121 +145,125 @@ export default function TranslationTool({
 
   const shortcut = macos ? "⌘↵" : "Ctrl+↵";
 
-  return (
+  const source = (
+    <LanguageSelect
+      liquid={liquid}
+      value={sourceLanguage}
+      onChange={setSourceLanguage}
+      disabled={running}
+      label={t`选择源语言`}
+    />
+  );
+  const target = (
+    <LanguageSelect
+      liquid={liquid}
+      value={targetLanguage}
+      onChange={setTargetLanguage}
+      disabled={running}
+      label={t`选择目标语言`}
+    />
+  );
+  const swap = (
+    <SwapLanguages
+      liquid={liquid}
+      onSwap={swapLanguages}
+      disabled={
+        running || sourceLanguage === "auto" || targetLanguage === "auto"
+      }
+    />
+  );
+  const inputCount = input ? (
+    <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+      <Plural
+        value={input.length}
+        one="# 个字符"
+        other="# 个字符"
+        comment="翻译输入文本的字符数"
+      />
+    </span>
+  ) : null;
+  const outputCount = output ? (
+    <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
+      <Plural
+        value={output.length}
+        one="# 个字符"
+        other="# 个字符"
+        comment="翻译结果文本的字符数"
+      />
+    </span>
+  ) : null;
+  const page = (
     <main
+      data-translation-page={liquid ? "" : undefined}
+      data-material-paint-region={liquid ? "" : undefined}
       data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
-      <ToolPageHeader
-        title={<Trans>翻译</Trans>}
-        trailing={
-          <div className="flex items-center gap-1">
-            <TranslationHistory
-              onUseEntry={(entry) => {
-                controller.clear();
-                setInput(entry.original);
-                if (isLanguage(entry.sourceLanguage)) {
-                  setSourceLanguage(entry.sourceLanguage);
-                }
-                if (isLanguage(entry.targetLanguage)) {
-                  setTargetLanguage(entry.targetLanguage);
-                }
-              }}
-            />
-            <ModelManager
-              controller={controller}
-              open={modelManagerOpen}
-              onOpenChange={setModelManagerOpen}
-            />
-            <Button variant="ghost" size="icon-sm" asChild>
-              <Link
-                to="/settings"
-                search={{ panel: "translation" }}
-                aria-label={t`翻译设置`}
-                title={t`翻译设置`}
-              >
-                <Settings />
-              </Link>
-            </Button>
+      <TranslationToolbar
+        liquid={liquid}
+        languageBar={
+          <div
+            data-translation-languages=""
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center"
+          >
+            {source}
+            {swap}
+            {target}
           </div>
         }
-      >
-        {snapshot && !model?.installed ? (
-          <button
-            type="button"
-            onClick={() => setModelManagerOpen(true)}
-            className="bg-warning/12 text-warning hover:bg-warning/20 ml-1 hidden h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors md:inline-flex"
-          >
-            <TriangleAlert aria-hidden className="size-3 shrink-0" />
-            <Trans>未配置模型</Trans>
-          </button>
-        ) : null}
-      </ToolPageHeader>
+        controller={controller}
+        missingModel={!!snapshot && !model?.installed}
+        modelManagerOpen={modelManagerOpen}
+        setModelManagerOpen={setModelManagerOpen}
+        onUseEntry={(entry) => {
+          controller.clear();
+          setInput(entry.original);
+          if (isLanguage(entry.sourceLanguage))
+            setSourceLanguage(entry.sourceLanguage);
+          if (isLanguage(entry.targetLanguage))
+            setTargetLanguage(entry.targetLanguage);
+        }}
+      />
 
       {/* 桌面端满高双栏；移动端统一语言栏 + 自适应上下流（软键盘友好） */}
       {desktop ? (
-        <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-1">
+        <div
+          data-material-panel={liquid ? "" : undefined}
+          className="grid min-h-0 flex-1 grid-cols-2 grid-rows-1"
+        >
           {/* 左栏：源语言与输入 */}
-          <section className="border-border/80 flex min-h-0 min-w-0 flex-col border-r">
+          <div
+            data-translation-pane=""
+            className={
+              liquid
+                ? "min-h-0 min-w-0"
+                : "border-border/80 flex min-h-0 min-w-0 flex-col border-r"
+            }
+          >
             <div className="border-border/70 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-4">
               <div className="flex min-w-0 items-center gap-1.5">
-                <Select
-                  disabled={running}
-                  value={sourceLanguage}
-                  onValueChange={(value) =>
-                    setSourceLanguage(value as Language)
-                  }
-                >
-                  <SelectTrigger
-                    size="sm"
-                    className="h-7.5 w-auto max-w-48 min-w-0 text-xs"
-                    aria-label={t`选择源语言`}
+                {liquid ? (
+                  <label
+                    htmlFor="translation-input"
+                    className="text-foreground text-xs font-semibold"
                   >
-                    <SelectValue>
-                      {i18n._(sourceLabel ?? languages[0].label)}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {languages.map((language) => (
-                        <SelectItem key={language.value} value={language.value}>
-                          {i18n._(language.label)}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label={t`互换语言`}
-                  title={t`互换语言`}
-                  onClick={swapLanguages}
-                  disabled={
-                    running ||
-                    sourceLanguage === "auto" ||
-                    targetLanguage === "auto"
-                  }
-                >
-                  <ArrowLeftRight />
-                </Button>
+                    <Trans>原文</Trans>
+                  </label>
+                ) : (
+                  <>
+                    {source}
+                    {swap}
+                  </>
+                )}
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5">
                 {input ? (
                   <>
-                    <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
-                      <Plural
-                        value={input.length}
-                        one="# 个字符"
-                        other="# 个字符"
-                        comment="翻译输入文本的字符数"
-                      />
-                    </span>
+                    {!liquid && inputCount}
                     <Button
-                      variant="ghost"
-                      size="icon-xs"
+                      variant={liquid ? "outline" : "ghost"}
+                      size={liquid ? "icon" : "icon-xs"}
                       aria-label={t`清空`}
                       title={t`清空`}
                       disabled={running}
@@ -278,17 +276,24 @@ export default function TranslationTool({
               </div>
             </div>
 
-            <textarea
-              id="translation-input"
-              data-slot="textarea"
-              value={input}
-              onChange={(event) => handleInputChange(event.target.value)}
-              onPaste={handlePaste}
-              onKeyDown={handleKeyDown}
-              placeholder={t`输入要翻译的文本`}
-              aria-label={t`翻译输入`}
-              className="placeholder:text-muted-foreground/55 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-4 text-[15px] leading-relaxed outline-none"
-            />
+            <SurfacePanel
+              variant={liquid ? "inset" : "plain"}
+              className={liquid ? "min-h-0 overflow-hidden p-0" : "contents"}
+            >
+              <textarea
+                id="translation-input"
+                data-slot="textarea"
+                data-variant={liquid ? "quiet" : undefined}
+                value={input}
+                onChange={(event) => handleInputChange(event.target.value)}
+                onPaste={handlePaste}
+                onKeyDown={handleKeyDown}
+                placeholder={t`输入要翻译的文本`}
+                aria-label={t`翻译输入`}
+                className="placeholder:text-muted-foreground/55 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-4 text-[15px] leading-relaxed outline-none"
+              />
+              {liquid && inputCount}
+            </SurfacePanel>
 
             <div className="border-border/60 flex h-11 shrink-0 items-center justify-between gap-2 border-t px-4">
               {!isMobilePlatform() ? (
@@ -305,6 +310,7 @@ export default function TranslationTool({
               <div className="ml-auto flex items-center gap-1.5">
                 {running ? (
                   <Button
+                    key={liquid ? "stop" : undefined}
                     variant="outline"
                     size="sm"
                     disabled={stopping}
@@ -322,7 +328,8 @@ export default function TranslationTool({
                   </Button>
                 ) : (
                   <Button
-                    variant="soft"
+                    key={liquid ? "translate" : undefined}
+                    variant={liquid ? "default" : "soft"}
                     size="sm"
                     disabled={busy || !input.trim() || !model?.installed}
                     onClick={() => void controller.run(request)}
@@ -333,40 +340,38 @@ export default function TranslationTool({
                 )}
               </div>
             </div>
-          </section>
+          </div>
 
           {/* 右栏：目标语言与流式译文 */}
-          <section className="bg-canvas/40 flex min-h-0 min-w-0 flex-col">
+          <div
+            data-translation-pane=""
+            className={
+              liquid
+                ? "min-h-0 min-w-0"
+                : "workbench-pane bg-canvas/40 flex min-h-0 min-w-0 flex-col"
+            }
+          >
             <div className="border-border/70 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-4">
               <div className="flex min-w-0 items-center gap-2">
-                <Select
-                  disabled={running}
-                  value={targetLanguage}
-                  onValueChange={(value) =>
-                    setTargetLanguage(value as Language)
-                  }
-                >
-                  <SelectTrigger
-                    size="sm"
-                    className="h-7.5 w-auto max-w-48 min-w-0 text-xs"
-                    aria-label={t`选择目标语言`}
+                {liquid ? (
+                  <label
+                    htmlFor="translation-output"
+                    className="text-foreground text-xs font-semibold"
                   >
-                    <SelectValue>
-                      {i18n._(targetLabel ?? languages[1].label)}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {languages.map((language) => (
-                        <SelectItem key={language.value} value={language.value}>
-                          {i18n._(language.label)}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-
-                {stale ? (
+                    <Trans>译文</Trans>
+                  </label>
+                ) : (
+                  target
+                )}
+                {liquid && stale ? (
+                  <RetranslateButton
+                    disabled={
+                      busy || running || !model?.installed || !input.trim()
+                    }
+                    onRun={() => void controller.run(request)}
+                  />
+                ) : null}
+                {!liquid && stale ? (
                   <button
                     type="button"
                     disabled={
@@ -381,29 +386,28 @@ export default function TranslationTool({
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5">
-                {output ? (
-                  <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
-                    <Plural
-                      value={output.length}
-                      one="# 个字符"
-                      other="# 个字符"
-                      comment="翻译结果文本的字符数"
-                    />
-                  </span>
-                ) : null}
+                {!liquid && outputCount}
                 <CopyButton
-                  variant="soft"
-                  size="xs"
+                  variant={liquid ? "outline" : "soft"}
+                  size={liquid ? "sm" : "xs"}
+                  preserveLabel={liquid}
                   value={output}
                   disabled={!output}
                   showLabel
-                  label={t`复制结果`}
+                  label={t`复制`}
                   onError={(error) => toast.error(describeError(error, t))}
                 />
               </div>
             </div>
 
-            <div className="relative flex min-h-0 flex-1 flex-col">
+            <SurfacePanel
+              variant={liquid ? "inset" : "plain"}
+              className={
+                liquid
+                  ? "min-h-0 overflow-hidden p-0"
+                  : "relative flex min-h-0 flex-1 flex-col"
+              }
+            >
               {running && !output ? (
                 <div
                   role="status"
@@ -416,6 +420,7 @@ export default function TranslationTool({
                 <textarea
                   id="translation-output"
                   data-slot="textarea"
+                  data-variant={liquid ? "quiet" : undefined}
                   value={output}
                   readOnly
                   placeholder={t`译文将显示在这里`}
@@ -423,7 +428,8 @@ export default function TranslationTool({
                   className="placeholder:text-muted-foreground/70 app-scroll-safe-end min-h-0 flex-1 resize-none bg-transparent p-4 text-[15px] leading-relaxed outline-none"
                 />
               )}
-            </div>
+              {liquid && outputCount}
+            </SurfacePanel>
 
             <div className="border-border/60 flex min-h-11 shrink-0 items-center justify-between gap-2 border-t px-4 text-xs">
               {model?.installed ? (
@@ -467,7 +473,7 @@ export default function TranslationTool({
                 <span />
               )}
             </div>
-          </section>
+          </div>
         </div>
       ) : (
         <TranslationCanvasMobile
@@ -495,4 +501,16 @@ export default function TranslationTool({
       )}
     </main>
   );
+  if (!desktop || !isDesktopPlatform()) return page;
+  return (
+    <MaterialPaintBoundary
+      generation="translation"
+      shellSelector="[data-translation-page]"
+      regionSelector="[data-material-paint-region]"
+    >
+      {page}
+    </MaterialPaintBoundary>
+  );
 }
+
+export default withLiquidPage(TranslationTool);

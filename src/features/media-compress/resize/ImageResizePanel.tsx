@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { cn } from "cn";
 import { ArrowRight, ImageIcon } from "lucide-react";
 import { useRef } from "react";
 
@@ -16,8 +15,10 @@ import {
 } from "~/components/ui/select";
 import { Slider } from "~/components/ui/slider";
 import { InlineErrorBanner, SurfacePanel } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { CompressDropzone } from "~/features/media-compress/components/CompressDropzone";
 import { CompressResultCard } from "~/features/media-compress/components/CompressResultCard";
+import { useMediaLiquid } from "~/features/media-compress/media-liquid";
 import {
   RATIO_MAX,
   RATIO_MIN,
@@ -32,12 +33,19 @@ import {
 } from "~/features/media-compress/resize/ResizeControls";
 import { formatBytes } from "~/lib/format";
 
+import { MediaPresets } from "../components/MediaPresets";
 import MediaProgress from "../components/MediaProgress";
 import { useImageResize } from "./use-image-resize";
 
-const RATIO_PRESETS = [25, 50, 75, 150, 200] as const;
+const RATIO_PRESETS = [25, 50, 75, 150, 200].map((value) => ({
+  value,
+  label: String(value) + "%",
+}));
 
 export default function ImageResizePanel() {
+  const liquid = useMediaLiquid();
+  const active = useLiquidPageActive();
+  const compact = liquid && active;
   const { t } = useLingui();
   const inputRef = useRef<HTMLInputElement>(null);
   const {
@@ -78,11 +86,41 @@ export default function ImageResizePanel() {
   const targetHeight = target?.height;
   const metaWidth = meta?.width;
   const metaHeight = meta?.height;
+  const modeField = method === "dimension" && (
+    <Field className={compact ? "media-resize-mode" : undefined}>
+      <FieldLabel>
+        <Trans>尺寸模式</Trans>
+      </FieldLabel>
+      <Select
+        value={dimensionMode}
+        onValueChange={(value) => {
+          if (isDimensionMode(value)) onDimensionModeChange(value);
+        }}
+        disabled={processing}
+      >
+        <SelectTrigger className="w-full" aria-label={t`选择尺寸模式`}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {DIMENSION_MODES.map((mode) => (
+              <SelectItem key={mode} value={mode}>
+                {dimensionModeLabel(mode)}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </Field>
+  );
 
   return processing ? (
     <MediaProgress fileName={file?.name ?? ""} onCancel={cancel} />
   ) : (
-    <div className="grid min-w-0 grid-cols-1 items-start gap-3 md:grid-cols-2">
+    <div
+      data-media-workspace=""
+      className="grid min-w-0 grid-cols-1 items-start gap-3 md:grid-cols-2"
+    >
       <CompressDropzone
         preview={
           previewUrl ? (
@@ -131,8 +169,17 @@ export default function ImageResizePanel() {
           title={<Trans>输出设置</Trans>}
           className="p-3.5"
         >
-          <div className="grid gap-4">
-            <Field>
+          <div
+            data-media-dimensions={
+              compact && method === "dimension" ? dimensionMode : undefined
+            }
+            className={
+              compact && method === "dimension"
+                ? "flex flex-1 flex-wrap content-start items-start gap-3"
+                : "grid gap-4"
+            }
+          >
+            <Field className={compact ? "media-resize-mode" : undefined}>
               <FieldLabel>
                 <Trans>缩放方式</Trans>
               </FieldLabel>
@@ -142,42 +189,38 @@ export default function ImageResizePanel() {
                 disabled={processing}
               />
             </Field>
+            {compact && modeField}
 
             <AnimatedHeight
               transitionKey={`${method}:${method === "dimension" ? dimensionMode : ""}`}
+              className="media-resize-values"
               innerClassName="flex flex-col gap-3.5"
             >
               {method === "ratio" ? (
                 <Field className="min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div
+                    data-media-range=""
+                    className="flex flex-wrap items-center justify-between gap-2"
+                  >
                     <FieldLabel>
                       <Trans>缩放比例</Trans>
                     </FieldLabel>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <div className="flex flex-wrap items-center gap-1 md:gap-0.5">
-                        {RATIO_PRESETS.map((preset) => (
-                          <button
-                            key={preset}
-                            type="button"
-                            disabled={processing}
-                            onClick={() => setRatio(preset)}
-                            className={cn(
-                              "min-h-8 cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:rounded md:px-1.5 md:py-0.5 md:text-[11px]",
-                              ratio === preset
-                                ? "bg-accent-soft text-primary font-medium"
-                                : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                            )}
-                          >
-                            {preset}%
-                          </button>
-                        ))}
-                      </div>
+                      <MediaPresets
+                        presets={RATIO_PRESETS}
+                        value={ratio}
+                        onChange={setRatio}
+                        ariaLabel={t`选择缩放比例`}
+                        disabled={processing}
+                        numeric
+                      />
                       <span className="text-foreground min-w-10 text-right font-mono text-xs font-medium tabular-nums">
                         {ratio}%
                       </span>
                     </div>
                   </div>
                   <Slider
+                    materialVariant={compact ? "glass" : undefined}
                     min={RATIO_MIN}
                     max={RATIO_MAX}
                     step={RATIO_STEP}
@@ -201,38 +244,15 @@ export default function ImageResizePanel() {
                 </Field>
               ) : (
                 <>
-                  <Field>
-                    <FieldLabel>
-                      <Trans>尺寸模式</Trans>
-                    </FieldLabel>
-                    <Select
-                      value={dimensionMode}
-                      onValueChange={(value) => {
-                        if (isDimensionMode(value))
-                          onDimensionModeChange(value);
-                      }}
-                      disabled={processing}
-                    >
-                      <SelectTrigger
-                        className="w-full"
-                        aria-label={t`选择尺寸模式`}
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          {DIMENSION_MODES.map((mode) => (
-                            <SelectItem key={mode} value={mode}>
-                              {dimensionModeLabel(mode)}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </Field>
-
+                  {!compact && modeField}
                   <div>
-                    <div className="grid gap-3 md:grid-cols-2">
+                    <div
+                      className={
+                        compact && dimensionMode !== "exact"
+                          ? "grid"
+                          : "grid gap-3 md:grid-cols-2"
+                      }
+                    >
                       {(dimensionMode === "exact" ||
                         dimensionMode === "width") && (
                         <DimensionInput

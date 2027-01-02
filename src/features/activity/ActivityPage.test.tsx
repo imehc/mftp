@@ -28,6 +28,7 @@ const state = vi.hoisted(() => ({
   error: null as AppError | null,
   detailHistory: false,
   canGoBack: true,
+  desktop: false,
   buildLocation: vi.fn(() => ({ href: "/activity?tab=logs" })),
   navigate: vi.fn(),
   back: vi.fn(),
@@ -64,6 +65,9 @@ vi.mock("./logs/use-activity-logs", () => ({
 }));
 vi.mock("./ActivityCenter", () => ({
   ActivityCenter: () => <div data-activity-center />,
+}));
+vi.mock("~/lib/use-desktop-layout", () => ({
+  useDesktopLayout: () => state.desktop,
 }));
 vi.mock("~/lib/ipc", () => ({
   logsDetail: vi.fn(
@@ -117,6 +121,7 @@ beforeEach(() => {
   state.error = null;
   state.detailHistory = true;
   state.canGoBack = true;
+  state.desktop = false;
   i18n.load({ "zh-CN": zhMessages, en: enMessages });
   i18n.activate("zh-CN");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -145,6 +150,57 @@ async function render() {
 }
 
 describe("独立日志详情布局与返回", () => {
+  it("桌面一级页从工作区开始，缩到窄屏后保留标题与返回", async () => {
+    state.search = { tab: "logs" };
+    state.desktop = true;
+    await render();
+    expect(container.querySelector("header")).toBeNull();
+    expect(container.querySelectorAll("h1")).toHaveLength(1);
+    expect(container.querySelector("h1")?.className).toBe("sr-only");
+    expect(container.querySelector("[data-activity-center]")).not.toBeNull();
+
+    state.desktop = false;
+    state.canGoBack = false;
+    await render();
+    expect(container.querySelectorAll("h1")).toHaveLength(1);
+    expect(container.querySelector("header h1")?.textContent).toBe("活动");
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>("header button")?.click(),
+    );
+    expect(state.navigate).toHaveBeenCalledWith({ to: "/" });
+  });
+
+  it("桌面详情保留实际操作上下文与返回按钮", async () => {
+    state.desktop = true;
+    await render();
+    expect(container.querySelector("header h1")?.textContent).toContain(
+      "列出目录",
+    );
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>("header button")?.click(),
+    );
+    expect(state.back).toHaveBeenCalledOnce();
+  });
+
+  it("任务与日志切换保留公共绘制代次，进入详情才创建新代次", async () => {
+    state.search = { tab: "logs" };
+    await render();
+    const boundary = container.querySelector(
+      "[data-material-paint-generation]",
+    )!;
+    const generation = boundary.getAttribute("data-material-paint-generation");
+    state.search = { tab: "tasks" };
+    await render();
+    expect(boundary.getAttribute("data-material-paint-generation")).toBe(
+      generation,
+    );
+    state.search = { tab: "logs", operation: operation.id };
+    await render();
+    expect(boundary.getAttribute("data-material-paint-generation")).not.toBe(
+      generation,
+    );
+  });
+
   it.each(["running", "passed", "failed"] as const)(
     "状态 %s 紧跟标题，不在正文重复摘要",
     async (status) => {

@@ -4,7 +4,6 @@ import {
   ListTodo,
   type LucideIcon,
   MonitorSmartphone,
-  Music2,
   Server,
   Sparkles,
 } from "lucide-react";
@@ -21,12 +20,6 @@ export interface ExportSectionMeta {
 
 /** 可导出数据分区的注册表；每个新模块在此添加一条。 */
 export const exportSections: ExportSectionMeta[] = [
-  {
-    id: "music",
-    icon: Music2,
-    title: <Trans>音乐资料</Trans>,
-    description: <Trans>本地收藏、歌单和播放历史</Trans>,
-  },
   {
     id: "vault",
     icon: KeyRound,

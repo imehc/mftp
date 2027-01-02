@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
+import { useSettingsStore } from "~/store/settings";
 import type { SftpEntry } from "~/types";
 
 interface DeleteConfirmDialogProps {
@@ -24,6 +25,7 @@ export default function DeleteConfirmDialog({
   onConfirm,
 }: DeleteConfirmDialogProps) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const value = target?.name;
   return (
     <AlertDialog open={!!target} onOpenChange={onOpenChange}>
@@ -44,7 +46,10 @@ export default function DeleteConfirmDialog({
           <AlertDialogCancel>
             <Trans>取消</Trans>
           </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction
+            variant={liquid ? "default" : "destructive"}
+            onClick={onConfirm}
+          >
             <Trans>删除</Trans>
           </AlertDialogAction>
         </AlertDialogFooter>

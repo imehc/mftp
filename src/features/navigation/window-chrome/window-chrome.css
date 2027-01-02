@@ -1,0 +1,116 @@
+/* 外壳提供单一尺寸源，body 下的已接入 Portal 也能复用，比例不缩小系统安全区。 */
+:root:has(.app-shell[data-window-chrome]) {
+  --window-chrome-height: 44px;
+  --window-controls-width: 138px;
+
+  &:has(.app-shell[data-window-chrome="macos"]) {
+    --window-controls-width: 0px;
+  }
+}
+
+.app-shell[data-window-chrome] {
+  --window-header-leading: 0px;
+  --window-sidebar-width: 0px;
+
+  &[data-window-chrome="macos"] {
+    --window-header-leading: 64px;
+    --window-controls-width: 0px;
+  }
+
+  &[data-window-sidebar="collapsed"] {
+    --window-sidebar-width: max(56px, 3.5rem);
+  }
+
+  &[data-window-sidebar="expanded"] {
+    --window-sidebar-width: 13rem;
+  }
+
+  &[data-window-chrome="macos"][data-window-fullscreen] {
+    --window-header-leading: 0px;
+  }
+
+  & [data-slot="workbench-sidebar"] {
+    width: var(--window-sidebar-width);
+  }
+
+  & [data-slot="sidebar-header"] {
+    height: var(--window-chrome-height);
+  }
+
+  &[data-window-chrome="macos"][data-window-sidebar="collapsed"]:not(
+      [data-window-fullscreen]
+    )
+    [data-slot="workbench-sidebar"]
+    > [data-slot="sidebar-divider"] {
+    top: var(--window-chrome-height);
+  }
+
+  & [data-slot="tool-page-header"],
+  & [data-window-toolbar] {
+    min-height: var(--window-chrome-height);
+    padding-left: max(
+      1rem,
+      calc(var(--window-header-leading) - var(--window-sidebar-width))
+    );
+    padding-right: calc(1rem + var(--window-controls-width));
+
+    & [data-slot="tool-page-header-leading"] {
+      flex-basis: 10rem;
+    }
+  }
+
+  & [data-slot="window-controls"] {
+    position: absolute;
+    z-index: 40;
+    top: 0;
+    right: 0;
+    display: flex;
+    width: var(--window-controls-width);
+    height: var(--window-chrome-height);
+    user-select: none;
+
+    & button {
+      display: flex;
+      width: 46px;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      color: var(--foreground);
+      cursor: default;
+      outline: none;
+      transition: background-color 120ms ease;
+
+      &:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--ring);
+      }
+
+      &:active {
+        background: var(--sidebar-accent);
+      }
+
+      & svg {
+        width: 13px;
+        height: 13px;
+        stroke-width: 1.5;
+        pointer-events: none;
+      }
+    }
+  }
+
+  @media (hover: hover) {
+    & [data-slot="window-controls"] button:hover {
+      background: var(--sidebar-accent);
+    }
+
+    & [data-slot="window-controls"] button[data-window-close]:hover {
+      background: var(--destructive);
+      color: var(--destructive-foreground, #fff);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & [data-slot="window-controls"] button {
+      transition: none;
+    }
+  }
+}

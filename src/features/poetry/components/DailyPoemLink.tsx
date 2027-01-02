@@ -4,6 +4,8 @@ import { CalendarDays, ChevronRight } from "lucide-react";
 
 import type { PoemDetail } from "~/types";
 
+import { usePoetryLiquid } from "../poetry-material";
+
 /** 紧凑的「每日一诗」置顶推荐入口，保持克制不挤压作品列表。 */
 export default function DailyPoemLink({
   poem,
@@ -14,8 +16,10 @@ export default function DailyPoemLink({
   active?: boolean;
   onSelect: (uid: string) => void;
 }) {
+  const liquid = usePoetryLiquid();
   return (
     <button
+      data-directory-bar={liquid ? "" : undefined}
       type="button"
       onClick={() => onSelect(poem.uid)}
       aria-current={active ? "true" : undefined}

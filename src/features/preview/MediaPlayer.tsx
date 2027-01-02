@@ -13,7 +13,6 @@ import { useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Slider } from "~/components/ui/slider";
 import { InlineErrorBanner } from "~/components/workbench";
-import { controlMusic } from "~/features/music/session";
 import { describeError } from "~/lib/errors";
 
 function timestamp(value: number) {
@@ -66,7 +65,6 @@ export default function MediaPlayer({
     if (!element.paused) element.pause();
     else {
       try {
-        await controlMusic({ type: "pause" });
         await element.play();
         setPlayError(false);
       } catch {

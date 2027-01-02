@@ -18,7 +18,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
+import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
 import { firstFormError } from "~/lib/form-errors";
 
 export interface ConflictResolution {
@@ -142,6 +142,7 @@ export default function ConflictDialog({
                       <Trans>{incomingLabel}名称</Trans>
                     </FieldLabel>
                     <Input
+                      desktopOnly
                       id="conflict-incoming-name"
                       autoFocus
                       value={field.state.value}
@@ -164,6 +165,7 @@ export default function ConflictDialog({
                       <Trans>远端已有名称</Trans>
                     </FieldLabel>
                     <Input
+                      desktopOnly
                       id="conflict-existing-name"
                       value={field.state.value}
                       onBlur={field.handleBlur}

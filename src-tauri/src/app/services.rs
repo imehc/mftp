@@ -181,12 +181,25 @@ pub(super) fn install(app: &tauri::AppHandle) -> AppResult<AppServices> {
                 todo_notes.clone(),
                 executor.clone(),
             ),
+            poetry.clone(),
+            translation.clone(),
+            executor.clone(),
         )?),
         crate::modules::mcp::runtime::McpRuntime::shutdown,
         crate::modules::mcp::runtime::McpRuntime::busy,
     );
     #[cfg(desktop)]
-    mcp.attach(storage.clone(), diagnostics.clone(), executor.clone())?;
+    mcp.attach(storage.clone(), diagnostics.clone(), executor.clone(), {
+        let app = app.clone();
+        Arc::new(move || {
+            if let Err(error) = app.emit(crate::modules::mcp::STATUS_EVENT, ()) {
+                crate::runtime_log!(
+                    "MCP status event delivery failed: {}",
+                    crate::error::AppError::from(error).code
+                );
+            }
+        })
+    })?;
     let ai_credentials = Arc::new(AiKeychain::install(app));
     let ai_tasks = lifecycle.install(
         participants::AI,

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useId, useState } from "react";
 
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -37,10 +38,12 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
+import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
 import { describeError } from "~/lib/errors";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import type { usePoetrySpeech } from "../hooks/use-poetry-speech";
+import { usePoetryLiquid } from "../poetry-material";
 import type { PoetrySpeechDocument } from "../speech-document";
 import { usePoetryStore } from "../store/poetry-store";
 import {
@@ -59,6 +62,9 @@ export default function PoetrySpeech({
 }) {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
+  const liquid = usePoetryLiquid();
+  const Group = liquid ? ActionGroup : "div";
+  const Control = liquid ? ActionGroupItem : Button;
   const voicePreference = usePoetryStore((state) => state.speechVoiceId);
   const ratePreference = usePoetryStore((state) => state.speechRate);
   const setVoice = usePoetryStore((state) => state.setSpeechVoiceId);
@@ -169,7 +175,7 @@ export default function PoetrySpeech({
   );
 
   const settingsTriggerButton = (
-    <Button
+    <Control
       type="button"
       variant="ghost"
       size="icon-xs"
@@ -181,25 +187,30 @@ export default function PoetrySpeech({
       )}
     >
       <Settings2 aria-hidden />
-    </Button>
+    </Control>
   );
 
   return (
     <div className="inline-flex shrink-0 items-center font-sans">
       {/* 单行一体化朗读胶囊：不加 overflow-hidden，以免裁切移动触控伪元素热区。 */}
-      <div
-        className={cn(
-          "inline-flex min-h-7 items-center gap-0.5 rounded-lg border px-0.5 transition-colors duration-150 motion-reduce:transition-none md:h-7",
-          playing || phase === "preparing"
-            ? "border-primary/25 bg-accent-soft/75"
-            : active
-              ? "border-border/80 bg-muted/55"
-              : "border-border/70 bg-muted/35",
-        )}
+      <Group
+        aria-label={liquid ? playbackLabel : undefined}
+        className={
+          liquid
+            ? undefined
+            : cn(
+                "inline-flex min-h-7 items-center gap-0.5 rounded-lg border px-0.5 transition-colors duration-150 motion-reduce:transition-none md:h-7",
+                playing || phase === "preparing"
+                  ? "border-primary/25 bg-accent-soft/75"
+                  : active
+                    ? "border-border/80 bg-muted/55"
+                    : "border-border/70 bg-muted/35",
+              )
+        }
       >
-        <Tooltip>
+        <Tooltip liquidMode="essential">
           <TooltipTrigger asChild>
-            <Button
+            <Control
               type="button"
               variant="ghost"
               size="icon-xs"
@@ -228,7 +239,7 @@ export default function PoetrySpeech({
               ) : (
                 <Volume2 aria-hidden />
               )}
-            </Button>
+            </Control>
           </TooltipTrigger>
           <TooltipContent>{playbackLabel}</TooltipContent>
         </Tooltip>
@@ -251,9 +262,9 @@ export default function PoetrySpeech({
         ) : null}
 
         {active ? (
-          <Tooltip>
+          <Tooltip liquidMode="essential">
             <TooltipTrigger asChild>
-              <Button
+              <Control
                 type="button"
                 variant="ghost"
                 size="icon-xs"
@@ -264,16 +275,16 @@ export default function PoetrySpeech({
                 }
               >
                 <Square aria-hidden />
-              </Button>
+              </Control>
             </TooltipTrigger>
             <TooltipContent>{stopLabel}</TooltipContent>
           </Tooltip>
         ) : null}
 
         {speech.error && !settingsOpen ? (
-          <Tooltip>
+          <Tooltip liquidMode="essential">
             <TooltipTrigger asChild>
-              <Button
+              <Control
                 type="button"
                 variant="ghost"
                 size="icon-xs"
@@ -282,7 +293,7 @@ export default function PoetrySpeech({
                 onClick={() => handleSettingsOpenChange(true)}
               >
                 <CircleAlert aria-hidden />
-              </Button>
+              </Control>
             </TooltipTrigger>
             <TooltipContent>{describeError(speech.error, t)}</TooltipContent>
           </Tooltip>
@@ -296,7 +307,7 @@ export default function PoetrySpeech({
             open={settingsOpen}
             onOpenChange={handleSettingsOpenChange}
           >
-            <Tooltip>
+            <Tooltip liquidMode="essential">
               <TooltipTrigger asChild>
                 <PopoverTrigger asChild>{settingsTriggerButton}</PopoverTrigger>
               </TooltipTrigger>
@@ -310,30 +321,62 @@ export default function PoetrySpeech({
               aria-describedby={descId}
               className="w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-xl p-0 font-sans"
             >
-              <PopoverHeader className="border-border/80 gap-1 border-b px-3.5 py-2.5">
-                <PopoverTitle id={titleId} className="text-xs font-semibold">
-                  {settingsLabel}
-                </PopoverTitle>
-                <PopoverDescription
-                  id={descId}
-                  className="text-muted-foreground text-xs leading-relaxed"
+              <MaterialPaintBoundary
+                generation="poetry-speech-settings"
+                shellSelector="[data-poetry-popup-content]"
+                regionSelector="[data-poetry-popup-content]"
+              >
+                <div
+                  data-glass-list={liquid ? "" : undefined}
+                  data-poetry-popup-content=""
+                  data-material-paint-region={liquid ? "" : undefined}
+                  className={
+                    liquid
+                      ? "flex max-h-(--radix-popover-content-available-height) flex-col overflow-y-auto"
+                      : "contents"
+                  }
                 >
-                  <Trans>
-                    音色和语速将在下次朗读时使用。试听会替换当前朗读。
-                  </Trans>
-                </PopoverDescription>
-              </PopoverHeader>
-              <div className="max-h-[min(24rem,var(--radix-popover-content-available-height))] overflow-y-auto px-3.5 py-3">
-                {settingsBody}
-              </div>
-              <div className="border-border/80 bg-canvas/55 flex items-center justify-between gap-2 border-t px-3.5 py-2.5">
-                {previewFooter}
-              </div>
+                  <PopoverHeader className="border-border/80 gap-1 border-b px-3.5 py-2.5">
+                    <PopoverTitle
+                      id={titleId}
+                      className="text-xs font-semibold"
+                    >
+                      {settingsLabel}
+                    </PopoverTitle>
+                    <PopoverDescription
+                      id={descId}
+                      className="text-muted-foreground text-xs leading-relaxed"
+                    >
+                      <Trans>
+                        音色和语速将在下次朗读时使用。试听会替换当前朗读。
+                      </Trans>
+                    </PopoverDescription>
+                  </PopoverHeader>
+                  <div
+                    className={
+                      liquid
+                        ? "px-3.5 py-3"
+                        : "max-h-[min(24rem,var(--radix-popover-content-available-height))] overflow-y-auto px-3.5 py-3"
+                    }
+                  >
+                    {settingsBody}
+                  </div>
+                  <div
+                    className={
+                      liquid
+                        ? "flex items-center justify-between gap-2 px-3.5 pb-3"
+                        : "border-border/80 bg-canvas/55 flex items-center justify-between gap-2 border-t px-3.5 py-2.5"
+                    }
+                  >
+                    {previewFooter}
+                  </div>
+                </div>
+              </MaterialPaintBoundary>
             </PopoverContent>
           </Popover>
         ) : (
           <Dialog open={settingsOpen} onOpenChange={handleSettingsOpenChange}>
-            <Tooltip>
+            <Tooltip liquidMode="essential">
               <TooltipTrigger asChild>
                 <DialogTrigger asChild>{settingsTriggerButton}</DialogTrigger>
               </TooltipTrigger>
@@ -362,7 +405,7 @@ export default function PoetrySpeech({
             </DialogLayoutContent>
           </Dialog>
         )}
-      </div>
+      </Group>
 
       {active ? (
         <p className="sr-only" role="status">

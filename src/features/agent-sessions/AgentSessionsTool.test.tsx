@@ -16,6 +16,7 @@ import { TooltipProvider } from "~/components/ui/tooltip";
 import { listenAgentSessionScan } from "~/lib/events";
 import * as ipc from "~/lib/ipc";
 import { createAppQueryClient } from "~/lib/query-client";
+import { useSettingsStore } from "~/store/settings";
 
 import AgentSessionsTool from "./AgentSessionsTool";
 import { agentSourcesQuery, agentStorageQuery } from "./queries";
@@ -114,10 +115,53 @@ afterEach(async () => {
   vi.useRealTimers();
   client.clear();
   element.remove();
+  useSettingsStore.setState({ material: "standard" });
   vi.unstubAllGlobals();
 });
 
 describe("Agent 会话原页面布局", () => {
+  it("桌面液态切换排序、归档和清除时保留原图标、搜索框与面板", async () => {
+    useSettingsStore.setState({ material: "liquid" });
+    await act(async () =>
+      root.render(
+        <QueryProvider client={client}>
+          <I18nProvider i18n={i18n}>
+            <TooltipProvider>
+              <AgentSessionsTool />
+            </TooltipProvider>
+          </I18nProvider>
+        </QueryProvider>,
+      ),
+    );
+    const bar = element.querySelector("[data-agent-filter-controls]")!;
+    const search = bar.querySelector("input")!;
+    expect(search.placeholder).toBe("搜索");
+    expect(search.getAttribute("aria-label")).toContain("session ID");
+    const trigger = bar.querySelector<HTMLButtonElement>(
+      "[data-filter-trigger]",
+    )!;
+    await act(async () => trigger.click());
+    const panel = document.querySelector("[data-agent-filters-popover]")!;
+    const button = (name: string) =>
+      [...panel.querySelectorAll("button")].find(
+        (item) => item.textContent === name,
+      )!;
+    const clear = button("清除筛选");
+    expect(clear.disabled).toBe(true);
+    await act(async () => button("占用最大优先").click());
+    expect(trigger.textContent).toBe("1");
+    expect(clear.disabled).toBe(false);
+    await act(async () => button("已归档").click());
+    expect(trigger.textContent).toBe("2");
+    expect(trigger.dataset.size).toBe("icon");
+    expect(bar.querySelectorAll("button")).toHaveLength(1);
+    await act(async () => clear.click());
+    expect(trigger.textContent).toBe("");
+    expect(bar.querySelector("input")).toBe(search);
+    expect(bar.querySelector("[data-filter-trigger]")).toBe(trigger);
+    expect(document.querySelector("[data-agent-filters-popover]")).toBe(panel);
+  });
+
   it("首次进入先显示正在查找的来源，再显示实际已处理数，结束后释放监听", async () => {
     vi.useFakeTimers();
     client.removeQueries({ queryKey: agentSourcesQuery().queryKey });

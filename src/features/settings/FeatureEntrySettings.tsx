@@ -18,8 +18,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { Gamepad2, GripVertical, RotateCcw } from "lucide-react";
-import { toast } from "sonner";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { CollapsibleMotion } from "~/components/motion";
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
@@ -30,13 +30,6 @@ import {
   orderedHomeEntries,
 } from "~/features/home/entries";
 import { homeDescriptions } from "~/features/home/home-descriptions";
-import {
-  controlMusic,
-  dismissMiniPlayer,
-  isMusicAudible,
-  useMusicSession,
-} from "~/features/music/session";
-import { describeError } from "~/lib/errors";
 import { prefersReducedMotion } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
@@ -70,6 +63,9 @@ function SortableEntryRow({
   return (
     <div
       ref={setNodeRef}
+      data-settings-row=""
+      data-settings-sortable=""
+      data-dragging={isDragging ? "true" : undefined}
       style={{
         transform: CSS.Translate.toString(transform),
         transition: prefersReducedMotion() ? undefined : transition,
@@ -177,6 +173,7 @@ function SortableCategoryList({
 export default function FeatureEntrySettings() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
+  const liquid = useLiquidMaterialEffects();
   const hiddenCategories = useSettingsStore(
     (state) => state.hiddenHomeCategories,
   );
@@ -193,7 +190,7 @@ export default function FeatureEntrySettings() {
   const setOrder = useSettingsStore((state) => state.setHomeEntryOrder);
 
   const standaloneEntries = availableHomeEntries.filter(
-    (entry) => entry.category === "library" || entry.category === "music",
+    (entry) => entry.category === "library",
   );
   const gameEntries = availableHomeEntries.filter(
     (entry) => entry.category === "games",
@@ -208,21 +205,6 @@ export default function FeatureEntrySettings() {
   function toggleStandalone(entry: HomeEntry, next: boolean) {
     setEntryVisible(entry.id, next);
     setCategoryVisible(entry.category, next);
-    if (entry.id !== "music" || next) return;
-    const status = useMusicSession.getState().snapshot.status;
-    if (!isMusicAudible(status)) {
-      dismissMiniPlayer();
-      return;
-    }
-    // 隐藏音乐入口时同步暂停播放，避免界面无控制入口却仍在发声；暂停失败则保留兜底播放条。
-    void controlMusic({ type: "pause" })
-      .then(() => {
-        dismissMiniPlayer();
-        toast.info(t`已隐藏音乐入口并暂停播放`);
-      })
-      .catch((error) => {
-        toast.error(describeError(error, t));
-      });
   }
 
   function toggleGamesCategory(next: boolean) {
@@ -235,26 +217,21 @@ export default function FeatureEntrySettings() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div data-settings-features="" className="flex flex-col gap-5">
       <SettingsGroup
         title={t`工具模块`}
-        description={
-          desktop
-            ? t`拖动左侧手柄可调整顺序，关闭后将从侧栏与首页隐藏`
-            : t`拖动左侧手柄可调整顺序，关闭后将从首页隐藏`
-        }
         action={
-          hasToolsOrder ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              onClick={() => setOrder("tools", [])}
-            >
-              {desktop ? <RotateCcw data-icon="inline-start" /> : null}
-              <Trans>恢复默认顺序</Trans>
-            </Button>
-          ) : undefined
+          <Button
+            type="button"
+            variant={liquid ? "outline" : "ghost"}
+            size="xs"
+            className={hasToolsOrder ? undefined : "invisible"}
+            disabled={!hasToolsOrder}
+            onClick={() => setOrder("tools", [])}
+          >
+            {desktop ? <RotateCcw data-icon="inline-start" /> : null}
+            <Trans>恢复默认</Trans>
+          </Button>
         }
       >
         <SortableCategoryList category="tools" />
@@ -290,17 +267,19 @@ export default function FeatureEntrySettings() {
         <SettingsGroup
           title={t`小游戏`}
           action={
-            gamesEnabled && hasGamesOrder ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={() => setOrder("games", [])}
-              >
-                {desktop ? <RotateCcw data-icon="inline-start" /> : null}
-                <Trans>恢复默认顺序</Trans>
-              </Button>
-            ) : undefined
+            <Button
+              type="button"
+              variant={liquid ? "outline" : "ghost"}
+              size="xs"
+              className={
+                gamesEnabled && hasGamesOrder ? undefined : "invisible"
+              }
+              disabled={!gamesEnabled || !hasGamesOrder}
+              onClick={() => setOrder("games", [])}
+            >
+              {desktop ? <RotateCcw data-icon="inline-start" /> : null}
+              <Trans>恢复默认</Trans>
+            </Button>
           }
         >
           <SettingsControl

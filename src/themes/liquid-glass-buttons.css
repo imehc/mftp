@@ -1,0 +1,88 @@
+/* 保留上游材质，常规与大号按钮按已确认的 40px 基准协调比例。 */
+html[data-material="liquid"] {
+  & [data-slot="button"][data-material-button]:has(> [data-material-backdrop]),
+  &
+    [data-liquid-page]
+    [data-ui-control="button"][data-material-button]:has(
+      > [data-material-backdrop]
+    ) {
+    background-color: transparent;
+
+    & > [data-material-tone="soft"] {
+      /* 光学染色读取 RGB；先与表面混色，避免透明主题色被绘成高亮实色。 */
+      --material-tint: color-mix(in srgb, var(--primary) 10%, var(--surface));
+      --material-start: color-mix(in srgb, var(--primary) 6%, var(--surface));
+      --material-end: color-mix(in srgb, var(--primary) 18%, var(--surface));
+    }
+
+    &:is(
+      [data-variant="soft"],
+      [data-variant="secondary"],
+      [data-variant="outline"]
+    ) {
+      color: var(--foreground);
+    }
+
+    &:not([data-variant="destructive"]):has(
+        > [data-material-backdrop]
+          > [data-material-face][data-glass-tone="light"]
+      ) {
+      color: #171717;
+    }
+
+    &:not([data-variant="destructive"]):has(
+        > [data-material-backdrop]
+          > [data-material-face][data-glass-tone="dark"]
+      ) {
+      color: #fafafa;
+    }
+
+    &:not([data-size^="icon"]):not([data-day]) {
+      --liquid-button-height: var(--liquid-control-height);
+      --liquid-button-padding: 1rem;
+      --liquid-button-gap: 0.5rem;
+      --liquid-button-font: var(--liquid-control-font-size);
+      --liquid-button-icon: 1rem;
+
+      height: max(
+        var(--liquid-button-height),
+        var(--liquid-button-touch-height, 0px)
+      );
+      gap: var(--liquid-button-gap);
+      padding-inline: var(--liquid-button-padding);
+      font-size: var(--liquid-button-font);
+      font-weight: 600;
+
+      &:is([data-size="xs"], [data-size="sm"]) {
+        --liquid-button-height: var(--liquid-control-height-sm);
+        --liquid-button-padding: 0.875rem;
+        --liquid-button-gap: 0.375rem;
+        --liquid-button-font: var(--liquid-control-font-size-sm);
+        --liquid-button-icon: 0.875rem;
+      }
+
+      & svg:not([class*="size-"]) {
+        width: var(--liquid-button-icon);
+        height: var(--liquid-button-icon);
+      }
+    }
+  }
+}
+
+@media (width < 48rem), (pointer: coarse) {
+  html[data-material="liquid"]
+    [data-slot="button"][data-material-button]:is(
+      [data-density="auto"],
+      [data-density="adaptive"]
+    ) {
+    --liquid-button-touch-height: 2.75rem;
+
+    &[data-size="xs"] {
+      --liquid-button-touch-height: 2.25rem;
+    }
+
+    &[data-size="sm"] {
+      --liquid-button-touch-height: 2.5rem;
+    }
+  }
+}

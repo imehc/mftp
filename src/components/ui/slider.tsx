@@ -2,14 +2,19 @@ import { cn } from "cn";
 import { Slider as SliderPrimitive } from "radix-ui";
 import * as React from "react";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+
 function Slider({
   className,
   defaultValue,
   value,
   min = 0,
   max = 100,
+  materialVariant,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: React.ComponentProps<typeof SliderPrimitive.Root> & {
+  materialVariant?: "glass";
+}) {
   const _values = Array.isArray(value)
     ? value
     : Array.isArray(defaultValue)
@@ -18,6 +23,7 @@ function Slider({
   return (
     <SliderPrimitive.Root
       data-slot="slider"
+      data-material-slider={materialVariant}
       defaultValue={defaultValue}
       value={value}
       min={min}
@@ -50,7 +56,12 @@ function Slider({
             data-slot="slider-thumb"
             key={index}
             className="border-ring bg-background ring-ring/50 ui-touch:size-4 ui-touch:after:-inset-3 relative block size-3 shrink-0 rounded-full border transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
-          />
+          >
+            <MaterialLayer
+              disabled={props.disabled}
+              variant={materialVariant === "glass" ? "button" : "control"}
+            />
+          </SliderPrimitive.Thumb>
         ),
       )}
     </SliderPrimitive.Root>

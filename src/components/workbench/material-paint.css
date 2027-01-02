@@ -1,0 +1,9 @@
+html[data-material="liquid"] {
+  /* 准备态保留尺寸与绘制；迟到控件独立交接，不反复隐藏正文。 */
+  & [data-material-first-paint="pending"] [data-material-paint-region],
+  & [data-material-first-paint="pending"] [data-material-portal-region],
+  & [data-material-first-paint] [data-material-paint-pending] {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+}

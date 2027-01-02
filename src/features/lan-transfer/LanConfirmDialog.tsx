@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/components/ui/alert-dialog";
+import { useSettingsStore } from "~/store/settings";
 
 interface Props {
   open: boolean;
@@ -33,9 +34,13 @@ export default function LanConfirmDialog({
   onConfirm,
   onCloseAutoFocus,
 }: Props) {
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
+      <AlertDialogContent
+        data-lan-confirm-dialog=""
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
@@ -44,7 +49,10 @@ export default function LanConfirmDialog({
           <AlertDialogCancel>
             <Trans>取消</Trans>
           </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction
+            variant={liquid ? "default" : "destructive"}
+            onClick={onConfirm}
+          >
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

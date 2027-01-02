@@ -8,6 +8,7 @@ export default function AppPageContent({
   scroll = "page",
   density = "standard",
   bottomInset = "page",
+  horizontalScroll = true,
   className,
 }: {
   children: ReactNode;
@@ -15,6 +16,7 @@ export default function AppPageContent({
   scroll?: "page" | "content";
   density?: "standard" | "compact";
   bottomInset?: "page" | "scroll";
+  horizontalScroll?: boolean;
   className?: string;
 }) {
   return (
@@ -22,7 +24,9 @@ export default function AppPageContent({
       className={cn(
         "relative min-h-0 min-w-0 flex-1",
         scroll === "page"
-          ? "overflow-auto overscroll-y-contain"
+          ? horizontalScroll
+            ? "overflow-auto overscroll-none"
+            : "overflow-x-hidden overflow-y-auto overscroll-none"
           : "flex overflow-hidden",
       )}
     >
@@ -37,6 +41,7 @@ export default function AppPageContent({
           scroll === "content"
             ? "min-h-0 flex-1 overflow-hidden"
             : "min-h-full",
+          !horizontalScroll && "overflow-x-clip",
           density === "standard" ? "gap-4" : "gap-3",
           className,
         )}

@@ -1,0 +1,224 @@
+/* 桌面端共享主窗口色场。算法和栏内动作各自绘制，长文本只用普通内容面。 */
+html[data-material="liquid"] [data-crypto-liquid] {
+  container: crypto-page / inline-size;
+  --crypto-action-size: var(--liquid-control-height-sm);
+
+  @media (width < 48rem), (pointer: coarse) {
+    --crypto-action-size: var(--liquid-control-height);
+  }
+  --crypto-edge: var(--settings-group-edge, var(--border));
+  --crypto-fill: var(
+    --settings-group-fill,
+    color-mix(in srgb, var(--card) 18%, transparent)
+  );
+
+  /* 以扣除系统按钮、导航和侧栏后的真实宽度计算页签留白。 */
+  & [data-slot="tabs"] {
+    container: crypto-tabs / inline-size;
+    width: 100%;
+  }
+
+  & [data-slot="tool-page-header-leading"] > [data-material-paint-region] {
+    flex: 1;
+  }
+
+  @container crypto-tabs (width < 21rem) {
+    & [data-material-tabs] > [data-slot="tabs-trigger"] {
+      flex-basis: auto;
+      padding-inline: clamp(0.25rem, 10cqi - 1.3rem, 0.875rem);
+    }
+  }
+
+  /* 窄桌面沿用返回和活动入口，算法直接占用它们之间的空间。 */
+  & > [data-slot="tool-page-header"] {
+    padding-block: var(--liquid-toolbar-space, 0.75rem);
+    border: 0;
+    gap: var(--liquid-toolbar-gap, 0.5rem);
+    flex-wrap: nowrap;
+
+    & [data-slot="tool-page-header-leading"] {
+      flex-basis: 0;
+      gap: var(--liquid-toolbar-gap, 0.5rem);
+    }
+
+    & h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  & [data-crypto-workspace] {
+    display: grid;
+    grid-template-rows: max-content minmax(0, 1fr);
+    gap: var(--liquid-toolbar-space, 0.75rem) var(--liquid-page-gutter, 1rem);
+    padding: 0 var(--liquid-page-gutter, 1rem) var(--liquid-page-gutter, 1rem);
+    min-width: 0;
+
+    /* 两侧共享行高。任一侧换行后，输入区和结果区仍从同一位置开始。 */
+    & > section {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      overflow: visible;
+    }
+
+    & > section > [data-material-paint-region] {
+      container: crypto-pane / inline-size;
+      height: auto;
+      min-height: var(--crypto-action-size);
+      padding: 0;
+      border: 0;
+      flex-wrap: wrap;
+      align-content: center;
+      gap: var(--liquid-toolbar-gap, 0.5rem);
+
+      & > div {
+        flex-shrink: 1;
+        flex-wrap: wrap;
+        gap: var(--liquid-toolbar-gap, 0.5rem);
+        overflow: visible;
+      }
+
+      & > div:last-child {
+        margin-inline-start: auto;
+        justify-content: flex-end;
+        min-height: var(--crypto-action-size);
+      }
+
+      /* 空态按互换按钮出现后的宽度排版，首次输入不改变工具栏行数。 */
+      & [data-crypto-reserve-swap]::before {
+        content: "";
+        width: var(--crypto-action-size);
+      }
+
+      & label {
+        white-space: nowrap;
+        font-size: var(--liquid-control-font-size-sm);
+      }
+    }
+
+    /* 统计独占底行，长文本和滚动条只占第一行。空态也保留相同编辑高度。 */
+    & [data-crypto-editor] {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) 1.75rem;
+      min-height: 0;
+      border: 1px solid var(--crypto-edge);
+      border-radius: 1.375rem;
+      background: var(--crypto-fill);
+      overflow: hidden;
+
+      & textarea {
+        width: 100%;
+        min-height: 0;
+        height: 100%;
+        padding: 1rem 1rem 0.25rem;
+        font-size: var(--liquid-control-font-size);
+        line-height: 1.65;
+      }
+
+      & [data-crypto-stats] {
+        justify-self: end;
+        padding-inline: 1rem;
+        user-select: none;
+      }
+
+      &:focus-within {
+        border-color: color-mix(
+          in srgb,
+          var(--primary) 50%,
+          var(--crypto-edge)
+        );
+      }
+
+      &:has(> [aria-invalid="true"]) {
+        border-color: color-mix(
+          in srgb,
+          var(--destructive) 55%,
+          var(--crypto-edge)
+        );
+      }
+    }
+
+    & > section > .app-scroll-safe-end {
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    & [data-slot="surface-panel"] {
+      flex-shrink: 0;
+      padding-inline: 1rem;
+    }
+
+    & [data-variant="subtle"] {
+      background: var(--crypto-fill);
+      border: 1px solid var(--crypto-edge);
+      border-radius: 1.375rem;
+
+      & span {
+        flex-wrap: wrap;
+      }
+    }
+
+    & [data-slot="state-view"] {
+      align-self: center;
+      padding-block: 1rem;
+    }
+
+    /* 禁用即时生效，只有持续计算才显示变淡反馈。 */
+    & button[aria-busy="true"]:disabled {
+      transition: opacity 0s 150ms;
+    }
+  }
+
+  /* 算法名已在选中页签中显示，空间紧张时仍保留编辑框的读屏标签。 */
+  @container crypto-pane (width < 26rem) {
+    & button:has(> .crypto-copy-label) {
+      width: var(--crypto-action-size);
+      padding-inline: 0;
+    }
+
+    & .crypto-copy-label {
+      display: none;
+    }
+  }
+
+  @container crypto-pane (width < 23rem) {
+    & [data-crypto-output="hex"] [data-crypto-repeated-label] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  @container crypto-page (width < 41rem) {
+    & [data-crypto-workspace] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: max-content minmax(8rem, 1fr) max-content minmax(
+          10rem,
+          1fr
+        );
+      overflow-y: auto;
+    }
+  }
+
+  @media (width < 48rem) {
+    & [data-crypto-workspace] {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: max-content minmax(8rem, 1fr) max-content minmax(
+          10rem,
+          1fr
+        );
+    }
+  }
+}

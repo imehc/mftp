@@ -18,8 +18,13 @@ import {
 
 import { translationSnapshotQuery } from "./queries";
 
+type ErrorSource = "model" | "translation";
+
 export function useTranslation() {
-  const [error, setError] = useState<unknown>(null);
+  const [failure, setFailure] = useState<{
+    error: unknown;
+    source: ErrorSource;
+  } | null>(null);
   const [pending, setPending] = useState(false);
   const [output, setOutput] = useState("");
   const [resultKey, setResultKey] = useState("");
@@ -28,6 +33,7 @@ export function useTranslation() {
   const [cancelled, setCancelled] = useState(false);
   const mounted = useRef(false);
   const active = useRef<string | null>(null);
+  const activeSource = useRef<ErrorSource>("model");
   const translating = useRef<string | null>(null);
   const discarded = useRef<string | null>(null);
   const snapshotRead = useQuery({
@@ -61,16 +67,20 @@ export function useTranslation() {
 
   async function refresh(clearError = false) {
     const result = await snapshotRead.refetch();
-    if (clearError && !result.error && mounted.current) setError(null);
+    if (clearError && !result.error && mounted.current) setFailure(null);
   }
 
-  async function perform(action: (id: string) => Promise<void>) {
+  async function perform(
+    action: (id: string) => Promise<void>,
+    source: ErrorSource = "model",
+  ) {
     // 本窗口同步去重，跨窗口准入由后端裁定，避免旧快照静默丢掉用户的请求。
     if (active.current) return;
     const id = crypto.randomUUID();
     active.current = id;
+    activeSource.current = source;
     setPending(true);
-    setError(null);
+    setFailure(null);
     try {
       await action(id);
     } catch (error) {
@@ -78,7 +88,7 @@ export function useTranslation() {
         mounted.current &&
         toIpcError(error).payload.code !== "translation:cancelled"
       )
-        setError(error);
+        setFailure({ error, source });
     } finally {
       active.current = null;
       if (mounted.current) {
@@ -127,7 +137,7 @@ export function useTranslation() {
         translating.current = null;
         if (mounted.current) setRunning(false);
       }
-    });
+    }, "translation");
   }
 
   function clear() {
@@ -145,12 +155,13 @@ export function useTranslation() {
   async function stop() {
     const id = active.current ?? snapshot?.task?.requestId;
     if (!id) return;
+    const source = active.current ? activeSource.current : "model";
     setStopping(true);
     try {
       await translationCancel(id);
     } catch (error) {
       if (mounted.current) {
-        setError(error);
+        setFailure({ error, source });
         setStopping(false);
       }
     }
@@ -158,7 +169,8 @@ export function useTranslation() {
 
   return {
     snapshot,
-    error: error ?? snapshotRead.error,
+    error: failure?.error ?? snapshotRead.error,
+    errorSource: failure?.source ?? (snapshotRead.error ? "model" : null),
     output,
     resultKey,
     running,

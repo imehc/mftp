@@ -12,10 +12,10 @@ import { formatBytes } from "~/lib/format";
 import * as ipc from "~/lib/ipc";
 import { isDesktopPlatform } from "~/lib/platform";
 import { useHostsStore } from "~/store/hosts";
-import type { AppDataModule, AppError, LanTransferStatus } from "~/types";
+import type { AppError, LanTransferStatus } from "~/types";
 
 import { environmentQuery, usageQuery, versionQuery } from "./queries";
-import { clearModuleQueries } from "./query-cleanup";
+import { type ClearableModule, clearModuleQueries } from "./query-cleanup";
 import { startReset } from "./reset-runtime";
 
 /** 存储明细一行；`module` 为空表示该项只能展示，不能就地清理。 */
@@ -23,7 +23,7 @@ export interface StorageRow {
   key: string;
   label: string;
   bytes: number | null;
-  module?: AppDataModule;
+  module?: ClearableModule;
 }
 
 /** 一条环境信息；`wide` 表示在网格中独占整行，例如构建工具链。 */
@@ -56,21 +56,13 @@ export function useAbout() {
   const usageLoading = usageRead.isLoading;
   const usageFetching = usageRead.isFetching;
   const [modulesOpen, setModulesOpen] = useState(false);
-  const [target, setTarget] = useState<AppDataModule | "all" | null>(null);
+  const [target, setTarget] = useState<ClearableModule | "all" | null>(null);
   const [busy, setBusy] = useState(false);
   const [writeError, setWriteError] = useState<AppError | null>(null);
   const mounted = useRef(false),
     generation = useRef(0),
     writing = useRef(false);
-  const moduleTitles: Record<AppDataModule, string> = {
-    music: t({
-      message: "音乐资料",
-      comment: "音乐本地收藏、歌单和历史数据模块",
-    }),
-    musicCache: t({
-      message: "音乐缓存",
-      comment: "最近播放缓存的音乐音频文件模块",
-    }),
+  const moduleTitles: Record<ClearableModule, string> = {
     vault: t`密码本`,
     hosts: t`主机和密钥`,
     todo: t`待办`,
@@ -79,10 +71,8 @@ export function useAbout() {
     translationModels: t`翻译模型`,
     cache: t`临时文件`,
   };
-  const moduleBytes: Record<AppDataModule, number> | null = usage
+  const moduleBytes: Record<ClearableModule, number> | null = usage
     ? {
-        music: usage.musicBytes + usage.musicDownloadsBytes,
-        musicCache: usage.musicCacheBytes,
         vault: usage.vaultBytes,
         hosts: usage.hostsBytes,
         todo: usage.todoBytes,
@@ -107,23 +97,6 @@ export function useAbout() {
           bytes: usage.translationModelBytes,
           module: "translationModels",
         },
-        {
-          key: "musicDownloads",
-          label: t({
-            message: "已下载音乐",
-            comment: "存储明细中应用内已下载音乐文件的占用行",
-          }),
-          bytes: usage.musicDownloadsBytes,
-        },
-        {
-          key: "musicCache",
-          label: t({
-            message: "音乐缓存",
-            comment: "最近播放缓存的音乐音频文件模块",
-          }),
-          bytes: usage.musicCacheBytes,
-          module: "musicCache",
-        },
         { key: "keys", label: t`密钥文件`, bytes: usage.keysBytes },
         {
           key: "cache",
@@ -133,6 +106,17 @@ export function useAbout() {
         },
       ]
     : [];
+  if (usage) {
+    // 未单列的文件仍计入总量。会话缓存另有专属行，避免重复计算。
+    const listed = storageRows.reduce(
+      (sum, row) => sum + (row.bytes ?? 0),
+      usage.agentSessionCacheBytes,
+    );
+    const bytes = usage.totalBytes - listed;
+    if (bytes > 0) {
+      storageRows.push({ key: "other", label: t`其他应用数据`, bytes });
+    }
+  }
 
   async function readLan(run: number) {
     if (!isDesktopPlatform()) return;
@@ -173,7 +157,7 @@ export function useAbout() {
     };
   }, []);
 
-  function selectTarget(value: AppDataModule | "all" | null) {
+  function selectTarget(value: ClearableModule | "all" | null) {
     if (writing.current) return;
     setWriteError(null);
     setTarget(value);
@@ -253,19 +237,15 @@ export function useAbout() {
     }
   }
 
-  const usageStageLabels: Record<AppDataUsageStage, string> = {
+  const usageStageLabels: Partial<Record<AppDataUsageStage, string>> = {
     database: t`数据库`,
     translationModels: t`翻译模型`,
-    music: t({
-      message: "音乐资料",
-      comment: "音乐本地收藏、歌单和历史数据模块",
-    }),
     keys: t`密钥文件`,
     cache: t`临时文件`,
     logs: t`活动日志`,
   };
   const usageStageLabel = usageProgress
-    ? usageStageLabels[usageProgress.stage]
+    ? (usageStageLabels[usageProgress.stage] ?? t`其他应用数据`)
     : null;
 
   return {

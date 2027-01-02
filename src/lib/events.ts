@@ -9,7 +9,25 @@ import type {
   GamePartyEvent,
   LogReadProgress,
   TranslationOutput,
+  WindowChromeFullscreen,
 } from "~/bindings";
+import type { Material } from "~/lib/material-theme";
+
+/** 窗口控制读取真实最大化状态；订阅由主窗口外壳释放。 */
+export async function listenWindowResize(receive: () => void) {
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  return getCurrentWindow().onResized(receive);
+}
+
+/** macOS 在进入、退出全屏开始时同步顶部按钮与标题的目标位置。 */
+export async function listenWindowChromeFullscreen(
+  receive: (fullscreen: boolean) => void,
+) {
+  const { listen } = await import("@tauri-apps/api/event");
+  return listen<WindowChromeFullscreen>("window://chrome-fullscreen", (event) =>
+    receive(event.payload.fullscreen),
+  );
+}
 
 /** Android 原生宿主发送标准返回按键；preventDefault 表示本次已消费。 */
 export function listenMobileBack(onBack: () => boolean) {
@@ -134,6 +152,9 @@ export const ACTIVITY_PANEL = "diagnostics://activity";
 export const ANDROID_UPDATER_PROGRESS = "android-updater://progress";
 export const TODO_CHANGED = "todo://changed";
 
+/** MCP 服务实际监听生命周期变化；载荷为空，监听方重读共享状态查询。 */
+export const MCP_STATUS = "mcp://status";
+
 /** 单次诗词译文生成的流式增量。载荷类型：`PoetryTranslationStreamEvent`。 */
 export const poetryTranslationStreamEvent = (requestId: string) =>
   `ai://poetry-translation/${requestId}`;
@@ -173,6 +194,7 @@ export const SELECTION_APPEARANCE = "selection://appearance";
 export interface SelectionAppearancePayload {
   mode: "system" | "light" | "dark";
   colorTheme: string;
+  material: Material;
   cjkFont: string;
   displaySize: { mode: "system" | "manual"; scale: number };
   locale: string;
@@ -203,42 +225,4 @@ export async function listenTranslationEvent(
 ) {
   const { listen } = await import("@tauri-apps/api/event");
   return listen(name, receive);
-}
-
-/** 音乐会话与进度由进程级原生服务推送，队列只在结构变化时发送。 */
-export async function listenMusic(
-  receive: (snapshot: import("~/bindings").MusicSnapshot) => void,
-  progress: (event: import("~/bindings").MusicProgress) => void,
-  library: () => void,
-  download?: (event: import("~/bindings").MusicDownloadEvent) => void,
-) {
-  const { listen } = await import("@tauri-apps/api/event");
-  const listeners: (() => void)[] = [];
-  try {
-    listeners.push(
-      await listen<import("~/bindings").MusicSnapshot>(
-        "music://state",
-        (event) => receive(event.payload),
-      ),
-    );
-    listeners.push(
-      await listen<import("~/bindings").MusicProgress>(
-        "music://progress",
-        (event) => progress(event.payload),
-      ),
-    );
-    listeners.push(await listen("music://library", library));
-    if (download) {
-      listeners.push(
-        await listen<import("~/bindings").MusicDownloadEvent>(
-          "music://download",
-          (event) => download(event.payload),
-        ),
-      );
-    }
-    return () => listeners.forEach((unlisten) => unlisten());
-  } catch (error) {
-    listeners.forEach((unlisten) => unlisten());
-    throw error;
-  }
 }

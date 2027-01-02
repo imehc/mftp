@@ -3,10 +3,12 @@ import { Link } from "@tanstack/react-router";
 import { FileVideo, VideoOff } from "lucide-react";
 import { useRef } from "react";
 
+import FixedToggleGroup from "~/components/FixedToggleGroup";
 import { Button } from "~/components/ui/button";
 import { Field, FieldLabel } from "~/components/ui/field";
 import { Switch } from "~/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { ToggleGroupItem } from "~/components/ui/toggle-group";
 import {
   InlineErrorBanner,
   PropertyRow,
@@ -26,10 +28,14 @@ import {
 import { formatBytes } from "~/lib/format";
 
 import MediaProgress from "../components/MediaProgress";
+import { useMediaLiquid } from "../media-liquid";
 import { useVideoCompress } from "./use-video-compress";
+
+const resolutions = ["original", "1080p", "720p", "480p", "360p"] as const;
 
 export default function VideoCompressPanel() {
   const { t } = useLingui();
+  const liquid = useMediaLiquid();
   const inputRef = useRef<HTMLInputElement>(null);
   const {
     file,
@@ -58,6 +64,11 @@ export default function VideoCompressPanel() {
   function onClear() {
     void applyFile(null);
     if (inputRef.current) inputRef.current.value = "";
+  }
+
+  function chooseResolution(next: string) {
+    const value = resolutions.find((item) => item === next);
+    if (value) setResolution(value);
   }
 
   const qualityPresets = [
@@ -103,7 +114,10 @@ export default function VideoCompressPanel() {
       onCancel={cancel}
     />
   ) : (
-    <div className="grid min-w-0 grid-cols-1 items-start gap-3 md:grid-cols-2">
+    <div
+      data-media-workspace=""
+      className="grid min-w-0 grid-cols-1 items-start gap-3 md:grid-cols-2"
+    >
       <CompressDropzone
         preview={
           previewUrl ? (
@@ -160,62 +174,48 @@ export default function VideoCompressPanel() {
               <FieldLabel>
                 <Trans>输出分辨率</Trans>
               </FieldLabel>
-              <Tabs
-                value={resolution}
-                onValueChange={(value) => {
-                  if (
-                    value === "original" ||
-                    value === "1080p" ||
-                    value === "720p" ||
-                    value === "480p" ||
-                    value === "360p"
-                  ) {
-                    setResolution(value);
-                  }
-                }}
-                className="gap-0"
-              >
-                <TabsList
+              {liquid ? (
+                <FixedToggleGroup
+                  type="single"
+                  value={resolution}
+                  onValueChange={chooseResolution}
                   aria-label={t`选择输出分辨率`}
-                  className="h-8 w-full max-w-full [scrollbar-width:none] justify-start overflow-x-auto p-0.5 md:justify-center"
+                  disabled={phase === "probing"}
+                  materialSize="md"
                 >
-                  <TabsTrigger
-                    value="original"
-                    disabled={phase === "probing"}
-                    className="flex-1 px-1.5 text-xs"
+                  {resolutions.map((value) => (
+                    <ToggleGroupItem key={value} value={value}>
+                      {value === "original" ? <Trans>原始</Trans> : value}
+                    </ToggleGroupItem>
+                  ))}
+                </FixedToggleGroup>
+              ) : (
+                <Tabs
+                  value={resolution}
+                  onValueChange={chooseResolution}
+                  className="gap-0"
+                >
+                  <TabsList
+                    aria-label={t`选择输出分辨率`}
+                    className="h-8 w-full max-w-full [scrollbar-width:none] justify-start overflow-x-auto p-0.5 md:justify-center"
                   >
-                    <Trans>原始</Trans>
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="1080p"
-                    disabled={phase === "probing"}
-                    className="flex-1 px-1.5 text-xs tabular-nums"
-                  >
-                    1080p
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="720p"
-                    disabled={phase === "probing"}
-                    className="flex-1 px-1.5 text-xs tabular-nums"
-                  >
-                    720p
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="480p"
-                    disabled={phase === "probing"}
-                    className="flex-1 px-1.5 text-xs tabular-nums"
-                  >
-                    480p
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="360p"
-                    disabled={phase === "probing"}
-                    className="flex-1 px-1.5 text-xs tabular-nums"
-                  >
-                    360p
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+                    {resolutions.map((value) => (
+                      <TabsTrigger
+                        key={value}
+                        value={value}
+                        disabled={phase === "probing"}
+                        className={
+                          value === "original"
+                            ? "flex-1 px-1.5 text-xs"
+                            : "flex-1 px-1.5 text-xs tabular-nums"
+                        }
+                      >
+                        {value === "original" ? <Trans>原始</Trans> : value}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </Tabs>
+              )}
             </Field>
 
             <CompressQualityField

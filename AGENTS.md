@@ -43,15 +43,25 @@ src-tauri/src/
 ### 前端布局、UI 与跨端一致
 
 - UI 遵循 [DESIGN.md](DESIGN.md) 的**冷静工程风与紧凑克制**原则：优先复用 `components/workbench/`（`SurfacePanel`、`HairlineList`、`PropertyRow`、`CaptureLine`、`SplitWorkbench`、`StateView`、`InlineErrorBanner`）与 `Button variant="soft"`，行内轻编辑用 `Input/Textarea variant="quiet"`；弹窗、弹层与页面外壳（`DialogContent`、`AlertDialogContent`、`DialogLayoutContent`、`SheetContent`、`PopoverContent`、`SelectContent`、`DropdownMenuContent`、`ContextMenuContent`、`AppPageLayout`）默认启用 `adaptiveDensity = true`，`Button` 不写内联 `minWidth/minHeight`，表单校验错误只用 `FieldError`（由 `tests/checks/ui-guardrails.test.mjs` 与 `form-error-semantics.test.mjs` 守卫）。
-- 页面标题栏统一复用 `ToolPageHeader`（全页仅保留此一处 `<h1>`），桌面侧栏可见时隐藏默认“返回首页”箭头；底部导航与全局浮层（`BottomNavigationMobile`、`MiniPlayer`、`TransferDock`、`Toaster`）统一通过 `src/store/dock-offset.ts`（`useDockOffsetStore`）协同避让，桌面端 `TransferDock` 与 `Toaster` 共用宽度与边距常量；自动保存等常规后台成功态默认静默。
+- 页面标题栏统一复用 `ToolPageHeader`（全页仅保留此一处 `<h1>`），桌面侧栏可见时隐藏默认“返回首页”箭头；底部导航与全局浮层（`BottomNavigationMobile`、`TransferDock`、`Toaster`）统一通过 `src/store/dock-offset.ts`（`useDockOffsetStore`）协同避让，桌面端 `TransferDock` 与 `Toaster` 共用宽度与边距常量；自动保存等常规后台成功态默认静默。
 - 模块元数据统一在 `src/lib/module-metadata.ts` 声明 `domain`、`tool` 与 `platforms` 作为单一真相源，桌面侧栏、概览页、命令面板与平台守卫均从此推导；避免在多处重复维护模块或设置面板白名单。
-- 性能与按需加载：`src/App.css` 仅静态 `@import` Geist / Geist Mono，可选中文字体经 `@font-face` 按需触发；路由启用 `defaultPreload: "intent"`，非首屏浮层（`MiniPlayer`、`SidebarMiniPlayer`、`TransferDock`、`CommandPalette`）保持懒加载；动效统一处理 `prefers-reduced-motion`（`MotionProvider` 全局启用 `<MotionConfig reducedMotion="user">`，JS 侧复用 `src/lib/motion.ts`，`vendor-motion` 不进入划词辅助窗）。
-- 外观单一真相源与多窗口同步：主窗口与辅助桌面 WebView（如划词翻译浮窗）统一经 `src/lib/initial-appearance.ts` 恢复与应用明暗模式、主题、中文字体和显示比例；辅助窗口须同时监听跨窗口外观事件（`listenSelectionAppearance`）、`storage` 与 `prefers-color-scheme`。
-- 纯文本剪贴板读写统一复用 `src/lib/clipboard.ts`（`copyPlainText` / `CopyButton` / `useCopyFeedback`）；中文输入法回车/快捷键处理须守卫 `event.nativeEvent.isComposing || event.key === "Process"`。
+- 性能与按需加载：`src/App.css` 仅静态 `@import` Geist / Geist Mono，可选中文字体经 `@font-face` 按需触发；路由启用 `defaultPreload: "intent"`，非首屏浮层（`TransferDock`、`CommandPalette`）保持懒加载；动效统一处理 `prefers-reduced-motion`（`MotionProvider` 全局启用 `<MotionConfig reducedMotion="user">`，JS 侧复用 `src/lib/motion.ts`，`vendor-motion` 不进入划词辅助窗）。
+- 外观单一真相源与多窗口同步：主窗口与辅助桌面 WebView（如划词翻译浮窗）统一经 `src/lib/initial-appearance.ts` 恢复与应用明暗模式、主题、材质、中文字体和显示比例；辅助窗口须同时监听跨窗口外观事件（`listenSelectionAppearance`）、`storage` 与 `prefers-color-scheme`。
+- 组件与材质扩展优先复用现有组件、变体及共享桥接；确有缺口再按固定版本的 [liquid-glass skill](.agents/skills/liquid-glass/SKILL.md) 组合视觉原语。上游源码与光学、物理保持原版；设计刻度见 [DESIGN.md](DESIGN.md#液态玻璃材质规范)，来源、适配边界与升级见 [UPSTREAM.md](src/components/liquid-glass/UPSTREAM.md)，本文件不重复维护尺寸表。
+- 纯文本剪贴板读写统一复用 `src/lib/clipboard.ts`（`copyPlainText` / `CopyButton` / `useCopyFeedback`）。所有主题下，复制目标唯一且无歧义时统一写「复制」，多个目标需区分时在文案或图标的可访问名称中标明对象。中文输入法回车/快捷键处理须守卫 `event.nativeEvent.isComposing || event.key === "Process"`。
 - 平台不可用的功能实现、依赖和独占资源须在构建时排除并校验目标产物；平台能力与响应式布局分开判断，共享资源与数据迁移按实际依赖保留。
 - 媒体处理的文件拖放仅桌面端启用，提示统一为「拖放文件到此处或选择文件」；移动端只通过按钮选择文件，不注册拖放监听。
 - 连续浏览的分页列表复用 `ScrollLoadTrigger`，忙碌、末页和错误时停止自动加载，失败显式重试，筛选或数据代次变化丢弃旧响应。
 - 划词翻译只接受本次操作确认的有效文字选区；空白、非文字对象和残留选区不触发，不凭拖动手势、控件角色或剪贴板字符串兜底。
+
+### 液态玻璃实施边界
+
+- 新增适配同时限定桌面平台、液态材质与显式 `data-liquid-page` 归属，复用 `LiquidPageScope`；Portal 延续所属范围，主工具栏另用局部 `data-liquid-toolbar`。新接入接口默认关闭，标准、磨砂、移动端及未接入入口对照基线保持原样。
+- 尺寸、间距、圆角、字体、图标、背景及状态统一复用共享 Token 与变体；尺寸依据稳定语义标记和区域，不依赖包装后的 `data-slot`、画布或 ready 状态。专用控件密度保留，不靠局部覆盖拼凑。
+- 原组件持有节点、ref、表单、键盘与业务状态；装饰只绘制及桥接必要手势。同级控件统一取样纯装饰背景，排除业务内容；动作组只绘制一层，不叠不透明白板。材质适配不擅改动作、文案及确认流程。
+- 复用共享预加载、实际绘制就绪、Portal 入场与静态降级协议；切换、布局重排及失败不重挂输入或丢失草稿、选区和焦点。页面与控件切换背景连续；卸载时清理装饰、监听、临时标记和变量。
+- 首行与 Portal 复用外壳窗口安全区，控件、焦点和按压外沿均避让系统按钮；固定栏、虚拟列表及绘制留白按实际布局测量。窄桌面与触控分别判断，保留拖动、滚动、键盘和减少动效语义。
+- 按 [DESIGN.md 的液态验收矩阵](DESIGN.md#液态验收矩阵) 核对视觉、状态、连续帧及作用域隔离；自动化、浏览器、原生窗口、系统 DPI 与真机结果分别记录，未实测不标记通过。
 
 ### 小游戏规范
 

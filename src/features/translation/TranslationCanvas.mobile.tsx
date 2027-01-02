@@ -86,7 +86,10 @@ export function TranslationCanvasMobile({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       {/* 移动端顶部统一语言切换栏：源语言 ⇄ 目标语言等高居中 */}
-      <div className="border-border/80 bg-canvas/35 grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b px-3 py-2">
+      <div
+        data-liquid-toolbar=""
+        className="border-border/80 bg-canvas/35 grid shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b px-3 py-2"
+      >
         <Select
           disabled={running}
           value={sourceLanguage}
@@ -249,7 +252,7 @@ export function TranslationCanvasMobile({
               size="icon-xs"
               value={output}
               disabled={!output}
-              label={t`复制结果`}
+              label={t`复制`}
               onError={(error) => toast.error(describeError(error, t))}
             />
           </div>

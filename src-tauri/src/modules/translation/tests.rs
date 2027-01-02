@@ -259,7 +259,7 @@ fn installed_models_switch_and_translate_without_network() {
                     target_language: "zh-CN".into(),
                     text: "The weather is lovely today. Let's go for a walk in the park.".into(),
                 },
-                tauri::ipc::Channel::new(|_| Ok(())),
+                |_| Ok(()),
             )
             .unwrap();
         assert!(result.contains("公园"), "{result}");
@@ -496,7 +496,7 @@ fn uninstalled_and_stale_requests_do_not_reach_the_engine() {
     };
     assert_eq!(
         service
-            .generate(&worker, &request, tauri::ipc::Channel::new(|_| Ok(())))
+            .generate(&worker, &request, |_| Ok(()))
             .unwrap_err()
             .code,
         "translation:model_changed"

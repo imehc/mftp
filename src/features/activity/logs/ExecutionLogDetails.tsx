@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { toast } from "sonner";
 
 import { CopyButton } from "~/components/CopyButton";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { describeError } from "~/lib/errors";
 
 import type { ExecutionLogBlock } from "./execution-log-stream";
@@ -14,6 +15,7 @@ export default function ExecutionLogDetails({
   blocks: ExecutionLogBlock[];
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidPageActive();
 
   return (
     <div className="flex min-w-0 flex-col gap-3" data-log-stream>
@@ -50,7 +52,8 @@ export default function ExecutionLogDetails({
               </h2>
               {block.text ? (
                 <CopyButton
-                  variant="ghost"
+                  variant={liquid ? "outline" : "ghost"}
+                  materialBackdrop={liquid ? "scene" : undefined}
                   size="icon-xs"
                   value={block.text}
                   label={t`复制`}

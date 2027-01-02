@@ -1,0 +1,31 @@
+html[data-material="liquid"] [data-material-scroll-edge] {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  height: calc(var(--material-edge-inset, 0px) + 1.5rem);
+  opacity: var(--material-edge-strength, 0);
+  pointer-events: none;
+  backdrop-filter: blur(14px);
+
+  &[data-material-scroll-edge="top"] {
+    top: 0;
+    mask-image: linear-gradient(
+      to bottom,
+      black calc(100% - 1.5rem),
+      rgb(0 0 0 / 80%) calc(100% - 1rem),
+      rgb(0 0 0 / 20%) calc(100% - 0.5rem),
+      transparent
+    );
+  }
+
+  &[data-material-scroll-edge="bottom"] {
+    bottom: 0;
+    mask-image: linear-gradient(
+      to top,
+      black calc(100% - 1.5rem),
+      rgb(0 0 0 / 80%) calc(100% - 1rem),
+      rgb(0 0 0 / 20%) calc(100% - 0.5rem),
+      transparent
+    );
+  }
+}

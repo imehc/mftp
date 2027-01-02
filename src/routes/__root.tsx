@@ -8,11 +8,11 @@ import { lazy, Suspense, useState } from "react";
 
 import { ActivityProvider } from "~/features/activity/ActivityProvider";
 import { ActiveCommandPalette } from "~/features/command-palette/ActiveCommandPalette";
-import MusicRuntime from "~/features/music/MusicRuntime";
 import { MobileBackNavigation } from "~/features/navigation/MobileBackNavigation";
 import ModuleNavigationFrame from "~/features/navigation/ModuleNavigationFrame";
 import { navigationContext } from "~/features/navigation/navigation-context";
 import { useStartupNavigation } from "~/features/navigation/use-startup-navigation";
+import { DesktopWindowFrame } from "~/features/navigation/window-chrome/integration";
 import { SelectionRuntime } from "~/features/translation/selection/integration";
 import { useSettingsStore } from "~/store/settings";
 import { useTransfersStore } from "~/store/transfers";
@@ -53,9 +53,8 @@ function RootLayout() {
   return (
     <ActivityProvider>
       <SelectionRuntime />
-      <MusicRuntime />
       <MobileBackNavigation />
-      <div className="app-shell">
+      <DesktopWindowFrame hasNavigation={!!navigation}>
         {navigation ? (
           <ModuleNavigationFrame
             active={navigation.active}
@@ -64,13 +63,13 @@ function RootLayout() {
             <Outlet />
           </ModuleNavigationFrame>
         ) : (
-          <div className="bg-background flex h-full min-h-0 flex-col">
+          <div className="workbench-pane bg-background flex h-full min-h-0 flex-col">
             <div className="min-h-0 min-w-0 flex-1">
               <Outlet />
             </div>
           </div>
         )}
-      </div>
+      </DesktopWindowFrame>
       <ActiveTransferDock
         hidden={isActivityPage}
         onOpenActivity={() =>

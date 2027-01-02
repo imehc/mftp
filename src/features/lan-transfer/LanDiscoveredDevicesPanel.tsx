@@ -3,14 +3,13 @@ import { cn } from "cn";
 import { ExternalLink, MonitorSmartphone, RefreshCw } from "lucide-react";
 
 import { Button } from "~/components/ui/button";
-import {
-  HairlineList,
-  InlineErrorBanner,
-  SurfacePanel,
-} from "~/components/workbench";
+import { HairlineList, InlineErrorBanner } from "~/components/workbench";
 import { formatRelativeTime } from "~/features/lan-transfer/relative-time";
 import { describeError } from "~/lib/errors";
+import { useSettingsStore } from "~/store/settings";
 import type { AppError, LanDiscoveredDevice } from "~/types";
+
+import { LanDeviceGroup } from "./LanTransferMaterial";
 
 interface Props {
   error: AppError | null;
@@ -28,15 +27,15 @@ export default function LanDiscoveredDevicesPanel({
   openDevice,
 }: Props) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
 
   return (
-    <SurfacePanel
-      variant="inset"
+    <LanDeviceGroup
       title={<Trans>附近设备</Trans>}
       action={
         <Button
-          variant="ghost"
-          size="icon-xs"
+          variant={liquid ? "outline" : "ghost"}
+          size={liquid ? "icon" : "icon-xs"}
           title={t`刷新`}
           aria-label={t`刷新`}
           onClick={refresh}
@@ -64,11 +63,16 @@ export default function LanDiscoveredDevicesPanel({
           {devices.map((device) => (
             <button
               key={device.id}
+              data-lan-record=""
+              data-lan-discovered=""
               type="button"
               disabled={!device.online}
               onClick={() => openDevice(device)}
               className={cn(
-                "group/discovered -mx-1.5 flex items-center gap-2.5 rounded-lg px-1.5 py-2 text-left transition-colors outline-none first:mt-0.5",
+                "group/discovered flex items-center gap-2.5 py-2 text-left transition-colors outline-none",
+                liquid
+                  ? "w-full px-3.5"
+                  : "-mx-1.5 rounded-lg px-1.5 first:mt-0.5",
                 device.online
                   ? "hover:bg-accent/60 cursor-pointer"
                   : "cursor-not-allowed opacity-55",
@@ -89,7 +93,10 @@ export default function LanDiscoveredDevicesPanel({
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex min-w-0 items-center gap-1.5">
-                  <span className="truncate text-[13px] font-medium">
+                  <span
+                    data-lan-record-title=""
+                    className="truncate text-[13px] font-medium"
+                  >
                     {device.deviceName}
                   </span>
                   <span
@@ -114,15 +121,23 @@ export default function LanDiscoveredDevicesPanel({
                 </div>
               </div>
               {device.online ? (
-                <ExternalLink
-                  aria-hidden
-                  className="text-muted-foreground group-hover/discovered:text-foreground size-3.5 shrink-0 transition-colors"
-                />
+                liquid ? (
+                  <Button asChild variant="outline" size="icon">
+                    <span aria-hidden className="pointer-events-none">
+                      <ExternalLink />
+                    </span>
+                  </Button>
+                ) : (
+                  <ExternalLink
+                    aria-hidden
+                    className="text-muted-foreground group-hover/discovered:text-foreground size-3.5 shrink-0 transition-colors"
+                  />
+                )
               ) : null}
             </button>
           ))}
         </HairlineList>
       )}
-    </SurfacePanel>
+    </LanDeviceGroup>
   );
 }

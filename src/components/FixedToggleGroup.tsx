@@ -21,6 +21,7 @@ export default function FixedToggleGroup({
   value,
   onValueChange,
   disabled,
+  materialSize,
   ...props
 }: Extract<ComponentProps<typeof ToggleGroup>, { type: "single" }>) {
   return (
@@ -28,6 +29,7 @@ export default function FixedToggleGroup({
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
+      materialSize={materialSize}
     >
       <SelectTrigger
         id={props.id}

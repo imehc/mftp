@@ -26,6 +26,7 @@ impl McpRuntime {
         storage: Storage,
         diagnostics: Arc<Diagnostics>,
         executor: Executor,
+        notify: Arc<dyn Fn() + Send + Sync>,
     ) -> AppResult<()> {
         self.server
             .set(Server::new(
@@ -33,6 +34,7 @@ impl McpRuntime {
                 storage,
                 diagnostics,
                 executor,
+                notify,
             ))
             .map_err(|_| super::repository::invalid())
     }

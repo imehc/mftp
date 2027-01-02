@@ -4,6 +4,7 @@ import { ArrowLeft, Download, LoaderCircle, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import AppPageContent from "~/components/AppPageContent";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { ToolPageHeader } from "~/components/ToolPageHeader";
 import {
   AlertDialog,
@@ -18,25 +19,26 @@ import {
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { InlineErrorBanner } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { BackLink } from "~/features/navigation/BackLink";
 import { useNativeBackGuard } from "~/features/navigation/native-back-guard";
 import { describeError } from "~/lib/errors";
 
+import { SettingsScrollEdges } from "../SettingsScrollArea";
+import { useSettingsScroll } from "../use-settings-scroll";
 import ExportPanel from "./ExportPanel";
 import ImportPanel from "./ImportPanel";
 import { useBackup } from "./use-backup";
 
 /**
  * 数据导入与导出页：
- * 与其余设置子页共用 max-w-2xl 单列 + SettingsGroup + 极细下划线页签语言，
- * 去掉借用弹窗页脚的负边距补丁，操作条与正文保持同一视觉轴线。
+ * 与其余设置子页共用 max-w-2xl 单列和 SettingsGroup，
+ * 液态模式复用共享分段页签，操作条与正文保持同一视觉轴线。
  */
-export default function BackupPage({
-  embedded = false,
-}: {
-  embedded?: boolean;
-} = {}) {
+function BackupPage({ embedded = false }: { embedded?: boolean }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
+  const scrollRef = useSettingsScroll(liquid);
   const c = useBackup();
   const selectedCount = c.selected.size;
   useNativeBackGuard(c.busy);
@@ -52,6 +54,7 @@ export default function BackupPage({
     <>
       {!embedded ? (
         <ToolPageHeader
+          liquidToolbar
           showHome={false}
           title={<Trans>数据导入与导出</Trans>}
           leading={
@@ -74,13 +77,23 @@ export default function BackupPage({
       ) : null}
 
       <Tabs
+        data-settings-backup-body=""
         value={c.tab}
         onValueChange={c.changeTab}
         className="min-h-0 flex-1 gap-0"
       >
-        <div className="border-border/80 shrink-0 border-b px-3 md:px-4">
+        <div
+          data-settings-backup-tabs=""
+          data-liquid-toolbar=""
+          data-settings-scroll-tabs=""
+          className="border-border/80 shrink-0 border-b px-3 md:px-4"
+        >
           <div className="mx-auto w-full max-w-2xl">
-            <TabsList variant="line" className="h-10">
+            <TabsList
+              variant={liquid ? "default" : "line"}
+              size={liquid ? "md" : undefined}
+              className="h-10"
+            >
               <TabsTrigger value="export" disabled={c.busy} className="text-xs">
                 <Trans>导出</Trans>
               </TabsTrigger>
@@ -91,22 +104,34 @@ export default function BackupPage({
           </div>
         </div>
 
-        <AppPageContent bottomInset="page">
-          <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-            {c.error && !c.confirmOverwrite ? (
-              <InlineErrorBanner>{describeError(c.error, t)}</InlineErrorBanner>
-            ) : null}
-            <TabsContent value="export">
-              <ExportPanel controller={c} />
-            </TabsContent>
-            <TabsContent value="import">
-              <ImportPanel controller={c} />
-            </TabsContent>
-          </div>
-        </AppPageContent>
+        <div
+          data-settings-backup-content=""
+          data-settings-scroll-content=""
+          className="relative flex min-h-0 min-w-0 flex-1"
+        >
+          <AppPageContent bottomInset="page" horizontalScroll={false}>
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+              {c.error && !c.confirmOverwrite ? (
+                <InlineErrorBanner>
+                  {describeError(c.error, t)}
+                </InlineErrorBanner>
+              ) : null}
+              <TabsContent value="export">
+                <ExportPanel controller={c} />
+              </TabsContent>
+              <TabsContent value="import">
+                <ImportPanel controller={c} />
+              </TabsContent>
+            </div>
+          </AppPageContent>
+        </div>
       </Tabs>
 
-      <footer className="border-border/80 bg-canvas/55 shrink-0 border-t px-3 py-2.5 pb-[max(0.625rem,var(--safe-bottom,0px))] md:px-4">
+      <footer
+        data-settings-backup-footer=""
+        data-settings-scroll-footer=""
+        className="border-border/80 bg-canvas/55 shrink-0 border-t px-3 py-2.5 pb-[max(0.625rem,var(--safe-bottom,0px))] md:px-4"
+      >
         <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-3 gap-y-2">
           {c.tab === "export" ? (
             <>
@@ -171,7 +196,7 @@ export default function BackupPage({
                   {c.file ? c.file.name : <Trans>尚未选择备份文件</Trans>}
                 </span>
               )}
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5 [[data-material=liquid]_&]:gap-2">
                 {c.file ? (
                   <Button
                     variant="outline"
@@ -200,6 +225,8 @@ export default function BackupPage({
           )}
         </div>
       </footer>
+
+      <SettingsScrollEdges bottom />
 
       <AlertDialog
         open={c.confirmOverwrite}
@@ -255,7 +282,13 @@ export default function BackupPage({
 
   if (embedded) {
     return (
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <div
+        ref={scrollRef}
+        data-settings-backup=""
+        data-settings-scroll-area=""
+        data-settings-scroll-effects={liquid ? "" : undefined}
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+      >
         {inner}
       </div>
     );
@@ -263,6 +296,11 @@ export default function BackupPage({
 
   return (
     <main
+      ref={scrollRef}
+      data-settings-backup=""
+      data-settings-scroll-shell=""
+      data-settings-scroll-area=""
+      data-settings-scroll-effects={liquid ? "" : undefined}
       data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >
@@ -270,3 +308,5 @@ export default function BackupPage({
     </main>
   );
 }
+
+export default withLiquidPage(BackupPage);

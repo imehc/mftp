@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
-import { cn } from "cn";
 import {
   ArrowLeft,
   BookMarked,
@@ -11,17 +10,23 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Group, Panel, Separator, usePanelRef } from "react-resizable-panels";
+import { Group, Panel, usePanelRef } from "react-resizable-panels";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { StateView } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
+import { SidebarDividerRail } from "~/components/workbench/SidebarDivider";
+import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
 import { BackLink } from "~/features/navigation/BackLink";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { AuthorSummary, PoemSummary } from "~/types";
 
 import AuthorDirectory from "./components/AuthorDirectory";
+import { CollectionShelf } from "./components/CollectionFilter";
 import DailyPoemLink from "./components/DailyPoemLink";
 import LibraryWelcomePane from "./components/LibraryWelcomePane";
 import PoemCard from "./components/PoemCard";
@@ -30,6 +35,7 @@ import PoemList from "./components/PoemList";
 import PoetryReadError from "./components/PoetryReadError";
 import SearchBar from "./components/SearchBar";
 import { usePoetryLibrary } from "./hooks/use-poetry-library";
+import PoetryPage, { useDesktopPoetryMaterial } from "./PoetryPage";
 import type { PoetryReadingView } from "./reading-view";
 import { usePoetryStore } from "./store/poetry-store";
 
@@ -74,7 +80,7 @@ function SearchResultList({
   );
 }
 
-export default function LibraryPage({
+function LibraryPage({
   search,
   onViewChange,
   onSearchChange,
@@ -82,6 +88,14 @@ export default function LibraryPage({
 }: LibraryPageProps) {
   const { t } = useLingui();
   const narrow = !useDesktopLayout();
+  const liquid = useDesktopPoetryMaterial();
+  const wideLiquid = liquid && !narrow;
+  const { ref: listRoot, topInset } = useMaterialScroll(liquid, {
+    namespace: "poetry-list",
+    shellSelector: "[data-poetry-directory]",
+    scrollerSelector: '[role="list"]',
+    topSelector: "[data-directory-bar]",
+  });
   const [browseTab, setBrowseTab] = useState<BrowseTab>("poems");
   const [authorKeyword, setAuthorKeyword] = useState("");
   const [selectedAuthor, setSelectedAuthor] = useState<{
@@ -91,22 +105,18 @@ export default function LibraryPage({
   } | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const sidebarPanelRef = usePanelRef();
-  const [browseItems, setBrowseItems] = useState<PoemSummary[]>([]);
 
-  // 桌面端切换侧栏折叠态或退回欢迎页时同步驱动 Panel 展开/收起，保留阅读区滚动位置。
-  const effectiveCollapsed = sidebarCollapsed && Boolean(search.poem);
+  // 分割线驱动二态折叠，阅读区与译文草稿保持挂载。
   useEffect(() => {
     if (narrow) return;
-    if (effectiveCollapsed) sidebarPanelRef.current?.collapse();
+    if (sidebarCollapsed) sidebarPanelRef.current?.collapse();
     else sidebarPanelRef.current?.expand();
-  }, [effectiveCollapsed, narrow, sidebarPanelRef]);
+  }, [sidebarCollapsed, narrow, sidebarPanelRef]);
 
-  const toggleCollection = usePoetryStore((s) => s.toggleCollection);
   const setActiveCollectionIds = usePoetryStore(
     (s) => s.setActiveCollectionIds,
   );
   const clearCollectionFilter = usePoetryStore((s) => s.clearCollectionFilter);
-  const setScope = usePoetryStore((s) => s.setSearchScope);
   const history = usePoetryStore((s) => s.searchHistory);
   const removeHistory = usePoetryStore((s) => s.removeSearchHistory);
   const clearHistory = usePoetryStore((s) => s.clearSearchHistory);
@@ -118,7 +128,6 @@ export default function LibraryPage({
   const {
     collections,
     activeCollectionIds,
-    scope,
     input,
     setInput,
     query,
@@ -145,15 +154,6 @@ export default function LibraryPage({
   const installedCollections = collections.filter(
     (collection) => collection.installed,
   );
-  const navItems = isSearching ? (results ?? []) : browseItems;
-  const currentIndex = search.poem
-    ? navItems.findIndex((item) => item.uid === search.poem)
-    : -1;
-  const prevUid = currentIndex > 0 ? navItems[currentIndex - 1]?.uid : null;
-  const nextUid =
-    currentIndex >= 0 && currentIndex < navItems.length - 1
-      ? navItems[currentIndex + 1]?.uid
-      : null;
 
   function openAuthorWorks(author: AuthorSummary | string) {
     if (typeof author === "string") {
@@ -179,7 +179,7 @@ export default function LibraryPage({
   }
 
   const manageLink = (
-    <Button variant="ghost" size="icon-sm" asChild>
+    <Button variant={wideLiquid ? "outline" : "ghost"} size="icon-sm" asChild>
       <Link
         aria-label={t`数据管理`}
         title={t`数据管理`}
@@ -193,11 +193,10 @@ export default function LibraryPage({
 
   if (loadedOnce && installedCount === 0) {
     return (
-      <main
-        data-bottom-inset="scroll"
-        className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
-      >
+      <PoetryPage page="library">
         <ToolPageHeader
+          liquidToolbar
+          desktopMode={liquid ? "title-only" : "default"}
           showHome={false}
           title={<Trans>古诗词</Trans>}
           trailing={manageLink}
@@ -224,57 +223,37 @@ export default function LibraryPage({
             </Button>
           }
         />
-      </main>
+      </PoetryPage>
     );
   }
 
-  const collectionShelf =
-    installedCollections.length > 1 ? (
-      <div className="border-border/75 flex shrink-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto border-b px-3 py-1.5">
-        <button
-          type="button"
-          onClick={() => clearCollectionFilter()}
-          className={cn(
-            "min-h-9 shrink-0 cursor-pointer rounded-md px-3 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
-            activeCollectionIds.length === 0
-              ? "bg-primary/12 text-primary font-medium"
-              : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-          )}
-        >
-          <Trans>全部</Trans>
-        </button>
-        {installedCollections.map((collection) => {
-          const active = activeCollectionIds.includes(collection.id);
-          return (
-            <button
-              key={collection.id}
-              type="button"
-              onClick={() => toggleCollection(collection.id)}
-              title={collection.name}
-              className={cn(
-                "min-h-9 max-w-36 shrink-0 cursor-pointer truncate rounded-md px-3 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:max-w-32 md:px-2 md:py-0.5",
-                active
-                  ? "bg-primary/12 text-primary font-medium"
-                  : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
-              )}
-            >
-              {collection.name}
-            </button>
-          );
-        })}
-      </div>
-    ) : null;
-
   const listPane = (
-    <div className="bg-canvas/50 flex h-full min-h-0 flex-col">
-      {/* 与右侧阅读顶栏严格同高（h-11）的目录导航头 */}
-      <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3">
+    <div
+      ref={liquid ? listRoot : undefined}
+      data-poetry-directory={liquid ? "" : undefined}
+      className="workbench-pane bg-canvas/50 flex h-full min-h-0 flex-col"
+    >
+      <div
+        data-search-toolbar={liquid ? "" : undefined}
+        data-liquid-toolbar=""
+        data-directory-bar={liquid ? "" : undefined}
+        data-tauri-drag-region={wideLiquid ? "deep" : undefined}
+        className={
+          liquid
+            ? "poetry-browse flex flex-wrap items-center justify-between"
+            : "border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3"
+        }
+      >
         <Tabs
           value={browseTab}
           onValueChange={(value) => setBrowseTab(value as BrowseTab)}
           className="gap-0"
         >
-          <TabsList variant="line" className="h-11">
+          <TabsList
+            variant={liquid ? "default" : "line"}
+            size={liquid ? "md" : undefined}
+            className={liquid ? undefined : "h-11"}
+          >
             <TabsTrigger value="poems" className="px-2.5 text-xs">
               <Trans>作品</Trans>
             </TabsTrigger>
@@ -284,7 +263,7 @@ export default function LibraryPage({
           </TabsList>
         </Tabs>
 
-        {activeCollectionIds.length > 0 ? (
+        {!liquid && activeCollectionIds.length > 0 ? (
           <button
             type="button"
             onClick={() => clearCollectionFilter()}
@@ -295,7 +274,7 @@ export default function LibraryPage({
         ) : null}
       </div>
 
-      {collectionShelf}
+      {!liquid ? <CollectionShelf collections={installedCollections} /> : null}
 
       {collectionsError ? (
         <PoetryReadError error={collectionsError} onRetry={retryCollections} />
@@ -303,6 +282,7 @@ export default function LibraryPage({
 
       {browseTab === "authors" ? (
         <AuthorDirectory
+          collections={installedCollections}
           collectionIds={activeCollectionIds}
           keyword={authorKeyword}
           selectedAuthor={selectedAuthor?.name ?? null}
@@ -313,29 +293,54 @@ export default function LibraryPage({
         <>
           <SearchBar
             input={input}
-            scope={scope}
+            collections={installedCollections}
             history={history}
             onInputChange={setInput}
-            onScopeChange={setScope}
             onSubmit={handleSubmit}
             onRemoveHistory={removeHistory}
             onClearHistory={clearHistory}
           />
 
           {selectedAuthor && !isSearching ? (
-            <div className="border-border/75 bg-primary/5 flex shrink-0 items-start justify-between gap-2 border-b px-3 py-2">
+            <div
+              data-directory-bar={liquid ? "" : undefined}
+              data-search-toolbar={liquid ? "" : undefined}
+              className={
+                liquid
+                  ? "poetry-author-filter flex items-center justify-between"
+                  : "border-border/75 bg-primary/5 flex shrink-0 items-start justify-between gap-2 border-b px-3 py-2"
+              }
+            >
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
+                <div
+                  className={
+                    liquid
+                      ? "flex min-w-0 items-center gap-2"
+                      : "flex items-center gap-1.5"
+                  }
+                >
                   <UserRound
                     className="text-primary size-3.5 shrink-0"
                     aria-hidden
                   />
                   {selectedAuthor.dynasty ? (
-                    <span className="border-primary/25 bg-primary/8 text-primary/90 rounded border px-1 text-[10px] leading-4 font-medium">
-                      {selectedAuthor.dynasty}
-                    </span>
+                    liquid ? (
+                      <Badge variant="secondary">
+                        {selectedAuthor.dynasty}
+                      </Badge>
+                    ) : (
+                      <span className="border-primary/25 bg-primary/8 text-primary/90 rounded border px-1 text-[10px] leading-4 font-medium">
+                        {selectedAuthor.dynasty}
+                      </span>
+                    )
                   ) : null}
-                  <span className="truncate text-xs font-medium">
+                  <span
+                    className={
+                      liquid
+                        ? "truncate text-sm font-medium"
+                        : "truncate text-xs font-medium"
+                    }
+                  >
                     {selectedAuthor.name}
                   </span>
                 </div>
@@ -347,10 +352,10 @@ export default function LibraryPage({
               </div>
               <Button
                 type="button"
-                variant="ghost"
-                size="icon-xs"
+                variant={liquid ? "outline" : "ghost"}
+                size={liquid ? "icon-sm" : "icon-xs"}
                 aria-label={t`清除筛选`}
-                title={t`清除筛选`}
+                title={liquid ? undefined : t`清除筛选`}
                 onClick={() => setSelectedAuthor(null)}
               >
                 <X />
@@ -387,12 +392,26 @@ export default function LibraryPage({
                   className="h-full"
                   icon={<BookOpen className="size-4" />}
                   title={<Trans>没有找到作品</Trans>}
+                  action={
+                    liquid ? (
+                      <Button
+                        variant="soft"
+                        size="sm"
+                        onClick={() => setInput("")}
+                      >
+                        <Trans>清除搜索</Trans>
+                      </Button>
+                    ) : undefined
+                  }
                 />
               ) : null}
             </div>
           ) : (
             <>
-              {!activeCollectionIds.length && !selectedAuthor && daily ? (
+              {!wideLiquid &&
+              !activeCollectionIds.length &&
+              !selectedAuthor &&
+              daily ? (
                 <DailyPoemLink
                   poem={daily}
                   active={daily.uid === search.poem}
@@ -401,12 +420,12 @@ export default function LibraryPage({
               ) : null}
               <div className="min-h-0 flex-1">
                 <PoemList
+                  topInset={topInset}
                   resetKey={`browse:${activeCollectionIds.join(",")}:${selectedAuthor?.name ?? ""}`}
                   collectionIds={activeCollectionIds}
                   author={selectedAuthor?.name ?? null}
                   selectedUid={search.poem}
                   onSelect={handleSelect}
-                  onItemsChange={setBrowseItems}
                   scrollStorageKey="mftp-poetry-mobile-scroll"
                 />
               </div>
@@ -414,19 +433,30 @@ export default function LibraryPage({
           )}
         </>
       )}
+      {liquid ? <MaterialScrollEdges namespace="poetry-list" /> : null}
     </div>
   );
 
   const detailPane = (
     <div
       key={detail?.uid ?? (search.poem ? "loading" : "welcome")}
-      className="bg-background motion-safe:animate-in fade-in h-full duration-150 motion-reduce:animate-none"
+      className="workbench-pane bg-background motion-safe:animate-in fade-in h-full duration-150 motion-reduce:animate-none"
     >
+      {wideLiquid && search.poem && (!detail || detailLoading) ? (
+        <div
+          data-window-toolbar=""
+          data-liquid-toolbar=""
+          className="flex justify-end px-4"
+        >
+          {manageLink}
+        </div>
+      ) : null}
       {detailError ? (
         <PoetryReadError error={detailError} onRetry={retryDetail} />
       ) : null}
       {detailError && !detail ? null : !search.poem && !narrow ? (
         <LibraryWelcomePane
+          manageLink={manageLink}
           daily={daily}
           collections={collections}
           onSelectPoem={handleSelect}
@@ -442,6 +472,7 @@ export default function LibraryPage({
         />
       ) : (
         <PoemDetailPane
+          manageLink={wideLiquid ? manageLink : undefined}
           settingsInHeader={false}
           detail={detail}
           loading={detailLoading}
@@ -450,13 +481,7 @@ export default function LibraryPage({
           onFontSizeChange={setFontSize}
           onLineHeightChange={setLineHeight}
           onRandom={() => void handleRandom(handleSelect)}
-          onPrev={prevUid ? () => handleSelect(prevUid) : null}
-          onNext={nextUid ? () => handleSelect(nextUid) : null}
           onBrowseAuthor={(name) => openAuthorWorks(name)}
-          sidebarCollapsed={sidebarCollapsed}
-          onToggleSidebar={
-            !narrow ? () => setSidebarCollapsed((value) => !value) : undefined
-          }
           returnQuery={search.q}
           returnPage="library"
           view={search.view}
@@ -467,11 +492,10 @@ export default function LibraryPage({
   );
 
   return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
-    >
+    <PoetryPage page="library">
       <ToolPageHeader
+        liquidToolbar
+        desktopMode={liquid ? "title-only" : "default"}
         showHome={false}
         title={<Trans>古诗词</Trans>}
         leading={
@@ -519,18 +543,19 @@ export default function LibraryPage({
       ) : (
         <Group
           orientation="horizontal"
+          disabled
           className="panel-group min-h-0 flex-1 overflow-hidden"
         >
           <Panel
             panelRef={sidebarPanelRef}
             id="library-list"
-            defaultSize="28"
-            minSize="22"
-            maxSize="44"
+            defaultSize={wideLiquid ? "31%" : "28"}
+            minSize={wideLiquid ? "14rem" : "22"}
+            maxSize={wideLiquid ? "44%" : "44"}
             collapsedSize="0px"
             collapsible
             onResize={(size, _id, previousSize) => {
-              if (!previousSize || !search.poem) return;
+              if (!previousSize) return;
               const collapsed =
                 sidebarPanelRef.current?.isCollapsed() ?? size.inPixels <= 1;
               if (collapsed !== sidebarCollapsed) {
@@ -540,33 +565,30 @@ export default function LibraryPage({
             className="h-full overflow-hidden"
           >
             <div
-              inert={effectiveCollapsed || undefined}
-              aria-hidden={effectiveCollapsed || undefined}
+              inert={sidebarCollapsed || undefined}
+              aria-hidden={sidebarCollapsed || undefined}
               className="h-full min-w-56 transition-opacity duration-200 motion-reduce:transition-none"
-              style={{ opacity: effectiveCollapsed ? 0 : 1 }}
+              style={{ opacity: sidebarCollapsed ? 0 : 1 }}
             >
               {listPane}
             </div>
           </Panel>
-          <Separator
-            className={cn(
-              "group/sep relative shrink-0 transition-[background-color,opacity] duration-200 focus-visible:outline-none",
-              effectiveCollapsed
-                ? "pointer-events-none w-0 opacity-0"
-                : "bg-border/80 hover:bg-primary/50 focus-visible:bg-primary/60 data-[separator=active]:bg-primary/60 w-px",
-            )}
-            aria-label={t`调整双栏宽度`}
+          <SidebarDividerRail
+            collapsed={sidebarCollapsed}
+            onToggle={() => setSidebarCollapsed((value) => !value)}
+            label={sidebarCollapsed ? t`展开作品列表` : t`收起作品列表`}
+          />
+          <Panel
+            id="library-detail"
+            defaultSize={wideLiquid ? "69%" : "72"}
+            minSize="45"
           >
-            <span
-              aria-hidden
-              className="absolute -inset-x-1.5 inset-y-0 cursor-col-resize"
-            />
-          </Separator>
-          <Panel id="library-detail" defaultSize="72" minSize="45">
             {detailPane}
           </Panel>
         </Group>
       )}
-    </main>
+    </PoetryPage>
   );
 }
+
+export default withLiquidPage(LibraryPage);

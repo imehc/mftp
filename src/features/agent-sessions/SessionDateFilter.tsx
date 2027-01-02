@@ -15,6 +15,7 @@ import { dateLocale } from "~/lib/date-locale";
 
 import {
   SessionCalendarMonthsDropdown,
+  SessionCalendarNavButton,
   SessionCalendarYearsDropdown,
 } from "./SessionCalendarDropdown";
 import type { useAgentSessions } from "./use-agent-sessions";
@@ -36,7 +37,7 @@ export function SessionDateFilter({
     ].sort((a, b) => b - a);
     const monthName = new Intl.DateTimeFormat(i18n.locale, { month: "long" });
     return (
-      <Field>
+      <Field data-glass-item="">
         <FieldLabel>
           <Trans>月份</Trans>
         </FieldLabel>
@@ -85,12 +86,15 @@ export function SessionDateFilter({
   if (c.range !== "custom") return null;
   return (
     <Calendar
+      data-glass-item=""
       mode="range"
       locale={dateLocale(i18n.locale)}
       captionLayout="dropdown"
       components={{
         MonthsDropdown: SessionCalendarMonthsDropdown,
         YearsDropdown: SessionCalendarYearsDropdown,
+        PreviousMonthButton: SessionCalendarNavButton,
+        NextMonthButton: SessionCalendarNavButton,
       }}
       selected={
         c.from

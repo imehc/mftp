@@ -141,12 +141,32 @@ impl TranslationService {
         }
     }
 
+    #[cfg(desktop)]
     pub(crate) fn cancel_owner(&self, owner: &str) -> Option<String> {
         let mut active = self.active.lock();
         let job = active.as_mut().filter(|job| job.owner == owner)?;
         job.cancel.store(true, Ordering::Release);
         job.task.phase = TranslationPhase::Stopping;
         Some(job.task.request_id.clone())
+    }
+
+    #[cfg(desktop)]
+    pub(crate) fn cancel_prefix(&self, prefix: &str) -> bool {
+        let mut active = self.active.lock();
+        let Some(job) = active.as_mut().filter(|job| job.owner.starts_with(prefix)) else {
+            return false;
+        };
+        job.cancel.store(true, Ordering::Release);
+        job.task.phase = TranslationPhase::Stopping;
+        true
+    }
+
+    #[cfg(desktop)]
+    pub(crate) fn is_owner_active(&self, prefix: &str) -> bool {
+        self.active
+            .lock()
+            .as_ref()
+            .is_some_and(|job| job.owner.starts_with(prefix))
     }
 
     pub(crate) fn is_busy(&self) -> bool {
@@ -271,7 +291,26 @@ impl TranslationService {
         &self,
         worker: &Worker,
         request: &TranslationRequest,
-        channel: tauri::ipc::Channel<TranslationOutput>,
+        emit: impl FnMut(TranslationOutput) -> AppResult<()>,
+    ) -> AppResult<String> {
+        self.generate_with(worker, request, true, emit)
+    }
+
+    pub(super) fn generate_installed(
+        &self,
+        worker: &Worker,
+        request: &TranslationRequest,
+        emit: impl FnMut(TranslationOutput) -> AppResult<()>,
+    ) -> AppResult<String> {
+        self.generate_with(worker, request, false, emit)
+    }
+
+    fn generate_with(
+        &self,
+        worker: &Worker,
+        request: &TranslationRequest,
+        require_selected: bool,
+        mut emit: impl FnMut(TranslationOutput) -> AppResult<()>,
     ) -> AppResult<String> {
         let model = catalog::find(&request.model_id)?;
         let device = Device::detect(&self.root);
@@ -280,7 +319,7 @@ impl TranslationService {
         if files::size(&path)?.is_none() {
             return Err(AppError::custom(CustomErrorCode::TranslationNotInstalled));
         }
-        if self.snapshot_for(device)?.selected_id != request.model_id {
+        if require_selected && self.snapshot_for(device)?.selected_id != request.model_id {
             return Err(AppError::custom(CustomErrorCode::TranslationModelChanged));
         }
         let prompt = model.profile.prompt(
@@ -323,14 +362,14 @@ impl TranslationService {
                 complete_text.push_str(&text);
                 pending.drain(..count);
                 sequence += 1;
-                match channel.send(TranslationOutput {
+                match emit(TranslationOutput {
                     request_id: worker.id.clone(),
                     sequence,
                     text,
                 }) {
                     Ok(()) => true,
                     Err(error) => {
-                        output_error = Some(error.into());
+                        output_error = Some(error);
                         false
                     }
                 }

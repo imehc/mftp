@@ -62,7 +62,10 @@ function ChartTip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="border-border/80 bg-popover text-popover-foreground rounded-lg border px-2.5 py-2 text-xs shadow-lg">
+    <div
+      data-ssh-monitor-tip=""
+      className="border-border/80 bg-popover text-popover-foreground rounded-lg border px-2.5 py-2 text-xs shadow-lg"
+    >
       <p className="text-muted-foreground mb-1 font-mono text-[11px] tabular-nums">
         {label != null ? new Date(label).toLocaleTimeString() : ""}
       </p>
@@ -126,8 +129,14 @@ export function TimeSeriesCard({
   const animationActive = renderedPoints >= 2 && !prefersReducedMotion();
 
   return (
-    <SurfacePanel variant="inset" className="flex flex-col gap-2.5 p-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <SurfacePanel
+      variant="inset"
+      className="ssh-monitor-chart flex min-w-0 flex-col gap-2.5 p-3.5"
+    >
+      <div
+        data-ssh-monitor-chart-header=""
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
         <span className="text-foreground flex min-w-0 items-center gap-1.5 text-[13px] font-medium">
           {icon}
           <span className="min-w-0 truncate">{title}</span>
@@ -157,7 +166,11 @@ export function TimeSeriesCard({
         ) : null}
       </div>
 
-      <div className={cn(tall ? "h-48 md:h-56" : "h-32 md:h-36")}>
+      <div
+        data-ssh-monitor-plot=""
+        data-tall={tall || undefined}
+        className={cn(tall ? "h-48 md:h-56" : "h-32 md:h-36")}
+      >
         {points.length < 2 ? (
           <div className="border-border/60 bg-muted/20 text-muted-foreground flex h-full items-center justify-center rounded-lg border border-dashed text-xs">
             <Trans>等待更多采样点…</Trans>

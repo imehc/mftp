@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { copyPlainText } from "~/lib/clipboard";
 
 type CopyButtonProps = Omit<
@@ -14,6 +15,9 @@ type CopyButtonProps = Omit<
   label?: string;
   writeText?: (value: string) => Promise<void>;
   showLabel?: boolean;
+  labelClassName?: string;
+  /** 复制反馈保留可见标签，仅更新图标与无障碍说明，避免工具栏占位变化。 */
+  preserveLabel?: boolean;
   onError?: (error: unknown) => void;
 };
 
@@ -56,12 +60,15 @@ export function CopyButton({
   label,
   writeText,
   showLabel = false,
+  labelClassName,
+  preserveLabel = false,
   onError,
   title,
   className,
   ...props
 }: CopyButtonProps) {
   const { t } = useLingui();
+  const liquid = useLiquidPageActive();
   const { copied, copy } = useCopyFeedback({ writeText, onError });
 
   const defaultLabel = t`复制`;
@@ -69,17 +76,19 @@ export function CopyButton({
   const currentTitle = copied
     ? defaultCopiedLabel
     : (label ?? title ?? defaultLabel);
+  const text = preserveLabel ? (label ?? title ?? defaultLabel) : currentTitle;
 
   return (
     <Button
       {...props}
       className={cn(className, copied && "text-success")}
-      title={currentTitle}
+      title={liquid ? undefined : currentTitle}
       aria-label={currentTitle}
       onClick={() => void copy(value)}
     >
       <span
         data-icon="inline-start"
+        data-copy-icon=""
         className={cn(
           "relative inline-flex shrink-0 items-center justify-center",
           props.size === "xs" || props.size === "icon-xs"
@@ -104,7 +113,12 @@ export function CopyButton({
           )}
         />
       </span>
-      {showLabel ? currentTitle : null}
+      {showLabel &&
+        (labelClassName ? (
+          <span className={labelClassName}>{text}</span>
+        ) : (
+          text
+        ))}
     </Button>
   );
 }

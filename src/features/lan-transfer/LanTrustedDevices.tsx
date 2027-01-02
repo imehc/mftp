@@ -10,9 +10,11 @@ import {
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
 import { HairlineList, SurfacePanel } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
+import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
 import { firstFormError } from "~/lib/form-errors";
+import { useSettingsStore } from "~/store/settings";
 import type {
   LanTransferSettings,
   LanTrustedDevice,
@@ -47,6 +49,8 @@ export default function LanTrustedDevices({
   deleteTrustedDevice: (id: string) => void;
 }) {
   const { t } = useLingui();
+  const liquidPage = useLiquidPageActive();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const removeTrigger = useRef<HTMLButtonElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const [pendingTrusted, setPendingTrusted] = useState<LanTrustedDevice | null>(
@@ -76,6 +80,7 @@ export default function LanTrustedDevices({
     <>
       <SurfacePanel variant="subtle" title={<Trans>白名单</Trans>}>
         <FieldGroup
+          data-lan-trusted-form=""
           density="compact"
           className="grid sm:grid-cols-[minmax(0,1fr)_8.75rem_auto] sm:items-start"
         >
@@ -151,10 +156,14 @@ export default function LanTrustedDevices({
               {trustedDevices.map((device) => (
                 <div
                   key={device.id}
+                  data-lan-record=""
                   className="group/trusted flex items-center justify-between gap-2 py-2 first:pt-0.5 last:pb-0.5"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-[13px] font-medium">
+                    <div
+                      data-lan-record-title=""
+                      className="truncate text-[13px] font-medium"
+                    >
                       {device.label}
                     </div>
                     <div className="text-muted-foreground truncate font-mono text-[11px]">
@@ -162,11 +171,21 @@ export default function LanTrustedDevices({
                     </div>
                   </div>
                   <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    title={t`删除白名单`}
+                    type="button"
+                    variant={
+                      liquidPage ? "destructive" : liquid ? "outline" : "ghost"
+                    }
+                    size={liquidPage ? "icon-sm" : liquid ? "icon" : "icon-xs"}
+                    title={liquidPage ? undefined : t`删除白名单`}
                     aria-label={t`删除白名单`}
-                    className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/trusted:opacity-100 md:group-hover/trusted:opacity-100 pointer-coarse:opacity-100"
+                    materialBackdrop={liquidPage ? "scene" : undefined}
+                    className={
+                      liquidPage
+                        ? "shrink-0"
+                        : liquid
+                          ? "text-muted-foreground hover:text-destructive shrink-0"
+                          : "text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/trusted:opacity-100 md:group-hover/trusted:opacity-100 pointer-coarse:opacity-100"
+                    }
                     onClick={(event) => {
                       removeTrigger.current = event.currentTarget;
                       setPendingTrusted(device);

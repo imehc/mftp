@@ -1,11 +1,12 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
-import { ShieldCheck, Trash2 } from "lucide-react";
+import { Check, Copy, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import type { SshKnownHost } from "~/bindings";
-import { CopyButton } from "~/components/CopyButton";
+import { CopyButton, useCopyFeedback } from "~/components/CopyButton";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,21 +20,76 @@ import {
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
+import {
   HairlineList,
   InlineErrorBanner,
   StateView,
-  SurfacePanel,
 } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
+import { KeyManagerGroup } from "~/features/ssh-sftp/components/keys/KeyManagerGroup";
 import { describeError } from "~/lib/errors";
 import * as ipc from "~/lib/ipc";
 import { invalidateData } from "~/lib/query-client";
+import { useSettingsStore } from "~/store/settings";
 
 interface Props {
   enabled: boolean;
 }
 
+function KnownHostActions({
+  item,
+  onRemove,
+}: {
+  item: SshKnownHost;
+  onRemove: () => void;
+}) {
+  const { t } = useLingui();
+  const { copied, copy } = useCopyFeedback({
+    onError: (error) => toast.error(describeError(error, t)),
+  });
+  const copyLabel = copied ? t`已复制` : t`复制指纹`;
+  return (
+    <ActionGroup aria-label={t`主机操作`}>
+      <Tooltip liquidMode="essential">
+        <TooltipTrigger asChild>
+          <ActionGroupItem
+            size="icon-sm"
+            aria-label={copyLabel}
+            className={copied ? "text-success" : undefined}
+            onClick={() => void copy(item.fingerprint)}
+          >
+            {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+          </ActionGroupItem>
+        </TooltipTrigger>
+        <TooltipContent>{copyLabel}</TooltipContent>
+      </Tooltip>
+      <Tooltip liquidMode="essential">
+        <TooltipTrigger asChild>
+          <ActionGroupItem
+            destructive
+            size="icon-sm"
+            aria-label={t`移除信任`}
+            onClick={onRemove}
+          >
+            <Trash2 aria-hidden />
+          </ActionGroupItem>
+        </TooltipTrigger>
+        <TooltipContent>
+          <Trans>移除信任</Trans>
+        </TooltipContent>
+      </Tooltip>
+    </ActionGroup>
+  );
+}
+
 export default function KnownHostsList({ enabled }: Props) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+  const liquidPage = useLiquidPageActive();
   const [pendingDelete, setPendingDelete] = useState<SshKnownHost | null>(null);
   const {
     data: knownHosts = [],
@@ -66,7 +122,7 @@ export default function KnownHostsList({ enabled }: Props) {
       {error ? (
         <InlineErrorBanner>{describeError(error, t)}</InlineErrorBanner>
       ) : null}
-      <SurfacePanel
+      <KeyManagerGroup
         variant="inset"
         title={
           knownHosts.length > 0 ? (
@@ -105,14 +161,27 @@ export default function KnownHostsList({ enabled }: Props) {
               return (
                 <div
                   key={target}
+                  data-ssh-key-row={liquidPage ? "" : undefined}
                   className="group/known flex items-start gap-2.5 py-2.5 first:pt-0.5 last:pb-0.5"
                 >
                   <span className="bg-muted/70 text-muted-foreground mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md">
                     <ShieldCheck aria-hidden className="size-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <p className="truncate font-mono text-xs font-medium">
+                    <div
+                      className={
+                        liquidPage
+                          ? "flex flex-wrap items-center gap-1.5"
+                          : "flex items-center gap-1.5"
+                      }
+                    >
+                      <p
+                        className={
+                          liquidPage
+                            ? "min-w-0 font-mono text-xs font-medium break-all"
+                            : "truncate font-mono text-xs font-medium"
+                        }
+                      >
                         {target}
                       </p>
                       <Badge
@@ -126,27 +195,34 @@ export default function KnownHostsList({ enabled }: Props) {
                       {item.fingerprint}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-0.5">
-                    <CopyButton
-                      value={item.fingerprint}
-                      aria-label={t`复制指纹`}
+                  {liquidPage ? (
+                    <KnownHostActions
+                      item={item}
+                      onRemove={() => setPendingDelete(item)}
                     />
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      aria-label={t`移除信任`}
-                      className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/known:opacity-100 md:group-hover/known:opacity-100 pointer-coarse:opacity-100"
-                      onClick={() => setPendingDelete(item)}
-                    >
-                      <Trash2 />
-                    </Button>
-                  </div>
+                  ) : (
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      <CopyButton
+                        value={item.fingerprint}
+                        aria-label={t`复制指纹`}
+                      />
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={t`移除信任`}
+                        className="text-muted-foreground hover:text-destructive shrink-0 transition-opacity motion-reduce:transition-none md:opacity-0 md:group-focus-within/known:opacity-100 md:group-hover/known:opacity-100 pointer-coarse:opacity-100"
+                        onClick={() => setPendingDelete(item)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </HairlineList>
         )}
-      </SurfacePanel>
+      </KeyManagerGroup>
 
       <AlertDialog
         open={pendingDelete !== null}
@@ -166,7 +242,7 @@ export default function KnownHostsList({ enabled }: Props) {
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               onClick={() => {
                 if (pendingDelete) void remove(pendingDelete);
               }}

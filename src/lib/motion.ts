@@ -60,6 +60,17 @@ export const OVERLAY_EXIT_TRANSITION: Transition = {
   ease: [0.4, 0, 0.2, 1],
 };
 
+/** 固定上游 GlassDialog 蒙层：纯暗化，200ms 淡入、150ms 随面板淡出。 */
+export const LIQUID_OVERLAY_ENTER_TRANSITION: Transition = {
+  duration: 0.2,
+  ease: "easeOut",
+};
+
+export const LIQUID_OVERLAY_EXIT_TRANSITION: Transition = {
+  duration: 0.15,
+  ease: "easeOut",
+};
+
 /** 移动端底部抽屉（responsive-sheet）进退场过渡。 */
 export const DRAWER_ENTER_TRANSITION: Transition = {
   duration: 0.26,
@@ -85,7 +96,7 @@ export const COLLAPSE_TRANSITION: Transition = {
   ease: UI_EASE_OUT,
 };
 
-/** 全局浮层（传输坞、迷你播放器、停靠队列）入退场过渡。 */
+/** 全局浮层入退场过渡。 */
 export const SURFACE_ENTER_TRANSITION: Transition = {
   duration: 0.22,
   ease: UI_EASE_OUT,

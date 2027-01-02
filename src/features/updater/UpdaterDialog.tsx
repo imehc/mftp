@@ -1,3 +1,5 @@
+import "./updater-material.css";
+
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import { CircleCheck, Download } from "lucide-react";
@@ -12,6 +14,7 @@ import {
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
 import { InlineErrorBanner } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import {
   checkForUpdateManually,
   closeUpdaterDialog,
@@ -24,9 +27,10 @@ import { useUpdaterStore } from "~/store/updater";
 
 import UpdaterProgress from "./UpdaterProgress";
 import UpdaterReleaseNotes from "./UpdaterReleaseNotes";
+import { useUpdaterDialogHeight } from "./use-updater-dialog-height";
 import { useUpdaterLabel, useUpdaterSummary } from "./use-updater-label";
 
-export default function UpdaterDialog() {
+function UpdaterDialog() {
   const { t } = useLingui();
   const summary = useUpdaterSummary();
   const label = useUpdaterLabel();
@@ -38,6 +42,8 @@ export default function UpdaterDialog() {
   const error = useUpdaterStore((state) => state.error);
   const installed = useUpdaterStore((state) => state.installed);
   const opener = useRef<HTMLElement | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
+  useUpdaterDialogHeight(panel, open);
   if (!isUpdaterPlatform()) return null;
   const busy = ["checking", "downloading", "restarting"].includes(status);
   // Android 的安装交给系统安装器并替换应用，没有“重启并更新”这回事。
@@ -50,6 +56,8 @@ export default function UpdaterDialog() {
       }}
     >
       <DialogLayoutContent
+        ref={panel}
+        data-updater-dialog=""
         className={cn("grid-cols-[minmax(0,1fr)]", version && "md:max-w-lg")}
         showCloseButton={false}
         onOpenAutoFocus={() => {
@@ -112,7 +120,10 @@ export default function UpdaterDialog() {
         </DialogLayoutBody>
         <DialogLayoutFooter className="relative items-center">
           {version ? <UpdaterProgress /> : null}
-          <div className="flex flex-row gap-2 max-md:flex-1 md:justify-end max-md:[&>button]:min-w-0 max-md:[&>button]:flex-1 max-md:[&>button]:whitespace-normal">
+          <div
+            data-slot="dialog-actions"
+            className="flex flex-row gap-2 max-md:flex-1 md:justify-end max-md:[&>button]:min-w-0 max-md:[&>button]:flex-1 max-md:[&>button]:whitespace-normal"
+          >
             <Button variant="outline" onClick={closeUpdaterDialog}>
               {status === "current"
                 ? t`完成`
@@ -163,3 +174,5 @@ function AndroidDownloadLabel() {
   const hasProgress = useUpdaterStore((state) => state.downloaded > 0);
   return hasProgress ? <Trans>继续下载</Trans> : <Trans>下载更新</Trans>;
 }
+
+export default withLiquidPage(UpdaterDialog);

@@ -1,0 +1,253 @@
+/* 设置页与管理面板共用已确认的透底分组，避免各页出现不同的卡片材质。 */
+html[data-material="liquid"] {
+  /* 同类配置行预留一致的控件空间，长说明和窄屏堆叠仍由内容撑高。 */
+  &
+    :is(
+      [data-settings-general],
+      [data-settings-features],
+      [data-settings-ai],
+      [data-settings-translation],
+      [data-settings-about],
+      [data-settings-backup],
+      [data-settings-mcp]
+    )
+    [data-settings-row] {
+    min-height: var(--liquid-settings-row-min-height);
+  }
+
+  /* 标题与小号动作共享占位，避免有无动作导致同级分组起点错位。 */
+  & [data-slot="settings-group-header"] {
+    min-height: var(--liquid-control-height-sm);
+    align-items: center;
+  }
+
+  & [data-slot="settings-group-title"] {
+    font-size: var(--liquid-control-font-size-sm);
+    line-height: 1.25rem;
+  }
+
+  & [data-settings-menu-trigger] {
+    min-height: var(--liquid-control-height);
+    height: auto;
+    padding: 0.5rem 0.75rem 0.5rem 0.875rem;
+    font-size: var(--liquid-control-font-size);
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
+  &
+    :is(
+      [data-settings-general],
+      [data-settings-features],
+      [data-settings-ai],
+      [data-settings-translation],
+      [data-settings-about],
+      [data-settings-backup],
+      [data-settings-mcp]
+    )
+    [data-slot="settings-group"],
+  & [data-material-panel] [data-slot="surface-panel"][data-variant="inset"],
+  & [data-formatter-page] > [data-slot="surface-panel"][data-variant="inset"] {
+    border-radius: 1.375rem;
+    border-color: var(--settings-group-edge, var(--border));
+    background-color: var(
+      --settings-group-fill,
+      color-mix(in srgb, var(--card) 18%, transparent)
+    );
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 2%, transparent);
+  }
+}
+
+/* 浮动侧栏沿用居中弹窗的共享材质，布局保留悬浮边距与侧向滑轨。 */
+html[data-material="liquid"] [data-slot="sheet-content"][data-material-panel] {
+  --material-panel-gap: 0.75rem;
+  max-width: calc(100vw - var(--material-panel-gap) * 2);
+  max-height: calc(100dvh - var(--material-panel-gap) * 2);
+  border: 1px solid var(--settings-group-edge, var(--border));
+  border-radius: 1.75rem;
+  background-color: transparent;
+  background-image: none;
+  backdrop-filter: none;
+  /* 显式 Motion 生命周期管理进退场，避免 CSS 动画和位移叠加。 */
+  &[data-material-panel-motion] {
+    animation: none;
+    transition: none;
+    will-change: transform;
+  }
+
+  & [data-slot="sheet-actions"] {
+    gap: 0.5rem;
+  }
+
+  /* 容器透出页面色场，控件以面板自己的中性表面取样，避免出现彩色实心按钮。 */
+  & [data-material-variant="button"],
+  & [data-slot="select-trigger"] {
+    background-color: var(--popover);
+  }
+
+  & [data-slot="select-trigger"][data-glass-fill] {
+    /* 官方画布会短暂移除 ready 读取底色，不能让 CSS 背景过渡返回透明中间帧。 */
+    transition-property: border-color, box-shadow;
+  }
+
+  & > [data-slot="sheet-body"] {
+    gap: 1.25rem;
+
+    & > [data-slot="surface-panel"] {
+      flex-shrink: 0;
+      padding: 1rem;
+    }
+  }
+
+  &:is([data-side="right"], [data-side="left"]) {
+    top: var(--material-panel-gap);
+    bottom: var(--material-panel-gap);
+    height: auto;
+    max-width: min(32rem, calc(100vw - var(--material-panel-gap) * 2));
+  }
+
+  &[data-side="right"] {
+    right: var(--material-panel-gap);
+  }
+
+  &[data-side="left"] {
+    left: var(--material-panel-gap);
+  }
+
+  &:is([data-side="top"], [data-side="bottom"]) {
+    right: var(--material-panel-gap);
+    left: var(--material-panel-gap);
+    width: auto;
+  }
+
+  &[data-side="top"] {
+    top: var(--material-panel-gap);
+  }
+
+  &[data-side="bottom"] {
+    bottom: var(--material-panel-gap);
+    max-height: min(90dvh, calc(100dvh - var(--material-panel-gap) * 2));
+  }
+
+  & [data-slot="surface-panel"][data-variant="inset"] {
+    background-image: none;
+  }
+
+  @media (width < 48rem) {
+    --material-panel-gap: 0.5rem;
+  }
+}
+
+/* 已适配页面共用已确认色场，分栏和控件取样保持同一坐标。 */
+html[data-material="liquid"][data-theme="aurora"]:has(
+    [data-settings-general],
+    [data-settings-features],
+    [data-settings-ai],
+    [data-settings-translation],
+    [data-settings-about],
+    [data-settings-backup],
+    [data-settings-mcp],
+    [data-activity-page],
+    [data-home-page],
+    [data-agent-page],
+    [data-crypto-liquid],
+    [data-media-page],
+    [data-poetry-page],
+    [data-formatter-page],
+    [data-vault-page],
+    [data-ssh-page],
+    [data-todo-page],
+    [data-translation-page],
+    [data-lan-page],
+    [data-lan-settings-panel]
+  ) {
+  --settings-group-fill: rgb(250 253 255 / 48%);
+  --settings-group-edge: #ffffff9e;
+  --settings-scene-base: #eaf0f9;
+  --settings-scene-a: radial-gradient(
+    ellipse at 28% 22%,
+    #89d4e6 0%,
+    #ace0ef 15%,
+    #adddf300 46%
+  );
+  --settings-scene-b: radial-gradient(
+    ellipse at 89% 35%,
+    #b0a9ef 0%,
+    #b7b4f080 25%,
+    #bab0ee00 58%
+  );
+  --settings-scene-c: linear-gradient(
+    122deg,
+    #d8f9fc00 13%,
+    #87d2f199 21%,
+    #edffffdd 24%,
+    #d4f4ff33 25%,
+    #94c9ef00 28%,
+    #a9b3f255 57%,
+    #b7a4f988 72%,
+    #9de5fca6 81%,
+    #fafcffee 83%,
+    #72cde5a6 86%,
+    #a4b6ef77 100%
+  );
+  --settings-scene-d: radial-gradient(
+    ellipse 82% 96% at 68% 108%,
+    #47dbff00 73%,
+    #5fc8ff1f 78%,
+    #5ea8e963 82%,
+    #c9e2ff66 83%,
+    #ffffffb0 84%,
+    #b2cdf154 85%,
+    #7ba6fd36 88%,
+    #808ffa00 98%
+  );
+
+  &.dark {
+    --settings-group-fill: rgb(19 31 54 / 48%);
+    --settings-group-edge: #cce7ff30;
+    --settings-scene-base: #141c2e;
+    --settings-scene-a: radial-gradient(
+      ellipse at 25% 19%,
+      #1e7187 0%,
+      #205673 18%,
+      #12324600 51%
+    );
+    --settings-scene-b: radial-gradient(
+      ellipse at 89% 35%,
+      #45438c 0%,
+      #3c397ea0 21%,
+      #34396d00 60%
+    );
+    --settings-scene-c: linear-gradient(
+      122deg,
+      #19345900 14%,
+      #5eaae43b 21%,
+      #53bde080 24%,
+      #38568100 27%,
+      #638bf03c 63%,
+      #5c5ab488 72%,
+      #42679980 79%,
+      #50e5ea88 82%,
+      #233f7b 86%,
+      #262456 100%
+    );
+    --settings-scene-d: radial-gradient(
+      ellipse 82% 96% at 68% 108%,
+      #2e53bd00 73%,
+      #2a59ad29 78%,
+      #236abb7d 82%,
+      #52b8fbad 83%,
+      #60d7f880 84%,
+      #2353a170 85%,
+      #264baa33 88%,
+      #16164f00 98%
+    );
+  }
+
+  & :is([data-material-shell], [data-material-scene]) {
+    background-color: var(--settings-scene-base);
+    background-image:
+      var(--settings-scene-d), var(--settings-scene-c), var(--settings-scene-b),
+      var(--settings-scene-a);
+  }
+}

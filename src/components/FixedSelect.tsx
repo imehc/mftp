@@ -38,10 +38,12 @@ export default function FixedSelect({
   children,
   alignment = "start",
   className,
+  materialSize,
   ...props
 }: ComponentProps<typeof Select> & {
   alignment?: "start" | "end";
   className?: string;
+  materialSize?: ComponentProps<typeof ToggleGroup>["materialSize"];
 }) {
   const { items, trigger } = inspect(children);
   const host = useRef<HTMLDivElement>(null);
@@ -115,6 +117,7 @@ export default function FixedSelect({
             ref={segments}
             type="single"
             variant="segmented"
+            materialSize={materialSize}
             spacing={1}
             id={segmented ? trigger?.id : undefined}
             aria-label={trigger?.["aria-label"] ?? label}

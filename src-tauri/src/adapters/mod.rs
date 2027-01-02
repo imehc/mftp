@@ -7,5 +7,7 @@ pub(crate) mod room_events;
 pub(crate) mod secrets;
 pub(crate) mod speech;
 pub(crate) mod ssh;
+#[cfg(target_os = "macos")]
+pub(crate) mod window_chrome;
 
 pub(crate) mod music;

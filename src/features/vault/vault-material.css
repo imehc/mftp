@@ -1,0 +1,148 @@
+/* 百分比以扣除导航、边距和窗口控制区后的工具栏内容宽度为准。 */
+html[data-material="liquid"] [data-liquid-page] [data-vault-search] {
+  flex: 0 1 35%;
+  min-width: var(--liquid-search-min-width);
+  max-width: var(--liquid-search-max-width);
+}
+
+/* 标题动作和编辑字段共用配置页的阅读宽度，外层滚动区域仍铺满详情栏。 */
+html[data-material="liquid"] [data-liquid-page] [data-vault-editor] {
+  & [data-vault-heading] {
+    width: 100%;
+    max-width: calc(var(--container-2xl) + 2 * var(--liquid-page-gutter));
+    margin-inline: auto;
+  }
+
+  & [data-vault-content] > form {
+    max-width: var(--container-2xl);
+    margin-inline: auto;
+  }
+}
+
+/* 工具栏沿用窗口安全区。列表和详情共用首行测量值，各自滚动。 */
+html[data-material="liquid"] [data-vault-page] {
+  & .vault-state {
+    margin-top: var(--vault-list-top-inset, 0px);
+    margin-inline: var(--liquid-page-gutter);
+  }
+
+  @media (width >= 48rem) {
+    & .vault-master {
+      width: min(36%, 20rem);
+    }
+
+    & [data-vault-heading] {
+      padding-top: var(--vault-list-top-inset, 0px);
+      padding-bottom: var(--liquid-toolbar-space);
+    }
+  }
+
+  & [data-vault-list] {
+    position: relative;
+    isolation: isolate;
+    overflow-x: hidden;
+    gap: 0.125rem;
+    padding: var(--vault-list-top-inset, 0px) var(--liquid-control-draw-gutter)
+      var(--liquid-page-gutter) var(--liquid-page-gutter);
+    scroll-padding-top: calc(
+      var(--vault-list-top-inset, 0px) + var(--liquid-toolbar-gap)
+    );
+  }
+
+  /* 与 SSH/SFTP 主机行一致，只有选中或拖动时才绘制玻璃。 */
+  & [data-vault-row] {
+    &:not([data-active]):not([data-dragging]):is(:hover, :focus-within) {
+      background-color: color-mix(in srgb, var(--surface) 18%, transparent);
+    }
+
+    &:is(:hover, :focus-within, [data-dragging]) [data-vault-drag] {
+      color: var(--foreground);
+    }
+
+    &:has(> [data-vault-drag]) {
+      padding-left: 2rem;
+
+      @media (pointer: coarse) {
+        padding-left: 2.5rem;
+      }
+    }
+  }
+
+  & [data-vault-drag] {
+    position: absolute;
+    left: 0.125rem;
+    width: 1.75rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    color: color-mix(in srgb, var(--muted-foreground) 75%, transparent);
+
+    &:is(:hover, :focus-visible) {
+      background-color: color-mix(in srgb, var(--surface) 24%, transparent);
+    }
+
+    @media (pointer: coarse) {
+      width: 2.25rem;
+      height: 2.5rem;
+    }
+  }
+
+  /* 只有精细指针下浮出复制操作，长文本在按钮前渐隐，触控保留行内入口。 */
+  @media (hover: hover) and (pointer: fine) {
+    & [data-vault-copy] {
+      position: absolute;
+      right: 0.375rem;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    & [data-vault-row]:is(:hover, :focus-within):has(> [data-vault-copy]) {
+      & [data-vault-copy] {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      & [data-vault-label] {
+        mask-image: linear-gradient(
+          to right,
+          black calc(100% - var(--liquid-control-height-sm) - 0.5rem),
+          transparent calc(100% - var(--liquid-control-height-sm))
+        );
+      }
+    }
+  }
+
+  & [data-vault-pane] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  & [data-vault-heading],
+  & [data-vault-footer] {
+    position: relative;
+    z-index: 2;
+  }
+
+  & [data-vault-content] {
+    position: absolute;
+    inset: 0;
+    overflow-x: hidden;
+    overflow-anchor: none;
+    padding: var(--vault-pane-top-inset, 0px) var(--liquid-page-gutter)
+      calc(var(--vault-pane-bottom-inset, 0px) + var(--liquid-page-gutter));
+    scroll-padding-top: calc(
+      var(--vault-pane-top-inset, 0px) + var(--liquid-toolbar-gap)
+    );
+    scroll-padding-bottom: calc(
+      var(--vault-pane-bottom-inset, 0px) + var(--liquid-toolbar-gap)
+    );
+  }
+
+  & [data-vault-content] fieldset {
+    min-width: 0;
+  }
+
+  & [data-vault-content] textarea {
+    min-height: 6rem;
+    resize: vertical;
+  }
+}

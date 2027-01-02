@@ -19,7 +19,6 @@ import {
   LockKeyhole,
   MessagesSquare,
   MonitorSmartphone,
-  Music2,
   TerminalSquare,
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
@@ -41,7 +40,7 @@ import {
 } from "~/lib/platform";
 import type { HomeCategoryId, HomeEntryVisibility } from "~/store/settings";
 
-export type HomeCategory = "tools" | "library" | "music" | "games";
+export type HomeCategory = HomeCategoryId;
 
 export const moduleDomainLabels: Record<ModuleDomain, ReactNode> = {
   connect: <Trans>连接与传输</Trans>,
@@ -53,7 +52,6 @@ export const moduleDomainLabels: Record<ModuleDomain, ReactNode> = {
 export const homeCategoryLabels: Record<HomeCategory, ReactNode> = {
   tools: <Trans>工具</Trans>,
   library: <Trans>文库</Trans>,
-  music: <Trans comment="独立音乐导航分类">音乐</Trans>,
   games: <Trans>小游戏</Trans>,
 };
 
@@ -172,13 +170,6 @@ export const homeEntries: HomeEntry[] = [
     }),
     icon: BookMarked,
     title: <Trans>古诗词</Trans>,
-  },
-  {
-    id: "music",
-    category: "music",
-    link: linkOptions({ to: "/music", preload: "intent" }),
-    icon: Music2,
-    title: <Trans comment="独立音乐导航分类">音乐</Trans>,
   },
   {
     id: "billiards",
@@ -327,13 +318,6 @@ export function isHomeEntryVisible(
   if (entry.category === "games" && !options.showGames) return false;
   if (options.hiddenCategories.includes(entry.category)) return false;
   return options.visibility[entry.id] !== false;
-}
-
-export function isMusicEntryHidden(
-  hiddenCategories: readonly string[],
-  visibility: HomeEntryVisibility,
-): boolean {
-  return hiddenCategories.includes("music") || visibility.music === false;
 }
 
 /** 由「上次使用的工具」找到对应入口；未在当前平台提供时返回 undefined。 */

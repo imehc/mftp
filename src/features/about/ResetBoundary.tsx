@@ -55,15 +55,15 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
     return <StartupResetCheck label={t`正在检查重置状态`} />;
   const busy = phase === "checking" || phase === "running";
   const finished = phase === "finished";
-  const labels: Record<AppDataResetStep, string> = {
-    poetry: t`诗词库与临时文件`,
-    credentials: t`AI 密钥`,
-    translation: t`离线翻译模型`,
-    music: t({
-      message: "音乐音频文件",
-      comment: "应用重置进度中表示已下载和缓存的音乐文件清理步骤",
-    }),
-  };
+  const labels = new Map<AppDataResetStep, string>([
+    ["poetry", t`诗词库与临时文件`],
+    ["credentials", t`AI 密钥`],
+    ["translation", t`离线翻译模型`],
+  ]);
+  // 旧版本留下的待处理步骤也必须出现在恢复界面。
+  for (const step of progress?.pending ?? []) {
+    if (!labels.has(step)) labels.set(step, t`其他应用数据`);
+  }
   return (
     <div className="app-shell bg-background text-foreground">
       <main
@@ -127,12 +127,12 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
                     </Trans>
                   </Badge>
                 </div>
-                {(Object.keys(labels) as AppDataResetStep[]).map((step) => (
+                {[...labels].map(([step, label]) => (
                   <div
                     key={step}
                     className="flex items-center justify-between gap-3 py-2.5"
                   >
-                    <span className="min-w-0">{labels[step]}</span>
+                    <span className="min-w-0">{label}</span>
                     <Badge
                       className="shrink-0"
                       variant={
@@ -172,7 +172,8 @@ export default function ResetBoundary({ children }: { children: ReactNode }) {
             <div className="flex w-full flex-col gap-2 text-left">
               {failures.map(({ step, error }) => (
                 <InlineErrorBanner key={step} className="wrap-anywhere">
-                  {labels[step]}：{describeError(error, t)}
+                  {labels.get(step) ?? t`其他应用数据`}：
+                  {describeError(error, t)}
                 </InlineErrorBanner>
               ))}
               {errors.map((error, i) => (

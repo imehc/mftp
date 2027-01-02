@@ -18,10 +18,12 @@ import {
 import { formatBytes } from "~/lib/format";
 
 import MediaProgress from "../components/MediaProgress";
+import { useMediaLiquid } from "../media-liquid";
 import { useImageCompress } from "./use-image-compress";
 
 export default function ImageCompressPanel() {
   const { t } = useLingui();
+  const liquid = useMediaLiquid();
   const inputRef = useRef<HTMLInputElement>(null);
   const {
     file,
@@ -62,7 +64,10 @@ export default function ImageCompressPanel() {
       onCancel={cancel}
     />
   ) : (
-    <div className="grid min-w-0 grid-cols-1 items-start gap-3 md:grid-cols-2">
+    <div
+      data-media-workspace=""
+      className="grid min-w-0 grid-cols-1 items-start gap-3 md:grid-cols-2"
+    >
       <CompressDropzone
         preview={
           previewUrl ? (
@@ -131,6 +136,7 @@ export default function ImageCompressPanel() {
                 className="gap-0"
               >
                 <TabsList
+                  size={liquid ? "md" : undefined}
                   aria-label={t`选择输出格式`}
                   className="h-8 w-full p-0.5"
                 >

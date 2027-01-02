@@ -1,0 +1,69 @@
+html[data-material="liquid"] {
+  /* 已确认的舒展比例：默认 40px，字号与尺寸共同跟随显示大小。 */
+  --liquid-control-height: 2.5rem;
+  --liquid-control-height-sm: 2rem;
+  --liquid-search-height: 2rem;
+  --liquid-settings-row-min-height: calc(var(--liquid-control-height) + 1.5rem);
+  --liquid-switch-height: 1.5rem;
+  --liquid-checkbox-size: 1.375rem;
+  --liquid-control-font-size: 0.875rem;
+  --liquid-control-font-size-sm: 0.8125rem;
+  --liquid-option-height: 2.25rem;
+  --liquid-control-draw-gutter: 0.75rem;
+
+  /* 桌面工作区以翻译页为基准，窗口安全区仍由窗口外壳提供。 */
+  & [data-desktop-platform] {
+    --liquid-page-gutter: 1rem;
+    --liquid-toolbar-space: 0.75rem;
+    --liquid-toolbar-gap: 0.5rem;
+
+    & [data-window-toolbar] {
+      padding-block: var(--liquid-toolbar-space);
+      gap: var(--liquid-toolbar-gap);
+    }
+
+    /* 搜索栏在正文内时，外层负责顶距，后续行用布局 gap 分隔。 */
+    & .app-page-gutter:has(> :is([data-home-page], [data-agent-filters])) {
+      padding-top: var(--liquid-toolbar-space);
+      padding-inline: var(--liquid-page-gutter);
+      padding-bottom: max(var(--liquid-page-gutter), var(--safe-bottom, 0px));
+
+      & [data-window-toolbar] {
+        min-height: max(
+          0px,
+          calc(
+            var(--window-chrome-height, 0px) - 2 * var(--liquid-toolbar-space)
+          )
+        );
+        padding-block: 0;
+        align-items: flex-start;
+      }
+    }
+
+    & [data-home-page] .grid:has(> :is([data-home-status], [data-home-entry])) {
+      column-gap: var(--liquid-page-gutter);
+    }
+  }
+
+  /* 搜索工具栏复用搜索高度；桌面宿主在 density 样式中跟随常规 Token。 */
+  & [data-search-toolbar] {
+    --liquid-control-height: var(--liquid-search-height);
+  }
+
+  & [data-material-control] {
+    border-radius: 9999px;
+  }
+
+  & [data-selection-source] {
+    border-radius: 1rem;
+  }
+}
+
+@media (width < 48rem), (pointer: coarse) {
+  html[data-material="liquid"] {
+    --liquid-control-height: 2.75rem;
+    --liquid-control-height-sm: 2.5rem;
+    --liquid-search-height: var(--liquid-control-height);
+    --liquid-option-height: 2.5rem;
+  }
+}

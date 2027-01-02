@@ -1,0 +1,111 @@
+/* 两种玻璃共用静态表面。引擎异步加载、不可用或丢失上下文时仍保留此层。 */
+html:is([data-material="frosted"], [data-material="liquid"]) {
+  --glass-wash: color-mix(in oklab, var(--primary) 12%, transparent);
+  --glass-band-start: color-mix(in srgb, var(--primary) 32%, var(--canvas));
+  --glass-band-end: color-mix(in srgb, var(--primary) 20%, var(--surface));
+
+  &[data-theme="aurora"] {
+    --glass-wash: #66cee442;
+    --glass-band-start: #75d9eb;
+    --glass-band-end: #ad9afb;
+  }
+
+  &.dark[data-theme="aurora"] {
+    --glass-wash: #288ab936;
+    --glass-band-start: #16698d;
+    --glass-band-end: #534497;
+  }
+
+  &[data-theme="contrast"] {
+    --glass-wash: transparent;
+    --glass-band-start: var(--secondary);
+    --glass-band-end: var(--surface);
+  }
+
+  /* 色带固定在主窗口内容区，切页、收起侧栏和滚动分栏时共用同一坐标。 */
+  & :is([data-material-shell], [data-material-scene]) {
+    background-color: color-mix(in srgb, var(--canvas) 60%, var(--surface));
+    background-image:
+      radial-gradient(ellipse 78% 86% at 0% 0%, var(--glass-wash), transparent),
+      radial-gradient(
+        ellipse 58% 70% at 100% 0%,
+        color-mix(in srgb, var(--glass-band-start) 20%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        ellipse 82% 88% at 90% 100%,
+        color-mix(in srgb, var(--glass-band-end) 36%, transparent),
+        transparent
+      );
+
+    /* 只透出页面和分栏的底色，卡片、吸顶表头、编辑区和浮层保留各自的表面。 */
+    &
+      :is(
+        main,
+        .workbench-pane,
+        [data-slot="workbench-sidebar"],
+        [data-slot="bottom-navigation"]
+      ),
+    & [data-slot="split-workbench"] > :is(aside, section) {
+      background-color: transparent;
+    }
+  }
+
+  & [data-material-scene] {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  & [data-slot="settings-group"] {
+    background-color: color-mix(in srgb, var(--card) 18%, transparent);
+  }
+
+  & [data-selection-source] > header {
+    background-image: linear-gradient(
+      110deg,
+      var(--glass-wash),
+      transparent 60%,
+      var(--accent-soft)
+    );
+  }
+
+  & button[data-material-control] {
+    position: relative;
+    isolation: isolate;
+    color: var(--foreground);
+  }
+
+  & [data-material-backdrop],
+  & [data-material-band],
+  & [data-material-face] {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  & [data-material-backdrop] {
+    z-index: -1;
+    background-color: var(--canvas);
+  }
+
+  & [data-material-band] {
+    background-image: linear-gradient(
+      118deg,
+      var(--glass-band-start),
+      var(--canvas) 42%,
+      var(--glass-band-end) 78%,
+      var(--glass-band-start)
+    );
+  }
+
+  & [data-material-face] {
+    background-color: color-mix(in srgb, var(--surface) 72%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 35%),
+      0 1px 4px var(--border);
+    backdrop-filter: blur(10px) saturate(125%);
+  }
+}

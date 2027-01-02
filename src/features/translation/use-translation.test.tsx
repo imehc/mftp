@@ -77,6 +77,31 @@ afterEach(async () => {
 });
 
 describe("离线翻译任务生命周期", () => {
+  it("模型下载错误与翻译错误分别归属，下载的迟到失败仍归模型", async () => {
+    const pending = deferred<void>();
+    vi.mocked(ipc.translationDownload).mockReturnValue(pending.promise);
+    const error = {
+      kind: "io",
+      code: "io:permission_denied",
+      message: "Denied",
+      args: {},
+    };
+    let done!: Promise<void>;
+    await act(async () => {
+      done = controller.download("model-a");
+    });
+    await act(async () => {
+      pending.reject(error);
+      await done;
+    });
+    expect(controller.error).toEqual(error);
+    expect(controller.errorSource).toBe("model");
+    vi.mocked(ipc.translationRun).mockRejectedValue(error);
+    await act(async () => controller.run(request));
+    expect(controller.error).toEqual(error);
+    expect(controller.errorSource).toBe("translation");
+  });
+
   it("忽略旧任务和重复序号，完成响应补齐流式尾部", async () => {
     const pending = deferred<string>();
     vi.mocked(ipc.translationRun).mockReturnValue(pending.promise);

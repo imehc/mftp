@@ -1,4 +1,5 @@
 use super::access::ModuleGrant;
+use crate::error::AppError;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::BTreeMap;
@@ -26,6 +27,61 @@ pub struct McpIssuedCredential {
     pub token: String,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum McpServiceState {
+    #[default]
+    Stopped,
+    Starting,
+    Running,
+    Stopping,
+    Error,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct McpServiceStatus {
+    pub state: McpServiceState,
+    pub error: Option<AppError>,
+}
+
+impl McpServiceStatus {
+    pub(crate) fn stopped() -> Self {
+        Self {
+            state: McpServiceState::Stopped,
+            error: None,
+        }
+    }
+
+    pub(crate) fn starting() -> Self {
+        Self {
+            state: McpServiceState::Starting,
+            error: None,
+        }
+    }
+
+    pub(crate) fn running() -> Self {
+        Self {
+            state: McpServiceState::Running,
+            error: None,
+        }
+    }
+
+    pub(crate) fn stopping() -> Self {
+        Self {
+            state: McpServiceState::Stopping,
+            error: None,
+        }
+    }
+
+    pub(crate) fn error(error: AppError) -> Self {
+        Self {
+            state: McpServiceState::Error,
+            error: Some(error),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct McpSnapshot {
@@ -33,6 +89,7 @@ pub struct McpSnapshot {
     pub stopping: bool,
     pub port: u16,
     pub endpoint: Option<String>,
+    pub enabled_modules: Vec<String>,
     pub credentials: Vec<McpCredential>,
 }
 

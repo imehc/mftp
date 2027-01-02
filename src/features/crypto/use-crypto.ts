@@ -8,6 +8,7 @@ import {
   digestShaAll,
   encodeHex,
   type JwtDecoded,
+  SHA_VARIANTS,
   type ShaVariant,
   utf8ByteLength,
 } from "./algorithms";
@@ -25,9 +26,7 @@ export function useCrypto() {
   const [input, setInput] = useState("");
   const [shaState, setShaState] = useState<{
     input: string;
-    uppercase: boolean;
     digests: Record<ShaVariant, string> | null;
-    error: string | null;
   } | null>(null);
 
   const variant = urlSafe ? "url-safe" : "standard";
@@ -37,36 +36,32 @@ export function useCrypto() {
   useEffect(() => {
     if (algorithm !== "sha" || !input) return;
     let cancelled = false;
-    void digestShaAll(input, uppercase)
+    void digestShaAll(input, false)
       .then((digests) => {
         if (!cancelled) {
-          setShaState({ input, uppercase, digests, error: null });
+          setShaState({ input, digests });
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setShaState({
-            input,
-            uppercase,
-            digests: null,
-            error: t`计算摘要失败`,
-          });
+          setShaState({ input, digests: null });
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [algorithm, input, uppercase, t]);
+  }, [algorithm, input]);
 
   const activeSha =
-    algorithm === "sha" &&
-    input &&
-    shaState?.input === input &&
-    shaState.uppercase === uppercase
-      ? shaState
-      : null;
-  const shaDigests = activeSha?.digests ?? null;
-  const shaError = activeSha?.error ?? null;
+    algorithm === "sha" && input && shaState?.input === input ? shaState : null;
+  // 大小写只影响展示和复制，切换时沿用同一组摘要和可用状态。
+  let shaDigests = activeSha?.digests ?? null;
+  if (shaDigests && uppercase) {
+    shaDigests = { ...shaDigests };
+    for (const variant of SHA_VARIANTS) {
+      shaDigests[variant] = shaDigests[variant].toUpperCase();
+    }
+  }
 
   let output = "";
   let error: string | null = null;
@@ -102,7 +97,7 @@ export function useCrypto() {
     }
   } else if (algorithm === "sha") {
     output = shaDigests?.["SHA-256"] ?? "";
-    error = shaError;
+    if (activeSha && !shaDigests) error = t`计算摘要失败`;
   } else if (algorithm === "jwt" && input.trim()) {
     const outcome = decodeJwt(input);
     if (outcome.ok) {

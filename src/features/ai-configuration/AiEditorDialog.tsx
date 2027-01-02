@@ -29,7 +29,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
+import { InputGroup, InputGroupInput } from "~/components/ui/input-group";
 import { PasswordInput } from "~/components/ui/password-input";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { describeError } from "~/lib/errors";
@@ -94,14 +94,14 @@ export default function AiEditorDialog({
       >
         <DialogLayoutContent
           placement="responsive-sheet"
-          className="md:max-w-lg"
+          className="md:max-w-lg [[data-material=liquid]_&]:md:max-w-md"
           showCloseButton={false}
           aria-describedby={undefined}
         >
           <DialogLayoutHeader showCloseButton>
             <DialogTitle>{title}</DialogTitle>
           </DialogLayoutHeader>
-          <DialogLayoutBody>
+          <DialogLayoutBody className="overflow-x-hidden">
             {useMobileTabs ? (
               <Tabs
                 value={mobileTab}
@@ -111,7 +111,11 @@ export default function AiEditorDialog({
                 }}
                 className="mb-3 gap-0"
               >
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList
+                  aria-label={t`服务配置`}
+                  size="lg"
+                  className="grid w-full grid-cols-2"
+                >
                   <TabsTrigger value="endpoint">
                     <Trans>服务地址</Trans>
                   </TabsTrigger>
@@ -160,8 +164,8 @@ export default function AiEditorDialog({
                         className="flex flex-col gap-3"
                       >
                         {creating ? (
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-muted-foreground text-xs">
+                          <div className="flex flex-wrap items-center gap-1.5 [[data-material=liquid]_&]:gap-2">
+                            <span className="text-muted-foreground text-xs [[data-material=liquid]_&]:w-full">
                               <Trans>快速预设</Trans>
                             </span>
                             {(
@@ -209,14 +213,16 @@ export default function AiEditorDialog({
                           <FieldLabel htmlFor="ai-name">
                             <Trans>名称</Trans>
                           </FieldLabel>
-                          <Input
-                            id="ai-name"
-                            value={form.name}
-                            onChange={(e) => form.setName(e.target.value)}
-                            required
-                            maxLength={80}
-                            autoFocus={desktop}
-                          />
+                          <InputGroup className="bg-muted/40">
+                            <InputGroupInput
+                              id="ai-name"
+                              value={form.name}
+                              onChange={(e) => form.setName(e.target.value)}
+                              required
+                              maxLength={80}
+                              autoFocus={desktop}
+                            />
+                          </InputGroup>
                         </Field>
                         <AiProtocolField
                           value={form.protocol}
@@ -227,23 +233,26 @@ export default function AiEditorDialog({
                           <FieldLabel htmlFor="ai-url">
                             <Trans>服务地址</Trans>
                           </FieldLabel>
-                          <Input
-                            id="ai-url"
-                            type="url"
-                            value={form.baseUrl}
-                            onChange={(e) => {
-                              form.setBaseUrl(e.target.value);
-                              form.setAddressConfirmed(false);
-                            }}
-                            required
-                            autoCapitalize="none"
-                            spellCheck={false}
-                          />
+                          <InputGroup className="bg-muted/40">
+                            <InputGroupInput
+                              id="ai-url"
+                              type="url"
+                              value={form.baseUrl}
+                              onChange={(e) => {
+                                form.setBaseUrl(e.target.value);
+                                form.setAddressConfirmed(false);
+                              }}
+                              required
+                              autoCapitalize="none"
+                              spellCheck={false}
+                            />
+                          </InputGroup>
                         </Field>
                         {form.addressChanged ? (
                           <Field orientation="horizontal">
                             <Checkbox
                               id="ai-address-confirm"
+                              className="[[data-material=liquid]_&]:size-4.5"
                               checked={form.addressConfirmed}
                               onCheckedChange={(value) =>
                                 form.setAddressConfirmed(value === true)
@@ -334,14 +343,16 @@ export default function AiEditorDialog({
                             <FieldLabel htmlFor="ai-display-name">
                               <Trans>显示名称（可选）</Trans>
                             </FieldLabel>
-                            <Input
-                              id="ai-display-name"
-                              value={form.displayName}
-                              onChange={(e) =>
-                                form.setDisplayName(e.target.value)
-                              }
-                              maxLength={80}
-                            />
+                            <InputGroup className="bg-muted/40">
+                              <InputGroupInput
+                                id="ai-display-name"
+                                value={form.displayName}
+                                onChange={(e) =>
+                                  form.setDisplayName(e.target.value)
+                                }
+                                maxLength={80}
+                              />
+                            </InputGroup>
                           </Field>
                         ) : null}
                       </div>

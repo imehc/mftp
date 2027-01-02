@@ -9,6 +9,7 @@ import {
   Home,
   Info,
   Languages,
+  Layers,
   Moon,
   Palette,
   PanelLeft,
@@ -30,16 +31,18 @@ import {
   DialogDescription,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { SearchInput } from "~/components/workbench";
 import {
   availableHomeEntries,
   currentHomePlatform,
   isHomeEntryVisible,
 } from "~/features/home/entries";
 import {
-  type ColorTheme,
-  colorThemes,
-  resolveColorTheme,
-} from "~/lib/color-theme";
+  materialOptions,
+  themeOptions,
+} from "~/features/settings/appearance-options";
+import { colorThemes } from "~/lib/color-theme";
+import { materials } from "~/lib/material-theme";
 import {
   moduleAvailableOn,
   type ModuleId,
@@ -72,7 +75,6 @@ const MODULE_SEARCH_KEYWORDS: Record<ModuleId, string> = {
     "agent sessions claude codex opencode history ai 会话 对话 历史",
   mcp: "mcp agent server token model context protocol 本机 服务",
   library: "library poetry poem chinese tang song 古诗词 文库 诗词 古诗",
-  music: "music audio song playlist lyrics bilibili 音乐 歌曲 播放 歌单 歌词",
   billiards: "billiards pool snooker 8ball 9ball 台球 斯诺克 桌球",
   gomoku: "gomoku five in a row gobang 五子棋 棋类",
   reversi: "reversi othello 黑白棋 翻转棋 棋类",
@@ -100,7 +102,7 @@ interface CommandItem {
  * 让多模块工作台无需反复返回首页即可一步抵达目标。
  */
 export default function CommandPalette() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const navigate = useNavigate();
   const open = useCommandPaletteStore((state) => state.open);
   const setOpen = useCommandPaletteStore((state) => state.setOpen);
@@ -115,6 +117,7 @@ export default function CommandPalette() {
   const homeEntryVisibility = useSettingsStore(
     (state) => state.homeEntryVisibility,
   );
+  const setMaterial = useSettingsStore((state) => state.setMaterial);
   const setColorTheme = useSettingsStore((state) => state.setColorTheme);
   const desktop = useDesktopLayout();
   const hosts = useHostsStore((state) => state.hosts);
@@ -123,6 +126,8 @@ export default function CommandPalette() {
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const restoreFocus = useRef(false);
   const keyboardNavigatingRef = useRef(false);
 
   const [prevOpen, setPrevOpen] = useState(open);
@@ -147,7 +152,8 @@ export default function CommandPalette() {
     if (!open) return;
     // 不在打开全局搜索时主动读取主机列表，避免触发系统钥匙串/密钥库授权弹窗；
     // 仅在用户进入 SSH/SFTP 模块后，直接复用内存中已加载的主机条目。
-    requestAnimationFrame(() => inputRef.current?.focus());
+    const frame = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
   const mcpModule = moduleMetadata("mcp");
@@ -186,7 +192,7 @@ export default function CommandPalette() {
       ? [
           {
             id: "mod:mcp",
-            label: <Trans>本机 MCP 服务</Trans>,
+            label: <Trans>MCP 服务</Trans>,
             keywords: "mcp agent server token 服务",
             group: t`模块`,
             icon: <Bot className="size-4" />,
@@ -314,37 +320,28 @@ export default function CommandPalette() {
       icon: <Gamepad2 className="size-4" />,
       run: () => setShowGames(!showGames),
     },
-    ...colorThemes.map(({ value }) => {
-      const themeMeta: Record<
-        ColorTheme,
-        { label: ReactNode; keywords: string }
-      > = {
-        default: {
-          label: <Trans>主题：默认 Graphite</Trans>,
-          keywords: "theme palette color graphite default 主题 配色 默认 石墨",
-        },
-        paper: {
-          label: <Trans>主题：暖纸 Paper</Trans>,
-          keywords: "theme palette color paper warm 主题 配色 暖纸",
-        },
-        nordic: {
-          label: <Trans>主题：峡湾 Nordic</Trans>,
-          keywords: "theme palette color nordic cyan slate 主题 配色 峡湾",
-        },
-        contrast: {
-          label: <Trans>主题：高对比</Trans>,
-          keywords: "theme palette color contrast high a11y 主题 配色 高对比",
-        },
-      };
-      return {
-        id: `act:palette:${value}`,
-        label: themeMeta[value].label,
-        keywords: themeMeta[value].keywords,
-        group: t`快捷操作`,
-        icon: <Palette className="size-4" />,
-        run: () => setColorTheme(resolveColorTheme(value)),
-      };
-    }),
+    ...colorThemes.map(({ value }) => ({
+      id: `act:palette:${value}`,
+      label: i18n._(themeOptions[value].command),
+      keywords: themeOptions[value].keywords,
+      group: t`快捷操作`,
+      icon: <Palette className="size-4" />,
+      run: () => {
+        restoreFocus.current = true;
+        setColorTheme(value);
+      },
+    })),
+    ...materials.map((value) => ({
+      id: `act:material:${value}`,
+      label: i18n._(materialOptions[value].command),
+      keywords: materialOptions[value].keywords,
+      group: t`快捷操作`,
+      icon: <Layers className="size-4" />,
+      run: () => {
+        restoreFocus.current = true;
+        setMaterial(value);
+      },
+    })),
   ];
 
   const normalized = query.trim().toLowerCase();
@@ -370,7 +367,7 @@ export default function CommandPalette() {
       ?.scrollIntoView({ block: "nearest" });
   }, [open, activeItemId]);
 
-  function execute(item: CommandItem) {
+  function handleExecute(item: CommandItem) {
     setOpen(false);
     item.run();
   }
@@ -378,9 +375,33 @@ export default function CommandPalette() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
+        data-command-palette=""
         showCloseButton={false}
         origin="center"
         focusMode
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          previousFocus.current =
+            active instanceof HTMLElement && active !== document.body
+              ? active
+              : null;
+          restoreFocus.current = true;
+        }}
+        onCloseAutoFocus={(event) => {
+          // 面板退场时若用户已移至其他控件，不抢回焦点。
+          const target = previousFocus.current;
+          if (!restoreFocus.current || !target?.isConnected) return;
+          event.preventDefault();
+          if (useCommandPaletteStore.getState().open) return;
+          const active = document.activeElement;
+          if (
+            active === document.body ||
+            (event.target instanceof HTMLElement &&
+              event.target.contains(active))
+          ) {
+            target.focus({ preventScroll: true });
+          }
+        }}
         className="flex max-h-full flex-col gap-0 overflow-hidden p-0 max-md:self-start md:max-w-lg"
       >
         <DialogTitle className="sr-only">
@@ -389,91 +410,87 @@ export default function CommandPalette() {
         <DialogDescription className="sr-only">
           <Trans>搜索并跳转模块、主机、设置或执行快捷操作</Trans>
         </DialogDescription>
-        <div className="border-border flex shrink-0 items-center gap-2 border-b px-3 py-1.5 md:gap-2.5 md:px-3.5 md:py-2.5">
-          <Search
-            aria-hidden
-            className="text-muted-foreground size-4 shrink-0"
-          />
-          <input
-            ref={inputRef}
-            type="search"
-            enterKeyHint="search"
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            role="combobox"
-            aria-expanded={open}
-            aria-controls="command-palette-listbox"
-            aria-activedescendant={
-              filtered[clampedIndex]
-                ? `command-palette-option-${clampedIndex}`
-                : undefined
+        <SearchInput
+          ref={inputRef}
+          variant="command"
+          materialVariant="field"
+          clearable={false}
+          leading={<Search aria-hidden className="size-4 shrink-0" />}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls="command-palette-listbox"
+          aria-activedescendant={
+            filtered[clampedIndex]
+              ? `command-palette-option-${clampedIndex}`
+              : undefined
+          }
+          aria-label={t`搜索命令`}
+          value={query}
+          onValueChange={(value) => {
+            setQuery(value);
+            setActiveIndex(0);
+          }}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.key === "Process") {
+              return;
             }
-            aria-label={t`搜索命令`}
-            value={query}
-            data-slot="input"
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setActiveIndex(0);
-            }}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || event.key === "Process") {
-                return;
-              }
-              if (event.key === "ArrowDown" && filtered.length > 0) {
-                event.preventDefault();
-                keyboardNavigatingRef.current = true;
-                setActiveIndex((clampedIndex + 1) % filtered.length);
-              } else if (event.key === "ArrowUp" && filtered.length > 0) {
-                event.preventDefault();
-                keyboardNavigatingRef.current = true;
-                setActiveIndex(
-                  (clampedIndex - 1 + filtered.length) % filtered.length,
-                );
-              } else if (event.key === "Enter" && filtered[clampedIndex]) {
-                event.preventDefault();
-                execute(filtered[clampedIndex]);
-              }
-            }}
-            placeholder={t`搜索模块、SSH 主机、设置或快捷操作…`}
-            className="placeholder:text-muted-foreground/75 min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              aria-label={t`清除搜索`}
-              onClick={() => {
-                setQuery("");
-                setActiveIndex(0);
-                inputRef.current?.focus();
-              }}
-            >
-              <X aria-hidden />
-            </Button>
-          ) : null}
-          {!desktop || isMobilePlatform() ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground shrink-0"
-              onClick={() => setOpen(false)}
-            >
-              <Trans>取消</Trans>
-            </Button>
-          ) : (
-            <kbd className="text-muted-foreground/75 font-mono text-[11px]">
-              ESC
-            </kbd>
-          )}
-        </div>
+            if (event.key === "ArrowDown" && filtered.length > 0) {
+              event.preventDefault();
+              keyboardNavigatingRef.current = true;
+              setActiveIndex((clampedIndex + 1) % filtered.length);
+            } else if (event.key === "ArrowUp" && filtered.length > 0) {
+              event.preventDefault();
+              keyboardNavigatingRef.current = true;
+              setActiveIndex(
+                (clampedIndex - 1 + filtered.length) % filtered.length,
+              );
+            } else if (event.key === "Enter" && filtered[clampedIndex]) {
+              event.preventDefault();
+              restoreFocus.current = false;
+              handleExecute(filtered[clampedIndex]);
+            }
+          }}
+          placeholder={t`搜索`}
+          trailing={
+            <>
+              {query ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={t`清除搜索`}
+                  onClick={() => {
+                    setQuery("");
+                    setActiveIndex(0);
+                    inputRef.current?.focus();
+                  }}
+                >
+                  <X aria-hidden />
+                </Button>
+              ) : null}
+              {!desktop || isMobilePlatform() ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground shrink-0"
+                  onClick={() => setOpen(false)}
+                >
+                  <Trans>取消</Trans>
+                </Button>
+              ) : (
+                <kbd className="text-muted-foreground/75 font-mono text-[11px]">
+                  ESC
+                </kbd>
+              )}
+            </>
+          }
+        />
         <div
           id="command-palette-listbox"
           ref={listRef}
           role="listbox"
+          data-slot="command-list"
           aria-label={t`命令结果`}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5 md:max-h-80"
         >
@@ -504,13 +521,17 @@ export default function CommandPalette() {
                 id={`command-palette-option-${index}`}
                 type="button"
                 role="option"
+                data-slot="command-item"
                 aria-selected={index === clampedIndex}
                 onMouseEnter={() => {
                   if (!desktop) return;
                   keyboardNavigatingRef.current = false;
                   setActiveIndex(index);
                 }}
-                onClick={() => execute(item)}
+                onClick={() => {
+                  restoreFocus.current = false;
+                  handleExecute(item);
+                }}
                 className={cn(
                   "active:bg-accent-soft flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none md:min-h-0 md:rounded-md md:px-2.5",
                   desktop && index === clampedIndex

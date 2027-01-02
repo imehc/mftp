@@ -1,19 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { cn } from "cn";
-import {
-  ChevronRight,
-  Gamepad2,
-  Home,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Settings,
-} from "lucide-react";
+import { ChevronRight, Gamepad2, Home, Search, Settings } from "lucide-react";
 import { m } from "motion/react";
-import { lazy, type ReactNode, Suspense, useState } from "react";
+import type { ReactNode } from "react";
 
+import { preloadLiquidDialogSurface } from "~/components/liquid-glass/dialog/MaterialDialogSurface";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { warmLiquidMaterial } from "~/components/liquid-glass/preload";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { CollapsibleMotion } from "~/components/motion";
+import { SidebarDivider } from "~/components/workbench/SidebarDivider";
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { useCommandPaletteStore } from "~/features/command-palette/store";
 import {
@@ -21,19 +18,17 @@ import {
   isHomeEntryVisible,
   moduleDomainLabels,
 } from "~/features/home/entries";
-import { useMiniPlayerSurface } from "~/features/music/player/visibility";
-import { INDICATOR_SPRING } from "~/lib/motion";
-
-const SidebarMiniPlayer = lazy(
-  () => import("~/features/music/player/SidebarMiniPlayer"),
-);
+import LanStatusBadge from "~/features/lan-transfer/LanStatusBadge";
+import McpStatusBadge from "~/features/mcp/McpStatusEntry";
+import type { EntryStatusVariant } from "~/features/navigation/EntryStatusBadge";
+import SshSftpStatusBadge from "~/features/ssh-sftp/SshSftpStatusBadge";
 import {
   type ModuleDomain,
   type ModuleId,
   moduleMetadata,
 } from "~/lib/module-metadata";
+import { INDICATOR_SPRING } from "~/lib/motion";
 import { isMacosPlatform } from "~/lib/platform";
-import { useSessionsStore } from "~/store/sessions";
 import { useSettingsStore } from "~/store/settings";
 
 import type { NavigationSection } from "./NavigationItems";
@@ -46,7 +41,7 @@ interface SidebarEntry {
   to: string;
   search?: Record<string, unknown>;
   match: (pathname: string, search: Record<string, unknown>) => boolean;
-  badge?: ReactNode;
+  badge: (variant: EntryStatusVariant) => ReactNode;
 }
 
 const DOMAIN_ORDER: readonly ModuleDomain[] = [
@@ -63,6 +58,7 @@ export default function NavigationRailDesktop({
   active: NavigationSection;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -81,18 +77,15 @@ export default function NavigationRailDesktop({
   );
   const visibility = useSettingsStore((state) => state.homeEntryVisibility);
   const openPalette = useCommandPaletteStore((state) => state.setOpen);
-  const connectedSshCount = useSessionsStore(
-    (state) =>
-      state.sessions.filter((session) => session.status === "connected").length,
-  );
-  const miniPlayerSurface = useMiniPlayerSurface();
-  const [sidebarPlayerActivated, setSidebarPlayerActivated] = useState(
-    miniPlayerSurface === "sidebar",
-  );
-  if (miniPlayerSurface === "sidebar" && !sidebarPlayerActivated) {
-    setSidebarPlayerActivated(true);
-  }
   const macos = isMacosPlatform();
+
+  function preloadSearchMaterial() {
+    if (!liquid) return;
+    warmLiquidMaterial();
+    void preloadLiquidDialogSurface().catch(() => {
+      // 预取失败沿用共享弹窗的静态材质，不阻止搜索入口。
+    });
+  }
 
   const domainLabels = moduleDomainLabels;
 
@@ -107,7 +100,6 @@ export default function NavigationRailDesktop({
     vault: t`密码本`,
     todo: t`待办事项`,
     library: t`古诗词`,
-    music: t`音乐`,
   };
 
   const visibleEntries = availableHomeEntries.filter(
@@ -137,13 +129,13 @@ export default function NavigationRailDesktop({
       search: linkSearch,
       match: (path) =>
         to === "/" ? path === "/" : path === to || path.startsWith(`${to}/`),
-      badge:
-        entry.id === "ssh-sftp" && connectedSshCount > 0 ? (
-          <span className="text-muted-foreground inline-flex items-center gap-1 text-[11px] tabular-nums">
-            <span className="bg-success size-1.5 rounded-full" />
-            {connectedSshCount}
-          </span>
-        ) : undefined,
+      badge: (variant) => {
+        if (entry.id === "ssh-sftp")
+          return <SshSftpStatusBadge variant={variant} />;
+        if (entry.id === "lan-transfer")
+          return <LanStatusBadge variant={variant} />;
+        return null;
+      },
     });
   }
 
@@ -158,6 +150,7 @@ export default function NavigationRailDesktop({
       match: (path, query) =>
         path.startsWith("/games/") ||
         (path === "/" && query.category === "games"),
+      badge: () => null,
     });
   }
 
@@ -174,47 +167,44 @@ export default function NavigationRailDesktop({
     <aside
       data-slot="workbench-sidebar"
       className={cn(
-        "border-sidebar-border bg-sidebar text-sidebar-foreground flex shrink-0 flex-col border-r transition-[width] duration-200 select-none motion-reduce:transition-none",
+        "border-sidebar-border bg-sidebar text-sidebar-foreground relative flex shrink-0 flex-col border-r transition-[width] duration-200 select-none motion-reduce:transition-none",
         navCollapsed ? "w-14" : "w-52",
       )}
     >
-      {/* 顶部侧栏折叠/展开区：全桌面端统一为与右侧 ToolPageHeader 等高的 h-11，展开与折叠按钮固定在同一坐标。 */}
+      <SidebarDivider
+        collapsed={navCollapsed}
+        onToggle={() => setNavCollapsed(!navCollapsed)}
+        label={navCollapsed ? t`展开侧栏` : t`收起侧栏`}
+      />
+      {/* 顶部仅保留原生窗口控制和拖动安全区。 */}
       <div
+        data-slot="sidebar-header"
         data-tauri-drag-region
         className="flex h-11 shrink-0 items-center px-3.5"
-      >
-        <button
-          type="button"
-          onClick={() => setNavCollapsed(!navCollapsed)}
-          aria-label={navCollapsed ? t`展开侧栏` : t`收起侧栏`}
-          title={navCollapsed ? t`展开侧栏` : t`收起侧栏`}
-          className="text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2"
-        >
-          {navCollapsed ? (
-            <PanelLeftOpen className="size-4" />
-          ) : (
-            <PanelLeftClose className="size-4" />
-          )}
-        </button>
-      </div>
+      />
 
       {/* 全局 ⌘K 命令面板入口：与下方导航项保持同一垂直中轴线。 */}
       <div className="px-2 pb-2">
         <button
           type="button"
+          data-slot="sidebar-search"
+          data-material-control=""
+          onPointerEnter={preloadSearchMaterial}
+          onFocus={preloadSearchMaterial}
           onClick={() => openPalette(true)}
-          aria-label={t`搜索或跳转`}
-          title={t`搜索或跳转`}
+          aria-label={t`搜索`}
+          title={t`搜索`}
           className={cn(
             "border-sidebar-border bg-background/70 text-muted-foreground hover:bg-background hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring flex h-8 w-full cursor-pointer items-center rounded-lg border px-2 text-xs transition-colors outline-none focus-visible:ring-2",
             navCollapsed ? "justify-center px-0" : "justify-between gap-2",
           )}
         >
+          <MaterialLayer variant="search" interactive={false} />
           <span className="flex min-w-0 items-center gap-2">
             <Search aria-hidden className="size-3.5 shrink-0" />
             {!navCollapsed ? (
               <span className="truncate">
-                <Trans>搜索或跳转…</Trans>
+                <Trans>搜索</Trans>
               </span>
             ) : null}
           </span>
@@ -234,6 +224,7 @@ export default function NavigationRailDesktop({
           to="/"
           search={{ category: "tools" }}
           aria-current={isHubActive ? "page" : undefined}
+          data-material-navigation-item=""
           aria-label={navCollapsed ? t`概览` : undefined}
           title={navCollapsed ? t`概览` : undefined}
           className={cn(
@@ -244,8 +235,10 @@ export default function NavigationRailDesktop({
             navCollapsed && "justify-center px-0",
           )}
         >
+          {liquid && isHubActive ? <MaterialLayer variant="selection" /> : null}
           {isHubActive ? (
             <m.span
+              data-material-navigation-indicator=""
               layoutId="desktop-nav-active-bar"
               transition={INDICATOR_SPRING}
               aria-hidden
@@ -302,6 +295,7 @@ export default function NavigationRailDesktop({
                       search={entry.search}
                       preload="intent"
                       aria-current={current ? "page" : undefined}
+                      data-material-navigation-item=""
                       aria-label={navCollapsed ? entry.tooltip : undefined}
                       title={navCollapsed ? entry.tooltip : undefined}
                       className={cn(
@@ -312,8 +306,12 @@ export default function NavigationRailDesktop({
                         navCollapsed && "justify-center px-0",
                       )}
                     >
+                      {liquid && current ? (
+                        <MaterialLayer variant="selection" />
+                      ) : null}
                       {current ? (
                         <m.span
+                          data-material-navigation-indicator=""
                           layoutId="desktop-nav-active-bar"
                           transition={INDICATOR_SPRING}
                           aria-hidden
@@ -322,18 +320,19 @@ export default function NavigationRailDesktop({
                       ) : null}
                       <span
                         className={cn(
-                          "flex shrink-0 items-center",
+                          "relative flex shrink-0 items-center",
                           current && "text-primary",
                         )}
                       >
                         {entry.icon}
+                        {navCollapsed ? entry.badge("overlay") : null}
                       </span>
                       {!navCollapsed ? (
                         <>
                           <span className="min-w-0 flex-1 truncate">
                             {entry.label}
                           </span>
-                          {entry.badge}
+                          {entry.badge("trailing")}
                         </>
                       ) : null}
                     </Link>
@@ -345,50 +344,60 @@ export default function NavigationRailDesktop({
         })}
       </nav>
 
-      {/* 底部播放条收纳进侧栏时的轻量微胶囊（按需懒加载，激活后保持挂载以完整播放退场动画） */}
-      {sidebarPlayerActivated ? (
-        <Suspense fallback={null}>
-          <SidebarMiniPlayer collapsed={navCollapsed} />
-        </Suspense>
-      ) : null}
-
-      {/* 底部常驻：统一活动/任务入口 + 设置 */}
+      {/* 底部常驻：统一活动/任务入口与设置；MCP 运行状态只作为设置行的状态点徽标 */}
       <div className="border-sidebar-border flex shrink-0 flex-col gap-0.5 border-t px-2 pt-2 pb-[max(0.5rem,var(--safe-bottom,0px))]">
         <ActivityEntry variant="sidebar" collapsed={navCollapsed} />
-        <Link
-          to="/settings"
-          aria-current={isSettingsActive ? "page" : undefined}
-          aria-label={navCollapsed ? t`设置` : undefined}
-          title={navCollapsed ? t`设置` : undefined}
-          className={cn(
-            "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 shrink-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
-            isSettingsActive
-              ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-              : "text-sidebar-foreground/75",
-            navCollapsed && "justify-center px-0",
-          )}
-        >
-          {isSettingsActive ? (
-            <m.span
-              layoutId="desktop-nav-active-bar"
-              transition={INDICATOR_SPRING}
-              aria-hidden
-              className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
-            />
-          ) : null}
-          <Settings
-            aria-hidden
+        <div className="flex items-center">
+          <Link
+            to="/settings"
+            onPointerEnter={liquid ? warmLiquidMaterial : undefined}
+            onFocus={liquid ? warmLiquidMaterial : undefined}
+            onPointerDown={liquid ? warmLiquidMaterial : undefined}
+            onClick={liquid ? warmLiquidMaterial : undefined}
+            aria-current={isSettingsActive ? "page" : undefined}
+            data-material-navigation-item=""
+            aria-label={navCollapsed ? t`设置` : undefined}
+            title={navCollapsed ? t`设置` : undefined}
             className={cn(
-              "size-4 shrink-0",
-              isSettingsActive && "text-primary",
+              "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-sidebar-ring relative flex h-8 min-w-0 flex-1 shrink-0 items-center gap-2 rounded-md px-2 text-[13px] transition-colors outline-none focus-visible:ring-2",
+              isSettingsActive
+                ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                : "text-sidebar-foreground/75",
+              navCollapsed && "justify-center px-0",
             )}
-          />
-          {!navCollapsed ? (
-            <span className="truncate">
-              <Trans>设置</Trans>
+          >
+            {liquid && isSettingsActive ? (
+              <MaterialLayer variant="selection" />
+            ) : null}
+            {isSettingsActive ? (
+              <m.span
+                data-material-navigation-indicator=""
+                layoutId="desktop-nav-active-bar"
+                transition={INDICATOR_SPRING}
+                aria-hidden
+                className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
+              />
+            ) : null}
+            <span className="relative flex shrink-0 items-center">
+              <Settings
+                aria-hidden
+                className={cn(
+                  "size-4 shrink-0",
+                  isSettingsActive && "text-primary",
+                )}
+              />
+              {navCollapsed ? <McpStatusBadge variant="overlay" /> : null}
             </span>
-          ) : null}
-        </Link>
+            {!navCollapsed ? (
+              <>
+                <span className="truncate">
+                  <Trans>设置</Trans>
+                </span>
+                <McpStatusBadge />
+              </>
+            ) : null}
+          </Link>
+        </div>
       </div>
     </aside>
   );

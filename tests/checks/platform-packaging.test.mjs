@@ -3,6 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
+import { build } from "vite";
+
+import { platformBuildPlugin } from "../../scripts/platform-vite.ts";
 import {
   buildPlatform,
   normalizePlatform,
@@ -11,6 +14,30 @@ import {
   sourceIncluded,
   supports,
 } from "../../scripts/platforms.mjs";
+
+test("生产构建只打包入口引用的 Specta 命令", async () => {
+  // 只运行实际构建的转换钩子，避免覆盖平台资源目录和报告。
+  const { name, enforce, transform } = platformBuildPlugin("macos");
+  const [bundle] = await build({
+    root: projectRoot,
+    configFile: false,
+    logLevel: "silent",
+    plugins: [{ name, enforce, transform }],
+    resolve: { alias: { "~": join(projectRoot, "src") } },
+    build: {
+      write: false,
+      lib: {
+        entry: join(projectRoot, "src/lib/ipc/filesystem.ts"),
+        formats: ["es"],
+      },
+      rolldownOptions: { external: ["@tauri-apps/api/core"] },
+    },
+  });
+  const code = bundle.output.map((chunk) => chunk.code).join("\n");
+  assert.match(code, /\bfilesystem_pick_files\b/);
+  assert.match(code, /\bfilesystem_save_file\b/);
+  assert.doesNotMatch(code, /\bapp_data_reset\b/);
+});
 
 test("原生目标优先且拒绝冲突平台", () => {
   assert.equal(normalizePlatform("aarch64-linux-android"), "android");

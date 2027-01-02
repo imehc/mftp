@@ -59,6 +59,7 @@ fn normalize_theme(value: &str) -> &'static str {
         "paper" => "paper",
         "nordic" => "nordic",
         "contrast" => "contrast",
+        "aurora" => "aurora",
         _ => "default",
     }
 }

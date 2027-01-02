@@ -27,7 +27,6 @@ vi.mock("./PoetrySpeech", () => ({ default: () => <button>朗读原文</button> 
 vi.mock("./PoemAnnotations", () => ({
   AuthorBioSheet: () => null,
   PoemAnnotationContent: () => <p>测试注释</p>,
-  CollapsibleStrains: () => null,
 }));
 vi.mock("./PoetryTranslationSection", () => ({
   default: function TranslationProbe() {

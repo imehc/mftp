@@ -29,12 +29,27 @@ struct Fixture {
 impl Fixture {
     fn new() -> Self {
         let notes = super::super::note_tests::Fixture::new();
+        let operations = Arc::new(Operations::default());
+        let executor = Executor::new(Arc::new(NoLog), operations.clone());
         let context = TodoContext::new(
             notes.repository.clone(),
             Arc::new(TodoNoteService::new(notes.repository.clone())),
-            Executor::new(Arc::new(NoLog), Arc::new(Operations::default())),
+            executor.clone(),
         );
-        let registry = crate::app::registry::mcp::build(context.clone()).unwrap();
+        let poetry = Arc::new(
+            crate::modules::poetry::sync::PoetryLibrary::with_diagnostics(
+                notes.root.clone(),
+                operations.clone(),
+                Arc::new(crate::core::diagnostics::Diagnostics::default()),
+            ),
+        );
+        let translation = Arc::new(crate::modules::translation::TranslationService::new(
+            notes.root.join("translation"),
+            operations,
+        ));
+        let registry =
+            crate::app::registry::mcp::build(context.clone(), poetry, translation, executor)
+                .unwrap();
         Self {
             notes,
             registry,
@@ -132,7 +147,7 @@ fn image_bytes() -> String {
 async fn full_image_text_document_round_trips_and_returns_real_image_content() {
     serial_test(async {
         let fixture = Fixture::new();
-        assert_eq!(fixture.registry.list(&caller("one")).len(), 16);
+        assert_eq!(fixture.registry.list(&caller("one")).len(), 17);
         let draft = fixture.begin(None).await;
         let imported = fixture
             .call(
@@ -516,6 +531,159 @@ async fn pagination_filters_status_and_never_returns_rich_notes() {
         assert_eq!(
             fixture
                 .error("one", "todo_list", json!({"limit":101}))
+                .await,
+            "todo:note_invalid"
+        );
+    })
+    .await;
+}
+
+#[tokio::test]
+async fn due_ranges_sorting_and_stats_share_list_filters() {
+    serial_test(async {
+        let fixture = Fixture::new();
+        let repository = fixture.notes.repository.clone();
+        let make = |title: &str,
+                    category: Option<&str>,
+                    due_date: Option<&str>,
+                    due_at: Option<i64>,
+                    priority: Option<super::super::model::TodoPriority>,
+                    completed: bool| {
+            repository
+                .create(TodoItemInput {
+                    title: title.into(),
+                    category: category.map(str::to_owned),
+                    notes: None,
+                    due_date: due_date.map(str::to_owned),
+                    due_at,
+                    completed,
+                    priority,
+                })
+                .unwrap()
+        };
+        let first = make(
+            "a",
+            Some("work"),
+            Some("2026-10-01"),
+            None,
+            Some(super::super::model::TodoPriority::High),
+            false,
+        );
+        let second = make(
+            "b",
+            Some("life"),
+            Some("2026-10-03"),
+            Some(1_000),
+            None,
+            true,
+        );
+        let third = make(
+            "c",
+            None,
+            None,
+            None,
+            Some(super::super::model::TodoPriority::Low),
+            false,
+        );
+
+        let ids = |value: Value| -> Vec<String> {
+            value["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|entry| entry["item"]["id"].as_str().unwrap().to_owned())
+                .collect()
+        };
+        let ascending = fixture
+            .call("todo_list", json!({"status":"all","sort":"dueAsc"}))
+            .await;
+        assert_eq!(
+            ids(ascending),
+            vec![first.id.clone(), second.id.clone(), third.id.clone()]
+        );
+        let descending = fixture
+            .call("todo_list", json!({"status":"all","sort":"dueDesc"}))
+            .await;
+        assert_eq!(
+            ids(descending),
+            vec![second.id.clone(), first.id.clone(), third.id.clone()]
+        );
+        let from = fixture
+            .call(
+                "todo_list",
+                json!({"status":"all","dueDateFrom":"2026-10-02"}),
+            )
+            .await;
+        assert_eq!(ids(from), vec![second.id.clone()]);
+        let to = fixture
+            .call(
+                "todo_list",
+                json!({"status":"all","dueDateTo":"2026-10-02"}),
+            )
+            .await;
+        assert_eq!(ids(to), vec![first.id.clone()]);
+        let instant = fixture
+            .call("todo_list", json!({"status":"all","dueAtFrom":500}))
+            .await;
+        assert_eq!(ids(instant), vec![second.id.clone()]);
+        assert_eq!(
+            fixture
+                .call("todo_list", json!({"status":"all","dueAtTo":500}))
+                .await["items"]
+                .as_array()
+                .unwrap()
+                .len(),
+            0
+        );
+        for (input, code) in [
+            (json!({"dueDateFrom":"2026-10-32"}), "todo:due_date_invalid"),
+            (
+                json!({"dueDateFrom":"2026-10-03","dueDateTo":"2026-10-01"}),
+                "todo:due_date_invalid",
+            ),
+            (json!({"dueAtFrom":-1}), "todo:due_time_invalid"),
+            (
+                json!({"dueAtFrom":2_000,"dueAtTo":1_000}),
+                "todo:due_time_invalid",
+            ),
+        ] {
+            assert_eq!(fixture.error("one", "todo_list", input).await, code);
+        }
+
+        let stats = fixture.call("todo_stats", json!({})).await;
+        assert_eq!(stats["total"], 3);
+        assert_eq!(stats["active"], 2);
+        assert_eq!(stats["completed"], 1);
+        assert_eq!(stats["abandoned"], 0);
+        assert_eq!(stats["categoriesTruncated"], false);
+        let categories = stats["categories"].as_array().unwrap();
+        assert_eq!(categories.len(), 3);
+        let count_of = |category: Option<&str>| {
+            categories
+                .iter()
+                .find(|entry| entry["category"].as_str() == category)
+                .map(|entry| entry["count"].as_u64().unwrap())
+                .unwrap()
+        };
+        assert_eq!(count_of(Some("work")), 1);
+        assert_eq!(count_of(Some("life")), 1);
+        assert_eq!(count_of(None), 1);
+        let filtered = fixture
+            .call(
+                "todo_stats",
+                json!({"status":"active","dueDateFrom":"2026-10-01"}),
+            )
+            .await;
+        assert_eq!(filtered["total"], 1);
+        assert_eq!(filtered["active"], 1);
+        assert_eq!(filtered["completed"], 0);
+        assert_eq!(
+            filtered["categories"].as_array().unwrap()[0]["category"],
+            "work"
+        );
+        assert_eq!(
+            fixture
+                .error("one", "todo_stats", json!({"query":"x".repeat(1025)}))
                 .await,
             "todo:note_invalid"
         );

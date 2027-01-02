@@ -19,11 +19,16 @@ import {
 import { Button } from "~/components/ui/button";
 import { FieldError } from "~/components/ui/field";
 import { Input } from "~/components/ui/input";
+import { InputGroup } from "~/components/ui/input-group";
 import { Label } from "~/components/ui/label";
 import { PasswordInput } from "~/components/ui/password-input";
 import { Textarea } from "~/components/ui/textarea";
+import { MaterialInput } from "~/components/workbench/MaterialInput";
 import { firstFormError } from "~/lib/form-errors";
+import { isDesktopPlatform } from "~/lib/platform";
 import type { VaultEntry, VaultEntryInput } from "~/types";
+
+import VaultPane from "./VaultPane";
 
 const PASSWORD_CHARSET =
   "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_";
@@ -67,6 +72,7 @@ function normalizeFormValue(entry: VaultEntry | null) {
 /** 密码本右侧原位编辑器：双列紧凑布局 + 实时强密码生成与强度条 + 未保存离开保护。 */
 export default function VaultInlineEditor({
   entry,
+  liquid,
   categories,
   busy,
   showBack,
@@ -75,6 +81,7 @@ export default function VaultInlineEditor({
   onSubmit,
 }: {
   entry: VaultEntry | null;
+  liquid: boolean;
   categories: string[];
   busy: boolean;
   showBack: boolean;
@@ -141,224 +148,165 @@ export default function VaultInlineEditor({
     else onCancel();
   }
 
+  const desktopPlatform = isDesktopPlatform();
+  const FieldInput = desktopPlatform ? MaterialInput : Input;
+  const header = (
+    <>
+      <div className="flex items-center gap-2">
+        {showBack ? (
+          <Button
+            variant={liquid ? "outline" : "ghost"}
+            size="icon-sm"
+            aria-label={t`取消`}
+            onClick={requestCancel}
+          >
+            <ArrowLeft />
+          </Button>
+        ) : null}
+        <h2 className="text-sm font-semibold">
+          {entry ? <Trans>编辑账号</Trans> : <Trans>新建账号</Trans>}
+        </h2>
+      </div>
+      {!showBack ? (
+        <div
+          className={
+            liquid ? "flex items-center gap-2" : "flex items-center gap-1.5"
+          }
+        >
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onClick={requestCancel}
+          >
+            <Trans>取消</Trans>
+          </Button>
+          <form.Subscribe selector={(s) => s.isSubmitting}>
+            {(submitting) => (
+              <Button
+                type="submit"
+                form="vault-inline-form"
+                size="sm"
+                disabled={busy || submitting}
+              >
+                <Trans>保存</Trans>
+              </Button>
+            )}
+          </form.Subscribe>
+        </div>
+      ) : null}
+    </>
+  );
+  const footer = showBack ? (
+    <div className="grid grid-cols-2 gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={busy}
+        onClick={requestCancel}
+      >
+        <Trans>取消</Trans>
+      </Button>
+      <form.Subscribe selector={(s) => s.isSubmitting}>
+        {(submitting) => (
+          <Button
+            type="submit"
+            form="vault-inline-form"
+            disabled={busy || submitting}
+          >
+            <Trans>保存</Trans>
+          </Button>
+        )}
+      </form.Subscribe>
+    </div>
+  ) : null;
+
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="border-border/80 flex min-h-13 shrink-0 items-center justify-between gap-2 border-b px-3 py-2 md:min-h-0 md:px-6 md:py-2.5">
-          <div className="flex items-center gap-2">
-            {showBack ? (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t`取消`}
-                onClick={requestCancel}
-              >
-                <ArrowLeft />
-              </Button>
-            ) : null}
-            <h2 className="text-sm font-semibold">
-              {entry ? <Trans>编辑账号</Trans> : <Trans>新建账号</Trans>}
-            </h2>
-          </div>
-          {!showBack ? (
-            <div className="flex items-center gap-1.5">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={requestCancel}
-              >
-                <Trans>取消</Trans>
-              </Button>
-              <form.Subscribe selector={(s) => s.isSubmitting}>
-                {(submitting) => (
-                  <Button
-                    type="submit"
-                    form="vault-inline-form"
-                    size="sm"
-                    disabled={busy || submitting}
-                  >
-                    <Trans>保存</Trans>
-                  </Button>
-                )}
-              </form.Subscribe>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
-          <form
-            id="vault-inline-form"
-            autoComplete="off"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void form.handleSubmit();
-            }}
-            className="mx-auto max-w-2xl"
-          >
-            <fieldset disabled={busy} className="flex flex-col gap-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <form.Field name="title">
-                  {(field) => {
-                    const error = firstFormError(field.state.meta.errors);
-                    return (
-                      <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="vault-title" className="text-xs">
-                          <Trans>标题</Trans>
-                        </Label>
-                        <Input
-                          id="vault-title"
-                          value={field.state.value}
-                          onBlur={field.handleBlur}
-                          onChange={(e) => field.handleChange(e.target.value)}
-                          placeholder={t`例如：GitHub / 公司邮箱`}
-                          aria-invalid={!!error}
-                          aria-describedby={
-                            error ? "vault-title-error" : undefined
-                          }
-                          autoFocus={!showBack && !entry}
-                        />
-                        {error ? (
-                          <FieldError id="vault-title-error">
-                            {error}
-                          </FieldError>
-                        ) : null}
-                      </div>
-                    );
-                  }}
-                </form.Field>
-                <form.Field name="category">
-                  {(field) => (
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="vault-category" className="text-xs">
-                        <Trans>分类</Trans>
-                      </Label>
-                      <CandidateInput
-                        id="vault-category"
-                        value={field.state.value}
-                        candidates={categories}
-                        onChange={field.handleChange}
-                        disabled={busy}
-                        required={false}
-                      />
-                    </div>
-                  )}
-                </form.Field>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <form.Field name="username">
-                  {(field) => (
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="vault-username" className="text-xs">
-                        <Trans>账号</Trans>
-                      </Label>
-                      <Input
-                        id="vault-username"
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                      />
-                    </div>
-                  )}
-                </form.Field>
-                <form.Field name="url">
-                  {(field) => {
-                    const error = firstFormError(field.state.meta.errors);
-                    return (
-                      <div className="flex flex-col gap-1.5">
-                        <Label htmlFor="vault-url" className="text-xs">
-                          <Trans>网址</Trans>
-                        </Label>
-                        <Input
-                          id="vault-url"
-                          type="url"
-                          inputMode="url"
-                          value={field.state.value}
-                          onBlur={field.handleBlur}
-                          onChange={(e) => field.handleChange(e.target.value)}
-                          placeholder="https://"
-                          aria-invalid={!!error}
-                          aria-describedby={
-                            error ? "vault-url-error" : undefined
-                          }
-                        />
-                        {error ? (
-                          <FieldError id="vault-url-error">{error}</FieldError>
-                        ) : null}
-                      </div>
-                    );
-                  }}
-                </form.Field>
-              </div>
-
-              <form.Field name="password">
+      <VaultPane
+        liquid={liquid}
+        showBack={showBack}
+        editing
+        header={header}
+        footer={footer}
+      >
+        <form
+          id="vault-inline-form"
+          autoComplete="off"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void form.handleSubmit();
+          }}
+          className={liquid ? "@container/editor" : "mx-auto max-w-2xl"}
+        >
+          <fieldset disabled={busy} className="flex flex-col gap-4">
+            <div
+              className={cn(
+                "grid gap-3",
+                liquid ? "@min-[26rem]/editor:grid-cols-2" : "sm:grid-cols-2",
+              )}
+            >
+              <form.Field name="title">
                 {(field) => {
-                  const strength = passwordStrength(field.state.value);
+                  const error = firstFormError(field.state.meta.errors);
                   return (
                     <div className="flex flex-col gap-1.5">
-                      <div className="flex min-h-5 items-center justify-between gap-2 md:h-5">
-                        <Label htmlFor="vault-password" className="text-xs">
-                          <Trans>密码</Trans>
-                        </Label>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="xs"
-                          className="md:-my-2 md:-mr-2"
-                          onClick={() =>
-                            field.handleChange(generateStrongPassword())
-                          }
-                        >
-                          <Dices data-icon="inline-start" />
-                          <Trans>生成强密码</Trans>
-                        </Button>
-                      </div>
-                      <PasswordInput
-                        id="vault-password"
+                      <Label htmlFor="vault-title" className="text-xs">
+                        <Trans>标题</Trans>
+                      </Label>
+                      <FieldInput
+                        id="vault-title"
                         value={field.state.value}
                         onBlur={field.handleBlur}
                         onChange={(e) => field.handleChange(e.target.value)}
+                        placeholder={t`例如：GitHub / 公司邮箱`}
+                        aria-invalid={!!error}
+                        aria-describedby={
+                          error ? "vault-title-error" : undefined
+                        }
+                        autoFocus={!showBack && !entry}
                       />
-                      {field.state.value ? (
-                        <div className="flex items-center gap-2 pt-0.5">
-                          <div className="flex gap-1">
-                            {[1, 2, 3].map((step) => (
-                              <span
-                                key={step}
-                                className={cn(
-                                  "h-1 w-8 rounded-full transition-colors",
-                                  strength.level >= step
-                                    ? strength.barClass
-                                    : "bg-muted",
-                                )}
-                              />
-                            ))}
-                          </div>
-                          <span className="text-muted-foreground text-[11px]">
-                            {strength.level === 3
-                              ? t`强密码`
-                              : strength.level === 2
-                                ? t`中等强度`
-                                : t`建议增强`}
-                          </span>
-                        </div>
+                      {error ? (
+                        <FieldError id="vault-title-error">{error}</FieldError>
                       ) : null}
                     </div>
                   );
                 }}
               </form.Field>
-
-              <form.Field name="notes">
+              <form.Field name="category">
                 {(field) => (
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="vault-notes" className="text-xs">
-                      <Trans>备注</Trans>
+                    <Label htmlFor="vault-category" className="text-xs">
+                      <Trans>分类</Trans>
                     </Label>
-                    <Textarea
-                      id="vault-notes"
-                      rows={4}
+                    <CandidateInput
+                      id="vault-category"
+                      value={field.state.value}
+                      candidates={categories}
+                      onChange={field.handleChange}
+                      disabled={busy}
+                      required={false}
+                    />
+                  </div>
+                )}
+              </form.Field>
+            </div>
+
+            <div
+              className={cn(
+                "grid gap-3",
+                liquid ? "@min-[26rem]/editor:grid-cols-2" : "sm:grid-cols-2",
+              )}
+            >
+              <form.Field name="username">
+                {(field) => (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="vault-username" className="text-xs">
+                      <Trans>账号</Trans>
+                    </Label>
+                    <FieldInput
+                      id="vault-username"
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(e) => field.handleChange(e.target.value)}
@@ -366,36 +314,140 @@ export default function VaultInlineEditor({
                   </div>
                 )}
               </form.Field>
-            </fieldset>
-          </form>
-        </div>
-
-        {showBack ? (
-          <div className="border-border/80 bg-canvas/55 shrink-0 border-t px-4 pt-2.5 pb-[max(0.75rem,var(--safe-bottom,0px))]">
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={requestCancel}
-              >
-                <Trans>取消</Trans>
-              </Button>
-              <form.Subscribe selector={(s) => s.isSubmitting}>
-                {(submitting) => (
-                  <Button
-                    type="submit"
-                    form="vault-inline-form"
-                    disabled={busy || submitting}
-                  >
-                    <Trans>保存</Trans>
-                  </Button>
-                )}
-              </form.Subscribe>
+              <form.Field name="url">
+                {(field) => {
+                  const error = firstFormError(field.state.meta.errors);
+                  return (
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="vault-url" className="text-xs">
+                        <Trans>网址</Trans>
+                      </Label>
+                      <FieldInput
+                        id="vault-url"
+                        type="url"
+                        inputMode="url"
+                        value={field.state.value}
+                        onBlur={field.handleBlur}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        placeholder="https://"
+                        aria-invalid={!!error}
+                        aria-describedby={error ? "vault-url-error" : undefined}
+                      />
+                      {error ? (
+                        <FieldError id="vault-url-error">{error}</FieldError>
+                      ) : null}
+                    </div>
+                  );
+                }}
+              </form.Field>
             </div>
-          </div>
-        ) : null}
-      </div>
+
+            <form.Field name="password">
+              {(field) => {
+                const strength = passwordStrength(field.state.value);
+                return (
+                  <div className="flex flex-col gap-1.5">
+                    <div
+                      className={cn(
+                        "flex min-h-5 items-center justify-between gap-2",
+                        !liquid && "md:h-5",
+                      )}
+                    >
+                      <Label htmlFor="vault-password" className="text-xs">
+                        <Trans>密码</Trans>
+                      </Label>
+                      <Button
+                        type="button"
+                        variant={liquid ? "outline" : "ghost"}
+                        size={liquid ? "sm" : "xs"}
+                        className={liquid ? undefined : "md:-my-2 md:-mr-2"}
+                        onClick={() =>
+                          field.handleChange(generateStrongPassword())
+                        }
+                      >
+                        <Dices data-icon="inline-start" />
+                        <Trans>生成强密码</Trans>
+                      </Button>
+                    </div>
+                    <PasswordInput
+                      id="vault-password"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                    />
+                    {field.state.value ? (
+                      <div className="flex items-center gap-2 pt-0.5">
+                        <div className="flex gap-1">
+                          {[1, 2, 3].map((step) => (
+                            <span
+                              key={step}
+                              className={cn(
+                                "h-1 w-8 rounded-full transition-colors",
+                                strength.level >= step
+                                  ? strength.barClass
+                                  : "bg-muted",
+                              )}
+                            />
+                          ))}
+                        </div>
+                        <span className="text-muted-foreground text-[11px]">
+                          {strength.level === 3
+                            ? t`强密码`
+                            : strength.level === 2
+                              ? t`中等强度`
+                              : t`建议增强`}
+                        </span>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              }}
+            </form.Field>
+
+            <form.Field name="notes">
+              {(field) => {
+                const notes = (
+                  <Textarea
+                    id="vault-notes"
+                    data-slot={liquid ? "input-group-control" : "textarea"}
+                    className={
+                      liquid ? "border-0 px-4 focus-visible:ring-0" : undefined
+                    }
+                    rows={4}
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                );
+                return (
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="vault-notes" className="text-xs">
+                      <Trans>备注</Trans>
+                    </Label>
+                    {desktopPlatform ? (
+                      <InputGroup
+                        role={liquid ? "group" : undefined}
+                        style={
+                          liquid
+                            ? {
+                                borderRadius:
+                                  "calc(var(--liquid-control-height) / 2)",
+                              }
+                            : { display: "contents" }
+                        }
+                      >
+                        {notes}
+                      </InputGroup>
+                    ) : (
+                      notes
+                    )}
+                  </div>
+                );
+              }}
+            </form.Field>
+          </fieldset>
+        </form>
+      </VaultPane>
 
       <AlertDialog open={discard} onOpenChange={setDiscard}>
         <AlertDialogContent>

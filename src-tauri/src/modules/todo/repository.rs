@@ -60,7 +60,7 @@ pub(super) fn normalize_input(mut input: TodoItemInput) -> AppResult<TodoItemInp
     Ok(input)
 }
 
-fn valid_date(value: &str) -> bool {
+pub(super) fn valid_date(value: &str) -> bool {
     let bytes = value.as_bytes();
     if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
         return false;

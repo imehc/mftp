@@ -24,6 +24,7 @@ import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 
 import type { usePoetryLocalData } from "../hooks/use-poetry-local-data";
+import { usePoetryLiquid } from "../poetry-material";
 import TranslationPackManager from "./TranslationPackManager";
 
 type LocalData = ReturnType<typeof usePoetryLocalData>;
@@ -37,6 +38,7 @@ export default function PoetryLocalManagement({
   syncBusy: boolean;
 }) {
   const { t } = useLingui();
+  const liquid = usePoetryLiquid();
   const [confirmDeleteAnnotations, setConfirmDeleteAnnotations] =
     useState(false);
   const {
@@ -92,7 +94,10 @@ export default function PoetryLocalManagement({
             <Trans>加载中…</Trans>
           </div>
         ) : (
-          <div className="border-border/80 bg-surface divide-border/60 divide-y overflow-hidden rounded-lg border">
+          <div
+            data-material-panel={liquid ? "" : undefined}
+            className="border-border/80 bg-surface divide-border/60 divide-y overflow-hidden rounded-lg border"
+          >
             <div className="flex items-center justify-between gap-3 px-3.5 py-3">
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-sm font-medium">
@@ -143,12 +148,17 @@ export default function PoetryLocalManagement({
               {annotationsCount ? (
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant={liquid ? "destructive" : "ghost"}
+                  materialBackdrop={liquid ? "scene" : undefined}
                   size="icon-xs"
                   disabled={busy}
                   aria-label={t`删除注释包`}
                   title={t`删除注释包`}
-                  className="text-muted-foreground hover:text-destructive shrink-0"
+                  className={
+                    liquid
+                      ? "shrink-0"
+                      : "text-muted-foreground hover:text-destructive shrink-0"
+                  }
                   onClick={() => setConfirmDeleteAnnotations(true)}
                 >
                   <Trash2 aria-hidden />
@@ -157,6 +167,7 @@ export default function PoetryLocalManagement({
                 <Button
                   type="button"
                   variant="soft"
+                  materialBackdrop={liquid ? "scene" : undefined}
                   size="xs"
                   disabled={busy}
                   className="shrink-0"
@@ -195,7 +206,7 @@ export default function PoetryLocalManagement({
           <AlertDialogFooter>
             <AlertDialogCancel>{t`取消`}</AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               onClick={() => {
                 setConfirmDeleteAnnotations(false);
                 void deleteAnnotations();

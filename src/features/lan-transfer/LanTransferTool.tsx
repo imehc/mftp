@@ -10,8 +10,11 @@ import {
   SplitWorkbench,
   StateView,
 } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { describeError } from "~/lib/errors";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useSettingsStore } from "~/store/settings";
 
 import LanConfirmDialog from "./LanConfirmDialog";
 import LanConnectedDevices from "./LanConnectedDevices";
@@ -22,16 +25,24 @@ import LanServiceCard from "./LanServiceCard";
 import LanSharedDirsSection from "./LanSharedDirsSection";
 import LanShareDialog from "./LanShareDialog";
 import LanTransferActivity from "./LanTransferActivity";
+import {
+  LanMasterScrollEdges,
+  LanScrollPane,
+  LanTransferMaterial,
+} from "./LanTransferMaterial";
 import LanTransferSettingsDialog from "./LanTransferSettingsDialog";
+import { useLanDialogFocus } from "./use-lan-dialog-focus";
 import { useLanTransfer } from "./use-lan-transfer";
 
 /**
  * 局域网传输（一体化控制台布局）：
  * 顶部单行实时状态横幅 + 下方主从工作区（左：待授权与设备雷达，右：共享目录 / 传输活动）。
  */
-export default function LanTransferTool() {
+function LanTransferTool() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+  const compactHeader = liquid && isDesktopPlatform();
   const lan = useLanTransfer();
   const [stopOpen, setStopOpen] = useState(false);
   const [rightTab, setRightTab] = useState<"shares" | "activity">("shares");
@@ -41,21 +52,57 @@ export default function LanTransferTool() {
   const bindHost = lan.settings.bindHost;
   const pageError = lan.coreError ?? lan.secondaryError ?? lan.runtimeError;
   const hasPendingAuth = lan.authRequests.length > 0;
+  const dialogFocus = useLanDialogFocus();
+  const pageActions = (
+    <span
+      className="contents"
+      data-lan-page-actions=""
+      data-material-paint-region=""
+    >
+      <LanHeaderActions
+        controller={lan}
+        onOpenDialog={dialogFocus.remember}
+        onStop={() => setStopOpen(true)}
+      />
+    </span>
+  );
+
+  function openShare(event?: { currentTarget: EventTarget | null }) {
+    dialogFocus.remember(event?.currentTarget ?? document.activeElement);
+    lan.setShareOpen(true);
+  }
 
   return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
-    >
-      <ToolPageHeader
-        title={<Trans>局域网传输</Trans>}
-        trailing={
-          <LanHeaderActions controller={lan} onStop={() => setStopOpen(true)} />
-        }
-      />
+    <LanTransferMaterial>
+      {compactHeader ? (
+        <>
+          <h1 className="sr-only">
+            <Trans>局域网传输</Trans>
+          </h1>
+          {!lan.status ? (
+            <div
+              data-lan-fixed=""
+              data-window-toolbar=""
+              data-liquid-toolbar=""
+              className="flex shrink-0 items-center justify-end gap-2 px-4 py-2.5"
+            >
+              {pageActions}
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <ToolPageHeader
+          liquidToolbar
+          title={<Trans>局域网传输</Trans>}
+          trailing={pageActions}
+        />
+      )}
 
       {pageError ? (
-        <div className="border-border/70 shrink-0 border-b px-3 py-2 md:px-4">
+        <div
+          data-lan-fixed=""
+          className="border-border/70 shrink-0 border-b px-3 py-2 md:px-4"
+        >
           <InlineErrorBanner
             action={
               <Button
@@ -75,10 +122,17 @@ export default function LanTransferTool() {
 
       {lan.status ? (
         <>
-          <LanServiceCard settings={lan.settings} status={lan.status} />
+          <LanServiceCard
+            settings={lan.settings}
+            status={lan.status}
+            actions={compactHeader ? pageActions : undefined}
+          />
 
           {lan.bindHostUnavailable ? (
-            <div className="border-border/70 shrink-0 border-b px-3 py-2 md:px-4">
+            <div
+              data-lan-fixed=""
+              className="border-border/70 shrink-0 border-b px-3 py-2 md:px-4"
+            >
               <InlineErrorBanner
                 action={
                   <Button
@@ -100,35 +154,50 @@ export default function LanTransferTool() {
 
           {desktop ? (
             <SplitWorkbench
+              className="lan-workspace"
               masterWidth="lg"
               masterClassName="md:w-[44%] lg:w-[42%]"
               master={
-                <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 md:p-4">
-                  {hasPendingAuth ? (
-                    <LanPendingAuthRequestsPanel
-                      requests={lan.authRequests}
-                      refreshing={lan.busy}
-                      refresh={lan.refreshAuthRequests}
-                      approve={lan.approveAuthRequest}
-                      reject={lan.rejectAuthRequest}
+                <>
+                  <div
+                    data-lan-master-scroller=""
+                    data-material-paint-region=""
+                    className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3 md:p-4"
+                  >
+                    {hasPendingAuth ? (
+                      <LanPendingAuthRequestsPanel
+                        requests={lan.authRequests}
+                        refreshing={lan.busy}
+                        refresh={lan.refreshAuthRequests}
+                        approve={lan.approveAuthRequest}
+                        reject={lan.rejectAuthRequest}
+                      />
+                    ) : null}
+                    <LanConnectedDevices
+                      devices={lan.devices}
+                      disconnectDevice={lan.disconnectDevice}
                     />
-                  ) : null}
-                  <LanConnectedDevices
-                    devices={lan.devices}
-                    disconnectDevice={lan.disconnectDevice}
-                  />
-                  <LanDiscoveredDevicesPanel
-                    error={lan.discoveryError}
-                    devices={lan.discoveredDevices}
-                    discovering={lan.discovering}
-                    refresh={lan.refreshDiscovery}
-                    openDevice={lan.openDiscoveredDevice}
-                  />
-                </div>
+                    <LanDiscoveredDevicesPanel
+                      error={lan.discoveryError}
+                      devices={lan.discoveredDevices}
+                      discovering={lan.discovering}
+                      refresh={lan.refreshDiscovery}
+                      openDevice={lan.openDiscoveredDevice}
+                    />
+                  </div>
+                  <LanMasterScrollEdges />
+                </>
               }
               detail={
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                  <div className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4">
+                <LanScrollPane
+                  generation={rightTab}
+                  className="flex min-h-0 flex-1 flex-col overflow-hidden"
+                >
+                  <div
+                    data-lan-pane-fixed=""
+                    data-material-paint-region=""
+                    className="border-border/80 flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3 md:px-4"
+                  >
                     <Tabs
                       value={rightTab}
                       onValueChange={(value) =>
@@ -136,7 +205,11 @@ export default function LanTransferTool() {
                       }
                       className="gap-0"
                     >
-                      <TabsList variant="line" className="h-11">
+                      <TabsList
+                        variant={liquid ? "default" : "line"}
+                        size={liquid ? "sm" : undefined}
+                        className={liquid ? undefined : "h-11"}
+                      >
                         <TabsTrigger value="shares" className="gap-1.5 text-xs">
                           <Trans>共享目录</Trans>
                           <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
@@ -155,22 +228,22 @@ export default function LanTransferTool() {
                       </TabsList>
                     </Tabs>
                     {rightTab === "shares" ? (
-                      <Button
-                        variant="soft"
-                        size="xs"
-                        onClick={() => lan.setShareOpen(true)}
-                      >
+                      <Button variant="soft" size="xs" onClick={openShare}>
                         <Plus data-icon="inline-start" />
                         <Trans>添加</Trans>
                       </Button>
                     ) : null}
                   </div>
-                  <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto p-3 md:p-4">
+                  <div
+                    data-lan-pane-scroller=""
+                    data-material-paint-region=""
+                    className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto p-3 md:p-4"
+                  >
                     {rightTab === "shares" ? (
                       <LanSharedDirsSection
                         shares={lan.shares}
                         running={lan.running}
-                        openShare={() => lan.setShareOpen(true)}
+                        openShare={openShare}
                         deleteShare={lan.deleteShare}
                       />
                     ) : (
@@ -180,12 +253,19 @@ export default function LanTransferTool() {
                       />
                     )}
                   </div>
-                </div>
+                </LanScrollPane>
               }
             />
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <div className="border-border/80 flex shrink-0 items-center justify-between gap-2 border-b px-3">
+            <LanScrollPane
+              generation={mobileTab}
+              className="lan-workspace flex min-h-0 flex-1 flex-col overflow-hidden"
+            >
+              <div
+                data-lan-pane-fixed=""
+                data-material-paint-region=""
+                className="border-border/80 flex shrink-0 items-center justify-between gap-2 border-b px-3"
+              >
                 <Tabs
                   value={mobileTab}
                   onValueChange={(value) =>
@@ -193,7 +273,11 @@ export default function LanTransferTool() {
                   }
                   className="min-w-0 flex-1 gap-0"
                 >
-                  <TabsList variant="line" className="h-10 w-full">
+                  <TabsList
+                    variant={liquid ? "default" : "line"}
+                    size={liquid ? "md" : undefined}
+                    className={liquid ? "w-full" : "h-10 w-full"}
+                  >
                     <TabsTrigger value="devices" className="gap-1 text-xs">
                       {hasPendingAuth ? (
                         <span className="bg-warning size-1.5 rounded-full" />
@@ -218,17 +302,17 @@ export default function LanTransferTool() {
                   </TabsList>
                 </Tabs>
                 {mobileTab === "shares" ? (
-                  <Button
-                    variant="soft"
-                    size="xs"
-                    onClick={() => lan.setShareOpen(true)}
-                  >
+                  <Button variant="soft" size="xs" onClick={openShare}>
                     <Plus data-icon="inline-start" />
                     <Trans>添加</Trans>
                   </Button>
                 ) : null}
               </div>
-              <div className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
+              <div
+                data-lan-pane-scroller=""
+                data-material-paint-region=""
+                className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3"
+              >
                 {mobileTab === "devices" ? (
                   <>
                     {hasPendingAuth ? (
@@ -256,7 +340,7 @@ export default function LanTransferTool() {
                   <LanSharedDirsSection
                     shares={lan.shares}
                     running={lan.running}
-                    openShare={() => lan.setShareOpen(true)}
+                    openShare={openShare}
                     deleteShare={lan.deleteShare}
                   />
                 ) : (
@@ -266,7 +350,7 @@ export default function LanTransferTool() {
                   />
                 )}
               </div>
-            </div>
+            </LanScrollPane>
           )}
         </>
       ) : lan.loading ? (
@@ -278,6 +362,7 @@ export default function LanTransferTool() {
       ) : null}
 
       <LanTransferSettingsDialog
+        onCloseAutoFocus={dialogFocus.restore}
         open={lan.settingsOpen}
         onOpenChange={lan.setSettingsOpen}
         settings={lan.settings}
@@ -291,12 +376,14 @@ export default function LanTransferTool() {
         saveSettings={lan.saveSettings}
       />
       <LanShareDialog
+        onCloseAutoFocus={dialogFocus.restore}
         open={lan.shareOpen}
         onOpenChange={lan.setShareOpen}
         busy={lan.busy}
         onAdd={lan.addShare}
       />
       <LanConfirmDialog
+        onCloseAutoFocus={dialogFocus.restore}
         open={stopOpen}
         onOpenChange={setStopOpen}
         title={t`停止服务`}
@@ -306,6 +393,8 @@ export default function LanTransferTool() {
         confirmLabel={t`停止服务`}
         onConfirm={() => void lan.stop()}
       />
-    </main>
+    </LanTransferMaterial>
   );
 }
+
+export default withLiquidPage(LanTransferTool);

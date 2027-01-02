@@ -12,10 +12,13 @@ interface Props {
   showActivity?: boolean;
   actions?: ReactNode;
   headerActionsClassName?: string;
+  desktopHeaderMode?: "default" | "title-only";
+  liquidToolbar?: boolean;
   subHeader?: ReactNode;
   children: ReactNode;
   width?: "standard" | "full";
   scroll?: "page" | "content";
+  horizontalScroll?: boolean;
   adaptiveDensity?: boolean;
   contentDensity?: "standard" | "compact";
   // 未显式指定时，内容自行滚动默认把底部安全区交给内部滚动容器。
@@ -32,10 +35,13 @@ export default function AppPageLayout({
   showActivity,
   actions,
   headerActionsClassName,
+  desktopHeaderMode,
+  liquidToolbar = false,
   subHeader,
   children,
   width = "standard",
   scroll = "page",
+  horizontalScroll = true,
   adaptiveDensity = true,
   contentDensity = "standard",
   bottomInset,
@@ -51,6 +57,8 @@ export default function AppPageLayout({
       )}
     >
       <ToolPageHeader
+        desktopMode={desktopHeaderMode}
+        liquidToolbar={liquidToolbar}
         title={title}
         description={description}
         leading={leading}
@@ -63,6 +71,7 @@ export default function AppPageLayout({
       <AppPageContent
         width={width}
         scroll={scroll}
+        horizontalScroll={horizontalScroll}
         density={contentDensity}
         bottomInset={inset}
         className={contentClassName}

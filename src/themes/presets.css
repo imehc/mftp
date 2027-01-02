@@ -66,6 +66,28 @@ html[data-theme="nordic"] {
   --sidebar-accent-foreground: oklch(0.2 0.02 220);
 }
 
+/* Aurora：雾白与石墨蓝，青蓝主色配淡紫色带 */
+html[data-theme="aurora"] {
+  --canvas: oklch(0.963 0.014 247);
+  --surface: oklch(0.993 0.004 250);
+  --elevated: oklch(1 0 0);
+  --foreground: oklch(0.205 0.036 260);
+  --primary: oklch(0.49 0.165 252);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent-soft: oklch(0.49 0.165 252 / 11%);
+  --secondary: oklch(0.94 0.024 275);
+  --secondary-foreground: oklch(0.25 0.038 262);
+  --muted: oklch(0.948 0.016 240);
+  --muted-foreground: oklch(0.44 0.042 258);
+  --accent: oklch(0.205 0.036 260 / 5%);
+  --accent-foreground: oklch(0.205 0.036 260);
+  --border: oklch(0.205 0.036 260 / 9%);
+  --input: oklch(0.205 0.036 260 / 13%);
+  --ring: oklch(0.49 0.165 252 / 45%);
+  --sidebar-accent: oklch(0.205 0.036 260 / 5.5%);
+  --sidebar-accent-foreground: oklch(0.205 0.036 260);
+}
+
 html.dark[data-theme="nordic"] {
   --canvas: oklch(0.155 0.016 225);
   --surface: oklch(0.188 0.018 225);
@@ -85,6 +107,39 @@ html.dark[data-theme="nordic"] {
   --ring: oklch(0.73 0.105 204 / 50%);
   --sidebar-accent: oklch(1 0 0 / 6.5%);
   --sidebar-accent-foreground: oklch(0.945 0.01 215);
+}
+
+html.dark[data-theme="aurora"] {
+  --canvas: oklch(0.168 0.035 262);
+  --surface: oklch(0.207 0.036 261);
+  --elevated: oklch(0.25 0.043 263);
+  --foreground: oklch(0.955 0.014 236);
+  --primary: oklch(0.796 0.118 229);
+  --primary-foreground: oklch(0.16 0.04 259);
+  --accent-soft: oklch(0.796 0.118 229 / 16%);
+  --secondary: oklch(0.275 0.048 274);
+  --secondary-foreground: oklch(0.92 0.02 244);
+  --muted: oklch(0.26 0.041 255);
+  --muted-foreground: oklch(0.735 0.035 245);
+  --accent: oklch(1 0 0 / 6.5%);
+  --accent-foreground: oklch(0.955 0.014 236);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.796 0.118 229 / 50%);
+  --sidebar-accent: oklch(1 0 0 / 6.5%);
+  --sidebar-accent-foreground: oklch(0.955 0.014 236);
+}
+
+/* 仅在极光和玻璃背景上提高侧栏搜索快捷键的对比度。 */
+html:is(
+    [data-theme="aurora"],
+    [data-material="frosted"],
+    [data-material="liquid"]
+  )
+  [data-slot="workbench-sidebar"]
+  [data-material-control]
+  kbd {
+  color: color-mix(in srgb, var(--foreground) 80%, var(--muted-foreground));
 }
 
 /* High Contrast：高对比无障碍主题 */

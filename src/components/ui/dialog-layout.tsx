@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { XIcon } from "lucide-react";
 import * as React from "react";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Button } from "~/components/ui/button";
 import {
   DialogClose,
@@ -10,6 +11,8 @@ import {
   DialogFooter,
   DialogHeader,
 } from "~/components/ui/dialog";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
+import { isDesktopPlatform } from "~/lib/platform";
 
 /**
  * 通用对话框框架：标题栏和操作栏保持不动，仅主体区域滚动。
@@ -35,6 +38,9 @@ function DialogLayoutHeader({
   showCloseButton = false,
   ...props
 }: React.ComponentProps<typeof DialogHeader> & { showCloseButton?: boolean }) {
+  const effects = useLiquidMaterialEffects();
+  const liquidPage = useLiquidPageActive();
+  const liquid = liquidPage || effects;
   return (
     <DialogHeader
       className={cn(
@@ -50,9 +56,10 @@ function DialogLayoutHeader({
           {/* 同排关闭入口随标题与缩放居中；Content 应关闭默认的绝对定位入口。 */}
           <DialogClose asChild>
             <Button
-              variant="ghost"
+              variant={liquid ? "outline" : "ghost"}
+              materialBackdrop={liquidPage ? "scene" : undefined}
               size="icon-sm"
-              className="-my-2 -mr-2 shrink-0"
+              className={cn("-my-2 -mr-2 shrink-0", liquid && "size-10")}
             >
               <XIcon />
               <span className="sr-only">
@@ -75,6 +82,7 @@ function DialogLayoutBody({
   return (
     <div
       data-slot="dialog-layout-body"
+      data-material-scroll-gutter={isDesktopPlatform() ? "" : undefined}
       className={cn(
         "min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]",
         className,

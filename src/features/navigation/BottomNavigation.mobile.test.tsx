@@ -2,7 +2,7 @@
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { linkOptions } from "@tanstack/react-router";
-import { BookMarked, LayoutGrid, Music2, Settings } from "lucide-react";
+import { BookMarked, LayoutGrid, Settings } from "lucide-react";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,6 +26,7 @@ vi.mock("@tanstack/react-router", async () => {
     Link: ({
       children,
       to,
+      replace: _replace,
       ...rest
     }: {
       children: ReactNode;
@@ -53,12 +54,6 @@ const ITEMS: NavigationItem[] = [
     link: linkOptions({ to: "/library" }),
   },
   {
-    id: "music",
-    title: "音乐",
-    icon: Music2,
-    link: linkOptions({ to: "/music" }),
-  },
-  {
     id: "settings",
     title: "设置",
     icon: Settings,
@@ -74,7 +69,6 @@ beforeEach(() => {
   i18n.loadAndActivate({ locale: "zh-CN", messages: {} });
   useDockOffsetStore.setState({
     bottomNavHeight: 0,
-    miniPlayerHeight: 0,
     offset: 0,
   });
   container = document.createElement("div");
@@ -94,7 +88,7 @@ describe("移动端底部导航栏", () => {
     await act(async () => {
       root.render(
         <I18nProvider i18n={i18n}>
-          <BottomNavigationMobile items={ITEMS} active="music" />
+          <BottomNavigationMobile items={ITEMS} active="library" />
         </I18nProvider>,
       );
     });
@@ -104,12 +98,12 @@ describe("移动端底部导航栏", () => {
     );
     expect(nav).not.toBeNull();
     const links = Array.from(nav!.querySelectorAll("a"));
-    expect(links).toHaveLength(4);
+    expect(links).toHaveLength(3);
 
     const activeLink = links.find(
       (a) => a.getAttribute("aria-current") === "page",
     );
-    expect(activeLink?.textContent).toBe("音乐");
+    expect(activeLink?.textContent).toBe("文库");
     expect(
       activeLink?.querySelector(".bg-accent-soft.text-primary"),
     ).not.toBeNull();

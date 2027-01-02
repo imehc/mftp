@@ -4,6 +4,10 @@ import type { ReactNode } from "react";
 
 import { Field, FieldLabel } from "~/components/ui/field";
 import { Slider } from "~/components/ui/slider";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
+import { useMediaLiquid } from "~/features/media-compress/media-liquid";
+
+import { MediaPresets } from "./MediaPresets";
 
 interface QualityPreset {
   label: ReactNode;
@@ -37,31 +41,25 @@ export function CompressQualityField({
   rightHint,
   className,
 }: CompressQualityFieldProps) {
+  const liquid = useMediaLiquid();
+  const active = useLiquidPageActive();
   return (
     <Field className={cn("min-w-0", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div
+        data-media-range=""
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
         <FieldLabel>
           <Trans>压缩程度</Trans>
         </FieldLabel>
         <div className="flex flex-wrap items-center gap-1.5">
           {presets && !disabled ? (
-            <div className="flex flex-wrap items-center gap-1 md:gap-0.5">
-              {presets.map((preset) => (
-                <button
-                  key={preset.value}
-                  type="button"
-                  onClick={() => onChange(preset.value)}
-                  className={cn(
-                    "min-h-8 cursor-pointer rounded-md px-2.5 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:rounded md:px-1.5 md:py-0.5 md:text-[11px]",
-                    value === preset.value
-                      ? "bg-accent-soft text-primary font-medium"
-                      : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                  )}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
+            <MediaPresets
+              presets={presets}
+              value={value}
+              onChange={onChange}
+              ariaLabel={ariaLabel}
+            />
           ) : null}
           <span className="text-foreground min-w-8 text-right font-mono text-xs font-medium tabular-nums">
             {value}%
@@ -69,6 +67,7 @@ export function CompressQualityField({
         </div>
       </div>
       <Slider
+        materialVariant={liquid && active ? "glass" : undefined}
         min={min}
         max={max}
         step={step}

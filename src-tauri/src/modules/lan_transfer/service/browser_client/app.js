@@ -28,8 +28,8 @@ const ICONS = {
   moon: '<svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
 };
 
-const VALID_THEMES = ['default', 'paper', 'nordic', 'contrast'];
-const THEME_LABELS = { default: '石墨', paper: '暖纸', nordic: '峡湾', contrast: '高对比' };
+const VALID_THEMES = ['default', 'paper', 'nordic', 'contrast', 'aurora'];
+const THEME_LABELS = { default: '石墨', paper: '暖纸', nordic: '峡湾', contrast: '高对比', aurora: '极光' };
 const STORAGE_THEME_KEY = 'mftp-lan-theme';
 const STORAGE_MODE_KEY = 'mftp-lan-mode';
 let currentTheme = 'default';

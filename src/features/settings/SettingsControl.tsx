@@ -30,11 +30,13 @@ export default function SettingsControl({
   return (
     <Field
       orientation="horizontal"
+      data-settings-row=""
       data-invalid={error || undefined}
       className={cn(
         "min-h-12 gap-3 px-3.5 py-2.5 has-[>[data-slot=field-content]]:items-center",
+        // 双侧栏与显示倍率可能让桌面详情区比手机更窄，沿用窄屏行间距。
         !compact &&
-          "max-md:flex-col max-md:items-stretch max-md:gap-2.5 max-md:py-3",
+          "max-md:flex-col max-md:items-stretch max-md:gap-2.5 max-md:py-3 @max-xs/settings:flex-col @max-xs/settings:items-stretch @max-xs/settings:gap-2.5 @max-xs/settings:py-3",
       )}
     >
       {compact ? (
@@ -86,7 +88,7 @@ export default function SettingsControl({
               ) : null}
             </FieldContent>
           </div>
-          <div className="flex min-w-0 shrink md:basis-[58%] md:justify-end">
+          <div className="flex min-w-0 shrink md:basis-[58%] md:justify-end md:@max-xs/settings:basis-auto md:@max-xs/settings:justify-start md:@max-xs/settings:[&>button]:w-full">
             {children}
           </div>
         </>

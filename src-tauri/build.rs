@@ -18,6 +18,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .compile("music_now_playing");
         println!("cargo:rustc-link-lib=framework=MediaPlayer");
         println!("cargo:rustc-link-lib=framework=AppKit");
+        let chrome_source = "src/adapters/window_chrome/WindowChrome.m";
+        println!("cargo:rerun-if-changed={chrome_source}");
+        cc::Build::new()
+            .file(chrome_source)
+            .flag("-fobjc-arc")
+            .compile("window_chrome");
         link_macos_clang_rt()?;
     }
     align_android_native_library();

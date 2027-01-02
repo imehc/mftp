@@ -2,11 +2,12 @@ import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 
-import AppPageLayout from "~/components/AppPageLayout";
 import { StateView } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
 import { CompressModeTabs } from "~/features/media-compress/components/CompressModeTabs";
 import type { CompressModeId } from "~/features/media-compress/types";
 
+import { MediaPage } from "./MediaMaterial";
 import { MediaProcessingGuard } from "./MediaProcessingGuard";
 
 const ImageCompressPanel = lazy(
@@ -23,12 +24,8 @@ interface MediaCompressToolProps {
   mode: CompressModeId;
 }
 
-/**
- * 媒体处理工作台：
- * 桌面端将「图片压缩 / 视频压缩 / 调整尺寸」直接融合进唯一顶栏，消除双层头部堆叠；
- * 移动端在标题栏下方提供紧凑横排模式条。
- */
-export default function MediaCompressTool({ mode }: MediaCompressToolProps) {
+/** 已访问的面板在切换页签及材质时保持挂载，保留文件、参数和在途任务。 */
+function MediaCompressTool({ mode }: MediaCompressToolProps) {
   const navigate = useNavigate();
   const [visitedModes, setVisitedModes] = useState<Set<CompressModeId>>(
     () => new Set([mode]),
@@ -58,61 +55,55 @@ export default function MediaCompressTool({ mode }: MediaCompressToolProps) {
 
   return (
     <MediaProcessingGuard>
-      <AppPageLayout
-        title={<Trans>媒体处理</Trans>}
-        bottomInset="scroll"
-        contentDensity="compact"
-        actions={<div className="hidden md:flex">{modeTabs}</div>}
-        subHeader={
-          <div className="border-border/80 bg-canvas/45 flex shrink-0 items-center overflow-x-auto border-b px-3 py-1.5 md:hidden">
-            {modeTabs}
-          </div>
-        }
-      >
-        <Suspense
-          fallback={
-            <StateView
-              kind="loading"
-              className="min-h-56"
-              title={<Trans>正在加载处理工具…</Trans>}
-            />
-          }
-        >
-          {visitedModes.has("image") ? (
-            <div
-              role="tabpanel"
-              id="media-panel-image"
-              aria-labelledby="media-tab-image"
-              tabIndex={0}
-              hidden={mode !== "image"}
-            >
-              <ImageCompressPanel />
-            </div>
-          ) : null}
-          {visitedModes.has("video") ? (
-            <div
-              role="tabpanel"
-              id="media-panel-video"
-              aria-labelledby="media-tab-video"
-              tabIndex={0}
-              hidden={mode !== "video"}
-            >
-              <VideoCompressPanel />
-            </div>
-          ) : null}
-          {visitedModes.has("resize") ? (
-            <div
-              role="tabpanel"
-              id="media-panel-resize"
-              aria-labelledby="media-tab-resize"
-              tabIndex={0}
-              hidden={mode !== "resize"}
-            >
-              <ImageResizePanel />
-            </div>
-          ) : null}
-        </Suspense>
-      </AppPageLayout>
+      <MediaPage tabs={modeTabs}>
+        <div data-material-paint-region="" className="min-w-0">
+          <Suspense
+            fallback={
+              <StateView
+                kind="loading"
+                className="min-h-56"
+                title={<Trans>正在加载处理工具…</Trans>}
+              />
+            }
+          >
+            {visitedModes.has("image") ? (
+              <div
+                role="tabpanel"
+                id="media-panel-image"
+                aria-labelledby="media-tab-image"
+                tabIndex={0}
+                hidden={mode !== "image"}
+              >
+                <ImageCompressPanel />
+              </div>
+            ) : null}
+            {visitedModes.has("video") ? (
+              <div
+                role="tabpanel"
+                id="media-panel-video"
+                aria-labelledby="media-tab-video"
+                tabIndex={0}
+                hidden={mode !== "video"}
+              >
+                <VideoCompressPanel />
+              </div>
+            ) : null}
+            {visitedModes.has("resize") ? (
+              <div
+                role="tabpanel"
+                id="media-panel-resize"
+                aria-labelledby="media-tab-resize"
+                tabIndex={0}
+                hidden={mode !== "resize"}
+              >
+                <ImageResizePanel />
+              </div>
+            ) : null}
+          </Suspense>
+        </div>
+      </MediaPage>
     </MediaProcessingGuard>
   );
 }
+
+export default withLiquidPage(MediaCompressTool);

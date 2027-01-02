@@ -7,7 +7,6 @@ export * from "./ipc/game-room";
 export * from "./ipc/lan-transfer";
 export * from "./ipc/native";
 export * from "./ipc/speech";
-export * from "./ipc/music";
 export * from "./ipc/translation";
 export * from "~/lib/ipc/selection";
 
@@ -59,9 +58,12 @@ export const cjkFontLoad = (font: string) =>
 
 export const mcpModuleCatalog = () =>
   unwrapCommand(commands.mcpModuleCatalog());
+export const mcpStatus = () => unwrapCommand(commands.mcpStatus());
 export const mcpSnapshot = () => unwrapCommand(commands.mcpSnapshot());
 export const mcpConfigure = (port: number) =>
   voidCommand(commands.mcpConfigure(port));
+export const mcpModuleSetEnabled = (moduleId: string, enabled: boolean) =>
+  voidCommand(commands.mcpModuleSetEnabled(moduleId, enabled));
 export const mcpStart = () => voidCommand(commands.mcpStart());
 export const mcpStop = () => voidCommand(commands.mcpStop());
 export const mcpCredentialCreate = (input: McpCredentialInput) =>

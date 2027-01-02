@@ -129,6 +129,7 @@ export default function CandidateInput({
         </InputGroup>
       </PopoverAnchor>
       <PopoverContent
+        data-candidate-panel=""
         align="start"
         className="w-(--radix-popover-trigger-width) max-w-[calc(100vw-2rem)] gap-0 overflow-hidden p-0 md:p-1"
         onOpenAutoFocus={(event) => event.preventDefault()}
@@ -139,6 +140,7 @@ export default function CandidateInput({
         }}
       >
         <div
+          data-candidate-list=""
           id={listId}
           role="listbox"
           aria-labelledby={id}

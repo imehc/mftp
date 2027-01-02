@@ -32,25 +32,31 @@ import {
 } from "~/components/ui/popover";
 import { Spinner } from "~/components/ui/spinner";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
 import { describeError } from "~/lib/errors";
 import { customErrorMessages } from "~/lib/errors/messages";
+import { useSettingsStore } from "~/store/settings";
 
 import { AgentIcon, agentName } from "./agents";
+import { useAgentPaneScroll } from "./AgentSessionsMaterial";
 import { SessionConversation } from "./SessionConversation";
 import { useSessionDetail } from "./use-session-detail";
 
 function CopyableMetaRow({ label, value }: { label: string; value: string }) {
   const { t } = useLingui();
+  const liquid = useLiquidPageActive();
 
   return (
     <div className="flex flex-col gap-0.5 py-1.5 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-2">
         <span className="text-muted-foreground text-[11px]">{label}</span>
         <CopyButton
-          variant="ghost"
+          variant={liquid ? "outline" : "ghost"}
+          materialBackdrop={liquid ? "scene" : undefined}
           size="icon-xs"
           value={value}
-          className="size-5 shrink-0 [&_svg]:size-3"
+          className={liquid ? "shrink-0" : "size-5 shrink-0 [&_svg]:size-3"}
           onError={(error) => toast.error(describeError(error, t))}
         />
       </div>
@@ -89,6 +95,8 @@ export function SessionDetail({
 }) {
   const { t } = useLingui();
   const c = useSessionDetail(session, generation, onlyChat);
+  const { ref, topInset } = useAgentPaneScroll();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { copied: copiedId, copy: copyId } = useCopyFeedback({
     onError: (error) => toast.error(describeError(error, t)),
@@ -133,13 +141,21 @@ export function SessionDetail({
   const messages = c.result?.messages ?? [];
 
   return (
-    <section className="agent-detail bg-background flex min-h-0 min-w-0 flex-col">
+    <section
+      ref={ref}
+      data-agent-scroll-pane=""
+      data-agent-detail=""
+      className="agent-detail bg-background flex min-h-0 min-w-0 flex-col"
+    >
       {/* 紧凑 2 行专业顶栏：省出阅读高度，保留 session ID 一键复制与元信息抽屉。 */}
-      <div className="border-border/80 flex shrink-0 flex-col gap-1.5 border-b px-3.5 py-2.5">
-        <div className="flex items-center gap-2">
+      <div
+        data-agent-pane-fixed=""
+        className="border-border/80 flex shrink-0 flex-col gap-1.5 border-b px-3.5 py-2.5"
+      >
+        <div data-agent-detail-actions="" className="flex items-center gap-2">
           <Button
-            variant="ghost"
-            size="icon-sm"
+            variant={liquid ? "outline" : "ghost"}
+            size={liquid ? "icon" : "icon-sm"}
             className="@[44rem]/session:hidden"
             aria-label={t`返回会话列表`}
             onClick={onClose}
@@ -151,8 +167,8 @@ export function SessionDetail({
           </h2>
           {canArchive ? (
             <Button
-              variant="ghost"
-              size="icon-sm"
+              variant={liquid ? "outline" : "ghost"}
+              size={liquid ? "icon" : "icon-sm"}
               aria-label={archiveLabel}
               title={archiveLabel}
               disabled={mutating}
@@ -163,8 +179,8 @@ export function SessionDetail({
           ) : null}
           {canUnarchive ? (
             <Button
-              variant="ghost"
-              size="icon-sm"
+              variant={liquid ? "outline" : "ghost"}
+              size={liquid ? "icon" : "icon-sm"}
               aria-label={unarchiveLabel}
               title={unarchiveLabel}
               disabled={mutating}
@@ -175,8 +191,8 @@ export function SessionDetail({
           ) : null}
           {canDelete ? (
             <Button
-              variant="ghost"
-              size="icon-sm"
+              variant={liquid ? "outline" : "ghost"}
+              size={liquid ? "icon" : "icon-sm"}
               className="hover:text-destructive"
               aria-label={deleteLabel}
               title={deleteLabel}
@@ -189,8 +205,8 @@ export function SessionDetail({
           <Popover>
             <PopoverTrigger asChild>
               <Button
-                variant="ghost"
-                size="icon-sm"
+                variant={liquid ? "outline" : "ghost"}
+                size={liquid ? "icon" : "icon-sm"}
                 aria-label={t`会话信息`}
                 title={t`会话信息`}
               >
@@ -198,10 +214,14 @@ export function SessionDetail({
               </Button>
             </PopoverTrigger>
             <PopoverContent
+              data-agent-meta-popover=""
               align="end"
               className="max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto p-3"
             >
-              <div className="divide-border/70 flex flex-col divide-y text-xs">
+              <div
+                data-glass-list=""
+                className="divide-border/70 flex flex-col divide-y text-xs"
+              >
                 <div className="flex items-center gap-2 pb-2">
                   <AgentIcon agent={session.agent} />
                   <span className="font-medium">
@@ -282,7 +302,10 @@ export function SessionDetail({
       </div>
 
       {c.error ? (
-        <div className="border-border/70 shrink-0 border-b px-3.5 py-2">
+        <div
+          data-agent-pane-notice=""
+          className="border-border/70 shrink-0 border-b px-3.5 py-2"
+        >
           <InlineErrorBanner
             action={
               <Button variant="outline" size="xs" onClick={c.retry}>
@@ -295,6 +318,7 @@ export function SessionDetail({
         </div>
       ) : partial ? (
         <InlineErrorBanner
+          data-agent-pane-notice=""
           tone="warning"
           className="text-foreground/90 shrink-0 rounded-none border-x-0 border-t-0 px-3.5 py-2"
         >
@@ -333,7 +357,10 @@ export function SessionDetail({
         ) : (
           <>
             {onlyChat && matchedOutsideChat ? (
-              <p className="app-description border-border/60 bg-muted/30 shrink-0 border-b px-3.5 py-1.5">
+              <p
+                data-agent-pane-notice=""
+                className="app-description border-border/60 bg-muted/30 shrink-0 border-b px-3.5 py-1.5"
+              >
                 <Trans>已显示命中的工具、思考或系统记录。</Trans>
               </p>
             ) : null}
@@ -347,6 +374,7 @@ export function SessionDetail({
               </div>
             ) : (
               <SessionConversation
+                topInset={topInset}
                 agent={session.agent}
                 messages={messages}
                 matchIndex={session.matchIndex}
@@ -360,10 +388,13 @@ export function SessionDetail({
                 onLoadMore={c.loadMore}
               />
             )}
-            <div className="border-border/70 bg-canvas/35 flex h-9 shrink-0 items-center justify-between gap-2 border-t px-3">
+            <div
+              data-agent-pane-footer=""
+              className="border-border/70 bg-canvas/35 flex h-9 shrink-0 items-center justify-between gap-2 border-t px-3"
+            >
               {c.firstOffset > 0 ? (
                 <Button
-                  variant="ghost"
+                  variant={liquid ? "outline" : "ghost"}
                   size="xs"
                   disabled={c.loadingMore}
                   onClick={() => void c.loadEarlier()}
@@ -392,6 +423,13 @@ export function SessionDetail({
         ))
       )}
 
+      <MaterialScrollEdges
+        namespace="agent-pane-scroll"
+        bottom={
+          !!c.result &&
+          !(encrypted && (onlyChat || !c.result.total) && !readableMatch)
+        }
+      />
       {canDelete ? (
         <AlertDialog
           open={deleteOpen}
@@ -399,7 +437,7 @@ export function SessionDetail({
             if (!mutating) setDeleteOpen(open);
           }}
         >
-          <AlertDialogContent>
+          <AlertDialogContent data-agent-delete-dialog="">
             <AlertDialogHeader>
               <AlertDialogTitle>
                 <Trans>确认删除</Trans>
@@ -410,7 +448,10 @@ export function SessionDetail({
                 </Trans>
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <div className="bg-muted/50 border-border/70 flex flex-col gap-1 rounded-lg border px-3 py-2 text-xs">
+            <div
+              data-agent-delete-summary=""
+              className="bg-muted/50 border-border/70 flex flex-col gap-1 rounded-lg border px-3 py-2 text-xs"
+            >
               <p className="text-foreground truncate font-medium">
                 {session.title || <Trans>无标题会话</Trans>}
               </p>
@@ -425,7 +466,7 @@ export function SessionDetail({
                 <Trans>取消</Trans>
               </AlertDialogCancel>
               <Button
-                variant="destructive"
+                variant={liquid ? "default" : "destructive"}
                 disabled={mutating}
                 onClick={() => void runAction("delete")}
               >
@@ -442,7 +483,10 @@ export function SessionDetail({
 
 export function SessionDetailEmpty() {
   return (
-    <section className="bg-background hidden min-h-0 min-w-0 items-center justify-center p-6 @[44rem]/session:flex">
+    <section
+      data-agent-detail-empty=""
+      className="bg-background hidden min-h-0 min-w-0 items-center justify-center p-6 @[44rem]/session:flex"
+    >
       <StateView
         kind="empty"
         icon={<MessagesSquare className="size-4" />}

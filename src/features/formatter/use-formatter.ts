@@ -3,7 +3,7 @@ import { EditorState } from "@codemirror/state";
 import { useLingui } from "@lingui/react/macro";
 import { EditorView, type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import { useTheme } from "next-themes";
-import { type RefObject, useState } from "react";
+import { type RefObject, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import type { FormatResult, SortDirection } from "./json";
@@ -24,7 +24,7 @@ export function useFormatter(editorRef: RefObject<ReactCodeMirrorRef | null>) {
   const { t } = useLingui();
   const { resolvedTheme } = useTheme();
   const [languageId, setLanguageId] = useState<FormatterLanguageId>("json");
-  const [indent, setIndent] = useState<IndentId>("2");
+  const [indent, setIndentId] = useState<IndentId>("2");
   const [value, setValue] = useState("");
   const language = getFormatterLanguage(languageId);
 
@@ -35,6 +35,12 @@ export function useFormatter(editorRef: RefObject<ReactCodeMirrorRef | null>) {
     validation && !validation.ok && validation.line !== undefined
       ? { line: validation.line, column: validation.column ?? 1 }
       : null;
+
+  // 菜单与单选分段器共用缩进值，再次点击当前项时保持选中。
+  function setIndent(value: string) {
+    const next = INDENT_OPTIONS.find((item) => item.id === value);
+    if (next) setIndentId(next.id);
+  }
 
   function describeFormatError(
     result: Extract<
@@ -52,40 +58,41 @@ export function useFormatter(editorRef: RefObject<ReactCodeMirrorRef | null>) {
       : t`内容不是有效的 ${languageLabel}`;
   }
 
-  const extensions = [
-    ...language.extensions(),
-    // CodeMirror 面板（搜索等）的 UI 文案：键是 CodeMirror 原来的
-    // 英文文本，值走 Lingui，使面板跟随应用语言。
-    EditorState.phrases.of({
-      Find: t`查找`,
-      Replace: t`替换为`,
-      next: t`下一个`,
-      previous: t`上一个`,
-      all: t`全部`,
-      "match case": t`区分大小写`,
-      "by word": t`全字匹配`,
-      regexp: t`正则`,
-      replace: t`替换`,
-      "replace all": t`全部替换`,
-      close: t({
-        context: "action",
-        comment: "Button that closes the CodeMirror search panel",
-        message: "关闭",
+  // CodeMirror 在 phrases 引用变化时重建面板。显式固定扩展，避免 Portal 更新反复触发挂载。
+  const phrases = useMemo(
+    () =>
+      EditorState.phrases.of({
+        Find: t`查找`,
+        Replace: t`替换为`,
+        next: t`下一个`,
+        previous: t`上一个`,
+        all: t`全部`,
+        "match case": t`区分大小写`,
+        "by word": t`全字匹配`,
+        regexp: t`正则`,
+        replace: t`替换`,
+        "replace all": t`全部替换`,
+        close: t({
+          context: "action",
+          comment: "Button that closes the CodeMirror search panel",
+          message: "关闭",
+        }),
+        "current match": t`当前匹配`,
+        "on line": t`所在行`,
+        "replaced $ matches": t({
+          message: "已替换 $ 处匹配",
+          comment: "$ 由 CodeMirror 替换为匹配数量，须保留。",
+        }),
+        "replaced match on line $": t({
+          message: "已替换第 $ 行的匹配",
+          comment: "$ 由 CodeMirror 替换为行号，须保留。",
+        }),
+        "Go to line": t`跳转到行`,
+        go: t`跳转`,
       }),
-      "current match": t`当前匹配`,
-      "on line": t`所在行`,
-      "replaced $ matches": t({
-        message: "已替换 $ 处匹配",
-        comment: "$ 由 CodeMirror 替换为匹配数量，须保留。",
-      }),
-      "replaced match on line $": t({
-        message: "已替换第 $ 行的匹配",
-        comment: "$ 由 CodeMirror 替换为行号，须保留。",
-      }),
-      "Go to line": t`跳转到行`,
-      go: t`跳转`,
-    }),
-  ];
+    [t],
+  );
+  const extensions = [...language.extensions(), phrases];
   const basicSetup = {
     foldGutter: true,
     highlightActiveLine: true,

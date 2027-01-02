@@ -4,7 +4,17 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 @import "./themes/presets.css";
+@import "./themes/frosted-glass.css";
+@import "./themes/liquid-glass.css";
+@import "./themes/material-controls.css";
+@import "./themes/liquid-glass-buttons.css";
+@import "./themes/liquid-glass-panels.css";
+@import "./themes/material-overlays.css";
+@import "./themes/liquid-glass-density.css";
 @import "./features/navigation/mobile-back-transition.css";
+
+/* 固定上游位于依赖包内，显式生成 GlassCard 自带的首帧与无 WebGL 样式。 */
+@source "../node_modules/@mftp/liquid-glass/glass-card.tsx";
 
 /* 中文默认可选字体：按 GB2312 一级常用字 + 应用内全部中文文案生成子集，
    生僻字回退系统楷体，避免把全量字库打进安装包。其余三款可选中文字体
@@ -248,6 +258,17 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  /* 文档根层固定在视口内，双轴禁用边缘回弹；各页面内部仍独立滚动。 */
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -281,6 +302,7 @@
 
   /* 页面或导航壳显式把底部避让交给内部滚动/底栏时，归零外壳底边距，避免双叠加。 */
   .app-shell:has(> [data-bottom-inset="scroll"]),
+  .app-shell:has(> [data-liquid-page] > [data-bottom-inset="scroll"]),
   .app-shell:has(
     > [data-slot="module-navigation-frame"] [data-bottom-inset="scroll"]
   ) {
@@ -392,7 +414,7 @@
     .ui-density-adaptive
       :is(
         [data-slot="input"],
-        [data-ui-control="input-group"],
+        [data-ui-control="input-group"]:not([data-size="sm"]),
         [data-slot="select-trigger"]:not([data-size="sm"]),
         [data-slot="select-item"],
         [data-slot="dropdown-menu-item"],
@@ -403,7 +425,8 @@
       ):not([data-day]) {
       min-height: 2.75rem;
     }
-    .ui-density-adaptive [data-slot="select-trigger"][data-size="sm"] {
+    .ui-density-adaptive [data-slot="select-trigger"][data-size="sm"],
+    .ui-density-adaptive [data-slot="search-input"][data-size="sm"] {
       min-height: 2.5rem;
     }
     .ui-density-adaptive [data-slot="touch-label"]:not([data-day]) {
@@ -537,8 +560,7 @@
   }
 }
 
-/* 固定底部导航或迷你播放器已经避让系统区，正文末尾只保留普通间距；Sheet 同理。 */
-[data-bottom-chrome="visible"] .app-scroll-safe-end,
+/* 固定底部导航已经避让系统区，正文末尾只保留普通间距。 */
 [data-bottom-navigation="visible"] .app-scroll-safe-end {
   padding-bottom: 0.75rem;
   scroll-padding-bottom: 0.75rem;
@@ -549,9 +571,8 @@
   scroll-padding-bottom: 1rem;
 }
 
-/* 软键盘弹起时同时收起底部导航与迷你播放器，释放最大输入可视区。 */
-:root[data-ime-visible="true"] [data-slot="bottom-navigation"],
-:root[data-ime-visible="true"] [data-slot="mini-player"] {
+/* 软键盘弹起时收起底部导航，增加输入可视区。 */
+:root[data-ime-visible="true"] [data-slot="bottom-navigation"] {
   display: none;
 }
 

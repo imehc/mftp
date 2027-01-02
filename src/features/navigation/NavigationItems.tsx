@@ -1,12 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import { linkOptions } from "@tanstack/react-router";
-import {
-  BookMarked,
-  Gamepad2,
-  LayoutGrid,
-  Music2,
-  Settings,
-} from "lucide-react";
+import { BookMarked, Gamepad2, LayoutGrid, Settings } from "lucide-react";
 
 import {
   availableHomeEntries,
@@ -19,7 +13,6 @@ import type { HomeEntryVisibility } from "~/store/settings";
 const icons = {
   tools: LayoutGrid,
   library: BookMarked,
-  music: Music2,
   games: Gamepad2,
 };
 

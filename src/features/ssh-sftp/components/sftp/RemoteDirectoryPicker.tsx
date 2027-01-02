@@ -12,6 +12,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogTitle } from "~/components/ui/dialog";
 import {
@@ -21,8 +22,8 @@ import {
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
 import { FieldError } from "~/components/ui/field";
-import { Input } from "~/components/ui/input";
 import { StateView } from "~/components/workbench";
+import { MaterialInput as Input } from "~/components/workbench/MaterialInput";
 import {
   isSameOrChildPath,
   nameCollator,
@@ -36,6 +37,7 @@ import {
 import { describeError } from "~/lib/errors";
 import { firstFormError } from "~/lib/form-errors";
 import * as ipc from "~/lib/ipc";
+import { useSettingsStore } from "~/store/settings";
 
 interface RemoteDirectoryPickerProps {
   open: boolean;
@@ -57,6 +59,7 @@ export default function RemoteDirectoryPicker({
   onSelect,
 }: RemoteDirectoryPickerProps) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const [path, setPath] = useState(initialPath);
   const pathRef = useRef(normalizeRemotePath(initialPath));
   const pendingPathRef = useRef<string | null>(null);
@@ -174,9 +177,19 @@ export default function RemoteDirectoryPicker({
         </DialogLayoutHeader>
 
         <DialogLayoutBody className="flex flex-col gap-3 overflow-hidden">
-          <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-1">
-            <div className="flex shrink-0 items-center gap-1">
-              <Button
+          <div
+            className={cn(
+              "flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center",
+              liquid ? "sm:gap-2" : "sm:gap-1",
+            )}
+          >
+            <ActionGroup
+              material={liquid}
+              size="md"
+              className={cn("gap-1", liquid && "self-start")}
+              aria-label={t`目录导航`}
+            >
+              <ActionGroupItem
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t`主目录`}
@@ -185,8 +198,8 @@ export default function RemoteDirectoryPicker({
                 disabled={loading}
               >
                 <Home />
-              </Button>
-              <Button
+              </ActionGroupItem>
+              <ActionGroupItem
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t`上级目录`}
@@ -195,8 +208,8 @@ export default function RemoteDirectoryPicker({
                 disabled={loading || path === "/"}
               >
                 <ArrowUp />
-              </Button>
-              <Button
+              </ActionGroupItem>
+              <ActionGroupItem
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t`刷新`}
@@ -207,8 +220,8 @@ export default function RemoteDirectoryPicker({
                 <RefreshCw
                   className={cn(loading && "motion-safe:animate-spin")}
                 />
-              </Button>
-            </div>
+              </ActionGroupItem>
+            </ActionGroup>
             <form
               autoComplete="off"
               className="flex min-w-0 flex-1 items-center gap-1.5"
@@ -223,6 +236,7 @@ export default function RemoteDirectoryPicker({
                   return (
                     <div className="min-w-0 flex-1">
                       <Input
+                        desktopOnly
                         id="remote-dir-path"
                         className="font-mono text-base md:text-xs"
                         value={field.state.value}

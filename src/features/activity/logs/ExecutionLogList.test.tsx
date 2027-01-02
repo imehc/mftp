@@ -99,6 +99,8 @@ beforeEach(() => {
     range: "all",
     following: true,
     scrollTop: 0,
+    scrollAnchor: null,
+    focusedOperation: null,
   });
   container = document.createElement("div");
   document.body.append(container);
@@ -109,6 +111,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 async function render() {
@@ -127,6 +130,58 @@ async function render() {
 }
 
 describe("统一日志列表顺序", () => {
+  it("恢复逻辑锚点时计入完整虚拟项，不累加卡片内部留白", async () => {
+    let frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    useActivityViewStore.setState({
+      following: false,
+      scrollTop: 8,
+      scrollAnchor: { id: "operation:failed", offset: 8 },
+    });
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        if (this.hasAttribute("data-operation")) {
+          const item = this.parentElement!.getBoundingClientRect();
+          return new DOMRect(0, item.top + 5, 1024, 100);
+        }
+        if (this.hasAttribute("data-activity-record-item")) {
+          const viewport = container.querySelector<HTMLElement>(
+            "[data-activity-scroller]",
+          );
+          const translation = Number(
+            this.style.transform.match(/translateY\(([-.\d]+)px\)/)?.[1] ?? 0,
+          );
+          return new DOMRect(
+            0,
+            translation - (viewport?.scrollTop ?? 0),
+            1024,
+            110,
+          );
+        }
+        return new DOMRect(0, 0, 1024, 600);
+      },
+    );
+    await render();
+    for (let i = 0; i < 6; i++) {
+      await act(async () => {
+        const callbacks = frames;
+        frames = [];
+        for (const callback of callbacks) callback(0);
+      });
+    }
+    expect(container.querySelector("[data-activity-scroller]")?.scrollTop).toBe(
+      8,
+    );
+    expect(useActivityViewStore.getState().scrollAnchor).toEqual({
+      id: "operation:failed",
+      offset: 8,
+    });
+  });
+
   it("倒序展示，最新记录排在最上", async () => {
     await render();
     const rows = Array.from(container.querySelectorAll("[data-log-row]"));

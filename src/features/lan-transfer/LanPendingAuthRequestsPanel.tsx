@@ -8,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { HairlineList } from "~/components/workbench";
 import { lanPermissionLabel } from "~/features/lan-transfer/labels";
 import { formatRelativeTime } from "~/features/lan-transfer/relative-time";
+import { useSettingsStore } from "~/store/settings";
 import type { LanAuthRequest } from "~/types";
 
 interface Props {
@@ -30,6 +31,7 @@ function LanAuthRequestPermissionForm({
   approve: (id: string, permission: string) => void;
 }) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const form = useForm({
     defaultValues: {
       permission: "readWrite",
@@ -59,7 +61,11 @@ function LanAuthRequestPermissionForm({
             }}
             className="gap-0"
           >
-            <TabsList aria-label={t`访问权限`} className="h-7.5 p-0.5">
+            <TabsList
+              aria-label={t`访问权限`}
+              size={liquid ? "sm" : undefined}
+              className={liquid ? undefined : "h-7.5 p-0.5"}
+            >
               <TabsTrigger value="readOnly" className="px-2 text-xs">
                 <Trans>只读</Trans>
               </TabsTrigger>
@@ -89,11 +95,13 @@ export default function LanPendingAuthRequestsPanel({
   reject,
 }: Props) {
   const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   const sorted = [...requests].sort((a, b) => b.requestedAt - a.requestedAt);
 
   return (
     <section
       aria-label={t`待授权请求`}
+      data-lan-auth-panel=""
       className="border-warning/35 bg-warning/8 flex flex-col rounded-xl border p-3"
     >
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -107,8 +115,8 @@ export default function LanPendingAuthRequestsPanel({
           </span>
         </div>
         <Button
-          variant="ghost"
-          size="icon-xs"
+          variant={liquid ? "outline" : "ghost"}
+          size={liquid ? "icon" : "icon-xs"}
           title={t`刷新`}
           aria-label={t`刷新`}
           onClick={refresh}
@@ -142,8 +150,8 @@ export default function LanPendingAuthRequestsPanel({
                 </div>
               </div>
               <Button
-                variant="ghost"
-                size="icon-xs"
+                variant={liquid ? "outline" : "ghost"}
+                size={liquid ? "icon" : "icon-xs"}
                 title={t`拒绝访问`}
                 aria-label={t`拒绝访问`}
                 className="text-muted-foreground hover:text-destructive"

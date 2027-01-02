@@ -32,8 +32,10 @@ import { Spinner } from "~/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { InlineErrorBanner } from "~/components/workbench";
+import { MaterialInput } from "~/components/workbench/MaterialInput";
 import { describeError } from "~/lib/errors";
 import { firstFormError } from "~/lib/form-errors";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { TodoItem } from "~/types";
 
@@ -48,6 +50,7 @@ import TodoSchedulePicker from "./TodoSchedulePicker";
 const TodoNoteEditor = lazy(() => import("./notes/TodoNoteEditor"));
 
 interface TodoItemDialogProps {
+  liquid: boolean;
   open: boolean;
   busy: boolean;
   item: TodoItem | null;
@@ -180,6 +183,7 @@ function TodoItemSession({
 }
 
 function TodoItemForm({
+  liquid,
   busy,
   item,
   draft,
@@ -194,6 +198,7 @@ function TodoItemForm({
   onRequestDiscard: () => void;
 }) {
   const desktop = useDesktopLayout();
+  const TitleInput = isDesktopPlatform() ? MaterialInput : Input;
   const [mobileTab, setMobileTab] = useState<"basic" | "notes">("basic");
   const editorRef = useRef<NoteEditorHandle | null>(null);
   const hasNotes = draft.document.blocks.length > 0;
@@ -239,7 +244,10 @@ function TodoItemForm({
             }}
             className="mb-3 gap-0"
           >
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList
+              size={liquid ? "md" : undefined}
+              className="grid w-full grid-cols-2"
+            >
               <TabsTrigger value="basic">
                 <Trans>任务</Trans>
               </TabsTrigger>
@@ -257,6 +265,7 @@ function TodoItemForm({
         ) : null}
         <form
           id="todo-item-form"
+          data-todo-form={liquid ? "" : undefined}
           className="p-1"
           onSubmit={(event) => {
             event.preventDefault();
@@ -288,7 +297,7 @@ function TodoItemForm({
                           <FieldLabel htmlFor="todo-title">
                             <Trans>标题</Trans>
                           </FieldLabel>
-                          <Input
+                          <TitleInput
                             id="todo-title"
                             value={field.state.value}
                             onBlur={field.handleBlur}
@@ -340,8 +349,13 @@ function TodoItemForm({
                           <ToggleGroup
                             type="single"
                             id="todo-priority"
-                            variant="outline"
-                            className="w-fit max-w-full"
+                            variant={liquid ? "segmented" : "outline"}
+                            materialSize={liquid ? "md" : undefined}
+                            className={
+                              liquid
+                                ? "w-full *:data-[slot=toggle-group-item]:flex-1"
+                                : "w-fit max-w-full"
+                            }
                             value={field.state.value}
                             onValueChange={(value) => {
                               if (
@@ -427,6 +441,7 @@ function TodoItemForm({
                           }
                         >
                           <TodoNoteEditor
+                            liquid={liquid}
                             draft={draft}
                             disabled={busy}
                             onChange={field.handleChange}

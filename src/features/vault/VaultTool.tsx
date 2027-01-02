@@ -1,6 +1,8 @@
+import "./vault-material.css";
+
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { ArrowUpDown, KeyRound, Plus } from "lucide-react";
+import { KeyRound, Plus } from "lucide-react";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { ToolPageHeader } from "~/components/ToolPageHeader";
@@ -17,17 +19,22 @@ import {
 import { Button } from "~/components/ui/button";
 import {
   InlineErrorBanner,
-  SearchInput,
   SplitWorkbench,
   StateView,
 } from "~/components/workbench";
+import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
+import { MaterialPaintBoundary } from "~/components/workbench/MaterialPaintBoundary";
+import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
 import { useNativeBackGuard } from "~/features/navigation/native-back-guard";
 import { describeError } from "~/lib/errors";
+import { isDesktopPlatform } from "~/lib/platform";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+import { useSettingsStore } from "~/store/settings";
 import type { VaultEntry, VaultEntryInput } from "~/types";
 
 import { useVault } from "./use-vault";
 import { ALL_CATEGORIES } from "./vault-utils";
+import VaultFilters from "./VaultFilters";
 import VaultInspector from "./VaultInspector";
 import VaultMasterList from "./VaultMasterList";
 
@@ -35,10 +42,22 @@ import VaultMasterList from "./VaultMasterList";
  * 密码本（主从分栏工作台）：
  * 桌面端左栏高密度账号列表 + 右栏详情/原位编辑；移动端列表与详情自然切换。
  */
-export default function VaultTool() {
+function VaultTool() {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
+  const desktopPlatform = isDesktopPlatform();
+  const material = useSettingsStore((state) => state.material);
+  const liquid = desktopPlatform && material === "liquid";
+  const { ref } = useMaterialScroll(liquid, {
+    namespace: "vault-list",
+    shellSelector: "[data-vault-page]",
+    scrollerSelector: "[data-vault-list]",
+    topSelector: "[data-vault-toolbar]",
+  });
   const c = useVault();
+  const inlineSort = liquid && desktop;
+  // 顺序在松手时直接写入。等待回执期间仍可切换排序或打开表单，写入继续串行。
+  const toolbarBusy = c.busy && !(inlineSort && c.savingOrder);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inspectorMode, setInspectorMode] = useState<
     "view" | "edit" | "create"
@@ -50,9 +69,12 @@ export default function VaultTool() {
   const hasFilters =
     c.search.trim().length > 0 || c.category !== ALL_CATEGORIES;
 
+  // 编辑目标独立于筛选和材质，切换外观时保留原节点与草稿。
   const activeEntry =
-    c.filtered.find((item) => item.id === selectedId) ??
-    (desktop ? (c.filtered[0] ?? null) : null);
+    inspectorMode === "edit" && c.editing
+      ? c.editing
+      : (c.filtered.find((item) => item.id === selectedId) ??
+        (desktop ? (c.filtered[0] ?? null) : null));
 
   function guardLeaveEdit(action: () => void) {
     if (
@@ -65,8 +87,12 @@ export default function VaultTool() {
     action();
   }
 
-  // 移动端详情/编辑子视图阻止系统原生手势直接离页，先回到列表并尊重未保存提示。
-  const mobileSubView = !desktop && mobileDetail;
+  // 窄窗删除当前账号后回列表，空库和无匹配时只展示一个状态。
+  const listOnly =
+    liquid && c.filtered.length === 0 && inspectorMode === "view";
+  const showDetail =
+    mobileDetail && (!liquid || !!activeEntry || inspectorMode !== "view");
+  const mobileSubView = !desktop && showDetail;
   useNativeBackGuard(mobileSubView);
   const handleMobileBack = useEffectEvent(() => {
     guardLeaveEdit(() => {
@@ -96,6 +122,22 @@ export default function VaultTool() {
     c.setSorting(false);
   }
 
+  // 首行也可能是筛选或删除后的默认选中项。列表变化前先记住正在查看的账号。
+  function rememberSelection() {
+    if (inlineSort && inspectorMode === "view" && activeEntry) {
+      setSelectedId(activeEntry.id);
+    }
+  }
+
+  function toggleSorting() {
+    if (!c.sorting) {
+      rememberSelection();
+      c.setSearch("");
+      c.setCategory(ALL_CATEGORIES);
+    }
+    c.setSorting(!c.sorting);
+  }
+
   function startCreate() {
     guardLeaveEdit(() => {
       c.setSorting(false);
@@ -123,132 +165,121 @@ export default function VaultTool() {
     }
   }
 
-  return (
-    <main
-      data-bottom-inset="scroll"
-      className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
+  const action =
+    c.sorting && !inlineSort ? (
+      <Button
+        variant="soft"
+        size={liquid ? "default" : "sm"}
+        className={liquid ? "ml-auto" : undefined}
+        disabled={c.busy}
+        onClick={() => c.setSorting(false)}
+      >
+        <Trans>完成排序</Trans>
+      </Button>
+    ) : (
+      <Button
+        variant={liquid || desktop ? "soft" : "ghost"}
+        className={liquid ? "ml-auto" : undefined}
+        size={liquid ? "default" : desktop ? "sm" : "icon-sm"}
+        aria-label={t`新建账号`}
+        title={t`新建账号`}
+        disabled={toolbarBusy || c.loading || !!c.error}
+        onClick={startCreate}
+      >
+        <Plus data-icon={liquid || desktop ? "inline-start" : undefined} />
+        {liquid || desktop ? <Trans>新建账号</Trans> : null}
+      </Button>
+    );
+  const errorBanner = c.error ? (
+    <InlineErrorBanner
+      action={
+        <Button
+          variant="outline"
+          size="xs"
+          onClick={() => void c.reload()}
+          disabled={c.loading}
+        >
+          <Trans>重试</Trans>
+        </Button>
+      }
     >
-      {desktop || !mobileDetail ? (
+      {describeError(c.error, t)}
+    </InlineErrorBanner>
+  ) : null;
+  const title = <Trans>密码本</Trans>;
+  const workspace = (
+    <main
+      ref={liquid ? ref : undefined}
+      data-vault-page={liquid ? "" : undefined}
+      data-material-paint-region={liquid ? "" : undefined}
+      data-bottom-inset="scroll"
+      className={cn(
+        "ui-density-adaptive text-foreground flex h-full min-h-0 flex-col overflow-hidden",
+        liquid ? "relative" : "bg-background",
+      )}
+    >
+      {liquid && !desktop ? (
+        <h1 className="sr-only">{title}</h1>
+      ) : desktop || !mobileDetail ? (
         <ToolPageHeader
-          title={<Trans>密码本</Trans>}
-          trailing={
-            c.sorting ? (
-              <Button
-                variant="soft"
-                size="sm"
-                disabled={c.busy}
-                onClick={() => c.setSorting(false)}
-              >
-                <Trans>完成排序</Trans>
-              </Button>
-            ) : (
-              <Button
-                variant={desktop ? "soft" : "ghost"}
-                size={desktop ? "sm" : "icon-sm"}
-                aria-label={t`新建账号`}
-                title={t`新建账号`}
-                disabled={c.busy || c.loading || !!c.error}
-                onClick={startCreate}
-              >
-                <Plus data-icon={desktop ? "inline-start" : undefined} />
-                {desktop ? <Trans>新建账号</Trans> : null}
-              </Button>
-            )
-          }
+          liquidToolbar
+          title={title}
+          desktopMode={liquid ? "title-only" : "default"}
+          trailing={liquid ? undefined : action}
         />
       ) : null}
 
-      {c.error ? (
+      {!liquid && errorBanner ? (
         <div className="border-border/80 shrink-0 border-b px-3 py-2 md:px-4">
-          <InlineErrorBanner
-            action={
-              <Button
-                variant="outline"
-                size="xs"
-                onClick={() => void c.reload()}
-                disabled={c.loading}
-              >
-                <Trans>重试</Trans>
-              </Button>
-            }
-          >
-            {describeError(c.error, t)}
-          </InlineErrorBanner>
+          {errorBanner}
         </div>
       ) : null}
 
       <SplitWorkbench
         masterWidth="md"
-        mobileView={mobileDetail ? "detail" : "master"}
+        mobileView={showDetail ? "detail" : "master"}
+        masterClassName={
+          liquid
+            ? cn(
+                "md:border-r-0",
+                listOnly ? "md:w-full lg:w-full" : "vault-master",
+              )
+            : undefined
+        }
+        detailClassName={listOnly ? "md:hidden" : undefined}
         master={
           <>
-            <div className="border-border/70 flex shrink-0 flex-col gap-2 border-b p-2.5">
-              <div className="flex items-center gap-1.5">
-                <div className="min-w-0 flex-1">
-                  <SearchInput
-                    value={c.search}
-                    onValueChange={(value) => {
-                      c.setSearch(value);
-                      c.setSorting(false);
-                    }}
-                    placeholder={t`搜索标题、账号、网址`}
-                    aria-label={t`搜索`}
-                  />
-                </div>
-                <Button
-                  variant={c.sorting ? "soft" : "ghost"}
-                  size="icon-sm"
-                  disabled={c.busy || c.loading || c.entries.length < 2}
-                  aria-label={t`调整顺序`}
-                  title={t`调整顺序`}
-                  onClick={() => {
-                    if (!c.sorting) {
-                      c.setSearch("");
-                      c.setCategory(ALL_CATEGORIES);
-                    }
-                    c.setSorting(!c.sorting);
-                  }}
-                >
-                  <ArrowUpDown />
-                </Button>
-              </div>
-              {c.categories.length > 0 ? (
-                <div className="flex [scrollbar-width:none] gap-1 overflow-x-auto pb-0.5">
-                  {[ALL_CATEGORIES, ...c.categories].map((cat) => {
-                    const active = c.category === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => {
-                          c.setCategory(cat);
-                          c.setSorting(false);
-                        }}
-                        className={cn(
-                          "min-h-9 shrink-0 cursor-pointer rounded-md px-3 py-1 text-xs transition-colors [-webkit-tap-highlight-color:transparent] md:min-h-0 md:px-2 md:py-0.5",
-                          active
-                            ? "bg-accent-soft text-primary font-medium"
-                            : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                        )}
-                      >
-                        {cat === ALL_CATEGORIES ? <Trans>全部</Trans> : cat}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
-
-            {c.loading && c.entries.length === 0 ? (
+            <VaultFilters
+              controller={c}
+              desktop={desktop}
+              liquid={liquid}
+              action={action}
+              sortDisabled={
+                toolbarBusy ||
+                c.loading ||
+                (c.entries.length < 2 && !(inlineSort && c.sorting))
+              }
+              onClearFilters={clearFilters}
+              onToggleSorting={toggleSorting}
+            />
+            {liquid && errorBanner ? (
+              <div className="vault-state">{errorBanner}</div>
+            ) : c.loading && c.entries.length === 0 ? (
               <StateView
                 kind="loading"
-                className="flex-1"
+                className={liquid ? "vault-state flex-1" : "flex-1"}
                 title={<Trans>加载中…</Trans>}
               />
             ) : c.filtered.length > 0 ? (
               <VaultMasterList
+                liquid={liquid}
                 entries={c.filtered}
-                selectedId={activeEntry?.id ?? null}
+                selectedId={
+                  liquid && inspectorMode === "create"
+                    ? null
+                    : (activeEntry?.id ?? null)
+                }
+                showHandles={inlineSort ? c.sorting : c.canSort}
                 sortable={c.canSort}
                 onSelect={(id) => {
                   guardLeaveEdit(() => {
@@ -258,12 +289,15 @@ export default function VaultTool() {
                     setMobileDetail(true);
                   });
                 }}
-                onReorder={c.reorder}
+                onReorder={(active, over) => {
+                  rememberSelection();
+                  return c.reorder(active, over);
+                }}
               />
             ) : (
               <StateView
                 kind="empty"
-                className="flex-1"
+                className={liquid ? "vault-state flex-1" : "flex-1"}
                 icon={<KeyRound className="size-4" />}
                 title={
                   c.entries.length ? (
@@ -277,7 +311,7 @@ export default function VaultTool() {
                     <Button variant="soft" size="sm" onClick={clearFilters}>
                       <Trans>清除筛选</Trans>
                     </Button>
-                  ) : c.entries.length === 0 ? (
+                  ) : !liquid && c.entries.length === 0 ? (
                     <Button variant="soft" size="sm" onClick={startCreate}>
                       <Plus data-icon="inline-start" />
                       <Trans>新建账号</Trans>
@@ -290,10 +324,11 @@ export default function VaultTool() {
         }
         detail={
           <VaultInspector
+            liquid={liquid}
             entry={activeEntry}
             mode={inspectorMode}
             categories={c.categories}
-            busy={c.busy}
+            busy={inspectorMode === "view" ? toolbarBusy : c.busy}
             showBack={!desktop}
             onBack={() =>
               guardLeaveEdit(() => {
@@ -334,7 +369,7 @@ export default function VaultTool() {
               <Trans>取消</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
-              variant="destructive"
+              variant={liquid ? "default" : "destructive"}
               disabled={c.busy}
               onClick={(event) => {
                 event.preventDefault();
@@ -382,4 +417,17 @@ export default function VaultTool() {
       </AlertDialog>
     </main>
   );
+
+  if (!desktopPlatform) return workspace;
+  return (
+    <MaterialPaintBoundary
+      generation="vault"
+      regionSelector="[data-material-paint-region]"
+      shellSelector="[data-vault-page]"
+    >
+      {workspace}
+    </MaterialPaintBoundary>
+  );
 }
+
+export default withLiquidPage(VaultTool);

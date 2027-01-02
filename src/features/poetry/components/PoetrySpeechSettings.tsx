@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { Slider } from "~/components/ui/slider";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import {
   Tooltip,
   TooltipContent,
@@ -25,6 +26,8 @@ import { InlineErrorBanner } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
 import { INDICATOR_SPRING } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
+
+import { usePoetryLiquid } from "../poetry-material";
 
 const SPEECH_RATE_PRESETS = [0.7, 0.9, 1.0, 1.2] as const;
 
@@ -65,6 +68,7 @@ export function SpeechSettingsBody({
   onRefresh: () => void;
 }) {
   const { t } = useLingui();
+  const liquid = usePoetryLiquid();
   const rateIndicatorId = useId();
   const refreshLabel = t({
     message: "刷新音色",
@@ -78,15 +82,15 @@ export function SpeechSettingsBody({
           <FieldLabel id={voiceLabel} className="text-muted-foreground text-xs">
             <Trans comment="系统语音合成使用的发声音色">音色</Trans>
           </FieldLabel>
-          <Tooltip>
+          <Tooltip liquidMode="essential">
             <TooltipTrigger asChild>
               <Button
                 type="button"
-                variant="ghost"
+                variant={liquid ? "outline" : "ghost"}
                 size="icon-xs"
                 disabled={busy}
                 aria-label={refreshLabel}
-                title={refreshLabel}
+                title={liquid ? undefined : refreshLabel}
                 onClick={onRefresh}
                 className="text-muted-foreground hover:text-foreground"
               >
@@ -183,41 +187,61 @@ export function SpeechSettingsBody({
           </span>
         </div>
 
-        <div
-          role="group"
-          aria-labelledby={rateLabel}
-          className="border-border/80 bg-muted/35 grid grid-cols-4 gap-0.5 rounded-lg border p-0.5"
-        >
-          {SPEECH_RATE_PRESETS.map((preset) => {
-            const active = Math.abs(rate - preset) < 0.001;
-            return (
-              <button
-                key={preset}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onSelectRate(preset)}
-                className={cn(
-                  "focus-visible:ring-ring relative isolate flex min-h-10 cursor-pointer items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
-                  active
-                    ? "text-foreground font-medium"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {active ? (
-                  <m.span
-                    layoutId={rateIndicatorId}
-                    transition={INDICATOR_SPRING}
-                    aria-hidden
-                    className="bg-surface pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-xs"
-                  />
-                ) : null}
+        {liquid ? (
+          <ToggleGroup
+            type="single"
+            variant="segmented"
+            materialSize="sm"
+            aria-labelledby={rateLabel}
+            value={String(rate)}
+            onValueChange={(value) => {
+              if (value) onSelectRate(Number(value));
+            }}
+          >
+            {SPEECH_RATE_PRESETS.map((preset) => (
+              <ToggleGroupItem key={preset} value={String(preset)}>
                 {preset.toFixed(1)}×
-              </button>
-            );
-          })}
-        </div>
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        ) : (
+          <div
+            role="group"
+            aria-labelledby={rateLabel}
+            className="border-border/80 bg-muted/35 grid grid-cols-4 gap-0.5 rounded-lg border p-0.5"
+          >
+            {SPEECH_RATE_PRESETS.map((preset) => {
+              const active = Math.abs(rate - preset) < 0.001;
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onSelectRate(preset)}
+                  className={cn(
+                    "focus-visible:ring-ring relative isolate flex min-h-10 cursor-pointer items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 motion-reduce:transition-none md:min-h-7",
+                    active
+                      ? "text-foreground font-medium"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {active ? (
+                    <m.span
+                      layoutId={rateIndicatorId}
+                      transition={INDICATOR_SPRING}
+                      aria-hidden
+                      className="bg-surface pointer-events-none absolute inset-0 -z-10 rounded-[inherit] shadow-xs"
+                    />
+                  ) : null}
+                  {preset.toFixed(1)}×
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <Slider
+          materialVariant={liquid ? "glass" : undefined}
           value={[rate]}
           min={0.5}
           max={1.5}

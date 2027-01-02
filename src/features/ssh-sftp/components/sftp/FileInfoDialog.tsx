@@ -1,17 +1,20 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { CopyButton } from "~/components/CopyButton";
+import { Button } from "~/components/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
 } from "~/components/ui/sheet";
 import { SurfacePanel } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import type { InfoState } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
 import {
   entryType,
@@ -22,6 +25,7 @@ import {
   parseFileMode,
 } from "~/features/ssh-sftp/components/sftp/SftpPanel.utils";
 import { describeError } from "~/lib/errors";
+import { useSettingsStore } from "~/store/settings";
 
 interface FileInfoDialogProps {
   info: InfoState;
@@ -36,14 +40,40 @@ export default function FileInfoDialog({
   info,
   onOpenChange,
 }: FileInfoDialogProps) {
+  const { t } = useLingui();
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+  const liquidPage = useLiquidPageActive();
+
   return (
     <Sheet open={!!info} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
+        materialVariant="panel"
         showCloseButton={false}
-        className="flex w-full max-w-full flex-col gap-0 md:max-w-md"
+        className={cn(
+          "flex w-full max-w-full flex-col gap-0 overflow-hidden",
+          liquid ? "md:max-w-lg" : "md:max-w-md",
+        )}
       >
-        <SheetHeader showCloseButton className="border-border/80 border-b">
+        <SheetHeader
+          showCloseButton={!liquid}
+          className="border-border/80 border-b"
+          actions={
+            liquid ? (
+              <SheetClose asChild>
+                <Button
+                  variant="outline"
+                  materialBackdrop={liquidPage ? "scene" : undefined}
+                  size="icon"
+                  aria-label={t`关闭`}
+                  title={liquidPage ? undefined : t`关闭`}
+                >
+                  <X />
+                </Button>
+              </SheetClose>
+            ) : null
+          }
+        >
           <SheetTitle>
             <Trans>文件信息</Trans>
           </SheetTitle>
@@ -51,7 +81,10 @@ export default function FileInfoDialog({
             {info?.details?.name ?? info?.entry.name ?? ""}
           </SheetDescription>
         </SheetHeader>
-        <div className="app-scroll-safe-end min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        <div
+          data-slot="sheet-body"
+          className="app-scroll-safe-end flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4"
+        >
           {info ? (
             <FileInfoDetails
               entry={info.entry}
@@ -71,18 +104,23 @@ function FileInfoDetails({ entry, details, loading }: NonNullable<InfoState>) {
   const permissions = parseFileMode(source.mode);
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       {loading ? (
         <div
           role="status"
-          className="bg-muted/60 text-muted-foreground flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs"
+          data-slot="inline-notice"
+          className="bg-muted/60 text-muted-foreground flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs"
         >
           <LoaderCircle className="size-3.5 motion-safe:animate-spin" />
           <Trans>正在读取最新信息…</Trans>
         </div>
       ) : null}
 
-      <SurfacePanel variant="inset" title={<Trans>基本信息</Trans>}>
+      <SurfacePanel
+        variant="inset"
+        title={<Trans>基本信息</Trans>}
+        className="shrink-0"
+      >
         <dl className="divide-border/70 flex flex-col divide-y text-xs">
           <InfoItem label={t`名称`} value={source.name} />
           <InfoItem label={t`种类`} value={entryType(source)} />
@@ -100,7 +138,11 @@ function FileInfoDetails({ entry, details, loading }: NonNullable<InfoState>) {
         </dl>
       </SurfacePanel>
 
-      <SurfacePanel variant="inset" title={<Trans>时间记录</Trans>}>
+      <SurfacePanel
+        variant="inset"
+        title={<Trans>时间记录</Trans>}
+        className="shrink-0"
+      >
         <dl className="divide-border/70 flex flex-col divide-y text-xs">
           <InfoItem
             label={t`创建时间`}
@@ -121,11 +163,15 @@ function FileInfoDetails({ entry, details, loading }: NonNullable<InfoState>) {
       </SurfacePanel>
 
       {permissions ? (
-        <SurfacePanel variant="inset" title={<Trans>访问权限</Trans>}>
+        <SurfacePanel
+          variant="inset"
+          title={<Trans>访问权限</Trans>}
+          className="shrink-0"
+        >
           <PermissionDetails permissions={permissions} />
         </SurfacePanel>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -194,6 +240,7 @@ function InfoItem({
   copyable?: boolean;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidPageActive();
 
   return (
     <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] items-start gap-x-3 py-2 first:pt-0.5 last:pb-0.5">
@@ -210,10 +257,13 @@ function InfoItem({
         </span>
         {copyable ? (
           <CopyButton
-            variant="ghost"
+            variant={liquid ? "outline" : "ghost"}
+            materialBackdrop={liquid ? "scene" : undefined}
             size="icon-xs"
             value={value}
-            className="shrink-0 md:size-5 md:[&_svg]:size-3"
+            className={
+              liquid ? "shrink-0" : "shrink-0 md:size-5 md:[&_svg]:size-3"
+            }
             onError={(error) => toast.error(describeError(error, t))}
           />
         ) : null}

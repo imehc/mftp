@@ -19,7 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { SearchInput } from "~/components/workbench";
+import { FilterPopover, SearchInput } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 
 import {
@@ -29,6 +30,7 @@ import {
 } from "./todo-utils";
 
 export interface TodoFiltersProps {
+  liquid: boolean;
   query: string;
   onQueryChange: (value: string) => void;
   priority: TodoPriorityFilter;
@@ -41,12 +43,8 @@ export interface TodoFiltersProps {
   onClearFilters: () => void;
 }
 
-/**
- * 待办筛选带：
- * - 桌面端（md+）：搜索框 + 优先级下拉 + 分类下拉 + 清除按钮同排直展；
- * - 移动端（< md）：参考日志筛选范式，保留全宽搜索框并将多维下拉收纳为单个筛选按钮与底部弹层。
- */
 export default function TodoFilters({
+  liquid,
   query,
   onQueryChange,
   priority,
@@ -60,20 +58,27 @@ export default function TodoFilters({
 }: TodoFiltersProps) {
   const { t } = useLingui();
   const desktop = useDesktopLayout();
+  const inPanel = useLiquidPageActive() && desktop;
+  const compact = desktop && !inPanel;
   const [filterOpen, setFilterOpen] = useState(false);
 
-  const hasSheetFilters =
-    priority !== ALL_TODO_PRIORITIES || category !== ALL_TODO_CATEGORIES;
+  const count =
+    Number(priority !== ALL_TODO_PRIORITIES) +
+    Number(category !== ALL_TODO_CATEGORIES);
 
-  const prioritySelect = (compact: boolean) => (
+  const prioritySelect = (
     <Select
       value={priority}
       onValueChange={(value) => onPriorityChange(value as TodoPriorityFilter)}
     >
       <SelectTrigger
-        size={compact ? "sm" : "default"}
+        size={compact && !liquid ? "sm" : "default"}
         className={
-          compact ? "h-8 w-fit min-w-28 shrink-0 text-xs" : "w-full min-w-0"
+          compact && liquid
+            ? "min-w-0 *:data-[slot=select-value]:truncate"
+            : compact
+              ? "h-8 w-fit min-w-28 shrink-0 text-xs"
+              : "w-full min-w-0"
         }
         aria-label={t({
           message: "优先级",
@@ -103,26 +108,43 @@ export default function TodoFilters({
     </Select>
   );
 
-  const categorySelect = (compact: boolean) => (
+  const categorySelect = (
     <Select value={category} onValueChange={onCategoryChange}>
       <SelectTrigger
-        size={compact ? "sm" : "default"}
+        size={compact && !liquid ? "sm" : "default"}
         className={
-          compact
-            ? "h-8 w-fit max-w-44 min-w-28 shrink-0 text-xs"
-            : "w-full min-w-0"
+          compact && liquid
+            ? "max-w-44 min-w-0 *:data-[slot=select-value]:truncate"
+            : compact
+              ? "h-8 w-fit max-w-44 min-w-28 shrink-0 text-xs"
+              : inPanel
+                ? "w-full min-w-0 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate"
+                : "w-full min-w-0"
         }
         aria-label={t`分类`}
+        title={
+          inPanel && category !== ALL_TODO_CATEGORIES ? category : undefined
+        }
       >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className={inPanel ? "max-w-xs" : undefined}>
         <SelectGroup>
           <SelectItem value={ALL_TODO_CATEGORIES}>
             <Trans>全部分类</Trans>
           </SelectItem>
           {categories.map((item) => (
-            <SelectItem key={item} value={item}>
+            <SelectItem
+              key={item}
+              value={item}
+              className={
+                inPanel
+                  ? "wrap-anywhere *:last:mr-5"
+                  : liquid
+                    ? "wrap-anywhere"
+                    : undefined
+              }
+            >
               {item}
             </SelectItem>
           ))}
@@ -131,10 +153,38 @@ export default function TodoFilters({
     </Select>
   );
 
+  const fields = (
+    <>
+      <Field data-glass-item={inPanel ? "" : undefined}>
+        <FieldLabel>
+          <Trans>优先级</Trans>
+        </FieldLabel>
+        {prioritySelect}
+      </Field>
+      <Field data-glass-item={inPanel ? "" : undefined}>
+        <FieldLabel>
+          <Trans>分类</Trans>
+        </FieldLabel>
+        {categorySelect}
+      </Field>
+    </>
+  );
+
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 lg:flex-nowrap lg:justify-end lg:py-1.5">
-      <div className="min-w-36 flex-1 lg:max-w-52">
+    <div
+      className={
+        liquid
+          ? "todo-filters flex min-w-0 items-center gap-2"
+          : "flex min-w-0 flex-1 flex-wrap items-center gap-1.5 lg:flex-nowrap lg:justify-end lg:py-1.5"
+      }
+    >
+      <div
+        className={
+          liquid ? "todo-search min-w-0 flex-1" : "min-w-36 flex-1 lg:max-w-52"
+        }
+      >
         <SearchInput
+          materialVariant={liquid ? "field" : "control"}
           value={query}
           onValueChange={onQueryChange}
           placeholder={t`搜索待办`}
@@ -142,14 +192,23 @@ export default function TodoFilters({
         />
       </div>
 
-      {desktop ? (
-        <>
-          {prioritySelect(true)}
-          {categorySelect(true)}
+      {inPanel ? (
+        <FilterPopover
+          label={t`筛选`}
+          count={count}
+          canClear={hasFilters}
+          onClear={onClearFilters}
+        >
+          {fields}
+        </FilterPopover>
+      ) : desktop ? (
+        <div className="contents">
+          {prioritySelect}
+          {categorySelect}
           {hasFilters ? (
             <Button
-              variant="ghost"
-              size="icon-sm"
+              variant={liquid ? "outline" : "ghost"}
+              size={liquid ? "icon" : "icon-sm"}
               aria-label={t`清除筛选`}
               title={t`清除筛选`}
               onClick={onClearFilters}
@@ -157,13 +216,13 @@ export default function TodoFilters({
               <X />
             </Button>
           ) : null}
-        </>
+        </div>
       ) : (
         <>
           <Button
             type="button"
-            variant={hasSheetFilters ? "soft" : "outline"}
-            size="icon-sm"
+            variant={count ? "soft" : "outline"}
+            size={liquid ? "icon" : "icon-sm"}
             aria-label={t`筛选`}
             title={t`筛选`}
             onClick={() => setFilterOpen(true)}
@@ -183,20 +242,7 @@ export default function TodoFilters({
                 </DialogTitle>
               </DialogLayoutHeader>
               <DialogLayoutBody>
-                <FieldGroup density="compact">
-                  <Field>
-                    <FieldLabel>
-                      <Trans>优先级</Trans>
-                    </FieldLabel>
-                    {prioritySelect(false)}
-                  </Field>
-                  <Field>
-                    <FieldLabel>
-                      <Trans>分类</Trans>
-                    </FieldLabel>
-                    {categorySelect(false)}
-                  </Field>
-                </FieldGroup>
+                <FieldGroup density="compact">{fields}</FieldGroup>
                 {hasFilters ? (
                   <div className="mt-4 flex justify-end">
                     <Button

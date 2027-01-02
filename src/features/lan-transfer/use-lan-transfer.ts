@@ -23,6 +23,7 @@ import {
   scheduleIdleTask,
 } from "./lanTransferData";
 import { lanQueries, subscribeLanInvalidation } from "./queries";
+import { refreshLanStatus } from "./status";
 import { useLanDiscovery } from "./useLanDiscovery";
 
 let writing = false;
@@ -171,6 +172,7 @@ export function useLanTransfer() {
       if (!mounted.current || epoch !== reads.current.epoch || !current())
         return false;
       apply(value);
+      void refreshLanStatus();
       toast.success(notice);
       return true;
     } catch (error) {

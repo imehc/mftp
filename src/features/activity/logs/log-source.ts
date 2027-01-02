@@ -13,7 +13,6 @@ const literalSources = {
 
 const localizedSources: Record<string, MessageDescriptor> = {
   lan: msg`局域网`,
-  music: msg`音乐`,
   updater: msg`更新`,
   todo: msg`待办`,
   vault: msg`密码本`,
@@ -46,7 +45,6 @@ export function logSourceLabels(localize = translate): Record<string, string> {
     ssh: literalSources.ssh,
     sftp: literalSources.sftp,
     mcp: literalSources.mcp,
-    music: localize(localizedSources.music),
     updater: localize(localizedSources.updater),
     todo: localize(localizedSources.todo),
     vault: localize(localizedSources.vault),

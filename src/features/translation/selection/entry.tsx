@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 
 import QueryProvider from "~/app/QueryProvider";
+import { StaticMaterialProvider } from "~/components/liquid-glass/MaterialEffects";
 import { activateAppLocale, AppI18nProvider } from "~/i18n/I18nProvider";
 import { ensureCjkFontLoaded } from "~/lib/cjk-font-loader";
 import { resolveCjkFont } from "~/lib/color-theme";
@@ -24,7 +25,7 @@ import { SelectionPanel } from "./SelectionPanel";
 restoreStoredAppearance();
 
 /**
- * 同步主窗口外观偏好（主题、明暗、字体、字号与语言）到独立划词浮窗。
+ * 同步主窗口外观偏好（主题、材质、明暗、字体、字号与语言）到独立划词浮窗。
  * 隐藏或置顶的独立 WebView 在 macOS/Windows 下不一定能收到 DOM storage 事件，
  * 因此同时监听 Tauri 跨窗口事件、系统深浅色变化与 storage 事件。
  */
@@ -111,7 +112,9 @@ if (root) {
       <AppI18nProvider>
         <QueryProvider>
           <SelectionAppearanceSync />
-          <SelectionPanel />
+          <StaticMaterialProvider>
+            <SelectionPanel />
+          </StaticMaterialProvider>
         </QueryProvider>
       </AppI18nProvider>,
     );

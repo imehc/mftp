@@ -16,6 +16,37 @@ pub(crate) struct ListInput {
     pub category: Option<String>,
     pub priority: Option<TodoPriority>,
     pub query: Option<String>,
+    pub due_date_from: Option<String>,
+    pub due_date_to: Option<String>,
+    pub due_at_from: Option<i64>,
+    pub due_at_to: Option<i64>,
+    #[serde(default)]
+    pub sort: TodoSort,
+}
+
+#[derive(Debug, Deserialize, JsonSchema, Default)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct StatsInput {
+    pub status: Option<TodoStatus>,
+    pub category: Option<String>,
+    pub priority: Option<TodoPriority>,
+    pub query: Option<String>,
+    pub due_date_from: Option<String>,
+    pub due_date_to: Option<String>,
+    pub due_at_from: Option<i64>,
+    pub due_at_to: Option<i64>,
+}
+
+#[derive(Debug, Clone, Copy, Default, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum TodoSort {
+    #[default]
+    CreatedDesc,
+    CreatedAsc,
+    UpdatedDesc,
+    UpdatedAsc,
+    DueAsc,
+    DueDesc,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -25,6 +56,24 @@ pub(crate) enum TodoStatus {
     Completed,
     Abandoned,
     All,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct CategoryCount {
+    pub category: Option<String>,
+    pub count: u32,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct StatsOutput {
+    pub total: u32,
+    pub active: u32,
+    pub completed: u32,
+    pub abandoned: u32,
+    pub categories: Vec<CategoryCount>,
+    pub categories_truncated: bool,
 }
 
 #[derive(Serialize, JsonSchema)]

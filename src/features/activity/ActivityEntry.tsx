@@ -10,6 +10,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Button } from "~/components/ui/button";
 
 import type { ActivitySummary } from "./activity-summary";
@@ -25,6 +27,7 @@ export default function ActivityEntry({
   collapsed?: boolean;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -75,6 +78,7 @@ export default function ActivityEntry({
         to="/activity"
         search={{ tab: summary.destination ?? tab }}
         data-activity-entry="sidebar"
+        data-material-navigation-item=""
         data-activity-kind={summary.kind}
         aria-label={accessibleLabel}
         title={accessibleLabel}
@@ -87,6 +91,7 @@ export default function ActivityEntry({
           collapsed && "justify-center px-0",
         )}
       >
+        {liquid && active ? <MaterialLayer variant="selection" /> : null}
         <span className="relative shrink-0">
           <Icon aria-hidden className="size-4" />
           <ActivityBadge summary={summary} />

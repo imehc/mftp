@@ -91,6 +91,11 @@ export default defineConfig(({ command, isPreview }) => {
                   if (id.includes("vite/preload-helper"))
                     return "runtime-preload";
                   if (!id.includes("node_modules")) return;
+                  if (
+                    id.includes("/@mftp/liquid-glass/") ||
+                    id.includes("/@ui-sdk/")
+                  )
+                    return "vendor-liquid-glass";
                   // 划词窗口按需加载播放器，主窗口与静态图标不预加载它。
                   if (id.includes("/lottie-web/"))
                     return "vendor-selection-lottie";

@@ -73,7 +73,7 @@ describe("启动偏好迁移与持久化", () => {
     store.getState().setManualPage("xiangqi");
     store.getState().setLastPage("go");
     const saved = localStorage.getItem("mftp-settings")!;
-    expect(JSON.parse(saved).version).toBe(13);
+    expect(JSON.parse(saved).version).toBe(store.persist.getOptions().version);
     store.setState({ startupMode: "home", manualPage: null, lastPage: null });
     localStorage.setItem("mftp-settings", saved);
     await store.persist.rehydrate();
@@ -165,7 +165,7 @@ describe("rsync 目录同步偏好迁移与持久化", () => {
     expect(store.getState().rsyncDeleteExtraneous).toBe(true);
     store.getState().setDirectoryTransferMode("rsync");
     const saved = localStorage.getItem("mftp-settings")!;
-    expect(JSON.parse(saved).version).toBe(13);
+    expect(JSON.parse(saved).version).toBe(store.persist.getOptions().version);
     store.setState({
       directoryTransferMode: "archive",
       rsyncDeleteExtraneous: false,
@@ -197,38 +197,43 @@ describe("划词翻译浮窗位置偏好", () => {
   });
 });
 
-describe("音乐迷你播放栏偏好迁移与持久化", () => {
-  it("旧版与非法值安全回退为播放后显示且不收起", async () => {
-    expect(
-      await migrate({
-        musicMiniPlayerMode: "invalid",
-        musicMiniPlayerMinimized: "yes",
-      }),
-    ).toMatchObject({
-      musicMiniPlayerMode: "active",
-      musicMiniPlayerMinimized: false,
-    });
-    expect(await migrate({})).toMatchObject({
-      musicMiniPlayerMode: "active",
-      musicMiniPlayerMinimized: false,
-    });
-  });
+it("迁移时丢弃已下线的入口和偏好，保留有效顺序、可见性和其他设置", async () => {
+  const state = {
+    lastTool: "removed",
+    lastPage: "removed",
+    manualPage: "removed",
+    startupMode: "manual",
+    hiddenHomeCategories: ["games", "removed"],
+    homeEntryOrder: {
+      removed: ["removed"],
+      tools: ["todo", "removed", "vault", "todo"],
+    },
+    homeEntryVisibility: { vault: false, removed: false },
+    removedPreference: true,
+    sidebarSize: 24,
+    sidebarCollapsed: true,
+    gamesVolume: 0,
+    locale: "en",
+  };
+  localStorage.setItem("mftp-settings", JSON.stringify({ version: 14, state }));
+  await store.persist.rehydrate();
 
-  it("有效显示模式与侧栏收起偏好持久化后能重新读取", async () => {
-    store.getState().setMusicMiniPlayerMode("music-only");
-    store.getState().setMusicMiniPlayerMinimized(true);
-    const saved = localStorage.getItem("mftp-settings")!;
-    expect(JSON.parse(saved).version).toBe(13);
-
-    store.setState({
-      musicMiniPlayerMode: "active",
-      musicMiniPlayerMinimized: false,
+  const saved = JSON.parse(localStorage.getItem("mftp-settings")!);
+  expect(saved.version).toBe(store.persist.getOptions().version);
+  for (const settings of [store.getState(), saved.state]) {
+    expect(settings).toMatchObject({
+      lastTool: null,
+      lastPage: null,
+      manualPage: null,
+      startupMode: "manual",
+      hiddenHomeCategories: ["games"],
+      sidebarSize: 24,
+      sidebarCollapsed: true,
+      gamesVolume: 0,
+      locale: "en",
     });
-    localStorage.setItem("mftp-settings", saved);
-    await store.persist.rehydrate();
-    expect(store.getState()).toMatchObject({
-      musicMiniPlayerMode: "music-only",
-      musicMiniPlayerMinimized: true,
-    });
-  });
+    expect(settings.homeEntryOrder).toEqual({ tools: ["todo", "vault"] });
+    expect(settings.homeEntryVisibility).toEqual({ vault: false });
+    expect(settings).not.toHaveProperty("removedPreference");
+  }
 });

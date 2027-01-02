@@ -39,7 +39,7 @@ macro_rules! define_registry {
 macro_rules! common_modules {
     ($next:ident, $($platform:tt)*) => {
         $next! {
-            "core" => { commands: [], types: [error::CustomErrorCode] },
+            "core" => { commands: [], types: [error::CustomErrorCode, crate::app::desktop_window::WindowChromeFullscreen] },
             "translation" => {
                 commands: [translation::commands::translation_snapshot, translation::commands::translation_select,
                     translation::commands::translation_download, translation::commands::translation_remove,
@@ -359,10 +359,12 @@ macro_rules! mcp_module {
         $next! { $($modules)*
             "mcp" => {
                 commands: [crate::modules::mcp::commands::mcp_module_catalog,
-                    crate::modules::mcp::commands::mcp_snapshot, crate::modules::mcp::commands::mcp_configure,
+                    crate::modules::mcp::commands::mcp_status, crate::modules::mcp::commands::mcp_snapshot,
+                    crate::modules::mcp::commands::mcp_configure,
                     crate::modules::mcp::commands::mcp_start, crate::modules::mcp::commands::mcp_stop,
                     crate::modules::mcp::commands::mcp_credential_create, crate::modules::mcp::commands::mcp_credential_update,
-                    crate::modules::mcp::commands::mcp_credential_rotate, crate::modules::mcp::commands::mcp_credential_revoke],
+                    crate::modules::mcp::commands::mcp_credential_rotate, crate::modules::mcp::commands::mcp_credential_revoke,
+                    crate::modules::mcp::commands::mcp_module_set_enabled],
                 types: [],
             },
         }

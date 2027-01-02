@@ -23,6 +23,12 @@ export function McpSettingsEntry() {
   );
 }
 
-export function McpSettingsPanel() {
-  return isDesktopPlatform() ? <McpSettings /> : null;
+export function McpSettingsPanel({
+  headerActionsTarget,
+}: {
+  headerActionsTarget: HTMLElement | null;
+}) {
+  return isDesktopPlatform() ? (
+    <McpSettings headerActionsTarget={headerActionsTarget} />
+  ) : null;
 }

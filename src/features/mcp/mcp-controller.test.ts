@@ -14,6 +14,7 @@ const snapshot: McpSnapshot = {
   stopping: false,
   port: 6021,
   endpoint: null,
+  enabledModules: ["todo"],
   credentials: [],
 };
 const input: McpCredentialInput = {
@@ -46,6 +47,7 @@ function setup() {
     snapshot: vi.fn(async (): Promise<McpSnapshot> => snapshot),
     catalog: vi.fn(async (): Promise<McpModuleInfo[]> => []),
     configure: vi.fn(async (_port: number) => {}),
+    moduleSetEnabled: vi.fn(async (_moduleId: string, _enabled: boolean) => {}),
     start: vi.fn(async () => {}),
     stop: vi.fn(async () => {}),
     create: vi.fn(async (_input: McpCredentialInput) => issued),
@@ -140,6 +142,18 @@ describe("MCP 管理控制器", () => {
     pending.reject(failure);
     await starting;
     expect(state().notice).toBe(0);
+  });
+
+  it("开放范围变更后重新读取权威快照", async () => {
+    const { controller, api, state } = setup();
+    await controller.start();
+    api.snapshot.mockResolvedValueOnce({
+      ...snapshot,
+      enabledModules: ["todo", "poetry"],
+    });
+    expect(await controller.setModuleEnabled("poetry", true)).toBe(true);
+    expect(api.moduleSetEnabled).toHaveBeenCalledWith("poetry", true);
+    expect(state().snapshot?.enabledModules).toEqual(["todo", "poetry"]);
   });
 
   it("并发刷新复用读取，随后刷新采用较新快照", async () => {

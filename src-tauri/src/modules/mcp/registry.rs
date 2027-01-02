@@ -31,6 +31,8 @@ pub(crate) struct ModuleRegistration {
 
 pub(crate) trait ModuleLifecycle: Send + Sync {
     fn close_subject(&self, subject: &str) -> AppResult<()>;
+    fn cancel_subject(&self, _subject: &str) {}
+    fn cancel_all(&self) {}
     fn shutdown(&self) -> AppResult<()>;
     fn busy(&self) -> AppResult<bool>;
     fn reopen(&self) -> AppResult<()> {
@@ -175,6 +177,22 @@ impl Registry {
             }
         }
         failure.map_or(Ok(()), Err)
+    }
+
+    pub(crate) fn cancel_subject(&self, subject: &str) {
+        for module in self.modules.values() {
+            if let Some(lifecycle) = &module.lifecycle {
+                lifecycle.cancel_subject(subject);
+            }
+        }
+    }
+
+    pub(crate) fn cancel_all(&self) {
+        for module in self.modules.values() {
+            if let Some(lifecycle) = &module.lifecycle {
+                lifecycle.cancel_all();
+            }
+        }
     }
 
     pub(crate) fn shutdown(&self) -> AppResult<()> {

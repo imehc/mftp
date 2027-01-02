@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { cn } from "cn";
 import {
-  Check,
+  CircleCheck,
   Ellipsis,
   Pencil,
   PlugZap,
@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import { m } from "motion/react";
 
-import AppPageContent from "~/components/AppPageContent";
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
@@ -26,6 +28,7 @@ import { Switch } from "~/components/ui/switch";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
 import SettingsControl from "~/features/settings/SettingsControl";
 import { SettingsGroup } from "~/features/settings/SettingsEntry";
+import SettingsScrollArea from "~/features/settings/SettingsScrollArea";
 import { describeError } from "~/lib/errors";
 import { INDICATOR_SPRING } from "~/lib/motion";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
@@ -44,6 +47,7 @@ import { AI_LIMITS } from "./types";
  */
 export default function AiConfigurationSettings() {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const {
     view,
     loading,
@@ -74,8 +78,9 @@ export default function AiConfigurationSettings() {
   )?.modelId;
 
   return (
-    <AppPageContent bottomInset="scroll">
+    <SettingsScrollArea bottomInset="scroll" horizontalScroll={false}>
       <div
+        data-settings-ai=""
         className="mx-auto flex w-full max-w-2xl flex-col gap-5"
         aria-busy={busy || loading}
       >
@@ -94,7 +99,10 @@ export default function AiConfigurationSettings() {
             compact
           >
             {active ? (
-              <span className="bg-accent-soft text-primary inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium">
+              <span
+                data-settings-ai-status=""
+                className="bg-accent-soft text-primary inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium"
+              >
                 <span
                   aria-hidden
                   className="bg-success size-1.5 rounded-full"
@@ -201,13 +209,23 @@ export default function AiConfigurationSettings() {
                   return (
                     <div
                       key={item.id}
+                      data-settings-row=""
+                      data-settings-ai-provider=""
+                      data-selected={selected ? "true" : undefined}
                       className={cn(
                         "group/provider relative flex min-h-14 items-center gap-3 px-3.5 py-2.5 transition-colors",
                         selected ? "bg-accent/70" : "hover:bg-accent/40",
                       )}
                     >
+                      {liquid && selected ? (
+                        <MaterialLayer
+                          variant="selection"
+                          interactive={false}
+                        />
+                      ) : null}
                       {selected ? (
                         <m.span
+                          data-settings-ai-indicator=""
                           layoutId="ai-provider-active-bar"
                           transition={INDICATOR_SPRING}
                           aria-hidden
@@ -229,7 +247,10 @@ export default function AiConfigurationSettings() {
                             {t(protocolLabels[item.protocol])}
                           </span>
                           {isActive ? (
-                            <span className="bg-accent-soft text-primary inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium">
+                            <span
+                              data-settings-ai-status=""
+                              className="bg-accent-soft text-primary inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium"
+                            >
                               <span
                                 aria-hidden
                                 className="bg-success size-1.5 rounded-full"
@@ -246,25 +267,30 @@ export default function AiConfigurationSettings() {
                         </div>
                       </button>
 
-                      <div className="flex shrink-0 items-center gap-1">
+                      <ActionGroup
+                        material={wide}
+                        aria-label={t`服务地址操作`}
+                        className="gap-1"
+                      >
                         {!isActive ? (
-                          <Button
+                          <ActionGroupItem
                             variant="ghost"
-                            size="xs"
+                            size="icon-xs"
                             disabled={busy || item.requiresAddressRepair}
+                            aria-label={t`启用`}
+                            title={t`启用`}
                             onClick={() => {
                               setSelectedId(item.id);
                               activate(item.id);
                             }}
                           >
-                            {wide ? <Check data-icon="inline-start" /> : null}
-                            <Trans>启用</Trans>
-                          </Button>
+                            <CircleCheck className="text-success" />
+                          </ActionGroupItem>
                         ) : null}
                         {wide ? (
                           <>
                             {selected ? (
-                              <Button
+                              <ActionGroupItem
                                 variant="ghost"
                                 size="icon-xs"
                                 disabled={!canTest || testing}
@@ -277,9 +303,9 @@ export default function AiConfigurationSettings() {
                                 ) : (
                                   <PlugZap />
                                 )}
-                              </Button>
+                              </ActionGroupItem>
                             ) : null}
-                            <Button
+                            <ActionGroupItem
                               variant="ghost"
                               size="icon-xs"
                               disabled={busy}
@@ -290,20 +316,20 @@ export default function AiConfigurationSettings() {
                               }
                             >
                               <Pencil />
-                            </Button>
-                            <Button
+                            </ActionGroupItem>
+                            <ActionGroupItem
                               variant="ghost"
                               size="icon-xs"
                               disabled={busy}
                               aria-label={t`删除服务地址`}
                               title={t`删除服务地址`}
-                              className="hover:text-destructive"
+                              destructive
                               onClick={() =>
                                 remove({ kind: "provider", provider: item })
                               }
                             >
                               <Trash2 />
-                            </Button>
+                            </ActionGroupItem>
                           </>
                         ) : (
                           <DropdownMenu>
@@ -353,7 +379,7 @@ export default function AiConfigurationSettings() {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         )}
-                      </div>
+                      </ActionGroup>
                     </div>
                   );
                 })
@@ -392,6 +418,6 @@ export default function AiConfigurationSettings() {
           />
         ) : null}
       </div>
-    </AppPageContent>
+    </SettingsScrollArea>
   );
 }

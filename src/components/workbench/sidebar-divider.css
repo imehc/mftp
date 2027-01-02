@@ -1,0 +1,28 @@
+[data-slot="sidebar-divider-rail"] {
+  & > [data-slot="sidebar-divider"] {
+    right: -0.125rem;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--settings-group-edge, var(--border));
+    pointer-events: none;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1rem);
+    left: calc(50% - 1px);
+    width: 3px;
+    height: 2rem;
+    border-radius: 9999px;
+    background: var(--muted-foreground);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}

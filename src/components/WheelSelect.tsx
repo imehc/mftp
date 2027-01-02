@@ -51,7 +51,7 @@ export default function WheelSelect({
   }, [id, label, value, options, invalid]);
 
   return (
-    <div ref={container} className="min-w-0 flex-1">
+    <div ref={container} data-slot="wheel-select" className="min-w-0 flex-1">
       <WheelPickerWrapper className="[&_[data-rwp]:focus-visible]:ring-ring rounded-lg border [&_[data-rwp]:focus-visible]:ring-2 [&_[data-rwp]:focus-visible]:ring-inset">
         <WheelPicker
           value={value}

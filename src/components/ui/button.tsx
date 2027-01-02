@@ -3,6 +3,12 @@ import { cn } from "cn";
 import { Slot } from "radix-ui";
 import * as React from "react";
 
+import { useMaterialPopupTrigger } from "~/components/liquid-glass/popup/MaterialPopup";
+import {
+  type MaterialBackdrop,
+  MaterialLayer,
+  type MaterialTone,
+} from "~/components/liquid-glass/surface/MaterialLayer";
 import { TOUCH_TARGET_CLASS } from "~/lib/touch";
 
 const buttonVariants = cva(
@@ -64,17 +70,35 @@ function Button({
   size = "default",
   asChild = false,
   fullWidth = false,
+  keepMaterialOnDisable = false,
+  materialBackdrop,
   density = "auto",
+  children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
     fullWidth?: boolean;
+    /** 高频更新时保留装饰画布，实际禁用与无障碍语义仍由按钮控制。 */
+    keepMaterialOnDisable?: boolean;
+    /** 清透面板可与同页工具栏共用装饰色场，默认保留局部中性取样。 */
+    materialBackdrop?: MaterialBackdrop;
     /** auto/adaptive 在触控布局呈现实体触控高度，default 保持桌面紧凑尺寸，row 在窄屏覆盖整行。 */
     density?: "auto" | "default" | "adaptive" | "row";
   }) {
   const Comp = asChild ? Slot.Root : "button";
+  const popupTrigger = useMaterialPopupTrigger();
   const resolvedSize = size ?? "default";
+  const hasMaterial =
+    variant !== "ghost" && variant !== "link" && density !== "row";
+  const tone: MaterialTone =
+    variant === "default"
+      ? "primary"
+      : variant === "soft" ||
+          variant === "secondary" ||
+          variant === "destructive"
+        ? variant
+        : "neutral";
 
   return (
     <Comp
@@ -83,6 +107,7 @@ function Button({
       data-variant={variant}
       data-size={resolvedSize}
       data-density={density}
+      data-material-button={hasMaterial ? "" : undefined}
       className={cn(
         buttonVariants({ variant, size: resolvedSize }),
         (density === "auto" || density === "adaptive") &&
@@ -98,7 +123,22 @@ function Button({
         className,
       )}
       {...props}
-    />
+    >
+      {hasMaterial && !popupTrigger ? (
+        <MaterialLayer
+          variant="button"
+          tone={tone}
+          backdrop={materialBackdrop}
+          disabled={
+            !keepMaterialOnDisable &&
+            (props.disabled ||
+              props["aria-disabled"] === true ||
+              props["aria-disabled"] === "true")
+          }
+        />
+      ) : null}
+      <Slot.Slottable>{children}</Slot.Slottable>
+    </Comp>
   );
 }
 

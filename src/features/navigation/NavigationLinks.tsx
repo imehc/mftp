@@ -2,6 +2,9 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { cn } from "cn";
 import { m } from "motion/react";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { warmLiquidMaterial } from "~/components/liquid-glass/preload";
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { mobilePoetryEntry } from "~/features/poetry/back-navigation";
 import { INDICATOR_SPRING } from "~/lib/motion";
 import { isMobilePlatform } from "~/lib/platform";
@@ -16,6 +19,7 @@ export default function NavigationLinks({
   active: NavigationSection;
 }) {
   const router = useRouter();
+  const liquid = useLiquidMaterialEffects();
   return items.map((item) => {
     const Icon = item.icon;
     const isActive = item.id === active;
@@ -24,7 +28,18 @@ export default function NavigationLinks({
         key={item.id}
         {...item.link}
         replace={isMobilePlatform()}
+        onPointerEnter={
+          liquid && item.id === "settings" ? warmLiquidMaterial : undefined
+        }
+        onFocus={
+          liquid && item.id === "settings" ? warmLiquidMaterial : undefined
+        }
+        onPointerDown={
+          liquid && item.id === "settings" ? warmLiquidMaterial : undefined
+        }
         onClick={(event) => {
+          if (liquid && item.id === "settings" && !event.defaultPrevented)
+            warmLiquidMaterial();
           if (
             !isMobilePlatform() ||
             item.id !== "library" ||
@@ -62,11 +77,14 @@ export default function NavigationLinks({
         >
           {isActive ? (
             <m.span
+              data-material-control=""
               layoutId="mobile-nav-active-pill"
               transition={INDICATOR_SPRING}
               aria-hidden
               className="bg-accent-soft text-primary pointer-events-none absolute inset-0 -z-10 rounded-full"
-            />
+            >
+              <MaterialLayer />
+            </m.span>
           ) : null}
           <Icon
             aria-hidden

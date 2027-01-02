@@ -26,18 +26,14 @@ export function resolveNavigation({
   if (path === "/") {
     return {
       active:
-        homeCategory === "music"
-          ? "music"
-          : homeCategory === "library"
-            ? "library"
-            : homeCategory === "games" && showGames
-              ? "games"
-              : "tools",
+        homeCategory === "library"
+          ? "library"
+          : homeCategory === "games" && showGames
+            ? "games"
+            : "tools",
       primary: true,
     };
   }
-  if (path === "/music" || path.startsWith("/music/"))
-    return { active: "music", primary: path === "/music" };
   if (path === "/library" || path.startsWith("/library/")) {
     return { active: "library", primary: path === "/library" && !selectedPoem };
   }

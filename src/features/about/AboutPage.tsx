@@ -9,6 +9,7 @@ export default function AboutPage() {
   if (desktop) return <SettingsPage returnContext={{ panel: "about" }} />;
   return (
     <main
+      data-settings-scroll-shell=""
       data-bottom-inset="scroll"
       className="ui-density-adaptive bg-background text-foreground flex h-full min-h-0 flex-col overflow-hidden"
     >

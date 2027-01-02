@@ -62,6 +62,30 @@ afterEach(() => {
 });
 
 describe("视频转换资源退出", () => {
+  it("指定分辨率时同时提供目标宽高和等比适配方式", async () => {
+    mocks.init.mockResolvedValue({
+      isValid: true,
+      execute: vi.fn().mockResolvedValue(undefined),
+      cancel: vi.fn(),
+    });
+    await compressVideoFile(
+      file,
+      { ...options, resolution: "360p" },
+      undefined,
+      undefined,
+      metadata,
+    );
+    expect(mocks.init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        video: expect.objectContaining({
+          width: 480,
+          height: 360,
+          fit: "contain",
+        }),
+      }),
+    );
+  });
+
   it.each([10, 50, 100])("质量 %i 保留精确视频与音频码率", async (quality) => {
     vi.stubGlobal("AudioEncoder", class {});
     vi.stubGlobal("AudioDecoder", class {});

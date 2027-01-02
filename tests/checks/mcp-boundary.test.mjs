@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 
-test("MCP 通用层不依赖待办且模块只有统一登记入口", () => {
+test("MCP 通用层不依赖业务模块且通过统一入口登记工具", () => {
   for (const file of readdirSync(new URL("src-tauri/src/modules/mcp/", root))) {
     if (
       file.endsWith(".rs") &&
@@ -15,15 +15,15 @@ test("MCP 通用层不依赖待办且模块只有统一登记入口", () => {
       const source = read(`src-tauri/src/modules/mcp/${file}`);
       assert.doesNotMatch(
         source,
-        /modules::todo|todo_items|TodoRepository|TodoContext/,
+        /modules::(?:todo|poetry|translation)|todo_items|TodoRepository|TodoContext|PoetryLibrary|TranslationService/,
       );
     }
   }
   const registration = read("src-tauri/src/app/registry/mcp.rs");
-  assert.match(
-    registration,
-    /Registry::new\(vec!\[mcp::registration\(todo\)\?\]\)/,
-  );
+  assert.match(registration, /Registry::new\(vec!\[/);
+  assert.match(registration, /mcp::registration\(todo\)\?/);
+  assert.match(registration, /poetry::mcp::registration\(poetry, /);
+  assert.match(registration, /translation::mcp::registration\(translation, /);
 });
 
 test("MCP 服务和 SDK 独占依赖在移动构建时排除", () => {
@@ -44,10 +44,12 @@ test("MCP 服务和 SDK 独占依赖在移动构建时排除", () => {
     read("src-tauri/src/modules/mod.rs"),
     /#\[cfg\(desktop\)\]\s*pub\(crate\) mod mcp;/,
   );
-  assert.match(
-    read("src-tauri/src/modules/todo/mod.rs"),
-    /#\[cfg\(desktop\)\]\s*pub\(crate\) mod mcp;/,
-  );
+  for (const module of ["todo", "poetry", "translation"]) {
+    assert.match(
+      read(`src-tauri/src/modules/${module}/mod.rs`),
+      /#\[cfg\(desktop\)\]\s*pub\(crate\) mod mcp;/,
+    );
+  }
   assert.match(
     read("src-tauri/src/app/registry/command_baseline.txt"),
     /^desktop mcp_module_catalog$/m,

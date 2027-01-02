@@ -7,12 +7,19 @@ import {
   Shuffle,
   SlidersHorizontal,
 } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "~/components/ui/button";
 import { StateView } from "~/components/workbench";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
+import { useMaterialScroll } from "~/components/workbench/use-material-scroll";
 import type { PoemDetail, PoetryCollectionStatus } from "~/types";
 
+import { usePoetryLiquid } from "../poetry-material";
+import { usePoetryStore } from "../store/poetry-store";
+
 interface LibraryWelcomePaneProps {
+  manageLink: ReactNode;
   daily: PoemDetail | null;
   collections: PoetryCollectionStatus[];
   onSelectPoem: (uid: string) => void;
@@ -25,6 +32,7 @@ interface LibraryWelcomePaneProps {
  * 以每日一诗笺纸与已装典籍书架取代空洞的占位图，打开即入诗境。
  */
 export default function LibraryWelcomePane({
+  manageLink,
   daily,
   collections,
   onSelectPoem,
@@ -34,6 +42,94 @@ export default function LibraryWelcomePane({
   const installed = collections.filter((item) => item.installed);
   const count = installed.reduce((sum, item) => sum + item.poemCount, 0);
 
+  const liquid = usePoetryLiquid();
+  const fontSize = usePoetryStore((s) => s.fontSize);
+  const lineHeight = usePoetryStore((s) => s.lineHeight);
+  const { ref } = useMaterialScroll(liquid, {
+    namespace: "poetry-daily",
+    shellSelector: "[data-poetry-daily]",
+    scrollerSelector: "article",
+    topSelector: "[data-window-toolbar]",
+  });
+  if (liquid)
+    return (
+      <div
+        ref={ref}
+        data-poetry-daily=""
+        className="relative flex h-full min-w-0 flex-col"
+      >
+        <div
+          data-window-toolbar=""
+          data-liquid-toolbar=""
+          data-tauri-drag-region="deep"
+          className="relative z-2 flex shrink-0 flex-wrap items-center gap-2 px-4"
+        >
+          {daily ? (
+            <span className="text-muted-foreground flex items-center gap-2 text-sm">
+              <CalendarDays className="size-4" aria-hidden />
+              <Trans>每日一诗</Trans>
+            </span>
+          ) : null}
+          <div className="ml-auto flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={onRandom}>
+              <Shuffle data-icon="inline-start" />
+              <Trans>随机</Trans>
+            </Button>
+            {manageLink}
+          </div>
+        </div>
+        <article className="app-scroll-safe-end flex min-h-0 flex-1 flex-col overflow-y-auto px-4 text-center">
+          {daily ? (
+            <div className="mx-auto my-auto flex w-full max-w-prose flex-col items-center gap-7 py-8">
+              <header className="font-poetry flex flex-col gap-3">
+                <h2 className="text-3xl leading-snug font-semibold tracking-wider text-balance wrap-anywhere">
+                  {daily.title}
+                </h2>
+                <p className="text-muted-foreground text-base">
+                  {[daily.dynasty, daily.author, daily.rhythmic]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </header>
+              <div
+                className="font-poetry flex flex-col gap-3 wrap-anywhere"
+                style={{ fontSize: `${fontSize / 16}rem`, lineHeight }}
+              >
+                {daily.body.map((line, i) => (
+                  <p key={i}>{line}</p>
+                ))}
+              </div>
+              <div className="flex flex-col items-center gap-4">
+                {daily.collectionName ? (
+                  <p className="text-muted-foreground text-xs">
+                    {[daily.collectionName, daily.chapter]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                ) : null}
+                <Button variant="soft" onClick={() => onSelectPoem(daily.uid)}>
+                  <BookOpen data-icon="inline-start" />
+                  <Trans>进入阅读</Trans>
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto my-auto flex w-full max-w-sm flex-col gap-2 py-4">
+              {installed.map((item) => (
+                <Button
+                  key={item.id}
+                  variant="outline"
+                  onClick={() => onSelectCollection(item.id)}
+                >
+                  {item.name}
+                </Button>
+              ))}
+            </div>
+          )}
+        </article>
+        <MaterialScrollEdges namespace="poetry-daily" />
+      </div>
+    );
   if (!daily && installed.length === 0) {
     return (
       <StateView

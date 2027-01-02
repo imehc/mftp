@@ -1,9 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { CalendarDays } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import type { TodoNoteSummary } from "~/bindings";
+import { useVirtualScrollMargin } from "~/components/workbench/use-virtual-scroll-margin";
 import { useVirtualizerFontSize } from "~/lib/root-font-size";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { TodoItem } from "~/types";
@@ -13,6 +14,8 @@ import TodoDetailsDialog from "./TodoDetailsDialog";
 import TodoRow from "./TodoRow";
 
 interface TodoListProps {
+  liquid: boolean;
+  topInset: number;
   items: TodoItem[];
   view: TodoView;
   summaries: TodoNoteSummary[];
@@ -26,6 +29,8 @@ interface TodoListProps {
 }
 
 export default function TodoList({
+  liquid,
+  topInset,
   items,
   view,
   summaries,
@@ -39,7 +44,12 @@ export default function TodoList({
 }: TodoListProps) {
   const { i18n } = useLingui();
   const desktopActions = useDesktopLayout();
-  const parentRef = useRef<HTMLDivElement>(null);
+  const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+  const { ref: contentRef, margin } = useVirtualScrollMargin(
+    scroller,
+    liquid,
+    topInset,
+  );
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const detailsItem = items.find((item) => item.id === detailsId) ?? null;
   const rows = buildTodoListRows(items, view);
@@ -48,10 +58,20 @@ export default function TodoList({
   );
   const virtualizer = useVirtualizer({
     count: rows.length,
-    getScrollElement: () => parentRef.current,
+    getScrollElement: () => scroller,
+    scrollMargin: margin,
+    scrollPaddingStart: topInset,
     getItemKey: (index) => rows[index]?.key ?? index,
     estimateSize: (index) =>
-      rows[index]?.kind === "header" ? 30 : desktopActions ? 40 : 64,
+      rows[index]?.kind === "header"
+        ? liquid
+          ? 36
+          : 30
+        : desktopActions
+          ? liquid
+            ? 48
+            : 40
+          : 64,
     overscan: 8,
   });
   useVirtualizerFontSize(virtualizer);
@@ -62,10 +82,12 @@ export default function TodoList({
   return (
     <>
       <div
-        ref={parentRef}
+        ref={setScroller}
+        data-todo-list={liquid ? "" : undefined}
         className="app-scroll-safe-end min-h-0 flex-1 overflow-auto"
       >
         <div
+          ref={liquid ? contentRef : undefined}
           className="relative w-full"
           style={{ height: virtualizer.getTotalSize() }}
         >
@@ -78,10 +100,18 @@ export default function TodoList({
                 ref={virtualizer.measureElement}
                 data-index={virtualRow.index}
                 className="absolute top-0 left-0 w-full"
-                style={{ transform: `translateY(${virtualRow.start}px)` }}
+                style={{
+                  transform: `translateY(${virtualRow.start - margin}px)`,
+                }}
               >
                 {row.kind === "header" ? (
-                  <div className="border-border/60 bg-canvas/55 text-muted-foreground flex h-7.5 items-center gap-1.5 border-b px-3 text-[11px] font-medium md:px-4">
+                  <div
+                    className={
+                      liquid
+                        ? "text-muted-foreground flex h-9 items-center gap-1.5 px-3 text-xs font-medium"
+                        : "border-border/60 bg-canvas/55 text-muted-foreground flex h-7.5 items-center gap-1.5 border-b px-3 text-[11px] font-medium md:px-4"
+                    }
+                  >
                     <CalendarDays className="size-3 opacity-75" />
                     <span>
                       {row.date ? (
@@ -104,6 +134,7 @@ export default function TodoList({
                   </div>
                 ) : (
                   <TodoRow
+                    liquid={liquid}
                     item={row.item}
                     view={view}
                     summary={summaryById.get(row.item.id)}

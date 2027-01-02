@@ -10,11 +10,14 @@ import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import PromptDialog from "~/components/ui/prompt-dialog";
 import { InlineErrorBanner, StateView } from "~/components/workbench";
+import { MaterialScrollEdges } from "~/components/workbench/MaterialScrollEdges";
+import { useVirtualScrollMargin } from "~/components/workbench/use-virtual-scroll-margin";
 import ConflictDialog from "~/features/ssh-sftp/components/sftp/ConflictDialog";
 import DeleteConfirmDialog from "~/features/ssh-sftp/components/sftp/DeleteConfirmDialog";
 import ExtractDialog from "~/features/ssh-sftp/components/sftp/ExtractDialog";
 import FileInfoDialog from "~/features/ssh-sftp/components/sftp/FileInfoDialog";
 import RemoteDirectoryPicker from "~/features/ssh-sftp/components/sftp/RemoteDirectoryPicker";
+import { SftpActionsViewport } from "~/features/ssh-sftp/components/sftp/SftpActionsViewport";
 import SftpHeaderCell from "~/features/ssh-sftp/components/sftp/SftpHeaderCell";
 import {
   compareEntries,
@@ -43,8 +46,9 @@ import { useSftpRemoteActions } from "~/features/ssh-sftp/components/sftp/useSft
 import { useSftpTransferActions } from "~/features/ssh-sftp/components/sftp/useSftpTransferActions";
 import { fileInfoQuery } from "~/features/ssh-sftp/queries";
 import { useRsyncIntegration } from "~/features/ssh-sftp/rsync/integration";
+import { useSshPaneScroll } from "~/features/ssh-sftp/SshSftpMaterial";
 import { describeError } from "~/lib/errors";
-import { useVirtualizerFontSize } from "~/lib/root-font-size";
+import { observeRootFontSize } from "~/lib/root-font-size";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useMediaQuery } from "~/lib/use-media-query";
 import type { Session, SftpEntry } from "~/types";
@@ -64,7 +68,17 @@ export default function SftpPanel({ session, visible = true }: Props) {
   const compact = !useDesktopLayout();
   const coarsePointer = useMediaQuery("(pointer: coarse)");
   const touchDensity = compact || coarsePointer;
-  const listScrollRef = useRef<HTMLDivElement | null>(null);
+  const [listScroller, setListScroller] = useState<HTMLDivElement | null>(null);
+  const { ref: scrollRef, liquid, topInset } = useSshPaneScroll(sessionId);
+  const [rootSize, setRootSize] = useState(16);
+  const [stacked, setStacked] = useState(false);
+  useEffect(() => observeRootFontSize(setRootSize), []);
+  const virtualMargin = useVirtualScrollMargin(listScroller, liquid, topInset);
+  const scrollMargin = liquid
+    ? virtualMargin.margin
+    : compact
+      ? 0
+      : sftpHeaderHeight;
   const userResizedColumnsRef = useRef(false);
   const {
     cwd,
@@ -155,7 +169,13 @@ export default function SftpPanel({ session, visible = true }: Props) {
   );
   const table = useTable({
     data: sortedEntries,
-    columns: sftpColumns,
+    columns: liquid
+      ? sftpColumns.map((column) =>
+          column.id === "actions"
+            ? { ...column, maxSize: 9 * rootSize }
+            : column,
+        )
+      : sftpColumns,
     features: sftpFeatures,
     columnResizeMode: "onChange",
     state: {
@@ -165,15 +185,26 @@ export default function SftpPanel({ session, visible = true }: Props) {
     enableColumnResizing: true,
   });
   const rows = table.getRowModel().rows;
+  // 工作区不足 44rem 时，日期和大小在文件名下另占一行。
+  const rowRem = touchDensity ? 4.25 : stacked ? 3.875 : 3.5;
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
-    getScrollElement: () => listScrollRef.current,
+    getScrollElement: () => listScroller,
+    // display:none 的保活视图继续沿用有效行高，零尺寸观察不能压缩目录总高度。
+    useCachedMeasurements: liquid && !visible,
+    useAnimationFrameWithResizeObserver: liquid,
     estimateSize: () =>
-      touchDensity ? SFTP_ROW_HEIGHT_TOUCH : SFTP_ROW_HEIGHT,
+      liquid
+        ? Math.round(rowRem * rootSize + 1)
+        : touchDensity
+          ? SFTP_ROW_HEIGHT_TOUCH
+          : SFTP_ROW_HEIGHT,
     overscan: 12,
-    scrollMargin: compact ? 0 : sftpHeaderHeight,
+    scrollMargin,
   });
-  useVirtualizerFontSize(rowVirtualizer);
+  useEffect(() => {
+    rowVirtualizer.measure();
+  }, [rowVirtualizer, rowRem, liquid, rootSize]);
   const headerGroup = table.getHeaderGroups()[0];
   const listColumnStyle = {
     "--sftp-list-columns": headerGroup.headers
@@ -188,28 +219,29 @@ export default function SftpPanel({ session, visible = true }: Props) {
   } as CSSProperties;
 
   useEffect(() => {
-    const element = listScrollRef.current;
+    const element = listScroller;
     if (!element) return;
     userResizedColumnsRef.current = false;
 
-    const fitColumns = (width: number) => {
+    const fitColumns = () => {
+      const width = element.clientWidth;
+      if (width <= 0) return;
+      setStacked(liquid && width < 44 * rootSize);
       if (userResizedColumnsRef.current) return;
-      const next = computeInitialSftpColumnSizing(width);
+      const next = computeInitialSftpColumnSizing(
+        liquid ? width - 1.5 * rootSize - 2 : width,
+        liquid ? rootSize / 16 : undefined,
+      );
       setColumnSizing((current) =>
         sameColumnSizing(current, next) ? current : next,
       );
     };
 
-    fitColumns(element.clientWidth);
-    const observer = new ResizeObserver(([entry]) => {
-      const width = entry?.contentRect.width ?? element.clientWidth;
-      fitColumns(width);
-    });
+    fitColumns();
+    const observer = new ResizeObserver(fitColumns);
     observer.observe(element);
-    return () => {
-      observer.disconnect();
-    };
-  }, [sessionId]);
+    return () => observer.disconnect();
+  }, [sessionId, listScroller, liquid, rootSize]);
 
   const toggleSort = (key: SortKey) => {
     setSort((current) =>
@@ -229,8 +261,46 @@ export default function SftpPanel({ session, visible = true }: Props) {
   const totalCount = entries.length;
   const visibleCount = sortedEntries.length;
 
+  const listHeader = (
+    <div
+      data-ssh-pane-pinned={liquid ? undefined : ""}
+      data-ssh-pane-fixed={liquid ? "" : undefined}
+      data-ssh-sftp-header=""
+      style={liquid ? listColumnStyle : undefined}
+      className="border-border bg-background text-muted-foreground sticky top-0 z-10 hidden grid-cols-(--sftp-list-columns) border-b px-3 text-xs font-medium md:grid"
+    >
+      {headerGroup.headers.map((header) => {
+        const id = header.column.id;
+        const sortable = id !== "actions";
+        return (
+          <SftpHeaderCell
+            key={header.id}
+            hidden={compact && (id === "mtime" || id === "type")}
+            label={sftpColumnLabel(id)}
+            sortKey={sortable ? (id as SortKey) : undefined}
+            sort={sort}
+            alignEnd={id === "actions" || id === "size"}
+            canResize={header.column.getCanResize()}
+            isResizing={header.column.getIsResizing()}
+            onResizeStart={() => {
+              userResizedColumnsRef.current = true;
+            }}
+            onResizeMouseDown={header.getResizeHandler()}
+            onResizeTouchStart={header.getResizeHandler()}
+            onSort={toggleSort}
+          />
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="bg-background flex h-full flex-col">
+    <div
+      ref={scrollRef}
+      data-ssh-scroll-pane=""
+      data-ssh-sftp=""
+      className="workbench-pane bg-background flex h-full flex-col"
+    >
       <SftpToolbar
         cwd={cwd}
         loading={loading}
@@ -249,17 +319,23 @@ export default function SftpPanel({ session, visible = true }: Props) {
         trailingPrefix={rsync.warningTrigger}
       />
 
-      {rsync.notice}
+      <div data-ssh-pane-fixed="">{rsync.notice}</div>
 
       {busy ? (
-        <div className="border-border/70 bg-muted/40 text-muted-foreground flex items-center gap-2 border-b px-3 py-1.5 text-xs">
+        <div
+          data-ssh-pane-fixed=""
+          className="border-border/70 bg-muted/40 text-muted-foreground flex items-center gap-2 border-b px-3 py-1.5 text-xs"
+        >
           <RefreshCw className="size-3 shrink-0 motion-safe:animate-spin" />
           <span className="text-foreground min-w-0 truncate">{busy}</span>
         </div>
       ) : null}
 
       {loadError ? (
-        <div className="border-border/70 shrink-0 border-b px-3 py-2">
+        <div
+          data-ssh-pane-fixed=""
+          className="border-border/70 shrink-0 border-b px-3 py-2"
+        >
           <InlineErrorBanner
             action={
               <Button
@@ -276,9 +352,11 @@ export default function SftpPanel({ session, visible = true }: Props) {
         </div>
       ) : null}
 
-      {/* 文件列表 */}
+      {liquid && sortedEntries.length > 0 ? listHeader : null}
+
       <div
-        ref={listScrollRef}
+        ref={setListScroller}
+        data-ssh-pane-scroller=""
         className="app-scroll-safe-end relative min-h-0 flex-1 overflow-y-auto"
       >
         {loading && entries.length > 0 ? (
@@ -348,84 +426,64 @@ export default function SftpPanel({ session, visible = true }: Props) {
         ) : (
           <div
             key={cwd ?? "sftp-root"}
+            data-ssh-sftp-records=""
             className={cn(
               "sftp-list-content transition-opacity duration-150 ease-out motion-reduce:transition-none",
               loading && !busy && "opacity-65",
             )}
             style={listColumnStyle}
           >
-            {/* 必须使用 100% 不透明实底色，避免虚拟列表项向上滚动时透过 sticky 表头被看到。 */}
-            <div className="border-border bg-background text-muted-foreground sticky top-0 z-10 hidden grid-cols-(--sftp-list-columns) border-b px-3 text-xs font-medium md:grid">
-              {headerGroup.headers.map((header) => {
-                const id = header.column.id;
-                const sortable = id !== "actions";
-                return (
-                  <SftpHeaderCell
-                    key={header.id}
-                    hidden={compact && (id === "mtime" || id === "type")}
-                    label={sftpColumnLabel(id)}
-                    sortKey={sortable ? (id as SortKey) : undefined}
-                    sort={sort}
-                    alignEnd={id === "actions" || id === "size"}
-                    canResize={header.column.getCanResize()}
-                    isResizing={header.column.getIsResizing()}
-                    onResizeStart={() => {
-                      userResizedColumnsRef.current = true;
-                    }}
-                    onResizeMouseDown={header.getResizeHandler()}
-                    onResizeTouchStart={header.getResizeHandler()}
-                    onSort={toggleSort}
-                  />
-                );
-              })}
-            </div>
+            {liquid ? null : listHeader}
             <div
+              ref={virtualMargin.ref}
               className="relative"
-              style={{
-                height: `${rowVirtualizer.getTotalSize()}px`,
-              }}
+              style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
             >
-              {rowVirtualizer.getVirtualItems().map((virtualRow) => {
-                const row = rows[virtualRow.index];
-                if (!row) return null;
-                const entry = row.original;
-                return (
-                  <div
-                    key={row.id}
-                    data-index={virtualRow.index}
-                    ref={rowVirtualizer.measureElement}
-                    className="absolute top-0 left-0 w-full"
-                    style={{
-                      transform: `translateY(${virtualRow.start - (compact ? 0 : sftpHeaderHeight)}px)`,
-                    }}
-                  >
-                    <SftpRow
-                      entry={entry}
-                      loading={loadingAction === `enter:${entry.path}`}
-                      disabled={loading}
-                      onEnter={(path) => load(path, `enter:${path}`)}
-                      onInfo={showInfo}
-                      onDownload={onDownload}
-                      onExtract={onExtract}
-                      onMove={onMove}
-                      onRename={(e) =>
-                        setPrompt({
-                          kind: "rename",
-                          entry: e,
-                        })
-                      }
-                      onDelete={setDeleteTarget}
-                    />
-                  </div>
-                );
-              })}
+              <SftpActionsViewport scroller={listScroller} topInset={topInset}>
+                {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                  const row = rows[virtualRow.index];
+                  if (!row) return null;
+                  const entry = row.original;
+                  return (
+                    <div
+                      key={row.id}
+                      data-index={virtualRow.index}
+                      ref={rowVirtualizer.measureElement}
+                      className="absolute top-0 left-0 w-full"
+                      style={{
+                        transform: `translateY(${virtualRow.start - scrollMargin}px)`,
+                      }}
+                    >
+                      <SftpRow
+                        entry={entry}
+                        loading={loadingAction === `enter:${entry.path}`}
+                        disabled={loading}
+                        onEnter={(path) => load(path, `enter:${path}`)}
+                        onInfo={showInfo}
+                        onDownload={onDownload}
+                        onExtract={onExtract}
+                        onMove={onMove}
+                        onRename={(e) =>
+                          setPrompt({
+                            kind: "rename",
+                            entry: e,
+                          })
+                        }
+                        onDelete={setDeleteTarget}
+                      />
+                    </div>
+                  );
+                })}
+              </SftpActionsViewport>
             </div>
           </div>
         )}
       </div>
 
-      {/* 极简底部状态条：提供目录项数与操作状态回显。 */}
-      <footer className="border-border/70 bg-canvas/35 text-muted-foreground hidden h-7 shrink-0 items-center justify-between gap-3 border-t px-3 text-[11px] tabular-nums md:flex">
+      <footer
+        data-ssh-pane-footer=""
+        className="border-border/70 bg-canvas/35 text-muted-foreground hidden h-7 shrink-0 items-center justify-between gap-3 border-t px-3 text-[11px] tabular-nums md:flex"
+      >
         <span className="truncate">
           {loading ? (
             loadingLabel(loadingAction)
@@ -439,6 +497,7 @@ export default function SftpPanel({ session, visible = true }: Props) {
         </span>
         <span className="truncate font-mono">{session.title}</span>
       </footer>
+      <MaterialScrollEdges namespace="ssh-pane-scroll" bottom={!compact} />
 
       <PromptDialog
         open={prompt?.kind === "mkdir"}

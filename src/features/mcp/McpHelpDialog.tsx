@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import type { RefObject } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogDescription, DialogTitle } from "~/components/ui/dialog";
@@ -9,7 +10,13 @@ import {
   DialogLayoutHeader,
 } from "~/components/ui/dialog-layout";
 
-export default function McpHelpDialog({ onClose }: { onClose: () => void }) {
+export default function McpHelpDialog({
+  onClose,
+  returnFocusRef,
+}: {
+  onClose: () => void;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
+}) {
   return (
     <Dialog
       open
@@ -18,9 +25,14 @@ export default function McpHelpDialog({ onClose }: { onClose: () => void }) {
       }}
     >
       <DialogLayoutContent
+        data-settings-mcp-dialog=""
         placement="responsive-page"
         className="md:max-w-lg"
         showCloseButton={false}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          returnFocusRef.current?.focus();
+        }}
       >
         <DialogLayoutHeader showCloseButton>
           <DialogTitle>
@@ -48,7 +60,7 @@ export default function McpHelpDialog({ onClose }: { onClose: () => void }) {
             </h3>
             <p className="text-muted-foreground">
               <Trans>
-                服务只监听本机回环地址，云端模型不能直接访问。重启应用后需手动启动。客户端权限统一适用于全部模块，删除权限需单独开启。
+                服务只监听本机回环地址，云端模型不能直接访问。重启应用后需手动启动。服务端按模块开放，客户端只能访问已开放且已授权的模块。
               </Trans>
             </p>
           </section>
@@ -58,7 +70,18 @@ export default function McpHelpDialog({ onClose }: { onClose: () => void }) {
             </h3>
             <p className="text-muted-foreground">
               <Trans>
-                每个客户端分别勾选读取、写入和删除权限，统一适用于全部模块，包括后续新增模块。凭据只在生成时显示一次，遗失后需重新生成。撤销或重新生成会使旧凭据失效。
+                每个客户端分别选择模块并勾选读取、写入和删除权限，新建授权默认只读。权限或开放范围变化后，客户端需重新获取工具列表。凭据只在生成时显示一次，遗失后需重新生成。撤销或重新生成会使旧凭据失效。
+              </Trans>
+            </p>
+          </section>
+          <section className="space-y-1">
+            <h3 className="font-medium">
+              <Trans>数据与隐私</Trans>
+            </h3>
+            <p className="text-muted-foreground">
+              <Trans>
+                通过 MCP
+                返回的文本、图片和补充数据可能被客户端继续处理，请只授权可信客户端。
               </Trans>
             </p>
           </section>

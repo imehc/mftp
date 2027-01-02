@@ -104,8 +104,7 @@ impl Caller {
                 .is_none_or(|authorization| !authorization.disabled.load(Ordering::SeqCst))
             && self
                 .grants
-                .get(ALL_MODULES)
-                .or_else(|| self.grants.get(module))
+                .get(module)
                 .is_some_and(|grant| match permission {
                     Permission::Read => grant.read,
                     Permission::Write => grant.read && grant.write,

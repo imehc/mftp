@@ -1,5 +1,7 @@
+import type { ComponentProps } from "react";
 import { type DropdownProps, useDayPicker } from "react-day-picker";
 
+import { Button } from "~/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -8,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
+import { useSettingsStore } from "~/store/settings";
 
 function CalendarDropdown({
   options,
@@ -16,13 +19,14 @@ function CalendarDropdown({
   "aria-label": label,
   onValueChange,
 }: DropdownProps & { onValueChange: (value: string) => void }) {
+  const liquid = useSettingsStore((state) => state.material === "liquid");
   return (
     <Select
       value={String(value)}
       disabled={disabled}
       onValueChange={onValueChange}
     >
-      <SelectTrigger aria-label={label}>
+      <SelectTrigger size={liquid ? "sm" : "default"} aria-label={label}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -40,6 +44,13 @@ function CalendarDropdown({
       </SelectContent>
     </Select>
   );
+}
+
+/** 月份导航复用共享按钮；日期格继续由范围日历管理。 */
+export function SessionCalendarNavButton(props: ComponentProps<"button">) {
+  const liquid = useSettingsStore((state) => state.material === "liquid");
+  if (!liquid) return <button {...props} />;
+  return <Button {...props} variant="outline" size="icon-sm" />;
 }
 
 export function SessionCalendarMonthsDropdown(props: DropdownProps) {

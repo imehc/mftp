@@ -61,7 +61,7 @@ describe("Agent 会话设置", () => {
     const client = new QueryClient();
     const onCleared = vi.fn();
     client.setQueryData(["agent-sessions", "sources"], "cached");
-    client.setQueryData(["music"], "kept");
+    client.setQueryData(["poetry"], "kept");
     await act(async () =>
       root.render(
         <I18nProvider i18n={i18n}>
@@ -90,7 +90,7 @@ describe("Agent 会话设置", () => {
     expect(clear).toHaveBeenCalledTimes(1);
     expect(onCleared).toHaveBeenCalledTimes(1);
     expect(client.getQueryData(["agent-sessions", "sources"])).toBeUndefined();
-    expect(client.getQueryData(["music"])).toBe("kept");
+    expect(client.getQueryData(["poetry"])).toBe("kept");
     client.clear();
   });
 });

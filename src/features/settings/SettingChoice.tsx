@@ -18,6 +18,8 @@ export default function SettingChoice({
   icon,
   title,
   value,
+  valueLabel,
+  preview,
   onChange,
   options,
   segmented = false,
@@ -29,6 +31,9 @@ export default function SettingChoice({
   icon: LucideIcon;
   title: string;
   value: string;
+  /** 已保存但不再提供的选项只在触发器内显示。 */
+  valueLabel?: string;
+  preview?: ReactNode;
   onChange: (value: string) => void;
   options: { value: string; label: ReactNode }[];
   segmented?: boolean;
@@ -52,6 +57,7 @@ export default function SettingChoice({
         {...(segmented ? { alignment: "end" as const } : {})}
       >
         <SelectTrigger
+          data-material-control={preview ? "" : undefined}
           wrapValue
           id={id}
           aria-label={title}
@@ -59,7 +65,8 @@ export default function SettingChoice({
           aria-describedby={description ? `${id}-description` : undefined}
           className="w-full max-w-full text-base md:w-44 md:text-xs"
         >
-          <SelectValue />
+          {preview}
+          <SelectValue>{valueLabel}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>

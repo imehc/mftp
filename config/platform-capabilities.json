@@ -1,6 +1,11 @@
 {
   "targets": ["macos", "windows", "linux", "android", "ios"],
   "capabilities": {
+    "desktopWindowChrome": {
+      "platforms": ["desktop"],
+      "routes": [],
+      "sources": ["src/features/navigation/window-chrome/"]
+    },
     "selectionTranslation": {
       "platforms": ["macos", "windows"],
       "routes": [],
@@ -61,5 +66,9 @@
       ]
     }
   },
-  "resources": ["app-light-icon.png", "app-dark-icon.png"]
+  "resources": [
+    "app-light-icon.png",
+    "app-dark-icon.png",
+    "liquid-glass-LICENSE.txt"
+  ]
 }

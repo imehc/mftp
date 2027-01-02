@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { UserRound } from "lucide-react";
 
+import { MaterialLayer } from "~/components/liquid-glass/surface/MaterialLayer";
 import { Button } from "~/components/ui/button";
 import {
   InlineErrorBanner,
@@ -10,11 +11,14 @@ import {
   StateView,
 } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
-import type { AuthorSummary } from "~/types";
+import type { AuthorSummary, PoetryCollectionStatus } from "~/types";
 
+import { usePoetryLiquid } from "../poetry-material";
 import { authorsQuery } from "../queries";
+import CollectionFilter from "./CollectionFilter";
 
 interface AuthorDirectoryProps {
+  collections: PoetryCollectionStatus[];
   collectionIds: string[];
   keyword: string;
   selectedAuthor: string | null;
@@ -24,6 +28,7 @@ interface AuthorDirectoryProps {
 
 /** 诗人名录：基于后端 authors 索引按篇数排序，点击即刻筛选该诗人全部作品。 */
 export default function AuthorDirectory({
+  collections,
   collectionIds,
   keyword,
   selectedAuthor,
@@ -31,18 +36,33 @@ export default function AuthorDirectory({
   onSelectAuthor,
 }: AuthorDirectoryProps) {
   const { t } = useLingui();
+  const liquid = usePoetryLiquid();
   const query = useQuery(authorsQuery(collectionIds, keyword));
   const authors = query.data ?? [];
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="border-border/80 shrink-0 border-b px-3 py-2">
+      <div
+        data-directory-bar={liquid ? "" : undefined}
+        data-search-toolbar={liquid ? "" : undefined}
+        data-liquid-toolbar=""
+        className={
+          liquid
+            ? "poetry-search flex items-center"
+            : "border-border/80 shrink-0 border-b px-3 py-2"
+        }
+      >
         <SearchInput
+          materialVariant={liquid ? "field" : "control"}
+          className={
+            liquid ? "max-w-(--liquid-search-max-width) flex-1" : undefined
+          }
           value={keyword}
           onValueChange={onKeywordChange}
-          placeholder={t`搜索作者`}
+          placeholder={liquid ? t`搜索` : t`搜索作者`}
           aria-label={t`搜索作者`}
         />
+        {liquid && <CollectionFilter collections={collections} />}
       </div>
 
       {query.error ? (
@@ -99,13 +119,20 @@ export default function AuthorDirectory({
                 <button
                   type="button"
                   onClick={() => onSelectAuthor(author)}
+                  data-selection-source={liquid ? "" : undefined}
                   aria-current={active ? "true" : undefined}
                   className={cn(
                     "border-border/55 focus-visible:ring-ring relative flex w-full min-w-0 cursor-pointer flex-col gap-1 border-b px-3.5 py-2.5 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset",
-                    active ? "bg-accent/70" : "hover:bg-accent/45",
+                    liquid
+                      ? ["isolate border-0", !active && "hover:bg-surface/25"]
+                      : active
+                        ? "bg-accent/70"
+                        : "hover:bg-accent/45",
                   )}
                 >
-                  {active ? (
+                  {liquid && active ? (
+                    <MaterialLayer variant="selection" />
+                  ) : active ? (
                     <span
                       aria-hidden
                       className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-r-full"

@@ -1,6 +1,8 @@
 use tauri::State;
 
-use super::model::{McpCredentialInput, McpIssuedCredential, McpModuleInfo, McpSnapshot};
+use super::model::{
+    McpCredentialInput, McpIssuedCredential, McpModuleInfo, McpServiceStatus, McpSnapshot,
+};
 use crate::core::activity::OperationContext;
 use crate::core::execution::run_blocking;
 use crate::{app::services::AppServices, error::AppResult};
@@ -9,6 +11,12 @@ use crate::{app::services::AppServices, error::AppResult};
 #[specta::specta]
 pub async fn mcp_module_catalog(state: State<'_, AppServices>) -> AppResult<Vec<McpModuleInfo>> {
     Ok(state.mcp.registry.catalog())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn mcp_status(state: State<'_, AppServices>) -> AppResult<McpServiceStatus> {
+    Ok(state.mcp.server()?.status())
 }
 
 #[tauri::command]
@@ -66,6 +74,23 @@ pub async fn mcp_stop(state: State<'_, AppServices>) -> AppResult<()> {
         )
         .await;
     result
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn mcp_module_set_enabled(
+    state: State<'_, AppServices>,
+    module_id: String,
+    enabled: bool,
+) -> AppResult<()> {
+    let server = state.mcp.server()?.clone();
+    state
+        .executor
+        .blocking(
+            OperationContext::new("mcp", "module_scope", module_id.clone()),
+            move || server.set_module_enabled(&module_id, enabled),
+        )
+        .await
 }
 
 #[tauri::command]

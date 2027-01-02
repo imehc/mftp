@@ -17,6 +17,8 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
+import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import {
   ContextMenu,
@@ -48,6 +50,7 @@ import type { SftpEntry } from "~/types";
 
 import type { SftpAction } from "./sftp-actions";
 import SftpActionsMobile from "./SftpActions.mobile";
+import { useSftpActionsVisibility } from "./SftpActionsViewport";
 
 interface RowProps {
   entry: SftpEntry;
@@ -75,6 +78,7 @@ const SftpRow = function SftpRow({
   onDelete,
 }: RowProps) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   const compact = !useDesktopLayout();
   const coarsePointer = useMediaQuery("(pointer: coarse)");
   // 与虚拟列表估算使用同一口径：宽度和指针能力任一命中都算触控密度。
@@ -82,6 +86,9 @@ const SftpRow = function SftpRow({
   const canExtract = !entry.isDir && isArchive(entry.name);
   const recent = useRecentPath(entry.path);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { ref: actionsRef, visible: actionsVisible } = useSftpActionsVisibility(
+    () => setMenuOpen(false),
+  );
 
   async function copyPath() {
     try {
@@ -111,6 +118,7 @@ const SftpRow = function SftpRow({
 
   const rowBody = (
     <div
+      data-ssh-sftp-row=""
       className={cn(
         "group/sftp-row border-border/45 hover:bg-muted/45 grid grid-cols-(--sftp-list-columns) items-center border-b px-3 py-1 text-[13px] transition-colors max-md:grid-cols-[minmax(0,1fr)_auto] md:h-8 md:py-0",
         touchDensity && "min-h-14 py-1.5",
@@ -150,8 +158,12 @@ const SftpRow = function SftpRow({
       <span className="text-muted-foreground hidden truncate px-2 text-right font-mono text-xs tabular-nums md:block">
         {entry.isDir ? "—" : formatSize(entry.size)}
       </span>
-      <div className="flex min-w-0 items-center justify-end gap-0.5 px-1">
-        {compact ? (
+      <div
+        ref={actionsRef}
+        data-ssh-sftp-actions=""
+        className="flex min-w-0 items-center justify-end gap-0.5 px-1"
+      >
+        {!actionsVisible ? null : compact ? (
           <SftpActionsMobile
             name={entry.name}
             open={menuOpen}
@@ -160,33 +172,36 @@ const SftpRow = function SftpRow({
           />
         ) : (
           <>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              title={t`下载`}
-              aria-label={t`下载`}
+            <ActionGroup
+              aria-label={t`文件操作`}
               className="opacity-0 group-focus-within/sftp-row:opacity-100 group-hover/sftp-row:opacity-100 motion-safe:transition-opacity pointer-coarse:opacity-100"
-              onClick={() => onDownload(entry)}
             >
-              <Download />
-            </Button>
-            {canExtract ? (
-              <Button
+              <ActionGroupItem
                 variant="ghost"
                 size="icon-xs"
-                title={t`解压`}
-                aria-label={t`解压`}
-                className="opacity-0 group-focus-within/sftp-row:opacity-100 group-hover/sftp-row:opacity-100 motion-safe:transition-opacity pointer-coarse:opacity-100"
-                onClick={() => onExtract(entry)}
+                title={t`下载`}
+                aria-label={t`下载`}
+                onClick={() => onDownload(entry)}
               >
-                <FolderOpen />
-              </Button>
-            ) : null}
+                <Download />
+              </ActionGroupItem>
+              {canExtract ? (
+                <ActionGroupItem
+                  variant="ghost"
+                  size="icon-xs"
+                  title={t`解压`}
+                  aria-label={t`解压`}
+                  onClick={() => onExtract(entry)}
+                >
+                  <FolderOpen />
+                </ActionGroupItem>
+              ) : null}
+            </ActionGroup>
             <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  size="icon-xs"
+                  size={liquid ? "icon" : "icon-xs"}
                   title={t`更多`}
                   aria-label={t`更多文件操作`}
                   className={cn(
@@ -194,7 +209,7 @@ const SftpRow = function SftpRow({
                       "md:opacity-0 md:group-focus-within/sftp-row:opacity-100 md:group-hover/sftp-row:opacity-100 pointer-coarse:opacity-100",
                   )}
                 >
-                  <Ellipsis />
+                  <Ellipsis className={liquid ? "size-3.5" : undefined} />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-36">

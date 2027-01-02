@@ -1,65 +1,74 @@
 {
-  "version": 1,
   "skills": {
     "emil-design-eng": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "8c563f971b37710a80a95b88d5f2ea6758b3ec4b66ec15f5bb41850830e8f5ed",
       "skillPath": "skills/emil-design-eng/SKILL.md",
-      "computedHash": "51f2537e04d15911b41d78e2de24c36a0e26d41beae15e82a954fe5496a5eda9"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "enhanced-message-context": {
-      "source": "lingui/skills",
-      "sourceType": "github",
+      "computedHash": "518db3668018675d91c4be962e9b2f8c39b01a50a428e71364cbebd49b0c3d86",
       "skillPath": "skills/enhanced-message-context/SKILL.md",
-      "computedHash": "de808be0383d355a128534dc8f80676461317df447b46c6cf93005a71b6abc37"
+      "source": "lingui/skills",
+      "sourceType": "github"
     },
     "impeccable": {
-      "source": "pbakaus/impeccable",
-      "sourceType": "github",
+      "computedHash": "f7ebc8df4fcfcd19c0469e7c2541e32f06a6aba50d30a16c40e1b6be8420ace8",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "computedHash": "84572f92d75b1cac952f347e97ff01a82f476f2dbf5e0ec46418de24e62a5071"
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
     },
     "lingui-best-practices": {
-      "source": "lingui/skills",
-      "sourceType": "github",
+      "computedHash": "f87a301c4dff13987eeb42e41c3631171727fed01cc3ad812bfbcdfe4a98b25d",
       "skillPath": "skills/lingui-best-practices/SKILL.md",
-      "computedHash": "c68883e005dfe6ca5a8620c62b456319717689a327043e9e68112b6b3728421f"
+      "source": "lingui/skills",
+      "sourceType": "github"
+    },
+    "liquid-glass": {
+      "commit": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+      "computedHash": "9947155859beadbac8809adaf5bf347b16774e10914c14672c7f9d56134ec401",
+      "installMode": "copy",
+      "ref": "64e81488d06060c6e5d3a4625a25d8fcf31afc0b",
+      "skillPath": "skills/liquid-glass/SKILL.md",
+      "source": "bilalgursen/liquid-glass",
+      "sourceType": "github"
     },
     "review-animations": {
-      "source": "emilkowalski/skills",
-      "sourceType": "github",
+      "computedHash": "f3c25b26369923340e82b181569cdcca7e803a2f19600cfdca85d559f92e6e8f",
       "skillPath": "skills/review-animations/SKILL.md",
-      "computedHash": "b4e5f0f4fe3e2743c85bf7354108f48a0b9d502cb20ef5c4a9c195da91f93736"
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
     },
     "rust-best-practices": {
-      "source": "apollographql/skills",
-      "sourceType": "github",
+      "computedHash": "7e12e68aa50152eb7ba9ea1f88ca5380c846ea0175f8ab6788bb79b7faf12ca0",
       "skillPath": "skills/rust-best-practices/SKILL.md",
-      "computedHash": "a3db351ec552ed9d36b59e547d6c1d94077867eb5bcb98b3f802dfebb0a8a248"
+      "source": "apollographql/skills",
+      "sourceType": "github"
     },
     "shadcn": {
-      "source": "shadcn/ui",
-      "sourceType": "github",
+      "computedHash": "c60d0a14a6c6f798b07e51093d9627917ca3425b92f5d419eaa57b9b15be89de",
       "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "f615de216e085a84e31593ad0fa9062232adc40cd87b7c7ab2b8e49abf6500be"
+      "source": "shadcn/ui",
+      "sourceType": "github"
     },
     "tauri-v2": {
-      "source": "nodnarbnitram/claude-code-extensions",
-      "sourceType": "github",
+      "computedHash": "785f2858f21d8d6757c136dded755da9ebb16d292391defcb7171e445c03e77d",
       "skillPath": ".claude/skills/tauri-v2/SKILL.md",
-      "computedHash": "377c61c46cf48c35b942042bc8abb9a039049a47f37d7f12b4f491d012777490"
+      "source": "nodnarbnitram/claude-code-extensions",
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "sourceType": "github",
+      "computedHash": "3c5eee6e771b47874eaf5d78552e65435c7adbadb438fdd2c61bf65a50f7aa86",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "computedHash": "9edb4e9ad51fdad1033c7b6225b8da490e6740699d4712e6d532a442bc8f0501"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/react-best-practices/SKILL.md",
-      "computedHash": "ca7b0c0c6e5f2750043f7f0cd72d16ac4e2abc48f9b5500d047a4b77a2506212"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

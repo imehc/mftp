@@ -1,5 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 
+import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import {
   Select,
   SelectContent,
@@ -14,18 +15,22 @@ export default function McpModuleFilter({
   modules,
   value,
   onChange,
+  inPanel,
 }: {
   modules: PresentedModule[];
   value: string;
   onChange: (value: string) => void;
+  inPanel: boolean;
 }) {
   const { t } = useLingui();
+  const liquid = useLiquidMaterialEffects();
   if (modules.length < 2) return null;
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger
+        size={liquid && !inPanel ? "sm" : "default"}
         aria-label={t`筛选 MCP 模块`}
-        className="w-fit max-w-full min-w-36 sm:max-w-52"
+        className={inPanel ? "w-full" : "w-fit max-w-full min-w-36 sm:max-w-52"}
       >
         <SelectValue />
       </SelectTrigger>
