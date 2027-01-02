@@ -55,6 +55,9 @@ function VaultTool() {
     topSelector: "[data-vault-toolbar]",
   });
   const c = useVault();
+  const inlineSort = liquid && desktop;
+  // 顺序在松手时直接写入。等待回执期间仍可切换排序或打开表单，写入继续串行。
+  const toolbarBusy = c.busy && !(inlineSort && c.savingOrder);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inspectorMode, setInspectorMode] = useState<
     "view" | "edit" | "create"
@@ -119,6 +122,22 @@ function VaultTool() {
     c.setSorting(false);
   }
 
+  // 首行也可能是筛选或删除后的默认选中项。列表变化前先记住正在查看的账号。
+  function rememberSelection() {
+    if (inlineSort && inspectorMode === "view" && activeEntry) {
+      setSelectedId(activeEntry.id);
+    }
+  }
+
+  function toggleSorting() {
+    if (!c.sorting) {
+      rememberSelection();
+      c.setSearch("");
+      c.setCategory(ALL_CATEGORIES);
+    }
+    c.setSorting(!c.sorting);
+  }
+
   function startCreate() {
     guardLeaveEdit(() => {
       c.setSorting(false);
@@ -146,30 +165,31 @@ function VaultTool() {
     }
   }
 
-  const action = c.sorting ? (
-    <Button
-      variant="soft"
-      size={liquid ? "default" : "sm"}
-      className={liquid ? "ml-auto" : undefined}
-      disabled={c.busy}
-      onClick={() => c.setSorting(false)}
-    >
-      <Trans>完成排序</Trans>
-    </Button>
-  ) : (
-    <Button
-      variant={liquid || desktop ? "soft" : "ghost"}
-      className={liquid ? "ml-auto" : undefined}
-      size={liquid ? "default" : desktop ? "sm" : "icon-sm"}
-      aria-label={t`新建账号`}
-      title={t`新建账号`}
-      disabled={c.busy || c.loading || !!c.error}
-      onClick={startCreate}
-    >
-      <Plus data-icon={liquid || desktop ? "inline-start" : undefined} />
-      {liquid || desktop ? <Trans>新建账号</Trans> : null}
-    </Button>
-  );
+  const action =
+    c.sorting && !inlineSort ? (
+      <Button
+        variant="soft"
+        size={liquid ? "default" : "sm"}
+        className={liquid ? "ml-auto" : undefined}
+        disabled={c.busy}
+        onClick={() => c.setSorting(false)}
+      >
+        <Trans>完成排序</Trans>
+      </Button>
+    ) : (
+      <Button
+        variant={liquid || desktop ? "soft" : "ghost"}
+        className={liquid ? "ml-auto" : undefined}
+        size={liquid ? "default" : desktop ? "sm" : "icon-sm"}
+        aria-label={t`新建账号`}
+        title={t`新建账号`}
+        disabled={toolbarBusy || c.loading || !!c.error}
+        onClick={startCreate}
+      >
+        <Plus data-icon={liquid || desktop ? "inline-start" : undefined} />
+        {liquid || desktop ? <Trans>新建账号</Trans> : null}
+      </Button>
+    );
   const errorBanner = c.error ? (
     <InlineErrorBanner
       action={
@@ -234,6 +254,13 @@ function VaultTool() {
               desktop={desktop}
               liquid={liquid}
               action={action}
+              sortDisabled={
+                toolbarBusy ||
+                c.loading ||
+                (c.entries.length < 2 && !(inlineSort && c.sorting))
+              }
+              onClearFilters={clearFilters}
+              onToggleSorting={toggleSorting}
             />
             {liquid && errorBanner ? (
               <div className="vault-state">{errorBanner}</div>
@@ -252,6 +279,7 @@ function VaultTool() {
                     ? null
                     : (activeEntry?.id ?? null)
                 }
+                showHandles={inlineSort ? c.sorting : c.canSort}
                 sortable={c.canSort}
                 onSelect={(id) => {
                   guardLeaveEdit(() => {
@@ -261,7 +289,10 @@ function VaultTool() {
                     setMobileDetail(true);
                   });
                 }}
-                onReorder={c.reorder}
+                onReorder={(active, over) => {
+                  rememberSelection();
+                  return c.reorder(active, over);
+                }}
               />
             ) : (
               <StateView
@@ -297,7 +328,7 @@ function VaultTool() {
             entry={activeEntry}
             mode={inspectorMode}
             categories={c.categories}
-            busy={c.busy}
+            busy={inspectorMode === "view" ? toolbarBusy : c.busy}
             showBack={!desktop}
             onBack={() =>
               guardLeaveEdit(() => {

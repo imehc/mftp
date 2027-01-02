@@ -31,6 +31,7 @@ export default function VaultPane({
     <div
       ref={liquid ? ref : undefined}
       data-vault-pane={liquid ? "" : undefined}
+      data-vault-editor={liquid && editing && !showBack ? "" : undefined}
       className={cn(
         "flex min-h-0 flex-1 flex-col overflow-hidden",
         !editing &&

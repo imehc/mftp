@@ -1,3 +1,24 @@
+/* 百分比以扣除导航、边距和窗口控制区后的工具栏内容宽度为准。 */
+html[data-material="liquid"] [data-liquid-page] [data-vault-search] {
+  flex: 0 1 35%;
+  min-width: var(--liquid-search-min-width);
+  max-width: var(--liquid-search-max-width);
+}
+
+/* 标题动作和编辑字段共用配置页的阅读宽度，外层滚动区域仍铺满详情栏。 */
+html[data-material="liquid"] [data-liquid-page] [data-vault-editor] {
+  & [data-vault-heading] {
+    width: 100%;
+    max-width: calc(var(--container-2xl) + 2 * var(--liquid-page-gutter));
+    margin-inline: auto;
+  }
+
+  & [data-vault-content] > form {
+    max-width: var(--container-2xl);
+    margin-inline: auto;
+  }
+}
+
 /* 工具栏沿用窗口安全区。列表和详情共用首行测量值，各自滚动。 */
 html[data-material="liquid"] [data-vault-page] {
   & .vault-state {

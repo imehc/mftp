@@ -37,12 +37,14 @@ function VaultMasterRow({
   entry,
   selected,
   liquid,
+  showHandles,
   sortable,
   onSelect,
 }: {
   entry: VaultEntry;
   selected: boolean;
   liquid: boolean;
+  showHandles: boolean;
   sortable: boolean;
   onSelect: () => void;
 }) {
@@ -57,14 +59,15 @@ function VaultMasterRow({
     isDragging,
   } = useSortable({ id: entry.id, disabled: !sortable });
 
-  const dragHandle = sortable ? (
+  // 等待保存时只禁用拖动监听，保留手柄、键盘焦点和行内文字的位置。
+  const dragHandle = showHandles ? (
     <Button
       ref={setActivatorNodeRef}
       data-vault-drag={liquid ? "" : undefined}
       type="button"
       variant="ghost"
       size="icon-sm"
-      className="cursor-grab touch-none active:cursor-grabbing"
+      className="cursor-grab touch-none active:cursor-grabbing aria-disabled:cursor-wait"
       {...attributes}
       {...listeners}
       aria-label={t`拖动排序`}
@@ -150,7 +153,7 @@ function VaultMasterRow({
         </span>
       </button>
       {!liquid && dragHandle}
-      {!sortable && entry.password ? (
+      {!showHandles && entry.password ? (
         <div
           data-vault-copy={liquid ? "" : undefined}
           className={cn(
@@ -176,6 +179,7 @@ export default function VaultMasterList({
   entries,
   selectedId,
   liquid,
+  showHandles,
   sortable,
   onSelect,
   onReorder,
@@ -183,6 +187,7 @@ export default function VaultMasterList({
   entries: VaultEntry[];
   selectedId: string | null;
   liquid: boolean;
+  showHandles: boolean;
   sortable: boolean;
   onSelect: (id: string) => void;
   onReorder: (activeId: string, overId: string) => Promise<void>;
@@ -229,6 +234,7 @@ export default function VaultMasterList({
                 entry={entry}
                 selected={entry.id === selectedId}
                 liquid={liquid}
+                showHandles={showHandles}
                 sortable={sortable}
                 onSelect={() => onSelect(entry.id)}
               />

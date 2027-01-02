@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "~/components/ui/button";
+import { Field, FieldLabel } from "~/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -12,7 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { SearchInput } from "~/components/workbench";
+import { FilterPopover, SearchInput } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import ActivityEntry from "~/features/activity/ActivityEntry";
 import { BackLink } from "~/features/navigation/BackLink";
 
@@ -25,18 +27,60 @@ export default function VaultFilters({
   liquid,
   desktop,
   action,
+  sortDisabled,
+  onClearFilters,
+  onToggleSorting,
 }: {
   controller: VaultController;
   liquid: boolean;
   desktop: boolean;
   action: ReactNode;
+  sortDisabled: boolean;
+  onClearFilters: () => void;
+  onToggleSorting: () => void;
 }) {
   const { t } = useLingui();
+  const liquidPage = useLiquidPageActive();
+  const inPanel = desktop && liquidPage;
+  const filtered = c.category !== ALL_CATEGORIES;
 
   function changeCategory(category: string) {
     c.setCategory(category);
     c.setSorting(false);
   }
+
+  const categorySelect = liquid && (c.categories.length > 0 || filtered) && (
+    <Select value={c.category} onValueChange={changeCategory}>
+      <SelectTrigger
+        className={cn(
+          "min-w-0 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate",
+          inPanel ? "w-full" : "max-w-44",
+        )}
+        title={inPanel && filtered ? c.category : undefined}
+        aria-label={t`分类`}
+      >
+        <SelectValue>
+          {c.category === ALL_CATEGORIES ? <Trans>全部分类</Trans> : c.category}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent align="start" className="max-w-xs">
+        <SelectGroup>
+          <SelectItem value={ALL_CATEGORIES}>
+            <Trans>全部分类</Trans>
+          </SelectItem>
+          {c.categories.map((category) => (
+            <SelectItem
+              key={category}
+              value={category}
+              className={cn("wrap-anywhere", inPanel && "*:last:mr-5")}
+            >
+              {category}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
 
   return (
     <div
@@ -60,7 +104,8 @@ export default function VaultFilters({
       ) : null}
       <div className={liquid ? "contents" : "flex items-center gap-1.5"}>
         <div
-          className={liquid ? "min-w-36 flex-1 md:max-w-80" : "min-w-0 flex-1"}
+          data-vault-search={liquid && desktop ? "" : undefined}
+          className={liquid ? "min-w-36 flex-1" : "min-w-0 flex-1"}
         >
           <SearchInput
             materialVariant={liquid ? "field" : "control"}
@@ -69,57 +114,36 @@ export default function VaultFilters({
               c.setSearch(value);
               c.setSorting(false);
             }}
-            placeholder={t`搜索标题、账号、网址`}
+            placeholder={inPanel ? t`搜索` : t`搜索标题、账号、网址`}
+            title={inPanel ? t`搜索标题、账号、网址` : undefined}
             aria-label={t`搜索`}
           />
         </div>
-        {liquid &&
-        (c.categories.length > 0 || c.category !== ALL_CATEGORIES) ? (
-          <Select value={c.category} onValueChange={changeCategory}>
-            <SelectTrigger
-              className="max-w-44 min-w-0 *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate"
-              aria-label={t`分类`}
-            >
-              <SelectValue>
-                {c.category === ALL_CATEGORIES ? (
-                  <Trans>全部分类</Trans>
-                ) : (
-                  c.category
-                )}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent align="start" className="max-w-xs">
-              <SelectGroup>
-                <SelectItem value={ALL_CATEGORIES}>
-                  <Trans>全部分类</Trans>
-                </SelectItem>
-                {c.categories.map((category) => (
-                  <SelectItem
-                    key={category}
-                    value={category}
-                    className="wrap-anywhere"
-                  >
-                    {category}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        ) : null}
+        {inPanel && categorySelect ? (
+          <FilterPopover
+            label={t`筛选`}
+            count={Number(filtered)}
+            canClear={filtered || !!c.search}
+            onClear={onClearFilters}
+          >
+            <Field data-glass-item="">
+              <FieldLabel>
+                <Trans>分类</Trans>
+              </FieldLabel>
+              {categorySelect}
+            </Field>
+          </FilterPopover>
+        ) : (
+          categorySelect
+        )}
         <Button
           variant={c.sorting ? "soft" : liquid ? "outline" : "ghost"}
           size={liquid ? "icon" : "icon-sm"}
-          disabled={c.busy || c.loading || c.entries.length < 2}
+          disabled={sortDisabled}
           aria-label={t`调整顺序`}
           aria-pressed={liquid ? c.sorting : undefined}
           title={t`调整顺序`}
-          onClick={() => {
-            if (!c.sorting) {
-              c.setSearch("");
-              c.setCategory(ALL_CATEGORIES);
-            }
-            c.setSorting(!c.sorting);
-          }}
+          onClick={onToggleSorting}
         >
           <ArrowUpDown />
         </Button>

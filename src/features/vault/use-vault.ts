@@ -35,7 +35,8 @@ export function useVault() {
   const [sorting, setSorting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<AppError | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"entry" | "order" | null>(null);
+  const busy = pending !== null;
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<VaultEntry | null>(null);
   const [deleting, setDeleting] = useState<VaultEntry | null>(null);
@@ -77,24 +78,24 @@ export function useVault() {
     sorting && !search.trim() && category === ALL_CATEGORIES && !busy;
 
   // 写操作串行准入，避免重复提交或排序回滚覆盖刚刚完成的编辑。
-  async function mutate(action: () => Promise<void>) {
+  async function mutate(kind: "entry" | "order", action: () => Promise<void>) {
     if (writing.current) return;
     writing.current = true;
     generation.current++;
-    setBusy(true);
+    setPending(kind);
     try {
       await action();
     } catch (cause) {
       if (mounted.current) toast.error(describeError(cause, t));
     } finally {
       writing.current = false;
-      if (mounted.current) setBusy(false);
+      if (mounted.current) setPending(null);
     }
   }
 
   async function submit(input: VaultEntryInput): Promise<VaultEntry | null> {
     let savedEntry: VaultEntry | null = null;
-    await mutate(async () => {
+    await mutate("entry", async () => {
       const entry = editing
         ? await vaultEntryUpdate(editing.id, input)
         : await vaultEntryCreate(input);
@@ -115,7 +116,7 @@ export function useVault() {
   async function remove() {
     if (!deleting) return;
     const id = deleting.id;
-    await mutate(async () => {
+    await mutate("entry", async () => {
       await vaultEntryDelete(id);
       if (!mounted.current) return;
       setEntries((previous) => previous.filter((e) => e.id !== id));
@@ -131,7 +132,7 @@ export function useVault() {
     if (from < 0 || to < 0 || from === to) return;
     const previous = entries,
       next = arrayMove(entries, from, to);
-    await mutate(async () => {
+    await mutate("order", async () => {
       setEntries(next);
       try {
         const saved = await vaultEntriesReorder(next.map((e) => e.id));
@@ -144,7 +145,7 @@ export function useVault() {
   }
 
   function edit(entry: VaultEntry | null) {
-    if (!busy) {
+    if (pending !== "entry") {
       setEditing(entry);
       setDialogOpen(true);
     }
@@ -163,6 +164,7 @@ export function useVault() {
     loading,
     error,
     busy,
+    savingOrder: pending === "order",
     canSort,
     reload,
     editing,
