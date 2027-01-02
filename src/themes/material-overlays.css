@@ -393,6 +393,11 @@ html[data-material="liquid"] {
     box-shadow: none;
     backdrop-filter: none;
     animation: none;
+
+    /* duration 工具类默认过渡全部属性。玻璃接管底板时立即移除旧底色和阴影。 */
+    &[data-liquid-page] {
+      transition-property: none;
+    }
   }
 
   &

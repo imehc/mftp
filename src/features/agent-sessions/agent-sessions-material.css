@@ -154,7 +154,7 @@ html[data-material="liquid"] {
     }
   }
 
-  & [data-agent-filters-popover],
+  & [data-agent-filters-popover]:not([data-search-filters]),
   & [data-agent-meta-popover],
   & [data-agent-view-popover] {
     overflow-x: hidden;

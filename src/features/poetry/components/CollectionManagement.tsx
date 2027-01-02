@@ -253,7 +253,7 @@ export function CollectionCatalog({
         {liquid ? (
           <SearchInput
             materialVariant="field"
-            className="flex-1 basis-40"
+            className="max-w-(--liquid-search-max-width) flex-1 basis-[var(--liquid-search-min-width,10rem)]"
             value={query}
             onValueChange={setQuery}
             placeholder={t`搜索合集`}

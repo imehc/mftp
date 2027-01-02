@@ -26,9 +26,7 @@ import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import type { AuthorSummary, PoemSummary } from "~/types";
 
 import AuthorDirectory from "./components/AuthorDirectory";
-import CollectionFilter, {
-  CollectionShelf,
-} from "./components/CollectionFilter";
+import { CollectionShelf } from "./components/CollectionFilter";
 import DailyPoemLink from "./components/DailyPoemLink";
 import LibraryWelcomePane from "./components/LibraryWelcomePane";
 import PoemCard from "./components/PoemCard";
@@ -119,7 +117,6 @@ function LibraryPage({
     (s) => s.setActiveCollectionIds,
   );
   const clearCollectionFilter = usePoetryStore((s) => s.clearCollectionFilter);
-  const setScope = usePoetryStore((s) => s.setSearchScope);
   const history = usePoetryStore((s) => s.searchHistory);
   const removeHistory = usePoetryStore((s) => s.removeSearchHistory);
   const clearHistory = usePoetryStore((s) => s.clearSearchHistory);
@@ -131,7 +128,6 @@ function LibraryPage({
   const {
     collections,
     activeCollectionIds,
-    scope,
     input,
     setInput,
     query,
@@ -267,9 +263,7 @@ function LibraryPage({
           </TabsList>
         </Tabs>
 
-        {liquid ? (
-          <CollectionFilter collections={installedCollections} />
-        ) : activeCollectionIds.length > 0 ? (
+        {!liquid && activeCollectionIds.length > 0 ? (
           <button
             type="button"
             onClick={() => clearCollectionFilter()}
@@ -288,6 +282,7 @@ function LibraryPage({
 
       {browseTab === "authors" ? (
         <AuthorDirectory
+          collections={installedCollections}
           collectionIds={activeCollectionIds}
           keyword={authorKeyword}
           selectedAuthor={selectedAuthor?.name ?? null}
@@ -298,10 +293,9 @@ function LibraryPage({
         <>
           <SearchBar
             input={input}
-            scope={scope}
+            collections={installedCollections}
             history={history}
             onInputChange={setInput}
-            onScopeChange={setScope}
             onSubmit={handleSubmit}
             onRemoveHistory={removeHistory}
             onClearHistory={clearHistory}

@@ -179,6 +179,34 @@ html[data-material="liquid"] [data-media-page] {
   }
 }
 
+/* 两个模式按同一列宽并排，切换尺寸选项时选择器保持原位。 */
+html[data-material="liquid"] [data-liquid-page] [data-media-page] {
+  & .media-resize-mode {
+    width: clamp(10.5rem, calc(50% - 0.375rem), 12rem);
+    max-width: 100%;
+    flex-shrink: 0;
+  }
+
+  & [data-media-dimensions] {
+    row-gap: 1.25rem;
+
+    & .media-resize-values {
+      flex: 1 0 min(8.625rem, 100%);
+      max-width: 8.625rem;
+    }
+
+    /* 宽高一起换行，下一行的两个标题仍与上方两列对齐。 */
+    &[data-media-dimensions="exact"] .media-resize-values {
+      flex-basis: min(18rem, 100%);
+      max-width: 24.75rem;
+    }
+
+    & .media-dimension-field {
+      max-width: 8.625rem;
+    }
+  }
+}
+
 /* 新玻璃滑块只在已接入的桌面页面启用，保留手柄与焦点的绘制空间。 */
 html[data-material="liquid"]
   [data-liquid-page]

@@ -68,7 +68,10 @@ export default function ExecutionLogToolbar({ logs }: { logs: ExecutionLogs }) {
 
   return (
     <>
-      <div className="flex min-w-0 flex-1 items-center gap-2 py-1">
+      <div
+        data-activity-log-actions=""
+        className="flex min-w-0 flex-1 items-center gap-2 py-1"
+      >
         {logs.readProgress ? (
           <span role="status" className="app-description truncate tabular-nums">
             <Trans comment="读取日志文件耗时超过阈值时的进度计数">

@@ -11,8 +11,22 @@ html[data-material="liquid"]
   padding-right: var(--window-controls-width);
 }
 
+/* 按下方双列卡片的实际列宽对齐，首行已经单独扣除了系统按钮占位。 */
+html[data-material="liquid"]
+  [data-liquid-page]
+  [data-home-page]
+  [data-window-toolbar]
+  > button {
+  max-width: min(
+    28rem,
+    calc(
+      (100% + var(--window-controls-width, 0px) - var(--liquid-page-gutter)) / 2
+    )
+  );
+}
+
 html[data-material="liquid"] [data-home-page] {
-  & [data-slot="home-search"] {
+  & [data-slot="home-search"]:not([data-ui-control="input-group"]) {
     height: var(--liquid-search-height);
     padding-inline: 1rem;
     border-color: transparent;

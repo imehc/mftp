@@ -267,8 +267,32 @@ html[data-material="liquid"] {
   }
 
   /* 字段搜索沿用固定上游 md 的外侧留白，图标与文字仍由 SearchInput 排布。 */
-  & [data-slot="search-input"][data-ui-control="input-group"] {
+  & [data-slot="search-input"][data-ui-control="input-group"],
+  &
+    [data-liquid-page]
+    button[data-ui-control="input-group"]:not([data-collapsed]) {
     padding-inline: 1rem;
+  }
+
+  /* 首页与侧栏仍是命令面板按钮，只复用搜索字段的材质与占位样式。 */
+  & [data-liquid-page] button[data-ui-control="input-group"] {
+    height: var(--liquid-search-height);
+    color: var(--muted-foreground);
+    font-size: var(--liquid-control-font-size);
+    line-height: var(--liquid-control-line-height);
+
+    & svg {
+      width: var(--liquid-control-icon-size-sm);
+      height: var(--liquid-control-icon-size-sm);
+    }
+
+    & [data-search-label] {
+      color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+    }
+
+    @media (pointer: coarse) {
+      font-size: max(16px, 1rem);
+    }
   }
 
   @supports (-webkit-touch-callout: none) {
@@ -385,7 +409,7 @@ html[data-material="liquid"] {
     --glass-tint: #000;
   }
 
-  & [data-slot="sidebar-search"] {
+  & [data-slot="sidebar-search"]:not([data-ui-control="input-group"]) {
     background-color: transparent;
     border-color: transparent;
   }

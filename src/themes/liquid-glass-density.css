@@ -11,6 +11,10 @@ html[data-material="liquid"] [data-liquid-page] {
   --liquid-page-gutter: 1rem;
   --liquid-toolbar-space: 0.75rem;
   --liquid-toolbar-gap: 0.5rem;
+  /* 宽度由业务容器按用途选用，侧栏、命令面板等局部搜索仍可占满所在列。 */
+  --liquid-search-min-width: 12.5rem;
+  --liquid-search-max-width: 16rem;
+  --liquid-number-max-width: 6.5rem;
 
   /* 几何与包装 slot、装饰画布和绘制状态无关；正文链接与字段内按钮保持自身密度。 */
   &

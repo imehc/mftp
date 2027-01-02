@@ -53,6 +53,7 @@ const HUB_DOMAINS: readonly ModuleDomain[] = ["connect", "dev", "personal"];
 function HomePage({ category }: { category?: HomeCategory }) {
   const { t } = useLingui();
   const liquid = useLiquidMaterialEffects();
+  const liquidDesktop = liquid && isDesktopPlatform();
   const desktop = useDesktopLayout();
   const navigate = useNavigate();
   const showGames = useSettingsStore((s) => s.showGames);
@@ -149,7 +150,7 @@ function HomePage({ category }: { category?: HomeCategory }) {
         liquidToolbar
         showHome={false}
         title={homeCategoryLabels[selected]}
-        width={liquid && isDesktopPlatform() ? "full" : "standard"}
+        width={liquidDesktop ? "full" : "standard"}
         desktopHeaderMode={liquid && isToolsHub ? "title-only" : "default"}
         bottomInset="scroll"
         horizontalScroll={!liquid}
@@ -175,18 +176,22 @@ function HomePage({ category }: { category?: HomeCategory }) {
                   type="button"
                   data-slot="home-search"
                   data-material-control={liquid ? "" : undefined}
+                  data-ui-control={liquidDesktop ? "input-group" : undefined}
                   onClick={() => openPalette(true)}
                   className="border-border/80 bg-muted/35 text-muted-foreground hover:border-border hover:bg-muted/55 hover:text-foreground active:bg-muted/70 focus-visible:border-primary/60 focus-visible:ring-primary/15 flex h-11 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-sm transition-[background-color,border-color,box-shadow,color] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 sm:h-9 sm:flex-1 sm:text-xs"
                 >
                   {liquid ? (
-                    <MaterialLayer variant="search" interactive={false} />
+                    <MaterialLayer
+                      variant={liquidDesktop ? "field" : "search"}
+                      interactive={false}
+                    />
                   ) : null}
                   <span className="flex min-w-0 items-center gap-2">
                     <Search
                       aria-hidden
                       className="size-4 shrink-0 sm:size-3.5"
                     />
-                    <span className="truncate">
+                    <span data-search-label="" className="truncate">
                       <Trans>搜索</Trans>
                     </span>
                   </span>

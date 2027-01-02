@@ -112,7 +112,7 @@ export function DimensionInput({
   onChange,
 }: DimensionInputProps) {
   return (
-    <Field>
+    <Field className="media-dimension-field">
       <FieldLabel>{label}</FieldLabel>
       <InputGroup>
         <InputGroupInput

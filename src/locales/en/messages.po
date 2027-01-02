@@ -107,7 +107,7 @@ msgstr "{consecutiveFouls, plural, one {# consecutive foul} other {# consecutive
 msgid "{coordinate}，{contents}"
 msgstr "{coordinate}, {contents}"
 
-#: src/features/poetry/components/AuthorDirectory.tsx:146
+#: src/features/poetry/components/AuthorDirectory.tsx:153
 #: src/features/poetry/components/CollectionManagement.tsx:99
 #: src/features/poetry/components/CollectionManagement.tsx:104
 #: src/features/poetry/components/LibraryWelcomePane.tsx:232
@@ -598,7 +598,7 @@ msgstr "Agent session cache"
 msgid "Agent 会话缓存已清理"
 msgstr "Agent session cache cleared"
 
-#: src/features/agent-sessions/SessionFilters.tsx:103
+#: src/features/agent-sessions/SessionFilters.tsx:64
 msgid "Agent 分类"
 msgstr "Agents"
 
@@ -885,7 +885,7 @@ msgstr "PID"
 msgid "PNG · JPG · WebP"
 msgstr "PNG · JPG · WebP"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:118
+#: src/features/media-compress/resize/ImageResizePanel.tsx:146
 msgid "PNG · JPG · WebP，保持原格式输出"
 msgstr "PNG · JPG · WebP — keeps source format"
 
@@ -927,8 +927,8 @@ msgstr "SFTP session"
 msgid "SFTP 写入长时间没有进展，请重试"
 msgstr "The SFTP write stalled. Please try again."
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:316
-#: src/features/ssh-sftp/SshSftpTool.tsx:319
+#: src/features/ssh-sftp/SshSftpTool.tsx:320
+#: src/features/ssh-sftp/SshSftpTool.tsx:323
 msgid "SSH / SFTP"
 msgstr "SSH / SFTP"
 
@@ -970,7 +970,7 @@ msgstr "The SSH terminal has not been opened"
 msgid "SSH 终端已关闭"
 msgstr "The SSH terminal is closed"
 
-#: src/features/home/HomePage.tsx:221
+#: src/features/home/HomePage.tsx:226
 #: src/lib/errors/messages.ts:303
 msgid "SSH 连接"
 msgstr "SSH connection"
@@ -1305,7 +1305,7 @@ msgstr "Cannot move into itself or a child folder"
 msgid "不要求击球后必须碰库，也不需要指定袋口。练习模式为自由清台，不分组、不计犯规胜负。"
 msgstr "No rail contact after the shot is required, and no pocket is called. Practice is a free clear-the-table run with no groups and no foul-based result."
 
-#: src/features/agent-sessions/SessionFilters.tsx:263
+#: src/features/agent-sessions/SessionFilters.tsx:208
 msgid "不限大小"
 msgstr "Any size"
 
@@ -1349,7 +1349,7 @@ msgstr "Passwords do not match"
 msgid "个人空间"
 msgstr "Personal"
 
-#: src/features/todo/TodoFilters.tsx:101
+#: src/features/todo/TodoFilters.tsx:100
 #: src/features/todo/TodoItemDialog.tsx:374
 #: src/features/todo/TodoRow.tsx:108
 msgid "中"
@@ -1441,7 +1441,7 @@ msgstr "Host"
 #. 活动日志的对象类型；历史记录未保存名称时，与对象标识一起显示
 #: src/features/activity/logs/log-labels.ts:176
 #: src/features/ssh-sftp/components/Sidebar.tsx:231
-#: src/features/ssh-sftp/SshSftpTool.tsx:509
+#: src/features/ssh-sftp/SshSftpTool.tsx:513
 msgid "主机列表"
 msgstr "Host list"
 
@@ -1619,7 +1619,7 @@ msgid "仅瞄准"
 msgstr "Aim only"
 
 #. 明确任务清理不影响日志或运行中的任务
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:151
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:180
 msgid "仅移除已完成或取消的任务，正在运行的任务和日志不受影响。"
 msgstr "Only completed or cancelled tasks are removed. Running tasks and logs are unaffected."
 
@@ -1628,7 +1628,7 @@ msgid "仅限同一局域网内联机"
 msgstr "Online play works within the same LAN only"
 
 #: src/features/agent-sessions/SessionDateFilter.tsx:119
-#: src/features/agent-sessions/SessionFilters.tsx:229
+#: src/features/agent-sessions/SessionFilters.tsx:178
 #: src/features/todo/TodoSchedulePicker.tsx:100
 msgid "今天"
 msgstr "Today"
@@ -1663,7 +1663,7 @@ msgstr "Agent sources"
 msgid "代码块"
 msgstr "Code block"
 
-#: src/features/activity/ActivityCenter.tsx:68
+#: src/features/activity/ActivityCenter.tsx:75
 #: src/features/todo/TodoItemDialog.tsx:252
 msgid "任务"
 msgstr "Tasks"
@@ -1673,7 +1673,7 @@ msgid "任务会立即停止，之后需要重新发起。"
 msgstr "The task stops immediately and must be restarted afterward."
 
 #. 活动任务工具栏的状态筛选与清除菜单
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:104
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:119
 msgid "任务操作"
 msgstr "Task actions"
 
@@ -1682,8 +1682,8 @@ msgid "任务进度同步暂不可用"
 msgstr "Task progress sync is unavailable"
 
 #. 按优先级筛选待办列表
-#: src/features/todo/TodoFilters.tsx:84
-#: src/features/todo/TodoFilters.tsx:210
+#: src/features/todo/TodoFilters.tsx:83
+#: src/features/todo/TodoFilters.tsx:160
 #: src/features/todo/TodoItemDialog.tsx:347
 msgid "优先级"
 msgstr "Priority"
@@ -1785,7 +1785,7 @@ msgstr "A transfer is in progress and cannot be changed right now."
 msgid "位置"
 msgstr "Location"
 
-#: src/features/todo/TodoFilters.tsx:103
+#: src/features/todo/TodoFilters.tsx:102
 #: src/features/todo/TodoItemDialog.tsx:377
 #: src/features/todo/TodoRow.tsx:109
 msgid "低"
@@ -1797,13 +1797,13 @@ msgstr "Low"
 msgid "低优先级"
 msgstr "Low priority"
 
-#: src/features/poetry/LibraryPage.tsx:262
+#: src/features/poetry/LibraryPage.tsx:258
 msgid "作品"
 msgstr "Poems"
 
-#: src/features/poetry/components/AuthorDirectory.tsx:104
-#: src/features/poetry/components/SearchBar.tsx:46
-#: src/features/poetry/LibraryPage.tsx:265
+#: src/features/poetry/components/AuthorDirectory.tsx:111
+#: src/features/poetry/components/CollectionFilter.tsx:41
+#: src/features/poetry/LibraryPage.tsx:261
 msgid "作者"
 msgstr "Author"
 
@@ -2192,21 +2192,21 @@ msgid "全选"
 msgstr "Select all"
 
 #: src/features/formatter/use-formatter.ts:69
-#: src/features/poetry/components/CollectionFilter.tsx:85
+#: src/features/poetry/components/CollectionFilter.tsx:33
+#: src/features/poetry/components/CollectionFilter.tsx:177
 #: src/features/poetry/components/CollectionManagement.tsx:231
-#: src/features/poetry/components/SearchBar.tsx:38
 #: src/features/ssh-sftp/components/hosts/HostToolbarActions.tsx:104
 #: src/features/ssh-sftp/components/monitor/MonitorChartFocus.tsx:28
 #: src/features/ssh-sftp/components/monitor/MonitorChartFocus.tsx:43
 #: src/features/ssh-sftp/components/Sidebar.tsx:329
 #: src/features/ssh-sftp/components/Sidebar.tsx:354
 #: src/features/ssh-sftp/components/Sidebar.tsx:378
-#: src/features/vault/VaultFilters.tsx:146
+#: src/features/vault/VaultFilters.tsx:170
 msgid "全部"
 msgstr "All"
 
 #. 会话来源分类，显示本机已发现的全部 agent 记录
-#: src/features/agent-sessions/SessionFilters.tsx:125
+#: src/features/agent-sessions/SessionFilters.tsx:83
 msgid "全部 agent"
 msgstr "All agents"
 
@@ -2218,7 +2218,7 @@ msgstr "All hosts"
 msgid "全部任务"
 msgstr "All tasks"
 
-#: src/features/todo/TodoFilters.tsx:94
+#: src/features/todo/TodoFilters.tsx:93
 msgid "全部优先级"
 msgstr "All priorities"
 
@@ -2231,9 +2231,9 @@ msgstr "All sessions"
 msgid "全部作为新记录插入，保留原有数据。"
 msgstr "Insert all records as new items while keeping existing data."
 
-#: src/features/todo/TodoFilters.tsx:130
-#: src/features/vault/VaultFilters.tsx:85
-#: src/features/vault/VaultFilters.tsx:94
+#: src/features/todo/TodoFilters.tsx:134
+#: src/features/vault/VaultFilters.tsx:63
+#: src/features/vault/VaultFilters.tsx:69
 msgid "全部分类"
 msgstr "All categories"
 
@@ -2241,11 +2241,11 @@ msgstr "All categories"
 msgid "全部合集均已安装。"
 msgstr "All collections are installed."
 
-#: src/features/agent-sessions/SessionFilters.tsx:226
+#: src/features/agent-sessions/SessionFilters.tsx:175
 msgid "全部日期"
 msgstr "All dates"
 
-#: src/features/activity/logs/LogFilters.tsx:125
+#: src/features/activity/logs/LogFilters.tsx:126
 msgid "全部时间"
 msgstr "All Time"
 
@@ -2253,12 +2253,12 @@ msgstr "All Time"
 msgid "全部替换"
 msgstr "Replace all"
 
-#: src/features/activity/logs/LogFilters.tsx:113
+#: src/features/activity/logs/LogFilters.tsx:114
 msgid "全部来源"
 msgstr "All Sources"
 
 #: src/features/mcp/McpCredentialsTable.tsx:57
-#: src/features/mcp/McpModuleFilter.tsx:37
+#: src/features/mcp/McpModuleFilter.tsx:39
 msgid "全部模块"
 msgstr "All modules"
 
@@ -2266,11 +2266,11 @@ msgstr "All modules"
 msgid "全部游戏"
 msgstr "All games"
 
-#: src/features/activity/logs/LogFilters.tsx:119
+#: src/features/activity/logs/LogFilters.tsx:120
 msgid "全部结果"
 msgstr "All Results"
 
-#: src/features/agent-sessions/SessionFilters.tsx:163
+#: src/features/agent-sessions/SessionFilters.tsx:117
 msgid "全部记录"
 msgstr "All records"
 
@@ -2378,8 +2378,8 @@ msgstr "Close"
 
 #. Button that closes the CodeMirror search panel
 #: src/features/formatter/use-formatter.ts:75
-#: src/features/poetry/components/SearchBar.tsx:201
-#: src/features/poetry/components/SearchBar.tsx:224
+#: src/features/poetry/components/SearchBar.tsx:140
+#: src/features/poetry/components/SearchBar.tsx:163
 msgctxt "action"
 msgid "关闭"
 msgstr "Close"
@@ -2547,7 +2547,7 @@ msgstr "Up to 16 clients can be authorized"
 msgid "最大化窗口"
 msgstr "Maximize window"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:262
+#: src/features/media-compress/resize/ImageResizePanel.tsx:278
 msgid "最大边长"
 msgstr "Longest side"
 
@@ -2557,22 +2557,22 @@ msgid "最小化窗口"
 msgstr "Minimize window"
 
 #. 筛选达到所选文件大小的会话
-#: src/features/agent-sessions/SessionFilters.tsx:249
+#: src/features/agent-sessions/SessionFilters.tsx:196
 msgid "最小占用"
 msgstr "Minimum size"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:271
+#: src/features/media-compress/resize/ImageResizePanel.tsx:287
 msgid "最小边长"
 msgstr "Shortest side"
 
 #. 跳到运行期日志列表顶部并恢复跟随
 #. 跳到运行期日志列表顶部并恢复跟随
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:91
 #: src/features/activity/logs/ExecutionLogToolbar.tsx:95
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:99
 msgid "最新"
 msgstr "Latest"
 
-#: src/features/agent-sessions/SessionFilters.tsx:232
+#: src/features/agent-sessions/SessionFilters.tsx:181
 msgid "最近 7 天"
 msgstr "Last 7 days"
 
@@ -2584,7 +2584,7 @@ msgstr "Last 7 days"
 msgid "最近对局"
 msgstr "Recent games"
 
-#: src/features/agent-sessions/SessionFilters.tsx:197
+#: src/features/agent-sessions/SessionFilters.tsx:145
 msgid "最近活动优先"
 msgstr "Most recent activity"
 
@@ -2688,10 +2688,11 @@ msgstr "Shot controls and foul rules are in How to play."
 msgid "击球顺序"
 msgstr "Order of play"
 
-#: src/features/todo/TodoFilters.tsx:123
-#: src/features/todo/TodoFilters.tsx:216
+#: src/features/todo/TodoFilters.tsx:124
+#: src/features/todo/TodoFilters.tsx:166
 #: src/features/todo/TodoItemDialog.tsx:331
-#: src/features/vault/VaultFilters.tsx:81
+#: src/features/vault/VaultFilters.tsx:60
+#: src/features/vault/VaultFilters.tsx:131
 #: src/features/vault/VaultInlineEditor.tsx:281
 msgid "分类"
 msgstr "Category"
@@ -2841,7 +2842,7 @@ msgstr "Create party room"
 #: src/features/lan-transfer/LanTrustedDevices.tsx:221
 #: src/features/mcp/McpCredentialEditor.tsx:81
 #: src/features/mcp/McpCredentialsTable.tsx:107
-#: src/features/mcp/McpToolsTable.tsx:138
+#: src/features/mcp/McpToolsTable.tsx:186
 #: src/features/poetry/components/PoetryLocalManagement.tsx:215
 #: src/features/poetry/components/PoetryTranslationSection.tsx:418
 #: src/features/poetry/components/TranslationPackManager.tsx:194
@@ -2854,20 +2855,20 @@ msgstr "Create party room"
 #: src/features/ssh-sftp/components/sftp/SftpRow.tsx:112
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:78
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:140
-#: src/features/ssh-sftp/SshSftpTool.tsx:581
+#: src/features/ssh-sftp/SshSftpTool.tsx:585
 #: src/features/todo/TodoDetailsDialog.tsx:197
-#: src/features/todo/TodoTool.tsx:409
+#: src/features/todo/TodoTool.tsx:413
 #: src/features/transfers/TransferStatusIcon.tsx:22
 #: src/features/translation/TranslationHistory.tsx:363
 #: src/features/translation/TranslationHistoryRow.tsx:49
 #: src/features/vault/VaultInspector.tsx:195
 #: src/features/vault/VaultInspector.tsx:196
-#: src/features/vault/VaultTool.tsx:348
+#: src/features/vault/VaultTool.tsx:379
 msgid "删除"
 msgstr "Delete"
 
-#: src/features/poetry/components/SearchBar.tsx:246
-#: src/features/poetry/components/SearchBar.tsx:255
+#: src/features/poetry/components/SearchBar.tsx:185
+#: src/features/poetry/components/SearchBar.tsx:194
 #: src/features/ssh-sftp/components/sftp/useSftpRemoteActions.ts:353
 msgid "删除 {name}"
 msgstr "Delete {name}"
@@ -2903,7 +2904,7 @@ msgstr "Deleting \"{deletingName}\" cannot be undone. Original poems and your sa
 
 #. 活动日志中的操作名称，描述已发起的操作，不表示操作成功
 #: src/features/activity/logs/log-labels.ts:48
-#: src/features/ssh-sftp/SshSftpTool.tsx:567
+#: src/features/ssh-sftp/SshSftpTool.tsx:571
 msgid "删除主机"
 msgstr "Delete Host"
 
@@ -2931,7 +2932,7 @@ msgstr "Remove shared folder"
 msgid "删除后将移除本地译文与赏析，可随时重新安装。"
 msgstr "Removes local translations and analyses. You can reinstall it anytime."
 
-#: src/features/todo/TodoTool.tsx:390
+#: src/features/todo/TodoTool.tsx:394
 #: src/features/translation/TranslationHistory.tsx:348
 msgid "删除后无法恢复。"
 msgstr "This cannot be undone."
@@ -2974,7 +2975,7 @@ msgstr "Before deleting the current key or model, select another one under this 
 msgid "删除待办"
 msgstr "Delete todo"
 
-#: src/features/todo/TodoTool.tsx:387
+#: src/features/todo/TodoTool.tsx:391
 msgid "删除待办？"
 msgstr "Delete todo?"
 
@@ -3050,7 +3051,7 @@ msgstr "Delete translation pack?"
 msgid "删除诗词集"
 msgstr "Delete poetry collection"
 
-#: src/features/vault/VaultTool.tsx:332
+#: src/features/vault/VaultTool.tsx:363
 msgid "删除该账号？"
 msgstr "Delete this account?"
 
@@ -3058,8 +3059,8 @@ msgstr "Delete this account?"
 msgid "删除这条翻译？"
 msgstr "Delete this translation?"
 
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:107
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:108
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:111
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:112
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:39
 #: src/features/lan-transfer/LanDiscoveredDevicesPanel.tsx:40
 #: src/features/lan-transfer/LanHeaderActions.tsx:53
@@ -3114,7 +3115,7 @@ msgstr "Refresh interval"
 msgid "刷新音色"
 msgstr "Refresh voices"
 
-#: src/features/poetry/LibraryPage.tsx:225
+#: src/features/poetry/LibraryPage.tsx:221
 msgid "前往下载合集"
 msgstr "Download Collections"
 
@@ -3203,7 +3204,7 @@ msgstr "Loading"
 #: src/features/ai-configuration/AiConfigurationSettings.tsx:140
 #: src/features/ai-configuration/AiModelMenu.desktop.tsx:46
 #: src/features/ai-configuration/AiModelMenu.mobile.tsx:47
-#: src/features/poetry/components/AuthorDirectory.tsx:81
+#: src/features/poetry/components/AuthorDirectory.tsx:88
 #: src/features/poetry/components/CollectionManagement.tsx:400
 #: src/features/poetry/components/PoemDetail.tsx:139
 #: src/features/poetry/components/PoemList.tsx:168
@@ -3219,14 +3220,14 @@ msgstr "Loading"
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:353
 #: src/features/ssh-sftp/components/sftp/SftpPanel.utils.ts:358
 #: src/features/ssh-sftp/components/Sidebar.tsx:418
-#: src/features/ssh-sftp/SshSftpTool.tsx:153
+#: src/features/ssh-sftp/SshSftpTool.tsx:156
 #: src/features/todo/TodoDetailsDialog.tsx:138
 #: src/features/todo/TodoInspectorPane.tsx:187
-#: src/features/todo/TodoTool.tsx:296
+#: src/features/todo/TodoTool.tsx:300
 #: src/features/translation/TranslationHistory.tsx:266
 #: src/features/translation/TranslationHistory.tsx:325
 #: src/features/translation/TranslationSettings.tsx:128
-#: src/features/vault/VaultTool.tsx:244
+#: src/features/vault/VaultTool.tsx:271
 msgid "加载中…"
 msgstr "Loading..."
 
@@ -3302,7 +3303,7 @@ msgstr "Solo Puzzles"
 msgid "单线表示公路，双轨表示铁路，圆形表示行营，方框表示大本营"
 msgstr "A single line is a road, a double track is a railway, a circle is a camp, and a rectangle is headquarters."
 
-#: src/features/agent-sessions/SessionFilters.tsx:200
+#: src/features/agent-sessions/SessionFilters.tsx:148
 msgid "占用最大优先"
 msgstr "Largest size first"
 
@@ -3403,7 +3404,7 @@ msgid "原信任指纹"
 msgstr "Previously trusted fingerprint"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:76
-#: src/features/media-compress/resize/ImageResizePanel.tsx:101
+#: src/features/media-compress/resize/ImageResizePanel.tsx:129
 msgid "原图预览"
 msgstr "Original preview"
 
@@ -3548,8 +3549,8 @@ msgstr "Send request"
 #. Stop this transfer and discard its temporary progress
 #: src/components/ui/prompt-dialog.tsx:120
 #: src/features/about/DataManagementDialogs.tsx:116
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:199
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:158
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:203
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:187
 #: src/features/agent-sessions/AgentCacheSetting.tsx:137
 #: src/features/agent-sessions/SessionDetail.tsx:466
 #: src/features/ai-configuration/AiDeleteDialog.tsx:125
@@ -3592,17 +3593,17 @@ msgstr "Send request"
 #: src/features/ssh-sftp/components/sftp/RemoteDirectoryPicker.tsx:306
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:202
 #: src/features/ssh-sftp/rsync/RsyncSyncDialog.tsx:221
-#: src/features/ssh-sftp/SshSftpTool.tsx:575
+#: src/features/ssh-sftp/SshSftpTool.tsx:579
 #: src/features/todo/TodoItemDialog.tsx:178
 #: src/features/todo/TodoItemDialog.tsx:470
-#: src/features/todo/TodoTool.tsx:402
+#: src/features/todo/TodoTool.tsx:406
 #: src/features/transfers/TransferControls.tsx:41
 #: src/features/translation/ModelManager.tsx:535
 #: src/features/translation/TranslationHistory.tsx:353
 #: src/features/vault/VaultInlineEditor.tsx:160
 #: src/features/vault/VaultInlineEditor.tsx:183
 #: src/features/vault/VaultInlineEditor.tsx:209
-#: src/features/vault/VaultTool.tsx:338
+#: src/features/vault/VaultTool.tsx:369
 msgid "取消"
 msgstr "Cancel"
 
@@ -3701,8 +3702,8 @@ msgstr "Passphrase Protected"
 #. MCP 工具目录和授权矩阵中的模块名称
 #: src/features/home/entries.tsx:172
 #: src/features/navigation/NavigationRail.desktop.tsx:102
-#: src/features/poetry/LibraryPage.tsx:205
-#: src/features/poetry/LibraryPage.tsx:506
+#: src/features/poetry/LibraryPage.tsx:201
+#: src/features/poetry/LibraryPage.tsx:500
 #: src/features/poetry/mcp-presentation.ts:4
 #: src/features/poetry/PoemDetailPage.tsx:78
 msgid "古诗词"
@@ -3744,7 +3745,7 @@ msgid "可回放"
 msgstr "Replayable"
 
 #: src/features/games/hub/GamesHubPage.tsx:115
-#: src/features/home/HomePage.tsx:246
+#: src/features/home/HomePage.tsx:251
 msgid "可在功能入口设置中重新开启需要的模块。"
 msgstr "Re-enable modules anytime in Feature Entries settings."
 
@@ -3754,7 +3755,7 @@ msgstr "{availableText} free"
 
 #: src/features/mcp/McpCredentialEditor.tsx:240
 #: src/features/mcp/McpCredentialEditor.tsx:249
-#: src/features/mcp/McpToolsTable.tsx:45
+#: src/features/mcp/McpToolsTable.tsx:78
 msgid "可用工具"
 msgstr "Available tools"
 
@@ -3924,7 +3925,7 @@ msgstr "The sync preview has expired. Preview again."
 #: src/features/lan-transfer/LanTrustedDevices.tsx:91
 #: src/features/lan-transfer/LanTrustedDevices.tsx:99
 #: src/features/lan-transfer/LanTrustedDevices.tsx:100
-#: src/features/mcp/McpToolsTable.tsx:78
+#: src/features/mcp/McpToolsTable.tsx:126
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:175
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:340
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:125
@@ -4225,7 +4226,7 @@ msgid "图片操作失败"
 msgstr "Image action failed"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:86
-#: src/features/media-compress/resize/ImageResizePanel.tsx:111
+#: src/features/media-compress/resize/ImageResizePanel.tsx:139
 msgid "图片文件"
 msgstr "Image files"
 
@@ -4259,7 +4260,7 @@ msgid "在左侧或下方选择主机，一键进入终端或文件管理"
 msgstr "Pick a host on the left or below to open Terminal or SFTP"
 
 #. 指向标题栏的数据管理入口
-#: src/features/poetry/LibraryPage.tsx:218
+#: src/features/poetry/LibraryPage.tsx:214
 msgid "在数据管理页下载合集。"
 msgstr "Download collections on the Data Management page."
 
@@ -4378,11 +4379,11 @@ msgstr "Processing complete"
 msgid "处理已取消"
 msgstr "Processing cancelled"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:343
+#: src/features/media-compress/resize/ImageResizePanel.tsx:359
 msgid "处理结果"
 msgstr "Result"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:360
+#: src/features/media-compress/resize/ImageResizePanel.tsx:376
 msgid "处理结果预览"
 msgstr "Result preview"
 
@@ -4536,8 +4537,8 @@ msgid "复制安装命令"
 msgstr "Copy install command"
 
 #: src/features/vault/VaultInspector.tsx:138
-#: src/features/vault/VaultMasterList.tsx:81
-#: src/features/vault/VaultMasterList.tsx:164
+#: src/features/vault/VaultMasterList.tsx:84
+#: src/features/vault/VaultMasterList.tsx:167
 msgid "复制密码"
 msgstr "Copy password"
 
@@ -4584,7 +4585,7 @@ msgid "复制译文"
 msgstr "Copy translation"
 
 #. 复制 MCP 工具协议调用名，name 是工具名
-#: src/features/mcp/McpToolsTable.tsx:124
+#: src/features/mcp/McpToolsTable.tsx:172
 msgid "复制调用名 {name}"
 msgstr "Copy tool name {name}"
 
@@ -4634,7 +4635,7 @@ msgstr "HQ"
 #. Status of a failed transfer
 #: src/features/activity/logs/ExecutionLogStatus.tsx:40
 #: src/features/activity/logs/use-activity-logs.ts:23
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:59
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:61
 #: src/features/lan-transfer/LanTransferActivity.tsx:34
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:126
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:357
@@ -4742,7 +4743,7 @@ msgstr "Done"
 
 #: src/features/ssh-sftp/components/Sidebar.tsx:238
 #: src/features/ssh-sftp/components/Sidebar.tsx:239
-#: src/features/vault/VaultTool.tsx:157
+#: src/features/vault/VaultTool.tsx:177
 msgid "完成排序"
 msgstr "Done Reordering"
 
@@ -4795,7 +4796,7 @@ msgstr "Actual request"
 msgid "客户端授权"
 msgstr "Client permissions"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:243
+#: src/features/media-compress/resize/ImageResizePanel.tsx:259
 msgid "宽度"
 msgstr "Width"
 
@@ -4806,7 +4807,7 @@ msgid "宽松"
 msgstr "Relaxed"
 
 #. 固定宽高与原图比例不同时的后果
-#: src/features/media-compress/resize/ImageResizePanel.tsx:281
+#: src/features/media-compress/resize/ImageResizePanel.tsx:297
 msgid "宽高比例不同会拉伸变形"
 msgstr "A different aspect ratio stretches the image."
 
@@ -4829,7 +4830,7 @@ msgstr "Vault"
 #: src/features/navigation/NavigationRail.desktop.tsx:100
 #: src/features/settings/backup/sections.tsx:26
 #: src/features/settings/backup/use-backup.ts:152
-#: src/features/vault/VaultTool.tsx:189
+#: src/features/vault/VaultTool.tsx:209
 msgid "密码本"
 msgstr "Passwords"
 
@@ -4842,7 +4843,7 @@ msgstr "Password entry"
 #: src/features/ai-configuration/ProviderDetails.tsx:106
 #: src/features/ssh-sftp/components/hosts/HostAuthTabs.tsx:30
 #: src/features/ssh-sftp/components/hosts/HostForm.tsx:362
-#: src/features/ssh-sftp/SshSftpTool.tsx:370
+#: src/features/ssh-sftp/SshSftpTool.tsx:374
 msgid "密钥"
 msgstr "Key"
 
@@ -4870,8 +4871,8 @@ msgstr "Key labels must contain 1–80 characters and no control characters."
 #: src/features/ssh-sftp/components/keys/KeyManager.tsx:205
 #: src/features/ssh-sftp/components/Sidebar.tsx:208
 #: src/features/ssh-sftp/components/Sidebar.tsx:249
-#: src/features/ssh-sftp/SshSftpTool.tsx:366
-#: src/features/ssh-sftp/SshSftpTool.tsx:367
+#: src/features/ssh-sftp/SshSftpTool.tsx:370
+#: src/features/ssh-sftp/SshSftpTool.tsx:371
 msgid "密钥管理"
 msgstr "Key Manager"
 
@@ -5202,7 +5203,7 @@ msgstr "No collections installed"
 msgid "尚未授权客户端，添加授权后可连接服务。"
 msgstr "No authorizations yet. Add one to connect a client."
 
-#: src/features/mcp/McpToolsTable.tsx:183
+#: src/features/mcp/McpToolsTable.tsx:231
 msgid "尚未注册工具"
 msgstr "No tools registered"
 
@@ -5223,7 +5224,7 @@ msgstr "AI service is not configured"
 msgid "就绪"
 msgstr "Ready"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:210
+#: src/features/media-compress/resize/ImageResizePanel.tsx:92
 msgid "尺寸模式"
 msgstr "Size mode"
 
@@ -5312,13 +5313,13 @@ msgstr "Layer"
 msgid "展开上级目录"
 msgstr "Show parent directories"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:340
-#: src/features/ssh-sftp/SshSftpTool.tsx:351
-#: src/features/ssh-sftp/SshSftpTool.tsx:451
+#: src/features/ssh-sftp/SshSftpTool.tsx:344
+#: src/features/ssh-sftp/SshSftpTool.tsx:355
+#: src/features/ssh-sftp/SshSftpTool.tsx:455
 msgid "展开主机列表"
 msgstr "Expand hosts"
 
-#: src/features/poetry/LibraryPage.tsx:585
+#: src/features/poetry/LibraryPage.tsx:579
 msgid "展开作品列表"
 msgstr "Expand poem list"
 
@@ -5348,7 +5349,7 @@ msgstr "Expand settings sidebar"
 msgid "峡湾"
 msgstr "Nordic"
 
-#: src/features/home/HomePage.tsx:164
+#: src/features/home/HomePage.tsx:165
 msgid "工作台快捷概览"
 msgstr "Workbench quick overview"
 
@@ -5376,7 +5377,7 @@ msgstr "Tools"
 msgid "工具模块"
 msgstr "Tool Modules"
 
-#: src/features/mcp/McpToolsTable.tsx:167
+#: src/features/mcp/McpToolsTable.tsx:215
 msgid "工具目录暂不可用，请重新读取设置。"
 msgstr "Tool catalog unavailable. Refresh settings."
 
@@ -5394,7 +5395,7 @@ msgstr "Downloaded {downloadedSize}"
 #: src/features/media-compress/components/CompressResultCard.tsx:42
 #: src/features/poetry/hooks/use-poetry-translations.ts:178
 #: src/features/todo/hooks/use-todo.ts:64
-#: src/features/vault/use-vault.ts:110
+#: src/features/vault/use-vault.ts:111
 msgid "已保存"
 msgstr "Saved"
 
@@ -5451,7 +5452,7 @@ msgstr "Created {trimmed}"
 #: src/features/poetry/hooks/use-poetry-local-data.ts:115
 #: src/features/poetry/hooks/use-poetry-translations.ts:201
 #: src/features/todo/hooks/use-todo.ts:91
-#: src/features/vault/use-vault.ts:123
+#: src/features/vault/use-vault.ts:124
 msgid "已删除"
 msgstr "Deleted"
 
@@ -5485,7 +5486,7 @@ msgid "已取消"
 msgstr "Cancelled"
 
 #. 统一日志结果筛选，包含主动取消和执行中断
-#: src/features/activity/ActivityCenter.tsx:109
+#: src/features/activity/ActivityCenter.tsx:100
 msgid "已取消 / 中断"
 msgstr "Canceled / Interrupted"
 
@@ -5510,7 +5511,8 @@ msgstr "Sync cancelled"
 msgid "已取消生成"
 msgstr "Generation cancelled"
 
-#: src/features/activity/logs/LogFilters.tsx:179
+#: src/components/workbench/FilterPopover.tsx:48
+#: src/features/activity/logs/LogFilters.tsx:199
 msgid "已启用筛选条件"
 msgstr "Filters are active"
 
@@ -5553,7 +5555,7 @@ msgstr "Installed {toLocaleStringValue3} items, about 14MB"
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:363
 #: src/features/todo/TodoDetailsDialog.tsx:173
 #: src/features/todo/TodoInspectorPane.tsx:98
-#: src/features/todo/TodoTool.tsx:216
+#: src/features/todo/TodoTool.tsx:220
 #: src/features/transfers/TransferDock.tsx:250
 msgid "已完成"
 msgstr "Completed"
@@ -5581,7 +5583,7 @@ msgstr "Exported"
 #: src/features/todo/TodoDetailsDialog.tsx:109
 #: src/features/todo/TodoInspectorPane.tsx:159
 #: src/features/todo/TodoRow.tsx:347
-#: src/features/todo/TodoTool.tsx:222
+#: src/features/todo/TodoTool.tsx:226
 msgid "已废弃"
 msgstr "Abandoned"
 
@@ -5590,7 +5592,7 @@ msgid "已开启开机自启"
 msgstr "Launch at Login enabled"
 
 #: src/features/agent-sessions/SessionDetail.tsx:271
-#: src/features/agent-sessions/SessionFilters.tsx:172
+#: src/features/agent-sessions/SessionFilters.tsx:123
 #: src/features/agent-sessions/SessionResults.tsx:178
 msgid "已归档"
 msgstr "Archived"
@@ -5733,7 +5735,7 @@ msgstr "Showing {visibleCount} of {totalCount} items"
 msgid "已索引 {toLocaleStringValue2} 篇"
 msgstr "{toLocaleStringValue2} poems indexed"
 
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:64
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:66
 #: src/features/games/replay/ui/ReplayMatchStatus.tsx:106
 msgid "已结束"
 msgstr "Finished"
@@ -5750,7 +5752,7 @@ msgstr "Recorded"
 #. 读取日志文件耗时超过阈值时的进度计数
 #. 读取日志文件耗时超过阈值时的进度计数
 #: src/features/activity/logs/ExecutionLogList.tsx:289
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:74
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:77
 msgid "已读取 {processedFiles} / {totalFiles} 个文件"
 msgstr "Read {processedFiles} / {totalFiles} files"
 
@@ -5786,7 +5788,7 @@ msgstr "{selectedCount} selected"
 msgid "已选择"
 msgstr "Selected"
 
-#: src/features/todo/TodoTool.tsx:203
+#: src/features/todo/TodoTool.tsx:207
 msgid "已逾期"
 msgstr "Overdue"
 
@@ -5922,7 +5924,7 @@ msgstr "Start compression"
 msgid "开始同步"
 msgstr "Start sync"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:324
+#: src/features/media-compress/resize/ImageResizePanel.tsx:340
 msgid "开始处理"
 msgstr "Start"
 
@@ -5996,7 +5998,7 @@ msgstr "Strong password"
 msgid "归档会话"
 msgstr "Archive session"
 
-#: src/features/agent-sessions/SessionFilters.tsx:142
+#: src/features/agent-sessions/SessionFilters.tsx:100
 msgid "归档状态"
 msgstr "Archive status"
 
@@ -6032,7 +6034,7 @@ msgid "当前传输阶段无法暂停"
 msgstr "The transfer cannot be paused at this stage"
 
 #: src/features/games/hub/GamesHubPage.tsx:114
-#: src/features/home/HomePage.tsx:245
+#: src/features/home/HomePage.tsx:250
 msgid "当前分类暂无已显示的模块"
 msgstr "No visible modules in this category"
 
@@ -6098,7 +6100,7 @@ msgstr "An operation is still running. Try clearing data again later."
 msgid "当前操作无法完成，请恢复对局或重新开始。"
 msgstr "This action could not be completed. Restore the game or start again."
 
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:189
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:193
 msgid "当前日志文件和活动日志会被移除，正在运行的任务不受影响。"
 msgstr "Current log files and activity logs will be removed. Running tasks are not affected."
 
@@ -6179,7 +6181,7 @@ msgid "当前筛选无匹配文件"
 msgstr "No files match current filter"
 
 #. 待办在分类、优先级或状态筛选下无结果
-#: src/features/todo/TodoTool.tsx:309
+#: src/features/todo/TodoTool.tsx:313
 msgid "当前筛选暂无待办"
 msgstr "No todos match the current filter"
 
@@ -6187,7 +6189,7 @@ msgstr "No todos match the current filter"
 msgid "当前索引中没有该会话，请刷新后重试"
 msgstr "This session is missing from the index. Refresh and try again."
 
-#: src/features/vault/VaultTool.tsx:366
+#: src/features/vault/VaultTool.tsx:397
 msgid "当前表单内容尚未保存，离开后将丢失。"
 msgstr "Unsaved form changes will be lost if you leave."
 
@@ -6252,7 +6254,7 @@ msgid "待办标题不能为空"
 msgstr "The task title cannot be empty"
 
 #. 切换进行中、逾期、已完成和已废弃待办的标签栏
-#: src/features/todo/TodoTool.tsx:186
+#: src/features/todo/TodoTool.tsx:190
 msgid "待办状态"
 msgstr "Task status"
 
@@ -6261,7 +6263,7 @@ msgid "待办计划时间无效"
 msgstr "Invalid scheduled time for this task"
 
 #: src/features/todo/TodoDetailsDialog.tsx:54
-#: src/features/todo/TodoTool.tsx:350
+#: src/features/todo/TodoTool.tsx:354
 msgid "待办详情"
 msgstr "Task details"
 
@@ -6455,7 +6457,7 @@ msgstr "The selected file is not a backup exported by this app"
 msgid "所选页面已隐藏或当前平台不支持，将进入首页。"
 msgstr "The selected page is hidden or unavailable on this platform. The app will open the home page."
 
-#: src/features/mcp/McpToolsTable.tsx:87
+#: src/features/mcp/McpToolsTable.tsx:135
 msgid "所需权限"
 msgstr "Permission required"
 
@@ -6490,7 +6492,7 @@ msgstr "Open MFTP"
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:165
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:305
 #: src/features/ssh-sftp/components/terminal/TabBar.tsx:401
-#: src/features/ssh-sftp/SshSftpTool.tsx:327
+#: src/features/ssh-sftp/SshSftpTool.tsx:331
 msgid "打开主机列表"
 msgstr "Open host list"
 
@@ -6507,7 +6509,7 @@ msgid "打开文件"
 msgstr "Open files"
 
 #. 打开应用专属日志文件夹
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:153
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:157
 msgid "打开日志文件夹"
 msgstr "Open log folder"
 
@@ -6546,7 +6548,7 @@ msgid "执行 rsync 同步"
 msgstr "Run rsync sync"
 
 #. 日志操作正在 worker 中执行的短状态
-#: src/features/activity/ActivityCenter.tsx:113
+#: src/features/activity/ActivityCenter.tsx:104
 #: src/features/activity/logs/ExecutionLogStatus.tsx:60
 msgid "执行中"
 msgstr "Running"
@@ -6611,7 +6613,7 @@ msgstr "Drag the power bar and release to shoot. Use the arrow keys to adjust po
 #: src/features/settings/FeatureEntrySettings.tsx:86
 #: src/features/settings/FeatureEntrySettings.tsx:87
 #: src/features/ssh-sftp/components/hosts/SortableHostRow.tsx:56
-#: src/features/vault/VaultMasterList.tsx:70
+#: src/features/vault/VaultMasterList.tsx:73
 msgid "拖动排序"
 msgstr "Drag to reorder"
 
@@ -6635,11 +6637,11 @@ msgstr "Press <0>{shortcut}</0> from anywhere to connect to a saved host"
 msgid "按 <0>{shortcut}</0> 立即翻译"
 msgstr "Press <0>{shortcut}</0> to translate"
 
-#: src/features/agent-sessions/SessionFilters.tsx:118
+#: src/features/agent-sessions/SessionFilters.tsx:76
 msgid "按 agent 分类"
 msgstr "Filter by agent"
 
-#: src/features/agent-sessions/SessionFilters.tsx:219
+#: src/features/agent-sessions/SessionFilters.tsx:168
 msgid "按最后活动日期筛选"
 msgstr "Filter by last activity date"
 
@@ -6651,16 +6653,16 @@ msgstr "Tasks with categories & priorities"
 msgid "按尺寸"
 msgstr "By size"
 
-#: src/features/agent-sessions/SessionFilters.tsx:159
+#: src/features/agent-sessions/SessionFilters.tsx:113
 msgid "按归档状态筛选"
 msgstr "Filter by archive status"
 
 #. 会话日期筛选，选择任意历史月份
-#: src/features/agent-sessions/SessionFilters.tsx:235
+#: src/features/agent-sessions/SessionFilters.tsx:184
 msgid "按月份"
 msgstr "By month"
 
-#: src/features/mcp/McpToolsTable.tsx:74
+#: src/features/mcp/McpToolsTable.tsx:122
 msgid "按模块分组的 MCP 工具目录"
 msgstr "MCP tool catalog grouped by module"
 
@@ -6720,7 +6722,7 @@ msgid "排序"
 msgstr "Sort"
 
 #. 会话列表按最后活动时间或文件占用排序
-#: src/features/agent-sessions/SessionFilters.tsx:179
+#: src/features/agent-sessions/SessionFilters.tsx:49
 msgid "排序方式"
 msgstr "Sort by"
 
@@ -6827,18 +6829,22 @@ msgstr "Propose re-rack"
 msgid "插入图片"
 msgstr "Insert image"
 
+#: src/features/agent-sessions/SessionFilters.tsx:242
 #: src/features/command-palette/CommandPalette.tsx:453
 #: src/features/formatter/FormatterActions.tsx:138
 #: src/features/formatter/FormatterActions.tsx:139
 #: src/features/formatter/FormatterActions.tsx:149
 #: src/features/formatter/FormatterActions.tsx:260
-#: src/features/home/HomePage.tsx:190
-#: src/features/mcp/McpToolsTable.tsx:68
+#: src/features/home/HomePage.tsx:195
+#: src/features/mcp/McpToolsTable.tsx:100
 #: src/features/navigation/NavigationRail.desktop.tsx:195
 #: src/features/navigation/NavigationRail.desktop.tsx:196
 #: src/features/navigation/NavigationRail.desktop.tsx:207
+#: src/features/poetry/components/AuthorDirectory.tsx:62
+#: src/features/poetry/components/SearchBar.tsx:96
 #: src/features/ssh-sftp/components/Sidebar.tsx:305
-#: src/features/vault/VaultFilters.tsx:73
+#: src/features/vault/VaultFilters.tsx:117
+#: src/features/vault/VaultFilters.tsx:119
 msgid "搜索"
 msgstr "Search"
 
@@ -6850,12 +6856,12 @@ msgstr "Scanning"
 msgid "搜索主机"
 msgstr "Search hosts"
 
-#: src/features/poetry/components/AuthorDirectory.tsx:56
-#: src/features/poetry/components/AuthorDirectory.tsx:57
+#: src/features/poetry/components/AuthorDirectory.tsx:62
+#: src/features/poetry/components/AuthorDirectory.tsx:63
 msgid "搜索作者"
 msgstr "Search authors"
 
-#: src/features/poetry/components/SearchBar.tsx:182
+#: src/features/poetry/components/SearchBar.tsx:121
 msgid "搜索历史"
 msgstr "Search history"
 
@@ -6876,12 +6882,11 @@ msgid "搜索命令"
 msgstr "Search commands"
 
 #. 本机会话全文检索输入框
-#: src/features/agent-sessions/SessionFilters.tsx:60
-#: src/features/agent-sessions/SessionFilters.tsx:64
+#: src/features/agent-sessions/SessionFilters.tsx:37
 msgid "搜索对话、项目或 session ID"
 msgstr "Search conversations, projects, or session IDs"
 
-#: src/features/mcp/McpToolsTable.tsx:67
+#: src/features/mcp/McpToolsTable.tsx:99
 msgid "搜索工具名称或调用名称"
 msgstr "Search tool name or invocation name"
 
@@ -6889,17 +6894,17 @@ msgstr "Search tool name or invocation name"
 msgid "搜索并跳转模块、主机、设置或执行快捷操作"
 msgstr "Jump to modules, SSH hosts, settings, or quick actions"
 
-#: src/features/todo/TodoFilters.tsx:161
-#: src/features/todo/TodoFilters.tsx:162
+#: src/features/todo/TodoFilters.tsx:190
+#: src/features/todo/TodoFilters.tsx:191
 msgid "搜索待办"
 msgstr "Search tasks"
 
-#: src/features/activity/logs/LogFilters.tsx:140
+#: src/features/activity/logs/LogFilters.tsx:95
 msgid "搜索操作、对象或摘要…"
 msgstr "Search actions, targets, or summaries…"
 
-#: src/features/activity/logs/LogFilters.tsx:139
-#: src/features/activity/logs/LogFilters.tsx:140
+#: src/features/activity/logs/LogFilters.tsx:149
+#: src/features/activity/logs/LogFilters.tsx:150
 msgid "搜索日志"
 msgstr "Search logs"
 
@@ -6907,7 +6912,8 @@ msgstr "Search logs"
 msgid "搜索条件无效，请检查日期范围或缩短搜索内容"
 msgstr "Check the date range or shorten your search."
 
-#: src/features/vault/VaultFilters.tsx:72
+#: src/features/vault/VaultFilters.tsx:117
+#: src/features/vault/VaultFilters.tsx:118
 msgid "搜索标题、账号、网址"
 msgstr "Search title, username, URL"
 
@@ -6916,14 +6922,20 @@ msgstr "Search title, username, URL"
 msgid "搜索结果"
 msgstr "Search results"
 
-#: src/features/poetry/components/SearchBar.tsx:136
+#: src/features/poetry/components/CollectionFilter.tsx:58
+#: src/features/poetry/components/CollectionFilter.tsx:111
+#: src/features/poetry/components/CollectionFilter.tsx:117
 msgid "搜索范围"
 msgstr "Search scope"
 
-#: src/features/poetry/components/SearchBar.tsx:130
+#: src/features/poetry/components/SearchBar.tsx:98
 #: src/features/poetry/mcp-presentation.ts:9
 msgid "搜索诗词"
 msgstr "Search poems"
+
+#: src/features/formatter/FormatterSearch.tsx:177
+msgid "搜索选项"
+msgstr "Search options"
 
 #: src/features/games/billiards/ui/BilliardsHelp.tsx:57
 #: src/features/games/billiards/ui/BilliardsHelp.tsx:123
@@ -7038,13 +7050,13 @@ msgstr "Supports castling, en passant, and pawn promotion (queen, rook, bishop, 
 msgid "收起"
 msgstr "Hide"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:340
-#: src/features/ssh-sftp/SshSftpTool.tsx:351
-#: src/features/ssh-sftp/SshSftpTool.tsx:451
+#: src/features/ssh-sftp/SshSftpTool.tsx:344
+#: src/features/ssh-sftp/SshSftpTool.tsx:355
+#: src/features/ssh-sftp/SshSftpTool.tsx:455
 msgid "收起主机列表"
 msgstr "Collapse hosts"
 
-#: src/features/poetry/LibraryPage.tsx:585
+#: src/features/poetry/LibraryPage.tsx:579
 msgid "收起作品列表"
 msgstr "Collapse poem list"
 
@@ -7069,7 +7081,7 @@ msgstr "Use Automatic Selection"
 msgid "放大"
 msgstr "Larger"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:202
+#: src/features/media-compress/resize/ImageResizePanel.tsx:241
 #: src/features/preview/ImagePreview.tsx:274
 #: src/features/preview/ImagePreview.tsx:276
 #: src/features/preview/ImagePreview.tsx:287
@@ -7077,7 +7089,7 @@ msgctxt "zoom"
 msgid "放大"
 msgstr "Zoom in"
 
-#: src/features/vault/VaultTool.tsx:382
+#: src/features/vault/VaultTool.tsx:413
 msgid "放弃"
 msgstr "Discard"
 
@@ -7090,7 +7102,7 @@ msgstr "Discard changes"
 #: src/features/ai-configuration/AiEditorDialog.tsx:431
 #: src/features/todo/TodoItemDialog.tsx:97
 #: src/features/vault/VaultInlineEditor.tsx:456
-#: src/features/vault/VaultTool.tsx:363
+#: src/features/vault/VaultTool.tsx:394
 msgid "放弃未保存的修改？"
 msgstr "Discard unsaved changes?"
 
@@ -7158,8 +7170,8 @@ msgid "数据库"
 msgstr "Database"
 
 #: src/features/poetry/components/LibraryWelcomePane.tsx:238
-#: src/features/poetry/LibraryPage.tsx:188
-#: src/features/poetry/LibraryPage.tsx:189
+#: src/features/poetry/LibraryPage.tsx:184
+#: src/features/poetry/LibraryPage.tsx:185
 #: src/features/poetry/PoemDetailPage.tsx:65
 #: src/features/poetry/PoemDetailPage.tsx:66
 msgid "数据管理"
@@ -7291,7 +7303,7 @@ msgid "新增待办"
 msgstr "Add task"
 
 #: src/features/ssh-sftp/components/sftp/SftpToolbar.tsx:334
-#: src/features/todo/TodoTool.tsx:132
+#: src/features/todo/TodoTool.tsx:134
 msgid "新建"
 msgstr "New"
 
@@ -7302,9 +7314,9 @@ msgstr "New"
 #: src/features/ssh-sftp/components/Sidebar.tsx:215
 #: src/features/ssh-sftp/components/Sidebar.tsx:257
 #: src/features/ssh-sftp/components/Sidebar.tsx:434
-#: src/features/ssh-sftp/SshSftpTool.tsx:377
-#: src/features/ssh-sftp/SshSftpTool.tsx:378
 #: src/features/ssh-sftp/SshSftpTool.tsx:381
+#: src/features/ssh-sftp/SshSftpTool.tsx:382
+#: src/features/ssh-sftp/SshSftpTool.tsx:385
 msgid "新建主机"
 msgstr "New Host"
 
@@ -7312,7 +7324,7 @@ msgstr "New Host"
 #: src/features/todo/TodoItemDialog.tsx:235
 #: src/features/todo/TodoTool.tsx:126
 #: src/features/todo/TodoTool.tsx:127
-#: src/features/todo/TodoTool.tsx:322
+#: src/features/todo/TodoTool.tsx:326
 msgid "新建待办"
 msgstr "New Todo"
 
@@ -7334,10 +7346,10 @@ msgstr "Create text task"
 
 #: src/features/vault/VaultInlineEditor.tsx:167
 #: src/features/vault/VaultInspector.tsx:98
-#: src/features/vault/VaultTool.tsx:164
-#: src/features/vault/VaultTool.tsx:165
-#: src/features/vault/VaultTool.tsx:170
-#: src/features/vault/VaultTool.tsx:286
+#: src/features/vault/VaultTool.tsx:184
+#: src/features/vault/VaultTool.tsx:185
+#: src/features/vault/VaultTool.tsx:190
+#: src/features/vault/VaultTool.tsx:317
 msgid "新建账号"
 msgstr "New Account"
 
@@ -7376,7 +7388,7 @@ msgstr "Bde"
 #: src/features/command-palette/CommandPalette.tsx:500
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:430
 #: src/features/ssh-sftp/components/Sidebar.tsx:424
-#: src/features/vault/VaultTool.tsx:273
+#: src/features/vault/VaultTool.tsx:304
 msgid "无匹配结果"
 msgstr "No Matches"
 
@@ -7421,7 +7433,7 @@ msgstr "Cannot create canvas context"
 msgid "无法删除对局存档，请重试。"
 msgstr "Unable to delete the saved game. Please retry."
 
-#: src/features/agent-sessions/SessionFilters.tsx:283
+#: src/features/agent-sessions/SessionFilters.tsx:224
 msgid "无法单独计量的共享数据库会话不参与大小筛选。"
 msgstr "Sessions in shared databases with unknown individual sizes are excluded from size filtering."
 
@@ -7526,7 +7538,7 @@ msgid "无法转换该视频（{detail}）"
 msgstr "Unable to convert this video ({detail})"
 
 #. 活动中心页签，统一展示历史操作摘要与当前执行详情
-#: src/features/activity/ActivityCenter.tsx:76
+#: src/features/activity/ActivityCenter.tsx:83
 #: src/features/settings/SettingsOverview.tsx:70
 msgid "日志"
 msgstr "Logs"
@@ -7545,8 +7557,8 @@ msgstr "Log storage limit reached. Clear logs and try again."
 
 #. 统一日志工具栏的刷新、跟随和清理菜单
 #. 统一日志工具栏的刷新、跟随和清理菜单
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:81
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:122
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:85
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:126
 msgid "日志操作"
 msgstr "Log actions"
 
@@ -7580,7 +7592,7 @@ msgstr "Log details"
 msgid "日志详情操作"
 msgstr "Log detail actions"
 
-#: src/features/agent-sessions/SessionFilters.tsx:208
+#: src/features/agent-sessions/SessionFilters.tsx:159
 #: src/features/todo/TodoScheduleDialog.mobile.tsx:57
 msgid "日期"
 msgstr "Date"
@@ -7590,7 +7602,7 @@ msgid "日语"
 msgstr "Japanese"
 
 #: src/features/activity/logs/ExecutionLogList.tsx:211
-#: src/features/activity/logs/LogFilters.tsx:122
+#: src/features/activity/logs/LogFilters.tsx:123
 #: src/features/todo/TodoScheduleDialog.mobile.tsx:60
 #: src/features/todo/TodoTimeSelect.desktop.tsx:33
 msgid "时间"
@@ -7739,7 +7751,7 @@ msgid "暂无密钥，请先导入"
 msgstr "No keys yet. Import a key first."
 
 #. 诗词库在未下载任何语料合集时的空状态
-#: src/features/poetry/LibraryPage.tsx:213
+#: src/features/poetry/LibraryPage.tsx:209
 msgid "暂无已下载语料"
 msgstr "No downloaded collections"
 
@@ -7752,7 +7764,7 @@ msgstr "No known hosts"
 msgid "暂无已结束任务"
 msgstr "No finished tasks"
 
-#: src/features/todo/TodoTool.tsx:307
+#: src/features/todo/TodoTool.tsx:311
 msgid "暂无待办"
 msgstr "No todos"
 
@@ -7807,7 +7819,7 @@ msgstr "No devices"
 msgid "暂无译文"
 msgstr "No translation"
 
-#: src/features/vault/VaultTool.tsx:275
+#: src/features/vault/VaultTool.tsx:306
 msgid "暂无账号"
 msgstr "No accounts"
 
@@ -8137,7 +8149,7 @@ msgstr "Not installed"
 msgid "未安装；仅点击时下载，可随时删除"
 msgstr "Not installed; downloaded on demand only, removable anytime"
 
-#: src/features/agent-sessions/SessionFilters.tsx:166
+#: src/features/agent-sessions/SessionFilters.tsx:120
 msgid "未归档"
 msgstr "Not archived"
 
@@ -8257,7 +8269,7 @@ msgid "未配置驱动模型，"
 msgstr "No driver model configured,"
 
 #. 日志操作已完成但内容增量未验证
-#: src/features/activity/ActivityCenter.tsx:114
+#: src/features/activity/ActivityCenter.tsx:105
 #: src/features/activity/logs/ExecutionLogStatus.tsx:47
 msgid "未验证"
 msgstr "Unverified"
@@ -8386,7 +8398,7 @@ msgid "材质：磨砂玻璃"
 msgstr "Material: Frosted Glass"
 
 #: src/features/activity/logs/ExecutionLogList.tsx:214
-#: src/features/activity/logs/LogFilters.tsx:110
+#: src/features/activity/logs/LogFilters.tsx:111
 msgid "来源"
 msgstr "Source"
 
@@ -8548,13 +8560,14 @@ msgstr "Mark as incomplete"
 msgid "标记完成"
 msgstr "Mark Complete"
 
-#: src/features/poetry/components/SearchBar.tsx:42
+#: src/features/poetry/components/CollectionFilter.tsx:37
 #: src/features/todo/TodoItemDialog.tsx:298
 #: src/features/vault/VaultInlineEditor.tsx:256
 msgid "标题"
 msgstr "Title"
 
-#: src/features/poetry/components/SearchBar.tsx:129
+#: src/features/poetry/components/SearchBar.tsx:96
+#: src/features/poetry/components/SearchBar.tsx:97
 msgid "标题、作者、正文"
 msgstr "Title Author Text"
 
@@ -8745,6 +8758,7 @@ msgstr "Workbench Overview"
 #: src/features/command-palette/CommandPalette.tsx:197
 #: src/features/mcp/McpCredentialEditor.tsx:161
 #: src/features/mcp/McpCredentialsTable.tsx:94
+#: src/features/mcp/McpToolsTable.tsx:113
 msgid "模块"
 msgstr "Module"
 
@@ -9006,7 +9020,7 @@ msgstr "Checking reset status"
 msgid "正在检测 rsync 环境…"
 msgstr "Checking rsync environment…"
 
-#: src/features/poetry/LibraryPage.tsx:384
+#: src/features/poetry/LibraryPage.tsx:378
 msgid "正在检索…"
 msgstr "Searching…"
 
@@ -9155,7 +9169,7 @@ msgstr "Connecting to {sessionTitle}…"
 msgid "正在选择…"
 msgstr "Selecting…"
 
-#: src/features/poetry/components/SearchBar.tsx:50
+#: src/features/poetry/components/CollectionFilter.tsx:45
 msgid "正文"
 msgstr "Text"
 
@@ -9280,7 +9294,7 @@ msgstr "汉 界"
 msgid "没有匹配的会话"
 msgstr "No matching sessions"
 
-#: src/features/mcp/McpToolsTable.tsx:170
+#: src/features/mcp/McpToolsTable.tsx:218
 msgid "没有匹配的工具"
 msgstr "No matching tools"
 
@@ -9304,17 +9318,17 @@ msgstr "No child folders"
 
 #: src/features/poetry/components/CollectionManagement.tsx:409
 #: src/features/poetry/components/PoemList.tsx:196
-#: src/features/poetry/LibraryPage.tsx:400
-#: src/features/poetry/LibraryPage.tsx:477
+#: src/features/poetry/LibraryPage.tsx:394
+#: src/features/poetry/LibraryPage.tsx:471
 #: src/features/poetry/PoemDetailPage.tsx:111
 msgid "没有找到作品"
 msgstr "No poems found"
 
-#: src/features/poetry/components/AuthorDirectory.tsx:88
+#: src/features/poetry/components/AuthorDirectory.tsx:95
 msgid "没有找到作者"
 msgstr "No authors found"
 
-#: src/features/todo/TodoTool.tsx:305
+#: src/features/todo/TodoTool.tsx:309
 msgid "没有找到相关待办"
 msgstr "No matching tasks"
 
@@ -9578,15 +9592,15 @@ msgstr "Scope"
 
 #. 确认清空当前运行期日志的按钮
 #: src/features/about/AboutPanel.tsx:321
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:209
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:213
 #: src/features/crypto/CryptoTool.tsx:311
 #: src/features/crypto/CryptoTool.tsx:312
 #: src/features/formatter/FormatterActions.tsx:267
 #: src/features/media-compress/components/CompressDropzone.tsx:226
 #: src/features/poetry/components/CollectionManagement.tsx:337
-#: src/features/poetry/components/SearchBar.tsx:189
-#: src/features/poetry/components/SearchBar.tsx:190
-#: src/features/poetry/components/SearchBar.tsx:217
+#: src/features/poetry/components/SearchBar.tsx:128
+#: src/features/poetry/components/SearchBar.tsx:129
+#: src/features/poetry/components/SearchBar.tsx:156
 #: src/features/translation/TranslationCanvas.mobile.tsx:186
 #: src/features/translation/TranslationCanvas.mobile.tsx:187
 #: src/features/translation/TranslationTool.tsx:267
@@ -9620,12 +9634,12 @@ msgid "清空搜索"
 msgstr "Clear search"
 
 #. 清理统一日志文件和当前活动日志
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:168
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:172
 msgid "清空日志"
 msgstr "Clear logs"
 
 #. 手动清理统一日志文件的确认标题
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:186
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:190
 msgid "清空日志？"
 msgstr "Clear logs?"
 
@@ -9638,18 +9652,18 @@ msgstr "Clear history for this game?"
 msgid "清空记录"
 msgstr "Clear records"
 
-#: src/features/activity/logs/LogFilters.tsx:169
+#: src/features/activity/logs/LogFilters.tsx:189
 #: src/features/settings/backup/BackupPage.tsx:207
 msgid "清除"
 msgstr "Clear"
 
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:136
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:161
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:165
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:190
 msgid "清除已结束"
 msgstr "Clear finished"
 
 #. 活动任务工具栏清除已结束任务的确认标题
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:146
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:175
 msgid "清除已结束的任务？"
 msgstr "Clear finished tasks?"
 
@@ -9657,33 +9671,33 @@ msgstr "Clear finished tasks?"
 #: src/components/workbench/SearchInput.tsx:50
 #: src/features/command-palette/CommandPalette.tsx:461
 #: src/features/command-palette/CommandPalette.tsx:513
-#: src/features/poetry/components/AuthorDirectory.tsx:96
-#: src/features/poetry/LibraryPage.tsx:408
+#: src/features/poetry/components/AuthorDirectory.tsx:103
+#: src/features/poetry/LibraryPage.tsx:402
 #: src/features/translation/TranslationHistory.tsx:121
 msgid "清除搜索"
 msgstr "Clear search"
 
 #. 清除面板中的来源、日期、归档条件与搜索词
-#: src/features/activity/logs/LogFilters.tsx:165
-#: src/features/activity/logs/LogFilters.tsx:166
-#: src/features/activity/logs/LogFilters.tsx:217
-#: src/features/agent-sessions/SessionFilters.tsx:293
-#: src/features/agent-sessions/SessionFilters.tsx:310
+#: src/components/workbench/FilterPopover.tsx:98
+#: src/features/activity/logs/LogFilters.tsx:185
+#: src/features/activity/logs/LogFilters.tsx:186
+#: src/features/activity/logs/LogFilters.tsx:230
+#: src/features/agent-sessions/SessionFilters.tsx:309
+#: src/features/agent-sessions/SessionFilters.tsx:327
 #: src/features/agent-sessions/SessionResults.tsx:253
-#: src/features/mcp/McpToolsTable.tsx:179
-#: src/features/poetry/components/CollectionFilter.tsx:46
+#: src/features/mcp/McpToolsTable.tsx:227
 #: src/features/poetry/components/CollectionManagement.tsx:424
-#: src/features/poetry/LibraryPage.tsx:278
-#: src/features/poetry/LibraryPage.tsx:363
-#: src/features/poetry/LibraryPage.tsx:364
+#: src/features/poetry/LibraryPage.tsx:272
+#: src/features/poetry/LibraryPage.tsx:357
+#: src/features/poetry/LibraryPage.tsx:358
 #: src/features/ssh-sftp/components/monitor/MonitorSections.tsx:433
 #: src/features/ssh-sftp/components/sftp/SftpPanel.tsx:399
 #: src/features/ssh-sftp/components/Sidebar.tsx:445
-#: src/features/todo/TodoFilters.tsx:174
-#: src/features/todo/TodoFilters.tsx:175
-#: src/features/todo/TodoFilters.tsx:233
-#: src/features/todo/TodoTool.tsx:317
-#: src/features/vault/VaultTool.tsx:281
+#: src/features/todo/TodoFilters.tsx:212
+#: src/features/todo/TodoFilters.tsx:213
+#: src/features/todo/TodoFilters.tsx:258
+#: src/features/todo/TodoTool.tsx:321
+#: src/features/vault/VaultTool.tsx:312
 msgid "清除筛选"
 msgstr "Clear filters"
 
@@ -10198,11 +10212,11 @@ msgstr "Directory actions"
 msgid "目标"
 msgstr "Target"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:265
+#: src/features/media-compress/resize/ImageResizePanel.tsx:281
 msgid "目标最大边长"
 msgstr "Target longest side"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:274
+#: src/features/media-compress/resize/ImageResizePanel.tsx:290
 msgid "目标最小边长"
 msgstr "Target shortest side"
 
@@ -10218,11 +10232,11 @@ msgstr "Extraneous target files: keep"
 msgid "目标多余文件：删除"
 msgstr "Extraneous target files: delete"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:246
+#: src/features/media-compress/resize/ImageResizePanel.tsx:262
 msgid "目标宽度"
 msgstr "Target width"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:331
+#: src/features/media-compress/resize/ImageResizePanel.tsx:347
 #: src/features/media-compress/resize/resize.ts:169
 #: src/features/media-compress/resize/use-image-resize.ts:144
 msgid "目标尺寸需在 1–10000 像素之间"
@@ -10246,7 +10260,7 @@ msgstr "Target arrangement"
 msgid "目标文件正在上传，请稍后重试"
 msgstr "The destination file is being uploaded. Try again later."
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:256
+#: src/features/media-compress/resize/ImageResizePanel.tsx:272
 msgid "目标高度"
 msgstr "Target height"
 
@@ -10277,7 +10291,7 @@ msgstr "OK"
 msgid "确定删除 “{value}”？"
 msgstr "Delete \"{value}\"?"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:570
+#: src/features/ssh-sftp/SshSftpTool.tsx:574
 msgid "确定删除主机 “{value}”？此操作不可撤销。"
 msgstr "Delete host “{value}”? This action cannot be undone."
 
@@ -10537,8 +10551,8 @@ msgstr "Empty Directory"
 #: src/features/about/AboutPanel.tsx:162
 #: src/features/about/AboutPanel.tsx:167
 #: src/features/about/AboutPanel.tsx:193
-#: src/features/home/HomePage.tsx:222
-#: src/features/home/HomePage.tsx:232
+#: src/features/home/HomePage.tsx:227
+#: src/features/home/HomePage.tsx:237
 msgid "空闲"
 msgstr "Idle"
 
@@ -10703,28 +10717,32 @@ msgstr "Waiting for input"
 msgid "等待重启"
 msgstr "Restart pending"
 
-#: src/features/todo/TodoFilters.tsx:188
-#: src/features/todo/TodoFilters.tsx:189
-#: src/features/todo/TodoFilters.tsx:203
+#: src/features/poetry/components/CollectionFilter.tsx:101
+#: src/features/todo/TodoFilters.tsx:197
+#: src/features/todo/TodoFilters.tsx:226
+#: src/features/todo/TodoFilters.tsx:227
+#: src/features/todo/TodoFilters.tsx:241
+#: src/features/vault/VaultFilters.tsx:124
 msgid "筛选"
 msgstr "Filter"
 
-#: src/features/mcp/McpModuleFilter.tsx:30
+#: src/features/mcp/McpModuleFilter.tsx:32
+#: src/features/mcp/McpToolsTable.tsx:106
 msgid "筛选 MCP 模块"
 msgstr "Filter MCP modules"
 
 #. 活动任务页的状态筛选控件
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:78
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:81
 msgid "筛选任务"
 msgstr "Filter tasks"
 
 #. 搜索工具栏图标，打开 agent、日期与归档状态筛选面板
-#: src/features/agent-sessions/SessionFilters.tsx:38
+#: src/features/agent-sessions/SessionFilters.tsx:45
 msgid "筛选会话"
 msgstr "Filter sessions"
 
-#: src/features/poetry/components/CollectionFilter.tsx:35
-#: src/features/poetry/components/CollectionFilter.tsx:36
+#: src/features/poetry/components/CollectionFilter.tsx:101
+#: src/features/poetry/components/CollectionFilter.tsx:135
 msgid "筛选合集"
 msgstr "Filter collections"
 
@@ -10737,8 +10755,9 @@ msgstr "Filter collections"
 msgid "筛选当前目录"
 msgstr "Filter folder…"
 
-#: src/features/activity/logs/LogFilters.tsx:178
-#: src/features/activity/logs/LogFilters.tsx:192
+#: src/features/activity/logs/LogFilters.tsx:159
+#: src/features/activity/logs/LogFilters.tsx:198
+#: src/features/activity/logs/LogFilters.tsx:212
 msgid "筛选日志"
 msgstr "Filter logs"
 
@@ -10773,7 +10792,7 @@ msgid "管理 AI 配置"
 msgstr "Manage AI configuration"
 
 #: src/features/games/hub/GamesHubPage.tsx:119
-#: src/features/home/HomePage.tsx:250
+#: src/features/home/HomePage.tsx:255
 msgid "管理功能入口"
 msgstr "Manage Entries"
 
@@ -10969,7 +10988,7 @@ msgid "结束本局"
 msgstr "End frame"
 
 #: src/features/activity/logs/ExecutionLogList.tsx:223
-#: src/features/activity/logs/LogFilters.tsx:116
+#: src/features/activity/logs/LogFilters.tsx:117
 #: src/features/crypto/CryptoTool.tsx:375
 msgid "结果"
 msgstr "Result"
@@ -10991,7 +11010,7 @@ msgstr "Count todos and categories"
 msgid "继续"
 msgstr "Continue"
 
-#: src/features/home/HomePage.tsx:209
+#: src/features/home/HomePage.tsx:214
 msgid "继续：{lastTitle}"
 msgstr "Continue: {lastTitle}"
 
@@ -11045,7 +11064,7 @@ msgstr "Continue game"
 #: src/features/ai-configuration/AiEditorDialog.tsx:439
 #: src/features/todo/TodoItemDialog.tsx:105
 #: src/features/vault/VaultInlineEditor.tsx:464
-#: src/features/vault/VaultTool.tsx:371
+#: src/features/vault/VaultTool.tsx:402
 msgid "继续编辑"
 msgstr "Keep editing"
 
@@ -11086,7 +11105,7 @@ msgstr "Encoding, hashing, and JWT decoding"
 #: src/features/ai-configuration/RowActions.desktop.tsx:29
 #: src/features/ai-configuration/RowActions.desktop.tsx:30
 #: src/features/ai-configuration/RowActions.mobile.tsx:46
-#: src/features/mcp/McpToolsTable.tsx:143
+#: src/features/mcp/McpToolsTable.tsx:191
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:196
 #: src/features/ssh-sftp/components/hosts/HostRow.tsx:236
 #: src/features/todo/TodoDetailsDialog.tsx:187
@@ -11154,7 +11173,7 @@ msgstr "Edit path"
 msgid "缩小"
 msgstr "Smaller"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:199
+#: src/features/media-compress/resize/ImageResizePanel.tsx:238
 #: src/features/preview/ImagePreview.tsx:237
 #: src/features/preview/ImagePreview.tsx:239
 #: src/features/preview/ImagePreview.tsx:250
@@ -11162,12 +11181,12 @@ msgctxt "zoom"
 msgid "缩小"
 msgstr "Zoom out"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:147
+#: src/features/media-compress/resize/ImageResizePanel.tsx:184
 #: src/features/media-compress/resize/ResizeControls.tsx:77
 msgid "缩放方式"
 msgstr "Resize method"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:167
+#: src/features/media-compress/resize/ImageResizePanel.tsx:206
 msgid "缩放比例"
 msgstr "Scale"
 
@@ -11373,7 +11392,7 @@ msgstr "Auto"
 msgid "自动选择"
 msgstr "Automatic"
 
-#: src/features/agent-sessions/SessionFilters.tsx:240
+#: src/features/agent-sessions/SessionFilters.tsx:187
 msgid "自定义日期"
 msgstr "Custom dates"
 
@@ -11996,7 +12015,7 @@ msgstr "Enter a todo title"
 msgid "请输入有效文本并选择支持的语言"
 msgstr "Enter valid text and choose a supported language."
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:313
+#: src/features/media-compress/resize/ImageResizePanel.tsx:329
 msgid "请输入有效的目标尺寸"
 msgstr "Enter a valid target size"
 
@@ -12035,7 +12054,7 @@ msgstr "Read/Write"
 #. MCP 模块读取权限，复选框与授权表头共用
 #: src/features/mcp/McpCredentialEditor.tsx:67
 #: src/features/mcp/McpCredentialsTable.tsx:97
-#: src/features/mcp/McpToolsTable.tsx:148
+#: src/features/mcp/McpToolsTable.tsx:196
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:407
 #: src/features/ssh-sftp/components/monitor/SystemMonitorPanel.tsx:512
 #: src/features/ssh-sftp/components/sftp/FileInfoDialog.tsx:201
@@ -12085,7 +12104,7 @@ msgstr "Failed to load"
 msgid "读取完整图文"
 msgstr "Read full text and images"
 
-#: src/features/todo/TodoTool.tsx:284
+#: src/features/todo/TodoTool.tsx:288
 msgid "读取待办失败"
 msgstr "Failed to load todos"
 
@@ -12153,7 +12172,7 @@ msgstr "Reorder password entries"
 msgid "调整尺寸"
 msgstr "Resize"
 
-#: src/features/ssh-sftp/SshSftpTool.tsx:462
+#: src/features/ssh-sftp/SshSftpTool.tsx:466
 msgid "调整左侧面板宽度"
 msgstr "Resize left panel"
 
@@ -12170,8 +12189,8 @@ msgstr "Reposition cue ball"
 
 #: src/features/ssh-sftp/components/Sidebar.tsx:238
 #: src/features/ssh-sftp/components/Sidebar.tsx:239
-#: src/features/vault/VaultFilters.tsx:113
-#: src/features/vault/VaultFilters.tsx:115
+#: src/features/vault/VaultFilters.tsx:143
+#: src/features/vault/VaultFilters.tsx:145
 msgid "调整顺序"
 msgstr "Reorder"
 
@@ -12184,7 +12203,7 @@ msgstr "Adjust the order of features on the home page"
 msgid "调用 MCP 工具"
 msgstr "Call MCP tool"
 
-#: src/features/mcp/McpToolsTable.tsx:81
+#: src/features/mcp/McpToolsTable.tsx:129
 msgid "调用名称"
 msgstr "Invocation name"
 
@@ -12232,7 +12251,7 @@ msgid "趋势筛选"
 msgstr "Chart filter"
 
 #. 日志菜单选项，持续滚动到新记录
-#: src/features/activity/logs/ExecutionLogToolbar.tsx:143
+#: src/features/activity/logs/ExecutionLogToolbar.tsx:147
 msgid "跟随最新"
 msgstr "Follow latest"
 
@@ -12380,7 +12399,7 @@ msgid "输出格式"
 msgstr "Output format"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:116
-#: src/features/media-compress/resize/ImageResizePanel.tsx:141
+#: src/features/media-compress/resize/ImageResizePanel.tsx:169
 #: src/features/media-compress/video/VideoCompressPanel.tsx:169
 msgid "输出设置"
 msgstr "Output settings"
@@ -12420,7 +12439,7 @@ msgstr "Build mode"
 msgid "运行状态"
 msgstr "Runtime status"
 
-#: src/features/activity/logs/LogFilters.tsx:125
+#: src/features/activity/logs/LogFilters.tsx:126
 msgid "近 7 天"
 msgstr "Last 7 Days"
 
@@ -12433,8 +12452,8 @@ msgstr "Back"
 msgid "返回会话列表"
 msgstr "Back to sessions"
 
-#: src/features/poetry/LibraryPage.tsx:513
-#: src/features/poetry/LibraryPage.tsx:514
+#: src/features/poetry/LibraryPage.tsx:507
+#: src/features/poetry/LibraryPage.tsx:508
 #: src/features/vault/VaultInspector.tsx:155
 msgid "返回列表"
 msgstr "Back to list"
@@ -12492,10 +12511,10 @@ msgstr "Back to poem"
 #: src/components/ToolPageHeader.tsx:68
 #: src/features/formatter/FormatterActions.tsx:308
 #: src/features/formatter/FormatterActions.tsx:308
-#: src/features/todo/TodoTool.tsx:171
-#: src/features/todo/TodoTool.tsx:171
-#: src/features/vault/VaultFilters.tsx:56
-#: src/features/vault/VaultFilters.tsx:56
+#: src/features/todo/TodoTool.tsx:175
+#: src/features/todo/TodoTool.tsx:175
+#: src/features/vault/VaultFilters.tsx:100
+#: src/features/vault/VaultFilters.tsx:100
 msgid "返回首页"
 msgstr "Back to Home"
 
@@ -12520,15 +12539,15 @@ msgstr "Open reader"
 msgid "进攻方获胜"
 msgstr "Attacking piece wins"
 
-#: src/features/activity/transfers/TransferActivityToolbar.tsx:54
+#: src/features/activity/transfers/TransferActivityToolbar.tsx:56
 #: src/features/games/hub/GamesHubPage.tsx:157
 #: src/features/games/hub/GamesHubPage.tsx:286
 #: src/features/lan-transfer/LanTransferActivity.tsx:32
-#: src/features/todo/TodoTool.tsx:197
+#: src/features/todo/TodoTool.tsx:201
 msgid "进行中"
 msgstr "In Progress"
 
-#: src/features/home/HomePage.tsx:230
+#: src/features/home/HomePage.tsx:235
 msgid "进行中传输"
 msgstr "Active Transfers"
 
@@ -12781,7 +12800,7 @@ msgid "选择一个视频"
 msgstr "Choose a video"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:92
-#: src/features/media-compress/resize/ImageResizePanel.tsx:117
+#: src/features/media-compress/resize/ImageResizePanel.tsx:145
 msgid "选择一张图片"
 msgstr "Choose an image"
 
@@ -12822,8 +12841,8 @@ msgstr "Select compression level"
 
 #: src/features/media-compress/image/ImageCompressPanel.tsx:85
 #: src/features/media-compress/image/ImageCompressPanel.tsx:94
-#: src/features/media-compress/resize/ImageResizePanel.tsx:110
-#: src/features/media-compress/resize/ImageResizePanel.tsx:119
+#: src/features/media-compress/resize/ImageResizePanel.tsx:138
+#: src/features/media-compress/resize/ImageResizePanel.tsx:147
 msgid "选择图片"
 msgstr "Choose image"
 
@@ -12836,7 +12855,7 @@ msgstr "Choose backup file"
 msgid "选择导出数据"
 msgstr "Select data to export"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:222
+#: src/features/media-compress/resize/ImageResizePanel.tsx:101
 msgid "选择尺寸模式"
 msgstr "Select size mode"
 
@@ -12909,8 +12928,8 @@ msgstr "Select Move Location"
 msgid "选择算法"
 msgstr "Select algorithm"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:174
-#: src/features/media-compress/resize/ImageResizePanel.tsx:194
+#: src/features/media-compress/resize/ImageResizePanel.tsx:213
+#: src/features/media-compress/resize/ImageResizePanel.tsx:233
 msgid "选择缩放比例"
 msgstr "Select scale"
 
@@ -13228,7 +13247,7 @@ msgstr "Reset cube?"
 #: src/features/games/reversi/ReversiStage.tsx:67
 #: src/features/games/sliding-puzzle/SlidingPuzzleGame.tsx:324
 #: src/features/lan-transfer/LanTransferTool.tsx:114
-#: src/features/poetry/components/AuthorDirectory.tsx:70
+#: src/features/poetry/components/AuthorDirectory.tsx:77
 #: src/features/poetry/components/CollectionManagement.tsx:379
 #: src/features/poetry/components/PoemDetail.tsx:291
 #: src/features/poetry/components/PoemDetail.tsx:372
@@ -13247,15 +13266,15 @@ msgstr "Reset cube?"
 #: src/features/todo/TodoDetailsDialog.tsx:126
 #: src/features/todo/TodoInspectorPane.tsx:175
 #: src/features/todo/TodoItemDialog.tsx:160
-#: src/features/todo/TodoTool.tsx:270
-#: src/features/todo/TodoTool.tsx:288
+#: src/features/todo/TodoTool.tsx:274
+#: src/features/todo/TodoTool.tsx:292
 #: src/features/transfers/TransferControls.tsx:49
 #: src/features/translation/ModelManager.tsx:181
 #: src/features/translation/ModelManager.tsx:338
 #: src/features/translation/selection/SelectionPanel.tsx:483
 #: src/features/translation/TranslationHistory.tsx:311
 #: src/features/translation/TranslationSettings.tsx:120
-#: src/features/vault/VaultTool.tsx:182
+#: src/features/vault/VaultTool.tsx:202
 msgid "重试"
 msgstr "Retry"
 
@@ -13371,9 +13390,9 @@ msgstr "Hide face labels"
 #: src/features/poetry/components/LibraryWelcomePane.tsx:148
 #: src/features/poetry/components/LibraryWelcomePane.tsx:218
 #: src/features/poetry/components/PoemDetail.tsx:158
-#: src/features/poetry/LibraryPage.tsx:528
-#: src/features/poetry/LibraryPage.tsx:529
-#: src/features/poetry/LibraryPage.tsx:532
+#: src/features/poetry/LibraryPage.tsx:522
+#: src/features/poetry/LibraryPage.tsx:523
+#: src/features/poetry/LibraryPage.tsx:526
 msgid "随机"
 msgstr "Random"
 
@@ -13519,7 +13538,7 @@ msgstr "Knight"
 msgid "验证访问权限"
 msgstr "Verify access"
 
-#: src/features/todo/TodoFilters.tsx:99
+#: src/features/todo/TodoFilters.tsx:98
 #: src/features/todo/TodoItemDialog.tsx:371
 #: src/features/todo/TodoRow.tsx:106
 msgid "高"
@@ -13536,7 +13555,7 @@ msgstr "High priority"
 msgid "高对比"
 msgstr "High Contrast"
 
-#: src/features/media-compress/resize/ImageResizePanel.tsx:253
+#: src/features/media-compress/resize/ImageResizePanel.tsx:269
 msgid "高度"
 msgstr "Height"
 

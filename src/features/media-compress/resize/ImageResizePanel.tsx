@@ -45,6 +45,7 @@ const RATIO_PRESETS = [25, 50, 75, 150, 200].map((value) => ({
 export default function ImageResizePanel() {
   const liquid = useMediaLiquid();
   const active = useLiquidPageActive();
+  const compact = liquid && active;
   const { t } = useLingui();
   const inputRef = useRef<HTMLInputElement>(null);
   const {
@@ -85,6 +86,33 @@ export default function ImageResizePanel() {
   const targetHeight = target?.height;
   const metaWidth = meta?.width;
   const metaHeight = meta?.height;
+  const modeField = method === "dimension" && (
+    <Field className={compact ? "media-resize-mode" : undefined}>
+      <FieldLabel>
+        <Trans>尺寸模式</Trans>
+      </FieldLabel>
+      <Select
+        value={dimensionMode}
+        onValueChange={(value) => {
+          if (isDimensionMode(value)) onDimensionModeChange(value);
+        }}
+        disabled={processing}
+      >
+        <SelectTrigger className="w-full" aria-label={t`选择尺寸模式`}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {DIMENSION_MODES.map((mode) => (
+              <SelectItem key={mode} value={mode}>
+                {dimensionModeLabel(mode)}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+    </Field>
+  );
 
   return processing ? (
     <MediaProgress fileName={file?.name ?? ""} onCancel={cancel} />
@@ -141,8 +169,17 @@ export default function ImageResizePanel() {
           title={<Trans>输出设置</Trans>}
           className="p-3.5"
         >
-          <div className="grid gap-4">
-            <Field>
+          <div
+            data-media-dimensions={
+              compact && method === "dimension" ? dimensionMode : undefined
+            }
+            className={
+              compact && method === "dimension"
+                ? "flex flex-1 flex-wrap content-start items-start gap-3"
+                : "grid gap-4"
+            }
+          >
+            <Field className={compact ? "media-resize-mode" : undefined}>
               <FieldLabel>
                 <Trans>缩放方式</Trans>
               </FieldLabel>
@@ -152,9 +189,11 @@ export default function ImageResizePanel() {
                 disabled={processing}
               />
             </Field>
+            {compact && modeField}
 
             <AnimatedHeight
               transitionKey={`${method}:${method === "dimension" ? dimensionMode : ""}`}
+              className="media-resize-values"
               innerClassName="flex flex-col gap-3.5"
             >
               {method === "ratio" ? (
@@ -181,7 +220,7 @@ export default function ImageResizePanel() {
                     </div>
                   </div>
                   <Slider
-                    materialVariant={liquid && active ? "glass" : undefined}
+                    materialVariant={compact ? "glass" : undefined}
                     min={RATIO_MIN}
                     max={RATIO_MAX}
                     step={RATIO_STEP}
@@ -205,38 +244,15 @@ export default function ImageResizePanel() {
                 </Field>
               ) : (
                 <>
-                  <Field>
-                    <FieldLabel>
-                      <Trans>尺寸模式</Trans>
-                    </FieldLabel>
-                    <Select
-                      value={dimensionMode}
-                      onValueChange={(value) => {
-                        if (isDimensionMode(value))
-                          onDimensionModeChange(value);
-                      }}
-                      disabled={processing}
-                    >
-                      <SelectTrigger
-                        className="w-full"
-                        aria-label={t`选择尺寸模式`}
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          {DIMENSION_MODES.map((mode) => (
-                            <SelectItem key={mode} value={mode}>
-                              {dimensionModeLabel(mode)}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </Field>
-
+                  {!compact && modeField}
                   <div>
-                    <div className="grid gap-3 md:grid-cols-2">
+                    <div
+                      className={
+                        compact && dimensionMode !== "exact"
+                          ? "grid"
+                          : "grid gap-3 md:grid-cols-2"
+                      }
+                    >
                       {(dimensionMode === "exact" ||
                         dimensionMode === "width") && (
                         <DimensionInput

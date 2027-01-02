@@ -18,7 +18,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/ui/select";
-import { SearchInput } from "~/components/workbench";
+import { FilterPopover, SearchInput } from "~/components/workbench";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useSettingsStore } from "~/store/settings";
 
@@ -43,6 +44,7 @@ function FilterSelect({
   options,
   disabled,
   compact = false,
+  wrapValue = false,
 }: {
   label: string;
   value: string;
@@ -50,11 +52,13 @@ function FilterSelect({
   options: Record<string, string>;
   disabled: boolean;
   compact?: boolean;
+  wrapValue?: boolean;
 }) {
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
       <SelectTrigger
         size={compact ? "sm" : "default"}
+        wrapValue={wrapValue}
         aria-label={label}
         className={
           compact
@@ -77,7 +81,7 @@ function FilterSelect({
   );
 }
 
-/** 日志搜索、筛选和行内动作共用工具栏密度，弹窗字段保留常规尺寸。 */
+/** 桌面液态面板和窄窗抽屉共用字段，其他宽屏布局保留行内筛选。 */
 export default function LogFilters({
   controller: c,
 }: {
@@ -86,12 +90,9 @@ export default function LogFilters({
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
   const wide = useDesktopLayout();
+  const inPanel = useLiquidPageActive() && wide;
   const liquid = useSettingsStore((state) => state.material === "liquid");
-  const hasFilters =
-    c.query.trim().length > 0 ||
-    c.source !== "all" ||
-    c.result !== "all" ||
-    c.range !== "all";
+  const searchHint = t`搜索操作、对象或摘要…`;
 
   function clearFilters() {
     c.setQuery("");
@@ -125,25 +126,44 @@ export default function LogFilters({
       options: { all: t`全部时间`, "7d": t`近 7 天` },
     },
   ];
+  const count = filters.filter(({ value }) => value !== "all").length;
+  const hasFilters = c.query.trim().length > 0 || count > 0;
+  const fields = filters.map((filter) => (
+    <Field key={filter.label} data-glass-item={inPanel ? "" : undefined}>
+      <FieldLabel>{filter.label}</FieldLabel>
+      <FilterSelect {...filter} disabled={c.busy} wrapValue={inPanel} />
+    </Field>
+  ));
+
   return (
     <Dialog open={open && !wide} onOpenChange={setOpen}>
       <div
         data-activity-log-filters=""
         data-search-toolbar=""
         data-liquid-toolbar=""
-        data-activity-scroll-fixed=""
+        data-activity-scroll-fixed={inPanel ? undefined : ""}
         className="border-border/70 bg-canvas/40 flex shrink-0 flex-wrap items-center gap-1.5 border-b px-3 py-2 md:px-4"
       >
         <div data-activity-search="" className="min-w-40 flex-1">
           <SearchInput
             aria-label={t`搜索日志`}
-            placeholder={liquid ? t`搜索操作、对象或摘要…` : t`搜索日志`}
+            placeholder={liquid && !inPanel ? searchHint : t`搜索日志`}
+            title={inPanel ? searchHint : undefined}
             materialVariant={liquid ? "field" : "control"}
             value={c.query}
             onValueChange={c.setQuery}
           />
         </div>
-        {wide ? (
+        {inPanel ? (
+          <FilterPopover
+            label={t`筛选日志`}
+            count={count}
+            canClear={hasFilters && !c.busy}
+            onClear={clearFilters}
+          >
+            {fields}
+          </FilterPopover>
+        ) : wide ? (
           <div
             data-activity-filter-options=""
             className="flex shrink-0 items-center gap-1.5"
@@ -193,14 +213,7 @@ export default function LogFilters({
             </DialogTitle>
           </DialogLayoutHeader>
           <DialogLayoutBody>
-            <FieldGroup density="compact">
-              {filters.map((filter) => (
-                <Field key={filter.label}>
-                  <FieldLabel>{filter.label}</FieldLabel>
-                  <FilterSelect {...filter} disabled={c.busy} />
-                </Field>
-              ))}
-            </FieldGroup>
+            <FieldGroup density="compact">{fields}</FieldGroup>
             {hasFilters ? (
               <div className="mt-4 flex justify-end">
                 <Button

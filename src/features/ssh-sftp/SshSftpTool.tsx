@@ -35,7 +35,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "~/components/ui/tooltip";
-import { withLiquidPage } from "~/components/workbench/LiquidPageScope";
+import {
+  useLiquidPageActive,
+  withLiquidPage,
+} from "~/components/workbench/LiquidPageScope";
 import { SidebarDividerRail } from "~/components/workbench/SidebarDivider";
 import EmptyWorkspace from "~/features/ssh-sftp/components/EmptyWorkspace";
 import HostForm from "~/features/ssh-sftp/components/hosts/HostForm";
@@ -173,6 +176,7 @@ function SshSftpTool() {
   }, [ensureHosts]);
 
   const compact = !useDesktopLayout();
+  const singleRowHosts = useLiquidPageActive() && !compact;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const drawerOpenerRef = useRef<HTMLElement | null>(null);
@@ -413,7 +417,7 @@ function SshSftpTool() {
                 setSidebarCollapsed(collapsed);
               }
             }}
-            minSize="15rem"
+            minSize={singleRowHosts ? "16rem" : "15rem"}
             maxSize="26rem"
             collapsedSize="0px"
             collapsible

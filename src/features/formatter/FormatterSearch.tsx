@@ -12,6 +12,7 @@ import {
   selectMatches,
   setSearchQuery,
 } from "@codemirror/search";
+import { useLingui } from "@lingui/react/macro";
 import {
   type EditorView,
   type ReactCodeMirrorRef,
@@ -30,7 +31,7 @@ import { createPortal } from "react-dom";
 import { ActionGroup, ActionGroupItem } from "~/components/ui/action-group";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
-import { SearchInput } from "~/components/workbench";
+import { FilterPopover, SearchInput } from "~/components/workbench";
 import { MaterialInput } from "~/components/workbench/MaterialInput";
 
 const nativeSearch = search();
@@ -91,6 +92,7 @@ export function useFormatterSearch(
 }
 
 function FormatterSearch({ view, query, dom }: SearchPanel) {
+  const { t } = useLingui();
   const field = useRef<HTMLInputElement>(null);
   const phrase = (key: string) => view.state.phrase(key);
 
@@ -126,6 +128,8 @@ function FormatterSearch({ view, query, dom }: SearchPanel) {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    // 匹配选项在 Portal 中，Esc 只关闭当前弹层。
+    if (!event.currentTarget.contains(event.target as Node)) return;
     if (event.nativeEvent.isComposing || event.key === "Process") return;
     if (runScopeHandlers(view, event.nativeEvent, "search-panel")) {
       event.preventDefault();
@@ -156,52 +160,36 @@ function FormatterSearch({ view, query, dom }: SearchPanel) {
       onKeyDown={handleKeyDown}
     >
       <div className="flex min-w-0 flex-col gap-(--formatter-toolbar-space)">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pr-[calc(var(--liquid-search-height)+var(--formatter-toolbar-space))]">
-          <div className="flex w-full max-w-[27rem] min-w-0 flex-wrap items-center gap-(--formatter-toolbar-gap)">
-            <SearchInput
-              ref={field}
-              main-field="true"
-              name="search"
-              materialVariant="field"
-              className="max-w-64 min-w-[min(9rem,100%)] flex-1"
-              aria-label={phrase("Find")}
-              placeholder={phrase("Find")}
-              aria-invalid={!!query.search && !query.valid}
-              value={query.search}
-              onValueChange={(search) => change({ search })}
-            />
-            <ActionGroup aria-label={phrase("Find")}>
-              <ActionGroupItem
-                size="icon-sm"
-                aria-label={phrase("next")}
-                title={phrase("next")}
-                disabled={!query.valid}
-                onClick={() => findNext(view)}
-              >
-                <ArrowDown />
-              </ActionGroupItem>
-              <ActionGroupItem
-                size="icon-sm"
-                aria-label={phrase("previous")}
-                title={phrase("previous")}
-                disabled={!query.valid}
-                onClick={() => findPrevious(view)}
-              >
-                <ArrowUp />
-              </ActionGroupItem>
-            </ActionGroup>
-            <Button
-              variant="outline"
-              disabled={!query.valid}
-              onClick={() => selectMatches(view)}
-            >
-              {phrase("all")}
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-(--formatter-toolbar-gap) pr-[calc(var(--liquid-search-height)+var(--formatter-toolbar-space))]">
+          <SearchInput
+            ref={field}
+            main-field="true"
+            name="search"
+            materialVariant="field"
+            className="max-w-(--liquid-search-max-width) min-w-[min(9rem,100%)] flex-1"
+            aria-label={phrase("Find")}
+            placeholder={phrase("Find")}
+            aria-invalid={!!query.search && !query.valid}
+            value={query.search}
+            onValueChange={(search) => change({ search })}
+          />
+          <FilterPopover
+            label={t`搜索选项`}
+            count={options.filter(([key]) => query[key]).length}
+            side="top"
+            className="w-56"
+            onClear={() =>
+              change({
+                caseSensitive: false,
+                regexp: false,
+                wholeWord: false,
+              })
+            }
+          >
             {options.map(([key, label]) => (
               <label
                 key={key}
+                data-glass-item=""
                 className="flex cursor-pointer items-center gap-2 whitespace-nowrap"
               >
                 <Checkbox
@@ -214,10 +202,37 @@ function FormatterSearch({ view, query, dom }: SearchPanel) {
                 {phrase(label)}
               </label>
             ))}
-          </div>
+          </FilterPopover>
+          <ActionGroup aria-label={phrase("Find")}>
+            <ActionGroupItem
+              size="icon-sm"
+              aria-label={phrase("next")}
+              title={phrase("next")}
+              disabled={!query.valid}
+              onClick={() => findNext(view)}
+            >
+              <ArrowDown />
+            </ActionGroupItem>
+            <ActionGroupItem
+              size="icon-sm"
+              aria-label={phrase("previous")}
+              title={phrase("previous")}
+              disabled={!query.valid}
+              onClick={() => findPrevious(view)}
+            >
+              <ArrowUp />
+            </ActionGroupItem>
+          </ActionGroup>
+          <Button
+            variant="outline"
+            disabled={!query.valid}
+            onClick={() => selectMatches(view)}
+          >
+            {phrase("all")}
+          </Button>
         </div>
         <div className="flex flex-wrap items-center gap-(--formatter-toolbar-gap)">
-          <div className="max-w-64 min-w-[min(9rem,100%)] flex-1">
+          <div className="max-w-(--liquid-search-max-width) min-w-[min(9rem,100%)] flex-1">
             <MaterialInput
               name="replace"
               aria-label={phrase("Replace")}

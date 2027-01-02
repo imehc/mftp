@@ -129,7 +129,11 @@ function TodoWorkspace() {
       onClick={() => edit(null)}
     >
       <Plus data-icon={desktop ? "inline-start" : undefined} />
-      {desktop ? <Trans>新建</Trans> : null}
+      {desktop ? (
+        <span className="todo-create-label">
+          <Trans>新建</Trans>
+        </span>
+      ) : null}
     </Button>
   );
   const workspace = (

@@ -9,6 +9,15 @@ html[data-material="liquid"] [data-settings-mcp] {
     max-width: 100%;
   }
 
+  & [data-mcp-tool-filters]:is([data-liquid-page] *) {
+    flex-wrap: nowrap;
+    gap: var(--liquid-toolbar-gap);
+
+    & > div {
+      min-width: 0;
+    }
+  }
+
   /* 行内玻璃画布不应让短表格产生独立的纵向滚动。 */
   & [data-slot="table-container"]:has(> [data-mcp-table="credentials"]) {
     overflow-y: hidden;
@@ -82,7 +91,7 @@ html[data-material="liquid"] [data-settings-mcp] {
       }
     }
 
-    & [data-mcp-tool-filters] {
+    & [data-mcp-tool-filters]:not([data-liquid-page] *) {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
 

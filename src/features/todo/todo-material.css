@@ -14,31 +14,6 @@ html[data-material="liquid"] [data-todo-page] {
     padding: var(--liquid-control-draw-gutter);
   }
 
-  & .todo-filters {
-    flex: 1 1 26rem;
-    justify-content: flex-end;
-    margin-inline-start: auto;
-
-    & > div:first-child {
-      max-width: 20rem;
-    }
-
-    & [data-slot="select-trigger"] {
-      min-width: 0;
-    }
-  }
-
-  @container todo-toolbar (width < 58rem) {
-    & .todo-filters {
-      order: 1;
-      flex-basis: 100%;
-
-      & > div:first-child {
-        max-width: none;
-      }
-    }
-  }
-
   @container todo-toolbar (width < 30rem) {
     & .todo-tabs [data-material-tabs] > [data-slot="tabs-trigger"] {
       padding-inline: 0.5rem;
@@ -129,6 +104,65 @@ html[data-material="liquid"] [data-todo-page] {
     padding-top: var(--todo-detail-top-inset, 0px);
     scroll-padding-top: var(--todo-detail-top-inset, 0px);
     overflow-x: hidden;
+  }
+}
+
+@media (width >= 48rem) {
+  html[data-material="liquid"] [data-liquid-page] [data-todo-toolbar] {
+    & .todo-filters {
+      flex: 1 1 14rem;
+      justify-content: flex-end;
+      gap: var(--liquid-toolbar-gap);
+    }
+
+    & .todo-search {
+      flex: 1 1 11rem;
+      min-width: 11rem;
+      max-width: var(--liquid-search-max-width);
+    }
+
+    /* 页签计数变化时搜索组仍靠右对齐，窄栏固定放在第二行。 */
+    @container todo-toolbar (width < 50rem) {
+      & .todo-filters {
+        order: 1;
+        flex-basis: 100%;
+        justify-content: flex-start;
+      }
+    }
+
+    /* 窄窗把新建保留在状态行，第二行的搜索与筛选可用整行宽度。 */
+    @container todo-toolbar (width < 36rem) {
+      &:lang(en) {
+        & .todo-tabs {
+          max-width: calc(
+            100% - var(--liquid-control-height) - var(--liquid-toolbar-gap) +
+              2 * var(--liquid-control-draw-gutter)
+          );
+        }
+
+        & > [data-ui-control="button"][data-size][data-variant] {
+          width: var(--liquid-control-height);
+          padding-inline: 0;
+        }
+
+        & .todo-create-label {
+          display: none;
+        }
+      }
+    }
+
+    @container todo-toolbar (width < 33rem) {
+      &:lang(en) .todo-tabs [data-material-tabs] > [role="tab"] {
+        padding-inline: 0.5rem;
+        gap: 0.25rem;
+      }
+    }
+
+    @container todo-toolbar (width < 30rem) {
+      &:lang(en) .todo-tabs [data-material-tabs] > [role="tab"] {
+        padding-inline: 0.25rem;
+      }
+    }
   }
 }
 

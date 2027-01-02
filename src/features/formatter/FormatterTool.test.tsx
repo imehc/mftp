@@ -173,13 +173,21 @@ describe("格式化页的桌面液态材质", () => {
     const view = await openSearch();
     await fill("search", "fo(o)");
     await fill("replace", "bar$1");
+    const trigger = container.querySelector<HTMLButtonElement>(
+      "[data-filter-trigger]",
+    )!;
+    await act(async () => trigger.click());
+    const options = document.querySelectorAll<HTMLButtonElement>(
+      '[data-search-filters] [role="checkbox"]',
+    );
+    expect(options).toHaveLength(3);
     await act(async () => {
-      for (const box of container.querySelectorAll<HTMLButtonElement>(
-        '[role="checkbox"]',
-      ))
-        box.click();
+      for (const box of options) box.click();
       view.dispatch({ selection: { anchor: 2, head: 5 } });
     });
+    expect(trigger.textContent).toBe("3");
+    await act(async () => trigger.click());
+    expect(searchPanelOpen(view.state)).toBe(true);
     for (const material of ["frosted", "standard", "liquid"] as const) {
       container
         .querySelector<HTMLButtonElement>('button[aria-label="格式化"]')

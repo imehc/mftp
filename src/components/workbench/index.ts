@@ -1,3 +1,4 @@
+export { FilterPopover } from "./FilterPopover";
 export { InlineErrorBanner } from "./InlineErrorBanner";
 export { PropertyRow } from "./PropertyRow";
 export { CaptureLine } from "./QuietInput";

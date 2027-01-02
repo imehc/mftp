@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 
 import { useLiquidMaterialEffects } from "~/components/liquid-glass/MaterialEffects";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { useLiquidPageActive } from "~/components/workbench/LiquidPageScope";
 import { UpdaterActivity } from "~/features/updater/integration";
 import { useDesktopLayout } from "~/lib/use-desktop-layout";
 import { useTransfersStore } from "~/store/transfers";
@@ -34,6 +35,7 @@ export function ActivityCenter({
   const { t } = useLingui();
   const liquid = useLiquidMaterialEffects();
   const desktop = useDesktopLayout();
+  const inlineLogs = useLiquidPageActive() && desktop && tab === "logs";
   const logs = useActivityExecutionLogs();
   const view = useActivityViewStore();
   const runningCount = useTransfersStore(
@@ -45,43 +47,74 @@ export function ActivityCenter({
     if (!(operation.source in sourceLabels))
       sourceLabels[operation.source] = logSource(operation.source, t);
   }
+  const toolbar = {
+    "data-activity-toolbar": "",
+    "data-liquid-toolbar": "",
+    "data-window-toolbar": desktop ? "" : undefined,
+    "data-tauri-drag-region": "deep",
+    "data-activity-scroll-fixed": "",
+    className:
+      "border-border/80 flex min-h-10 shrink-0 flex-wrap items-center gap-2 border-b px-3 max-md:min-h-12 md:gap-4 md:px-4",
+  };
+  const group = { className: "contents" };
   return (
     <Tabs
       value={tab}
       onValueChange={(value) => onTabChange(value as ActivityTab)}
       className="flex min-h-0 flex-1 flex-col gap-0"
     >
-      <div
-        data-activity-toolbar
-        data-liquid-toolbar=""
-        data-window-toolbar={desktop ? "" : undefined}
-        data-tauri-drag-region="deep"
-        data-activity-scroll-fixed=""
-        className="border-border/80 flex min-h-10 shrink-0 flex-wrap items-center gap-2 border-b px-3 max-md:min-h-12 md:gap-4 md:px-4"
-      >
-        <TabsList
-          variant={liquid ? "default" : "line"}
-          size={liquid ? "md" : undefined}
-          className="h-10 shrink-0 self-stretch"
-        >
-          <TabsTrigger value="tasks" className="gap-1.5 text-xs">
-            <Trans>任务</Trans>
-            {runningCount > 0 ? (
-              <span className="text-muted-foreground tabular-nums">
-                {runningCount}
-              </span>
-            ) : null}
-          </TabsTrigger>
-          <TabsTrigger value="logs" className="text-xs">
-            <Trans comment="活动中心页签，统一展示历史操作摘要与当前执行详情">
-              日志
-            </Trans>
-          </TabsTrigger>
-        </TabsList>
-        {tab === "tasks" ? (
-          <TransferActivityToolbar />
-        ) : (
-          <ExecutionLogToolbar logs={logs} />
+      {/* 只切换工具栏的布局盒，换材质或跨断点时保留搜索节点和选区。 */}
+      <div {...(inlineLogs ? toolbar : group)}>
+        <div {...(inlineLogs ? group : toolbar)}>
+          <TabsList
+            variant={liquid ? "default" : "line"}
+            size={liquid ? "md" : undefined}
+            className="h-10 shrink-0 self-stretch"
+          >
+            <TabsTrigger value="tasks" className="gap-1.5 text-xs">
+              <Trans>任务</Trans>
+              {runningCount > 0 ? (
+                <span className="text-muted-foreground tabular-nums">
+                  {runningCount}
+                </span>
+              ) : null}
+            </TabsTrigger>
+            <TabsTrigger value="logs" className="text-xs">
+              <Trans comment="活动中心页签，统一展示历史操作摘要与当前执行详情">
+                日志
+              </Trans>
+            </TabsTrigger>
+          </TabsList>
+          {tab === "tasks" ? (
+            <TransferActivityToolbar />
+          ) : (
+            <ExecutionLogToolbar logs={logs} />
+          )}
+        </div>
+        {tab === "logs" && (
+          <LogFilters
+            controller={{
+              sourceLabels,
+              resultLabels: {
+                ...history.resultLabels,
+                canceled: t({
+                  comment: "统一日志结果筛选，包含主动取消和执行中断",
+                  message: "已取消 / 中断",
+                }),
+                running: t`执行中`,
+                unverified: t`未验证`,
+              },
+              query: view.query,
+              setQuery: view.setLogQuery,
+              source: view.source,
+              setSource: view.setLogSource,
+              result: view.filter,
+              setResult: (value) => view.setFilter(value as LogFilter),
+              range: view.range,
+              setRange: view.setLogRange,
+              busy: false,
+            }}
+          />
         )}
       </div>
 
@@ -101,29 +134,6 @@ export function ActivityCenter({
         data-activity-log-panel=""
         className="flex min-h-0 flex-1 flex-col gap-0 overflow-hidden"
       >
-        <LogFilters
-          controller={{
-            sourceLabels,
-            resultLabels: {
-              ...history.resultLabels,
-              canceled: t({
-                comment: "统一日志结果筛选，包含主动取消和执行中断",
-                message: "已取消 / 中断",
-              }),
-              running: t`执行中`,
-              unverified: t`未验证`,
-            },
-            query: view.query,
-            setQuery: view.setLogQuery,
-            source: view.source,
-            setSource: view.setLogSource,
-            result: view.filter,
-            setResult: (value) => view.setFilter(value as LogFilter),
-            range: view.range,
-            setRange: view.setLogRange,
-            busy: false,
-          }}
-        />
         <div className="flex min-h-0 flex-1 flex-col">
           <ExecutionLogActivity history={history} />
         </div>

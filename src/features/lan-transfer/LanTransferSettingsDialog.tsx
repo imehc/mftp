@@ -429,7 +429,7 @@ export default function LanTransferSettingsDialog({
                           field.handleChange(Number(event.target.value))
                         }
                         disabled={running}
-                        className="max-w-32 font-mono tabular-nums"
+                        className="max-w-[var(--liquid-number-max-width,8rem)] font-mono tabular-nums"
                         aria-invalid={!!error}
                         aria-describedby={
                           error ? "lan-max-concurrent-error" : undefined

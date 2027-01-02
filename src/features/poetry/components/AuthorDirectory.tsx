@@ -11,12 +11,14 @@ import {
   StateView,
 } from "~/components/workbench";
 import { describeError } from "~/lib/errors";
-import type { AuthorSummary } from "~/types";
+import type { AuthorSummary, PoetryCollectionStatus } from "~/types";
 
 import { usePoetryLiquid } from "../poetry-material";
 import { authorsQuery } from "../queries";
+import CollectionFilter from "./CollectionFilter";
 
 interface AuthorDirectoryProps {
+  collections: PoetryCollectionStatus[];
   collectionIds: string[];
   keyword: string;
   selectedAuthor: string | null;
@@ -26,6 +28,7 @@ interface AuthorDirectoryProps {
 
 /** 诗人名录：基于后端 authors 索引按篇数排序，点击即刻筛选该诗人全部作品。 */
 export default function AuthorDirectory({
+  collections,
   collectionIds,
   keyword,
   selectedAuthor,
@@ -45,17 +48,21 @@ export default function AuthorDirectory({
         data-liquid-toolbar=""
         className={
           liquid
-            ? "poetry-search"
+            ? "poetry-search flex items-center"
             : "border-border/80 shrink-0 border-b px-3 py-2"
         }
       >
         <SearchInput
           materialVariant={liquid ? "field" : "control"}
+          className={
+            liquid ? "max-w-(--liquid-search-max-width) flex-1" : undefined
+          }
           value={keyword}
           onValueChange={onKeywordChange}
-          placeholder={t`搜索作者`}
+          placeholder={liquid ? t`搜索` : t`搜索作者`}
           aria-label={t`搜索作者`}
         />
+        {liquid && <CollectionFilter collections={collections} />}
       </div>
 
       {query.error ? (

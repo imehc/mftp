@@ -1,63 +1,30 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ChevronDown, History, Trash2, X } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { History, Trash2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { MaterialDialogSurface } from "~/components/liquid-glass/dialog/MaterialDialogSurface";
 import { Button } from "~/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "~/components/ui/dropdown-menu";
 import { SearchInput } from "~/components/workbench";
-import type { PoetrySearchScope } from "~/types";
+import type { PoetryCollectionStatus } from "~/types";
 
 import { usePoetryLiquid } from "../poetry-material";
+import CollectionFilter, { SearchScopeMenu } from "./CollectionFilter";
 
 interface SearchBarProps {
   input: string;
-  scope: PoetrySearchScope;
+  collections: PoetryCollectionStatus[];
   history: string[];
-  /** 在范围标签右侧渲染（如合集筛选）。 */
-  filterSlot?: ReactNode;
   onInputChange: (value: string) => void;
-  onScopeChange: (scope: PoetrySearchScope) => void;
   onSubmit?: (query: string) => void;
   onRemoveHistory?: (query: string) => void;
   onClearHistory?: () => void;
 }
 
-const SCOPES: Array<{
-  value: PoetrySearchScope;
-  label: React.ReactNode;
-}> = [
-  {
-    value: "all",
-    label: <Trans>全部</Trans>,
-  },
-  {
-    value: "title",
-    label: <Trans>标题</Trans>,
-  },
-  {
-    value: "author",
-    label: <Trans>作者</Trans>,
-  },
-  {
-    value: "body",
-    label: <Trans>正文</Trans>,
-  },
-];
-
 export default function SearchBar({
   input,
-  scope,
+  collections,
   history,
-  filterSlot,
   onInputChange,
-  onScopeChange,
   onSubmit,
   onRemoveHistory,
   onClearHistory,
@@ -96,7 +63,7 @@ export default function SearchBar({
     >
       <div
         ref={containerRef}
-        className="relative min-w-0 flex-1"
+        className="relative max-w-(--liquid-search-max-width) min-w-0 flex-1"
         onBlur={(event) => {
           const next = event.relatedTarget as Node | null;
           if (next && !containerRef.current?.contains(next)) {
@@ -126,38 +93,10 @@ export default function SearchBar({
             }
             if (event.key === "Escape") setHistoryOpen(false);
           }}
-          placeholder={t`标题、作者、正文`}
+          placeholder={liquid ? t`搜索` : t`标题、作者、正文`}
+          title={liquid ? t`标题、作者、正文` : undefined}
           aria-label={t`搜索诗词`}
-          trailing={
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  aria-label={t`搜索范围`}
-                  className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring ui-touch:h-8 ui-touch:px-2 inline-flex h-6 shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-1.5 text-xs font-medium transition-colors outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2"
-                >
-                  <span>
-                    {SCOPES.find((item) => item.value === scope)?.label}
-                  </span>
-                  <ChevronDown aria-hidden className="size-3.5" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuRadioGroup
-                  value={scope}
-                  onValueChange={(value) =>
-                    onScopeChange(value as PoetrySearchScope)
-                  }
-                >
-                  {SCOPES.map((item) => (
-                    <DropdownMenuRadioItem key={item.value} value={item.value}>
-                      {item.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          }
+          trailing={liquid ? undefined : <SearchScopeMenu />}
         />
         {historyOpen && history.length > 0 ? (
           <div
@@ -265,7 +204,7 @@ export default function SearchBar({
           </div>
         ) : null}
       </div>
-      {filterSlot}
+      {liquid && <CollectionFilter collections={collections} withScope />}
     </div>
   );
 }
